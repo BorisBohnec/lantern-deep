@@ -8,7 +8,7 @@ A turn-based roguelite dungeon crawler. Pick one of four heroes, descend through
 
 **Install it as an app:** open the link above in Edge or Chrome and click the **Install** icon in the address bar (or menu → *Apps* → *Install Lantern Deep*). You get its own window and a Start-menu icon, and it works offline.
 
-**Portable single file:** download [`LanternDeep-portable.html`](https://github.com/BorisBohnec/lantern-deep/releases/latest/download/LanternDeep-portable.html), put it anywhere (desktop, USB stick) and double-click it. No install, no internet needed. Saves are kept by your browser.
+**Portable single file:** download [`LanternDeep-portable.html`](https://github.com/BorisBohnec/lantern-deep/raw/main/LanternDeep-portable.html), put it anywhere (desktop, USB stick) and double-click it. No install, no internet needed. Saves are kept by your browser.
 
 ## Controls
 
