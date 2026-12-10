@@ -23,6 +23,7 @@ button:hover:not(:disabled){background:#33263b;border-color:#5b4668}
 button:focus-visible{outline:2px solid var(--xp);outline-offset:2px}
 button:disabled{opacity:.42;cursor:default}
 .px{font-family:"Pixelify Sans",Rubik,system-ui,sans-serif}
+.num,b.px{font-family:Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600}
 .mute{color:var(--mute)}
 .emi{display:inline-block;width:.55em;height:.55em;background:var(--em);transform:rotate(45deg);margin:0 .45em .08em .1em;border-radius:1px;box-shadow:0 0 6px rgba(255,133,82,.6)}
 #app{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr) auto}
@@ -61,7 +62,7 @@ header button{min-height:36px;padding:6px 14px}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 16px;margin:0}
 .stats div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #2c2133;padding-bottom:3px}
 .stats dt{color:var(--mute);font-size:14px}
-.stats dd{margin:0;font:600 17px "Pixelify Sans",Rubik,sans-serif;white-space:nowrap}
+.stats dd{margin:0;font:600 17px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbl{font-size:14px;color:var(--mute);margin:2px 0 -6px}
 .abil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;padding:10px 12px 12px;position:relative;overflow:hidden;flex:none}
 .abil .n{font:700 17px "Pixelify Sans",Rubik,sans-serif}
@@ -83,7 +84,7 @@ header button{min-height:36px;padding:6px 14px}
 .slot{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;min-height:0}
 .slot img{width:60%;image-rendering:pixelated}
 .slot .k{position:absolute;left:6px;top:3px}
-.slot .c{position:absolute;right:7px;bottom:2px;font:700 16px "Pixelify Sans",Rubik,sans-serif}
+.slot .c{position:absolute;right:7px;bottom:2px;font:700 16px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
 .slot.empty img,.slot.empty .c{opacity:.3}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags:empty{display:none}
@@ -154,7 +155,7 @@ header button{min-height:36px;padding:6px 14px}
 .heatline{align-items:center}
 .heatline .hb{min-width:40px;min-height:40px;padding:0;font-size:20px;line-height:1}
 .heatline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 10px}
-.heatline b{font:700 22px "Pixelify Sans",Rubik,sans-serif;color:var(--em)}
+.heatline b{font:700 22px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--em)}
 .feats{display:flex;flex-direction:column;gap:6px}
 .feat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 12px;border:1px solid #2c2133;border-radius:10px;background:#20172a;align-items:center}
 .feat .mute{font-size:14px}
@@ -472,7 +473,7 @@ knight:{n:'Knight',hp:30,atk:3,def:2,crit:.05,dodge:0,vis:6,abs:['bash','charge'
 rogue:{n:'Rogue',hp:26,atk:5,def:1,crit:.2,dodge:.15,vis:7,abs:['smoke','step'],cost:80,pas:'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'},
 pyro:{n:'Pyromancer',hp:24,atk:4,def:1,crit:.05,dodge:.05,vis:6,abs:['bolt','ball'],cost:150,sp:7,pas:'Spells share charges, which refill on new floors, at fountains and on level-up; slaying an elite restores one. Spell power grows by 2 each level.'},
 berserker:{n:'Berserker',hp:30,atk:5,def:0,crit:.05,dodge:0,vis:6,abs:['leap','whirl'],cost:200,pas:'Rage: +1 attack for every 20% health you are missing.'},
-necro:{n:'Necromancer',hp:24,atk:3,def:1,crit:.05,dodge:.05,vis:6,abs:['raise','drain'],cost:250,sp:6,pas:'Your raised dead fight beside you, three at most. Each slain thrall heals you for 3. Spell power grows by 1 each level.'},
+necro:{n:'Necromancer',hp:27,atk:3,def:1,crit:.05,dodge:.05,vis:6,abs:['raise','merge'],cost:250,sp:6,pas:'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command three at most. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'},
 tamer:{n:'Beast tamer',hp:26,atk:3,def:1,crit:.05,dodge:.08,vis:6,abs:['sic','tame'],cost:300,pas:'Starts with a wolf. Your companion grows as you level and returns 20 turns after it falls. Your hits deal 25% more to foes next to it.'},
 };
 const ABIL={
@@ -484,7 +485,8 @@ bolt:{n:'Firebolt',d:'Aim at a foe within 8 tiles: your spell power in damage, i
 ball:{n:'Fireball',d:'Aim at a tile within 7: blasts the 3 by 3 area around it for 75% of your spell power and sets it burning. 2 charges.',cd:2,tg:'area',r:7,ch:2},
 leap:{n:'Leap',d:'Aim at a foe up to 5 tiles away: land beside it, hit for 1.5x damage and stun it for 1 turn.',cd:6,tg:'foe',r:5},
 whirl:{n:'Whirlwind',d:'Hit every foe around you, diagonals included. Costs 3 health, which feeds your rage.',cd:4,tg:'none'},
-raise:{n:'Raise dead',d:'Aim at a corpse within 5 tiles to raise it as a skeleton that fights for you.',cd:3,tg:'corpse',r:5},
+raise:{n:'Raise dead',d:'Aim at a corpse within 5 tiles. It rises as a skeleton as strong as the foe it was: an orc makes a far tougher thrall than a rat. 1 charge.',cd:1,tg:'corpse',r:5,ch:1},
+merge:{n:'Bone merge',d:'Fuse every ordinary thrall into one bone giant: as strong as the best of them plus a share of the rest, fully healed. Foes next to a giant attack it first. Giants cannot merge again.',cd:5,tg:'none'},
 sic:{n:"Sic 'em",d:'Aim at a foe your companion can reach: it dashes in and bites for double damage.',cd:4,tg:'foe',r:7},
 tame:{n:'Tame',d:'Aim at an adjacent beast below 40% health (rat, bat, spider, hellhound, slime or troll). It becomes your companion, replacing the old one.',cd:6,tg:'foe',r:1},
 drain:{n:'Life drain',d:'Aim at a foe within 5 tiles: your spell power in damage, ignoring armour, and you heal for half of it.',cd:3,tg:'foe',r:5},
@@ -524,7 +526,8 @@ const PERKS=[
 {id:'whisper',cls:'tamer',n:'Beast whisperer',d:'Tame works below 60% health, and each tame heals you for 8.',max:1},
 {id:'legion',cls:'necro',n:'Legion',d:'Command up to 5 thralls instead of 3.',max:1},
 {id:'bonelord',cls:'necro',n:'Bone lord',d:'Thralls you raise have 50% more health and attack.',max:1},
-{id:'siphon',cls:'necro',n:'Siphon',d:'Life drain heals you for all the damage it deals.',max:1},
+{id:'ossuary',cls:'necro',n:'Ossuary',d:'+2 bone charges per floor.',max:1,ap:p=>{p.charges+=2}},
+{id:'colossus',cls:'necro',n:'Colossus',d:'Bone giants have 30% more health and attack and mend 1 health every turn.',max:1},
 {id:'grave',cls:'necro',n:'Grave power',d:'+3 spell power.',max:2,ap:p=>{p.sp+=3}},
 ];
 const RELICS=[
@@ -585,6 +588,16 @@ const UPS=[
 {id:'insight',n:'Insight',d:'See four perk choices instead of three.',costs:[90]},
 {id:'heirloom',n:'Heirloom',d:'Start every run with a random relic.',costs:[160]},
 {id:'barter',n:'Silver tongue',d:'Merchants charge 10% less per rank.',costs:[40,90]},
+{id:'study',n:'Quick study',d:'+10% experience per rank.',costs:[50,110]},
+{id:'edge',n:'Keen edge',d:'+2% critical chance per rank.',costs:[30,60,100]},
+{id:'step',n:'Light step',d:'+2% dodge per rank.',costs:[40,80]},
+{id:'sense',n:'Trap sense',d:'Spot hidden traps next to you 25% more often per rank.',costs:[25,50]},
+{id:'scout',n:"Scout's map",d:'Every floor starts with the stairs marked on your map.',costs:[120]},
+{id:'case',n:'Scroll case',d:'Start every run with a random scroll per rank.',costs:[30,60]},
+{id:'bond',n:'Kinship',d:'Companions and thralls get 15% more health per rank.',costs:[50,100]},
+{id:'reserve',n:'Ember reserve',d:'Spell and bone charges: +1 per floor per rank.',costs:[60,120]},
+{id:'wind',n:'Second wind',d:'Once per run, dropping to a quarter of your health instantly heals you 25%.',costs:[140]},
+{id:'curator',n:'Curator',d:'Heirloom lets you choose from three relics instead of getting a random one.',costs:[120],req:'heirloom'},
 ];
 const FEATS=[
 {id:'first',n:'Into the dark',d:'Reach the Fungal Caverns.',r:20},
@@ -651,7 +664,7 @@ const curse=id=>!!(RUN&&RUN.curses&&RUN.curses.indexOf(id)>=0);
 const heatOf=list=>list.reduce((a,id)=>a+((CURSES.find(c=>c.id===id)||{}).h||0),0);
 const isElite=m=>!!(m.afx&&m.afx.length);
 const isBoss=m=>!!MON[m.t].boss;
-function defP(){let d=P.def+P.armor;if(hasR('tower'))d+=2;if(hasR('thornc'))d-=1;if(P.perks.unstop&&P.hp<P.mhp/2)d+=3;return Math.max(0,d)}
+function defP(){let d=P.def+P.armor;if(P.cls==='necro'&&RUN&&RUN.allies)d+=Math.min(2,RUN.allies.filter(a=>!a.dead&&!a.pet).length);if(hasR('tower'))d+=2;if(hasR('thornc'))d-=1;if(P.perks.unstop&&P.hp<P.mhp/2)d+=3;return Math.max(0,d)}
 function atkP(){let a=P.atk+P.weapon;if(hasR('whet'))a+=2;const df=defP();a+=Math.floor(df*((P.cls==='knight'?.5:0)+(hasR('bulwark')?.5:0)));const miss=Math.max(0,1-P.hp/P.mhp);if(P.cls==='berserker')a+=Math.floor(miss/.2);if(hasR('torc'))a+=Math.floor(miss*10);if(hasR('bloodlust'))a+=RUN.floorKills||0;return a}
 const dmgMul=m=>(hasR('glass')?1.6:1)*(hasR('hunter')&&m&&(isElite(m)||isBoss(m))?1.5:1)*(P&&P.cls==='tamer'&&m&&RUN&&(RUN.allies||[]).some(a=>a.pet&&!a.dead&&man(a,m)===1)?1.25:1);
 const grim=()=>hasR('grimoire')?1.5:1;
@@ -662,7 +675,8 @@ const spP=()=>Math.round(P.sp*grim());
 const roll=a=>Math.max(1,Math.round(a*(.8+R()*.4)));
 const need=l=>8+l*9;
 const emMult=()=>(1+.15*(RUN.heat||0))*(P.perks.ember?1.3:1)*(hasR('crown')?1.6:1);
-const maxCh=()=>4+(P.perks.focus||0)+(P.perks.ewell?2:0)+(hasR('hourglass')?2:0);
+const usesCh=()=>P.cls==='pyro'||P.cls==='necro';
+const maxCh=()=>4+(P.perks.focus&&P.cls==='pyro'?P.perks.focus:0)+(P.perks.ewell?2:0)+(P.perks.ossuary?2:0)+(hasR('hourglass')?2:0)+(META.up.reserve||0);
 const abilCd=a=>{const A=ABIL[a];if(A.ch)return A.cd;let c=A.cd-(P.perks.focus||0)-((P.perks.bastion2&&a==='charge')||(P.perks.ghost&&(a==='step'||a==='smoke'))||(P.perks.feral&&a==='sic')?2:0);if(hasR('hourglass'))c=Math.ceil(c/2);return Math.max(2,c)};
 const nm=m=>{const B=MON[m.t];if(B.boss)return B.n.replace(/^The /,'the ');return 'the '+(isElite(m)?AFX[m.afx[0]].n.toLowerCase()+' ':'')+B.n.toLowerCase()};
 const perkD=p=>(p.dp&&P&&P.cls==='pyro')?p.dp:p.d;
@@ -949,7 +963,7 @@ return null;
 const BEAST={wolf:{n:'wolf',hp:1,atk:1,def:1,sp:115,tr:'Quick on its feet.'},rat:{n:'rat',hp:.75,atk:.85,def:0,sp:125,tr:'Small and very quick.'},bat:{n:'bat',hp:.6,atk:.8,def:0,sp:150,tr:'Very fast. Heals itself for half the damage it bites.'},spider:{n:'spider',hp:.9,atk:.9,def:0,sp:110,tr:'Its bites poison.'},hound:{n:'hellhound',hp:1.1,atk:1.1,def:1,sp:130,tr:'Fast. Its bites set foes alight.'},slime:{n:'slime',hp:1.5,atk:.75,def:0,sp:90,tr:'Its acid strips 1 armour per bite.'},troll:{n:'troll',hp:1.9,atk:1.15,def:2,sp:85,tr:'Slow, huge and heals 1 health every turn.'}};
 const pets=()=>(RUN&&RUN.allies||[]).filter(a=>a.pet&&!a.dead);
 const petN=a=>BEAST[a.kind]?BEAST[a.kind].n:'companion';
-function petStats(kind){const B=BEAST[kind]||BEAST.wolf,m=P.perks.alpha?1.4:1;return{mhp:Math.round((14+4*P.lvl)*B.hp*m),atk:Math.max(1,Math.round((2+.7*P.lvl)*B.atk*m)),def:B.def,sp:B.sp}}
+function petStats(kind){const B=BEAST[kind]||BEAST.wolf,m=P.perks.alpha?1.4:1;return{mhp:Math.round((14+4*P.lvl)*B.hp*m*(1+.15*(META.up.bond||0))),atk:Math.max(1,Math.round((2+.7*P.lvl)*B.atk*m)),def:B.def,sp:B.sp}}
 function makePet(kind,x,y){const st=petStats(kind);return{t:kind,pet:1,kind,x,y,hp:st.mhp,mhp:st.mhp,atk:st.atk,def:st.def,sp:st.sp,en:0,face:P.x<x?-1:1,_dx:x,_dy:y}}
 function petsGrow(){for(const a of RUN.allies||[]){if(!a.pet||a.dead)continue;const st=petStats(a.kind),g=st.mhp-a.mhp;a.mhp=st.mhp;a.atk=st.atk;a.hp=Math.min(a.mhp,a.hp+Math.max(0,g))}}
 const TAMEABLE={rat:1,bat:1,spider:1,hound:1,slime:1,troll:1};
@@ -966,6 +980,11 @@ function petReturn(){
 const due=(RUN.petDown||[]).filter(q=>RUN.turn>=q.t);if(!due.length)return;
 for(const q of due){let spot=null;for(let r=1;r<=3&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=P.x+dx,y=P.y+dy;if(inb(x,y)&&tiles[I(x,y)]===1&&!occupied(x,y)&&!itemAt(x,y))spot={x,y}}
 if(!spot)continue;const a=makePet(q.kind,spot.x,spot.y);a.hp=Math.ceil(a.mhp/2);RUN.allies.push(a);RUN.petDown.splice(RUN.petDown.indexOf(q),1);addBurst(a.x,a.y,'#7ee06a',10);log(`Your ${petN(a)} limps back to your side.`,'good')}
+}
+function thrallStats(c){
+const m=P.perks.bonelord?1.5:1,b=META.up.bond?1+.15*META.up.bond:1;
+if(!c.t){const hp=Math.round((12+3*P.lvl)*m*b);return{hp,atk:Math.round((2+spP()/2)*m),def:1}}
+return{hp:Math.round((c.mhp*.6+8+2.5*P.lvl)*m*b),atk:Math.max(1,Math.round((c.atk*.6+1.5+spP()*.4)*m)),def:Math.min(4,Math.round((c.def||0)*.5)+(c.el?1:0))}
 }
 function placeAllies(){
 if(RUN.petDown&&RUN.petDown.length){for(const q of RUN.petDown)q.t=Math.min(q.t,RUN.turn)}
@@ -991,13 +1010,14 @@ for(let i=0;i<vis.length;i++)if(vis[i])seen[i]=1;
 function newRun(cls,mode){
 const C=CLASSES[cls]||CLASSES.knight,U=META.up;
 cancelWalk();
-P={x:0,y:0,cls:CLASSES[cls]?cls:'knight',face:1,mhp:C.hp+4*(U.vit||0),hp:0,atk:C.atk+(U.whet||0),def:C.def+(U.plate||0),crit:C.crit,dodge:C.dodge,vis:C.vis+(U.oil||0),sp:C.sp||0,lvl:1,xp:0,gold:25*(U.purse||0),weapon:0,armor:0,poison:0,burn:0,cds:[0,0],charges:0,keys:0,perks:{},lastUsed:0,aegis:0,aegisT:0};
+P={x:0,y:0,cls:CLASSES[cls]?cls:'knight',face:1,mhp:C.hp+4*(U.vit||0),hp:0,atk:C.atk+(U.whet||0),def:C.def+(U.plate||0),crit:C.crit+.02*(U.edge||0),dodge:C.dodge+.02*(U.step||0),vis:C.vis+(U.oil||0),sp:C.sp||0,lvl:1,xp:0,gold:25*(U.purse||0),weapon:0,armor:0,poison:0,burn:0,cds:[0,0],charges:0,keys:0,perks:{},lastUsed:0,aegis:0,aegisT:0};
 P.hp=P.mhp;
 const curses=CURSES.slice(0,Math.min(META.heat||0,META.heatMax||0)).map(c=>c.id);
 RUN={v:3,mode:mode==='arena'?'arena':'normal',endless:0,wave:0,petDown:[],allies:P.cls==='tamer'?[makePet('wolf',0,0)]:[],corpses:[],decor:[],traps:[],rooms:[],active:1,cls:P.cls,P,floor:1,curses,heat:heatOf(curses),turn:0,kills:0,elites:0,emb:0,rerolls:U.reroll||0,pending:0,perkOpts:null,relicOpts:null,relics:[],pots:0,hitN:0,pack:{potion:1+(U.satchel||0),flame:0,blink:0,map:0},mons:[],items:[],warn:[],log:[],savedAt:Date.now()};
 campSummary=null;
-if(U.heirloom){const id=offerRelics(1)[0];if(id)gainRelic(id,true)}
-if(P.cls==='pyro')P.charges=maxCh();
+if(U.heirloom){if(U.curator){const ids=offerRelics(3);if(ids.length)RUN.relicOpts=ids}else{const id=offerRelics(1)[0];if(id)gainRelic(id,true)}}
+for(let k=0;k<(U.case||0);k++)RUN.pack[pick(['flame','blink','map'])]++;
+if(usesCh())P.charges=maxCh();
 genFloor(1);
 if(RUN.mode==='arena'){RUN.pack.potion++;log(`${C.n} steps into the pit${RUN.heat?`, heat ${RUN.heat}`:''}. Survive as long as you can.`,'info');spawnWave()}
 else log(`A new descent begins: ${C.n}${RUN.heat?`, heat ${RUN.heat}`:''}. ${BIOMES[0]}.`,'info');
@@ -1016,13 +1036,14 @@ function enterFloor(f){
 const bi0=bioNow();
 RUN.floor=f;genFloor(f);
 if(P.perks.regen)P.regenLeft=10*P.perks.regen;
-if(P.cls==='pyro')P.charges=maxCh();
+if(usesCh())P.charges=maxCh();
 healP(Math.round(P.mhp*(.1+(hasR('heart2')?.25:0))));
 RUN.emb+=(f>10?3:1)*emMult();
 const bi=bioNow();
 if(f>10){log(`Endless floor ${f}. The dark grows teeth.`,'gold');META.bestEndless=Math.max(META.bestEndless||0,f);if(f>=15)feat('deep15');if(f>=20)feat('deep20')}
 else if(bi!==bi0){log(f===10?'Floor 10. Cold air spills from a throne room ahead.':`You enter ${BIOMES[bi]}.`,'gold');if(bi===1)feat('first')}
 else log(`You descend to floor ${f}.`,'info');
+if(META.up.scout&&RUN.mode!=='arena'){const si=tiles.indexOf(2);if(si>=0){seen[si]=1;log('Your map marks the stairs.','info')}}
 if(RUN.bossAlive&&f!==10)log('Something guards the stairs on this floor. They stay sealed until it falls.','bad');
 if(f===2||f===5||f===8||(f>10&&f%3===0))log('Somewhere on this floor a merchant is humming.','gold');
 saveRun(true);
@@ -1107,6 +1128,7 @@ if(RUN.petDown&&RUN.petDown.length)petReturn();
 for(const a of RUN.allies||[]){
 if(a.dead||!RUN.active)continue;
 if(a.pet&&a.kind==='troll'&&a.hp<a.mhp)a.hp++;
+if(a.big&&P.perks.colossus&&a.hp<a.mhp)a.hp++;
 a.en=(a.en||0)+(a.sp||100);let n=0;
 while(a.en>=100&&n<2&&!a.dead&&RUN.active){a.en-=100;n++;allyAct(a)}
 }
@@ -1126,9 +1148,11 @@ function healP(n){if(!P||P.dead)return;const b=P.hp;P.hp=Math.min(P.mhp,P.hp+n);
 function causeOf(src){if(typeof src==='string')return({poison:'Poison took you',fire:'Burned to ash',lava:'Lost to the lava',blast:'Caught in a blast',thorns:'Cut down by thorns',trap:'Impaled by a spike trap'})[src]||`Slain by ${src}`;return `Slain by ${nm(src)}`}
 function hurtP(d,src,kind){
 if(!RUN.active||P.dead)return;
+const hp0=P.hp;
 if(kind!=='dot'){if(hasR('aegis')&&P.aegis){P.aegis=0;P.aegisT=10;addFloat(P.x,P.y,'blocked','#5aa0ff');return}if(hasR('stone'))d=Math.max(0,d-1)}
 if(d<=0){addFloat(P.x,P.y,'0','#c9bcc4');return}
-P.hp-=d;addFloat(P.x,P.y,'-'+d,'#ff6b6b');P._flash=now();FX.shake=Math.max(FX.shake,d>=6?8:4);
+P.hp-=d;addFloat(P.x,P.y,'-'+d,'#ff6b6b');P._flash=now();
+if(META.up.wind&&!P.windUsed&&P.hp>0&&P.hp<=P.mhp/4&&hp0>P.mhp/4){P.windUsed=1;healP(Math.round(P.mhp*.25));log('Second wind! You catch your breath.','good')}FX.shake=Math.max(FX.shake,d>=6?8:4);
 if(walkPath)cancelWalk();
 if(P.hp<=0){
 if(P.perks.last&&!P.lastUsed){P.lastUsed=1;P.hp=1;log('You refuse to fall. Last stand holds you at 1 health.','good');return}
@@ -1163,12 +1187,12 @@ if(vis[I(m.x,m.y)])log(spores?`${cap(nm(m))} swells with spores. Step clear befo
 function killMon(m){
 const B=MON[m.t],el=isElite(m);m.dead=1;m.hp=0;RUN.kills++;RUN.floorKills=(RUN.floorKills||0)+1;
 addBurst(m.x,m.y,B.boss?'#c9a7ff':el?AFX[m.afx[0]].c:'#d8c3b0',B.boss?46:el?20:12);
-if(el){RUN.elites++;if(RUN.elites>=12)feat('elites');if(P.cls==='pyro'&&P.charges<maxCh()){P.charges++;addFloat(P.x,P.y,'+1 charge','#ff9f5a')}}
+if(el){RUN.elites++;if(RUN.elites>=12)feat('elites');if(usesCh()&&P.charges<maxCh()){P.charges++;addFloat(P.x,P.y,'+1 charge',P.cls==='necro'?'#a8e070':'#ff9f5a')}}
 if(hasR('chalice')&&(el||B.boss)){P.mhp+=3;P.hp+=3}
 if(B.spores)explode(m,true);
 else if((m.afx&&m.afx.indexOf('volatile')>=0)||curse('volatile'))explode(m,false);
 if(!RUN.active)return;
-if(!B.boss&&tiles[I(m.x,m.y)]===1){RUN.corpses=RUN.corpses||[];RUN.corpses.push({x:m.x,y:m.y});if(RUN.corpses.length>12)RUN.corpses.shift()}
+if(!B.boss&&tiles[I(m.x,m.y)]===1){RUN.corpses=RUN.corpses||[];RUN.corpses=RUN.corpses.filter(c=>c.x!==m.x||c.y!==m.y);RUN.corpses.push({x:m.x,y:m.y,t:m.t,mhp:m.mhp,atk:m.atk,def:m.def||0,el:isElite(m)?1:0});if(RUN.corpses.length>12)RUN.corpses.shift()}
 if(B.boss){bossDown(m);return}
 gainXP(Math.round((B.xp+Math.floor((RUN.floor-1)/2))*(el?2.5:1)));
 RUN.emb+=B.xp/14*(el?2:1)*emMult();
@@ -1189,9 +1213,10 @@ const ids=offerRelics(3);
 if(ids.length)RUN.relicOpts=ids;else{P.gold+=60;log('A pile of 60 gold spills out.','gold')}
 }
 function gainXP(n){
-P.xp+=n;
+P.xp+=Math.round(n*(1+.1*(META.up.study||0)));
 while(P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;P.mhp+=3;healP(Math.round(P.mhp*.2));RUN.pending++;if(P.cls==='tamer')petsGrow();
 if(P.cls==='pyro'){P.sp+=2;P.charges=Math.min(maxCh(),P.charges+1)}
+if(P.cls==='necro'){P.sp+=1;P.charges=Math.min(maxCh(),P.charges+1)}
 addFloat(P.x,P.y,'Level up','#5be0b1');log(`You reach level ${P.lvl}. Choose a perk.`,'good')}
 }
 function afterHit(m,d){
@@ -1367,7 +1392,7 @@ if(m.ai==='search')return searchAct(m,B,d);
 if(B.erratic&&R()<.45)return randomStep(m);
 if(B.ranged){if(d===1){if(R()<.5&&stepAway(m))return;return hitP(m)}if(d<=B.ranged)return shootP(m,B.fire?'fire':'arrow')}
 if(B.caster){if(m.cd>0)m.cd--;if(d>1&&d<=6&&m.cd<=0){m.cd=3;return shootP(m,'hex')}}
-if(!B.ranged){const al=(RUN.allies||[]).find(a=>!a.dead&&man(a,m)===1);if(al&&(d>1||R()<.4))return hitAlly(m,al)}
+if(!B.ranged){const als=(RUN.allies||[]).filter(a=>!a.dead&&man(a,m)===1),al=als.find(a=>a.big)||als[0];if(al&&(d>1||R()<(al.big?.75:.4)))return hitAlly(m,al)}
 if(d===1)return hitP(m);
 if(B.phase)return phaseStep(m);
 stepToward(m);
@@ -1394,7 +1419,7 @@ if(!RUN.active){renderUI();return}
 if(P.perks.regen&&RUN.turn%6===0&&P.regenLeft>0&&P.hp<P.mhp){P.regenLeft--;healP(1)}
 if(hasR('aegis')&&!P.aegis){P.aegisT=(P.aegisT||10)-1;if(P.aegisT<=0){P.aegis=1;addFloat(P.x,P.y,'aegis ready','#5aa0ff')}}
 P.cds=P.cds||[0,0];for(let k=0;k<2;k++)if(P.cds[k]>0)P.cds[k]--;
-for(const tr of RUN.traps||[]){if(!tr.seen&&cheb(tr,P)<=1&&R()<(P.cls==='rogue'?1:hasR('cat')?.6:.3)){tr.seen=1;addFloat(tr.x,tr.y,'trap!','#ffd166');log('You spot a spike trap.','info')}}
+for(const tr of RUN.traps||[]){if(!tr.seen&&cheb(tr,P)<=1&&R()<(P.cls==='rogue'?1:Math.min(1,(hasR('cat')?.6:.3)+.25*(META.up.sense||0)))){tr.seen=1;addFloat(tr.x,tr.y,'trap!','#ffd166');log('You spot a spike trap.','info')}}
 for(const rm of RUN.rooms||[]){if(!rm.seen&&P.x>=rm.x&&P.x<rm.x+rm.w&&P.y>=rm.y&&P.y<rm.y+rm.h){rm.seen=1;log(`You enter ${rm.n}.`,'info')}}
 flow();
 allyTurn();
@@ -1471,7 +1496,7 @@ const r=RL[id];if(!r||hasR(id))return;
 RUN.relics.push(id);
 if(id==='troll'){P.mhp+=15;P.hp+=15}
 if(id==='glass'){P.mhp=Math.max(5,Math.round(P.mhp*.75));P.hp=Math.min(P.hp,P.mhp)}
-if(id==='hourglass'&&P.cls==='pyro')P.charges+=2;
+if(id==='hourglass'&&usesCh())P.charges+=2;
 if(id==='aegis')P.aegis=1;
 if(RUN.mons&&RUN.mons.length){if(id==='mapr')revealMap();computeFOV()}
 if(!quiet){addFloat(P.x,P.y,r.n,'#ffd9a8');addBurst(P.x,P.y,'#f5d04a',14)}
@@ -1495,7 +1520,7 @@ function interact(o,dx,dy){
 bump(P,dx,dy);
 if(o.k==='merchant'){openShop(o);return}
 if(o.k==='altar'){if(o.used){log('The altar is cold.','info');return}openAltar(o);return}
-if(o.k==='fountain'){if(o.dry){log('The fountain is dry.','info');return}o.dry=1;P.poison=0;P.burn=0;healP(P.mhp);if(P.cls==='pyro')P.charges=maxCh();log(P.cls==='pyro'?'You drink deep. Fully healed, fire rekindled.':'You drink deep from the fountain. Fully healed.','good');endTurn();return}
+if(o.k==='fountain'){if(o.dry){log('The fountain is dry.','info');return}o.dry=1;P.poison=0;P.burn=0;healP(P.mhp);if(usesCh())P.charges=maxCh();log(P.cls==='pyro'?'You drink deep. Fully healed, fire rekindled.':'You drink deep from the fountain. Fully healed.','good');endTurn();return}
 if(o.k==='lockchest'){
 if(!P.keys){log('Locked tight. The key is somewhere on this floor.','info');return}
 P.keys--;RUN.items.splice(RUN.items.indexOf(o),1);addBurst(o.x,o.y,'#f5d04a',20);
@@ -1520,7 +1545,7 @@ const id=CLASSES[P.cls].abs[slot],A=ABIL[id];if(!A)return;
 if(aim){if(aim.slot===slot){confirmAim(aim.cur);return}cancelAim()}
 P.cds=P.cds||[0,0];
 if(P.cds[slot]>0){log(`${A.n} recharges in ${P.cds[slot]} turn${P.cds[slot]>1?'s':''}.`,'info');return}
-if(A.ch&&(P.charges||0)<A.ch){log(`${A.n} needs ${A.ch} charge${A.ch>1?'s':''}. New floors, fountains and level-ups rekindle your fire.`,'info');return}
+if(A.ch&&(P.charges||0)<A.ch){log(P.cls==='necro'?'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.':`${A.n} needs ${A.ch} charge${A.ch>1?'s':''}. New floors, fountains and level-ups rekindle your fire.`,'info');return}
 if(A.tg==='none'){if(cast(id,null))finishCast(slot,id);return}
 if(id==='sic'&&!pets().length){const q=(RUN.petDown||[])[0];log(q?`Your ${BEAST[q.kind].n} is still recovering: ${Math.max(1,q.t-RUN.turn)} turns.`:'You have no companion. Tame a weakened beast.','info');return}
 const vt=targets(id);
@@ -1613,13 +1638,23 @@ damageMon(m,Math.max(1,Math.round(roll(atkP()*1.5)*dmgMul(m)*g)-m.def),false,'ab
 return true}
 if(id==='raise'){
 const c=(RUN.corpses||[]).find(q=>q.x===t.x&&q.y===t.y);if(!c||occupied(c.x,c.y))return false;
-const capN=P.perks.legion?5:3,live=RUN.allies.filter(a=>!a.dead);
-if(live.length>=capN){const old=live[0];old.dead=1;addBurst(old.x,old.y,'#a8e070',8);log('Your oldest thrall falls apart to make room.','info')}
+const capN=P.perks.legion?5:3,live=RUN.allies.filter(a=>!a.dead&&!a.pet);
+if(live.length>=capN){const old=live.filter(a=>!a.big)[0]||live[0];old.dead=1;addBurst(old.x,old.y,'#a8e070',8);log('Your weakest-held thrall falls apart to make room.','info')}
 RUN.corpses.splice(RUN.corpses.indexOf(c),1);
-const mult=P.perks.bonelord?1.5:1,hp=Math.round((12+3*P.lvl)*mult);
+const st=thrallStats(c);
 RUN.allies=RUN.allies.filter(a=>!a.dead);
-RUN.allies.push({t:'thrall',x:c.x,y:c.y,hp,mhp:hp,atk:Math.round((2+spP()/2)*mult),def:1,face:P.x<c.x?-1:1,_dx:c.x,_dy:c.y});
-addBurst(c.x,c.y,'#a8e070',18);log('The dead rise to serve you.','good');return true}
+RUN.allies.push({t:'thrall',src:c.t||null,x:c.x,y:c.y,hp:st.hp,mhp:st.hp,atk:st.atk,def:st.def,face:P.x<c.x?-1:1,_dx:c.x,_dy:c.y});
+addBurst(c.x,c.y,'#a8e070',18);log(c.t?`A risen ${MON[c.t].n.toLowerCase()} claws its way up to serve you.`:'The dead rise to serve you.','good');return true}
+if(id==='merge'){
+const small=RUN.allies.filter(a=>!a.dead&&!a.pet&&!a.big);if(small.length<2){log('Bone merge needs at least two ordinary thralls.','info');return false}
+small.sort((x,y)=>(y.mhp+y.atk*4)-(x.mhp+x.atk*4));const best=small[0],rest=small.slice(1);
+const m2=P.perks.colossus?1.3:1;
+const hp=Math.round((best.mhp+.35*rest.reduce((v,a)=>v+a.mhp,0))*m2),atk=Math.round((best.atk+.3*rest.reduce((v,a)=>v+a.atk,0))*m2);
+let spot=best;for(const a of small)if(man(a,P)<man(spot,P))spot=a;
+for(const a of small){a.dead=1;addBurst(a.x,a.y,'#d8e4ff',10);FX.proj.push({x0:a.x,y0:a.y,x1:spot.x,y1:spot.y,t:now(),dur:240,c:'#d8e4ff'})}
+RUN.allies=RUN.allies.filter(a=>!a.dead);
+RUN.allies.push({t:'thrall',big:1,src:null,x:spot.x,y:spot.y,hp,mhp:hp,atk,def:Math.min(6,Math.max(...small.map(a=>a.def||0))+1),face:P.x<spot.x?-1:1,_dx:spot.x,_dy:spot.y});
+FX.shake=Math.max(FX.shake,6);addBurst(spot.x,spot.y,'#a8e070',24);log(`${small.length} thralls fuse into a bone giant: ${hp} health, attack ${atk}.`,'good');return true}
 if(id==='sic'){
 const m=monAt(t.x,t.y);if(!m)return false;const r=petReach(m);if(!r)return false;const a=r.a;
 if(r.d>0){addBurst(a.x,a.y,'#c9bcc4',6);FX.proj.push({x0:a.x,y0:a.y,x1:r.x,y1:r.y,t:now(),dur:160,c:'#c9bcc4'});a.x=r.x;a.y=r.y;a.face=m.x<a.x?-1:1}
@@ -1686,7 +1721,8 @@ function cancelWalk(){walkPath=null;clearTimeout(walkTimer)}
 
 /* ---------- modals ---------- */
 let armUntil=0,armT=0,armNext=false;const ARMED={perk:1,relic:1,victory:1};
-function openModal(kind,html){modal=kind;card.innerHTML=html;$('#modal').hidden=false;card.scrollTop=0;
+function fixNums(root){const sel='h1,h2,.choice .t,.cls .t,.go,.abil .n,.mab .n';root.querySelectorAll(sel).forEach(el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);for(const t of nodes){if(!/\d/.test(t.nodeValue)||(t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('num')))continue;const f=document.createDocumentFragment();t.nodeValue.split(/(\d+)/).forEach((part,k)=>{if(!part)return;if(k%2){const sp=document.createElement('span');sp.className='num';sp.textContent=part;f.appendChild(sp)}else f.appendChild(document.createTextNode(part))});t.parentNode.replaceChild(f,t)}})}
+function openModal(kind,html){modal=kind;card.innerHTML=html;fixNums(card);$('#modal').hidden=false;card.scrollTop=0;
 clearTimeout(armT);card.classList.remove('arming');
 const arm=ARMED[kind]||armNext;armNext=false;
 if(arm&&!reduced){stopHold();cancelWalk();armUntil=performance.now()+850;void card.offsetWidth;card.classList.add('arming');armT=setTimeout(()=>card.classList.remove('arming'),850)}else if(arm){armUntil=performance.now()+850}else armUntil=0;
@@ -1697,7 +1733,7 @@ function relicCard(id,i,attr){const r=RL[id];return `<button type="button" class
 function openRelicChoice(){
 const ids=(RUN.relicOpts||[]).filter(id=>RL[id]&&!hasR(id));
 if(!ids.length){RUN.relicOpts=null;return}
-openModal('relic',`<h2>A relic for the victor</h2><p class="mute">Choose one to carry for the rest of the run. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id,i)=>relicCard(id,i,'data-relic')).join('')}</div>`);
+openModal('relic',`<h2>${RUN.turn===0&&RUN.floor===1?'Choose your heirloom':'A relic for the victor'}</h2><p class="mute">Choose one to carry for the rest of the run. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id,i)=>relicCard(id,i,'data-relic')).join('')}</div>`);
 }
 function pickRelic(i){const ids=(RUN.relicOpts||[]).filter(id=>RL[id]&&!hasR(id)),id=ids[i];if(!id)return;RUN.relicOpts=null;gainRelic(id);saveRun(false);closeModal()}
 function openPerk(){
@@ -1760,7 +1796,7 @@ function openHelp(){openModal('help',`<h2>How to play</h2><p class="mute">Lanter
 <p>When a run ends you keep its embers. Spend them at camp on upgrades, heroes and new relics for the pool. After your first win, curses let you raise the heat for bigger rewards.</p>
 <div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`)}
 function openCamp(){abandonArm=false;openModal('camp',campHTML())}
-function renderCamp(){const st=card.scrollTop;card.innerHTML=campHTML();card.scrollTop=st}
+function renderCamp(){const st=card.scrollTop;card.innerHTML=campHTML();fixNums(card);card.scrollTop=st}
 function campHTML(){
 const S=campSummary,active=RUN&&RUN.active,st=META.stats;
 const head=S?`<h2>${S.title}</h2><p class="mute">${S.line}</p><div class="sum">${S.items.map(([k,v])=>`<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
@@ -1776,7 +1812,7 @@ const cur=hm?`<h3>Heat</h3><div class="heatline"><button type="button" class="hb
 :`<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it and raises the ember reward.</p>`;
 body=`<div class="classes">${cls}</div>${cur}`;
 }else if(campTab==='upgrades'){
-body=`<div class="ups">${UPS.map(u=>{const r=META.up[u.id]||0,max=u.costs.length,c=u.costs[r];return `<div class="up"><div><b>${u.n}</b><div class="mute">${u.d}</div></div><div class="pips" aria-label="Rank ${r} of ${max}">${u.costs.map((_,j)=>`<span class="${j<r?'on':''}"></span>`).join('')}</div><button type="button" data-up="${u.id}" ${r>=max||META.embers<c?'disabled':''}>${r>=max?'Maxed':`<i class="emi"></i>${c}`}</button></div>`}).join('')}</div>`;
+body=`<div class="ups">${UPS.map(u=>{const r=META.up[u.id]||0,max=u.costs.length,c=u.costs[r];return `<div class="up"><div><b>${u.n}</b><div class="mute">${u.d}</div></div><div class="pips" aria-label="Rank ${r} of ${max}">${u.costs.map((_,j)=>`<span class="${j<r?'on':''}"></span>`).join('')}</div><button type="button" data-up="${u.id}" ${r>=max||META.embers<c||(u.req&&!META.up[u.req])?'disabled':''}>${r>=max?'Maxed':u.req&&!META.up[u.req]?`Needs ${UPS.find(q=>q.id===u.req).n}`:`<i class="emi"></i>${c}`}</button></div>`}).join('')}</div>`;
 }else if(campTab==='relics'){
 const open=RELICS.filter(r=>r.start||META.relicsUnlocked.indexOf(r.id)>=0).length;
 body=`<p class="mute small">${open} of ${RELICS.length} relics can appear in your runs. Unlock more to widen the pool.</p><div class="codex">${RELICS.map(r=>{const un=r.start||META.relicsUnlocked.indexOf(r.id)>=0;return `<div class="rc${un?'':' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d}</span>${un?'':`<button type="button" data-unlock="${r.id}" ${META.embers<r.cost?'disabled':''}><i class="emi"></i>${r.cost}</button>`}</div>`}).join('')}</div>`;
@@ -1789,7 +1825,7 @@ const foot=active?`<button type="button" class="ghost" data-abandon>${abandonArm
 return `${head}<div class="bank"><i class="emi"></i><b class="px">${META.embers}</b><span class="mute">embers to spend. ${st.runs} run${st.runs===1?'':'s'}, ${st.wins} win${st.wins===1?'':'s'}, deepest floor ${META.bestEndless>10?`${META.bestEndless}, in the Endless Deep`:st.best}.</span></div><div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab===k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function chooseClass(k){const c=CLASSES[k];if(!c)return;if(!META.unlocked[k]){if(META.embers<c.cost)return;META.embers-=c.cost;META.unlocked[k]=1}META.cls=k;saveMeta();renderCamp()}
-function buyUp(id){const u=UPS.find(q=>q.id===id);if(!u)return;const r=META.up[id]||0;if(r>=u.costs.length||META.embers<u.costs[r])return;META.embers-=u.costs[r];META.up[id]=r+1;saveMeta();renderCamp()}
+function buyUp(id){const u=UPS.find(q=>q.id===id);if(!u)return;const r=META.up[id]||0;if(r>=u.costs.length||META.embers<u.costs[r]||(u.req&&!META.up[u.req]))return;META.embers-=u.costs[r];META.up[id]=r+1;saveMeta();renderCamp()}
 function unlockRelic(id){const r=RL[id];if(!r||r.start||META.relicsUnlocked.indexOf(id)>=0||META.embers<r.cost)return;META.embers-=r.cost;META.relicsUnlocked.push(id);saveMeta();renderCamp()}
 function toggleCurse(id){if(!META.cursesOpen)return;const i=META.curses.indexOf(id);if(i>=0)META.curses.splice(i,1);else META.curses.push(id);saveMeta();renderCamp()}
 card.addEventListener('click',e=>{if(armed()){e.preventDefault();e.stopPropagation();return}
@@ -1801,7 +1837,7 @@ else if('reroll' in ds){if(RUN.rerolls>0){RUN.rerolls--;RUN.perkOpts=null;openPe
 else if('buy' in ds)buy(+ds.buy,ds.n==='max'?'max':+(ds.n||1));
 else if('buyrelic' in ds)buyRelic(ds.buyrelic);
 else if('altar' in ds)acceptAltar();
-else if('tab' in ds){campTab=ds.tab;card.innerHTML=campHTML();card.scrollTop=0}
+else if('tab' in ds){campTab=ds.tab;card.innerHTML=campHTML();fixNums(card);card.scrollTop=0}
 else if('cls' in ds)chooseClass(ds.cls);
 else if('up' in ds)buyUp(ds.up);
 else if('unlock' in ds)unlockRelic(ds.unlock);
@@ -1828,9 +1864,9 @@ const {x,y}=hoverT,i=I(x,y);let s='';
 if(vis[i]){const m=monAt(x,y);if(m){const B=MON[m.t],el2=isElite(m);s=`${el2?m.afx.map(k=>AFX[k].n).join(' ')+' ':''}${B.n}${el2?' (elite)':''}: ${Math.max(0,m.hp)}/${m.mhp} health, attack ${m.atk}${m.def?`, defense ${m.def}`:''}. ${B.note}.${el2?' '+cap(m.afx.map(k=>AFX[k].d).join(', '))+'.':''}${m.shield?` Shield up (${m.shield}).`:''}${m.st==='statue'&&!m.awake?` It stands as still as stone. Its eyes seem to follow the relic.`:''}${m.awake?(m.ai==='search'?' Lost sight of you and is searching.':RUN.turn<=(m.kited||0)&&!B.ranged&&!B.boss&&!hasR('boots')?' Stung by your ranged attack: it lunges if you back away.':''):(B.boss||(m.st||'sleep')==='sleep')?' Asleep.':m.ai==='return'?' Gave up and is heading back.':m.st==='wander'?' Wandering. It has not noticed you.':' On guard. It has not noticed you.'}${m.stun?' Stunned.':m.sres>0?' Resisting stuns for now.':''}${m.burn?' Burning.':''}${m.poison?' Poisoned.':''}`}}
 if(!s&&seen[i]&&!itemAt(x,y)&&!(x===P.x&&y===P.y)){const d=(RUN.decor||[]).find(q=>q.x===x&&q.y===y);if(d)s=({bones:'Old bones. Just scenery.',skull:'A cracked skull. Just scenery.',candle:'A guttering candle.',mushroom:'Pale cave mushrooms.',crystal:'A cluster of glowing crystals.',crate:'A broken crate. Nothing inside.',barrel:'An empty barrel.',anvil:'A cold anvil.',chain:'A rusted chain.',books:'Mouldering books on a fallen shelf.'})[d.k]||''}
 if(!s){const w=RUN.warn.find(q=>q.x===x&&q.y===y);if(w){const rem=w.t-RUN.turn+1;s=`Marked ground: an attack lands here after ${rem===1?'your next move':rem+' more moves'}. Step off it.`}}
-if(!s&&vis[i]){const a=allyAt(x,y);if(a)s=a.pet?`Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}`:`Your thrall: ${a.hp}/${a.mhp} health, attack ${a.atk}.`}
+if(!s&&vis[i]){const a=allyAt(x,y);if(a)s=a.pet?`Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}`:`${a.big?'Your bone giant':a.src?`Your risen ${MON[a.src].n.toLowerCase()}`:'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def?`, defense ${a.def}`:''}.${a.big?' Giants cannot merge again.':''}`}
 if(!s&&x===P.x&&y===P.y)s=`You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i]===2&&canDescend()?(RUN.bossAlive?' The stairs are sealed.':' Press Space to descend.'):''}`;
-if(!s&&seen[i]){const o=itemAt(x,y);if(o)s=itemName(o);else if(tiles[i]===2)s=RUN.bossAlive?'Stairs down, sealed until the guardian falls.':'Stairs down. Stand on them and press Space.';else if(tiles[i]===4)s='Shallow water. It puts out flames.';else if(tiles[i]===6)s='Iron bars. They lift once the chamber is clear.';else if((RUN.special||[]).some(sp=>sp.k==='lock'&&sp.s===0&&sp.doors.indexOf(i)>=0))s='A raised portcullis hangs over this doorway. Step into the chamber and it drops.';else if(fstyle[i]===5)s='A flame vent. It flares every third turn: watch for the marked tiles.';else if(tiles[i]===5&&vis[i])s='This wall is cracked. Walk into it.';else if(trapAt(x,y)&&trapAt(x,y).seen)s='A spike trap.';else if(P.cls==='necro'&&(RUN.corpses||[]).some(c=>c.x===x&&c.y===y))s='A corpse. Raise dead can bring it back to fight for you.';else if(tiles[i]===3)s='Lava. Walking through it burns.'}
+if(!s&&seen[i]){const o=itemAt(x,y);if(o)s=itemName(o);else if(tiles[i]===2)s=RUN.bossAlive?'Stairs down, sealed until the guardian falls.':'Stairs down. Stand on them and press Space.';else if(tiles[i]===4)s='Shallow water. It puts out flames.';else if(tiles[i]===6)s='Iron bars. They lift once the chamber is clear.';else if((RUN.special||[]).some(sp=>sp.k==='lock'&&sp.s===0&&sp.doors.indexOf(i)>=0))s='A raised portcullis hangs over this doorway. Step into the chamber and it drops.';else if(fstyle[i]===5)s='A flame vent. It flares every third turn: watch for the marked tiles.';else if(tiles[i]===5&&vis[i])s='This wall is cracked. Walk into it.';else if(trapAt(x,y)&&trapAt(x,y).seen)s='A spike trap.';else if(P.cls==='necro'&&(RUN.corpses||[]).some(c=>c.x===x&&c.y===y)){const c=RUN.corpses.find(q=>q.x===x&&q.y===y),st=thrallStats(c);s=`${c.t?`A dead ${MON[c.t].n.toLowerCase()}${c.el?' (elite)':''}`:'A corpse'}. Raised, it would have ${st.hp} health and attack ${st.atk}.`}else if(tiles[i]===3)s='Lava. Walking through it burns.'}
 el.hidden=!s;el.textContent=s;
 }
 $('#mpack').innerHTML=PACK.map((p,i)=>`<button type="button" class="slot" data-k="${p.k}" aria-label="${p.n}"><span class="k">${i+1}</span><img src="${icon(p.spr)}" alt=""><span class="c" id="mpc_${p.k}">0</span></button>`).join('');
@@ -1869,7 +1905,7 @@ if(hasR('aegis'))st.push(`<span class="tag${P.aegis?'':' warn'}">Aegis ${P.aegis
 if(hasR('phoenix')&&!P.phoenixUsed)st.push('<span class="tag">Phoenix ready</span>');
 if(P.perks.last&&!P.lastUsed)st.push('<span class="tag">Last stand ready</span>');
 if(P.cls==='tamer'){for(const a of pets())st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);for(const q of RUN.petDown||[])st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1,q.t-RUN.turn)}</span>`)}
-else if(RUN.allies&&RUN.allies.length)st.push(`<span class="tag">${RUN.allies.length} thrall${RUN.allies.length>1?'s':''}</span>`);
+else if(RUN.allies&&RUN.allies.length){const g=RUN.allies.filter(a=>a.big).length,n=RUN.allies.length-g;if(n)st.push(`<span class="tag">${n} thrall${n>1?'s':''}</span>`);if(g)st.push(`<span class="tag">${g} bone giant${g>1?'s':''}</span>`)}
 if(P.perks.regen)st.push(`<span class="tag${P.regenLeft>0?'':' warn'}">Regeneration: ${P.regenLeft||0} left this floor</span>`);
 if(RUN.curses.length)st.push(`<span class="tag em-tag" title="${RUN.curses.map(id=>CURSES.find(c=>c.id===id).n).join(', ')}">${RUN.curses.length} curse${RUN.curses.length>1?'s':''} active</span>`);
 $('#status').innerHTML=st.join('');
@@ -1948,7 +1984,7 @@ if(flash>0){cx.globalAlpha=alpha*flash;cx.drawImage(s.w,-S/2,-S/2,S,S)}
 cx.restore();
 }
 function shadow(px,py,sc){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(px+TS/2,py+TS*.88,TS*.3*sc,TS*.09*sc,0,0,6.3);cx.fill()}
-function txt(s,x,y,col,size,alpha){cx.save();cx.globalAlpha=alpha==null?1:alpha;cx.font=`700 ${size}px "Pixelify Sans",Rubik,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.lineJoin='round';cx.strokeStyle='rgba(10,6,14,.92)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y);cx.restore()}
+function txt(s,x,y,col,size,alpha){cx.save();cx.globalAlpha=alpha==null?1:alpha;cx.font=`700 ${size}px Rubik,system-ui,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.lineJoin='round';cx.strokeStyle='rgba(10,6,14,.92)';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y);cx.restore()}
 function ent(e,t){
 const isP=e===P,B=isP?null:MON[e.t],el=!isP&&isElite(e),sc=B&&B.boss?B.sc:el?1.12:1;
 let px=OX+e._dx*TS,py=OY+e._dy*TS;
@@ -1977,7 +2013,7 @@ let px=OX+a._dx*TS,py=OY+a._dy*TS;
 if(a._bump){const p=(t-a._bump.t)/150;if(p>=1||p<0)a._bump=null;else{const k=Math.sin(p*Math.PI)*.3*TS;px+=a._bump.dx*k;py+=a._bump.dy*k}}
 const fl=a._flash?Math.max(0,1-(t-a._flash)/170):0;
 shadow(px,py,1);cx.strokeStyle='rgba(126,224,106,.8)';cx.lineWidth=Math.max(1.5,TS*.06);cx.beginPath();cx.ellipse(px+TS/2,py+TS*.86,TS*.36,TS*.12,0,0,6.3);cx.stroke();
-spr(a.t||'thrall',px,py,a.face<0,1,fl*.85,a.kind==='troll'?1.1:1);
+if(a.src&&!a.pet)spr(a.src,px,py,a.face<0,.92,Math.max(.5,fl*.85),1);else spr(a.t||'thrall',px,py-(a.big?TS*.15:0),a.face<0,1,a.big?Math.max(.2,fl*.85):fl*.85,a.big?1.35:a.kind==='troll'?1.1:1);
 if(a.hp<a.mhp){const w=TS*.8,h=Math.max(2,Math.round(TS*.09)),bx=px+TS*.1,by=py-h-2;cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(bx-1,by-1,w+2,h+2);cx.fillStyle='#7ee06a';cx.fillRect(bx,by,w*Math.max(0,a.hp/a.mhp),h)}
 }
 let lastT=0;
