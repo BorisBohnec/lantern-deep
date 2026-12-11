@@ -16,8 +16,8 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 - **Space** waits a turn (or takes the stairs). Nothing moves until you do, so let monsters walk into your reach and strike first
 - Mouse wheel or + / − to zoom
 - Click a tile to walk there, or hold the mouse button to keep walking toward the cursor
-- Q and E for your two abilities, 1–4 for items
-- New players get a short tutorial on the first floor; replay it from **Help**
+- Q and E for your two abilities; 1 drinks a healing flask, 2–4 use your belt (bombs, knives, vials, draughts, scrolls)
+- New players start on a practice floor that shows every trick; open it again from the **Tutorial** button at camp or in **Help**
 - Press **Help** in game for everything else
 
 ## Patch notes

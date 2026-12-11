@@ -2,6 +2,22 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 3.11: A belt full of tricks, smarter undead and a practice floor
+
+- **Tutorial**: a hand-made practice floor that walks through every tip, room by room. Open it from the **Tutorial** button at camp or in Help; your current run waits until you are done. The tips now have a **Back** button. New players start there.
+- **Pyromancer**: Firebolt needs no aiming, it hits the nearest foe you can see, and deals your spell power + 2. Charges now grow with you: 4 at level 1 and one more every level, so late in a run you can nearly spam it.
+- **Berserker**: new Rage. Every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage it fades by 1 each turn.
+- **Rogue**: Shadowstep takes no time. Nothing moves before you act again, so you can step in and strike first. It recharges in 11 turns (was 6), and the Rogue is back to 26 health.
+- Vent halls are back to the full checkerboard: wait for the flare to pass or run through and take the burn.
+- Puzzles are a little harder: the boulder and the weighing-room crates can no longer be pushed straight onto their plates, the ember island crates come in from the side, and the rune chamber has four runes and stings on a wrong step. Every one is checked to be solvable.
+- About half of all crates rattle: they hold gold, a flask or a belt item that spills out when you smash them. Bombs and keg blasts cave in cracked walls.
+- Slots 2 to 4 are now a **belt** that holds any three kinds of item. New items: **fire bombs** (throw within 4 tiles, they blow after your next move), **throwing knives** (1.5x your attack at range, bundles of 3), **frost vials** (freeze every foe within 2 tiles for 2 turns), **ironbark draughts** (half damage for 6 turns) and **fire oil** (your next 6 hits burn). Scrolls fit on the belt too. You find about one belt item per floor, chests and crates hold them, and every run starts with a fire bomb. With a full belt you can swap.
+- Merchants: flasks never run out, each merchant now carries six kinds of goods plus often a **heart crystal** (+10 max health) and two relics, so there is plenty to spend gold on.
+- **Necromancer**: thralls go after whatever you hit and keep at it until it dies. Raise dead now doubles as orders: aim at an empty spot to send your thralls to guard it, at yourself to call them back, or at a thrall to release it (no charge). Undead walk through you in corridors and spread out to surround their target. Up to 4 thralls (Legion: 6), each a bit weaker. Thralls take damage from bombs, blasts and spike traps.
+- **Colossus** no longer mends bone giants every turn: giants mend 3 health whenever they slay a foe.
+- **Beast Tamer**: tamed beasts join at full health; remains come back at half. A companion on your tile now takes every hit meant for you. Beasts cower after your companion's finishing blows too, and you can tame a cowering beast even while Tame is recharging. Beast whisperer now gives a 4th tame per floor instead of healing. Companions ignore bombs and blasts.
+- The bat companion is no longer immortal: it heals a quarter of the damage it bites (was half) and is a little slower and frailer.
+
 ## Version 3.10: Crates, kegs and a wilder Beast Tamer
 
 - Movable objects everywhere. **Crates**: push one into lava to make a bridge, onto a spike trap or vent to jam it, or into a monster to slam and stun it. A stuck crate breaks after two hits, so you can never wall yourself in. **Powder kegs**: push them around; if one cannot move (a wall or a monster in the way) you light the fuse and it blows after your next move. Fire and blasts set kegs off, and one keg can set off the next.

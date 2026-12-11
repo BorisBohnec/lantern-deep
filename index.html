@@ -113,6 +113,9 @@ header button{min-height:36px;padding:6px 14px}
 #aimbar #aimgo{background:#c2552f;border-color:#e07a4f;color:#fff}
 #toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:calc(100% - 24px);background:rgba(27,20,32,.96);border:1px solid #8a6a3a;border-radius:10px;padding:8px 14px;font-size:15px;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
+.tutcall{display:flex;align-items:center;gap:12px;justify-content:space-between;background:rgba(255,209,102,.08);border:1px solid #8a6a3a;border-radius:10px;padding:10px 14px;margin:8px 0}
+.tutcall button{flex:none}
+@media (max-width:600px){.tutcall{flex-direction:column;align-items:stretch}}
 body.aiming #coach{display:none}
 .pack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .slot{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;min-height:0}
@@ -120,6 +123,10 @@ body.aiming #coach{display:none}
 .slot .k{position:absolute;left:6px;top:3px}
 .slot .c{position:absolute;right:7px;bottom:2px;font:700 16px Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
 .slot.empty img,.slot.empty .c{opacity:.3}
+.slot.aimed{border-color:var(--hi);box-shadow:0 0 0 2px rgba(255,217,168,.5)}
+.swaps{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.swaps button{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left}
+.swaps img{width:28px;height:28px;image-rendering:pixelated}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags:empty{display:none}
 .tag{font-size:14px;padding:3px 9px;border-radius:999px;background:#1f2d28;border:1px solid #2f5a49;color:#bdf3dc;white-space:nowrap}
@@ -367,7 +374,7 @@ header .bn{display:inline}
 <dl class="stats" id="stats"></dl>
 <p class="lbl">Abilities</p>
 <div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div><p class="psv" id="abP"></p>
-<p class="lbl">Pack</p>
+<p class="lbl">Flask and belt</p>
 <div class="pack" id="pack"></div>
 <p class="lbl">Relics</p>
 <div class="tags" id="relics"></div>
@@ -452,6 +459,7 @@ Object.assign(SPR,{"lancer":["..........x.","....www...x.","...wkwkw..a.","...ww
 Object.assign(SPR,{tamer:['....NNNN....','...NnnnnN...','..Nnskskn...','..Nnssssn...','..eeeeeee...','.eGGGGGGGe.a','s.GGzGGzGG.a','s.GGGnnGGGa.','..GGGGGGGa..','...GG..GG.a.','...NN..NN...','..NNN..NNN..'],wolf:['............','.........m.m','........mmmm','M......mmymk','MM.mmmmmmmmm','.Mmmmmmmmmww','..mMmmmmmMw.','..mmwwwwwmm.','..mm.m..m.mm','..m..m..m..m','..M..M..M..M','............']});
 Object.assign(SPR,{boulder:['..MMMM..','.MmmmmM.','MmmwmmmM','MmmmmmMM','MmmmmMMM','MMmmMMMM','.MMMMMM.','........'],tablet:['..MMMM..','.MmmmmM.','.MkmkmM.','.MmmmmM.','.MkmkmM.','.MmmmmM.','.MmmmmM.','MMMMMMMM']});
 Object.assign(SPR,{keg:['........','..NNNN..','.NrrrrN.','.nnnnnn.','.nnkknn.','.NrrrrN.','..NNNN..','........'],cratei:['MMMMMMMM','MnnnnnnM','MnNnnNnM','MnnNNnnM','MnnNNnnM','MnNnnNnM','MnnnnnnM','MMMMMMMM']});
+Object.assign(SPR,{bomb:['......y.','.....o..','....n...','..MMMM..','.MMmMMM.','.MMMMMM.','.MMMMMM.','..MMMM..'],knives:['..m.m.m.','..m.m.m.','..m.m.m.','..m.m.m.','..y.y.y.','..n.n.n.','..n.n.n.','........'],frost:['...ww...','...MM...','..wccw..','.wcbcbw.','.wbcccw.','.wcccbw.','..wwww..','........'],bark:['...nn...','...NN...','..wGGw..','.wGnGGw.','.wGGnGw.','.wGGGGw.','..wwww..','........'],oil:['...rr...','...ww...','..wyyw..','.woyoow.','.wooyow.','.woooow.','..wwww..','........']});
 Object.assign(SPR,{petbones:['........','.w....w.','..wwww..','.rrRrrr.','..wyww..','.w.ww.w.','w......w','........']});
 Object.assign(SPR,{books:['........','.r.b....','.rybg...','.rybgr..','nnnnnnn.','.bgrry..','.bgrry..','NNNNNNN.']});
 Object.assign(SPR,{scrollF:rc('scroll',{k:'r'}),scrollB:rc('scroll',{k:'b'}),scrollM:rc('scroll',{k:'G'}),fountainDry:rc('fountain',{c:'M'}),
@@ -513,25 +521,26 @@ thorned:{n:'Thorned',d:'hurts you when you hit it',c:'#c58cff'},
 };
 const CLASSES={
 knight:{n:'Knight',hp:30,atk:3,def:2,crit:.05,dodge:0,vis:6,abs:['bash','charge'],cost:0,pas:'Bulwark: +1 attack for every 2 points of defense.'},
-rogue:{n:'Rogue',hp:28,atk:5,def:1,crit:.2,dodge:.15,vis:7,abs:['smoke','step'],cost:80,pas:'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'},
-pyro:{n:'Pyromancer',hp:24,atk:4,def:1,crit:.05,dodge:.05,vis:6,abs:['bolt','ball'],cost:150,sp:7,pas:'Spells share charges, which refill on new floors, at fountains and on level-up; slaying an elite restores one. Spell power grows by 2 each level.'},
-berserker:{n:'Berserker',hp:30,atk:5,def:0,crit:.05,dodge:0,vis:6,abs:['leap','whirl'],cost:200,pas:'Rage: +1 attack for every 20% health you are missing.'},
-necro:{n:'Necromancer',hp:27,atk:3,def:1,crit:.05,dodge:.05,vis:6,abs:['raise','merge'],cost:250,sp:6,pas:'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command three at most. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'},
+rogue:{n:'Rogue',hp:26,atk:5,def:1,crit:.2,dodge:.15,vis:7,abs:['smoke','step'],cost:80,pas:'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'},
+pyro:{n:'Pyromancer',hp:24,atk:4,def:1,crit:.05,dodge:.05,vis:6,abs:['bolt','ball'],cost:150,sp:7,pas:'Spells share charges: 4 at level 1 and one more every level, so late in a run you can nearly spam Firebolt. They refill on new floors and at fountains, you gain one on level-up, and slaying an elite restores one. Spell power grows by 2 each level.'},
+berserker:{n:'Berserker',hp:30,atk:5,def:0,crit:.05,dodge:0,vis:6,abs:['leap','whirl'],cost:200,pas:'Rage: every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage, rage fades by 1 each turn.'},
+necro:{n:'Necromancer',hp:27,atk:3,def:1,crit:.05,dodge:.05,vis:6,abs:['raise','merge'],cost:250,sp:6,pas:'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command four at most. Thralls chase whatever you hit until it dies, and you can send them to guard a spot. Blasts and traps hurt them. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'},
 tamer:{n:'Beast tamer',hp:26,atk:3,def:1,crit:.05,dodge:.08,vis:6,abs:['sic','tame'],cost:300,pas:'Starts with a wolf. Your companion grows as you level and can share your tile to fight beside you in corridors. If it falls, Tame its remains to bring it back weaker. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can Tame it. Your hits deal 25% more to foes next to your companion.'},
 };
 const ABIL={
 bash:{n:'Shield bash',d:'Hit every adjacent foe for 1.5x damage and stun it for 1 turn.',cd:8,tg:'none'},
 charge:{n:'Charge',d:'Aim along a straight line up to 5 tiles and rush there. A foe in the way takes 1.5x damage and is knocked back.',cd:8,tg:'line',r:5},
 smoke:{n:'Smoke bomb',d:'Stun foes within 3 tiles for 2 turns.',cd:8,tg:'none'},
-step:{n:'Shadowstep',d:'Aim at a visible tile up to 5 away and reappear there. Your next hit is critical.',cd:6,tg:'tile',r:5},
-bolt:{n:'Firebolt',d:'Aim at a foe within 8 tiles: your spell power in damage, ignoring armour, and it burns. 1 charge.',cd:1,tg:'foe',r:8,ch:1,charges:4},
+step:{n:'Shadowstep',d:'Aim at a visible tile up to 5 away and reappear there. It takes no time: nothing else moves before you act again. Your next hit is critical.',cd:11,tg:'tile',r:5},
+bolt:{n:'Firebolt',d:'No aiming: hurls fire at the nearest foe you can see within 8 tiles for 1.2x your spell power + 2, ignoring armour, and it burns. 1 charge.',cd:1,tg:'none',r:8,ch:1,charges:4},
 ball:{n:'Fireball',d:'Aim at a tile within 7: blasts the 3 by 3 area around it for 75% of your spell power and sets it burning. 2 charges.',cd:2,tg:'area',r:7,ch:2},
 leap:{n:'Leap',d:'Aim at a foe up to 5 tiles away: land beside it, hit for 1.5x damage and stun it for 1 turn.',cd:6,tg:'foe',r:5},
 whirl:{n:'Whirlwind',d:'Hit every foe around you, diagonals included. Costs 3 health, which feeds your rage.',cd:4,tg:'none'},
-raise:{n:'Raise dead',d:'Aim at a corpse within 5 tiles. It rises as a skeleton as strong as the foe it was: an orc makes a far tougher thrall than a rat. 1 charge.',cd:1,tg:'corpse',r:5,ch:1},
+raise:{n:'Raise dead',d:'Aim at a corpse within 5 tiles to raise it (1 charge): it rises as a skeleton as strong as the foe it was. Aim at an empty spot to send your thralls there to guard it, at yourself to call them back, or at a thrall to release it. Commands cost no charge.',cd:1,tg:'corpse',r:5,ch:1},
 merge:{n:'Bone merge',d:'Fuse every ordinary thrall into one bone giant: as strong as the best of them plus a share of the rest, fully healed. Foes next to a giant attack it first. Giants cannot merge again.',cd:5,tg:'none'},
+item_bomb:{n:'Fire bomb',d:'',cd:0,tg:'area',r:4},item_knives:{n:'Throwing knives',d:'',cd:0,tg:'foe',r:5},
 sic:{n:"Sic 'em",d:'Aim at a foe you can see within 6 tiles: every companion dashes to it from wherever it is and bites for 1.5x damage.',cd:5,tg:'foe',r:6},
-tame:{n:'Tame',d:'3 uses per floor. Aim at an adjacent beast below 40% health (rat, bat, spider, hellhound, slime or troll), or one cowering after your finishing blow. It becomes your companion, replacing the old one. A freshly tamed beast starts at half health. Or aim at your fallen companion\'s remains to bring it back, 20% weaker each time.',cd:4,tg:'foe',r:1},
+tame:{n:'Tame',d:'3 uses per floor. Aim at an adjacent beast below 40% health (rat, bat, spider, hellhound, slime or troll), or one cowering after a finishing blow (that works even while Tame recharges). It joins you at full health, replacing your old companion. Or aim at your fallen companion\'s remains to bring it back at half health, 20% weaker each time.',cd:4,tg:'foe',r:1},
 drain:{n:'Life drain',d:'Aim at a foe within 5 tiles: your spell power in damage, ignoring armour, and you heal for half of it.',cd:3,tg:'foe',r:5},
 };
 const PERKS=[
@@ -567,11 +576,11 @@ const PERKS=[
 {id:'feral',cls:'tamer',n:'Feral command',d:"Sic 'em recharges 1 turn faster and stuns its target for 1 turn.",max:1},
 {id:'packgear',cls:'tamer',n:'Pack gear',d:'Every beast you tame or bring back gets two random pieces of your kit: part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',max:1},
 {id:'packlord',cls:'tamer',n:'Pack leader',d:'Keep two companions: taming adds one instead of replacing.',max:1},
-{id:'whisper',cls:'tamer',n:'Beast whisperer',d:'Tame works below 60% health, and each tame heals you for 8.',max:1},
-{id:'legion',cls:'necro',n:'Legion',d:'Command up to 5 thralls instead of 3.',max:1},
+{id:'whisper',cls:'tamer',n:'Beast whisperer',d:'Tame works on beasts below 60% health, and you get 4 tames per floor instead of 3.',max:1,ap:p=>{p.tameCh=(p.tameCh|0)+1}},
+{id:'legion',cls:'necro',n:'Legion',d:'Command up to 6 thralls instead of 4.',max:1},
 {id:'bonelord',cls:'necro',n:'Bone lord',d:'Thralls you raise have 50% more health and attack.',max:1},
 {id:'ossuary',cls:'necro',n:'Ossuary',d:'+2 bone charges per floor.',max:1,ap:p=>{p.charges+=2}},
-{id:'colossus',cls:'necro',n:'Colossus',d:'Bone giants have 30% more health and attack and mend 1 health every turn.',max:1},
+{id:'colossus',cls:'necro',n:'Colossus',d:'Bone giants have 30% more health and attack, and mend 3 health each time they slay a foe.',max:1},
 {id:'grave',cls:'necro',n:'Grave power',d:'+3 spell power.',max:2,ap:p=>{p.sp+=3}},
 ];
 const RELICS=[
@@ -604,7 +613,7 @@ const RELICS=[
 {id:'ward',n:'Ward stone',ic:'gem',d:'Immune to poison and burning.',cost:40},
 {id:'torc',n:"Berserker's torc",ic:'ring3',d:'+1 attack for every 10% health you are missing.',cost:60},
 {id:'thornc',n:'Thorn crown',ic:'crown2',d:'Foes that hit you in melee take 4 damage. -1 defense.',cost:40},
-{id:'scrollc',n:'Scroll case',ic:'tome2',d:'An extra scroll waits on every floor.',cost:40},
+{id:'scrollc',n:'Scroll case',ic:'tome2',d:'An extra belt item (bomb, knives, vial, draught or scroll) waits on every floor.',cost:40},
 {id:'heart2',n:'Second heart',ic:'heart2',d:'Heal 25% of your health on every new floor.',cost:50},
 {id:'bloodgem',n:'Blood gem',ic:'gem2',d:'Criticals heal you for 3.',cost:50},
 ];
@@ -666,12 +675,18 @@ const FEATS=[
 ];
 const SHOP=[
 {k:'potion',n:'Healing flask',d:'Heals about a third of your health and cures poison and burning.',c:18,spr:'potion'},
+{k:'bomb',n:'Fire bomb',d:'Throw it within 4 tiles. It explodes after your next move.',c:24,spr:'bomb'},
+{k:'knives',n:'Throwing knives (3)',d:'Throw at a foe within 5 tiles for 1.5x your attack.',c:22,spr:'knives'},
+{k:'frost',n:'Frost vial',d:'Freezes every foe within 2 tiles for 2 turns.',c:26,spr:'frost'},
+{k:'bark',n:'Ironbark draught',d:'Take half damage for 6 turns.',c:30,spr:'bark'},
+{k:'oil',n:'Fire oil',d:'Your next 6 hits deal 3 more damage and burn.',c:22,spr:'oil'},
 {k:'flame',n:'Scroll of flames',d:'Every foe in sight takes heavy fire damage and burns for 3 turns.',c:28,spr:'scrollF'},
-{k:'blink',n:'Scroll of vanishing',d:'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',c:22,spr:'scrollB'},
+{k:'blink',n:'Scroll of vanishing',d:'Escape: you vanish to a safe spot and every hunter loses track of you.',c:22,spr:'scrollB'},
 {k:'map',n:'Scroll of mapping',d:'Reveals the floor, the stairs, every trap and every hidden room.',c:20,spr:'scrollM'},
 {k:'whet',n:'Whetstone',d:'+1 attack for the rest of this run.',c:45,spr:'sword'},
 {k:'plate',n:'Plate rivets',d:'+1 defense for the rest of this run.',c:45,spr:'shield'},
 {k:'feast',n:'Hearty stew',d:'+6 max health and heal 6.',c:40,spr:'stew'},
+{k:'heart',n:'Heart crystal',d:'+10 max health for the rest of this run, and heal 10.',c:100,spr:'heart'},
 ];
 const PACK=[
 {k:'potion',n:'Healing flask',d:'Heals about a third of your health and cures poison and burning.',spr:'potion'},
@@ -679,8 +694,27 @@ const PACK=[
 {k:'blink',n:'Scroll of vanishing',d:'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',spr:'scrollB'},
 {k:'map',n:'Scroll of mapping',d:'Reveals the floor, the stairs, every trap and every hidden room.',spr:'scrollM'},
 ];
-const PK=Object.fromEntries(PACK.map(p=>[p.k,p]));
-const ISPR={crate:'cratei',keg:'keg',boulder:'boulder',tablet:'tablet',potion:'potion',flame:'scrollF',blink:'scrollB',map:'scrollM',gold:'gold',chest:'chest',lockchest:'lockchest',key:'key',altar:'altar',weapon:'sword',armor:'shield',merchant:'merchant'};
+const BELT={
+flame:{n:'Scroll of flames',d:'Every foe in sight takes heavy fire damage and burns for 3 turns. It sets off powder kegs too.',spr:'scrollF',max:5},
+blink:{n:'Scroll of vanishing',d:'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',spr:'scrollB',max:5},
+map:{n:'Scroll of mapping',d:'Reveals the floor, the stairs, every trap and every hidden room.',spr:'scrollM',max:5},
+bomb:{n:'Fire bomb',d:'Throw it at a spot within 4 tiles you can see. It explodes after your next move and hurts everything around it, you included.',spr:'bomb',max:5,aim:'area',r:4},
+knives:{n:'Throwing knives',d:'Throw one at a foe within 5 tiles you can see: 1.5x your attack and it never misses. They come in bundles of 3.',spr:'knives',max:9,aim:'foe',r:5,pick:3},
+frost:{n:'Frost vial',d:'Shatter it at your feet: every foe within 2 tiles freezes solid for 2 turns (guardians for 1).',spr:'frost',max:5},
+bark:{n:'Ironbark draught',d:'For the next 6 turns you take half damage from everything.',spr:'bark',max:5},
+oil:{n:'Fire oil',d:'Coat your weapon: your next 6 melee hits deal 3 more damage and set foes on fire.',spr:'oil',max:5}};
+const PK=Object.assign({potion:PACK[0]},BELT);
+const randBelt=()=>pick(['bomb','bomb','knives','knives','frost','bark','oil','flame','blink','map']);
+function beltIdx(k){return (RUN.belt||[]).indexOf(k)}
+function beltClean(){RUN.belt=RUN.belt||[null,null,null];for(let i=0;i<3;i++){const k=RUN.belt[i];if(k&&!((RUN.pack[k]|0)>0))RUN.belt[i]=null}}
+function beltRoom(k){if(k==='potion')return 9-(RUN.pack.potion|0);beltClean();const i=beltIdx(k);if(i>=0)return BELT[k].max-(RUN.pack[k]|0);return RUN.belt.indexOf(null)>=0?BELT[k].max:0}
+function beltAdd(k,n){if(k==='potion'){const a=Math.min(n,9-(RUN.pack.potion|0));RUN.pack.potion=(RUN.pack.potion|0)+a;return a}beltClean();let i=beltIdx(k);if(i<0){i=RUN.belt.indexOf(null);if(i<0)return 0;RUN.belt[i]=k;RUN.pack[k]=0}const a=Math.min(n,BELT[k].max-(RUN.pack[k]|0));RUN.pack[k]=(RUN.pack[k]|0)+a;return a}
+function giveItem(k,n,x,y){const got=beltAdd(k,n||1);if(got>0){log(`You get ${got>1?got+' ':'a '}${PK[k].n.toLowerCase()}.`,'good');return}RUN.items.push({k,x,y,n:n||1});log(`Your belt is full: the ${PK[k].n.toLowerCase()} drops to the floor.`,'info')}
+let swapItem=null;
+function openSwap(o){swapItem=o;cancelWalk();if(typeof stopHold==='function')stopHold();const B=BELT[o.k];
+openModal('swap',`<h2>Your belt is full</h2><p class="mute">You found ${o.n>1?o.n+' ':'a '}<b>${B.n.toLowerCase()}</b>: ${B.d}</p><p>Swap it for one of these? The one you drop stays here on the floor.</p><div class="swaps">${RUN.belt.map((k,i)=>k?`<button type="button" data-swapi="${i}"><img src="${icon(BELT[k].spr)}" alt=""> Drop ${BELT[k].n.toLowerCase()} (${RUN.pack[k]|0})</button>`:'').join('')}</div><div class="foot"><button type="button" class="go" data-close>Leave it</button></div>`)}
+function doSwap(i){const o=swapItem;swapItem=null;if(!o||RUN.items.indexOf(o)<0){closeModal();return}const old=RUN.belt[i],n=RUN.pack[old]|0;RUN.pack[old]=0;RUN.belt[i]=null;removeItem(o);beltAdd(o.k,o.n||BELT[o.k].pick||1);RUN.items.push({k:old,x:P.x,y:P.y,n,left:RUN.turn});log(`You drop the ${BELT[old].n.toLowerCase()} and take the ${BELT[o.k].n.toLowerCase()}.`,'info');saveRun(false);closeModal()}
+const ISPR={bomb:'bomb',knives:'knives',frost:'frost',bark:'bark',oil:'oil',crate:'cratei',keg:'keg',boulder:'boulder',tablet:'tablet',potion:'potion',flame:'scrollF',blink:'scrollB',map:'scrollM',gold:'gold',chest:'chest',lockchest:'lockchest',key:'key',altar:'altar',weapon:'sword',armor:'shield',merchant:'merchant'};
 const WN=['','Short sword','Broadsword','War axe','Runed blade','Kingsbane'];
 const AN=['','Leather jerkin','Chain shirt','Scale coat','Plate harness','Hollow mail'];
 const BLOCKABLE={melee:1,ability:1,fire:1,blast:1,spell:1,ally:1};
@@ -714,7 +748,7 @@ const heatOf=list=>list.reduce((a,id)=>a+((CURSES.find(c=>c.id===id)||{}).h||0),
 const isElite=m=>!!(m.afx&&m.afx.length);
 const isBoss=m=>!!MON[m.t].boss;
 function defP(){let d=P.def+P.armor;if(P.cls==='necro'&&RUN&&RUN.allies)d+=Math.min(2,RUN.allies.filter(a=>!a.dead&&!a.pet).length);if(hasR('tower'))d+=2;if(hasR('thornc'))d-=1;if(P.perks.unstop&&P.hp<P.mhp/2)d+=3;return Math.max(0,d)}
-function atkP(){let a=P.atk+P.weapon;if(hasR('whet'))a+=2;const df=defP();a+=Math.floor(df*((P.cls==='knight'?.5:0)+(hasR('bulwark')?.5:0)));const miss=Math.max(0,1-P.hp/P.mhp);if(P.cls==='berserker')a+=Math.floor(miss/.2);if(hasR('torc'))a+=Math.floor(miss*10);if(hasR('bloodlust'))a+=RUN.floorKills||0;return a}
+function atkP(){let a=P.atk+P.weapon;if(hasR('whet'))a+=2;const df=defP();a+=Math.floor(df*((P.cls==='knight'?.5:0)+(hasR('bulwark')?.5:0)));const miss=Math.max(0,1-P.hp/P.mhp);if(P.cls==='berserker')a+=P.rage|0;if(hasR('torc'))a+=Math.floor(miss*10);if(hasR('bloodlust'))a+=RUN.floorKills||0;return a}
 const dmgMul=m=>(hasR('glass')?1.6:1)*(hasR('hunter')&&m&&(isElite(m)||isBoss(m))?1.5:1)*(P&&P.cls==='tamer'&&m&&RUN&&(RUN.allies||[]).some(a=>a.pet&&!a.dead&&man(a,m)===1&&!(a.x===P.x&&a.y===P.y))?1.25:1);
 const grim=()=>hasR('grimoire')?1.5:1;
 const critP=()=>P.crit+(hasR('lucky')?.1:0);
@@ -725,7 +759,8 @@ const roll=a=>Math.max(1,Math.round(a*(.8+R()*.4)));
 const need=l=>8+l*9;
 const emMult=()=>(1+.15*(RUN.heat||0))*(P.perks.ember?1.3:1)*(hasR('crown')?1.6:1);
 const usesCh=()=>P.cls==='pyro'||P.cls==='necro';
-const maxCh=()=>4+(P.perks.focus&&P.cls==='pyro'?P.perks.focus:0)+(P.perks.ewell?2:0)+(P.perks.ossuary?2:0)+(hasR('hourglass')?2:0)+(META.up.reserve||0);
+const PYV=()=>(typeof window!=='undefined'&&window.__pyroV)||'lvl';
+const maxCh=()=>(P.cls==='pyro'&&PYV()!=='kill'?P.lvl-1:0)+4+(P.perks.focus&&P.cls==='pyro'?P.perks.focus:0)+(P.perks.ewell?2:0)+(P.perks.ossuary?2:0)+(hasR('hourglass')?2:0)+(META.up.reserve||0);
 const abilCd=a=>{const A=ABIL[a];if(A.ch)return A.cd;let c=A.cd-(P.perks.focus||0)-((P.perks.bastion2&&a==='charge')||(P.perks.ghost&&(a==='step'||a==='smoke'))||(P.perks.feral&&a==='sic')?(a==='sic'?1:2):0);if(hasR('hourglass'))c=Math.ceil(c/2);return Math.max(2,c)};
 const nm=m=>{const B=MON[m.t];if(B.boss)return B.n.replace(/^The /,'the ');return 'the '+(isElite(m)?AFX[m.afx[0]].n.toLowerCase()+' ':'')+B.n.toLowerCase()};
 const perkD=p=>(p.dp&&P&&P.cls==='pyro')?p.dp:p.d;
@@ -738,7 +773,7 @@ const mkAltar=()=>{const kind=R()<.5?'blood':'gold';return{k:'altar',kind,relic:
 
 /* ---------- saving ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){let s;try{s=JSON.stringify(v);localStorage.setItem(k,s)}catch(e){}try{if(window.__ldDesk&&s!=null)Neutralino.storage.setData(k,s).catch(()=>{})}catch(e){}}};
-const GAMEVER='3.10';
+const GAMEVER='3.11';
 function freshMeta(){return{v:2,tut:0,seenVer:GAMEVER,embers:0,up:{},unlocked:{knight:1},cls:'knight',relicsUnlocked:[],curses:[],cursesOpen:0,heat:0,heatMax:0,best:{},bestWave:{},bestEndless:0,wonWith:{},feats:{},stats:{runs:0,wins:0,best:0,kills:0,secrets:0},savedAt:0}}
 function fixMeta(m){
 const hadTut=!!m&&typeof m==='object'&&'tut' in m,hadVer=!!m&&typeof m==='object'&&'seenVer' in m;
@@ -858,7 +893,18 @@ RUN.mons=[];RUN.items=[];RUN.warn=[];RUN.decor=[];RUN.traps=[];RUN.corpses=[];RU
 const bi=bioNow();
 const carve=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(inb(i,j))tiles[I(i,j)]=v==null?1:v};
 const deco=(x,y,k)=>{if(inb(x,y)&&tiles[I(x,y)]===1&&!RUN.decor.some(d=>d.x===x&&d.y===y))RUN.decor.push({x,y,k})};
-if(RUN.mode==='arena'){
+if(RUN.mode==='tutorial'){
+carve(2,11,7,7);carve(9,14,3,1);carve(12,11,7,7);carve(19,14,3,1);carve(22,11,7,7);carve(29,14,3,1);carve(32,11,7,7);carve(39,14,3,1);carve(42,11,5,7);
+tiles[I(45,14)]=2;P.x=4;P.y=14;
+for(const [x,y] of [[2,11],[8,11],[2,17],[8,17],[12,11],[18,17],[32,11],[38,17],[42,11],[46,17]])deco(x,y,'candle');
+const rat=addMon('rat',17,14);rat.st='guard';const gob=addMon('goblin',17,12);gob.st='guard';
+const vents=[];for(let y=11;y<18;y++)for(let x=22;x<29;x++)if((x+y)%2===0&&!(y===14&&(x===22||x===28))){vents.push(I(x,y));fstyle[I(x,y)]=5}
+RUN.special.push({k:'vent',id:1,x:22,y:11,w:7,h:7,vents,ph:0});
+for(const [x,y] of [[36,12],[36,16]]){const d=addMon('skel',x,y,1);d.dummy=1;d.mhp=d.hp=80;d.atk=0;d.sp=0;d.st='statue';d.awake=1}
+RUN.items.push({k:'bomb',x:33,y:12,n:1},{k:'keg',x:35,y:14},{k:'crate',x:40,y:14},{k:'chest',x:44,y:12},{k:'potion',x:34,y:16});
+for(let y=11;y<18;y++)for(let x=42;x<47;x++)fstyle[I(x,y)]=2;
+RUN.rooms.push({x:2,y:11,w:7,h:7,n:'the first room. Move, zoom and get your bearings',seen:0},{x:12,y:11,w:7,h:7,n:'a room with a rat and a goblin. Let them come to you',seen:0},{x:22,y:11,w:7,h:7,n:'a vent hall. Watch the red tiles',seen:0},{x:32,y:11,w:7,h:7,n:'the training yard. Try your abilities and your belt on the dummies',seen:0},{x:42,y:11,w:5,h:7,n:'the last room. The stairs end the tutorial',seen:0});
+}else if(RUN.mode==='arena'){
 carve(6,3,36,24);
 for(const [x,y] of [[12,8],[34,8],[12,20],[34,20]])carve(x,y,2,2,0);
 for(const [x,y] of [[23,9],[24,20]])tiles[I(x,y)]=0;
@@ -923,13 +969,13 @@ const put=(o,inner)=>{const p=spot(0,inner);if(p){o.x=p.x;o.y=p.y;RUN.items.push
 const putIn=(r,o,inner)=>{const p=spotIn([r],0,inner);if(p){o.x=p.x;o.y=p.y;RUN.items.push(o);return true}return false};
 let pots=curse('barren')?(R()<.5?1:0):ri(0,1)+(f%2);if(hasR('kit'))pots++;
 for(let i=pots;i>0;i--)put({k:'potion'});
-for(let i=ri(0,1)+(hasR('scrollc')?1:0);i>0;i--)put({k:pick(['flame','blink','blink','map'])});
+for(let i=ri(0,1)+(f%2?0:1)+(hasR('scrollc')?1:0);i>0;i--){const k=randBelt();put({k,n:BELT[k].pick||1})}
 for(let i=ri(0,2);i>0;i--)put({k:'gold',v:ri(4,9)+f*2});
 if(R()<.2)put({k:'weapon',v:gear(f)});
 if(R()<.2)put({k:'armor',v:armo(f)});
 if(R()<.3)put({k:'chest'},1);
 if(f>=2&&R()<.3&&!curse('barren'))put({k:'fountain'},1);
-if(f===2||f===5||f===8||(f>10&&f%3===0)){const mo={k:'merchant',relics:offerRelics(1),stock:mkStock()};const sr=shuffle(rooms.slice(1).filter(r=>!r.theme&&r.w*r.h>=12&&r.w*r.h<=48&&r.w>=4&&r.h>=4&&!inRm2(r,st.x,st.y))).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
+if(f===2||f===5||f===8||(f>10&&f%3===0)){const mo={k:'merchant',relics:offerRelics(2),stock:mkStock()};const sr=shuffle(rooms.slice(1).filter(r=>!r.theme&&r.w*r.h>=12&&r.w*r.h<=48&&r.w>=4&&r.h>=4&&!inRm2(r,st.x,st.y))).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
 if(sr&&putIn(sr,mo,1)){sr.theme='shop'}else put(mo,1)}
 if(f>=2&&R()<.25){const a=mkAltar();if(a.relic)put(a,1)}
 if(f>=2&&R()<.25){put({k:'lockchest'},1);put({k:'key'})}
@@ -964,10 +1010,10 @@ RUN.mons=RUN.mons.filter(m=>!inRm(r,m.x,m.y));RUN.special.push({k:'lock',id,x:r.
 if(ty==='vent'){const doors=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)if(tiles[I(x,y)]===1&&DIRS.some(([dx,dy])=>{const qx=x+dx,qy=y+dy;return inb(qx,qy)&&!inRm(r,qx,qy)&&tiles[I(qx,qy)]!==0}))doors.push(I(x,y));
 const lane=new Set(doors);for(let a=0;a<doors.length;a++){const pv=new Map([[doors[a],-1]]),q=[doors[a]];for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i-x)/MW;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(!inRm(r,nx,ny))continue;const j=I(nx,ny);if(pv.has(j)||tiles[j]!==1)continue;pv.set(j,i);q.push(j)}}
 for(let b=a+1;b<doors.length;b++){let i=doors[b];if(!pv.has(i))continue;while(i>=0){lane.add(i);i=pv.get(i)}}}
-const vents=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){const i=I(x,y);if(tiles[i]===1&&(x+y)%2===0&&!lane.has(i)&&!itemAt(x,y)){vents.push(i);fstyle[i]=5}}
+const vents=[];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){const i=I(x,y);if(tiles[i]===1&&(x+y)%2===0&&!itemAt(x,y)){vents.push(i);fstyle[i]=5}}
 if(vents.length<6){for(const i of vents)fstyle[i]=0;return false}RUN.traps=RUN.traps.filter(t=>!inRm(r,t.x,t.y));
-RUN.special.push({k:'vent',id,x:r.x,y:r.y,w:r.w,h:r.h,vents,ph:ri(0,2)});RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a vent-scarred hall. The vents flare every third turn; the bare stone path through it is safe. Lure monsters onto the vents',seen:0});
-{const vs=new Set(vents);for(let t=0;t<60;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2),i=I(x,y);if(tiles[i]!==1||vs.has(i)||lane.has(i)||itemAt(x,y))continue;RUN.items.push({k:'chest',x,y});break}}return true}
+RUN.special.push({k:'vent',id,x:r.x,y:r.y,w:r.w,h:r.h,vents,ph:ri(0,2)});RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a vent-scarred hall. The vents flare every third turn: wait for them to die down, or run and take the burn. Lure monsters onto them',seen:0});
+{const vs=new Set(vents);for(let t=0;t<60;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2),i=I(x,y);if(tiles[i]!==1||vs.has(i)||itemAt(x,y))continue;RUN.items.push({k:'chest',x,y});break}}return true}
 if(ty==='vault'){const id2=offerRelics(1)[0];if(!id2||tiles[I(c.x,c.y)]!==1||itemAt(c.x,c.y))return false;
 RUN.mons=RUN.mons.filter(m=>!inRm(r,m.x,m.y));RUN.traps=RUN.traps.filter(t=>!inRm(r,t.x,t.y));
 RUN.items.push({k:'relic',id:id2,x:c.x,y:c.y,vault:id});let n=0;const want2=f>=6?ri(3,4):ri(2,3);
@@ -986,32 +1032,37 @@ const open=bars.every(j=>{const bx=j%MW,by=(j-bx)/MW;return DIRS.some(([dx,dy])=
 if(open)cands.push({cx:x,cy:y,bars,w:walls})}
 if(!cands.length)return null;cands.sort((a2,b2)=>b2.w-a2.w||a2.bars.length-b2.bars.length);const top=cands.filter(c=>c.w===cands[0].w&&c.bars.length===cands[0].bars.length);return pick(top)};
 const sealIt=(r,v,id,relicP)=>{RUN.mons=RUN.mons.filter(m=>!inRm(r,m.x,m.y));RUN.traps=RUN.traps.filter(t=>!inRm(r,t.x,t.y));for(const i of v.bars)tiles[i]=6;const rid=R()<relicP?offerRelics(1)[0]:null;RUN.items.push(rid?{k:'relic',id:rid,x:v.cx,y:v.cy}:{k:'chest',x:v.cx,y:v.cy})};
+const lPlace=(r,T,ok,used,only)=>{for(const [ax,ay] of shuffle((only||DIRS).slice())){const A={x:T.x-ax,y:T.y-ay},F2={x:T.x-2*ax,y:T.y-2*ay};if(!ok(A.x,A.y)||!ok(F2.x,F2.y)||used.has(I(A.x,A.y))||used.has(I(F2.x,F2.y)))continue;
+for(const [bx,by] of shuffle([[ay,ax],[-ay,-ax]]))for(const k of shuffle([1,2])){const S={x:A.x-bx*k,y:A.y-by*k},F1={x:S.x-bx,y:S.y-by},path=[];for(let j=1;j<k;j++)path.push({x:S.x+bx*j,y:S.y+by*j});
+const all=[S,F1,...path];if(!all.every(q=>ok(q.x,q.y)))continue;const key=[A,F2,S,F1,...path].map(q=>I(q.x,q.y));if(key.some(i=>used.has(i)))continue;
+const st={x:A.x-bx,y:A.y-by},vis2=new Set([I(st.x,st.y)]),qq=[st];let reach=false;
+for(let h=0;h<qq.length&&!reach;h++){const c=qq[h];for(const [dx,dy] of DIRS){const nx=c.x+dx,ny=c.y+dy,i=I(nx,ny);if(vis2.has(i)||!inRm(r,nx,ny)||tiles[i]!==1||(nx===A.x&&ny===A.y)||(nx===T.x&&ny===T.y)||(used.has(i)&&key.indexOf(i)<0))continue;vis2.add(i);if(nx===F2.x&&ny===F2.y){reach=true;break}qq.push({x:nx,y:ny})}}
+if(!reach)continue;key.forEach(i=>used.add(i));used.add(I(T.x,T.y));return{S,A,F1,F2}}}return null};
 const make2=(r,ty)=>{const id=RUN.special.length+1;
 if(ty==='boulder'){if(r.w<6||r.h<5)return false;const v=vaultCorner(r);if(!v)return false;const no=new Set([I(v.cx,v.cy),...v.bars]);
-let lay=null;for(const y of shuffle([...Array(r.h-2).keys()].map(k=>r.y+1+k))){for(let x=r.x;x+4<r.x+r.w&&!lay;x++){let ok=true;for(let k=0;k<5;k++){const i=I(x+k,y);if(tiles[i]!==1||no.has(i)||itemAt(x+k,y)||nearDoor(r,x+k,y))ok=false}if(ok)lay={x,y}}if(lay)break}
-if(!lay)return false;const k2=ri(2,3);
-let rs=null;for(let t=0;t<40&&!rs;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),i=I(x,y);if(tiles[i]===1&&!no.has(i)&&y!==lay.y&&!itemAt(x,y))rs={x,y}}if(!rs)return false;
-if(reachN(new Set())-reachN(new Set([...v.bars,I(lay.x+1,lay.y)]))!==v.bars.length+2)return false;
-sealIt(r,v,id,.35);
-const plate={x:lay.x+1+k2,y:lay.y};fstyle[I(plate.x,plate.y)]=6;fstyle[I(rs.x,rs.y)]=7;
-RUN.items.push({k:'boulder',x:lay.x+1,y:lay.y,sx:lay.x+1,sy:lay.y,sp:id});
+const ok=(x,y)=>inRm(r,x,y)&&tiles[I(x,y)]===1&&!no.has(I(x,y))&&!itemAt(x,y)&&!nearDoor(r,x,y)&&!(x===P.x&&y===P.y);const used=new Set(no);
+let plate=null,pl=null;for(let t=0;t<80&&!pl;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!ok(x,y)||used.has(I(x,y)))continue;pl=lPlace(r,{x,y},ok,used);if(pl)plate={x,y}}
+if(!pl)return false;
+let rs=null;for(let t=0;t<60&&!rs;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1);if(ok(x,y)&&!used.has(I(x,y)))rs={x,y}}if(!rs)return false;
+if(reachN(new Set())-reachN(new Set([...v.bars,I(pl.S.x,pl.S.y)]))!==v.bars.length+2)return false;
+sealIt(r,v,id,.35);fstyle[I(plate.x,plate.y)]=6;fstyle[I(rs.x,rs.y)]=7;
+RUN.items.push({k:'boulder',x:pl.S.x,y:pl.S.y,sx:pl.S.x,sy:pl.S.y,sp:id});
 RUN.special.push({k:'boulder',id,x:r.x,y:r.y,w:r.w,h:r.h,bars:v.bars,cx:v.cx,cy:v.cy,plate,reset:rs,done:0});
-RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a boulder vault. Push the boulder onto the plate to open the barred corner; the blue rune puts it back if it gets stuck',seen:0});return true}
+RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a boulder vault. Push the boulder onto the plate (it will not get there in a straight line) to open the barred corner; the blue rune puts it back if it gets stuck',seen:0});return true}
 if(ty==='runes'){if(r.w<5||r.h<5)return false;const v=vaultCorner(r);if(!v)return false;const no=new Set([I(v.cx,v.cy),...v.bars]);
-const runes=[];for(let t=0;t<80&&runes.length<3;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),i=I(x,y);if(tiles[i]!==1||no.has(i)||itemAt(x,y)||runes.some(q=>cheb(q,{x,y})<2))continue;runes.push({x,y,g:runes.length})}
-if(runes.length<3)return false;
+const runes=[];for(let t=0;t<120&&runes.length<4;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1),i=I(x,y);if(tiles[i]!==1||no.has(i)||itemAt(x,y)||runes.some(q=>cheb(q,{x,y})<2))continue;runes.push({x,y,g:runes.length})}
+if(runes.length<4)return false;
 if(reachN(new Set())-reachN(new Set(v.bars))!==v.bars.length+1)return false;
 sealIt(r,v,id,.2);
 for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)if(tiles[I(i,j)]===1)fstyle[I(i,j)]=2;
-const order=shuffle([0,1,2]);RUN.special.push({k:'runes',id,x:r.x,y:r.y,w:r.w,h:r.h,bars:v.bars,cx:v.cx,cy:v.cy,runes,order,step:0,lit:[],lastOn:-1,done:0});
+const order=shuffle([0,1,2,3]);RUN.special.push({k:'runes',id,x:r.x,y:r.y,w:r.w,h:r.h,bars:v.bars,cx:v.cx,cy:v.cy,runes,order,step:0,lit:[],lastOn:-1,done:0});
 {const base=reachN(new Set());for(let t=0;t<60;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2),i=I(x,y);if(tiles[i]!==1||itemAt(x,y)||runes.some(q=>q.x===x&&q.y===y)||nearDoor(r,x,y)||(x===P.x&&y===P.y))continue;if(base-reachN(new Set([i]))!==1)continue;RUN.items.push({k:'tablet',sp:id,x,y});break}}
 putIn(r,{k:'gold',v:ri(10,18)+f*3});
-RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a rune chamber. Three runes are set in the floor and a stone tablet stands nearby',seen:0});return true}
+RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a rune chamber. Four runes are set in the floor and a stone tablet stands nearby. A wrong step stings',seen:0});return true}
 if(ty==='plates'){if(r.w<6||r.h<5)return false;const v=vaultCorner(r);if(!v)return false;const no=new Set([I(v.cx,v.cy),...v.bars]);
 const free=(x,y)=>inRm(r,x,y)&&tiles[I(x,y)]===1&&!no.has(I(x,y))&&!itemAt(x,y)&&!nearDoor(r,x,y)&&!(x===P.x&&y===P.y);
-const plates=[],objs=[],used=new Set();
-for(let t=0;t<200&&plates.length<2;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!free(x,y)||used.has(I(x,y))||plates.some(q=>cheb(q,{x,y})<2))continue;
-for(const [dx,dy] of shuffle(DIRS.slice())){const c=[1,2,3].map(k=>({x:x+dx*k,y:y+dy*k}));if(c.every(q=>free(q.x,q.y)&&!used.has(I(q.x,q.y))&&!plates.some(p2=>p2.x===q.x&&p2.y===q.y))){plates.push({x,y});objs.push({sx:c[1].x,sy:c[1].y});[{x,y},...c].forEach(q=>used.add(I(q.x,q.y)));break}}}
+const plates=[],objs=[],used=new Set(no);
+for(let t=0;t<200&&plates.length<2;t++){const x=ri(r.x+1,r.x+r.w-2),y=ri(r.y+1,r.y+r.h-2);if(!free(x,y)||used.has(I(x,y))||plates.some(q=>cheb(q,{x,y})<2))continue;const pl=lPlace(r,{x,y},free,used);if(pl){plates.push({x,y});objs.push({sx:pl.S.x,sy:pl.S.y})}}
 if(plates.length<2)return false;let rs=null;for(let t=0;t<60&&!rs;t++){const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1);if(free(x,y)&&!used.has(I(x,y)))rs={x,y}}if(!rs)return false;
 if(reachN(new Set())-reachN(new Set([...v.bars,...objs.map(q=>I(q.sx,q.sy))]))!==v.bars.length+1+objs.length)return false;
 sealIt(r,v,id,.3);plates.forEach(q=>fstyle[I(q.x,q.y)]=6);fstyle[I(rs.x,rs.y)]=7;
@@ -1020,8 +1071,9 @@ RUN.special.push({k:'plates',id,x:r.x,y:r.y,w:r.w,h:r.h,bars:v.bars,cx:v.cx,cy:v
 RUN.rooms.push({x:r.x,y:r.y,w:r.w,h:r.h,n:'a weighing room. Push a crate onto each pressure plate to open the barred corner; the blue rune puts the crates back',seen:0});return true}
 if(ty==='island'){if(r.w<5||r.h<5||(r.w<7&&r.h<7))return false;const cxr=r.x+(r.w>>1),cyr=r.y+(r.h>>1);
 const ring=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=cxr+dx,y=cyr+dy;if(tiles[I(x,y)]!==1||itemAt(x,y)||nearDoor(r,x,y)||(x===P.x&&y===P.y))return false;ring.push(I(x,y))}
-const lanes=[];for(const [dx,dy] of shuffle(DIRS.slice())){const c=[2,3,4].map(k=>({x:cxr+dx*k,y:cyr+dy*k}));if(!(inRm(r,c[2].x,c[2].y)&&tiles[I(c[2].x,c[2].y)]===1))c.pop();if(c.length<2)continue;if(c.every(q=>inRm(r,q.x,q.y)&&tiles[I(q.x,q.y)]===1&&!itemAt(q.x,q.y)&&!nearDoor(r,q.x,q.y)&&!(q.x===P.x&&q.y===P.y)))lanes.push(c)}
-if(!lanes.length)return false;const crates=lanes.slice(0,2).map(c=>c.length>2?c[1]:c[0]);
+const ringS=new Set(ring),okI=(x,y)=>inRm(r,x,y)&&tiles[I(x,y)]===1&&!ringS.has(I(x,y))&&!itemAt(x,y)&&!nearDoor(r,x,y)&&!(x===P.x&&y===P.y),usedI=new Set(ring),crates=[];
+for(const [vx,vy] of shuffle(DIRS.slice())){if(crates.length>=2)break;const pl=lPlace(r,{x:cxr+vx,y:cyr+vy},okI,usedI,[[-vx,-vy]]);if(pl)crates.push(pl.S)}
+if(!crates.length)return false;
 if(reachN(new Set())-reachN(new Set([...ring,...crates.map(q=>I(q.x,q.y))]))!==ring.length+crates.length)return false;
 RUN.mons=RUN.mons.filter(m=>!(cheb(m,{x:cxr,y:cyr})<=1));RUN.traps=RUN.traps.filter(t=>!inRm(r,t.x,t.y));
 for(const i of ring)if(i!==I(cxr,cyr))tiles[i]=3;
@@ -1035,7 +1087,7 @@ for(const r of cand){if(want<=0||!types.length)break;
 for(let q=0;q<types.length;q++){if(['boulder','runes','plates','island'].indexOf(types[q])>=0?make2(r,types[q]):make(r,types[q])){r.theme='special';types.splice(q,1);want--;break}}}
 }
 {const plain=rooms.filter(r=>r!==rooms[0]&&r.theme!=='special'&&r.theme!=='shop');if(plain.length){
-for(let k=ri(1,3);k>0;k--){const p=spotIn(plain,4,1);if(p&&!trapAt(p.x,p.y))RUN.items.push({k:'crate',x:p.x,y:p.y})}
+for(let k=ri(1,3);k>0;k--){const p=spotIn(plain,4,1);if(p&&!trapAt(p.x,p.y))RUN.items.push({k:'crate',x:p.x,y:p.y,loot:R()<.55?pick(['gold','gold','potion',randBelt(),randBelt()]):null})}
 if(f>=2)for(let k=ri(0,2);k>0;k--){const p=spotIn(plain,5,1);if(p&&!trapAt(p.x,p.y))RUN.items.push({k:'keg',x:p.x,y:p.y})}
 for(const r of plain){if(R()<.35){let near=null;for(let j=r.y;j<r.y+r.h&&!near;j++)for(let i=r.x;i<r.x+r.w;i++)if(tiles[I(i,j)]===3){near={x:i,y:j};break}
 if(near){for(const [dx,dy] of shuffle(DIRS.slice())){const x=near.x+dx*2,y=near.y+dy*2,x1=near.x+dx,y1=near.y+dy,x3=near.x+dx*3,y3=near.y+dy*3;if(inb(x3,y3)&&[[x,y],[x1,y1],[x3,y3]].every(([a,b])=>tiles[I(a,b)]===1&&!itemAt(a,b)&&!(a===P.x&&b===P.y))){RUN.items.push({k:'crate',x,y});break}}}}}}}
@@ -1048,11 +1100,11 @@ const roll2=R();
 if(roll2<.35){add({k:'chest'});add({k:'gold',v:ri(10,18)+f*2})}
 else if(roll2<.6){const id=offerRelics(1)[0];if(id)add({k:'relic',id});else add({k:'chest'})}
 else if(roll2<.8){add({k:'fountain'});add({k:'potion'})}
-else{add({k:'gold',v:ri(10,18)+f*2});add({k:pick(['flame','blink','map'])})}
+else{add({k:'gold',v:ri(10,18)+f*2});const k=randBelt();add({k,n:BELT[k].pick||1})}
 for(let k=0;k<2;k++){const p=at();if(p)deco(p.x,p.y,'candle')}
 }}
 }
-{const blkIdx=()=>{const b=new Uint8Array(MW*MH);for(const o of RUN.items)if(isBlock(o))b[I(o.x,o.y)]=1;return b};
+if(RUN.mode!=='tutorial'){const blkIdx=()=>{const b=new Uint8Array(MW*MH);for(const o of RUN.items)if(isBlock(o))b[I(o.x,o.y)]=1;return b};
 const reachB=b=>{const r=new Uint8Array(MW*MH),q=[I(P.x,P.y)];r[q[0]]=1;for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=(i-x)/MW;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=I(nx,ny);if(r[j]||tiles[j]===0||tiles[j]===3||tiles[j]===6||(b&&b[j]))continue;r[j]=1;q.push(j)}}return r};
 const base=reachB(null);
 for(let pass=0;pass<8;pass++){const b=blkIdx(),r=reachB(b);let lost=false;for(let j=0;j<MW*MH;j++)if(base[j]&&!b[j]&&!r[j]){lost=true;break}if(!lost)break;let moved=false;
@@ -1091,7 +1143,7 @@ return{x:rx,y:ry,w,h,door};
 }
 return null;
 }
-const BEAST={wolf:{n:'wolf',hp:1,atk:1,def:1,sp:115,tr:'Quick on its feet.'},rat:{n:'rat',hp:.75,atk:.85,def:0,sp:125,tr:'Small and very quick.'},bat:{n:'bat',hp:.6,atk:.8,def:0,sp:150,tr:'Very fast. Heals itself for half the damage it bites.'},spider:{n:'spider',hp:.9,atk:.9,def:0,sp:110,tr:'Its bites poison.'},hound:{n:'hellhound',hp:1.1,atk:1.1,def:1,sp:130,tr:'Fast. Its bites set foes alight.'},slime:{n:'slime',hp:1.5,atk:.75,def:0,sp:90,tr:'Its acid strips 1 armour per bite.'},troll:{n:'troll',hp:1.9,atk:1.15,def:2,sp:85,tr:'Slow, huge and heals 1 health every turn.'}};
+const BEAST={wolf:{n:'wolf',hp:1,atk:1,def:1,sp:115,tr:'Quick on its feet.'},rat:{n:'rat',hp:.75,atk:.85,def:0,sp:125,tr:'Small and very quick.'},bat:{n:'bat',hp:.55,atk:.8,def:0,sp:130,tr:'Fast. Heals itself for a quarter of the damage it bites.'},spider:{n:'spider',hp:.9,atk:.9,def:0,sp:110,tr:'Its bites poison.'},hound:{n:'hellhound',hp:1.1,atk:1.1,def:1,sp:130,tr:'Fast. Its bites set foes alight.'},slime:{n:'slime',hp:1.5,atk:.75,def:0,sp:90,tr:'Its acid strips 1 armour per bite.'},troll:{n:'troll',hp:1.9,atk:1.15,def:2,sp:85,tr:'Slow, huge and heals 1 health every turn.'}};
 const pets=()=>(RUN&&RUN.allies||[]).filter(a=>a.pet&&!a.dead);
 const petN=a=>BEAST[a.kind]?BEAST[a.kind].n:'companion';
 function petStats(kind,a){const B=BEAST[kind]||BEAST.wolf,m=P.perks.alpha?1.4:1,w=Math.max(.4,1-.2*((a&&a.weak)||0));
@@ -1105,9 +1157,9 @@ if(hasR('ember'))o.push({k:'ember',n:'burning bites'});if(hasR('fang'))o.push({k
 o.push({k:'collar',n:'a sturdy collar'});return shuffle(o).slice(0,2)}
 const canShare=a=>!!a&&!a.dead&&(a.pet||a.big);
 const sharerAtP=()=>(RUN.allies||[]).find(a=>!a.dead&&a.x===P.x&&a.y===P.y);
-const TAME_I=1;let monPhase=false;
-function canSubdue(m,kind){return P.cls==='tamer'&&!monPhase&&TAMEABLE[m.t]&&!isElite(m)&&!MON[m.t].boss&&m.st!=='statue'&&!m.subdued&&(P.tameCh|0)>0&&((P.cds||[0,0])[TAME_I]|0)<=1&&man(m,P)===1&&['burn','poison','thorn','blast'].indexOf(kind)<0}
-function subdue(m){m.hp=1;m.subdued=RUN.turn+1;m.stun=0;allyTgt.delete&&0;addFloat(m.x,m.y,'cowering','#7ee06a');log(`${cap(nm(m))} cowers at 1 health. Tame it now (E), or it dies.`,'good');toast(`${cap(nm(m))} cowers. Tame it now (E), or it dies.`)}
+const TAME_I=1;let monPhase=false;const tameMax=()=>P&&P.perks&&P.perks.whisper?4:3;
+function canSubdue(m,kind){return P.cls==='tamer'&&TAMEABLE[m.t]&&!isElite(m)&&!MON[m.t].boss&&m.st!=='statue'&&!m.subdued&&(P.tameCh|0)>0&&man(m,P)===1&&['burn','poison','thorn','blast'].indexOf(kind)<0}
+function subdue(m){m.hp=1;m.subdued=monPhase?RUN.turn:RUN.turn+1;m.stun=0;allyTgt.delete&&0;addFloat(m.x,m.y,'cowering','#7ee06a');log(`${cap(nm(m))} cowers at 1 health. Tame it now (E), or it dies.`,'good');toast(`${cap(nm(m))} cowers. Tame it now (E), or it dies.`)}
 function sicSpot(a,m){if(man(a,P)>10)return null;if(man(a,m)===1)return{x:a.x,y:a.y};let best=null,bd=1e9;for(const [dx,dy] of DIRS){const x=m.x+dx,y=m.y+dy;if(!inb(x,y))continue;const t=tiles[I(x,y)];if(t!==1&&t!==2&&t!==4)continue;if(monAt(x,y)||blockAt(x,y))continue;const o=allyAt(x,y);if(o&&o!==a)continue;if(x===P.x&&y===P.y&&(!canShare(a)||(sharerAtP()&&sharerAtP()!==a)))continue;const v=man({x,y},a);if(v<bd){bd=v;best={x,y}}}return best}
 const TAMEABLE={rat:1,bat:1,spider:1,hound:1,slime:1,troll:1};
 const canTame=m=>m&&!m.dead&&TAMEABLE[m.t]&&!isElite(m)&&!MON[m.t].boss&&m.st!=='statue'&&(m.subdued||m.hp<=m.mhp*(P.perks.whisper?.6:.4));
@@ -1126,8 +1178,8 @@ if(!spot)continue;const a=makePet(q.kind,spot.x,spot.y);a.hp=Math.ceil(a.mhp/2);
 }
 function thrallStats(c){
 const m=P.perks.bonelord?1.5:1,b=META.up.bond?1+.15*META.up.bond:1;
-if(!c.t){const hp=Math.round((12+3*P.lvl)*m*b);return{hp,atk:Math.round((2+spP()/2)*m),def:1}}
-return{hp:Math.round((c.mhp*.6+8+2.5*P.lvl)*m*b),atk:Math.max(1,Math.round((c.atk*.6+1.5+spP()*.4)*m)),def:Math.min(4,Math.round((c.def||0)*.5)+(c.el?1:0))}
+if(!c.t){const hp=Math.round((9+2.4*P.lvl)*m*b);return{hp,atk:Math.round((1.5+spP()*.4)*m),def:1}}
+return{hp:Math.round((c.mhp*.4+5+2*P.lvl)*m*b),atk:Math.max(1,Math.round((c.atk*.35+1+spP()*.3)*m)),def:Math.min(3,Math.round((c.def||0)*.4)+(c.el?1:0))}
 }
 function placeAllies(){
 if(RUN.petDown&&RUN.petDown.length){for(const q of RUN.petDown)q.t=Math.min(q.t,RUN.turn)}
@@ -1155,15 +1207,16 @@ const C=CLASSES[cls]||CLASSES.knight,U=META.up;
 cancelWalk();
 P={x:0,y:0,cls:CLASSES[cls]?cls:'knight',face:1,mhp:C.hp+4*(U.vit||0),hp:0,atk:C.atk+(U.whet||0),def:C.def+(U.plate||0),crit:C.crit+.02*(U.edge||0),dodge:C.dodge+.02*(U.step||0),vis:C.vis+(U.oil||0),sp:C.sp||0,lvl:1,xp:0,gold:25*(U.purse||0),weapon:0,armor:0,poison:0,burn:0,cds:[0,0],charges:0,keys:0,perks:{},lastUsed:0,aegis:0,aegisT:0};
 P.hp=P.mhp;
-const curses=CURSES.slice(0,Math.min(META.heat||0,META.heatMax||0)).map(c=>c.id);
-RUN={v:3,mode:mode==='arena'?'arena':'normal',endless:0,wave:0,petDown:[],petCorpses:[],allies:P.cls==='tamer'?[makePet('wolf',0,0)]:[],corpses:[],decor:[],traps:[],rooms:[],active:1,cls:P.cls,P,floor:1,curses,heat:heatOf(curses),turn:0,kills:0,elites:0,emb:0,rerolls:U.reroll||0,pending:0,perkOpts:null,relicOpts:null,relics:[],pots:0,hitN:0,pack:{potion:1+(U.satchel||0),flame:0,blink:0,map:0},mons:[],items:[],warn:[],log:[],savedAt:Date.now()};
+const curses=mode==='tutorial'?[]:CURSES.slice(0,Math.min(META.heat||0,META.heatMax||0)).map(c=>c.id);
+RUN={v:3,mode:mode==='arena'?'arena':mode==='tutorial'?'tutorial':'normal',endless:0,wave:0,petDown:[],petCorpses:[],allies:P.cls==='tamer'?[makePet('wolf',0,0)]:[],corpses:[],decor:[],traps:[],rooms:[],active:1,cls:P.cls,P,floor:1,curses,heat:heatOf(curses),turn:0,kills:0,elites:0,emb:0,rerolls:U.reroll||0,pending:0,perkOpts:null,relicOpts:null,relics:[],pots:0,hitN:0,pack:{potion:1+(U.satchel||0),flame:0,blink:0,map:0},mons:[],items:[],warn:[],log:[],savedAt:Date.now()};
 campSummary=null;
-if(U.heirloom){if(U.curator){const ids=offerRelics(3);if(ids.length)RUN.relicOpts=ids}else{const id=offerRelics(1)[0];if(id)gainRelic(id,true)}}
-for(let k=0;k<(U.case||0);k++)RUN.pack[pick(['flame','blink','map'])]++;
+if(U.heirloom&&mode!=='tutorial'){if(U.curator){const ids=offerRelics(3);if(ids.length)RUN.relicOpts=ids}else{const id=offerRelics(1)[0];if(id)gainRelic(id,true)}}
+RUN.belt=[null,null,null];beltAdd('bomb',1);for(let k=0;k<(U.case||0);k++){const q=randBelt();beltAdd(q,BELT[q].pick||1)}
 if(usesCh())P.charges=maxCh();
-if(P.cls==='tamer')P.tameCh=3;
+if(P.cls==='tamer')P.tameCh=tameMax();
 genFloor(1);
 if(RUN.mode==='arena'){RUN.pack.potion++;log(`${C.n} steps into the pit${RUN.heat?`, heat ${RUN.heat}`:''}. Survive as long as you can.`,'info');spawnWave()}
+else if(RUN.mode==='tutorial')log(`The training grounds: walk east through each room. ${C.n}.`,'info');
 else log(`A new descent begins: ${C.n}${RUN.heat?`, heat ${RUN.heat}`:''}. ${BIOMES[0]}.`,'info');
 saveRun(false);renderUI();
 }
@@ -1172,14 +1225,15 @@ if(!r||!r.active||(r.v!==2&&r.v!==3)||!r.P||!Array.isArray(r.mons)||typeof r.til
 const t=r.tiles,s=r.seen,fs=r.fstyle;delete r.tiles;delete r.seen;delete r.fstyle;
 RUN=r;P=r.P;tiles=Uint8Array.from(t,c=>+c);seen=Uint8Array.from(s,c=>+c);fstyle=typeof fs==='string'&&fs.length===MW*MH?Uint8Array.from(fs,c=>+c):new Uint8Array(MW*MH);
 RUN.v=3;RUN.special=RUN.special||[];RUN.petDown=RUN.petDown||[];RUN.petCorpses=RUN.petCorpses||[];if(RUN.P&&RUN.P.cls==='tamer'&&RUN.P.tameCh==null)RUN.P.tameCh=3;RUN.mode=RUN.mode||'normal';RUN.allies=RUN.allies||[];RUN.corpses=RUN.corpses||[];RUN.decor=RUN.decor||[];RUN.traps=RUN.traps||[];RUN.rooms=RUN.rooms||[];if(!Array.isArray(P.cds))P.cds=[P.cd||0,0];delete P.cd;
-RUN.pack=Object.assign({potion:0,flame:0,blink:0,map:0},RUN.pack);RUN.log=RUN.log||[];RUN.items=RUN.items||[];RUN.warn=RUN.warn||[];RUN.relics=RUN.relics||[];RUN.curses=RUN.curses||[];P.perks=P.perks||{};
+RUN.pack=Object.assign({potion:0,flame:0,blink:0,map:0},RUN.pack);if(!Array.isArray(RUN.belt)){RUN.belt=[null,null,null];let j=0;for(const k of ['flame','blink','map'])if((RUN.pack[k]|0)>0&&j<3)RUN.belt[j++]=k}RUN.log=RUN.log||[];RUN.items=RUN.items||[];RUN.warn=RUN.warn||[];RUN.relics=RUN.relics||[];RUN.curses=RUN.curses||[];P.perks=P.perks||{};
 for(const e of [P,...RUN.mons,...RUN.allies]){e._dx=e.x;e._dy=e.y}
 genNoise();computeFOV();flow();
 }
 function enterFloor(f){
 const bi0=bioNow();if(f>1)tutEv('floor');
 if((RUN.petCorpses||[]).length){log(`You leave your ${RUN.petCorpses.map(c=>BEAST[c.kind].n).join(' and ')}'s remains behind.`,'info');RUN.petCorpses=[]}
-if(P.cls==='tamer')P.tameCh=3;
+if(P.cls==='tamer')P.tameCh=tameMax();
+RUN.rally=null;
 RUN.floor=f;genFloor(f);
 if(P.perks.regen)P.regenLeft=10*P.perks.regen;
 if(usesCh())P.charges=maxCh();
@@ -1194,7 +1248,7 @@ if(RUN.bossAlive&&f!==10)log('Something guards the stairs on this floor. They st
 if(f===2||f===5||f===8||(f>10&&f%3===0))log('Somewhere on this floor a merchant is humming.','gold');
 saveRun(true);
 }
-function descend(){actionsSinceLoad++;cancelWalk();enterFloor(RUN.floor+1);renderUI()}
+function descend(){actionsSinceLoad++;cancelWalk();if(RUN.mode==='tutorial'){endTutorial(true);return}enterFloor(RUN.floor+1);renderUI()}
 function feat(id){
 if(META.feats[id])return;const F=FEATS.find(q=>q.id===id);if(!F)return;
 META.feats[id]=1;META.embers+=F.r;if(RUN){RUN.newFeats=(RUN.newFeats||[]).concat(id);log(`Feat: ${F.n}. +${F.r} embers.`,'gold')}
@@ -1209,6 +1263,7 @@ saveMeta();
 }
 function endRun(kind,cause){
 if(!RUN.active)return;
+if(RUN.mode==='tutorial'){endTutorial(false);return}
 cancelWalk();cancelAim();
 if(kind==='win')winRewards();
 const e=Math.round(RUN.emb),arena=RUN.mode==='arena';
@@ -1257,36 +1312,53 @@ for(const [dx,dy] of DIRS){const x=a.x+dx,y=a.y+dy;if(!inb(x,y)||!canStep(x,y))c
 if(!best&&cur<0){bv=man(a,{x:gx,y:gy});for(const [dx,dy] of DIRS){const x=a.x+dx,y=a.y+dy;if(!canStep(x,y))continue;const v=man({x,y},{x:gx,y:gy});if(v<bv){bv=v;best=[dx,dy]}}}
 if(best){a.x+=best[0];a.y+=best[1];if(best[0])a.face=best[0]<0?-1:1;return true}return false}
 function allyBite(a,tgt,mult){
-bump(a,tgt.x-a.x,tgt.y-a.y);slash(tgt.x,tgt.y,tgt.x-a.x,tgt.y-a.y,'#a8e070');tgt.awake=1;const d=Math.max(1,Math.round(roll(a.atk)*(mult||1))-tgt.def);damageMon(tgt,d,false,'ally');
+bump(a,tgt.x-a.x,tgt.y-a.y);slash(tgt.x,tgt.y,tgt.x-a.x,tgt.y-a.y,'#a8e070');tgt.awake=1;const d=Math.max(1,Math.round(roll(a.atk)*(mult||1))-tgt.def);damageMon(tgt,d,false,'ally');if(tgt.dead&&a.big&&P.perks.colossus&&a.hp<a.mhp){a.hp=Math.min(a.mhp,a.hp+3);addFloat(a.x,a.y,'+3','#5be0b1')}
 if(a.pet&&!tgt.dead){const k=a.kind;if(k==='spider')tgt.poison=Math.max(tgt.poison||0,3);else if(k==='hound')tgt.burn=Math.max(tgt.burn||0,2);else if(k==='slime'&&tgt.def>0){tgt.def--;addFloat(tgt.x,tgt.y,'-1 armour','#a8e070')}}
-if(a.pet&&a.kind==='bat'){const h=Math.min(a.mhp-a.hp,Math.ceil(d/2));if(h>0){a.hp+=h;addFloat(a.x,a.y,'+'+h,'#5be0b1')}}
+if(a.pet&&a.kind==='bat'){const h=Math.min(a.mhp-a.hp,Math.floor(d/4));if(h>0){a.hp+=h;addFloat(a.x,a.y,'+'+h,'#5be0b1')}}
 for(const q of (a.pet&&a.gear)||[]){if(q.k==='ember'&&!tgt.dead)tgt.burn=Math.max(tgt.burn||0,2);else if(q.k==='venom'&&!tgt.dead)tgt.poison=Math.max(tgt.poison||0,3);else if(q.k==='fang'&&a.hp<a.mhp)a.hp=Math.min(a.mhp,a.hp+2)}
 }
 const allyTgt=new WeakMap();
+const goBuf=new Int16Array(MW*MH);
+function allyPass(a,x,y){if(!inb(x,y))return false;const i=I(x,y);if(solid(i)||tiles[i]===3||blockAt(x,y)||monAt(x,y))return false;if(x===P.x&&y===P.y){const sh=sharerAtP();return !sh||sh===a}const o=allyAt(x,y);return !o||o===a}
+function allyGo(a,g,isMon){
+goBuf.fill(-1);const q=[],add=(x,y)=>{const i=I(x,y);if(goBuf[i]<0){goBuf[i]=0;q.push(i)}};
+if(isMon){for(const [dx,dy] of DIRS){const x=g.x+dx,y=g.y+dy;if((x===a.x&&y===a.y)||allyPass(a,x,y))add(x,y)}}
+else{if(!(g.x===P.x&&g.y===P.y)&&allyPass(a,g.x,g.y))add(g.x,g.y);for(const [dx,dy] of DIRS){const x=g.x+dx,y=g.y+dy;if(!(x===P.x&&y===P.y)&&((x===a.x&&y===a.y)||allyPass(a,x,y)))add(x,y)}}
+if(!q.length)return false;
+for(let h=0;h<q.length;h++){const i=q[h],v=goBuf[i];if(v>=40)continue;const x=i%MW,y=(i-x)/MW;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=I(nx,ny);if(goBuf[j]>=0||solid(j)||tiles[j]===3||blockAt(nx,ny))continue;goBuf[j]=v+1;q.push(j)}}
+const cur=goBuf[I(a.x,a.y)];if(cur===0)return true;
+let best=null,bv=cur<0?1e9:cur;for(const [dx,dy] of DIRS){const x=a.x+dx,y=a.y+dy;if(!allyPass(a,x,y))continue;const v=goBuf[I(x,y)];if(v<0)continue;if(v<bv){bv=v;best=[dx,dy]}}
+if(!best)return false;
+a.x+=best[0];a.y+=best[1];if(best[0])a.face=best[0]<0?-1:1;
+if(!a.pet){const tr=trapAt(a.x,a.y);if(tr&&!(tr.cd&&RUN.turn<tr.cd)){tr.cd=RUN.turn+3;if(vis[I(a.x,a.y)]){tr.seen=1;addBurst(a.x,a.y,'#b3bac6',8)}hurtAlly(a,4+Math.floor(RUN.floor*1.2))}}
+return true}
 function allyAct(a){
-const ft=allyTgt.get(a);let tgt=ft&&!ft.dead&&RUN.mons.indexOf(ft)>=0&&man(ft,a)<=12?ft:null,bd=tgt?man(tgt,a):99;
-if(tgt&&tgt.subdued)tgt=null;
-if(!tgt){allyTgt.delete(a);for(const m of RUN.mons){if(m.dead||m.subdued||(m.st==='statue'&&!m.awake))continue;if(!m.awake&&man(m,P)>1&&man(m,a)>1)continue;const d=man(m,a);if(d<bd&&d<=8&&(vis[I(m.x,m.y)]||d<=2)){bd=d;tgt=m}}}
+const thrall=!a.pet;let tgt=null,bd=99,focus=false;
+if(thrall){const f=RUN.mons.find(m=>m.foc&&!m.dead&&!m.subdued);if(f){tgt=f;bd=man(f,a);focus=true}}
+if(!tgt){const ft=allyTgt.get(a);if(ft&&!ft.dead&&!ft.subdued&&RUN.mons.indexOf(ft)>=0&&man(ft,a)<=12){tgt=ft;bd=man(ft,a)}}
+const rally=thrall&&RUN.rally?RUN.rally:null;
+if(!tgt){allyTgt.delete(a);for(const m of RUN.mons){if(m.dead||m.subdued||(m.st==='statue'&&!m.awake))continue;if(!rally&&!m.awake&&man(m,P)>1&&man(m,a)>1)continue;if(rally&&man(m,rally)>5)continue;const d=man(m,a);if(d<bd&&d<=(rally?12:8)&&(vis[I(m.x,m.y)]||d<=2||rally)){bd=d;tgt=m}}}
 if(tgt&&bd===1){allyBite(a,tgt);return}
-if(tgt&&canShare(a)&&man(a,P)===1&&man(tgt,P)===1&&!sharerAtP()&&!DIRS.some(([dx,dy])=>{const x=tgt.x+dx,y=tgt.y+dy;return man({x,y},a)<=1&&canStep(x,y)})){a.face=P.x<a.x?-1:P.x>a.x?1:a.face;a.x=P.x;a.y=P.y;return}
-const lead=man(a,P)>(a.pet?2:3);
-if(tgt&&!(lead&&man(a,P)>6))allyStep(a,tgt.x,tgt.y);else if(lead)allyStep(a,P.x,P.y);
+const home=rally||P,lead=man(a,home)>(rally?1:a.pet?2:3);
+if(tgt&&(focus||!(lead&&man(a,home)>(rally?7:6)))){if(allyGo(a,tgt,true))return}
+if(lead)allyGo(a,home,false);
 }
 function allyTurn(){
 if(RUN.petDown&&RUN.petDown.length)petReturn();
 for(const a of RUN.allies||[]){
 if(a.dead||!RUN.active)continue;
 if(a.pet&&a.kind==='troll'&&a.hp<a.mhp)a.hp++;
-if(a.big&&P.perks.colossus&&a.hp<a.mhp)a.hp++;
 a.en=(a.en||0)+(a.sp||100);let n=0;
 while(a.en>=100&&n<2&&!a.dead&&RUN.active){a.en-=100;n++;allyAct(a)}
 }
 RUN.allies=(RUN.allies||[]).filter(a=>!a.dead);
 }
+function hurtAlly(a,d){if(a.dead)return;d=Math.max(1,Math.round(d));a.hp-=d;a._flash=now();addFloat(a.x,a.y,'-'+d,'#ffb3b3');if(a.hp<=0)allyDies(a)}
 function hitAlly(m,a){
 bump(m,a.x-m.x,a.y-m.y);
 const d=Math.max(1,roll(m.atk)-a.def);a.hp-=d;a._flash=now();addFloat(a.x,a.y,'-'+d,'#ffb3b3');
-if(a.hp<=0){a.dead=1;if(a.pet){addBurst(a.x,a.y,'#ff8f8f',12);(RUN.petCorpses=RUN.petCorpses||[]).push({x:a.x,y:a.y,kind:a.kind,weak:a.weak||0,gear:a.gear||null});log(`Your ${petN(a)} falls! Stand by its remains and use Tame to bring it back, weaker than before.`,'bad');toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);return}addBurst(a.x,a.y,'#d8e4ff',12);log('Your thrall crumbles to bone dust.','bad');if(P.cls==='necro')healP(3);RUN.corpses.push({x:a.x,y:a.y})}
+if(a.hp<=0)allyDies(a)}
+function allyDies(a){{a.dead=1;if(a.pet){addBurst(a.x,a.y,'#ff8f8f',12);(RUN.petCorpses=RUN.petCorpses||[]).push({x:a.x,y:a.y,kind:a.kind,weak:a.weak||0,gear:a.gear||null});log(`Your ${petN(a)} falls! Stand by its remains and use Tame to bring it back, weaker than before.`,'bad');toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);return}addBurst(a.x,a.y,'#d8e4ff',12);log('Your thrall crumbles to bone dust.','bad');if(P.cls==='necro')healP(3);RUN.corpses.push({x:a.x,y:a.y})}
 }
 
 /* ---------- combat ---------- */
@@ -1301,6 +1373,9 @@ const hp0=P.hp;
 if(kind!=='dot'){if(hasR('aegis')&&P.aegis){P.aegis=0;P.aegisT=10;addFloat(P.x,P.y,'blocked','#5aa0ff');return}if(hasR('stone'))d=Math.max(0,d-1)}
 if(d<=0){addFloat(P.x,P.y,'0','#c9bcc4');return}
 if(P.perks.greed&&kind!=='greedy')d=Math.max(d,Math.round(d*1.25));
+if(P.bark>0)d=Math.max(1,Math.ceil(d/2));
+if(RUN.mode==='tutorial'&&P.hp-d<1)d=Math.max(0,P.hp-1);
+if(P.cls==='berserker'&&d>0){P.rageAct=RUN.turn;if(P.rageGain!==RUN.turn&&(P.rage|0)<10){P.rage=(P.rage|0)+1;P.rageGain=RUN.turn;addFloat(P.x,P.y,'rage '+P.rage,'#ff6b4a')}}
 P.hp-=d;addFloat(P.x,P.y,'-'+d,'#ff6b6b');P._flash=now();
 if(META.up.wind&&!P.windUsed&&P.hp>0&&P.hp<=P.mhp/4&&hp0>P.mhp/4){P.windUsed=1;healP(Math.round(P.mhp*.25));banner('SECOND WIND','You catch your breath and heal.','#5be0b1');log('Second wind! You catch your breath.','good')}FX.shake=Math.max(FX.shake,d>=6?8:4);
 if(walkPath)cancelWalk();
@@ -1318,6 +1393,8 @@ if(m.dead)return;
 if(m.shield>0&&BLOCKABLE[kind]&&(kind==='melee'||!m.boned)){m.shield--;if(!m.shield&&m.afx&&m.afx.indexOf('shielded')>=0)m.shieldT=6;m._flash=now();m.awake=1;addFloat(m.x,m.y,'blocked','#5aa0ff');return}
 d=Math.max(0,Math.round(d));
 if(m.st==='statue')wakeVault(m.vault);
+if(P.cls==='berserker'&&!monPhase&&['ally','burn','poison','thorn'].indexOf(kind)<0)P.rageAct=RUN.turn;
+if(P.cls==='necro'&&!monPhase&&['ally','burn','poison','thorn','blast'].indexOf(kind)<0&&!m.foc){for(const o of RUN.mons)o.foc=0;m.foc=1}
 m.hp-=d;if(!MON[m.t].boss&&((kind!=='burn'&&kind!=='poison')||!m.awake))alertMon(m);m.awake=1;m._flash=now();
 if(RUN&&kind!=='burn'&&kind!=='poison'&&kind!=='ally'&&kind!=='thorn'&&kind!=='blast')m.kited=RUN.turn+3;
 addFloat(m.x,m.y,crit?d+'!':String(d),crit?'#ffd166':(kind==='fire'||kind==='burn'||kind==='blast')?'#ff9f5a':kind==='poison'?'#7ee06a':'#f2e7d4');
@@ -1337,6 +1414,7 @@ if(vis[I(m.x,m.y)])log(spores?`${cap(nm(m))} swells with spores. Step clear befo
 function killMon(m){
 const B=MON[m.t],el=isElite(m);m.dead=1;m.hp=0;RUN.kills++;RUN.floorKills=(RUN.floorKills||0)+1;
 addBurst(m.x,m.y,B.boss?'#c9a7ff':el?AFX[m.afx[0]].c:'#d8c3b0',B.boss?46:el?20:12);
+if(P.cls==='pyro'&&PYV()!=='lvl'&&!el&&!B.boss&&!(m.sum&&m.wave>4)&&P.charges<maxCh()){P.pk=(P.pk|0)+1;if(P.pk>=((typeof window!=='undefined'&&window.__pyroK)||3)){P.pk=0;P.charges++;addFloat(P.x,P.y,'+1 charge','#ff9f5a')}}
 if(el&&!m.norew){RUN.elites++;if(RUN.elites>=12)feat('elites');if(usesCh()&&P.charges<maxCh()){P.charges++;addFloat(P.x,P.y,'+1 charge',P.cls==='necro'?'#a8e070':'#ff9f5a')}}
 if(hasR('chalice')&&((el&&!m.norew)||B.boss)){P.mhp+=3;P.hp+=3}
 if(B.spores)explode(m,true);
@@ -1387,7 +1465,8 @@ const crit=back||R()<critP();slash(m.x,m.y,dx,dy,crit?'#ffd166':'#ffffff',crit);
 let d=Math.max(1,Math.round(roll(atkP())*dmgMul(m))-m.def);
 if(P.perks.exec&&m.hp<=m.mhp*.3)d*=2;
 if(crit)d*=P.perks.cutthroat?3:2;
-damageMon(m,d,crit,'melee');last=d;afterHit(m,d);
+let oiled=false;if(P.oil>0){d+=3;P.oil--;oiled=true}
+damageMon(m,d,crit,'melee');last=d;afterHit(m,d);if(oiled&&!m.dead)m.burn=Math.max(m.burn||0,3);
 }
 if(P.perks.cleave&&RUN.active)RUN.mons.filter(o=>o!==m&&!o.dead&&man(o,P)===1).forEach(o=>{o.awake=1;damageMon(o,Math.ceil(last/2),false,'melee')});
 }
@@ -1396,7 +1475,7 @@ const B=MON[m.t],af=m.afx||[];
 bump(m,P.x-m.x,P.y-m.y);
 if(R()<dodgeP()){addFloat(P.x,P.y,'dodge','#c9bcc4');return}
 slash(P.x,P.y,P.x-m.x,P.y-m.y,'#ff5a5a');
-{const sh=sharerAtP();if(sh&&R()<(sh.big?.5:.3))return hitAlly(m,sh)}
+{const sh=sharerAtP();if(sh)return hitAlly(m,sh)}
 let d=Math.max(1,roll(m.atk)-defP());if(P.perks.greed)d=Math.round(d*1.25);
 log(`${cap(nm(m))} hits you for ${d}.`,'bad');
 hurtP(d,m,'greedy');
@@ -1426,6 +1505,7 @@ if(P.x!==m.x)m.face=P.x<m.x?-1:1;
 FX.proj.push({x0:m.x,y0:m.y,x1:P.x,y1:P.y,t:now(),dur:kind==='hex'?260:180,c:{arrow:'#efe2c6',hex:'#c08cff',fire:'#ff8a3d'}[kind]});
 const what=kind==='hex'?'hex':kind==='fire'?'fire':'arrow';
 if(R()<dodgeP()){addFloat(P.x,P.y,'dodge','#c9bcc4');log(`You dodge ${nm(m)}'s ${what}.`,'info');return}
+{const sh=sharerAtP();if(sh)return hitAlly(m,sh)}
 const df=kind==='hex'?(hasR('tower')?defP():Math.floor(defP()/2)):defP();
 let d=Math.max(1,roll(m.atk)-df);if(P.perks.greed)d=Math.round(d*1.25);
 log(`${cap(nm(m))}'s ${what} hits you for ${d}.`,'bad');
@@ -1535,11 +1615,11 @@ const spots=[];for(let r=0;r<=3&&spots.length<2;r++)for(let y=c.y-r;y<=c.y+r&&sp
 if(spots[0])RUN.items.push({k:'chest',x:spots[0].x,y:spots[0].y});if(spots[1]){const id=R()<.25?offerRelics(1)[0]:null;RUN.items.push(id?{k:'relic',id,x:spots[1].x,y:spots[1].y}:{k:'gold',v:15+RUN.floor*3,x:spots[1].x,y:spots[1].y})}
 log('The bars grind open. The chamber\'s hoard is yours.','gold');addBurst(P.x,P.y,'#ffd166',14)}}}}
 else if(sp.k==='runes'&&!sp.done){const idx=sp.runes.findIndex(q=>q.x===P.x&&q.y===P.y);if(idx<0){sp.lastOn=-1;continue}if(idx===sp.lastOn)continue;sp.lastOn=idx;const g=sp.runes[idx].g;
-if(g===sp.order[sp.step]){sp.step++;sp.lit.push(g);addBurst(P.x,P.y,'#ffd166',10);if(sp.step>=3)openVault(sp,'All three runes blaze at once. The bars slide away from the corner.');else log(`The ${GLY[g]} rune glows.`,'good')}
-else{const had=sp.step;sp.step=0;sp.lit=[];if(g===sp.order[0]){sp.step=1;sp.lit=[g];log(`The runes reset, then the ${GLY[g]} rune glows.`,'info')}else log(had?`The ${GLY[g]} rune sputters and every rune goes dark. Start again.`:`The ${GLY[g]} rune stays dark. Read the tablet.`,'info')}}
+if(g===sp.order[sp.step]){sp.step++;sp.lit.push(g);addBurst(P.x,P.y,'#ffd166',10);if(sp.step>=sp.order.length)openVault(sp,'All four runes blaze at once. The bars slide away from the corner.');else log(`The ${GLY[g]} rune glows.`,'good')}
+else{const had=sp.step;sp.step=0;sp.lit=[];addBurst(P.x,P.y,'#c08cff',8);hurtP(2+Math.floor(RUN.floor/3),'a rune','dot');if(g===sp.order[0]){sp.step=1;sp.lit=[g];log(`The runes reset, then the ${GLY[g]} rune glows.`,'info')}else log(had?`The ${GLY[g]} rune sputters and every rune goes dark. Start again.`:`The ${GLY[g]} rune stays dark. Read the tablet.`,'info')}}
 else if(sp.k==='boulder'&&!sp.done){if(P.x===sp.reset.x&&P.y===sp.reset.y&&!sp.onReset){sp.onReset=1;const b=RUN.items.find(o=>o.k==='boulder'&&o.sp===sp.id);if(b&&(b.x!==b.sx||b.y!==b.sy)){if(!occupied(b.sx,b.sy)&&!itemAt(b.sx,b.sy)&&!(P.x===b.sx&&P.y===b.sy)){addBurst(b.x,b.y,'#5aa0ff',8);b.x=b.sx;b.y=b.sy;addBurst(b.x,b.y,'#5aa0ff',10);log('The rune flares blue. The boulder rolls back to where it started.','info')}else log('The rune flares, but something blocks the boulder\'s starting spot.','info')}}else if(P.x!==sp.reset.x||P.y!==sp.reset.y)sp.onReset=0}
 else if(sp.k==='plates'&&!sp.done){if(P.x===sp.reset.x&&P.y===sp.reset.y&&!sp.onReset){sp.onReset=1;let n=0;sp.objs.forEach((q,k)=>{let c=RUN.items.find(o=>o.k==='crate'&&o.sp===sp.id&&o.oi===k);if(c&&c.x===q.sx&&c.y===q.sy)return;if(occupied(q.sx,q.sy)||(itemAt(q.sx,q.sy)&&itemAt(q.sx,q.sy)!==c))return;if(c){addBurst(c.x,c.y,'#5aa0ff',8);c.x=q.sx;c.y=q.sy;c.cr=0}else{c={k:'crate',x:q.sx,y:q.sy,sp:sp.id,oi:k};RUN.items.push(c)}addBurst(q.sx,q.sy,'#5aa0ff',10);n++});log(n?'The rune flares blue. The crates slide back where they started.':'The rune flares, but the crates are already in place or something blocks their spots.','info')}else if(P.x!==sp.reset.x||P.y!==sp.reset.y)sp.onReset=0}
-else if(sp.k==='vent'){if(P.x<sp.x-1||P.x>=sp.x+sp.w+1||P.y<sp.y-1||P.y>=sp.y+sp.h+1)continue;
+else if(sp.k==='vent'){if(P.x<sp.x-4||P.x>=sp.x+sp.w+4||P.y<sp.y-4||P.y>=sp.y+sp.h+4)continue;
 if((RUN.turn+sp.ph)%3===0){const d=4+Math.floor(RUN.floor*.9);for(const i of sp.vents){const x=i%MW,y=(i-x)/MW;if(!RUN.warn.some(w=>w.x===x&&w.y===y))RUN.warn.push({x,y,t:RUN.turn,d,src:'a flame vent',poison:0,burst:d})}}}
 }}
 function bossAct(m,d,seenM){
@@ -1566,6 +1646,7 @@ stepToward(m);
 }
 function monAct(m){
 const B=MON[m.t];
+if(m.dummy)return;
 if(m.stun>0){m.stun--;return}
 const d=man(m,P),seenM=vis[I(m.x,m.y)];
 if(!m.awake){if(B.boss){if((seenM&&d<=7)||d<=2){m.awake=1;if(seenM)addFloat(m.x,m.y,'!','#ffd166')}return}return calmAct(m,B,d)}
@@ -1603,8 +1684,10 @@ FX.shake=Math.max(FX.shake,5);
 const hit=due.find(w=>w.x===P.x&&w.y===P.y);
 if(hit){if(hit.poison&&!hasR('ward')){if(!P.poison)log('Spores fill your lungs.','bad');P.poison=Math.max(P.poison,hit.poison)}hurtP(Math.max(1,hit.d-Math.floor(defP()/2)),hit.src)}
 else if(due.some(w=>cheb(w,P)<=1)){log('You slip clear of the blast.','info');tutEv('warnok')}
-for(const w of due)if(w.burst&&RUN.active){const o=monAt(w.x,w.y);if(o&&!o.dead)damageMon(o,w.burst,false,'blast')}
+for(const w of due)if(w.burst&&RUN.active){const o=monAt(w.x,w.y);if(o&&!o.dead)damageMon(o,w.burst,false,'blast');for(const al of (RUN.allies||[]).slice())if(!al.dead&&!al.pet&&al.x===w.x&&al.y===w.y){hurtAlly(al,w.burst);if(vis[I(al.x,al.y)]&&al.dead)log('A thrall is blown apart.','info')}}
+RUN.allies=(RUN.allies||[]).filter(a=>!a.dead);
 for(const w of due){if(!w.burst)continue;const it=itemAt(w.x,w.y);if(!it)continue;if(it.k==='keg'){if(w.keg&&it.lit){removeItem(it);addBurst(it.x,it.y,'#ffb347',26);FX.shake=Math.max(FX.shake,10);FX.flash={t:now(),c:'#ff8a3d'}}else if(!it.lit)lightKeg(it)}else if(it.k==='crate')smashObj(it,true)}
+for(const w of due)if(w.keg===1||w.boom)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=w.x+dx,y=w.y+dy;if(inb(x,y)&&tiles[I(x,y)]===5){openSecret(x,y);log('The blast caves in a cracked wall.','gold')}}
 }}
 if(!RUN.active){renderUI();return}
 if(P.poison>0){P.poison--;if(!hasR('ward'))hurtP(1+Math.floor(RUN.floor/4),'poison','dot')}
@@ -1613,6 +1696,8 @@ if(!RUN.active){renderUI();return}
 if(P.perks.regen&&RUN.turn%6===0&&P.regenLeft>0&&P.hp<P.mhp){P.regenLeft--;healP(1)}
 if(hasR('aegis')&&!P.aegis){P.aegisT=(P.aegisT||10)-1;if(P.aegisT<=0){P.aegis=1;addFloat(P.x,P.y,'aegis ready','#5aa0ff')}}
 P.cds=P.cds||[0,0];for(let k=0;k<2;k++)if(P.cds[k]>0)P.cds[k]--;
+if(P.bark>0){P.bark--;if(!P.bark)log('The ironbark wears off.','info')}
+if(P.cls==='berserker'&&P.rage>0&&RUN.turn-(P.rageAct|0)>3){P.rage--;if(!P.rage)log('Your rage cools.','info')}
 for(const tr of RUN.traps||[]){if(!tr.seen&&cheb(tr,P)<=1&&R()<(P.cls==='rogue'?1:Math.min(1,(hasR('cat')?.6:.3)+.25*(META.up.sense||0)))){tr.seen=1;addFloat(tr.x,tr.y,'trap!','#ffd166');log('You spot a spike trap.','info')}}
 for(const rm of RUN.rooms||[]){if(!rm.seen&&P.x>=rm.x&&P.x<rm.x+rm.w&&P.y>=rm.y&&P.y<rm.y+rm.h){rm.seen=1;log(`You enter ${rm.n}.`,'info')}}
 flow();
@@ -1676,13 +1761,13 @@ if(!RUN||!RUN.active||P.dead||modal||aim)return;
 if(tiles[I(P.x,P.y)]===2&&canDescend()){if(RUN.bossAlive){log('The stairs are sealed while their guardian lives.','info');endTurn();return}descend();return}
 tutEv('wait');endTurn();
 }
-const GLY=['Moon','Sun','Star'];
+const GLY=['Moon','Sun','Star','Eye'];
 function itemName(o){
-if(o.k==='crate')return o.sp?'A heavy crate. Walk into it to push it onto a pressure plate. Stuck? The blue rune puts every crate back.':'A wooden crate. Walk into it to push it. Push it into lava to make a bridge, onto a spike trap or a vent to jam it, or into a monster to slam it. If it is stuck, hit it twice to smash it.';
+if(o.k==='crate')return (o.loot?'Something rattles inside. ':'')+(o.sp?'A heavy crate. Walk into it to push it onto a pressure plate. Stuck? The blue rune puts every crate back.':'A wooden crate. Walk into it to push it. Push it into lava to make a bridge, onto a spike trap or a vent to jam it, or into a monster to slam it. Shove it into a wall twice to smash it open.');
 if(o.k==='keg')return o.lit?'The fuse is burning! It blows up after your next move. Get clear.':'A keg of blasting powder. Walk into it to push it. If it cannot move (a wall, or a monster behind it), you light the fuse: it explodes after your next move and hurts everything around it, you included. Fire and blasts set it off too.';
 if(o.k==='boulder')return 'A heavy boulder. Walk into it to push it one tile.';
-if(o.k==='tablet'){const sp=(RUN.special||[]).find(q=>q.id===o.sp);return sp?`A stone tablet. It reads: first the ${GLY[sp.order[0]]}, then the ${GLY[sp.order[1]]}, then the ${GLY[sp.order[2]]}.`:'A stone tablet.'}
-if(PK[o.k])return PK[o.k].n+'.';
+if(o.k==='tablet'){const sp=(RUN.special||[]).find(q=>q.id===o.sp);return sp?`A stone tablet. It reads: ${sp.order.map((g,i)=>(i?(i===sp.order.length-1?'last the ':'then the '):'first the ')+GLY[g]).join(', ')}.`:'A stone tablet.'}
+if(o.k==='potion')return 'A healing flask. Heals about a third of your health.';if(BELT[o.k])return `${o.n>1?o.n+' ':''}${BELT[o.k].n}${o.n>1&&o.k==='knives'?'':''}. ${BELT[o.k].d}`;
 if(o.k==='gold')return `${o.v} gold.`;
 if(o.k==='weapon')return `${WN[o.v]}, +${o.v} attack.`;
 if(o.k==='armor')return `${AN[o.v]}, +${o.v} defense.`;
@@ -1711,7 +1796,10 @@ function take(o){
 if(o.k==='gold'){const v=Math.round(o.v*(P.perks.greed?1.75:1)*(hasR('idol')?2:1));P.gold+=v;addFloat(P.x,P.y,`+${v} gold`,'#f0c548');return true}
 if(o.k==='relic'){gainRelic(o.id);if(o.vault)wakeVault(o.vault);return true}
 if(o.k==='key'){P.keys=(P.keys||0)+1;log('You pick up an iron key. A locked chest waits somewhere on this floor.','gold');return true}
-if(PK[o.k]){if(RUN.pack[o.k]>=9){log('Your pack has no room for that.','info');return false}RUN.pack[o.k]++;log(`You pick up a ${PK[o.k].n.toLowerCase()}.`);return true}
+if(o.k==='potion'){if((RUN.pack.potion|0)>=9){log('You cannot carry more healing flasks.','info');return false}RUN.pack.potion++;log('You pick up a healing flask.');return true}
+if(BELT[o.k]){const n=o.n||BELT[o.k].pick||1,got=beltAdd(o.k,n);if(got>0){log(`You pick up ${got>1?got+' ':'a '}${BELT[o.k].n.toLowerCase()}.`);if(got<n){o.n=n-got;return false}return true}
+if(beltIdx(o.k)>=0){log(`You cannot carry more ${BELT[o.k].n.toLowerCase()}.`,'info');return false}
+if(o.left&&RUN.turn-o.left<20){toast('Your belt is full. Step back on it later to swap.');return false}o.left=RUN.turn;openSwap(o);return false}
 if(o.k==='weapon'||o.k==='armor'){
 const w=o.k==='weapon',cur=w?P.weapon:P.armor,names=w?WN:AN;
 if(o.v>cur){if(w)P.weapon=o.v;else P.armor=o.v;log(`You equip a ${names[o.v].toLowerCase()} (+${o.v} ${w?'attack':'defense'}).`,'good')}
@@ -1721,12 +1809,12 @@ return false;
 }
 function pickup(){const o=itemAt(P.x,P.y);if(!o||isBlock(o))return;if(take(o))RUN.items.splice(RUN.items.indexOf(o),1)}
 function removeItem(o){const k=RUN.items.indexOf(o);if(k>=0)RUN.items.splice(k,1)}
-function smashObj(o,noLoot){removeItem(o);addBurst(o.x,o.y,'#b07a4a',12);if(o.sp||noLoot)return;const r=R();if(r<.22)RUN.items.push({k:'gold',x:o.x,y:o.y,v:ri(3,8)+RUN.floor});else if(r<.29)RUN.items.push({k:'potion',x:o.x,y:o.y})}
+function smashObj(o,noLoot){removeItem(o);addBurst(o.x,o.y,'#b07a4a',12);if(o.sp||noLoot&&!o.loot)return;const l=o.loot||(R()<.3?'gold':null);if(!l)return;if(l==='gold')RUN.items.push({k:'gold',x:o.x,y:o.y,v:ri(8,16)+RUN.floor*2});else if(l==='potion')RUN.items.push({k:'potion',x:o.x,y:o.y});else RUN.items.push({k:l,x:o.x,y:o.y,n:BELT[l].pick||1});if(vis[I(o.x,o.y)])log(l==='gold'?'Coins spill out of the crate.':'Something spills out of the crate.','gold')}
 function lightKeg(o){if(o.lit)return;o.lit=1;const tt=monPhase?RUN.turn:RUN.turn+1,d=5+Math.round(RUN.floor*1.5);
 for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=o.x+dx,y=o.y+dy;if(!inb(x,y)||solid(I(x,y)))continue;RUN.warn.push({x,y,t:tt,d,src:'a powder keg',poison:0,burst:d+2,keg:!dx&&!dy?1:0})}
 addFloat(o.x,o.y,'hiss!','#ffd166');if(vis[I(o.x,o.y)])log('The fuse hisses! The keg blows after your next move.','bad');cancelWalk()}
 function checkPlates(){for(const sp of RUN.special||[]){if(sp.k!=='plates'||sp.done)continue;if(sp.plates.every(q=>{const it=itemAt(q.x,q.y);return it&&(it.k==='crate'||it.k==='keg'||it.k==='boulder')}))openVault(sp,'Both plates sink with a heavy clunk. The bars slide open.')}}
-function pushObj(o,dx,dy){
+function pushObj(o,dx,dy){tutEv('push');
 const bx=o.x+dx,by=o.y+dy,sp=o.sp?(RUN.special||[]).find(q=>q.id===o.sp):null,inRoom=!sp||(bx>=sp.x&&by>=sp.y&&bx<sp.x+sp.w&&by<sp.y+sp.h);
 bump(P,dx,dy);if(dx)P.face=dx<0?-1:1;
 if(o.k==='keg'&&o.lit){log('The fuse is burning. Get away from it!','bad');return}
@@ -1770,7 +1858,7 @@ if(o.k==='chest'){
 RUN.items.splice(RUN.items.indexOf(o),1);addBurst(o.x,o.y,'#f0c548',14);
 const g=ri(6,12)+RUN.floor*2;P.gold+=Math.round(g*(P.perks.greed?1.75:1)*(hasR('idol')?2:1));
 const r=R();log(`The chest holds ${g} gold.`,'gold');
-if(r<.3)take({k:'weapon',v:gear(RUN.floor+1)});else if(r<.55)take({k:'armor',v:armo(RUN.floor+1)});else if(r<.94){take({k:'potion'});take({k:pick(['flame','blink','map'])})}else{const id=offerRelics(1)[0];if(id)gainRelic(id);else take({k:'potion'})}
+if(r<.3)take({k:'weapon',v:gear(RUN.floor+1)});else if(r<.55)take({k:'armor',v:armo(RUN.floor+1)});else if(r<.94){take({k:'potion'});giveItem(randBelt(),0,o.x,o.y)}else{const id=offerRelics(1)[0];if(id)gainRelic(id);else take({k:'potion'})}
 endTurn();
 }
 }
@@ -1780,7 +1868,7 @@ function say(msg){log(msg,'info');toast(msg)}
 function aimMove(dx,dy){if(!aim)return;const cx0=aim.cur%MW,cy0=(aim.cur-cx0)/MW;let best=null,bs=1e9;
 for(const i of aim.valid){if(i===aim.cur)continue;const x=i%MW,y=(i-x)/MW,vx=x-cx0,vy=y-cy0,along=vx*dx+vy*dy;if(along<=0)continue;const perp=Math.abs(vx*dy-vy*dx),sc=along+perp*2.2;if(sc<bs){bs=sc;best=i}}
 if(best!=null){aim.cur=best;showAimBar()}}
-function aimLabel(){if(!aim)return'';const A=ABIL[aim.id],x=aim.cur%MW,y=(aim.cur-x)/MW,m=monAt(x,y);if(m)return nm(m);const pc=(RUN.petCorpses||[]).find(c=>c.x===x&&c.y===y);if(pc)return `your ${BEAST[pc.kind].n}'s remains`;if(A.tg==='corpse'){const c=(RUN.corpses||[]).find(c=>c.x===x&&c.y===y);return c&&c.t&&MON[c.t]?`the ${MON[c.t].n.toLowerCase()} remains`:'the bones there'}return 'the marked tile'}
+function aimLabel(){if(!aim)return'';const A=ABIL[aim.id],x=aim.cur%MW,y=(aim.cur-x)/MW,m=monAt(x,y);if(m)return nm(m);const pc=(RUN.petCorpses||[]).find(c=>c.x===x&&c.y===y);if(pc)return `your ${BEAST[pc.kind].n}'s remains`;if(A.tg==='corpse'){if(x===P.x&&y===P.y)return 'yourself: call your thralls back';const th=(RUN.allies||[]).find(a=>!a.dead&&!a.pet&&a.x===x&&a.y===y);if(th)return th.big?'your bone giant: release it':'your thrall: release it';const c=(RUN.corpses||[]).find(c=>c.x===x&&c.y===y);if(!c)return 'that spot: your thralls guard it';return c&&c.t&&MON[c.t]?`the ${MON[c.t].n.toLowerCase()} remains (1 charge)`:'the bones there (1 charge)'}return 'the marked tile'}
 function useAbility(slot){
 slot=slot|0;
 if(!RUN||!RUN.active||P.dead||modal)return;
@@ -1788,8 +1876,9 @@ cancelWalk();
 const id=CLASSES[P.cls].abs[slot],A=ABIL[id];if(!A)return;
 if(aim){if(aim.slot===slot){confirmAim(aim.cur);return}cancelAim()}
 P.cds=P.cds||[0,0];
-if(P.cds[slot]>0){say(`${A.n} recharges in ${P.cds[slot]} turn${P.cds[slot]>1?'s':''}.`);return}
-if(A.ch&&(P.charges||0)<A.ch){say(P.cls==='necro'?'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.':`${A.n} needs ${A.ch} charge${A.ch>1?'s':''}. New floors, fountains and level-ups rekindle your fire.`);return}
+const cowerOk=id==='tame'&&P.cls==='tamer'&&RUN.mons.some(m=>m.subdued&&!m.dead&&man(m,P)===1);
+if(P.cds[slot]>0&&!cowerOk){say(`${A.n} recharges in ${P.cds[slot]} turn${P.cds[slot]>1?'s':''}.`);return}
+if(A.ch&&(P.charges||0)<A.ch&&!(id==='raise'&&(RUN.allies||[]).some(a=>!a.dead&&!a.pet))){say(P.cls==='necro'?'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.':`${A.n} needs ${A.ch} charge${A.ch>1?'s':''}. New floors, fountains and level-ups rekindle your fire.`);return}
 if(A.tg==='none'){if(cast(id,null))finishCast(slot,id);return}
 if(id==='sic'&&!pets().length){say((RUN.petCorpses||[]).length?'Your companion has fallen. Stand by its remains and use Tame to bring it back.':'You have no companion. Tame a weakened beast.');return}
 if(id==='tame'&&(P.tameCh|0)<=0){say('No tames left on this floor. They come back on the next floor.');return}
@@ -1800,17 +1889,20 @@ if(!vt.length){say({foe:`No foe in range for ${A.n}.`,tile:'No open tile in rang
 aim={slot,id,valid:vt,cur:defaultTarget(id,vt)};
 showAimBar();renderUI();
 }
-function finishCast(slot,id){const A=ABIL[id];tutEv('abil');if(id==='tame')P.tameCh=Math.max(0,(P.tameCh|0)-1);if(A.ch)P.charges=Math.max(0,(P.charges||0)-A.ch);P.cds[slot]=abilCd(id)+1;endTurn()}
+let freeCast=false;
+function finishCast(slot,id){const A=ABIL[id];tutEv('abil');if(id==='tame')P.tameCh=Math.max(0,(P.tameCh|0)-1);if(A.ch&&!freeCast)P.charges=Math.max(0,(P.charges||0)-A.ch);freeCast=false;
+if(id==='step'){P.cds[slot]=abilCd(id);computeFOV();flow();saveRun(false);renderUI();return}P.cds[slot]=abilCd(id)+1;endTurn()}
 function leapSpot(m){let best=null,bd=99;for(const [dx,dy] of DIRS){const x=m.x+dx,y=m.y+dy;if(!inb(x,y))continue;const t=tiles[I(x,y)];if(t!==1&&t!==2&&t!==4)continue;if(monAt(x,y)||allyAt(x,y)||blockAt(x,y))continue;const v=Math.abs(x-P.x)+Math.abs(y-P.y);if(v<bd){bd=v;best={x,y}}}return best}
 function targets(id){
 const A=ABIL[id],out=[];
-if(A.tg==='foe'){for(const m of RUN.mons){if(m.dead||!vis[I(m.x,m.y)]||man(m,P)>A.r)continue;if(id==='leap'&&man(m,P)>1&&!leapSpot(m))continue;if(id==='sic'&&!pets().some(a=>sicSpot(a,m)))continue;if(id==='tame'&&!canTame(m))continue;out.push(I(m.x,m.y))}}
-if(id==='tame')for(const c of RUN.petCorpses||[]){const i=I(c.x,c.y);if(man(c,P)<=1&&!monAt(c.x,c.y)&&out.indexOf(i)<0)out.push(i)}
+if(A.tg==='foe'){for(const m of RUN.mons){if(m.dead||!vis[I(m.x,m.y)]||man(m,P)>A.r)continue;if(id==='leap'&&man(m,P)>1&&!leapSpot(m))continue;if(id==='sic'&&!pets().some(a=>sicSpot(a,m)))continue;if(id==='tame'&&(!canTame(m)||((P.cds||[0,0])[TAME_I]>0&&!m.subdued)))continue;out.push(I(m.x,m.y))}}
+if(id==='tame'&&!((P.cds||[0,0])[TAME_I]>0))for(const c of RUN.petCorpses||[]){const i=I(c.x,c.y);if(man(c,P)<=1&&!monAt(c.x,c.y)&&out.indexOf(i)<0)out.push(i)}
 if(A.tg==='foe'){}
 else if(A.tg==='tile'){for(let y=P.y-A.r;y<=P.y+A.r;y++)for(let x=P.x-A.r;x<=P.x+A.r;x++){if(!inb(x,y))continue;const i=I(x,y),t=tiles[i];if(vis[i]!==1||(t!==1&&t!==2&&t!==4)||man({x,y},P)>A.r||occupied(x,y))continue;out.push(i)}}
 else if(A.tg==='area'){for(let y=P.y-A.r;y<=P.y+A.r;y++)for(let x=P.x-A.r;x<=P.x+A.r;x++){if(!inb(x,y))continue;const i=I(x,y);if(vis[i]!==1||solid(i)||man({x,y},P)>A.r)continue;out.push(i)}}
 else if(A.tg==='line'){for(const [dx,dy] of DIRS)for(let k=1;k<=A.r;k++){const x=P.x+dx*k,y=P.y+dy*k;if(!inb(x,y))break;const i=I(x,y);if(solid(i)||tiles[i]===3||blockAt(x,y)||allyAt(x,y))break;out.push(i);if(monAt(x,y))break}}
-else if(A.tg==='corpse'){for(const c of RUN.corpses||[]){const i=I(c.x,c.y);if(vis[i]===1&&man(c,P)<=A.r&&!occupied(c.x,c.y)&&out.indexOf(i)<0)out.push(i)}}
+else if(A.tg==='corpse'){for(const c of RUN.corpses||[]){const i=I(c.x,c.y);if(vis[i]===1&&man(c,P)<=A.r&&!occupied(c.x,c.y)&&out.indexOf(i)<0)out.push(i)}
+if(id==='raise'&&(RUN.allies||[]).some(a=>!a.dead&&!a.pet)){out.push(I(P.x,P.y));for(const a of RUN.allies)if(!a.dead&&!a.pet&&vis[I(a.x,a.y)]&&out.indexOf(I(a.x,a.y))<0)out.push(I(a.x,a.y));for(let y=P.y-8;y<=P.y+8;y++)for(let x=P.x-8;x<=P.x+8;x++){if(!inb(x,y))continue;const i=I(x,y);if(vis[i]!==1||man({x,y},P)>8||tiles[i]!==1&&tiles[i]!==4&&tiles[i]!==2||occupied(x,y)||out.indexOf(i)>=0)continue;out.push(i)}}}
 return out;
 }
 function defaultTarget(id,vt){
@@ -1818,16 +1910,18 @@ const A=ABIL[id],xy=i=>({x:i%MW,y:(i-i%MW)/MW});
 const foes=RUN.mons.filter(m=>!m.dead&&vis[I(m.x,m.y)]).sort((a,b)=>man(a,P)-man(b,P));
 if(A.tg==='foe'||A.tg==='area')for(const m of foes){const i=I(m.x,m.y);if(vt.indexOf(i)>=0)return i}
 if(A.tg==='line'){const mi=vt.find(i=>{const p=xy(i);return monAt(p.x,p.y)});if(mi!=null)return mi}
-if(A.tg==='corpse'||(A.tg==='tile'&&!foes.length)){let best=vt[0],bd=A.tg==='corpse'?1e9:-1;for(const i of vt){const d=man(xy(i),P);if(A.tg==='corpse'?d<bd:d>bd){bd=d;best=i}}return best}
+if(A.tg==='corpse'){const cs=vt.filter(i=>(RUN.corpses||[]).some(c=>I(c.x,c.y)===i)&&!allyAt(xy(i).x,xy(i).y));if(cs.length){let best=cs[0],bd=1e9;for(const i of cs){const d=man(xy(i),P);if(d<bd){bd=d;best=i}}return best}if(RUN.rally&&vt.indexOf(I(P.x,P.y))>=0)return I(P.x,P.y);const f0=foes[0];let best=vt[0],bd=1e9;for(const i of vt){const p=xy(i);if(allyAt(p.x,p.y)||(p.x===P.x&&p.y===P.y))continue;const d=f0?man(p,f0):Math.abs(man(p,P)-4);if(d<bd){bd=d;best=i}}return best}
+if(A.tg==='tile'&&!foes.length){let best=vt[0],bd=-1;for(const i of vt){const d=man(xy(i),P);if(d>bd){bd=d;best=i}}return best}
 if(A.tg==='tile'){let best=vt[0],bd=1e9;for(const i of vt){const d=man(xy(i),foes[0]);if(d>=1&&d<bd){bd=d;best=i}}return best}
 let best=vt[0],bd=-1;for(const i of vt){const d=man(xy(i),P);if(d>bd){bd=d;best=i}}return best;
 }
-function showAimBar(){if(!aim)return;const A=ABIL[aim.id],k=aim.slot?'E':'Q';$('#aimbar').hidden=false;document.body.classList.add('aiming');$('#aimtxt').innerHTML=coarseQ.matches?`<b>${A.n}</b> on ${aimLabel()}. Tap <b>Use</b>, or tap another lit tile. Tap anywhere else to cancel.`:`<b>${A.n}</b> on ${aimLabel()}. Press <b>${k}</b> again or click a lit tile to use it. Arrows pick another target. <b>Esc</b>, right-click or a click elsewhere cancels.`;$('#aimgo').textContent=coarseQ.matches?'Use':`Use (${k})`;$('#aimx').textContent=coarseQ.matches?'Cancel':'Cancel (Esc)'}
+function showAimBar(){if(!aim)return;const A=ABIL[aim.id],k=aim.key||(aim.slot?'E':'Q');$('#aimbar').hidden=false;document.body.classList.add('aiming');$('#aimtxt').innerHTML=coarseQ.matches?`<b>${A.n}</b> on ${aimLabel()}. Tap <b>Use</b>, or tap another lit tile. Tap anywhere else to cancel.`:`<b>${A.n}</b> on ${aimLabel()}. Press <b>${k}</b> again or click a lit tile to use it. Arrows pick another target. <b>Esc</b>, right-click or a click elsewhere cancels.`;$('#aimgo').textContent=coarseQ.matches?'Use':`Use (${k})`;$('#aimx').textContent=coarseQ.matches?'Cancel':'Cancel (Esc)'}
 function cancelAim(){if(!aim)return;aim=null;$('#aimbar').hidden=true;document.body.classList.remove('aiming');renderUI()}
 function confirmAim(i){
-if(!aim)return;
+if(!aim)return;freeCast=false;
 if(i==null||aim.valid.indexOf(i)<0){cancelAim();toast('Cancelled.');return}
-const slot=aim.slot,id=aim.id;aim=null;$('#aimbar').hidden=true;document.body.classList.remove('aiming');
+const slot=aim.slot,id=aim.id,itm=aim.item;aim=null;$('#aimbar').hidden=true;document.body.classList.remove('aiming');
+if(itm){if(!useAimedItem(itm,{x:i%MW,y:(i-i%MW)/MW}))renderUI();return}
 if(cast(id,{x:i%MW,y:(i-i%MW)/MW}))finishCast(slot,id);else renderUI();
 }
 function cast(id,t){
@@ -1864,10 +1958,10 @@ addBurst(P.x,P.y,'#8d8296',12);P.x=t.x;P.y=t.y;P._dx=P.x;P._dy=P.y;P.smoke=1;smo
 const tr=trapAt(P.x,P.y);if(tr)springTrap(tr);
 log('You step through the shadows. Your next hit will be critical.','good');return true}
 if(id==='bolt'){
-const m=monAt(t.x,t.y);if(!m)return false;
+const m=t?monAt(t.x,t.y):RUN.mons.filter(q=>!q.dead&&vis[I(q.x,q.y)]===1&&man(q,P)<=8&&q.st!=='statue').sort((a,b)=>man(a,P)-man(b,P)||a.hp-b.hp)[0];if(!m){say('No foe in sight within 8 tiles for Firebolt.');return false}
 FX.proj.push({x0:P.x,y0:P.y,x1:m.x,y1:m.y,t:now(),dur:220,c:'#ff9f5a',big:1});if(m.x!==P.x)P.face=m.x<P.x?-1:1;
 log(`Your firebolt engulfs ${nm(m)}.`,'good');
-damageMon(m,Math.max(1,Math.round(roll(spP())*dmgMul(m))),false,'fire');
+damageMon(m,Math.max(1,Math.round((roll(spP()*((typeof window!=='undefined'&&window.__pyroDmg)||1))+2)*dmgMul(m))),false,'fire');
 if(!m.dead){m.burn=Math.max(m.burn,3);m.burnD=Math.max(m.burnD||0,Math.round(spP()/6))}addBurst(m.x,m.y,'#ff9f5a',10);
 if(P.perks.wildfire)RUN.mons.forEach(o=>{if(o!==m&&!o.dead&&man(o,m)===1){o.burn=Math.max(o.burn,2);o.awake=1}});
 return true}
@@ -1884,8 +1978,14 @@ bump(P,m.x-P.x,m.y-P.y);FX.shake=7;log(`You leap onto ${nm(m)}!`,'good');
 damageMon(m,Math.max(1,Math.round(roll(atkP()*1.5)*dmgMul(m)*g)-m.def),false,'ability');if(!m.dead)stunMon(m,1);
 return true}
 if(id==='raise'){
-const c=(RUN.corpses||[]).find(q=>q.x===t.x&&q.y===t.y);if(!c||occupied(c.x,c.y))return false;
-const capN=P.perks.legion?5:3,live=RUN.allies.filter(a=>!a.dead&&!a.pet);
+const th=(RUN.allies||[]).filter(a=>!a.dead&&!a.pet);
+if(t.x===P.x&&t.y===P.y){if(!th.length)return false;RUN.rally=null;freeCast=true;log('You call your thralls back to your side.','info');return true}
+const own=th.find(a=>a.x===t.x&&a.y===t.y);if(own){own.dead=1;RUN.allies=RUN.allies.filter(a=>!a.dead);addBurst(own.x,own.y,'#d8e4ff',14);freeCast=true;log(own.big?'You release the bone giant. It collapses into a heap of bones.':'You release the thrall. It crumbles to dust.','info');return true}
+const c=(RUN.corpses||[]).find(q=>q.x===t.x&&q.y===t.y);
+if(!c){if(!th.length)return false;RUN.rally={x:t.x,y:t.y};for(const a of th)allyTgt.delete(a);for(const m of RUN.mons)m.foc=0;freeCast=true;addBurst(t.x,t.y,'#a8e070',10);log('Your thralls march off to guard that spot. Aim Raise dead at yourself to call them back.','info');return true}
+if(occupied(c.x,c.y))return false;
+if((P.charges||0)<1){say('You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.');return false}
+const capN=P.perks.legion?6:4,live=RUN.allies.filter(a=>!a.dead&&!a.pet);
 if(live.length>=capN){const old=live.filter(a=>!a.big)[0]||live[0];old.dead=1;addBurst(old.x,old.y,'#a8e070',8);log('Your weakest-held thrall falls apart to make room.','info')}
 RUN.corpses.splice(RUN.corpses.indexOf(c),1);
 const st=thrallStats(c);
@@ -1914,15 +2014,15 @@ const keep=P.perks.packlord?2:1;
 const pc=(RUN.petCorpses||[]).find(c=>c.x===t.x&&c.y===t.y);
 if(pc&&!monAt(pc.x,pc.y)){if(man(pc,P)>1)return false;const ps0=pets();if(ps0.length>=keep){const old=ps0[0];old.dead=1;addBurst(old.x,old.y,'#c9bcc4',8);log(`Your ${petN(old)} slips away into the dark.`,'info')}
 RUN.allies=RUN.allies.filter(a=>!a.dead);RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc),1);
-const a=makePet(pc.kind,pc.x,pc.y,{weak:(pc.weak||0)+1,gear:pc.gear||(P.perks.packgear?rollGear():null)});a.hp=Math.ceil(a.mhp*.6);RUN.allies.push(a);addBurst(a.x,a.y,'#7ee06a',14);
+const a=makePet(pc.kind,pc.x,pc.y,{weak:(pc.weak||0)+1,gear:pc.gear||(P.perks.packgear?rollGear():null)});a.hp=Math.ceil(a.mhp*.5);RUN.allies.push(a);addBurst(a.x,a.y,'#7ee06a',14);
 log(`Your ${petN(a)} staggers back to its feet, ${Math.round(Math.min(60,20*a.weak))}% weaker than when you tamed it. A newly tamed beast starts fresh.`,'good');return true}
 const m=monAt(t.x,t.y);if(!canTame(m)||man(m,P)!==1)return false;
 const ps=pets();
 if(ps.length>=keep){const old=ps[0];old.dead=1;addBurst(old.x,old.y,'#c9bcc4',8);log(`Your ${petN(old)} slips away into the dark.`,'info')}
 RUN.allies=RUN.allies.filter(a=>!a.dead);RUN.petDown=[];
 m.dead=1;RUN.mons=RUN.mons.filter(q=>q!==m);
-const a=makePet(m.t,m.x,m.y,{gear:P.perks.packgear?rollGear():null});a.hp=Math.ceil(a.mhp*.5);RUN.allies.push(a);addBurst(m.x,m.y,'#7ee06a',16);
-log(`The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear?` It carries ${a.gear.map(q=>q.n).join(' and ')}.`:''}`,'good');if(m.t==='troll')feat('bigfriend');if(P.perks.whisper)healP(8);
+const a=makePet(m.t,m.x,m.y,{gear:P.perks.packgear?rollGear():null});RUN.allies.push(a);addBurst(m.x,m.y,'#7ee06a',16);
+log(`The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear?` It carries ${a.gear.map(q=>q.n).join(' and ')}.`:''}`,'good');if(m.t==='troll')feat('bigfriend');
 return true}
 if(id==='drain'){
 const m=monAt(t.x,t.y);if(!m)return false;
@@ -1933,11 +2033,17 @@ const dealt=sh?0:Math.max(0,Math.min(d,before));if(dealt)healP(Math.round(dealt*
 log(`You drain the life from ${nm(m)}.`,'good');return true}
 return false;
 }
+function useSlot(i){if(!RUN||!RUN.active||P.dead||modal)return;if(i===0){usePack('potion');return}beltClean();const k=RUN.belt[i-1];if(!k){say('Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.');return}usePack(k)}
 function usePack(k){
 if(!RUN||!RUN.active||P.dead||modal||!PK[k])return;
 cancelWalk();
 if(!RUN.pack[k]){log(`You have no ${PK[k].n.toLowerCase()}.`,'info');return}
 if(k==='potion')tutEv('flask');
+if(BELT[k]&&!BELT[k].aim)tutEv('belt');
+if(BELT[k]&&BELT[k].aim){if(aim){if(aim.item===k){confirmAim(aim.cur);return}cancelAim()}const id='item_'+k,vt=targets(id);if(!vt.length){say(k==='bomb'?'No open spot in sight to throw at.':'No foe in sight within 5 tiles.');return}aim={slot:'i',item:k,key:String(beltIdx(k)+2),id,valid:vt,cur:defaultTarget(id,vt)};showAimBar();renderUI();return}
+if(k==='frost'){const t=RUN.mons.filter(m=>!m.dead&&Math.max(Math.abs(m.x-P.x),Math.abs(m.y-P.y))<=2);if(!t.length){say('No foe within 2 tiles to freeze.');return}FX.flash={t:now(),c:'#71e3d6'};for(const m of t){m.stun=Math.max(m.stun||0,MON[m.t].boss?1:2);m.sres=0;m.awake=1;addBurst(m.x,m.y,'#a8f0ff',10);addFloat(m.x,m.y,'frozen','#a8f0ff')}log(`Frost bursts out of the vial. ${t.length} foe${t.length>1?'s freeze':' freezes'} solid.`,'good');RUN.pack[k]--;beltClean();endTurn();return}
+if(k==='bark'){P.bark=6;addBurst(P.x,P.y,'#8fbf5a',12);log('Bark-hard skin spreads over you: half damage for 6 turns.','good');RUN.pack[k]--;beltClean();endTurn();return}
+if(k==='oil'){P.oil=6;addBurst(P.x,P.y,'#ff9f5a',10);log('You coat your weapon in fire oil: your next 6 hits burn.','good');RUN.pack[k]--;beltClean();endTurn();return}
 if(k==='potion'){
 if(P.hp>=P.mhp&&!P.poison&&!P.burn){log('You are already at full health.','info');return}
 P.poison=0;P.burn=0;RUN.pots=(RUN.pots||0)+1;healP(Math.round((P.mhp*.34+5)*(P.perks.alch?1.5:1)*(hasR('kit')?2:1)));log('You drink a healing flask.','good');
@@ -1954,8 +2060,13 @@ if(best<0){log('The scroll fizzles: there is nowhere safe to go.','info')}else{c
 let n=0;for(const m of hunt){if(MON[m.t].boss)continue;m.ai='search';m.lkp={x:ox2,y:oy2};m.reached=0;m.lost=0;m.sp2=null;m.chase=0;n++}
 log(n?`You vanish. ${n} hunter${n>1?'s lose':' loses'} track of you.`:'You vanish and reappear somewhere quieter.','good')}
 }else{revealMap();for(const t of RUN.traps)t.seen=1;for(let i=0;i<tiles.length;i++)if(tiles[i]===5||tiles[i]===2){seen[i]=1}const hid=tiles.filter(v=>v===5).length;log(`The floor unfolds in your mind: stairs, ${RUN.traps.length} trap${RUN.traps.length===1?'':'s'}${hid?` and ${hid} hidden room${hid>1?'s':''}`:''}.`,'good')}
-RUN.pack[k]--;endTurn();
+RUN.pack[k]--;beltClean();endTurn();
 }
+function useAimedItem(k,t){
+if(!RUN.pack[k])return false;tutEv('belt');
+if(k==='bomb'){const d=6+Math.round(RUN.floor*1.8);FX.proj.push({x0:P.x,y0:P.y,x1:t.x,y1:t.y,t:now(),dur:260,c:'#ffb347',big:1});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=t.x+dx,y=t.y+dy;if(!inb(x,y)||solid(I(x,y)))continue;RUN.warn.push({x,y,t:RUN.turn+1,d,src:'your own bomb',poison:0,burst:d+2,boom:!dx&&!dy?1:0})}log('The bomb lands with a hiss. It blows after your next move.','info')}
+else if(k==='knives'){const m=monAt(t.x,t.y);if(!m)return false;FX.proj.push({x0:P.x,y0:P.y,x1:m.x,y1:m.y,t:now(),dur:150,c:'#d9dde6'});if(P.x!==m.x)P.face=m.x<P.x?-1:1;const d=Math.max(1,Math.round(atkP()*1.5*dmgMul(m))-Math.floor((m.def||0)/2));m.awake=1;log(`Your knife strikes ${nm(m)}.`,'good');damageMon(m,d,false,'knife');if(!m.dead)afterHit(m,d)}
+RUN.pack[k]--;beltClean();endTurn();return true}
 
 /* ---------- auto walk ---------- */
 function pathTo(tx,ty,risk){
@@ -2013,23 +2124,23 @@ RUN.pending=Math.max(0,RUN.pending-1);RUN.perkOpts=null;log(`Perk gained: ${p.n}
 computeFOV();saveRun(false);closeModal();
 }
 const disc=()=>(hasR('idol')?.8:1)*(1-.1*(META.up.barter||0));
-const INC={potion:.12,flame:.15,blink:.15,map:.15,whet:.3,plate:.3,feast:.25};
+const INC={potion:.15,flame:.15,blink:.15,map:.15,bomb:.15,knives:.15,frost:.15,bark:.15,oil:.15,whet:.3,plate:.3,feast:.25,heart:.4};
 const price=(s,extra)=>Math.max(1,Math.round((s.c+Math.max(0,RUN.floor-2)*5)*disc()*(1+(INC[s.k]||.15)*(((RUN.buys||{})[s.k]||0)+(extra||0)))));
-function mkStock(){const st={potion:ri(2,4)};for(const k of shuffle(['flame','blink','map','whet','plate','feast']).slice(0,3))st[k]=(k==='whet'||k==='plate'||k==='feast')?ri(1,2):ri(1,3);return st}
+function mkStock(){const st={potion:99};for(const k of shuffle(['bomb','knives','frost','bark','oil','flame','blink','map','whet','plate','feast']).slice(0,6))st[k]=(k==='whet'||k==='plate'||k==='feast')?ri(1,3):ri(2,4);if(R()<.6)st.heart=1;return st}
 function stockOf(){if(!shopObj)return{};if(!shopObj.stock)shopObj.stock=mkStock();return shopObj.stock}
 const relicPrice=()=>Math.round((140+RUN.floor*12)*disc());
 function openShop(o){shopObj=o;openModal('shop','');renderShop()}
 function renderShop(){
 const rl=(shopObj&&shopObj.relics||[]).filter(id=>RL[id]&&!hasR(id)),rp=relicPrice();
-card.innerHTML=`<h2>Wandering merchant</h2><p class="mute">${shopObj.greet||(shopObj.greet=pick(['Coin for comfort, friend.','Fresh stock, mostly.','Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold<rp?'disabled':''}>${rp} gold</button></div>`}).join('')}${SHOP.map((s,i)=>{const st=stockOf(),left=st[s.k]|0;if(!(s.k in st))return '';const c=price(s),m=canBuy(i),full=PK[s.k]&&RUN.pack[s.k]>=9;return `<div class="srow${left?'':' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left?`${left} in stock`:'sold out'}${PK[s.k]?`, you carry ${RUN.pack[s.k]} of 9`:''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m<1?'disabled':''}>${!left?'Sold out':full?'Pack full':`${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m<2?'disabled':''} title="Buy as many as you can afford">Max${m>=2?` (${m})`:''}</button></div></div>`}).join('')}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`;
+card.innerHTML=`<h2>Wandering merchant</h2><p class="mute">${shopObj.greet||(shopObj.greet=pick(['Coin for comfort, friend.','Fresh stock, mostly.','Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold<rp?'disabled':''}>${rp} gold</button></div>`}).join('')}${SHOP.map((s,i)=>{const st=stockOf(),left=st[s.k]|0;if(!(s.k in st))return '';const c=price(s),m=canBuy(i),full=PK[s.k]&&RUN.pack[s.k]>=9;return `<div class="srow${left?'':' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left>=99?'plenty':left?`${left} in stock`:'sold out'}${s.k==='potion'?`, you carry ${RUN.pack.potion|0} of 9`:BELT[s.k]?(beltIdx(s.k)>=0?`, on your belt: ${RUN.pack[s.k]|0}`:beltRoom(s.k)?'':', belt full'):''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m<1?'disabled':''}>${!left?'Sold out':(PK[s.k]&&beltRoom(s.k)<1)?(s.k==='potion'?'Pack full':'Belt full'):`${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m<2?'disabled':''} title="Buy as many as you can afford">Max${m>=2?` (${m})`:''}</button></div></div>`}).join('')}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`;
 }
-function canBuy(i){const s=SHOP[i];if(!s)return 0;let cap=stockOf()[s.k]|0;if(PK[s.k])cap=Math.min(cap,9-RUN.pack[s.k]);let n=0,g=P.gold;while(n<cap){const c=price(s,n);if(g<c)break;g-=c;n++}return n}
+function canBuy(i){const s=SHOP[i];if(!s)return 0;let cap=stockOf()[s.k]|0;if(PK[s.k])cap=Math.min(cap,Math.floor(beltRoom(s.k)/((BELT[s.k]&&BELT[s.k].pick)||1)));let n=0,g=P.gold;while(n<cap){const c=price(s,n);if(g<c)break;g-=c;n++}return n}
 function buy(i,want){
 const s=SHOP[i];if(!s)return;
-if(PK[s.k]&&RUN.pack[s.k]>=9){log('Your pack has no room for that.','info');return}
+if(PK[s.k]&&beltRoom(s.k)<1){log(s.k==='potion'?'You cannot carry more flasks.':'Your belt has no room for that.','info');return}
 const n=Math.min(canBuy(i),want==='max'?Infinity:(want||1));if(n<1)return;
 let c=0;RUN.buys=RUN.buys||{};for(let k=0;k<n;k++){c+=price(s);RUN.buys[s.k]=(RUN.buys[s.k]||0)+1}P.gold-=c;stockOf()[s.k]=Math.max(0,(stockOf()[s.k]|0)-n);c=Math.round(c/n);
-if(PK[s.k])RUN.pack[s.k]+=n;else if(s.k==='whet')P.atk+=n;else if(s.k==='plate')P.def+=n;else{P.mhp+=6*n;healP(6*n)}
+if(PK[s.k])beltAdd(s.k,n*((BELT[s.k]&&BELT[s.k].pick)||1));else if(s.k==='whet')P.atk+=n;else if(s.k==='plate')P.def+=n;else if(s.k==='heart'){P.mhp+=10*n;healP(10*n)}else{P.mhp+=6*n;healP(6*n)}
 log(n>1?`You buy ${n} of: ${s.n.toLowerCase()}, for ${c*n} gold.`:`You buy a ${s.n.toLowerCase()}.`,'gold');saveRun(false);renderShop();renderUI();
 }
 function buyRelic(id){const rp=relicPrice();if(!RL[id]||hasR(id)||P.gold<rp)return;P.gold-=rp;gainRelic(id);saveRun(false);renderShop();renderUI()}
@@ -2045,6 +2156,20 @@ if(blood){const l=Math.round(P.mhp*.2);P.mhp=Math.max(5,P.mhp-l);P.hp=Math.min(P
 o.used=1;gainRelic(o.relic);saveRun(false);closeModal();
 }
 const NOTES=[
+{v:'3.11',t:'A belt full of tricks, smarter undead and a practice floor',l:[
+'<b>Tutorial</b>: a hand-made practice floor that walks through every tip, room by room. Open it from the <b>Tutorial</b> button at camp or in Help; your current run waits until you are done. The tips now have a <b>Back</b> button. New players start there.',
+'<b>Pyromancer</b>: Firebolt needs no aiming, it hits the nearest foe you can see, and deals your spell power + 2. Charges now grow with you: 4 at level 1 and one more every level, so late in a run you can nearly spam it.',
+'<b>Berserker</b>: new Rage. Every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage it fades by 1 each turn.',
+'<b>Rogue</b>: Shadowstep takes no time. Nothing moves before you act again, so you can step in and strike first. It recharges in 11 turns (was 6), and the Rogue is back to 26 health.',
+'Vent halls are back to the full checkerboard: wait for the flare to pass or run through and take the burn.',
+'Puzzles are a little harder: the boulder and the weighing-room crates can no longer be pushed straight onto their plates, the ember island crates come in from the side, and the rune chamber has four runes and stings on a wrong step. Every one is checked to be solvable.',
+'About half of all crates rattle: they hold gold, a flask or a belt item that spills out when you smash them. Bombs and keg blasts cave in cracked walls.',
+'Slots 2 to 4 are now a <b>belt</b> that holds any three kinds of item. New items: <b>fire bombs</b> (throw within 4 tiles, they blow after your next move), <b>throwing knives</b> (1.5x your attack at range, bundles of 3), <b>frost vials</b> (freeze every foe within 2 tiles for 2 turns), <b>ironbark draughts</b> (half damage for 6 turns) and <b>fire oil</b> (your next 6 hits burn). Scrolls fit on the belt too. You find about one belt item per floor, chests and crates hold them, and every run starts with a fire bomb. With a full belt you can swap.',
+'Merchants: flasks never run out, each merchant now carries six kinds of goods plus often a <b>heart crystal</b> (+10 max health) and two relics, so there is plenty to spend gold on.',
+'<b>Necromancer</b>: thralls go after whatever you hit and keep at it until it dies. Raise dead now doubles as orders: aim at an empty spot to send your thralls to guard it, at yourself to call them back, or at a thrall to release it (no charge). Undead walk through you in corridors and spread out to surround their target. Up to 4 thralls (Legion: 6), each a bit weaker. Thralls take damage from bombs, blasts and spike traps.',
+'<b>Colossus</b> no longer mends bone giants every turn: giants mend 3 health whenever they slay a foe.',
+'<b>Beast Tamer</b>: tamed beasts join at full health; remains come back at half. A companion on your tile now takes every hit meant for you. Beasts cower after your companion\'s finishing blows too, and you can tame a cowering beast even while Tame is recharging. Beast whisperer now gives a 4th tame per floor instead of healing. Companions ignore bombs and blasts.',
+'The bat companion is no longer immortal: it heals a quarter of the damage it bites (was half) and is a little slower and frailer.']},
 {v:'3.10',t:'Crates, kegs and a wilder Beast Tamer',l:[
 'Movable objects everywhere. <b>Crates</b>: push one into lava to make a bridge, onto a spike trap or vent to jam it, or into a monster to slam and stun it. A stuck crate breaks after two hits, so you can never wall yourself in. <b>Powder kegs</b>: push them around; if one cannot move (a wall or a monster in the way) you light the fuse and it blows after your next move. Fire and blasts set kegs off, and one keg can set off the next.',
 'Two new puzzle rooms: the <b>weighing room</b> (push a crate onto each pressure plate; a blue rune puts the crates back) and the <b>ember island</b> (push a crate into the lava to cool a bridge to the treasure). Special rooms show up more often.',
@@ -2092,14 +2217,16 @@ const TUT=[
 {id:'fight',t:'Fighting',d:'Walk into a monster to attack it. Use the trick: if it is two steps away, press <b>Space</b> first and let it walk into your reach. Hover a monster to see its health and what it does.',m:'Walk into a monster to attack it. If it is two steps away, tap <b>Wait</b> first and let it walk into your reach. Tap a monster to see what it does.'},
 {id:'danger',t:'Red tiles',next:1,d:'Red or green tiles mark an attack about to land; the number is how many moves you have left. Step off them, or wait somewhere safe. When your health runs low your hero looks bloodied and the screen edge glows red.'},
 {id:'abil',t:'Abilities',d:'<b>Q</b> and <b>E</b> are your hero\'s two abilities. Aimed ones light up their targets: press the key again, click a lit tile or press Use. Arrows pick another target. Esc, right-click or a click elsewhere cancels. Try one on the next monster.',m:'Your two ability buttons sit beside the pad. Aimed ones mark their targets: tap one. Try one on the next monster.'},
-{id:'flask',t:'Healing flask',next:1,d:'Press <b>1</b> to drink a healing flask when you are hurt. Keys <b>2</b> to <b>4</b> read the scrolls you find. Hover anything on the map to learn what it is.',m:'Tap the flask in your items to heal; scrolls sit beside it. Tap anything on the map to learn what it is.'},
+{id:'flask',t:'Healing flask',next:1,d:'Press <b>1</b> to drink a healing flask when you are hurt. Keys <b>2</b> to <b>4</b> use the bombs, knives, vials, draughts and scrolls on your belt. Hover anything on the map to learn what it is.',m:'Tap the flask in your items to heal; your belt of bombs, knives, vials and scrolls sits beside it. Tap anything on the map to learn what it is.'},
+{id:'belt',t:'Your belt',d:'Keys <b>2</b> to <b>4</b> are your belt. Your <b>fire bomb</b> sits in slot 2: press <b>2</b>, pick a spot near the training dummies and press <b>2</b> again. It blows after your next move, so step back. Pick up the bomb on the floor too: bombs, knives, vials, draughts and scrolls all go on the belt.',m:'The buttons <b>2</b> to <b>4</b> next to your flask are your belt. Tap your <b>fire bomb</b>, tap a spot near the training dummies, then tap Use. It blows after your next move, so step back.'},
+{id:'push',t:'Pushing things',d:'Walk into a <b>crate</b> to push it. Crates make bridges over lava, jam traps and vents, and slam monsters; shove one into a wall twice and it breaks open. Walk into a <b>powder keg</b> and it rolls; if it cannot move, its fuse lights. Push the crate out of the corridor ahead.'},
 {id:'stairs',t:'Going deeper',d:'Find the stairs, stand on them and press <b>Space</b> to go down. Ten floors lead to the Hollow King. Good luck.',m:'Find the stairs, stand on them and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King. Good luck.'}];
 let tutCount=0;
-function tutOn(){return META&&META.tut>=0&&META.tut<TUT.length&&RUN&&RUN.active&&!RUN.arena}
+function tutOn(){return META&&META.tut>=0&&META.tut<TUT.length&&RUN&&RUN.active&&RUN.mode==='tutorial'}
 function tutDraw(pop){const el=$('#coach');if(!el)return;if(!tutOn()){el.hidden=true;return}const st=TUT[META.tut],mob=MOB(),n=META.tut;
-el.innerHTML=`<div class="ch"><b>${st.t}</b><span>Tutorial ${n+1} of ${TUT.length}</span></div><p>${mob&&st.m?st.m:st.d}</p><div class="cb"><button type="button" class="ghost" data-tutskip>Skip tutorial</button><button type="button" data-tutnext>${n===TUT.length-1?'Finish':'Next'}</button></div><div class="bar"><i style="width:${Math.round((n+1)/TUT.length*100)}%"></i></div>`;
+el.innerHTML=`<div class="ch"><b>${st.t}</b><span>Tutorial ${n+1} of ${TUT.length}</span></div><p>${mob&&st.m?st.m:st.d}</p><div class="cb"><button type="button" class="ghost" data-tutskip>Leave tutorial</button><button type="button" class="ghost" data-tutback ${n?'':'disabled'}>Back</button><button type="button" data-tutnext>${n===TUT.length-1?'Finish':'Next'}</button></div><div class="bar"><i style="width:${Math.round((n+1)/TUT.length*100)}%"></i></div>`;
 fixNums(el);el.hidden=false;if(pop){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
-function tutGo(n){META.tut=n;tutCount=0;saveMeta();if(n>=TUT.length||n<0){$('#coach').hidden=true;if(n>=TUT.length){META.tut=-1;saveMeta();banner('Tutorial done','Replay it from Help any time','#ffd166')}return}tutDraw(true)}
+function tutGo(n){if(n>=TUT.length){if(RUN&&RUN.mode==='tutorial'){META.tut=TUT.length-1;tutDraw(true);toast('Walk onto the stairs and press Space to finish.')}return}META.tut=Math.max(0,n);tutCount=0;saveMeta();const st=TUT[META.tut];if(st&&st.id==='flask'&&RUN&&RUN.mode==='tutorial'&&P.hp>=P.mhp){P.hp=Math.ceil(P.mhp*.55);addFloat(P.x,P.y,'ouch','#ff6b6b');renderUI()}tutDraw(true)}
 function tutEv(ev){if(!tutOn())return;const st=TUT[META.tut];if(ev==='floor'){META.tut=-1;saveMeta();$('#coach').hidden=true;log('Tutorial finished. You can replay it from Help.','info');return}
 if(st.id==='move'&&ev==='move'){if(++tutCount>=st.need)tutGo(META.tut+1)}
 else if(st.id==='zoom'&&ev==='zoom')tutGo(META.tut+1);
@@ -2107,8 +2234,15 @@ else if(st.id==='wait'&&ev==='wait')setTimeout(()=>{if(tutOn()&&TUT[META.tut].id
 else if(st.id==='fight'&&ev==='hit')tutGo(META.tut+1);
 else if(st.id==='abil'&&ev==='abil')tutGo(META.tut+1);
 else if(st.id==='flask'&&ev==='flask')tutGo(META.tut+1);
-else if(st.id==='danger'&&ev==='warnok')tutGo(META.tut+1)}
-function tutReplay(){META.tut=0;tutCount=0;saveMeta();closeModal();tutDraw(true)}
+else if(st.id==='danger'&&ev==='warnok')tutGo(META.tut+1);
+else if(st.id==='belt'&&ev==='belt')tutGo(META.tut+1);
+else if(st.id==='push'&&ev==='push')tutGo(META.tut+1)}
+function startTutorial(){closeModal();if(RUN&&RUN.active&&RUN.mode!=='tutorial'&&RUN.mode!=='arena'){try{LS.set('ld_stash',packRun())}catch(e){}}META.tut=0;tutCount=0;saveMeta();newRun(META.cls,'tutorial');tutDraw(true)}
+function tutReplay(){startTutorial()}
+function endTutorial(done){if(!RUN||RUN.mode!=='tutorial')return;RUN.active=0;META.tut=-1;if(done)META.tutDone=1;saveMeta();$('#coach').hidden=true;
+const st=LS.get('ld_stash');LS.set('ld_stash',null);
+if(st&&st.active){try{loadRun(st);saveRun(true);renderUI();banner(done?'Tutorial done':'Back to your run',done?'Back to your run':'','#ffd166');return}catch(e){}}
+saveRun(true);if(done)banner('Tutorial done','Choose a hero and descend','#ffd166');openCamp()}
 function openHelp(){openModal('help',`<h2>How to play</h2><p class="mute">Lantern Deep is turn-based: nothing moves until you do, so you can walk away mid-fight. Your run saves itself.</p>
 <div class="keys">
 <span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a monster to attack it, or into a chest, altar, fountain or merchant to use it.</span>
@@ -2116,7 +2250,7 @@ function openHelp(){openModal('help',`<h2>How to play</h2><p class="mute">Lanter
 <span><kbd>Hold</kbd></span><span>Hold the mouse button to keep walking toward the cursor. Hold it on a monster to keep attacking it. Walking never attacks a monster that steps into your way.</span>
 <span><kbd>Space</kbd></span><span>Wait a turn, or go down the stairs while standing on them. Waiting is your best tool: when a monster is two steps away, wait, and it walks into your reach so you strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Use your hero's two abilities. Aimed ones light up their targets: press the key again, click or tap a lit tile, or press Use. Arrows jump between targets. Esc, right-click, Cancel or a click anywhere else backs out.</span>
-<span><kbd>1</kbd> to <kbd>4</kbd></span><span>Drink a healing flask or read a scroll.</span>
+<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a healing flask. 2 to 4 use your belt: fire bombs and throwing knives are aimed like abilities (press the key again to throw), frost vials, ironbark draughts, fire oil and scrolls work at once. With a full belt, picking up something new lets you swap.</span>
 <span><kbd>C</kbd></span><span>Camp: heroes, upgrades, relics, curses and feats.</span>
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom the map.</span>
 </div>
@@ -2131,13 +2265,13 @@ function openHelp(){openModal('help',`<h2>How to play</h2><p class="mute">Lanter
 <p>Beat the Hollow King and you can go on into the Endless Deep. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
 <p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away, and for the next 3 turns it lunges (a free step) to close in: hit-and-run does not work, plain running does. Stunned foes resist another stun for a few turns. Lava burns.</p>
 <p>When a run ends you keep its embers. Spend them at camp on upgrades, heroes and new relics for the pool. After your first win, curses let you raise the heat for bigger rewards.</p>
-<div class="foot"><button type="button" class="ghost" data-tutreplay>Replay the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`)}
+<div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`)}
 function openCamp(){abandonArm=false;openModal('camp',campHTML())}
 function renderCamp(){const st=card.scrollTop;card.innerHTML=campHTML();fixNums(card);card.scrollTop=st}
 function campHTML(){
 const S=campSummary,active=RUN&&RUN.active,st=META.stats;
 const head=S?`<h2>${S.title}</h2><p class="mute">${S.line}</p><div class="sum">${S.items.map(([k,v])=>`<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
-:`<h2>Camp</h2><p class="mute">${active?'Your run is waiting. What you buy here applies from your next run.':'Spend embers, choose a hero and your curses, then descend again.'}</p>`;
+:`<h2>Camp</h2><p class="mute">${active?'Your run is waiting. What you buy here applies from your next run.':'Spend embers, choose a hero and your curses, then descend again.'}</p>${META.tutDone?'':'<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
 const tabs=[['heroes','Heroes'],['upgrades','Upgrades'],['relics','Relics'],['feats','Feats'],['notes','Patch notes']];
 let body='';
 if(campTab==='heroes'){
@@ -2159,8 +2293,8 @@ body=`<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes firs
 const done=FEATS.filter(f=>META.feats[f.id]).length;
 body=`<p class="mute small">${done} of ${FEATS.length} feats. Each pays out embers once.</p><div class="feats">${FEATS.map(f=>{const d=!!META.feats[f.id];return `<div class="feat${d?' done':''}"><div><b>${f.n}</b><div class="mute">${f.d}</div></div><span class="r">${d?'Done':`<i class="emi"></i>${f.r}`}</span></div>`}).join('')}</div>`;
 }
-const foot=active?`<button type="button" class="ghost" data-abandon>${abandonArm?'Click again to abandon':'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-:`<button type="button" class="ghost" data-arena>Arena: survive the waves</button><button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat?`, heat ${META.heat}`:''}</button>`;
+const foot=active?`<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm?'Click again to abandon':'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
+:`<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-arena>Arena: survive the waves</button><button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat?`, heat ${META.heat}`:''}</button>`;
 return `${head}<div class="bank"><i class="emi"></i><b class="px">${META.embers}</b><span class="mute">embers to spend. ${st.runs} run${st.runs===1?'':'s'}, ${st.wins} win${st.wins===1?'':'s'}, deepest floor ${META.bestEndless>10?`${META.bestEndless}, in the Endless Deep`:st.best}.</span></div><div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab===k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function chooseClass(k){const c=CLASSES[k];if(!c)return;if(!META.unlocked[k]){if(META.embers<c.cost)return;META.embers-=c.cost;META.unlocked[k]=1}META.cls=k;saveMeta();renderCamp()}
@@ -2170,7 +2304,8 @@ function toggleCurse(id){if(!META.cursesOpen)return;const i=META.curses.indexOf(
 card.addEventListener('click',e=>{if(armed()){e.preventDefault();e.stopPropagation();return}
 const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
 if('close' in ds)closeModal();
-else if('tutreplay' in ds)tutReplay();
+else if('tutreplay' in ds||'tutmap' in ds)startTutorial();
+else if('swapi' in ds)doSwap(+ds.swapi);
 else if('notes' in ds)openNotes(false);
 else if('allnotes' in ds)openNotes(false);
 else if('perk' in ds)pickPerk(+ds.perk);
@@ -2203,27 +2338,28 @@ function hideTip(){$('#tip').hidden=true}
 function showHover(){
 const el=$('#hover');if(!hoverT||!RUN||!P){el.hidden=true;return}
 const {x,y}=hoverT,i=I(x,y);let s='';
-if(vis[i]){const m=monAt(x,y);if(m){const B=MON[m.t],el2=isElite(m);s=`${el2?m.afx.map(k=>AFX[k].n).join(' ')+' ':''}${B.n}${el2?' (elite)':''}: ${Math.max(0,m.hp)}/${m.mhp} health, attack ${m.atk}${m.def?`, defense ${m.def}`:''}. ${B.note}.${el2?' '+cap(m.afx.map(k=>AFX[k].d).join(', '))+'.':''}${m.subdued?' Cowering at 1 health: Tame it now, or it dies.':''}${m.shield?` Shield up (${m.shield}).`:''}${m.st==='statue'&&!m.awake?` It stands as still as stone. Its eyes seem to follow the relic.`:''}${m.awake?(m.ai==='search'?' Lost sight of you and is searching.':RUN.turn<=(m.kited||0)&&!B.ranged&&!B.boss&&!hasR('boots')?' You just hit it: it lunges if you back away.':''):(B.boss||(m.st||'sleep')==='sleep')?' Asleep.':m.ai==='return'?' Gave up and is heading back.':m.st==='wander'?' Wandering. It has not noticed you.':' On guard. It has not noticed you.'}${m.stun?' Stunned.':m.sres>0?' Resisting stuns for now.':''}${m.burn?' Burning.':''}${m.poison?' Poisoned.':''}`}}
+if(vis[i]){const m=monAt(x,y);if(m){const B=MON[m.t],el2=isElite(m);s=`${el2?m.afx.map(k=>AFX[k].n).join(' ')+' ':''}${B.n}${el2?' (elite)':''}: ${Math.max(0,m.hp)}/${m.mhp} health, attack ${m.atk}${m.def?`, defense ${m.def}`:''}. ${B.note}.${el2?' '+cap(m.afx.map(k=>AFX[k].d).join(', '))+'.':''}${m.dummy?' A training dummy: it never fights back.':''}${m.subdued?' Cowering at 1 health: Tame it now, or it dies.':''}${m.shield?` Shield up (${m.shield}).`:''}${m.st==='statue'&&!m.awake?` It stands as still as stone. Its eyes seem to follow the relic.`:''}${m.awake?(m.ai==='search'?' Lost sight of you and is searching.':RUN.turn<=(m.kited||0)&&!B.ranged&&!B.boss&&!hasR('boots')?' You just hit it: it lunges if you back away.':''):(B.boss||(m.st||'sleep')==='sleep')?' Asleep.':m.ai==='return'?' Gave up and is heading back.':m.st==='wander'?' Wandering. It has not noticed you.':' On guard. It has not noticed you.'}${m.stun?' Stunned.':m.sres>0?' Resisting stuns for now.':''}${m.burn?' Burning.':''}${m.poison?' Poisoned.':''}`}}
 if(!s&&seen[i]&&!itemAt(x,y)&&!(x===P.x&&y===P.y)){const d=(RUN.decor||[]).find(q=>q.x===x&&q.y===y);if(d)s=({bones:'Old bones. Just scenery.',skull:'A cracked skull. Just scenery.',candle:'A guttering candle.',mushroom:'Pale cave mushrooms.',crystal:'A cluster of glowing crystals.',crate:'A broken crate. Nothing inside.',barrel:'An empty barrel.',anvil:'A cold anvil.',chain:'A rusted chain.',books:'Mouldering books on a fallen shelf.'})[d.k]||''}
 if(!s){const w=RUN.warn.find(q=>q.x===x&&q.y===y);if(w){const rem=w.t-RUN.turn+1;s=`Marked ground: an attack lands here after ${rem===1?'your next move':rem+' more moves'}. Step off it.`}}
-if(!s&&seen[i]){const pc=(RUN.petCorpses||[]).find(c=>c.x===x&&c.y===y);if(pc)s=`Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh|0} of 3 tames left this floor.`}
+if(!s&&seen[i]){const pc=(RUN.petCorpses||[]).find(c=>c.x===x&&c.y===y);if(pc)s=`Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh|0} of ${tameMax()} tames left this floor.`}
 if(!s&&vis[i]){const a=allyAt(x,y);if(a)s=a.pet?`Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak?` Brought back ${a.weak} time${a.weak>1?'s':''}: ${Math.min(60,20*a.weak)}% weaker.`:''}${a.gear?` Carries ${a.gear.map(q=>q.n).join(' and ')}.`:''}`:`${a.big?'Your bone giant':a.src?`Your risen ${MON[a.src].n.toLowerCase()}`:'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def?`, defense ${a.def}`:''}.${a.big?' Giants cannot merge again.':''}`}
 if(!s&&x===P.x&&y===P.y)s=`You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i]===2&&canDescend()?(RUN.bossAlive?' The stairs are sealed.':' Press Space to descend.'):''}`;
 if(!s&&seen[i]){const o=itemAt(x,y);if(o)s=itemName(o);else if(tiles[i]===2)s=RUN.bossAlive?'Stairs down, sealed until the guardian falls.':'Stairs down. Stand on them and press Space.';else if(tiles[i]===4)s='Shallow water. It puts out flames.';else if(tiles[i]===6)s='Iron bars. They lift once the chamber is clear.';else if((RUN.special||[]).some(sp=>sp.k==='lock'&&sp.s===0&&sp.doors.indexOf(i)>=0))s='A raised portcullis hangs over this doorway. Step into the chamber and it drops.';else if(fstyle[i]===6)s='A pressure plate. Something heavy on it opens the barred corner.';else if(fstyle[i]===7)s='A blue rune. Step on it to put this room\'s boulder or crates back where they started.';else if(fstyle[i]===8)s='Cooled lava crust, safe to walk on. A crate made this bridge.';else if(fstyle[i]===5)s='A flame vent. It flares every third turn: watch for the marked tiles.';else if(tiles[i]===5&&vis[i])s='This wall is cracked. Walk into it.';else if(trapAt(x,y)&&trapAt(x,y).seen)s='A spike trap. Step on it and you have one move to get off before the spikes burst. Monsters that walk over it get skewered at once.';else if(P.cls==='necro'&&(RUN.corpses||[]).some(c=>c.x===x&&c.y===y)){const c=RUN.corpses.find(q=>q.x===x&&q.y===y),st=thrallStats(c);s=`${c.t?`A dead ${MON[c.t].n.toLowerCase()}${c.el?' (elite)':''}`:'A corpse'}. Raised, it would have ${st.hp} health and attack ${st.atk}.`}else if(tiles[i]===3)s='Lava. Walking through it burns.'}
 el.hidden=!s;el.textContent=s;
 }
-$('#mpack').innerHTML=PACK.map((p,i)=>`<button type="button" class="slot" data-k="${p.k}" aria-label="${p.n}"><span class="k">${i+1}</span><img src="${icon(p.spr)}" alt=""><span class="c" id="mpc_${p.k}">0</span></button>`).join('');
-$('#pack').innerHTML=PACK.map((p,i)=>`<button type="button" class="slot" data-k="${p.k}" title="${p.n}: ${p.d}" aria-label="${p.n}"><span class="k">${i+1}</span><img src="${icon(p.spr)}" alt=""><span class="c" id="pc_${p.k}">0</span></button>`).join('');
+$('#mpack').innerHTML=[0,1,2,3].map(i=>`<button type="button" class="slot" data-i="${i}"><span class="k">${i+1}</span><img alt=""><span class="c">0</span></button>`).join('');
+$('#pack').innerHTML=[0,1,2,3].map(i=>`<button type="button" class="slot" data-i="${i}"><span class="k">${i+1}</span><img alt=""><span class="c">0</span></button>`).join('');
+function paintSlots(root){if(!RUN)return;beltClean();root.querySelectorAll('.slot').forEach(b=>{const i=+b.dataset.i,k=i===0?'potion':RUN.belt[i-1],it=k?PK[k]:null,n=k?(RUN.pack[k]|0):0,img=b.querySelector('img'),src=it?icon(it.spr):'';if(img.dataset.s!==src){img.dataset.s=src;if(src)img.src=src;else img.removeAttribute('src')}img.style.visibility=it?'visible':'hidden';b.querySelector('.c').textContent=it?n:'';b.classList.toggle('empty',!n);b.title=it?`${it.n}: ${it.d}`:'Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.';b.setAttribute('aria-label',it?`${it.n}, ${n}`:'Empty belt slot');b.classList.toggle('aimed',!!(aim&&aim.item&&aim.item===k))})}
 function abState(slot){const id=CLASSES[P.cls].abs[slot],A=ABIL[id],cd=(P.cds||[0,0])[slot]||0;
 if(aim&&aim.slot===slot)return{txt:'Aiming: pick a target',short:'Aiming',fill:100,ready:true};
-if(id==='tame'&&P.cls==='tamer'){const ch=P.tameCh|0;return{txt:`${ch} of 3 tames left this floor${cd?`, ready in ${cd}`:''}`,short:`${ch}/3${cd?`, ${cd}`:''}`,fill:cd?100*(1-cd/(abilCd(id)+1)):100*ch/3,ready:ch>0&&!cd}}
+if(id==='tame'&&P.cls==='tamer'){const ch=P.tameCh|0,mx=tameMax();return{txt:`${ch} of ${mx} tames left this floor${cd?`, ready in ${cd}`:''}`,short:`${ch}/${mx}${cd?`, ${cd}`:''}`,fill:cd?100*(1-cd/(abilCd(id)+1)):100*ch/mx,ready:ch>0&&!cd}}
 if(A.ch){const ch=P.charges||0,mc=maxCh();return{txt:`${A.ch} charge${A.ch>1?'s':''}. ${ch} of ${mc} left${cd?`, ready in ${cd}`:''}`,short:`${ch}/${mc} charges${cd?`, ${cd}`:''}`,fill:100*ch/mc,ready:ch>=A.ch&&!cd}}
 const mx=abilCd(id)+1;return{txt:cd?`Recharging: ${cd} turn${cd>1?'s':''}`:'Ready',short:cd?`Ready in ${cd}`:'Ready',fill:100*(1-cd/mx),ready:!cd}}
-function where(){return RUN.mode==='arena'?`Arena, wave ${RUN.wave}`:RUN.floor>10?`Endless floor ${RUN.floor}`:`Floor ${RUN.floor} of 10`}
+function where(){return RUN.mode==='tutorial'?'Tutorial':RUN.mode==='arena'?`Arena, wave ${RUN.wave}`:RUN.floor>10?`Endless floor ${RUN.floor}`:`Floor ${RUN.floor} of 10`}
 function renderUI(){
 if(!RUN||!P)return;
 const C=CLASSES[P.cls],bi=bioNow();
-$('#floorChip').innerHTML=RUN.mode==='arena'?where():`${where()}<span class="bn">: ${BIOMES[bi]}</span>`;
+$('#floorChip').innerHTML=RUN.mode==='arena'||RUN.mode==='tutorial'?where():`${where()}<span class="bn">: ${BIOMES[bi]}</span>`;
 const hc=$('#heatChip');hc.hidden=!RUN.heat;hc.textContent=`Heat ${RUN.heat||0}`;
 stage.style.background=PALS[bi].bg;
 const pi=$('#portrait'),src=icon(P.cls);if(pi.getAttribute('src')!==src)pi.src=src;
@@ -2235,14 +2371,14 @@ if(P.sp)stats.push(['Spell power',spP()]);
 stats.push(['Gold',P.gold],['Embers',Math.floor(RUN.emb)]);
 $('#stats').innerHTML=stats.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 C.abs.forEach((id,slot)=>{const A=ABIL[id],st=abState(slot),b=$('#ab'+slot);b.innerHTML=`<span class="n">${A.n}</span><span class="k">${slot?'E':'Q'}</span><span class="d">${A.d}</span><span class="cd">${st.txt}</span><i class="fill" style="width:${st.fill}%"></i>`;b.classList.toggle('ready',st.ready);b.classList.toggle('aiming',!!aim&&aim.slot===slot)});$('#abP').textContent=C.pas;
-for(const p of PACK){const n=RUN.pack[p.k]||0;$('#pc_'+p.k).textContent=n;$(`.slot[data-k="${p.k}"]`).classList.toggle('empty',!n)}
+paintSlots($('#pack'));
 $('#relics').innerHTML=RUN.relics.length?RUN.relics.map(id=>{const r=RL[id];return r?`<span class="rel" title="${r.n}: ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}</span>`:''}).join(''):'<span class="none">None yet. Guardians, elites, altars and locked chests hold them.</span>';
 const pk=Object.entries(P.perks);
 $('#perks').innerHTML=pk.length?pk.map(([id,r])=>{const p=PERKS.find(q=>q.id===id);return p?`<span class="tag" title="${perkD(p)}">${p.n}${r>1?' '+ROMAN[r]:''}</span>`:''}).join(''):'<span class="none">None yet. Each level-up offers a choice.</span>';
 const st=[];
 if(P.weapon)st.push(`<span class="tag">${WN[P.weapon]} +${P.weapon}</span>`);
 if(P.armor)st.push(`<span class="tag">${AN[P.armor]} +${P.armor}</span>`);
-if(P.keys)st.push(`<span class="tag em-tag">Iron key${P.keys>1?' x'+P.keys:''}</span>`);
+if(P.keys)st.push(`<span class="tag em-tag">Iron key${P.keys>1?' x'+P.keys:''}</span>`);if(P.bark>0)st.push(`<span class="tag">Ironbark ${P.bark}</span>`);if(P.cls==='berserker'&&P.rage>0)st.push(`<span class="tag warn">Rage +${P.rage}</span>`);if(P.oil>0)st.push(`<span class="tag">Fire oil ${P.oil}</span>`);
 if(P.poison)st.push(`<span class="tag warn">Poisoned, ${P.poison} turn${P.poison>1?'s':''}</span>`);
 if(P.burn)st.push(`<span class="tag warn">Burning, ${P.burn} turn${P.burn>1?'s':''}</span>`);
 if(hasR('aegis'))st.push(`<span class="tag${P.aegis?'':' warn'}">Aegis ${P.aegis?'ready':`in ${P.aegisT}`}</span>`);
@@ -2269,7 +2405,7 @@ if(P.poison)l.push(`<span class="bad">Poisoned ${P.poison}</span>`);if(P.burn)l.
 l.push('<button type="button" class="link" data-hero>Details</button>');
 $('#mline').innerHTML=l.join('');
 C.abs.forEach((id,slot)=>{const A=ABIL[id],st=abState(slot),b=$('#mab'+slot);b.innerHTML=`<span class="n">${A.n}</span><span class="cd">${st.short}</span><i class="fill" style="width:${st.fill}%"></i>`;b.classList.toggle('ready',st.ready);b.classList.toggle('aiming',!!aim&&aim.slot===slot);b.setAttribute('aria-label',`${A.n}, ${st.short}`)});
-for(const p of PACK){const n=RUN.pack[p.k]||0;$('#mpc_'+p.k).textContent=n;$(`#mpack .slot[data-k="${p.k}"]`).classList.toggle('empty',!n)}
+paintSlots($('#mpack'));
 const down=RUN.active&&tiles[I(P.x,P.y)]===2&&canDescend()&&!RUN.bossAlive,w=$('#mwait');w.textContent=down?'Stairs':'Wait';w.classList.toggle('down',down);w.setAttribute('aria-label',down?'Go down the stairs':'Wait a turn');
 }
 function openHero(){
@@ -2349,6 +2485,7 @@ const fs=Math.max(15,Math.round(TS*.52));
 if(e.hp<e.mhp){const w=TS*.8*Math.min(1.6,sc),h=Math.max(2,Math.round(TS*.09)),bx=px+TS/2-w/2,by=py-(sc>1.2?TS*.55:h+2);cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(bx-1,by-1,w+2,h+2);cx.fillStyle=B.boss?`rgb(${B.glow})`:el?AFX[e.afx[0]].c:'#e5414f';cx.fillRect(bx,by,w*Math.max(0,e.hp/e.mhp),h)}
 if(!e.awake&&!statue&&(B.boss||(e.st||'sleep')==='sleep'))txt('z',px+TS*.86,py+TS*.12+(reduced?0:Math.sin(t/420+e.x)*2),'#c9bcc4',fs);
 else if(e.subdued)txt('?',px+TS*.86,py+TS*.12,'#7ee06a',fs);
+if(e.foc&&P.cls==='necro'&&(RUN.allies||[]).some(a=>!a.dead&&!a.pet)){const cxm=px+TS/2,cym=py+TS/2,r0=TS*.5;cx.strokeStyle='rgba(168,224,112,.85)';cx.lineWidth=Math.max(1.5,TS*.05);for(const [dx,dy] of DIRS){cx.beginPath();cx.moveTo(cxm+dx*r0,cym+dy*r0);cx.lineTo(cxm+dx*r0*.7,cym+dy*r0*.7);cx.stroke()}}
 else if(e.stun)txt('*',px+TS*.86,py+TS*.12,'#ffd166',fs);
 else if(e.awake&&e.ai==='search')txt('?',px+TS*.86,py+TS*.12+(reduced?0:Math.sin(t/300+e.x)*2),'#ffd166',fs);
 else if(false)txt('*',px+TS*.86,py+TS*.12,'#ffd166',fs);
@@ -2394,7 +2531,8 @@ if(lit){const g3=cx.createRadialGradient(px,py,0,px,py,TS*.7);g3.addColorStop(0,
 cx.fillStyle='rgba(20,14,24,.55)';cx.beginPath();cx.arc(px,py,TS*.36,0,6.3);cx.fill();cx.strokeStyle=c;cx.fillStyle=c;cx.lineWidth=Math.max(1.5,TS*.05);cx.beginPath();cx.arc(px,py,TS*.36,0,6.3);cx.stroke();
 if(q.g===0){cx.beginPath();cx.arc(px,py,TS*.2,0,6.3);cx.fill();cx.fillStyle='rgba(20,14,24,1)';cx.beginPath();cx.arc(px+TS*.09,py-TS*.05,TS*.18,0,6.3);cx.fill()}
 else if(q.g===1){cx.beginPath();cx.arc(px,py,TS*.11,0,6.3);cx.fill();for(let k=0;k<8;k++){const a=k*Math.PI/4;cx.beginPath();cx.moveTo(px+Math.cos(a)*TS*.16,py+Math.sin(a)*TS*.16);cx.lineTo(px+Math.cos(a)*TS*.27,py+Math.sin(a)*TS*.27);cx.stroke()}}
-else{cx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?TS*.1:TS*.25;cx.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}cx.closePath();cx.fill()}cx.globalAlpha=1}
+else if(q.g===2){cx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?TS*.1:TS*.25;cx.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}cx.closePath();cx.fill()}
+else{cx.beginPath();cx.ellipse(px,py,TS*.24,TS*.13,0,0,6.3);cx.stroke();cx.beginPath();cx.arc(px,py,TS*.07,0,6.3);cx.fill()}cx.globalAlpha=1}
 if(sp.k==='lock'&&sp.s===0)for(const i of sp.doors){if(!seen[i])continue;const x=i%MW,y=(i-x)/MW,px=ox+x*TS,py=oy+y*TS,bw=Math.max(2,Math.round(TS*.08));cx.fillStyle=vis[i]?'rgba(30,27,36,.9)':'rgba(30,27,36,.5)';for(let k=1;k<=3;k++)cx.fillRect(px+Math.round(TS*k/4-bw/2),py,bw,Math.round(TS*.22));cx.fillRect(px,py+Math.round(TS*.18),TS,bw)}}
 for(const tr of RUN.traps||[]){if(!tr.seen||!seen[I(tr.x,tr.y)])continue;spr('trap',ox+tr.x*TS,oy+tr.y*TS,false,vis[I(tr.x,tr.y)]?1:.45,0,.82)}
 if(P.cls==='necro')for(const c of RUN.corpses||[]){if(!vis[I(c.x,c.y)]||occupied(c.x,c.y))continue;spr('bones',ox+c.x*TS,oy+c.y*TS+TS*.08,false,.85,0,.72)}
@@ -2406,6 +2544,7 @@ if(v&&(o.k==='relic'||o.k==='lockchest'||(o.k==='altar'&&!o.used))){const g=cx.c
 if(v&&o.k==='keg'&&o.lit){const q=.5+.5*Math.sin(t/60);cx.fillStyle=`rgba(255,90,40,${.25+.25*q})`;cx.beginPath();cx.arc(px+TS/2,py+TS/2,TS*.55,0,6.3);cx.fill();if(!reduced&&R()<.5)FX.parts.push({x:o.x+.5+(R()-.5)*.3,y:o.y+.15,vx:(R()-.5)*1.5,vy:-1.5-R(),c:R()<.5?'#ffd166':'#ff8a3d',t:now(),life:300,g:0})}
 if(v)shadow(px,py,small?.7:1);spr(name,px,py+bob,o.k==='merchant'&&P.x<o.x,v?(o.k==='altar'&&o.used?.5:1):.42,0,small?.82:1)}
 for(const c of RUN.petCorpses||[]){const i=I(c.x,c.y);if(!seen[i])continue;const px=ox+c.x*TS,py=oy+c.y*TS,v=vis[i];if(v&&(P.tameCh|0)>0){const g=cx.createRadialGradient(px+TS/2,py+TS/2,0,px+TS/2,py+TS/2,TS*.8);g.addColorStop(0,`rgba(126,224,106,${.25+.12*Math.sin(t/300)})`);g.addColorStop(1,'rgba(126,224,106,0)');cx.fillStyle=g;cx.fillRect(px-TS/2,py-TS/2,TS*2,TS*2)}spr('petbones',px,py,false,v?1:.45,0,.9)}
+if(RUN.rally&&P.cls==='necro'&&seen[I(RUN.rally.x,RUN.rally.y)]){const rx=ox+(RUN.rally.x+.5)*TS,ry=oy+(RUN.rally.y+.5)*TS,q=reduced?.5:.5+.5*Math.sin(t/300);cx.strokeStyle=`rgba(168,224,112,${.5+.4*q})`;cx.lineWidth=Math.max(1.5,TS*.06);cx.setLineDash([4,4]);cx.beginPath();cx.arc(rx,ry,TS*.42,0,6.3);cx.stroke();cx.setLineDash([]);cx.fillStyle='rgba(168,224,112,.9)';cx.fillRect(rx-TS*.03,ry-TS*.34,Math.max(2,TS*.06),TS*.5);cx.beginPath();cx.moveTo(rx+TS*.03,ry-TS*.34);cx.lineTo(rx+TS*.28,ry-TS*.24);cx.lineTo(rx+TS*.03,ry-TS*.14);cx.fill()}
 for(const m of RUN.mons)if(!m.dead&&vis[I(m.x,m.y)])ent(m,t);
 for(const a of RUN.allies||[])if(!a.dead&&vis[I(a.x,a.y)])entAlly(a,t);
 ent(P,t);
@@ -2415,7 +2554,7 @@ const ax=aim.cur%MW,ay=(aim.cur-ax)/MW,okT=aim.valid.indexOf(aim.cur)>=0;
 if(A.tg==='area')for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){cx.fillStyle=`rgba(255,120,60,${.2+.14*pulse})`;cx.fillRect(ox+(ax+dx)*TS,oy+(ay+dy)*TS,TS,TS)}
 cx.setLineDash([5,5]);cx.strokeStyle='rgba(255,217,168,.65)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(ox+(P._dx+.5)*TS,oy+(P._dy+.5)*TS);cx.lineTo(ox+(ax+.5)*TS,oy+(ay+.5)*TS);cx.stroke();cx.setLineDash([]);
 cx.strokeStyle=okT?`rgba(255,217,168,${.7+.3*pulse})`:'rgba(229,65,79,.85)';cx.lineWidth=Math.max(2,TS*.08);cx.strokeRect(ox+ax*TS+1.5,oy+ay*TS+1.5,TS-3,TS-3);
-if(okT){const lab=coarseQ.matches?A.n:`${A.n}  ${aim.slot?'E':'Q'}`,fz=Math.max(12,Math.round(TS*.36));cx.font=`600 ${fz}px Rubik,system-ui,sans-serif`;const tw=cx.measureText(lab).width+12,lx=ox+(ax+.5)*TS-tw/2,ly=oy+ay*TS-fz-10;cx.fillStyle='rgba(27,20,32,.92)';cx.fillRect(lx,ly,tw,fz+8);cx.strokeStyle='rgba(255,217,168,.8)';cx.lineWidth=1;cx.strokeRect(lx+.5,ly+.5,tw-1,fz+7);cx.fillStyle='#ffd9a8';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lab,ox+(ax+.5)*TS,ly+(fz+8)/2)}}
+if(okT){const lab=coarseQ.matches?A.n:`${A.n}  ${aim.key||(aim.slot?'E':'Q')}`,fz=Math.max(12,Math.round(TS*.36));cx.font=`600 ${fz}px Rubik,system-ui,sans-serif`;const tw=cx.measureText(lab).width+12,lx=ox+(ax+.5)*TS-tw/2,ly=oy+ay*TS-fz-10;cx.fillStyle='rgba(27,20,32,.92)';cx.fillRect(lx,ly,tw,fz+8);cx.strokeStyle='rgba(255,217,168,.8)';cx.lineWidth=1;cx.strokeRect(lx+.5,ly+.5,tw-1,fz+7);cx.fillStyle='#ffd9a8';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(lab,ox+(ax+.5)*TS,ly+(fz+8)/2)}}
 FX.slash=FX.slash.filter(f=>{const q=(t-f.t)/(f.big?230:170);if(q>=1)return false;const cxp=ox+(f.x+.5)*TS,cyp=oy+(f.y+.5)*TS,R0=TS*(f.big?.5:.42),sweep=2.1,st=f.a-sweep/2-.6,e=st+sweep*Math.min(1,q*1.6);
 cx.save();cx.globalAlpha=1-q*q;cx.strokeStyle=f.c;cx.lineCap='round';cx.lineWidth=Math.max(2,TS*(f.big?.13:.09))*(1-q*.6);cx.beginPath();cx.arc(cxp-Math.cos(f.a)*TS*.18,cyp-Math.sin(f.a)*TS*.18,R0,st,e);cx.stroke();
 cx.globalAlpha=(1-q)*.5;cx.lineWidth=Math.max(1,TS*.04);cx.strokeStyle='#ffffff';cx.beginPath();cx.arc(cxp-Math.cos(f.a)*TS*.18,cyp-Math.sin(f.a)*TS*.18,R0*.78,st+.25,e);cx.stroke();cx.restore();return true});
@@ -2440,7 +2579,7 @@ if(aim&&!modal){
 if(key==='Escape'||key==='Backspace'){e.preventDefault();cancelAim();toast('Cancelled.');return}
 if(KEYS[key]){e.preventDefault();aimMove(KEYS[key][0],KEYS[key][1]);return}
 if(key==='Tab'){e.preventDefault();const fo=aim.valid.filter(i=>monAt(i%MW,(i-i%MW)/MW)),list=fo.length?fo:aim.valid,k=list.indexOf(aim.cur);aim.cur=list[(k+1)%list.length];showAimBar();return}
-if(key>='1'&&key<='4'){e.preventDefault();cancelAim();return}
+if(key>='1'&&key<='4'){e.preventDefault();if(aim.item&&key===aim.key){confirmAim(aim.cur);return}cancelAim();useSlot(+key-1);return}
 if(key==='Enter'||key===' '){e.preventDefault();confirmAim(aim.cur);return}
 if(key==='q'||key==='f'){e.preventDefault();useAbility(0);return}
 if(key==='e'||key==='r'){e.preventDefault();useAbility(1);return}
@@ -2457,7 +2596,7 @@ if(KEYS[key]){e.preventDefault();cancelWalk();if(e.repeat&&monAt(P.x+KEYS[key][0
 if(key===' '||key==='Enter'||key==='.'||key==='>'){if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&key!==' '&&key!=='.')return;e.preventDefault();cancelWalk();waitOrDescend();return}
 if(key==='q'||key==='f'){e.preventDefault();useAbility(0);return}
 if(key==='e'||key==='r'){e.preventDefault();useAbility(1);return}
-if(/^[1-4]$/.test(key)){e.preventDefault();usePack(PACK[+key-1].k);return}
+if(/^[1-4]$/.test(key)){e.preventDefault();useSlot(+key-1);return}
 if(key==='?'||key==='/'){e.preventDefault();openHelp();return}
 if(key==='c'){e.preventDefault();cancelWalk();openCamp();return}
 if(key==='+'||key==='='){e.preventDefault();setZoom(zoom+1);return}
@@ -2507,7 +2646,7 @@ stage.addEventListener('mousemove',e=>{const t=tileAt(e);hoverT=inb(t.x,t.y)?t:n
 stage.addEventListener('contextmenu',e=>{if(aim){e.preventDefault();cancelAim()}});
 stage.addEventListener('mouseleave',()=>{hoverT=null;showHover()});
 $('#pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cancelWalk();if(b.dataset.d){const [dx,dy]=b.dataset.d.split(',').map(Number);act(dx,dy)}else if('wait' in b.dataset)waitOrDescend();else if('ab' in b.dataset)useAbility(0)});
-$('#pack').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)usePack(b.dataset.k)});
+$('#pack').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)useSlot(+b.dataset.i)});
 $('#ab0').addEventListener('click',()=>useAbility(0));$('#ab1').addEventListener('click',()=>useAbility(1));
 $('#aimbar').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#aimx')){cancelAim();toast('Cancelled.')}else if(e.target.closest('#aimgo')&&aim)confirmAim(aim.cur)});
 ['pointerdown','mousedown','touchstart'].forEach(ev=>$('#aimbar').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
@@ -2518,10 +2657,10 @@ const step=first=>{if(!RUN||modal){stopRep();return}if(!first&&monAt(P.x+dx,P.y+
 step(true);try{b.setPointerCapture(e.pointerId)}catch(err){}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>mctl.addEventListener(ev,stopRep));
 mctl.addEventListener('contextmenu',e=>e.preventDefault());
-mctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.md)return;cancelWalk();if('mwait' in b.dataset)waitOrDescend();else if(b.id==='mab0')useAbility(0);else if(b.id==='mab1')useAbility(1);else if(b.classList.contains('slot'))usePack(b.dataset.k)});
+mctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.md)return;cancelWalk();if('mwait' in b.dataset)waitOrDescend();else if(b.id==='mab0')useAbility(0);else if(b.id==='mab1')useAbility(1);else if(b.classList.contains('slot'))useSlot(+b.dataset.i)});
 $('#mhud').addEventListener('click',e=>{if(!modal&&(e.target.closest('#mhero')||e.target.closest('[data-hero]')))openHero()});
 window.addEventListener('blur',stopRep);
-$('#coach').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if('tutskip' in b.dataset){META.tut=-1;saveMeta();$('#coach').hidden=true;log('Tutorial skipped. You can replay it from Help.','info')}else if('tutnext' in b.dataset)tutGo(META.tut+1);b.blur()});
+$('#coach').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if('tutskip' in b.dataset){endTutorial(false)}else if('tutback' in b.dataset){if(META.tut>0)tutGo(META.tut-1)}else if('tutnext' in b.dataset)tutGo(META.tut+1);b.blur()});
 ['pointerdown','mousedown','touchstart','wheel'].forEach(ev=>$('#coach').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 $('#zoom').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b)setZoom(zoom+(+b.dataset.z))});
 stage.addEventListener('wheel',e=>{if(modal)return;e.preventDefault();setZoom(zoom+(e.deltaY<0?1:-1))},{passive:false});
@@ -2536,7 +2675,7 @@ META=fixMeta(data.meta||LS.get('ld_meta'));
 const r=data.run||LS.get('ld_run');
 let oldRun=false;
 if(r&&r.active){if(r.v===2||r.v===3){try{loadRun(r)}catch(e){RUN=null;P=null}}else oldRun=true}
-if(!RUN||!RUN.active)newRun(META.cls);
+if(!RUN||!RUN.active){if(META.tut===0&&!META.stats.runs&&!META.tutDone)newRun(META.cls,'tutorial');else newRun(META.cls)}
 if(oldRun)log('Lantern Deep has changed a lot. Your old run could not carry over, but your embers, upgrades and heroes did.','gold');
 if(matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)$('#tip').innerHTML='Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
 renderUI();
