@@ -13,6 +13,13 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 ## Controls
 
 - Arrow keys or WASD to move; walk into a monster to attack
+- **Space** waits a turn (or takes the stairs). Nothing moves until you do, so let monsters walk into your reach and strike first
+- Mouse wheel or + / − to zoom
 - Click a tile to walk there, or hold the mouse button to keep walking toward the cursor
 - Q and E for your two abilities, 1–4 for items
+- New players get a short tutorial on the first floor; replay it from **Help**
 - Press **Help** in game for everything else
+
+## Patch notes
+
+See [CHANGELOG.md](CHANGELOG.md), or the **Patch notes** tab at camp in the game.

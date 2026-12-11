@@ -1,0 +1,76 @@
+# Lantern Deep patch notes
+
+Newest changes first. The same notes are in the game under Camp → Patch notes.
+
+## Version 3.9: Puzzles, a tutorial and a boss that fights back
+
+- New players get a short tutorial on floor 1: moving, zooming, **Space to wait**, fighting, red tiles, abilities, the healing flask and the stairs. Replay it any time from Help.
+- Patch notes now live in camp and in Help, and a short note pops up after each update.
+- Two puzzle rooms. **Boulder vault**: push the boulder onto the pressure plate to open the barred corner; a blue rune rolls it back if it gets stuck. **Rune chamber**: a checkerboard hall with three runes; step on them in the order the stone tablet gives.
+- Three new monsters lob blasts at the tiles in front of you, which land after your next move: the **Bone lancer** (crypt, a line of 3), the **Puffcap** (caverns, a poison wall of 3) and the **Goblin sapper** (forge, 2 tiles). Walking straight at them gets you hit; wait or come at an angle.
+- Bosses can no longer be farmed forever. Their first 9 summon waves bring the same monsters as before; then come tougher monsters (imps, golems, trolls and the like), from wave 17 more health and damage, and from wave 24 elites. Summoned minions never drop loot or embers, and late ones give little or no experience. At wave 30 the boss itself turns furious: faster and harder-hitting.
+- Draught of healing is now the **Healing flask**. Scroll of flames hits harder and sets foes alight. Scroll of blinking became the **Scroll of vanishing**: it moves you out of sight and every hunter loses you. Scroll of mapping also reveals traps, secret walls and the stairs.
+- Greed: +75% gold from every pile, but you take 25% more damage.
+- Phoenix feather, Last stand and Second wind now flash a banner on screen when they save you.
+- Your hero looks bloodied below 35% health and the screen edge pulses red. Every hit now shows a slash.
+- Fix: monsters you hit in melee now lunge if you back away, just like ones you hit from range. Before, only ranged hits counted, so it looked as if they always tired.
+- Spike traps click first: you get one move to step off. Monsters set them off too and take damage right away.
+
+## Version 3.8: Necromancer rework
+
+- Raised thralls take their strength from the foe they were raised from: a troll makes a far better skeleton than a rat.
+- New **Bone merge**: fuse your thralls into one bone giant. A giant cannot merge again.
+- Raising the dead now uses bone charges that refill each floor, like the Pyromancer's fire. Life drain is gone.
+- Ten new camp upgrades.
+
+## Version 3.7: Readable numbers
+
+- Every number uses a clear font, so 1 and 7 or 2 and 8 can no longer be mixed up.
+- Larger, easier text across the game.
+- Popups ignore clicks for a moment, so you cannot click through one by accident.
+
+## Version 3.6: The Beast Tamer
+
+- New hero: the **Beast Tamer** fights beside a wolf and can tame beasts to join them.
+- Hold the mouse button or an arrow to keep walking.
+- More room decorations.
+
+## Version 3.5: Special rooms and heat
+
+- Special rooms: the sealed chamber, the vent-scarred hall and the guarded vault.
+- The heat ladder: after a win, raise the heat one curse at a time for bigger ember rewards.
+- Monsters that chase you tire every few turns, so running away works.
+- Exploding monsters mark the ground before they burst.
+
+## Version 3.4: No more hit and run
+
+- Hit a monster and back away, and it lunges after you for a free step.
+
+## Version 3.3: Smarter monsters
+
+- Monsters sleep, wander or stand guard. Break line of sight and a hunter searches where it last saw you, then gives up.
+- New curse: Hunters.
+
+## Version 3.1 and 3.2: Fixes
+
+- Altars and traps behave properly. Buy several items at once in the shop.
+- Bosses can no longer flood the room with summons.
+
+## Version 3.0: Abilities, the Endless Deep and the Arena
+
+- Every hero gets two abilities on Q and E.
+- New hero: the Necromancer.
+- Beat the Hollow King and carry on into the Endless Deep. The Arena is a quick wave-survival mode.
+- New floor layouts and room types.
+
+## Mobile: Play on your phone
+
+- Touch controls with an on-screen pad and a phone-sized layout.
+
+## Version 2.0: Regions and bosses
+
+- Three regions, each closed by a guardian boss, down to the Hollow King.
+
+## Version 1.0: First release
+
+- A turn-based dungeon crawl ten floors deep, with a camp to spend embers between runs.
