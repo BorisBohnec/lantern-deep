@@ -2,6 +2,22 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 3.10: Crates, kegs and a wilder Beast Tamer
+
+- Movable objects everywhere. **Crates**: push one into lava to make a bridge, onto a spike trap or vent to jam it, or into a monster to slam and stun it. A stuck crate breaks after two hits, so you can never wall yourself in. **Powder kegs**: push them around; if one cannot move (a wall or a monster in the way) you light the fuse and it blows after your next move. Fire and blasts set kegs off, and one keg can set off the next.
+- Two new puzzle rooms: the **weighing room** (push a crate onto each pressure plate; a blue rune puts the crates back) and the **ember island** (push a crate into the lava to cool a bridge to the treasure). Special rooms show up more often.
+- Easier ability aiming: press the key again, click a lit tile or press **Use**. Arrows jump between targets. **Esc**, right-click, **Cancel** or a click anywhere else backs out. When an ability cannot be used, a message on screen says why.
+- Merchants each carry a different, limited stock (now with scrolls of mapping) and raise a price a little every time you buy the same thing. They set up shop in a stall of their own.
+- **Beast Tamer**: Tame has 3 uses per floor. A fallen companion leaves its remains: Tame them to bring it back, 20% weaker each time until you tame a new beast. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can tame it; otherwise it dies. Freshly tamed beasts start at half health.
+- **Sic 'em** works from where you stand: every companion dashes to the target, so standing in its way no longer blocks it. It bites for 1.5x (was 2x) and recharges in 5 turns (Feral command: 4).
+- Companions can share your tile to fight past you in corridors; so can the Necromancer's bone giant. A companion on your tile sometimes takes a hit meant for you.
+- New Beast Tamer perk, **Pack gear**: every beast you tame or bring back gets two random pieces of your kit, such as part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.
+- No boss can be farmed: summoned minions give experience only for the first 8 waves, and late ones no longer feed healing perks or relics. Split slimes give half experience.
+- Vent halls always leave a safe stone path between their doors and only flare while you are close. Spike traps never spawn in corridors or doorways, and click-to-walk steps over a known trap instead of taking a long detour.
+- Fountains, chests and other solid objects can no longer block a secret room entrance or cut off part of a floor.
+- Warning tiles, blasts and damage numbers are no longer drawn through walls.
+- Rogue: 28 health (was 26).
+
 ## Version 3.9: Puzzles, a tutorial and a boss that fights back
 
 - New players get a short tutorial on floor 1: moving, zooming, **Space to wait**, fighting, red tiles, abilities, the healing flask and the stairs. Replay it any time from Help.
