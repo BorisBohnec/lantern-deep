@@ -2,6 +2,16 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 4.0: The Key to Hell
+
+- **The Hollow King** is tougher, calls his guards when he quickens, and drops the **Key to Hell**. After the win you can claim it, go into the Endless Deep, or use the key.
+- **Nine circles of Hell**: Limbo (fog and shades), Lust (gales: wait to brace), Gluttony (mud and Cerberus), Greed (rolling weights and gold thieves), Wrath (everyone hits harder, the Styx burns), Heresy (erupting tombs, exploding heretics), Violence (blood, thorns, centaurs and the Minotaur), Fraud (false stairs and mimics) and Treachery (ice). New monsters, new looks for every circle.
+- **Satan** waits at the bottom. Break his three seals (runes, plates, brazier) while dodging hellfire, then face him when he steps down. Beating him is the true ending.
+- **Merchants** carry three kinds of goods besides healing flasks, and you can **restock** them for gold. New camp upgrades: **Wider wares** (up to 5 kinds) and **Friendly haggler** (first restock free).
+- **Cursed relics** from a hooded peddler: big upsides, real drawbacks. **Greed** is back to +50% gold with no penalty; the old drawback lives on in the Gilded chains.
+- **Spike traps** no longer give a grace turn. Instead you get a warning when you walk next to one: the Rogue always spots them, other heroes more often the brighter their lantern.
+- **Rune chambers** no longer put runes in doorways, so you can always walk in without stepping on one. The tablet opens a popup that fits on phones.
+
 ## Version 3.11: A belt full of tricks, smarter undead and a practice floor
 
 - **Tutorial**: a hand-made practice floor that walks through every tip, room by room. Open it from the **Tutorial** button at camp or in Help; your current run waits until you are done. The tips now have a **Back** button. New players start there.
@@ -95,7 +105,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - Beat the Hollow King and carry on into the Endless Deep. The Arena is a quick wave-survival mode.
 - New floor layouts and room types.
 
-## Mobile: Play on your phone
+## Version Mobile: Play on your phone
 
 - Touch controls with an on-screen pad and a phone-sized layout.
 
