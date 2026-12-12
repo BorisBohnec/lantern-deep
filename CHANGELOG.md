@@ -2,6 +2,23 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 4.1: Seals, scars and fair weights
+
+- **Cracked walls** only give way to explosions now: fire bombs, kegs, or a Pyromancer's fireball.
+- **Lunging** works as intended: hit a monster and back away within 3 turns, and it closes in and swings at you right away. Hit-and-run costs you a hit.
+- **Shadowstep**: your next hit really is critical now, knives included.
+- **Shields** (elite and the Bone Warden's) block throwing knives too, and the Warden's bones block every kind of hit.
+- Spotting a spike trap stops your auto-walk.
+- **Lost max health stays lost**: Blood pact, the Glass blade, blood altars and the peddler's blood price also shrink every later max health gain (levels, heart crystals, relics) by the same share.
+- **Merchants**: restocking has its own button next to Leave.
+- **The hooded peddler** asks a lot more gold, or 10% of your max health instead. Every cursed relic also **corrupts your soul**: the lords of Hell (Cerberus, the Minotaur and Satan) get 12% more health and +1 attack per cursed relic you carry.
+- **Hungering stone** reworked: each kill heals 10% of your max health and adds +1 attack for the floor (up to +6); you lose 1 health every 4 turns.
+- **Greed**: rolling weights always leave you a way out. In a narrow corridor they run across it, and when there is no room at all a single weight drops on your tile.
+- In the mud, the extra turn no longer lets a glutton's bile land before you could see it.
+- Escape now leaves an item you found when your belt is full.
+- **Satan** leaves an extra turn between attacks and keeps changing them: rain, crossing lines, an X, raking bars and a ring of fire you must stay inside. More patterns join as his seals break.
+- Cursed relics show up properly in the camp's relic list.
+
 ## Version 4.0: The Key to Hell
 
 - **The Hollow King** is tougher, calls his guards when he quickens, and drops the **Key to Hell**. After the win you can claim it, go into the Endless Deep, or use the key.

@@ -209,6 +209,7 @@ body.aiming #coach{display:none}
 .go:hover:not(:disabled){background:#cc5234;border-color:#ff8552}
 .ghost{background:transparent}
 .srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #2c2133}
+.foot .restock{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--gold);color:var(--gold);background:rgba(240,197,72,.1);font-weight:600}.foot .restock img{width:20px;height:20px;image-rendering:pixelated}.foot .restock:disabled{opacity:.5}
 .srow.sold{opacity:.5}
 .srow img{width:40px;height:40px;image-rendering:pixelated}
 .srow .mute{font-size:14px}
@@ -637,8 +638,8 @@ const PERKS=[
 ];
 const RELICS=[
 {id:'gchain',n:'Gilded chains',ic:'coin',d:'Cursed. +75% gold from piles and chests, but you take 25% more damage.',cursed:1},
-{id:'bpact',n:'Blood pact',ic:'fang',d:'Cursed. +3 attack and +10% critical chance, but 25% less max health.',cursed:1},
-{id:'hunger',n:'Hungering stone',ic:'gem2',d:'Cursed. Heal 4 whenever you slay a foe, but you lose 1 health every 6 turns.',cursed:1},
+{id:'bpact',n:'Blood pact',ic:'fang',d:'Cursed. +3 attack and +10% critical chance, but 25% less max health, and every later max health gain is 25% smaller.',cursed:1},
+{id:'hunger',n:'Hungering stone',ic:'gem2',d:'Cursed. Every kill heals 10% of your max health and gives +1 attack for the rest of the floor (up to +6). You lose 1 health every 4 turns.',cursed:1},
 {id:'veil',n:'Shadow veil',ic:'feather',d:'Cursed. +20% dodge, but your lantern radius is 2 smaller.',cursed:1},
 {id:'wildfire',n:'Wild ember',ic:'vial3',d:'Cursed. Your hits set foes on fire, but every hit singes you for 1.',cursed:1},
 {id:'leech',n:'Leech crown',ic:'crown2',d:'Cursed. +20 max health, but healing flasks heal half as much.',cursed:1},
@@ -657,7 +658,7 @@ const RELICS=[
 {id:'boots',n:'Fleet boots',ic:'boots',d:'Foes never lunge after you.',start:1},
 {id:'hunter',n:"Hunter's mark",ic:'amulet',d:'+50% damage against elites and bosses.',start:1},
 {id:'stone',n:'Stoneskin charm',ic:'amulet2',d:'Take 1 less damage from every hit.',start:1},
-{id:'glass',n:'Glass blade',ic:'blade2',d:'+60% damage, but 25% less max health.',cost:40},
+{id:'glass',n:'Glass blade',ic:'blade2',d:'+60% damage, but 25% less max health, and every later max health gain is 25% smaller.',cost:40},
 {id:'twin',n:'Twin daggers',ic:'sword',d:'25% chance to strike twice.',cost:50},
 {id:'storm',n:'Storm charm',ic:'ring2',d:'Every 6th hit calls lightning down on every foe in sight.',cost:60},
 {id:'bloodlust',n:'Bloodlust totem',ic:'idol2',d:'+1 attack for each kill on the current floor.',cost:50},
@@ -780,7 +781,7 @@ function doSwap(i){const o=swapItem;swapItem=null;if(!o||RUN.items.indexOf(o)<0)
 const ISPR={tomb:'tomb',brazier:'brazier',peddler:'peddler',bomb:'bomb',knives:'knives',frost:'frost',bark:'bark',oil:'oil',crate:'cratei',keg:'keg',boulder:'boulder',tablet:'tablet',potion:'potion',flame:'scrollF',blink:'scrollB',map:'scrollM',gold:'gold',chest:'chest',lockchest:'lockchest',key:'key',altar:'altar',weapon:'sword',armor:'shield',merchant:'merchant'};
 const WN=['','Short sword','Broadsword','War axe','Runed blade','Kingsbane'];
 const AN=['','Leather jerkin','Chain shirt','Scale coat','Plate harness','Hollow mail'];
-const BLOCKABLE={melee:1,ability:1,fire:1,blast:1,spell:1,ally:1};
+const BLOCKABLE={melee:1,ability:1,fire:1,blast:1,spell:1,ally:1,knife:1};
 
 /* ---------- state ---------- */
 let META,RUN=null,P=null,campSummary=null,modal=null,campTab='heroes',abandonArm=false,shopObj=null,altarObj=null;
@@ -807,12 +808,15 @@ const hellC=()=>RUN&&RUN.route==='hell'&&RUN.floor>10?Math.min(10,RUN.floor-10):
 const canDescend=()=>RUN.mode!=='arena'&&(RUN.floor<10||!!RUN.endless||(RUN.route==='hell'&&RUN.floor<20));
 const occupied=(x,y)=>(P.x===x&&P.y===y)||!!monAt(x,y)||!!allyAt(x,y)||blockAt(x,y);
 const hasR=id=>!!(RUN&&RUN.relics&&RUN.relics.indexOf(id)>=0);
+const gainMhp=n=>{const v=Math.max(1,Math.round(n*(P.hpMul||1)));P.mhp+=v;return v};
+const loseMhpPct=f=>{P.hpMul=(P.hpMul||1)*(1-f);const l=Math.round(P.mhp*f);P.mhp=Math.max(5,P.mhp-l);P.hp=Math.min(P.hp,P.mhp);return l};
+const corrupt=()=>RUN&&RUN.relics?RUN.relics.filter(id=>RL[id]&&RL[id].cursed).length:0;
 const curse=id=>!!(RUN&&RUN.curses&&RUN.curses.indexOf(id)>=0);
 const heatOf=list=>list.reduce((a,id)=>a+((CURSES.find(c=>c.id===id)||{}).h||0),0);
 const isElite=m=>!!(m.afx&&m.afx.length);
 const isBoss=m=>!!MON[m.t].boss;
 function defP(){let d=P.def+P.armor;if(P.cls==='necro'&&RUN&&RUN.allies)d+=Math.min(2,RUN.allies.filter(a=>!a.dead&&!a.pet).length);if(hasR('tower'))d+=2;if(hasR('thornc'))d-=1;if(P.perks.unstop&&P.hp<P.mhp/2)d+=3;return Math.max(0,d)}
-function atkP(){let a=P.atk+P.weapon;if(hasR('whet'))a+=2;if(hasR('bpact'))a+=3;const df=defP();a+=Math.floor(df*((P.cls==='knight'?.5:0)+(hasR('bulwark')?.5:0)));const miss=Math.max(0,1-P.hp/P.mhp);if(P.cls==='berserker')a+=P.rage|0;if(hasR('torc'))a+=Math.floor(miss*10);if(hasR('bloodlust'))a+=RUN.floorKills||0;return a}
+function atkP(){let a=P.atk+P.weapon;if(hasR('whet'))a+=2;if(hasR('bpact'))a+=3;if(hasR('hunger'))a+=Math.min(6,RUN.floorKills||0);const df=defP();a+=Math.floor(df*((P.cls==='knight'?.5:0)+(hasR('bulwark')?.5:0)));const miss=Math.max(0,1-P.hp/P.mhp);if(P.cls==='berserker')a+=P.rage|0;if(hasR('torc'))a+=Math.floor(miss*10);if(hasR('bloodlust'))a+=RUN.floorKills||0;return a}
 const dmgMul=m=>wrathM()*(hasR('glass')?1.6:1)*(hasR('hunter')&&m&&(isElite(m)||isBoss(m))?1.5:1)*(P&&P.cls==='tamer'&&m&&RUN&&(RUN.allies||[]).some(a=>a.pet&&!a.dead&&man(a,m)===1&&!(a.x===P.x&&a.y===P.y))?1.25:1);
 const grim=()=>hasR('grimoire')?1.5:1;
 const critP=()=>P.crit+(hasR('lucky')?.1:0)+(hasR('bpact')?.1:0)+(hasR('die')?.25:0);
@@ -838,7 +842,7 @@ const mkAltar=()=>{const kind=R()<.5?'blood':'gold';return{k:'altar',kind,relic:
 
 /* ---------- saving ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){let s;try{s=JSON.stringify(v);localStorage.setItem(k,s)}catch(e){}try{if(window.__ldDesk&&s!=null)Neutralino.storage.setData(k,s).catch(()=>{})}catch(e){}}};
-const GAMEVER='4.0';
+const GAMEVER='4.1';
 function freshMeta(){return{v:2,tut:0,seenVer:GAMEVER,embers:0,up:{},unlocked:{knight:1},cls:'knight',relicsUnlocked:[],curses:[],cursesOpen:0,heat:0,heatMax:0,best:{},bestWave:{},bestEndless:0,wonWith:{},feats:{},stats:{runs:0,wins:0,best:0,kills:0,secrets:0},savedAt:0}}
 function fixMeta(m){
 const hadTut=!!m&&typeof m==='object'&&'tut' in m,hadVer=!!m&&typeof m==='object'&&'seenVer' in m;
@@ -940,6 +944,7 @@ let hp=B.boss?B.hp*1.1*(curse('tyrant')?1.5:1):B.hp*(1+.3*(f-1)),atk=B.atk+(B.bo
 if(f>10){hp*=Math.pow(1.1,f-10);atk+=Math.round((f-10)*.6)}
 if(curse('hard'))hp*=1.4;if(curse('sharp'))atk+=3;if(hasR('crown'))atk+=1;
 hp=Math.round(hp);
+const cor=B.boss&&RUN.route==='hell'&&RUN.floor>10?corrupt():0;if(cor){hp=Math.round(hp*(1+.12*cor));atk+=cor}
 const m={t,x,y,hp,mhp:hp,atk,def:B.def,en:0,awake:awake?1:0,stun:0,burn:0,poison:0,cd:ri(0,2),gen:0,face:R()<.5?-1:1,_dx:x,_dy:y,hx:x,hy:y};
 const rs=R();m.st=B.boss||B.rooted?'guard':B.erratic?'wander':curse('hunters')?(rs<.7?'wander':'guard'):rs<.2?'sleep':rs<.72?'wander':'guard';
 if(awake){m.ai='hunt';m.lkp={x:P.x,y:P.y}}
@@ -1313,6 +1318,7 @@ else if(f>10){log(`Endless floor ${f}. The dark grows teeth.`,'gold');META.bestE
 else if(bi!==bi0){log(f===10?'Floor 10. Cold air spills from a throne room ahead.':`You enter ${BIOMES[bi]}.`,'gold');if(bi===1)feat('first')}
 else log(`You descend to floor ${f}.`,'info');
 if(META.up.scout&&RUN.mode!=='arena'){const si=tiles.indexOf(2);if(si>=0){seen[si]=1;log('Your map marks the stairs.','info')}}
+if(RUN.hell&&corrupt()){const bm=RUN.mons.find(q=>MON[q.t].boss);if(bm)log(`Your corrupted soul feeds ${MON[bm.t].n}: +${12*corrupt()}% health and +${corrupt()} attack.`,'bad')}
 if(RUN.bossAlive&&f!==10&&f!==20)log('Something guards the stairs on this floor. They stay sealed until it falls.','bad');
 if(f===2||f===5||f===8||(f>10&&f%3===0))log('Somewhere on this floor a merchant is humming.','gold');
 saveRun(true);
@@ -1346,10 +1352,12 @@ RUN.mons=RUN.mons.filter(m=>!m.dead);
 if((RUN.braceT|0)>=g.t-1){addFloat(P.x,P.y,'braced','#c9bcc4');log('You brace yourself and the gale howls past.','good')}
 else{let k=0;for(;k<2;k++){const x=P.x+g.dx,y=P.y+g.dy;if(!inb(x,y)||solid(I(x,y))||tiles[I(x,y)]===3||monAt(x,y)||allyAt(x,y)||blockAt(x,y))break;P.x=x;P.y=y;const tr=trapAt(x,y);if(tr){springTrap(tr);break}}
 if(k){cancelWalk();addFloat(P.x,P.y,'thrown','#e9c6ff');log(`The gale throws you ${k} tile${k>1?'s':''}.`,'bad');pickup()}else log('The gale slams you into the wall.','info')}flow()}}
-if(c===4&&T%6===0&&T>2){const dmg=5+Math.round(RUN.floor*.6),horiz=R()<.5,pts=[];
-for(const sgn of [-1,1])for(let k=sgn<0?0:1;k<=9;k++){const x=P.x+(horiz?sgn*k:0),y=P.y+(horiz?0:sgn*k);if(!inb(x,y)||solid(I(x,y)))break;pts.push({x,y})}
+if(c===4&&T%6===0&&T>2){const dmg=5+Math.round(RUN.floor*.6),pts=[],free=(x,y)=>inb(x,y)&&!solid(I(x,y))&&tiles[I(x,y)]!==3&&!monAt(x,y)&&!blockAt(x,y),
+rowOk=free(P.x,P.y-1)||free(P.x,P.y+1),colOk=free(P.x-1,P.y)||free(P.x+1,P.y),opts=[];if(rowOk)opts.push(1);if(colOk)opts.push(0);
+if(!opts.length){if(DIRS.some(([dx,dy])=>free(P.x+dx,P.y+dy)))pts.push({x:P.x,y:P.y})}else{const horiz=pick(opts)===1;
+for(const sgn of [-1,1])for(let k=sgn<0?0:1;k<=9;k++){const x=P.x+(horiz?sgn*k:0),y=P.y+(horiz?0:sgn*k);if(!inb(x,y)||solid(I(x,y)))break;pts.push({x,y})}}
 for(const q of pts)if(!RUN.warn.some(w=>w.x===q.x&&w.y===q.y))RUN.warn.push({x:q.x,y:q.y,t:T,d:dmg,src:'a rolling weight',poison:0,burst:dmg,soft:1});
-log(`An iron weight comes rumbling down the ${horiz?'row':'column'}! Step off the line.`,'bad')}
+if(pts.length)log(pts.length>1?'An iron weight comes rumbling at you! Step off the line.':'An iron weight drops from above! Step aside.','bad')}
 if(c===6){for(const o of RUN.items){if(o.k!=='tomb'||cheb(o,P)>7||(T+o.ph)%5)continue;const dmg=5+Math.round(RUN.floor*.7);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=o.x+dx,y=o.y+dy;if(inb(x,y)&&!solid(I(x,y))&&!RUN.warn.some(w=>w.x===x&&w.y===y))RUN.warn.push({x,y,t:T+1,d:dmg,src:'a burning tomb',poison:0,burst:dmg,fire:1,soft:1})}
 if(vis[I(o.x,o.y)]&&!RUN.tombTold){RUN.tombTold=1;log('A tomb roars with flame. Get clear of the marked tiles!','bad')}}}
 }
@@ -1397,19 +1405,29 @@ banner('SATAN FALLS','Hell is harrowed. The true ending.','#ffd166');log('Satan 
 setTimeout(()=>{if(RUN&&RUN.active)endRun('win')},1600)}
 function pitImps(m){let n=0;const k=m.down?2:1;for(let t=0;t<120&&n<k;t++){const x=ri(4,43),y=ri(10,27),dd=man({x,y},P);if(dd<4||dd>8||!canStep(x,y)||itemAt(x,y))continue;const o=addMon('damned',x,y,1);o.mhp=o.hp=Math.round(o.hp*.4);o.atk=Math.round(o.atk*.6);o.sum=1;o.wave=(m.waves|0)+1;o.xb='damned';addBurst(x,y,'#ff6a3a',10);n++}if(n)m.waves=(m.waves|0)+1;return n}
 function satanAct(m,d){
-m.tick=(m.tick||0)+1;const T=RUN.turn;
-const rain=(n,delay)=>{const cand=[];for(let y=P.y-3;y<=P.y+3;y++)for(let x=P.x-3;x<=P.x+3;x++)if(inb(x,y)&&!solid(I(x,y))&&!(x===m.x&&y===m.y))cand.push({x,y});
-const esc=pick(DIRS.filter(([dx,dy])=>inb(P.x+dx,P.y+dy)&&!solid(I(P.x+dx,P.y+dy))))||[0,0];
-const pts=[{x:P.x,y:P.y}].concat(shuffle(cand).filter(q=>!(q.x===P.x+esc[0]&&q.y===P.y+esc[1])&&!(q.x===P.x&&q.y===P.y)).slice(0,n-1));
-for(const q of pts)if(!RUN.warn.some(w=>w.x===q.x&&w.y===q.y))RUN.warn.push({x:q.x,y:q.y,t:T+(delay||0),d:Math.round(m.atk*.65),src:'hellfire',poison:0,fire:1})};
-const cross=()=>{for(const [dx,dy] of DIRS)for(let k=0;k<=6;k++){const x=P.x+dx*k,y=P.y+dy*k;if(!inb(x,y)||solid(I(x,y)))break;if(!RUN.warn.some(w=>w.x===x&&w.y===y))RUN.warn.push({x,y,t:T+1,d:Math.round(m.atk*.75),src:"Satan's gaze",poison:0})}};
+m.tick=(m.tick||0)+1;const T=RUN.turn,dmg=k=>Math.round(m.atk*k);
+const add=(x,y,t,dd,src,fire)=>{if(inb(x,y)&&!solid(I(x,y))&&!(x===m.x&&y===m.y)&&!RUN.warn.some(w=>w.x===x&&w.y===y))RUN.warn.push({x,y,t,d:dd,src,poison:0,fire:fire?1:0})};
+const free=(x,y)=>inb(x,y)&&!solid(I(x,y))&&tiles[I(x,y)]!==3&&!monAt(x,y)&&!blockAt(x,y);
+const PAT={
+rain(){const n=7-(RUN.seals|0),cand=[];for(let y=P.y-3;y<=P.y+3;y++)for(let x=P.x-3;x<=P.x+3;x++)if(inb(x,y)&&!solid(I(x,y))&&!(x===P.x&&y===P.y))cand.push({x,y});
+const esc=pick(DIRS.filter(([dx,dy])=>free(P.x+dx,P.y+dy)))||[0,0];add(P.x,P.y,T,dmg(.65),'hellfire',1);
+for(const q of shuffle(cand).filter(q=>!(q.x===P.x+esc[0]&&q.y===P.y+esc[1])).slice(0,n-1))add(q.x,q.y,T,dmg(.65),'hellfire',1);return 'Hellfire rains down. Move!'},
+cross(){for(const [dx,dy] of DIRS)for(let k=0;k<=6;k++){const x=P.x+dx*k,y=P.y+dy*k;if(!inb(x,y)||solid(I(x,y)))break;add(x,y,T+1,dmg(.75),"Satan's gaze")}FX.proj.push({x0:m.x,y0:m.y,x1:P.x,y1:P.y,t:now(),dur:300,c:'#ff4a3a'});return 'Satan points at you. Get off both lines!'},
+diag(){for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]])for(let k=0;k<=5;k++){const x=P.x+dx*k,y=P.y+dy*k;if(!inb(x,y)||solid(I(x,y)))break;add(x,y,T,dmg(.7),'hellfire',1)}return 'Fire splits into an X around you. Step straight out of it!'},
+stripes(){const rowOk=free(P.x,P.y-1)||free(P.x,P.y+1),colOk=free(P.x-1,P.y)||free(P.x+1,P.y);if(!rowOk&&!colOk)return PAT.rain();const rows=rowOk&&(!colOk||R()<.5);
+for(let a=-4;a<=4;a+=2)for(let b2=-5;b2<=5;b2++){const x=P.x+(rows?b2:a),y=P.y+(rows?a:b2);add(x,y,T,dmg(.7),'hellfire',1)}return rows?'Bars of fire rake the rows. Step up or down!':'Bars of fire rake the columns. Step sideways!'},
+ring(){for(let y=P.y-2;y<=P.y+2;y++)for(let x=P.x-2;x<=P.x+2;x++)if(cheb({x,y},P)===2)add(x,y,T+1,dmg(.8),'a ring of fire',1);return 'A ring of fire closes around you. Stay inside it!'},
+burst(){warnArea(P.x,P.y,1,dmg(.85),'hellfire',0,m);return 'Hellfire gathers around you. Move two steps!'}};
+const cast=pool=>{const opts=pool.filter(k=>k!==m.lastPat);const k=pick(opts.length?opts:pool);m.lastPat=k;log(PAT[k](),'bad')};
 if(!m.down){
 if(m.tick%12===0&&canSummon(3)&&pitImps(m)){log('Satan drags damned souls up out of the fire.','bad');return}
-const ph=m.tick%6;if(ph===1){rain(7-(RUN.seals|0),0);log('Hellfire rains down. Move!','bad')}else if(ph===4){cross();FX.proj.push({x0:m.x,y0:m.y,x1:P.x,y1:P.y,t:now(),dur:300,c:'#ff4a3a'});log('Satan points at you. Get off the marked lines!','bad')}
+if(m.nextAt==null)m.nextAt=m.tick+2;
+if(m.tick>=m.nextAt){m.nextAt=m.tick+ri(4,5);const pool=['rain','cross'];if((RUN.seals|0)>=1)pool.push('diag');if((RUN.seals|0)>=2)pool.push('stripes','ring');cast(pool)}
 return}
 if(!m.enraged&&m.hp<m.mhp*.3){m.enraged=1;m.sp=Math.round(MON.satan.sp*1.3);FX.shake=12;log('Satan roars with fury and quickens.','bad')}
 if(m.tick%12===0&&canSummon(3)&&pitImps(m)){log('Satan drags damned souls up out of the fire.','bad');return}
-if(m.tick%(m.enraged?5:6)===0){warnArea(P.x,P.y,1,Math.round(m.atk*.85),'hellfire',0,m);log('Hellfire gathers around you. Move!','bad');return}
+if(m.nextAt==null||m.nextAt<m.tick-20)m.nextAt=m.tick+3;
+if(m.tick>=m.nextAt){m.nextAt=m.tick+(m.enraged?ri(5,6):ri(6,7));cast(['burst','cross','diag','stripes','ring','rain']);return}
 if(d===1)return hitP(m);
 stepToward(m)}
 function feat(id){
@@ -1557,7 +1575,7 @@ function stunMon(m,n){if(m.dead||MON[m.t].rooted)return false;if(m.sres>0){addFl
 function damageMon(m,d,crit,kind){
 if(m.dead)return;
 if(m.inv){m._flash=now();addFloat(m.x,m.y,'sealed','#c08cff');if(!RUN.sealTold){RUN.sealTold=1;log('Your blow does nothing. Satan is untouchable while his seals hold.','info')}return}
-if(m.shield>0&&BLOCKABLE[kind]&&(kind==='melee'||!m.boned)){m.shield--;if(!m.shield&&m.afx&&m.afx.indexOf('shielded')>=0)m.shieldT=6;m._flash=now();m.awake=1;addFloat(m.x,m.y,'blocked','#5aa0ff');return}
+if(m.shield>0&&BLOCKABLE[kind]){m.shield--;if(!m.shield&&m.afx&&m.afx.indexOf('shielded')>=0)m.shieldT=6;m._flash=now();m.awake=1;addFloat(m.x,m.y,'blocked','#5aa0ff');return}
 d=Math.max(0,Math.round(d));
 if(m.st==='statue')wakeVault(m.vault);
 if(P.cls==='berserker'&&!monPhase&&['ally','burn','poison','thorn'].indexOf(kind)<0)P.rageAct=RUN.turn;
@@ -1583,7 +1601,7 @@ const B=MON[m.t],el=isElite(m);m.dead=1;m.hp=0;RUN.kills++;RUN.floorKills=(RUN.f
 addBurst(m.x,m.y,B.boss?'#c9a7ff':el?AFX[m.afx[0]].c:'#d8c3b0',B.boss?46:el?20:12);
 if(P.cls==='pyro'&&PYV()!=='lvl'&&!el&&!B.boss&&!(m.sum&&m.wave>4)&&P.charges<maxCh()){P.pk=(P.pk|0)+1;if(P.pk>=((typeof window!=='undefined'&&window.__pyroK)||3)){P.pk=0;P.charges++;addFloat(P.x,P.y,'+1 charge','#ff9f5a')}}
 if(el&&!m.norew){RUN.elites++;if(RUN.elites>=12)feat('elites');if(usesCh()&&P.charges<maxCh()){P.charges++;addFloat(P.x,P.y,'+1 charge',P.cls==='necro'?'#a8e070':'#ff9f5a')}}
-if(hasR('chalice')&&((el&&!m.norew)||B.boss)){P.mhp+=3;P.hp+=3}
+if(hasR('chalice')&&((el&&!m.norew)||B.boss)){P.hp+=gainMhp(3)}
 if(B.spores)explode(m,true);
 if(B.pyre){const dd=4+Math.round(RUN.floor*.8);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=m.x+dx,y=m.y+dy;if(inb(x,y)&&!solid(I(x,y))&&!RUN.warn.some(w=>w.x===x&&w.y===y))RUN.warn.push({x,y,t:RUN.turn+(monPhase?0:1),d:dd,src:'a heretic\'s pyre',poison:0,burst:dd,fire:1,soft:1})}if(vis[I(m.x,m.y)])log('The heretic bursts into flame. Get clear!','bad')}
 if(m.loot){P.gold+=m.loot;log(`You take back ${m.loot} gold.`,'gold');addFloat(m.x,m.y,`+${m.loot} gold`,'#f5d04a');m.loot=0}
@@ -1596,7 +1614,7 @@ const sumK=m.sum?(m.wave<=4?1:m.wave<=8?.5:0):m.split?.5:1,xB=m.sum&&MON[m.xb]?M
 if(sumK)gainXP(Math.max(1,Math.round((xB+Math.floor((RUN.floor-1)/2))*(el&&!m.norew?2.5:1)*sumK)));
 else if(m.sum&&vis[I(m.x,m.y)]&&!RUN.noXpTold){RUN.noXpTold=1;log('Summoned minions stop giving experience after a few waves. Go for the boss!','info')}
 if(!m.sum)RUN.emb+=B.xp/14*(el?2:1)*emMult();
-if(sumK&&hasR('hunger'))healP(4);
+if(sumK&&hasR('hunger'))healP(Math.max(4,Math.round(P.mhp*.1)));
 if(sumK&&P.perks.blood)healP(2*P.perks.blood);
 if(sumK&&P.perks.bloodrage)healP(3);
 const free=!m.sum&&tiles[I(m.x,m.y)]===1&&!itemAt(m.x,m.y);
@@ -1616,7 +1634,7 @@ if(ids.length)RUN.relicOpts=ids;else{P.gold+=60;log('A pile of 60 gold spills ou
 }
 function gainXP(n){
 P.xp+=Math.round(n*(1+.1*(META.up.study||0)));
-while(P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;P.mhp+=3;healP(Math.round(P.mhp*.2));RUN.pending++;if(P.cls==='tamer')petsGrow();
+while(P.xp>=need(P.lvl)){P.xp-=need(P.lvl);P.lvl++;gainMhp(3);healP(Math.round(P.mhp*.2));RUN.pending++;if(P.cls==='tamer')petsGrow();
 if(P.cls==='pyro'){P.sp+=2;P.charges=Math.min(maxCh(),P.charges+1)}
 if(P.cls==='necro'){P.sp+=1;P.charges=Math.min(maxCh(),P.charges+1)}
 addFloat(P.x,P.y,'Level up','#5be0b1');log(`You reach level ${P.lvl}. Choose a perk.`,'good')}
@@ -1629,7 +1647,7 @@ if(hasR('storm')&&RUN.active){RUN.hitN=(RUN.hitN||0)+1;if(RUN.hitN%6===0){const 
 }
 function attackMon(m,dx,dy){
 bump(P,dx,dy);tutEv('hit');
-const back=P.cls==='rogue'&&(m.stun>0||!m.awake);
+const back=P.cls==='rogue'&&(m.stun>0||!m.awake||P.smoke>0);if(P.smoke)P.smoke=0;
 m.awake=1;
 const hits=hasR('twin')&&R()<.25?2:1;let last=1;
 for(let h=0;h<hits&&!m.dead&&RUN.active;h++){
@@ -1803,7 +1821,7 @@ function bossAct(m,d,seenM){
 m.tick=(m.tick||0)+1;
 const name=nm(m);
 if(m.t==='warden'){
-if(!m.boned&&m.hp<m.mhp/2){m.boned=1;m.shield=3;addBurst(m.x,m.y,'#e8eeff',16);log('The Bone Warden raises a shield of bones. It will block your next three melee hits.','bad');return}
+if(!m.boned&&m.hp<m.mhp/2){m.boned=1;m.shield=3;addBurst(m.x,m.y,'#e8eeff',16);log('The Bone Warden raises a shield of bones. It will block the next three hits of any kind.','bad');return}
 if(m.tick%8===0&&canSummon(4)&&summon(m,'skel',1)){log('The Bone Warden calls up the dead.','bad');return}
 }else if(m.t==='spore'){
 if(m.tick%4===0){warnArea(m.x,m.y,1,8,name,3,m,1);if(!m.warned){m.warned=1;log('The Mother Spore swells. Step off the marked ground!','bad')}return}
@@ -1884,9 +1902,9 @@ if(P.perks.regen&&RUN.turn%6===0&&P.regenLeft>0&&P.hp<P.mhp){P.regenLeft--;healP
 if(hasR('aegis')&&!P.aegis){P.aegisT=(P.aegisT||10)-1;if(P.aegisT<=0){P.aegis=1;addFloat(P.x,P.y,'aegis ready','#5aa0ff')}}
 P.cds=P.cds||[0,0];for(let k=0;k<2;k++)if(P.cds[k]>0)P.cds[k]--;
 if(P.bark>0){P.bark--;if(!P.bark)log('The ironbark wears off.','info')}
-if(hasR('hunger')&&RUN.turn%6===0&&P.hp>1){P.hp--;addFloat(P.x,P.y,'-1','#c08cff')}
+if(hasR('hunger')&&RUN.turn%4===0&&P.hp>1){P.hp--;addFloat(P.x,P.y,'-1','#c08cff')}
 if(P.cls==='berserker'&&P.rage>0&&RUN.turn-(P.rageAct|0)>3){P.rage--;if(!P.rage)log('Your rage cools.','info')}
-for(const tr of RUN.traps||[]){if(!tr.seen&&!tr.rolled&&cheb(tr,P)<=1){tr.rolled=1;if(R()<trapSpot()){tr.seen=1;addFloat(tr.x,tr.y,'trap!','#ffd166');log('You spot a spike trap next to you.','info');toast('Careful: a spike trap next to you.')}}}
+for(const tr of RUN.traps||[]){if(!tr.seen&&!tr.rolled&&cheb(tr,P)<=1){tr.rolled=1;if(R()<trapSpot()){tr.seen=1;cancelWalk();addFloat(tr.x,tr.y,'trap!','#ffd166');log('You spot a spike trap next to you.','info');toast('Careful: a spike trap next to you.')}}}
 for(const rm of RUN.rooms||[]){if(!rm.seen&&P.x>=rm.x&&P.x<rm.x+rm.w&&P.y>=rm.y&&P.y<rm.y+rm.h){rm.seen=1;log(`You enter ${rm.n}.`,'info')}}
 flow();
 allyTurn();
@@ -1901,7 +1919,7 @@ if(!m.burn&&m.hp<m.mhp&&(MB.regen||af.indexOf('regen')>=0))m.hp=Math.min(m.mhp,m
 if(af.indexOf('shielded')>=0&&!m.shield){m.shieldT=(m.shieldT||6)-1;if(m.shieldT<=0){m.shield=1;m.shieldT=0;if(vis[I(m.x,m.y)])addFloat(m.x,m.y,'shield','#5aa0ff')}}
 if(m.awake&&m.ai==='hunt'&&!m.stun&&!MB.ranged&&!MB.boss){const d=man(m,P),lunge=!hasR('boots')&&(curse('hunters')||RUN.turn<=(m.kited||0));
 if(d>1&&d<=8&&m.lastD!=null&&d>=m.lastD){
-if(lunge){m.tire=0;m.chase=(m.chase||0)+1;if(m.chase>=2){m.chase=0;m.en+=100;if(vis[I(m.x,m.y)]){addFloat(m.x,m.y,'lunge','#ff8f8f');if(!m.lunged){m.lunged=1;log(`${cap(nm(m))} lunges after you.`,'bad')}}}}
+if(lunge){m.tire=0;m.chase=(m.chase||0)+1;if(m.chase>=1){m.chase=0;m.kited=0;m.en+=100;if(vis[I(m.x,m.y)]){addFloat(m.x,m.y,'lunge','#ff8f8f');if(!m.lunged){m.lunged=1;log(`${cap(nm(m))} lunges after you.`,'bad')}}}}
 else{m.chase=0;m.tire=(m.tire||0)+1;if(m.tire>=3){m.tire=0;m.en-=100;if(vis[I(m.x,m.y)]){addFloat(m.x,m.y,'winded','#c9bcc4');if(!RUN.windTold){RUN.windTold=1;log(`${cap(nm(m))} falls a step behind, winded from the chase. Keep running to lose it.`,'info')}}}}
 }else{m.chase=0;m.tire=0}}
 m.en+=m.sp||MB.sp;
@@ -1930,7 +1948,7 @@ const al=allyAt(nx,ny);
 if(al){if(!canShare(al)){al.x=P.x;al.y=P.y}P.x=nx;P.y=ny;const st=trapAt(nx,ny);if(st)springTrap(st);if(RUN.active)pickup();endTurn();return true}
 const o=itemAt(nx,ny);
 if(isBlock(o)){interact(o,dx,dy);return true}
-if(inb(nx,ny)&&tiles[I(nx,ny)]===5){bump(P,dx,dy);openSecret(nx,ny);endTurn();return true}
+if(inb(nx,ny)&&tiles[I(nx,ny)]===5){bump(P,dx,dy);addFloat(nx,ny,'cracked','#c9bcc4');say(P.cls==='pyro'?'This wall is cracked. Blast it open: a fireball, a bomb or a keg.':'This wall is cracked. It needs an explosion: a fire bomb or a keg.');return false}
 if(!inb(nx,ny)||solid(I(nx,ny)))return false;
 P.x=nx;P.y=ny;
 tutEv('move');
@@ -1943,7 +1961,7 @@ if(RUN.active&&fstyle[I(P.x,P.y)]===11){if(!RUN.thornTold){RUN.thornTold=1;log('
 const mire=RUN.active&&fstyle[I(P.x,P.y)]===9;
 if(RUN.active){pickup();if(tiles[I(P.x,P.y)]===2&&canDescend())log(RUN.bossAlive?'The stairs are sealed while their guardian lives.':'Stairs lead down. Press Space to descend.','info')}
 endTurn();
-if(mire&&RUN.active&&!P.dead){addFloat(P.x,P.y,'mired','#c9a06a');if(!RUN.mudTold){RUN.mudTold=1;log('The mud sucks at your boots. That step cost you an extra turn.','bad')}endTurn()}
+if(mire&&RUN.active&&!P.dead){for(const w of RUN.warn)w.t++;addFloat(P.x,P.y,'mired','#c9a06a');if(!RUN.mudTold){RUN.mudTold=1;log('The mud sucks at your boots. That step cost you an extra turn.','bad')}endTurn()}
 return true;
 }
 function openSecret(x,y){tiles[I(x,y)]=1;addBurst(x,y,'#c9bcc4',16);FX.shake=4;log('The cracked wall crumbles away. A hidden room!','gold');META.stats.secrets=(META.stats.secrets||0)+1;if(META.stats.secrets>=10)feat('secrets');computeFOV();flow()}
@@ -1981,11 +1999,11 @@ return '';
 function gainRelic(id,quiet){
 const r=RL[id];if(!r||hasR(id))return;
 RUN.relics.push(id);
-if(id==='troll'){P.mhp+=15;P.hp+=15}
-if(id==='bpact'){P.mhp=Math.max(5,Math.round(P.mhp*.75));P.hp=Math.min(P.hp,P.mhp)}
-if(id==='leech'){P.mhp+=20;P.hp+=20}
+if(id==='troll'){P.hp+=gainMhp(15)}
+if(id==='bpact')loseMhpPct(.25);
+if(id==='leech'){P.hp+=gainMhp(20)}
 if(id==='veil')computeFOV&&RUN.mons&&RUN.mons.length&&computeFOV();
-if(id==='glass'){P.mhp=Math.max(5,Math.round(P.mhp*.75));P.hp=Math.min(P.hp,P.mhp)}
+if(id==='glass')loseMhpPct(.25);
 if(id==='hourglass'&&usesCh())P.charges+=2;
 if(id==='aegis')P.aegis=1;
 if(RUN.mons&&RUN.mons.length){if(id==='mapr')revealMap();computeFOV()}
@@ -2173,7 +2191,7 @@ return true}
 if(id==='ball'){
 FX.proj.push({x0:P.x,y0:P.y,x1:t.x,y1:t.y,t:now(),dur:260,c:'#ff7a3d',big:1});if(t.x!==P.x)P.face=t.x<P.x?-1:1;
 let k=0;for(const m of RUN.mons.slice()){if(m.dead||cheb(m,t)>1)continue;k++;damageMon(m,Math.max(1,Math.round(roll(spP()*.75)*dmgMul(m))),false,'fire');if(!m.dead){m.burn=Math.max(m.burn,3);m.burnD=Math.max(m.burnD||0,Math.round(spP()/6));m.awake=1}}
-for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)addBurst(t.x+dx,t.y+dy,R()<.5?'#ff9f5a':'#f5d04a',4);
+for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){addBurst(t.x+dx,t.y+dy,R()<.5?'#ff9f5a':'#f5d04a',4);const wx=t.x+dx,wy=t.y+dy;if(inb(wx,wy)&&tiles[I(wx,wy)]===5){openSecret(wx,wy);log('Your fireball caves in a cracked wall.','gold')}const kg=itemAt(wx,wy);if(kg&&kg.k==='keg'&&!kg.lit&&typeof lightKeg==='function')lightKeg(kg)}
 FX.shake=8;log(k?`Your fireball engulfs ${k} foe${k>1?'s':''}.`:'Your fireball scorches empty stone.','good');return true}
 if(id==='leap'){
 const m=monAt(t.x,t.y);if(!m)return false;
@@ -2270,7 +2288,7 @@ RUN.pack[k]--;beltClean();endTurn();
 function useAimedItem(k,t){
 if(!RUN.pack[k])return false;tutEv('belt');
 if(k==='bomb'){const d=6+Math.round(RUN.floor*1.8);FX.proj.push({x0:P.x,y0:P.y,x1:t.x,y1:t.y,t:now(),dur:260,c:'#ffb347',big:1});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=t.x+dx,y=t.y+dy;if(!inb(x,y)||solid(I(x,y)))continue;RUN.warn.push({x,y,t:RUN.turn+1,d,src:'your own bomb',poison:0,burst:d+2,boom:!dx&&!dy?1:0})}log('The bomb lands with a hiss. It blows after your next move.','info')}
-else if(k==='knives'){const m=monAt(t.x,t.y);if(!m)return false;FX.proj.push({x0:P.x,y0:P.y,x1:m.x,y1:m.y,t:now(),dur:150,c:'#d9dde6'});if(P.x!==m.x)P.face=m.x<P.x?-1:1;const d=Math.max(1,Math.round(atkP()*1.5*dmgMul(m))-Math.floor((m.def||0)/2));m.awake=1;log(`Your knife strikes ${nm(m)}.`,'good');damageMon(m,d,false,'knife');if(!m.dead)afterHit(m,d)}
+else if(k==='knives'){const m=monAt(t.x,t.y);if(!m)return false;FX.proj.push({x0:P.x,y0:P.y,x1:m.x,y1:m.y,t:now(),dur:150,c:'#d9dde6'});if(P.x!==m.x)P.face=m.x<P.x?-1:1;const kc=P.cls==='rogue'&&(P.smoke>0||m.stun>0||!m.awake);if(kc)P.smoke=0;const d=Math.max(1,Math.round(atkP()*1.5*dmgMul(m)*(kc?2:1))-Math.floor((m.def||0)/2));m.awake=1;log(kc?`Your knife finds a weak spot in ${nm(m)}!`:`Your knife strikes ${nm(m)}.`,'good');damageMon(m,d,kc,'knife');if(!m.dead)afterHit(m,d)}
 RUN.pack[k]--;beltClean();endTurn();return true}
 
 /* ---------- auto walk ---------- */
@@ -2342,7 +2360,7 @@ const relicPrice=()=>Math.round((140+RUN.floor*12)*disc());
 function openShop(o){shopObj=o;openModal('shop','');renderShop()}
 function renderShop(){
 const rl=(shopObj&&shopObj.relics||[]).filter(id=>RL[id]&&!hasR(id)),rp=relicPrice();
-card.innerHTML=`<h2>Wandering merchant</h2><p class="mute">${shopObj.greet||(shopObj.greet=pick(['Coin for comfort, friend.','Fresh stock, mostly.','Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold<rp?'disabled':''}>${rp} gold</button></div>`}).join('')}${SHOP.map((s,i)=>{const st=stockOf(),left=st[s.k]|0;if(!(s.k in st))return '';const c=price(s),m=canBuy(i),full=PK[s.k]&&RUN.pack[s.k]>=9;return `<div class="srow${left?'':' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left>=99?'plenty':left?`${left} in stock`:'sold out'}${s.k==='potion'?`, you carry ${RUN.pack.potion|0} of 9`:BELT[s.k]?(beltIdx(s.k)>=0?`, on your belt: ${RUN.pack[s.k]|0}`:beltRoom(s.k)?'':', belt full'):''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m<1?'disabled':''}>${!left?'Sold out':(PK[s.k]&&beltRoom(s.k)<1)?(s.k==='potion'?'Pack full':'Belt full'):`${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m<2?'disabled':''} title="Buy as many as you can afford">Max${m>=2?` (${m})`:''}</button></div></div>`}).join('')}<div class="srow"><img src="${icon('coin')}" alt=""><div><b>Restock</b><div class="mute">New wares and new relics. Costs more each time with this merchant.</div></div><button type="button" data-restock ${P.gold<restockCost()?'disabled':''}>${restockCost()?restockCost()+' gold':'Free'}</button></div><p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`;
+card.innerHTML=`<h2>Wandering merchant</h2><p class="mute">${shopObj.greet||(shopObj.greet=pick(['Coin for comfort, friend.','Fresh stock, mostly.','Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold<rp?'disabled':''}>${rp} gold</button></div>`}).join('')}${SHOP.map((s,i)=>{const st=stockOf(),left=st[s.k]|0;if(!(s.k in st))return '';const c=price(s),m=canBuy(i),full=PK[s.k]&&RUN.pack[s.k]>=9;return `<div class="srow${left?'':' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left>=99?'plenty':left?`${left} in stock`:'sold out'}${s.k==='potion'?`, you carry ${RUN.pack.potion|0} of 9`:BELT[s.k]?(beltIdx(s.k)>=0?`, on your belt: ${RUN.pack[s.k]|0}`:beltRoom(s.k)?'':', belt full'):''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m<1?'disabled':''}>${!left?'Sold out':(PK[s.k]&&beltRoom(s.k)<1)?(s.k==='potion'?'Pack full':'Belt full'):`${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m<2?'disabled':''} title="Buy as many as you can afford">Max${m>=2?` (${m})`:''}</button></div></div>`}).join('')}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and relics; it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold<restockCost()?'disabled':''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost()?restockCost()+' gold':'free'}</button><button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i){const s=SHOP[i];if(!s)return 0;let cap=stockOf()[s.k]|0;if(PK[s.k])cap=Math.min(cap,Math.floor(beltRoom(s.k)/((BELT[s.k]&&BELT[s.k].pick)||1)));let n=0,g=P.gold;while(n<cap){const c=price(s,n);if(g<c)break;g-=c;n++}return n}
 function buy(i,want){
@@ -2350,27 +2368,42 @@ const s=SHOP[i];if(!s)return;
 if(PK[s.k]&&beltRoom(s.k)<1){log(s.k==='potion'?'You cannot carry more flasks.':'Your belt has no room for that.','info');return}
 const n=Math.min(canBuy(i),want==='max'?Infinity:(want||1));if(n<1)return;
 let c=0;RUN.buys=RUN.buys||{};for(let k=0;k<n;k++){c+=price(s);RUN.buys[s.k]=(RUN.buys[s.k]||0)+1}P.gold-=c;stockOf()[s.k]=Math.max(0,(stockOf()[s.k]|0)-n);c=Math.round(c/n);
-if(PK[s.k])beltAdd(s.k,n*((BELT[s.k]&&BELT[s.k].pick)||1));else if(s.k==='whet')P.atk+=n;else if(s.k==='plate')P.def+=n;else if(s.k==='heart'){P.mhp+=10*n;healP(10*n)}else{P.mhp+=6*n;healP(6*n)}
+if(PK[s.k])beltAdd(s.k,n*((BELT[s.k]&&BELT[s.k].pick)||1));else if(s.k==='whet')P.atk+=n;else if(s.k==='plate')P.def+=n;else if(s.k==='heart'){healP(gainMhp(10*n))}else{healP(gainMhp(6*n))}
 log(n>1?`You buy ${n} of: ${s.n.toLowerCase()}, for ${c*n} gold.`:`You buy a ${s.n.toLowerCase()}.`,'gold');saveRun(false);renderShop();renderUI();
 }
 let pedObj=null;
-const cursedPrice=()=>Math.round((40+10*RUN.floor)*disc());
+const cursedPrice=()=>Math.round((120+20*RUN.floor)*disc());const HPPRICE=.1;
 function openPeddler(o){pedObj=o;if(!o.relics)o.relics=shuffle(RELICS.filter(r=>r.cursed&&!hasR(r.id)).map(r=>r.id)).slice(0,3);const cp=cursedPrice(),rl=o.relics.filter(id=>!hasR(id));
-openModal('peddler',`<h2>Hooded peddler</h2><p class="mute">"Power, friend. It only costs a little of you." You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.length?rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /,'')}</div></div><button type="button" data-curse="${id}" ${P.gold<cp?'disabled':''}>${cp} gold</button></div>`}).join(''):'<p>Nothing left to sell.</p>'}<p class="mute small">Cursed relics never come off. Choose carefully.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`)}
-function buyCursed(id){const cp=cursedPrice();if(!pedObj||!RL[id]||hasR(id)||P.gold<cp)return;P.gold-=cp;gainRelic(id);log(`You take the ${RL[id].n}. It feels heavier than it should.`,'bad');saveRun(false);openPeddler(pedObj);renderUI()}
+openModal('peddler',`<h2>Hooded peddler</h2><p class="mute">"Power, friend. It only costs a little of you." You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl.length?rl.map(id=>{const r=RL[id];return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /,'')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold<cp?'disabled':''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${P.mhp<20?'disabled':''} title="Pay with 10% of your max health, for good">${Math.round(P.mhp*HPPRICE)} max health</button></div></div>`}).join(''):'<p>Nothing left to sell.</p>'}<p class="mute small">Cursed relics never come off. Paying in blood takes 10% of your max health for good: every later gain of max health is 10% smaller too. Each cursed relic also <b>corrupts your soul</b>: the lords of Hell grow stronger for every one you carry${corrupt()?` (you carry ${corrupt()})`:''}.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`)}
+function buyCursed(id,hp){const cp=cursedPrice();if(!pedObj||!RL[id]||hasR(id))return;if(hp){if(P.mhp<20)return;const l=loseMhpPct(HPPRICE);addBurst(P.x,P.y,'#e5414f',14);log(`The peddler takes ${l} of your max health as payment.`,'bad')}else{if(P.gold<cp)return;P.gold-=cp}gainRelic(id);log(`You take the ${RL[id].n}. It feels heavier than it should.`,'bad');saveRun(false);openPeddler(pedObj);renderUI()}
 function buyRelic(id){const rp=relicPrice();if(!RL[id]||hasR(id)||P.gold<rp)return;P.gold-=rp;gainRelic(id);saveRun(false);renderShop();renderUI()}
 const altarGold=()=>Math.round((50+RUN.floor*8)*disc());
 function openAltar(o){
 altarObj=o;if(!RL[o.relic]||hasR(o.relic)){const id=offerRelics(1,o.kind==='blood'?BLOOD_NO:[])[0];if(!id){o.used=1;log('The altar is cold. It has nothing left to offer you.','info');return}o.relic=id}const r=RL[o.relic];
 const blood=o.kind==='blood',loss=Math.round(P.mhp*.2),g=altarGold();
-openModal('altar',`<h2>${blood?'Blood altar':'Golden altar'}</h2><p class="mute">${blood?`It asks for ${loss} of your max health, for good.`:`It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood&&P.gold<g?'disabled':''}>${blood?`Give ${loss} max health`:`Pay ${g} gold`}</button></div>`);
+openModal('altar',`<h2>${blood?'Blood altar':'Golden altar'}</h2><p class="mute">${blood?`It asks for ${loss} of your max health, for good: every later gain of max health is 20% smaller too.`:`It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood&&P.gold<g?'disabled':''}>${blood?`Give ${loss} max health`:`Pay ${g} gold`}</button></div>`);
 }
 function acceptAltar(){
 const o=altarObj;if(!o||o.used)return;const blood=o.kind==='blood';
-if(blood){const l=Math.round(P.mhp*.2);P.mhp=Math.max(5,P.mhp-l);P.hp=Math.min(P.hp,P.mhp);addBurst(P.x,P.y,'#e5414f',14)}else{const g=altarGold();if(P.gold<g)return;P.gold-=g}
+if(blood){loseMhpPct(.2);addBurst(P.x,P.y,'#e5414f',14)}else{const g=altarGold();if(P.gold<g)return;P.gold-=g}
 o.used=1;gainRelic(o.relic);saveRun(false);closeModal();
 }
 const NOTES=[
+{v:'4.1',t:'Seals, scars and fair weights',l:[
+'<b>Cracked walls</b> only give way to explosions now: fire bombs, kegs, or a Pyromancer\'s fireball.',
+'<b>Lunging</b> works as intended: hit a monster and back away within 3 turns, and it closes in and swings at you right away. Hit-and-run costs you a hit.',
+'<b>Shadowstep</b>: your next hit really is critical now, knives included.',
+'<b>Shields</b> (elite and the Bone Warden\'s) block throwing knives too, and the Warden\'s bones block every kind of hit.',
+'Spotting a spike trap stops your auto-walk.',
+'<b>Lost max health stays lost</b>: Blood pact, the Glass blade, blood altars and the peddler\'s blood price also shrink every later max health gain (levels, heart crystals, relics) by the same share.',
+'<b>Merchants</b>: restocking has its own button next to Leave.',
+'<b>The hooded peddler</b> asks a lot more gold, or 10% of your max health instead. Every cursed relic also <b>corrupts your soul</b>: the lords of Hell (Cerberus, the Minotaur and Satan) get 12% more health and +1 attack per cursed relic you carry.',
+'<b>Hungering stone</b> reworked: each kill heals 10% of your max health and adds +1 attack for the floor (up to +6); you lose 1 health every 4 turns.',
+'<b>Greed</b>: rolling weights always leave you a way out. In a narrow corridor they run across it, and when there is no room at all a single weight drops on your tile.',
+'In the mud, the extra turn no longer lets a glutton\'s bile land before you could see it.',
+'Escape now leaves an item you found when your belt is full.',
+'<b>Satan</b> leaves an extra turn between attacks and keeps changing them: rain, crossing lines, an X, raking bars and a ring of fire you must stay inside. More patterns join as his seals break.',
+'Cursed relics show up properly in the camp\'s relic list.']},
 {v:'4.0',t:'The Key to Hell',l:[
 '<b>The Hollow King</b> is tougher, calls his guards when he quickens, and drops the <b>Key to Hell</b>. After the win you can claim it, go into the Endless Deep, or use the key.',
 '<b>Nine circles of Hell</b>: Limbo (fog and shades), Lust (gales: wait to brace), Gluttony (mud and Cerberus), Greed (rolling weights and gold thieves), Wrath (everyone hits harder, the Styx burns), Heresy (erupting tombs, exploding heretics), Violence (blood, thorns, centaurs and the Minotaur), Fraud (false stairs and mimics) and Treachery (ice). New monsters, new looks for every circle.',
@@ -2484,10 +2517,10 @@ function openHelp(){openModal('help',`<h2>How to play</h2><p class="mute">Lanter
 <p>Puzzle rooms: in a boulder vault, push the boulder onto the pressure plate to open the barred corner; if it gets stuck, the blue rune rolls it back. A weighing room needs a crate on each plate. In a rune chamber, read the stone tablet and step on the three runes in that order. On an ember island, push a crate into the lava to make a bridge.</p>
 <p>Crates and powder kegs can be pushed by walking into them. A crate pushed into lava cools into a bridge, jams a spike trap or flame vent, and slams any monster in its way; a stuck crate breaks after two hits. A keg that cannot move (wall or monster behind it) has its fuse lit and explodes after your next move, hurting everything around it. Fire and blasts set kegs off too.</p>
 <p>Bone lancers, Puffcaps and Goblin sappers lob blasts onto the tiles between you and them. The blasts land after your next move, so walking straight at them gets you hit: wait a turn or come at an angle.</p>
-<p>Rooms vary: pillared halls, dens full of sleeping monsters, flooded caves, shrines, trapped halls. A cracked wall hides a secret room: walk into it. Spike traps stay hidden until you spot them or step on them, and they hurt at once. Walking past one gives you a chance to spot it: the Rogue always does, other heroes more often the brighter their lantern. Monsters set them off too.</p>
+<p>Rooms vary: pillared halls, dens full of sleeping monsters, flooded caves, shrines, trapped halls. A cracked wall hides a secret room: blast it open with a fire bomb or a keg (a Pyromancer's fireball works too). Spike traps stay hidden until you spot them or step on them, and they hurt at once. Walking past one gives you a chance to spot it: the Rogue always does, other heroes more often the brighter their lantern. Monsters set them off too.</p>
 <p>Beat the Hollow King and he drops the <b>Key to Hell</b>. Claim your win, go on into the Endless Deep, or use the key: nine circles of Hell, each with its own rule (fog, gales, mud, rolling weights, wrath, burning tombs, thorns, false stairs, ice), and then Satan. He sits behind a moat of fire and cannot be hurt until you break his three seals: walk the runes in order, push crates onto the plates, and blast the brazier. Then he comes down to fight. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
 <p>Merchants carry healing flasks and three other kinds of goods (more with the Wider wares upgrade). <b>Restock</b> pays for fresh wares and relics, and costs more each time. A hooded <b>peddler</b> sometimes sells cursed relics: strong, with a real drawback, and they never come off.</p>
-<p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away, and for the next 3 turns it lunges (a free step) to close in: hit-and-run does not work, plain running does. Stunned foes resist another stun for a few turns. Lava burns.</p>
+<p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away within 3 turns, and it lunges: a free step to close in and a swing at you. Hit-and-run costs you a hit; plain running does not. Stunned foes resist another stun for a few turns. Lava burns.</p>
 <p>When a run ends you keep its embers. Spend them at camp on upgrades, heroes and new relics for the pool. After your first win, curses let you raise the heat for bigger rewards.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`)}
 function openCamp(){abandonArm=false;openModal('camp',campHTML())}
@@ -2509,8 +2542,8 @@ body=`<div class="classes">${cls}</div>${cur}`;
 }else if(campTab==='upgrades'){
 body=`<div class="ups">${UPS.map(u=>{const r=META.up[u.id]||0,max=u.costs.length,c=u.costs[r];return `<div class="up"><div><b>${u.n}</b><div class="mute">${u.d}</div></div><div class="pips" aria-label="Rank ${r} of ${max}">${u.costs.map((_,j)=>`<span class="${j<r?'on':''}"></span>`).join('')}</div><button type="button" data-up="${u.id}" ${r>=max||META.embers<c||(u.req&&!META.up[u.req])?'disabled':''}>${r>=max?'Maxed':u.req&&!META.up[u.req]?`Needs ${UPS.find(q=>q.id===u.req).n}`:`<i class="emi"></i>${c}`}</button></div>`}).join('')}</div>`;
 }else if(campTab==='relics'){
-const open=RELICS.filter(r=>r.start||META.relicsUnlocked.indexOf(r.id)>=0).length;
-body=`<p class="mute small">${open} of ${RELICS.length} relics can appear in your runs. Unlock more to widen the pool.</p><div class="codex">${RELICS.map(r=>{const un=r.start||META.relicsUnlocked.indexOf(r.id)>=0;return `<div class="rc${un?'':' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d}</span>${un?'':`<button type="button" data-unlock="${r.id}" ${META.embers<r.cost?'disabled':''}><i class="emi"></i>${r.cost}</button>`}</div>`}).join('')}</div>`;
+const open=RELICS.filter(r=>!r.cursed&&(r.start||META.relicsUnlocked.indexOf(r.id)>=0)).length,nrm=RELICS.filter(r=>!r.cursed).length;
+body=`<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool.</p><div class="codex">${RELICS.filter(r=>!r.cursed).map(r=>{const un=r.start||META.relicsUnlocked.indexOf(r.id)>=0;return `<div class="rc${un?'':' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d}</span>${un?'':`<button type="button" data-unlock="${r.id}" ${META.embers<r.cost?'disabled':''}><i class="emi"></i>${r.cost}</button>`}</div>`}).join('')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(r=>r.cursed).map(r=>`<div class="rc"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d.replace(/^Cursed\. /,'')}</span></div>`).join('')}</div>`;
 }else if(campTab==='notes'){
 body=`<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes first.</p>${notesHTML(true)}`;
 }else{
@@ -2523,7 +2556,7 @@ return `${head}<div class="bank"><i class="emi"></i><b class="px">${META.embers}
 }
 function chooseClass(k){const c=CLASSES[k];if(!c)return;if(!META.unlocked[k]){if(META.embers<c.cost)return;META.embers-=c.cost;META.unlocked[k]=1}META.cls=k;saveMeta();renderCamp()}
 function buyUp(id){const u=UPS.find(q=>q.id===id);if(!u)return;const r=META.up[id]||0;if(r>=u.costs.length||META.embers<u.costs[r]||(u.req&&!META.up[u.req]))return;META.embers-=u.costs[r];META.up[id]=r+1;saveMeta();renderCamp()}
-function unlockRelic(id){const r=RL[id];if(!r||r.start||META.relicsUnlocked.indexOf(id)>=0||META.embers<r.cost)return;META.embers-=r.cost;META.relicsUnlocked.push(id);saveMeta();renderCamp()}
+function unlockRelic(id){if(RL[id]&&RL[id].cursed)return;const r=RL[id];if(!r||r.start||META.relicsUnlocked.indexOf(id)>=0||META.embers<r.cost)return;META.embers-=r.cost;META.relicsUnlocked.push(id);saveMeta();renderCamp()}
 function toggleCurse(id){if(!META.cursesOpen)return;const i=META.curses.indexOf(id);if(i>=0)META.curses.splice(i,1);else META.curses.push(id);saveMeta();renderCamp()}
 card.addEventListener('click',e=>{if(armed()){e.preventDefault();e.stopPropagation();return}
 const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
@@ -2539,6 +2572,7 @@ else if('buy' in ds)buy(+ds.buy,ds.n==='max'?'max':+(ds.n||1));
 else if('buyrelic' in ds)buyRelic(ds.buyrelic);
 else if('restock' in ds)restock();
 else if('curse' in ds)buyCursed(ds.curse);
+else if('cursehp' in ds)buyCursed(ds.cursehp,1);
 else if('altar' in ds)acceptAltar();
 else if('tab' in ds){campTab=ds.tab;card.innerHTML=campHTML();fixNums(card);card.scrollTop=0}
 else if('cls' in ds)chooseClass(ds.cls);
@@ -2571,7 +2605,7 @@ if(!s){const w=RUN.warn.find(q=>q.x===x&&q.y===y);if(w){const rem=w.t-RUN.turn+1
 if(!s&&seen[i]){const pc=(RUN.petCorpses||[]).find(c=>c.x===x&&c.y===y);if(pc)s=`Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh|0} of ${tameMax()} tames left this floor.`}
 if(!s&&vis[i]){const a=allyAt(x,y);if(a)s=a.pet?`Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak?` Brought back ${a.weak} time${a.weak>1?'s':''}: ${Math.min(60,20*a.weak)}% weaker.`:''}${a.gear?` Carries ${a.gear.map(q=>q.n).join(' and ')}.`:''}`:`${a.big?'Your bone giant':a.src?`Your risen ${MON[a.src].n.toLowerCase()}`:'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def?`, defense ${a.def}`:''}.${a.big?' Giants cannot merge again.':''}`}
 if(!s&&x===P.x&&y===P.y)s=`You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i]===2&&canDescend()?(RUN.bossAlive?' The stairs are sealed.':' Press Space to descend.'):''}`;
-if(!s&&seen[i]){const o=itemAt(x,y);if(o)s=itemName(o);else if(tiles[i]===2)s=RUN.bossAlive?'Stairs down, sealed until the guardian falls.':'Stairs down. Stand on them and press Space.';else if(tiles[i]===4)s='Shallow water. It puts out flames.';else if(tiles[i]===6)s='Iron bars. They lift once the chamber is clear.';else if((RUN.special||[]).some(sp=>sp.k==='lock'&&sp.s===0&&sp.doors.indexOf(i)>=0))s='A raised portcullis hangs over this doorway. Step into the chamber and it drops.';else if(fstyle[i]===6)s='A pressure plate. Something heavy on it opens the barred corner.';else if(fstyle[i]===7)s='A blue rune. Step on it to put this room\'s boulder or crates back where they started.';else if(fstyle[i]===8)s='Cooled lava crust, safe to walk on. A crate made this bridge.';else if(fstyle[i]===5)s='A flame vent. It flares every third turn: watch for the marked tiles.';else if(tiles[i]===5&&vis[i])s='This wall is cracked. Walk into it.';else if(trapAt(x,y)&&trapAt(x,y).seen)s='A spike trap. Stepping on it hurts at once; walk around it. Monsters that walk over it get skewered too, and a crate pushed onto it crushes it.';else if(P.cls==='necro'&&(RUN.corpses||[]).some(c=>c.x===x&&c.y===y)){const c=RUN.corpses.find(q=>q.x===x&&q.y===y),st=thrallStats(c);s=`${c.t?`A dead ${MON[c.t].n.toLowerCase()}${c.el?' (elite)':''}`:'A corpse'}. Raised, it would have ${st.hp} health and attack ${st.atk}.`}else if(tiles[i]===3)s='Lava. Walking through it burns.'}
+if(!s&&seen[i]){const o=itemAt(x,y);if(o)s=itemName(o);else if(tiles[i]===2)s=RUN.bossAlive?'Stairs down, sealed until the guardian falls.':'Stairs down. Stand on them and press Space.';else if(tiles[i]===4)s='Shallow water. It puts out flames.';else if(tiles[i]===6)s='Iron bars. They lift once the chamber is clear.';else if((RUN.special||[]).some(sp=>sp.k==='lock'&&sp.s===0&&sp.doors.indexOf(i)>=0))s='A raised portcullis hangs over this doorway. Step into the chamber and it drops.';else if(fstyle[i]===6)s='A pressure plate. Something heavy on it opens the barred corner.';else if(fstyle[i]===7)s='A blue rune. Step on it to put this room\'s boulder or crates back where they started.';else if(fstyle[i]===8)s='Cooled lava crust, safe to walk on. A crate made this bridge.';else if(fstyle[i]===5)s='A flame vent. It flares every third turn: watch for the marked tiles.';else if(tiles[i]===5&&vis[i])s=P&&P.cls==='pyro'?'This wall is cracked. Blast it open with a fireball, a fire bomb or a keg.':'This wall is cracked. Blast it open with a fire bomb or a keg.';else if(trapAt(x,y)&&trapAt(x,y).seen)s='A spike trap. Stepping on it hurts at once; walk around it. Monsters that walk over it get skewered too, and a crate pushed onto it crushes it.';else if(P.cls==='necro'&&(RUN.corpses||[]).some(c=>c.x===x&&c.y===y)){const c=RUN.corpses.find(q=>q.x===x&&q.y===y),st=thrallStats(c);s=`${c.t?`A dead ${MON[c.t].n.toLowerCase()}${c.el?' (elite)':''}`:'A corpse'}. Raised, it would have ${st.hp} health and attack ${st.atk}.`}else if(tiles[i]===3)s='Lava. Walking through it burns.'}
 el.hidden=!s;el.textContent=s;
 }
 $('#mpack').innerHTML=[0,1,2,3].map(i=>`<button type="button" class="slot" data-i="${i}"><span class="k">${i+1}</span><img alt=""><span class="c">0</span></button>`).join('');
@@ -2640,7 +2674,7 @@ if(!RUN||!P)return;const C=CLASSES[P.cls],bi=bioNow();
 const rel=RUN.relics.map(id=>{const r=RL[id];return r?`<div class="hrow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d}</div></div></div>`:''}).join('')||'<p class="mute small">None yet. Guardians, elites, altars and locked chests hold them.</p>';
 const pk=Object.entries(P.perks).map(([id,r])=>{const p=PERKS.find(q=>q.id===id);return p?`<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r>1?' '+ROMAN[r]:''}</b><div class="mute">${perkD(p)}</div></div></div>`:''}).join('')||'<p class="mute small">None yet. Each level-up offers a choice.</p>';
 const stt=$('#status').innerHTML;
-openModal('hero',`<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0,P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat?`, heat ${RUN.heat}`:''}.</p><dl class="stats" style="margin-top:12px">${$('#stats').innerHTML}</dl><h3>Abilities</h3>${C.abs.map((id,k)=>`<p><b>${k?'E':'Q'}: ${ABIL[id].n}.</b> ${ABIL[id].d}</p>`).join('')}<p class="small" style="color:#d9c7ff">${C.pas}</p><h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt?`<h3>Gear and status</h3><div class="tags">${stt}</div>`:''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`);
+openModal('hero',`<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0,P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat?`, heat ${RUN.heat}`:''}.${(P.hpMul||1)<.999?` Max health gains are ${Math.round((1-(P.hpMul||1))*100)}% smaller for the rest of the run.`:''}${corrupt()?` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12*corrupt()}% more health and ${corrupt()} more attack.`:''}</p><dl class="stats" style="margin-top:12px">${$('#stats').innerHTML}</dl><h3>Abilities</h3>${C.abs.map((id,k)=>`<p><b>${k?'E':'Q'}: ${ABIL[id].n}.</b> ${ABIL[id].d}</p>`).join('')}<p class="small" style="color:#d9c7ff">${C.pas}</p><h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt?`<h3>Gear and status</h3><div class="tags">${stt}</div>`:''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`);
 }
 
 /* ---------- drawing ---------- */
@@ -2817,7 +2851,7 @@ return;
 }
 if(modal){
 if(armed()){if(key!=='Tab')e.preventDefault();return}
-if(key==='Escape'&&(modal==='peddler'||modal==='shop'||modal==='help'||modal==='notes'||modal==='tablet'||modal==='altar'||modal==='hero'||(modal==='camp'&&RUN&&RUN.active))){e.preventDefault();closeModal()}
+if(key==='Escape'&&(modal==='swap'||modal==='peddler'||modal==='shop'||modal==='help'||modal==='notes'||modal==='tablet'||modal==='altar'||modal==='hero'||(modal==='camp'&&RUN&&RUN.active))){e.preventDefault();closeModal()}
 else if(modal==='perk'&&/^[1-4]$/.test(key)){e.preventDefault();pickPerk(+key-1)}
 else if(modal==='relic'&&/^[1-3]$/.test(key)){e.preventDefault();pickRelic(+key-1)}
 return;
