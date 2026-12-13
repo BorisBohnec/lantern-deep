@@ -2,6 +2,18 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.1: Essences
+
+- **Sacrifice is now Essence.** Sacrificing a companion is for good: you absorb a little of its max health and attack plus a lasting gift of its kind (a rat lets you spot traps next to you, a bat gives +1 sight, a troll lets you smash cracked walls with your fists, a frostfang stops ice from sliding you, and so on). Your Sacrifice slot becomes that beast's essence ability (Scurry, Blood bite, Web, Fire breath, Acid touch, Brute force, Pounce, Gust, Devour, Gore, Frost nova, Three heads). You can never tame that kind again this run. To swap in a new essence, use Tame twice on a companion.
+- **Healing never comes for free.** Battle cry needs a foe within 5 tiles and heals 5% (was 10%). Bloodlust heals a third of the damage (Red thirst: half). Last breath heals 10%. Bloodrage heals 1 per kill per rank, up to 3 ranks. Vampire fang heals on every other hit. Death mark now costs 8% of your max health.
+- **Death mark**: your undead go for the marked foe and deal 30% more damage to it. Bone champions raised from trolls no longer regenerate.
+- **Toxic vial**: 2 vials per floor.
+- **Iron stance** now always throws at least 1 damage back, and a hit it fully blocks does nothing to you. While you hold it, every step gives foes 2 turns, and they show it.
+- **Fireball** costs 1 mana (was 2), hits for your full spell power, and every foe it kills gives you 1 mana back. Pyromania: 25% harder and twice the burning.
+- **Relics are rarer**: at most one altar per floor and fewer of them, fewer relics in chests, and merchants carry a single relic that restocking never replaces. Piggy bank pays up to 250 gold.
+- **Fraud**: the real stairs now hide among the false ones, so the room no longer gives it away.
+- Fixed: the chest in a barred corner cage was hidden. Bars are see-through again (but you still cannot step or teleport through them).
+
 ## Version 6.0: Paths
 
 - **Paths.** On the stairs down to floor 5, every hero picks one of two forms for their signature ability, for the rest of the run. Each one changes how the ability works and brings its own perk.
