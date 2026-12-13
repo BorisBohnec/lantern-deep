@@ -2,6 +2,20 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 5.1: Fair trades and wild beasts
+
+- **Max health trades are flat now.** The blood altar and the hooded peddler just take max health, without shrinking your later gains. Only Blood pact and Glass blade still do that. The peddler's blood price is about 15% of your max health, and it works at any size as long as you keep 10.
+- **Healing flasks** heal less: 28% of your max health plus 4 (was 34% plus 5). Alchemist is now 4 ranks of +10% each (was one rank of +50%), and the Alchemist's kit gives +50% (was double).
+- **Mark**: 8 turn cooldown (was 4) and marks last 4 turns (was 10).
+- **Hidden rooms** always hold a relic now, plus a chest, a fountain or supplies, and a big pile of gold.
+- **Beast tamer**: Bait only lures beasts. Your companion now joins in on whatever you attack, and goes for sleeping foes it can reach, so it no longer just trails behind you. A tamed troll only mends out of combat (1 health every 3 turns). The cower message names the right key.
+- **Wild beasts of Hell**: ash cats, harpies, gorgers, cinder boars and frostfangs roam the circles, and Beast tamers can tame every one. Each has its own trick as a companion.
+- **More things to find**: 14 new relics (2 of them cursed), 4 new belt items (caltrops, war horn, ether flask, weighted net), 5 new perks and 3 new camp upgrades. The Heart crystal is gone from merchants (Hearty stew does the same job).
+- **Mud** works visibly now: step in and you are stuck, and your next move only pulls you free (a "Stuck in mud" tag shows it).
+- **Ice**: you pick up and stop on anything lying on the ice, including the tile you step onto first. You slide past your own companion instead of stopping. Spike traps no longer appear in the middle of the ice.
+- Fixed: burning tombs next to each other could swallow half of each other's flames. Tombs are spaced apart now, and every eruption is full.
+- Fixed: you could see through a wall corner where two rooms meet diagonally.
+
 ## Version 5.0: Loadouts
 
 - **Every hero now has a signature ability (Q) and one flex ability (E)** that you pick at camp, in the Heroes tab, before you descend. The second and third choices are unlocked with embers. Perks only offer upgrades for abilities you carry.
@@ -10,7 +24,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **The Pyromancer is now the Mage**: signature **Magic missile** (1 mana, never misses), plus **Fireball** (now 5 by 5, lands after your next move and hurts you and your allies too), **Weakening curse** or **Mana shield**. When you run dry, mana trickles back slowly, so you are never helpless.
 - **Berserker**: signature Whirlwind, plus **Leap** (now hits harder the lower your health), **Battle cry** (pull foes in, full rage, +3 defense per adjacent foe) or **Bloodlust** (6 healing hits, no waiting).
 - **Necromancer**: Raise dead, plus Bone merge, **Detonate** (blow up one of your undead) or **Death mark** (a marked foe that dies rises free).
-- **Beast tamer**: Tame, plus Sic 'em, **Sacrifice** (your companion gives you its strength for the floor; Tame can bring it back) or **Bait** (lure foes to eat; fed beasts are easier to tame). And there is a very small chance that Cerberus can be tamed.
+- **Beast tamer**: Tame, plus Sic 'em, **Sacrifice** (your companion gives you its strength for the floor; Tame can bring it back) or **Bait** (lure foes to eat; fed beasts are easier to tame).
 - Fifteen new perks for the new abilities, including Mark. The Knight is a little sturdier and Shield bash recharges a turn faster.
 
 ## Version 4.1: Seals, scars and fair weights
