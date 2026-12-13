@@ -2,6 +2,22 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.0: Paths
+
+- **Paths.** On the stairs down to floor 5, every hero picks one of two forms for their signature ability, for the rest of the run. Each one changes how the ability works and brings its own perk.
+- **Knight, Shield bash**: **Warden** stuns everything around you, diagonals too, for 2 turns, and recharges in 6. **Executioner** drops the stun and hits for 2.5x; foes left below 30% health are executed, and every execution makes Shield bash ready again.
+- **Rogue, Mark**: **Assassin** marks take double damage from every hit, and a marked kill hides you for 2 turns (your hits are backstabs). **Bounty hunter** marks take 30% more; a marked kill drops gold, resets your other ability, and the mark jumps to the next foe.
+- **Mage, Magic missile**: **Spellblade** turns it into Spellstrike, 2 tiles of reach, and your next 3 melee hits add your spell power. **Archmage** turns it into Arcane barrage: a bolt at every awake foe in sight for 2 mana that knocks close foes back, and gives you 2 more mana.
+- **Berserker, Whirlwind**: **Death's door** costs 5 health (it can kill you) and hits for 1.5x, up to 4x the lower your health is. **Rampage** is a free 3-turn spin that hits everything around you every turn, but you cannot wait while spinning.
+- **Necromancer, Raise dead**: **Horde** commands 8 thralls at 75% strength that crumble after 150 turns, and raises one for free when you have nothing left. **Bone champion** raises a single thrall at 2.5 times the strength that grows as you level, draws foes onto itself, gives you the full thrall defense bonus and fights like the foe it was (archers shoot, hellhounds burn). Bone merge becomes Feed: corpses grow your champion for good, up to double.
+- **Beast tamer, Tame**: the tamer now starts alone. **Packmaster** leads up to 3 companions; the bigger the pack, the weaker each one (20% with two, 30% with three). **Soulbond** keeps one companion, 10% weaker, that never dies for good (it gets back up after 15 turns, longer if it keeps falling) and learns a trait every few levels; Tame it twice to release it forever.
+- **Ability swaps**: the Rogue's Snare goes to the Beast tamer, replacing Bait. The Rogue gets **Toxic vial**: a 3 by 3 poison cloud for 4 turns. If you had unlocked Snare or Bait, the new ability is unlocked too.
+- **Mana shield** now costs 10% of your max health, blocks 75% of the next 4 enemy attacks or death blasts (never traps or hazards), and gives 1 mana back for every 2 hits it blocks. **Weakening curse** now scales with spell power, and two cursed foes dying give you 1 mana back.
+- **Perks**: Shield mastery, Cyclone, Pack leader and Prime cuts are gone. New: Bastion, Headsman and Shield block (Knight), Deadeye and Price on their head (Rogue paths) plus Virulence, Last breath, Unending and Fury (Berserker), Legion and Undying (Necromancer paths), Pack tactics and Kindred (Tamer paths). Wildfire and Colossus follow your path. The old Executioner perk is now called Finisher.
+- **Cursed relics**: Glass blade, Cursed crown and Thorn crown have real drawbacks, so they are cursed now: only the hooded peddler sells them. If you had unlocked them at camp, you get those embers back. Thorn crown hits back for 6 and costs 2 defense.
+- **Knight**: base attack 4 (was 3).
+- Fixed: the hero sheet showed your default second ability instead of the one you carry. Key 4 now picks the fourth relic when you have Lorekeeper.
+
 ## Version 5.1: Fair trades and wild beasts
 
 - **Max health trades are flat now.** The blood altar and the hooded peddler just take max health, without shrinking your later gains. Only Blood pact and Glass blade still do that. The peddler's blood price is about 15% of your max health, and it works at any size as long as you keep 10.
@@ -24,7 +40,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **The Pyromancer is now the Mage**: signature **Magic missile** (1 mana, never misses), plus **Fireball** (now 5 by 5, lands after your next move and hurts you and your allies too), **Weakening curse** or **Mana shield**. When you run dry, mana trickles back slowly, so you are never helpless.
 - **Berserker**: signature Whirlwind, plus **Leap** (now hits harder the lower your health), **Battle cry** (pull foes in, full rage, +3 defense per adjacent foe) or **Bloodlust** (6 healing hits, no waiting).
 - **Necromancer**: Raise dead, plus Bone merge, **Detonate** (blow up one of your undead) or **Death mark** (a marked foe that dies rises free).
-- **Beast tamer**: Tame, plus Sic 'em, **Sacrifice** (your companion gives you its strength for the floor; Tame can bring it back) or **Bait** (lure foes to eat; fed beasts are easier to tame).
+- **Beast tamer**: Tame, plus Sic 'em, **Sacrifice** (your companion gives you its strength for the floor; Tame can bring it back) or **Bait** (lure foes to eat; fed beasts are easier to tame). Since 6.0 the third choice is Snare instead.
 - Fifteen new perks for the new abilities, including Mark. The Knight is a little sturdier and Shield bash recharges a turn faster.
 
 ## Version 4.1: Seals, scars and fair weights
