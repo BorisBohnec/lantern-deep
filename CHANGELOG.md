@@ -2,6 +2,17 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 5.0: Loadouts
+
+- **Every hero now has a signature ability (Q) and one flex ability (E)** that you pick at camp, in the Heroes tab, before you descend. The second and third choices are unlocked with embers. Perks only offer upgrades for abilities you carry.
+- **Knight**: Shield bash, plus Charge, **Iron stance** (halves melee damage and throws the rest back, but every step takes 2 turns) or **Chain hook** (drag a foe to you).
+- **Rogue**: new signature **Mark** (takes no time; your next hit on the target lands 50% harder, and if it dies your other ability resets), plus Shadowstep, **Coin shot** (throw gold for damage) or **Snare** (a hidden trap that stuns and marks). Smoke bomb is gone.
+- **The Pyromancer is now the Mage**: signature **Magic missile** (1 mana, never misses), plus **Fireball** (now 5 by 5, lands after your next move and hurts you and your allies too), **Weakening curse** or **Mana shield**. When you run dry, mana trickles back slowly, so you are never helpless.
+- **Berserker**: signature Whirlwind, plus **Leap** (now hits harder the lower your health), **Battle cry** (pull foes in, full rage, +3 defense per adjacent foe) or **Bloodlust** (6 healing hits, no waiting).
+- **Necromancer**: Raise dead, plus Bone merge, **Detonate** (blow up one of your undead) or **Death mark** (a marked foe that dies rises free).
+- **Beast tamer**: Tame, plus Sic 'em, **Sacrifice** (your companion gives you its strength for the floor; Tame can bring it back) or **Bait** (lure foes to eat; fed beasts are easier to tame). And there is a very small chance that Cerberus can be tamed.
+- Fifteen new perks for the new abilities, including Mark. The Knight is a little sturdier and Shield bash recharges a turn faster.
+
 ## Version 4.1: Seals, scars and fair weights
 
 - **Cracked walls** only give way to explosions now: fire bombs, kegs, or a Pyromancer's fireball.

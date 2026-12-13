@@ -1,6 +1,6 @@
 # Lantern Deep
 
-A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through a crypt, fungal caverns and an ember forge to the Hollow King, and spend embers at camp to unlock upgrades, heroes and relics. After the King you can take the Endless Deep, or use the Key to Hell he drops: nine circles of Hell, each with its own rules, and Satan waiting at the bottom. The Arena is a quick wave-survival mode. Heat levels 1 to 10 add curses for harder runs.
+A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through a crypt, fungal caverns and an ember forge to the Hollow King, and spend embers at camp to unlock upgrades, heroes and relics. After the King you can take the Endless Deep, or use the Key to Hell he drops: nine circles of Hell, each with its own rules, and Satan waiting at the bottom. The Arena is a quick wave-survival mode. Each of the six heroes has a signature ability and three flex abilities to choose from at camp. Heat levels 1 to 10 add curses for harder runs.
 
 ## Play
 
@@ -16,7 +16,7 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 - **Space** waits a turn (or takes the stairs). Nothing moves until you do, so let monsters walk into your reach and strike first
 - Mouse wheel or + / − to zoom
 - Click a tile to walk there, or hold the mouse button to keep walking toward the cursor
-- Q and E for your two abilities; 1 drinks a healing flask, 2–4 use your belt (bombs, knives, vials, draughts, scrolls)
+- Q for your hero's signature ability and E for the flex ability you picked at camp; 1 drinks a healing flask, 2–4 use your belt (bombs, knives, vials, draughts, scrolls)
 - New players start on a practice floor that shows every trick; open it again from the **Tutorial** button at camp or in **Help**
 - Press **Help** in game for everything else
 
