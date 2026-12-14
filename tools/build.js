@@ -75,8 +75,8 @@ console.log(`built v${ver}: index.html ${(index.length / 1024).toFixed(0)} KB, $
 function zip(name, data) {
   const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   let crc = 0xffffffff; for (const b of data) crc = crcT[(crc ^ b) & 0xff] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
-  const comp = zlib.deflateRawSync(data, { level: 9 }), fn = Buffer.from(name), d = new Date();
-  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const comp = zlib.deflateRawSync(data, { level: 9 }), fn = Buffer.from(name);
+  const time = 0, date = ((2026 - 1980) << 9) | (1 << 5) | 1; // fixed date, so the same build gives the same zip
   const head = (sig, central) => { const b = Buffer.alloc(central ? 46 : 30); let o = 0; const w32 = v => { b.writeUInt32LE(v >>> 0, o); o += 4; }, w16 = v => { b.writeUInt16LE(v, o); o += 2; };
     w32(sig); if (central) w16(20); w16(20); w16(0); w16(8); w16(time); w16(date); w32(crc); w32(comp.length); w32(data.length); w16(fn.length); w16(0);
     if (central) { w16(0); w16(0); w16(0); w32(0); w32(0); } return b; };
