@@ -1,0 +1,593 @@
+function endTurn() {
+  hideTip();
+  if (!RUN.active) {
+    renderUI();
+    return;
+  }
+  RUN.turn++;
+  monPhase = true;
+  if (RUN.warn.length) {
+    const due = RUN.warn.filter(w => w.t < RUN.turn);
+    if (due.length) {
+      RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
+      due.forEach(w => {
+        if (seen[I(w.x, w.y)])
+          FX.parts.push({
+            x: w.x + 0.5,
+            y: w.y + 0.5,
+            vx: (R() - 0.5) * 2,
+            vy: -1 - R() * 2,
+            c: w.poison ? '#7ee06a' : '#ff8a3d',
+            t: now(),
+            life: 500
+          });
+      });
+      FX.shake = Math.max(FX.shake, 5);
+      const hit = due.find(w => w.x === P.x && w.y === P.y);
+      if (hit) {
+        if (hit.poison && !hasR('ward')) {
+          if (!P.poison) log('Spores fill your lungs.', 'bad');
+          P.poison = Math.max(P.poison, hit.poison);
+        }
+        hurtP(Math.max(1, hit.d - Math.floor(defP() / 2)), hit.src);
+        if (hit.fire && RUN.active && !hasR('ward')) P.burn = Math.max(P.burn, 2);
+      } else if (due.some(w => cheb(w, P) <= 1)) {
+        log('You slip clear of the blast.', 'info');
+        tutEv('warnok');
+      }
+      for (const w of due)
+        if (w.burst && RUN.active) {
+          const o = monAt(w.x, w.y);
+          if (o && !o.dead) {
+            if (w.fb) o.fbK = RUN.turn + 8;
+            damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
+            if (w.fb && !o.dead) {
+              o.burn = Math.max(o.burn || 0, P.perks.pyromania ? 6 : 3);
+              o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
+            }
+          }
+          for (const al of (RUN.allies || []).slice())
+            if (!al.dead && (!al.pet || w.fb) && al.x === w.x && al.y === w.y) {
+              hurtAlly(al, w.burst);
+              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
+            }
+        }
+      RUN.allies = (RUN.allies || []).filter(a => !a.dead);
+      for (const w of due) {
+        if (!w.burst) continue;
+        const it = itemAt(w.x, w.y);
+        if (!it) continue;
+        if (w.soft && it.k === 'crate') continue;
+        if (it.k === 'brazier') {
+          breakBrazier(it);
+          continue;
+        }
+        if (it.k === 'keg') {
+          if (w.keg && it.lit) {
+            removeItem(it);
+            addBurst(it.x, it.y, '#ffb347', 26);
+            FX.shake = Math.max(FX.shake, 10);
+            FX.flash = { t: now(), c: '#ff8a3d' };
+          } else if (!it.lit) lightKeg(it);
+        } else if (it.k === 'crate') smashObj(it, true);
+      }
+      for (const w of due)
+        if (w.keg === 1 || w.boom)
+          for (let dy = -(w.fb ? 2 : 1); dy <= (w.fb ? 2 : 1); dy++)
+            for (let dx = -(w.fb ? 2 : 1); dx <= (w.fb ? 2 : 1); dx++) {
+              const x = w.x + dx,
+                y = w.y + dy;
+              if (inb(x, y) && tiles[I(x, y)] === 5) {
+                openSecret(x, y);
+                log('The blast caves in a cracked wall.', 'gold');
+              }
+            }
+    }
+  }
+  if (!RUN.active) {
+    renderUI();
+    return;
+  }
+  if (P.poison > 0) {
+    P.poison--;
+    if (!hasR('ward')) hurtP(1 + Math.floor(RUN.floor / 4), 'poison', 'dot');
+  }
+  if (RUN.active && P.burn > 0) {
+    P.burn--;
+    if (!hasR('ward')) hurtP(1 + Math.floor(RUN.floor / 3), 'fire', 'dot');
+  }
+  if (!RUN.active) {
+    renderUI();
+    return;
+  }
+  if (P.perks.regen && RUN.turn % 6 === 0 && P.regenLeft > 0 && P.hp < P.mhp) {
+    P.regenLeft--;
+    healP(1);
+  }
+  if (hasR('aegis') && !P.aegis) {
+    P.aegisT = (P.aegisT || 10) - 1;
+    if (P.aegisT <= 0) {
+      P.aegis = 1;
+      addFloat(P.x, P.y, 'aegis ready', '#5aa0ff');
+    }
+  }
+  P.cds = P.cds || [0, 0];
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+  if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
+  if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
+    P.charges++;
+    addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
+  }
+  if (P.ms > 0 && RUN.turn > (P.msT || 0)) {
+    P.ms = 0;
+    log('Your mana shield fades.', 'info');
+  }
+  if (P.cry && RUN.turn === P.cry) {
+    log('Your battle cry fades.', 'info');
+  }
+  if (P.sacT && RUN.turn === P.sacT) {
+    P.sacA = 0;
+    P.sacD = 0;
+    log('The strength your companion gave you fades.', 'info');
+  }
+  for (const m of RUN.mons)
+    if (m.wkT && m.wkT <= RUN.turn) {
+      if (m.wkDef != null) m.def = m.wkDef;
+      m.wkT = 0;
+      m.wkDef = null;
+    }
+  if (RUN.bait && RUN.turn > RUN.bait.t) {
+    RUN.bait = null;
+  }
+  if (P.bark > 0) {
+    P.bark--;
+    if (!P.bark) log('The ironbark wears off.', 'info');
+  }
+  if (P.horn > 0) {
+    P.horn--;
+    if (!P.horn) log("The war horn's fury fades.", 'info');
+  }
+  if (P.acid > 0) {
+    P.acid--;
+    if (!P.acid) log('The acid on your weapon dries up.', 'info');
+  }
+  if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
+    spinHit();
+    P.spin--;
+    if (!P.spin) log('Your spin slows to a stop.', 'info');
+    if (!RUN.active) {
+      renderUI();
+      return;
+    }
+  }
+  if (hasR('censer') && RUN.active)
+    for (const m of RUN.mons.slice())
+      if (!m.dead && man(m, P) === 1 && m.st !== 'statue' && !m.subdued)
+        damageMon(m, 1 + Math.floor(RUN.floor / 6), false, 'burn');
+  if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
+    P.hp--;
+    addFloat(P.x, P.y, '-1', '#c08cff');
+  }
+  if (
+    P.cls === 'berserker' &&
+    P.rage > 0 &&
+    RUN.turn - (P.rageAct | 0) > 3 &&
+    (!P.perks.fury || RUN.turn % 2 === 0)
+  ) {
+    P.rage--;
+    if (!P.rage) log('Your rage cools.', 'info');
+  }
+  for (const tr of RUN.traps || []) {
+    if (!tr.seen && !tr.rolled && cheb(tr, P) <= 1) {
+      tr.rolled = 1;
+      if (R() < trapSpot()) {
+        tr.seen = 1;
+        cancelWalk();
+        addFloat(tr.x, tr.y, 'trap!', '#ffd166');
+        log('You spot a spike trap next to you.', 'info');
+        toast('Careful: a spike trap next to you.');
+      }
+    }
+  }
+  for (const rm of RUN.rooms || []) {
+    if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
+      rm.seen = 1;
+      log(`You enter ${rm.n}.`, 'info');
+    }
+  }
+  if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);
+  flow();
+  allyTurn();
+  for (const m of RUN.mons.slice()) {
+    if (!RUN.active) break;
+    if (m.dead) continue;
+    if (m.subdued) {
+      if (RUN.turn > m.subdued) {
+        m.subdued = 0;
+        m.hp = 0;
+        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info');
+        killMon(m);
+      }
+      continue;
+    }
+    const MB = MON[m.t],
+      af = m.afx || [];
+    if (!m.stun && m.sres > 0) m.sres--;
+    if (RUN.clouds && RUN.clouds.length && m.st !== 'statue') {
+      const cl = RUN.clouds.find(c => cheb(c, m) <= 1);
+      if (cl) {
+        m.poison = Math.max(m.poison || 0, 2);
+        damageMon(m, Math.max(1, Math.round((2 + atkP() * 0.3) * cl.v)), false, 'poison');
+        if (m.dead || !RUN.active) continue;
+      }
+    }
+    if (m.burn > 0) {
+      m.burn--;
+      damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
+      if (!m.burn) m.burnD = 0;
+      if (m.dead || !RUN.active) continue;
+    }
+    if (m.poison > 0) {
+      m.poison--;
+      damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
+      if (m.dead || !RUN.active) continue;
+    }
+    if (!m.burn && m.hp < m.mhp && (MB.regen || af.indexOf('regen') >= 0))
+      m.hp = Math.min(
+        m.mhp,
+        m.hp + (MB.regen || 0) + (af.indexOf('regen') >= 0 ? Math.ceil(m.mhp * 0.04) : 0)
+      );
+    if (af.indexOf('shielded') >= 0 && !m.shield) {
+      m.shieldT = (m.shieldT || 6) - 1;
+      if (m.shieldT <= 0) {
+        m.shield = 1;
+        m.shieldT = 0;
+        if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
+      }
+    }
+    if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
+      const d = man(m, P),
+        lunge = !hasR('boots') && (curse('hunters') || RUN.turn <= (m.kited || 0));
+      if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {
+        if (lunge) {
+          m.tire = 0;
+          m.chase = (m.chase || 0) + 1;
+          if (m.chase >= 1) {
+            m.chase = 0;
+            m.kited = 0;
+            m.en += 100;
+            if (vis[I(m.x, m.y)]) {
+              addFloat(m.x, m.y, 'lunge', '#ff8f8f');
+              if (!m.lunged) {
+                m.lunged = 1;
+                log(`${cap(nm(m))} lunges after you.`, 'bad');
+              }
+            }
+          }
+        } else {
+          m.chase = 0;
+          m.tire = (m.tire || 0) + 1;
+          if (m.tire >= 3) {
+            m.tire = 0;
+            m.en -= 100;
+            if (vis[I(m.x, m.y)]) {
+              addFloat(m.x, m.y, 'winded', '#c9bcc4');
+              if (!RUN.windTold) {
+                RUN.windTold = 1;
+                log(
+                  `${cap(nm(m))} falls a step behind, winded from the chase. Keep running to lose it.`,
+                  'info'
+                );
+              }
+            }
+          }
+        }
+      } else {
+        m.chase = 0;
+        m.tire = 0;
+      }
+    }
+    m.en += m.sp || MB.sp;
+    while (m.en >= 100 && !m.dead && RUN.active) {
+      m.en -= 100;
+      monAct(m);
+      if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
+    }
+    m.lastD = man(m, P);
+  }
+  RUN.mons = RUN.mons.filter(m => !m.dead);
+  if (RUN.active) specialTurn();
+  if (RUN.active && RUN.hell) hellTurn();
+  if (RUN.mode === 'arena' && RUN.active) {
+    if (!RUN.mons.length) {
+      RUN.gap = (RUN.gap || 0) + 1;
+      if (RUN.gap >= 3) spawnWave();
+    } else {
+      RUN.waveT = (RUN.waveT || 0) + 1;
+      if (RUN.waveT >= 50) spawnWave();
+    }
+  }
+  monPhase = false;
+  computeFOV();
+  if (RUN.active && !modal) {
+    cancelWalkIfPending();
+    resumePending();
+  }
+  saveRun();
+  renderUI();
+}
+function cancelWalkIfPending() {
+  if (RUN.relicOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+}
+function resumePending() {
+  if (!RUN || !RUN.active || modal) return;
+  if (RUN.pendingWin) {
+    openVictory();
+    return;
+  }
+  if (RUN.subPend) {
+    openSub();
+    return;
+  }
+  if (RUN.kinPend) {
+    openKin();
+    if (modal) return;
+  }
+  if (RUN.relicOpts && RUN.relicOpts.length) {
+    openRelicChoice();
+    if (modal) return;
+  }
+  if (RUN.pending > 0) openPerk();
+}
+
+/* ---------- player actions ---------- */
+function act(dx, dy) {
+  if (!RUN || !RUN.active || P.dead || modal || aim) return false;
+  if (dx) P.face = dx < 0 ? -1 : 1;
+  const nx = P.x + dx,
+    ny = P.y + dy;
+  const m = monAt(nx, ny);
+  if (m) {
+    attackMon(m, dx, dy);
+    endTurn();
+    return true;
+  }
+  if (
+    RUN.mud >= 0 &&
+    RUN.mud === I(P.x, P.y) &&
+    fstyle[RUN.mud] === 9 &&
+    inb(nx, ny) &&
+    !solid(I(nx, ny)) &&
+    !isBlock(itemAt(nx, ny))
+  ) {
+    RUN.mud = -1;
+    RUN.pulled = 1;
+    bump(P, dx, dy);
+    addFloat(P.x, P.y, 'stuck', '#c9a06a');
+    addBurst(P.x, P.y, '#8a6a3a', 6);
+    if (!RUN.mudTold) {
+      RUN.mudTold = 1;
+      log('Your boots are stuck in the mud. That move only pulled them free: move again to step out.', 'bad');
+    }
+    endTurn();
+    return true;
+  }
+  const al = allyAt(nx, ny);
+  if (al) {
+    if (!canShare(al)) {
+      al.x = P.x;
+      al.y = P.y;
+    }
+    P.x = nx;
+    P.y = ny;
+    const st = trapAt(nx, ny);
+    if (st) springTrap(st);
+    if (RUN.active) pickup();
+    if (fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+    endTurn();
+    return true;
+  }
+  const o = itemAt(nx, ny);
+  if (isBlock(o)) {
+    interact(o, dx, dy);
+    return true;
+  }
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (hasR('pick') || essB('troll'))) {
+    bump(P, dx, dy);
+    openSecret(nx, ny);
+    FX.shake = Math.max(FX.shake, 6);
+    log(
+      hasR('pick')
+        ? 'You dig through the cracked wall with your pick.'
+        : 'You smash the cracked wall with your bare fists.',
+      'good'
+    );
+    endTurn();
+    return true;
+  }
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5) {
+    bump(P, dx, dy);
+    addFloat(nx, ny, 'cracked', '#c9bcc4');
+    say(
+      P.cls === 'pyro' && pAbs().indexOf('ball') >= 0
+        ? 'This wall is cracked. Blast it open: a fireball, a bomb or a keg.'
+        : 'This wall is cracked. It needs an explosion: a fire bomb or a keg.'
+    );
+    return false;
+  }
+  if (!inb(nx, ny) || solid(I(nx, ny))) return false;
+  P.x = nx;
+  P.y = ny;
+  tutEv('move');
+  if (tiles[I(nx, ny)] === 4 && P.burn) {
+    P.burn = 0;
+    log('The water douses the flames.', 'good');
+  }
+  const tr = trapAt(nx, ny);
+  if (tr) springTrap(tr);
+  if (tiles[I(nx, ny)] === 3) {
+    log('The lava sears you!', 'bad');
+    if (!hasR('ward')) P.burn = Math.max(P.burn, 2);
+    hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
+  }
+  if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !hasR('anchor') && !essB('frostfang')) {
+    let k = 0;
+    const first = itemAt(P.x, P.y);
+    if (first && !isBlock(first)) pickup();
+    while (!first && k < 8 && RUN.active) {
+      const sx = P.x + dx,
+        sy = P.y + dy;
+      if (!inb(sx, sy) || fstyle[I(P.x, P.y)] !== 10) break;
+      const j = I(sx, sy),
+        al2 = allyAt(sx, sy);
+      if (
+        solid(j) ||
+        tiles[j] === 3 ||
+        tiles[j] === 4 ||
+        monAt(sx, sy) ||
+        (al2 && !canShare(al2)) ||
+        isBlock(itemAt(sx, sy))
+      )
+        break;
+      P.x = sx;
+      P.y = sy;
+      k++;
+      const it = itemAt(sx, sy);
+      pickup();
+      const t2 = trapAt(sx, sy);
+      if (t2) {
+        springTrap(t2);
+        break;
+      }
+      if (it) {
+        addFloat(P.x, P.y, 'caught', '#c9bcc4');
+        break;
+      }
+    }
+    if (k) {
+      if (!(walkPath && walkPath.ice)) cancelWalk();
+      if (!RUN.iceTold) {
+        RUN.iceTold = 1;
+        log('You slide across the ice until something stops you.', 'info');
+      }
+    }
+  }
+  if (RUN.active && fstyle[I(P.x, P.y)] === 11) {
+    if (!RUN.thornTold) {
+      RUN.thornTold = 1;
+      log('Thorns rake your legs. Step around them when you can.', 'bad');
+    }
+    hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
+  }
+  if (RUN.active && fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+  const mire = RUN.active && P.stance;
+  if (RUN.active) {
+    pickup();
+    if (tiles[I(P.x, P.y)] === 2 && canDescend())
+      log(
+        RUN.bossAlive
+          ? 'The stairs are sealed while their guardian lives.'
+          : 'Stairs lead down. Press Space to descend.',
+        'info'
+      );
+  }
+  endTurn();
+  if (mire && RUN.active && !P.dead) {
+    for (const w of RUN.warn) w.t++;
+    for (const m of RUN.mons)
+      if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
+        addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
+    addBurst(P.x, P.y, '#8a8494', 6);
+    if (!RUN.stanceTold) {
+      RUN.stanceTold = 1;
+      log('In iron stance, foes get 2 turns for every step you take.', 'info');
+    }
+    endTurn();
+  }
+  return true;
+}
+function openSecret(x, y) {
+  tiles[I(x, y)] = 1;
+  addBurst(x, y, '#c9bcc4', 16);
+  FX.shake = 4;
+  log('The cracked wall crumbles away. A hidden room!', 'gold');
+  META.stats.secrets = (META.stats.secrets || 0) + 1;
+  if (META.stats.secrets >= 10) feat('secrets');
+  computeFOV();
+  flow();
+}
+function springTrap(t) {
+  if (t.own || (t.cd && RUN.turn < t.cd)) return;
+  t.seen = 1;
+  t.cd = RUN.turn + 2;
+  cancelWalk();
+  if (typeof stopHold === 'function') stopHold();
+  let d = 3 + Math.floor(RUN.floor * 0.8);
+  if (P.perks.sure) d = Math.ceil(d / 2);
+  addBurst(t.x, t.y, '#d9dde6', 12);
+  FX.shake = Math.max(FX.shake, 6);
+  log('Spikes burst from the floor!', 'bad');
+  hurtP(d, 'trap');
+}
+const trapSpot = () =>
+  P.cls === 'rogue' || essB('rat')
+    ? 1
+    : Math.min(
+        0.9,
+        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + (hasR('cat') ? 0.25 : 0) + 0.2 * (META.up.sense || 0)
+      );
+function monTrap(m) {
+  const t = trapAt(m.x, m.y);
+  if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;
+  if (t.own) {
+    RUN.traps.splice(RUN.traps.indexOf(t), 1);
+    if (vis[I(m.x, m.y)]) {
+      addBurst(m.x, m.y, '#b3bac6', 8);
+      log(`${cap(nm(m))} steps on your caltrops!`, 'good');
+    }
+    damageMon(m, 3 + Math.floor(RUN.floor), false, 'thorn');
+    if (!m.dead) stunMon(m, 1);
+    return;
+  }
+  t.cd = RUN.turn + 3;
+  const d = 4 + Math.floor(RUN.floor * 1.2);
+  if (vis[I(m.x, m.y)]) {
+    t.seen = 1;
+    addBurst(m.x, m.y, '#b3bac6', 10);
+    log(`${cap(nm(m))} steps on a spike trap!`, 'good');
+  }
+  damageMon(m, d, false, 'blast');
+}
+function waitOrDescend() {
+  if (!RUN || !RUN.active || P.dead || modal || aim) return;
+  if (P.blust > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
+    say(`Bloodlust will not let you rest: ${P.blust} more hit${P.blust > 1 ? 's' : ''} first.`);
+    return;
+  }
+  if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
+    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving.`);
+    return;
+  }
+  if (tiles[I(P.x, P.y)] === 2 && canDescend()) {
+    if ((RUN.fakes || []).indexOf(I(P.x, P.y)) >= 0) {
+      fakeStair();
+      endTurn();
+      return;
+    }
+    if (RUN.bossAlive) {
+      log('The stairs are sealed while their guardian lives.', 'info');
+      endTurn();
+      return;
+    }
+    descend();
+    return;
+  }
+  tutEv('wait');
+  RUN.braceT = RUN.turn + 1;
+  if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) {
+    RUN.mud = -1;
+    addFloat(P.x, P.y, 'free', '#c9a06a');
+  }
+  endTurn();
+}
+const GLY = ['Moon', 'Sun', 'Star', 'Eye'];

@@ -1,0 +1,337 @@
+function allyBite(a, tgt, mult) {
+  bump(a, tgt.x - a.x, tgt.y - a.y);
+  slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
+  tgt.awake = 1;
+  const tr = a.tr || [],
+    bk = a.pet ? a.kind : a.champ ? a.src : null,
+    MB = (a.champ && MON[bk]) || {},
+    has = t => tr.indexOf(t) >= 0;
+  let mm = (mult || 1) * (!a.pet && tgt.dmark >= RUN.turn ? 1.3 : 1);
+  if (has('pounce') && a.lastT !== tgt) {
+    mm *= 2;
+    addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
+  }
+  a.lastT = tgt;
+  const d = Math.max(1, Math.round(roll(a.atk) * mm) - tgt.def);
+  damageMon(tgt, d, false, 'ally');
+  if (tgt.dead && a.big && P.perks.colossus && a.hp < a.mhp) {
+    a.hp = Math.min(a.mhp, a.hp + 3);
+    addFloat(a.x, a.y, '+3', '#5be0b1');
+  }
+  if (tgt.dead && MB.thief) {
+    const gg = 5 + RUN.floor;
+    P.gold += gg;
+    addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
+  }
+  if (bk && !tgt.dead) {
+    if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
+    if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
+    if ((bk === 'slime' || has('shred')) && tgt.def > 0) {
+      tgt.def--;
+      addFloat(tgt.x, tgt.y, '-1 armour', '#a8e070');
+    }
+  }
+  if (bk === 'bat' || MB.drain || has('leech')) {
+    const h = Math.min(a.mhp - a.hp, Math.floor(d / (MB.drain ? 2 : 4)));
+    if (h > 0) {
+      a.hp += h;
+      addFloat(a.x, a.y, '+' + h, '#5be0b1');
+    }
+  }
+  if ((bk === 'ashcat' || has('twin')) && !tgt.dead && R() < 0.33) {
+    damageMon(tgt, Math.max(1, Math.round(roll(a.atk) * (mult || 1)) - tgt.def), false, 'ally');
+    addFloat(a.x, a.y - 0.4, 'twice!', '#a8e070');
+  }
+  if (bk === 'gorger' && tgt.dead && a.hp < a.mhp) {
+    const h = Math.min(a.mhp - a.hp, Math.round(a.mhp * 0.3));
+    a.hp += h;
+    addFloat(a.x, a.y, '+' + h, '#5be0b1');
+  }
+  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
+    a.fz = (a.fz | 0) + 1;
+    if (a.fz % 3 === 0 && stunMon(tgt, 1)) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
+  }
+  for (const q of (a.pet && a.gear) || []) {
+    if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
+    else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
+    else if (q.k === 'fang' && a.hp < a.mhp) a.hp = Math.min(a.mhp, a.hp + 2);
+  }
+}
+const allyTgt = new WeakMap();
+function petsAssist(m) {
+  if (!m || m.dead || m.subdued || m.st === 'statue') return;
+  for (const a of pets()) {
+    if (man(a, m) > 10) continue;
+    const ft = allyTgt.get(a);
+    if (ft && ft !== m && !ft.dead && !ft.subdued && man(ft, a) === 1) continue;
+    allyTgt.set(a, m);
+  }
+}
+const goBuf = new Int16Array(MW * MH);
+function allyPass(a, x, y) {
+  if (!inb(x, y)) return false;
+  const i = I(x, y);
+  if (solid(i) || (tiles[i] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') || blockAt(x, y) || monAt(x, y))
+    return false;
+  if (x === P.x && y === P.y) {
+    const sh = sharerAtP();
+    return !sh || sh === a;
+  }
+  const o = allyAt(x, y);
+  return !o || o === a;
+}
+function allyGo(a, g, isMon) {
+  goBuf.fill(-1);
+  const q = [],
+    add = (x, y) => {
+      const i = I(x, y);
+      if (goBuf[i] < 0) {
+        goBuf[i] = 0;
+        q.push(i);
+      }
+    };
+  if (isMon) {
+    for (const [dx, dy] of DIRS) {
+      const x = g.x + dx,
+        y = g.y + dy;
+      if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
+    }
+  } else {
+    if (!(g.x === P.x && g.y === P.y) && allyPass(a, g.x, g.y)) add(g.x, g.y);
+    for (const [dx, dy] of DIRS) {
+      const x = g.x + dx,
+        y = g.y + dy;
+      if (!(x === P.x && y === P.y) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
+    }
+  }
+  if (!q.length) return false;
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h],
+      v = goBuf[i];
+    if (v >= 40) continue;
+    const x = i % MW,
+      y = (i - x) / MW;
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx,
+        ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const j = I(nx, ny);
+      if (
+        goBuf[j] >= 0 ||
+        solid(j) ||
+        (tiles[j] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') ||
+        blockAt(nx, ny)
+      )
+        continue;
+      goBuf[j] = v + 1;
+      q.push(j);
+    }
+  }
+  const cur = goBuf[I(a.x, a.y)];
+  if (cur === 0) return true;
+  let best = null,
+    bv = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
+    const x = a.x + dx,
+      y = a.y + dy;
+    if (!allyPass(a, x, y)) continue;
+    const v = goBuf[I(x, y)];
+    if (v < 0) continue;
+    if (v < bv) {
+      bv = v;
+      best = [dx, dy];
+    }
+  }
+  if (!best) return false;
+  a.x += best[0];
+  a.y += best[1];
+  if (best[0]) a.face = best[0] < 0 ? -1 : 1;
+  if (!a.pet) {
+    const tr = trapAt(a.x, a.y);
+    if (tr && !tr.own && !(tr.cd && RUN.turn < tr.cd)) {
+      tr.cd = RUN.turn + 3;
+      if (vis[I(a.x, a.y)]) {
+        tr.seen = 1;
+        addBurst(a.x, a.y, '#b3bac6', 8);
+      }
+      hurtAlly(a, 4 + Math.floor(RUN.floor * 1.2));
+    }
+  }
+  return true;
+}
+function allyAct(a) {
+  const thrall = !a.pet;
+  let tgt = null,
+    bd = 99,
+    focus = false;
+  if (thrall) {
+    const f = RUN.mons.find(m => m.foc && !m.dead && !m.subdued);
+    if (f) {
+      tgt = f;
+      bd = man(f, a);
+      focus = true;
+    }
+  }
+  if (!tgt) {
+    const ft = allyTgt.get(a);
+    if (ft && !ft.dead && !ft.subdued && RUN.mons.indexOf(ft) >= 0 && man(ft, a) <= 12) {
+      tgt = ft;
+      bd = man(ft, a);
+    }
+  }
+  const rally = thrall && RUN.rally ? RUN.rally : null;
+  if (!tgt) {
+    allyTgt.delete(a);
+    for (const m of RUN.mons) {
+      if (m.dead || m.subdued || (m.st === 'statue' && !m.awake)) continue;
+      if (
+        !rally &&
+        !m.awake &&
+        man(m, P) > 1 &&
+        man(m, a) > 1 &&
+        !(a.pet && vis[I(m.x, m.y)] === 1 && man(m, a) <= 5)
+      )
+        continue;
+      if (rally && man(m, rally) > 5) continue;
+      const d = man(m, a);
+      if (d < bd && d <= (rally ? 12 : 8) && (vis[I(m.x, m.y)] || d <= 2 || rally)) {
+        bd = d;
+        tgt = m;
+      }
+    }
+  }
+  if (tgt && a.champ && bd > 1 && champShoot(a, tgt, bd)) return;
+  if (tgt && a.champ && MON[a.src] && MON[a.src].blink && bd > 2) {
+    a.bk = (a.bk | 0) + 1;
+    if (a.bk >= 5) {
+      const sp = DIRS.map(([dx, dy]) => ({ x: tgt.x + dx, y: tgt.y + dy })).find(
+        q => allyPass(a, q.x, q.y) && !(q.x === P.x && q.y === P.y)
+      );
+      if (sp) {
+        a.bk = 0;
+        addBurst(a.x, a.y, '#c08cff', 8);
+        a.x = sp.x;
+        a.y = sp.y;
+        a._dx = sp.x;
+        a._dy = sp.y;
+        addBurst(sp.x, sp.y, '#c08cff', 8);
+        return;
+      }
+    }
+  }
+  if (tgt && bd === 1) {
+    allyBite(a, tgt);
+    return;
+  }
+  const home = rally || P,
+    lead = man(a, home) > (rally ? 1 : a.pet ? 2 : 3);
+  if (tgt && (focus || !(lead && man(a, home) > (rally ? 7 : 6)))) {
+    if (allyGo(a, tgt, true)) return;
+  }
+  if (lead) allyGo(a, home, false);
+}
+function allyTurn() {
+  if (RUN.petDown && RUN.petDown.length) petReturn();
+  if (P.sub === 'pack') {
+    const n = pets().length;
+    if (n !== RUN.packN) {
+      RUN.packN = n;
+      petsGrow();
+    }
+  }
+  for (const a of RUN.allies || []) {
+    if (a.dead || !RUN.active) continue;
+    if (a.exp && !a.pet && RUN.turn >= a.exp) {
+      a.dead = 1;
+      addBurst(a.x, a.y, '#d8e4ff', 8);
+      if (!RUN.crumbleTold) {
+        RUN.crumbleTold = 1;
+        log('Your oldest thralls crumble to dust. A horde does not last.', 'info');
+      }
+      continue;
+    }
+    a.en = (a.en || 0) + (a.sp || 100);
+    let n = 0;
+    while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
+      a.en -= 100;
+      n++;
+      allyAct(a);
+    }
+  }
+  RUN.allies = (RUN.allies || []).filter(a => !a.dead);
+}
+function hurtAlly(a, d) {
+  if (a.dead) return;
+  a.hitT = RUN.turn;
+  d = Math.max(1, Math.round(d));
+  a.hp -= d;
+  a._flash = now();
+  addFloat(a.x, a.y, '-' + d, '#ffb3b3');
+  if (a.hp <= 0) allyDies(a);
+}
+function hitAlly(m, a) {
+  bump(m, a.x - m.x, a.y - m.y);
+  a.hitT = RUN.turn;
+  const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
+  a.hp -= d;
+  a._flash = now();
+  addFloat(a.x, a.y, '-' + d, '#ffb3b3');
+  if (a.hp <= 0) allyDies(a);
+}
+function allyDies(a) {
+  {
+    if (a.champ && P.perks.undying && !RUN.undyUsed) {
+      RUN.undyUsed = 1;
+      a.hp = Math.ceil(a.mhp / 2);
+      addBurst(a.x, a.y, '#a8e070', 20);
+      addFloat(a.x, a.y, 'undying', '#a8e070');
+      log('Your champion falls, and rises again. Undying.', 'good');
+      return;
+    }
+    a.dead = 1;
+    if (a.champ) {
+      const B = MON[a.src] || {};
+      if (B.spores || B.pyre || B.volatile) {
+        for (const m of RUN.mons.slice())
+          if (!m.dead && cheb(m, a) <= 1) {
+            damageMon(m, Math.round(a.atk * 1.5), false, 'blast');
+            if (!m.dead) {
+              if (B.spores) m.poison = Math.max(m.poison || 0, 3);
+              else m.burn = Math.max(m.burn || 0, 3);
+            }
+          }
+        addBurst(a.x, a.y, B.spores ? '#7ee06a' : '#ff8a3d', 18);
+      }
+    }
+    if (a.pet && P.sub === 'soul') {
+      const dn = (TUNE('soulT') || 15) + 5 * (RUN.sbDowns | 0);
+      RUN.sbDowns = (RUN.sbDowns | 0) + 1;
+      RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== a.kind);
+      RUN.petDown.push({ kind: a.kind, t: RUN.turn + dn, a });
+      addBurst(a.x, a.y, '#ff8f8f', 12);
+      log(`Your ${petN(a)} goes down! Your bond holds: it gets back up in ${dn} turns.`, 'bad');
+      toast(`Your ${petN(a)} is down for ${dn} turns.`);
+      return;
+    }
+    if (a.pet) {
+      addBurst(a.x, a.y, '#ff8f8f', 12);
+      (RUN.petCorpses = RUN.petCorpses || []).push({
+        x: a.x,
+        y: a.y,
+        kind: a.kind,
+        weak: a.weak || 0,
+        gear: a.gear || null
+      });
+      log(
+        `Your ${petN(a)} falls! Stand by its remains and use Tame to bring it back, weaker than before.`,
+        'bad'
+      );
+      toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
+      return;
+    }
+    addBurst(a.x, a.y, '#d8e4ff', 12);
+    log(a.champ ? 'Your champion falls apart into bone.' : 'Your thrall crumbles to bone dust.', 'bad');
+    if (P.cls === 'necro') healP(3);
+    RUN.corpses.push({ x: a.x, y: a.y });
+  }
+}

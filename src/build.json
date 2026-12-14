@@ -1,0 +1,38 @@
+{
+  "css": [
+    "css/game.css"
+  ],
+  "js": [
+    "js/core/util.js",
+    "js/data/sprites.js",
+    "js/data/monsters.js",
+    "js/data/heroes.js",
+    "js/data/relics.js",
+    "js/data/items.js",
+    "js/core/state.js",
+    "js/core/save.js",
+    "js/render/sprite-cache.js",
+    "js/world/mapgen.js",
+    "js/world/companions.js",
+    "js/world/run.js",
+    "js/world/satan.js",
+    "js/world/run-end.js",
+    "js/combat/allies.js",
+    "js/combat/damage.js",
+    "js/combat/monster-ai.js",
+    "js/world/turn.js",
+    "js/world/interact.js",
+    "js/player/abilities.js",
+    "js/player/belt.js",
+    "js/player/walk.js",
+    "js/ui/modals.js",
+    "js/ui/shop.js",
+    "js/data/notes.js",
+    "js/ui/tutorial.js",
+    "js/ui/camp.js",
+    "js/ui/hud.js",
+    "js/render/draw.js",
+    "js/ui/input.js",
+    "js/boot.js"
+  ]
+}

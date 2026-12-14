@@ -1,0 +1,289 @@
+function useSlot(i) {
+  if (!RUN || !RUN.active || P.dead || modal) return;
+  if (i === 0) {
+    usePack('potion');
+    return;
+  }
+  beltClean();
+  const k = RUN.belt[i - 1];
+  if (!k) {
+    say('Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.');
+    return;
+  }
+  usePack(k);
+}
+function usePack(k) {
+  if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
+  cancelWalk();
+  if (!RUN.pack[k]) {
+    log(`You have no ${PK[k].n.toLowerCase()}.`, 'info');
+    return;
+  }
+  if (k === 'potion') tutEv('flask');
+  if (BELT[k] && !BELT[k].aim) tutEv('belt');
+  if (BELT[k] && BELT[k].aim) {
+    if (aim) {
+      if (aim.item === k) {
+        confirmAim(aim.cur);
+        return;
+      }
+      cancelAim();
+    }
+    const id = 'item_' + k,
+      vt = targets(id);
+    if (!vt.length) {
+      say(k === 'bomb' ? 'No open spot in sight to throw at.' : `No foe in sight within ${BELT[k].r} tiles.`);
+      return;
+    }
+    aim = { slot: 'i', item: k, key: String(beltIdx(k) + 2), id, valid: vt, cur: defaultTarget(id, vt) };
+    showAimBar();
+    renderUI();
+    return;
+  }
+  if (k === 'frost') {
+    const t = RUN.mons.filter(m => !m.dead && Math.max(Math.abs(m.x - P.x), Math.abs(m.y - P.y)) <= 2);
+    if (!t.length) {
+      say('No foe within 2 tiles to freeze.');
+      return;
+    }
+    FX.flash = { t: now(), c: '#71e3d6' };
+    for (const m of t) {
+      m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
+      m.sres = 0;
+      m.awake = 1;
+      addBurst(m.x, m.y, '#a8f0ff', 10);
+      addFloat(m.x, m.y, 'frozen', '#a8f0ff');
+    }
+    log(
+      `Frost bursts out of the vial. ${t.length} foe${t.length > 1 ? 's freeze' : ' freezes'} solid.`,
+      'good'
+    );
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'bark') {
+    P.bark = 6;
+    addBurst(P.x, P.y, '#8fbf5a', 12);
+    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'oil') {
+    P.oil = 6;
+    addBurst(P.x, P.y, '#ff9f5a', 10);
+    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'horn') {
+    P.horn = 6;
+    FX.shake = Math.max(FX.shake, 5);
+    addBurst(P.x, P.y, '#f5d04a', 14);
+    log('You sound the war horn: 40% more damage for 6 turns.', 'good');
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'ether') {
+    if (!(P.cds || []).some(c => c > 0) && !(usesCh() && P.charges < maxCh())) {
+      say('Your abilities are all ready already.');
+      return;
+    }
+    P.cds = [0, 0];
+    if (usesCh()) P.charges = Math.min(maxCh(), (P.charges | 0) + 2);
+    addBurst(P.x, P.y, '#71e3d6', 14);
+    addFloat(P.x, P.y, 'recharged', '#71e3d6');
+    log('The ether clears your head. Your abilities are ready.', 'good');
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'caltrops') {
+    let n = 0;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const x = P.x + dx,
+          y = P.y + dy;
+        if (!inb(x, y) || tiles[I(x, y)] !== 1 || trapAt(x, y) || isBlock(itemAt(x, y))) continue;
+        RUN.traps.push({ x, y, seen: 1, own: 1 });
+        n++;
+      }
+    if (!n) {
+      say('No open ground around you to scatter caltrops on.');
+      return;
+    }
+    addBurst(P.x, P.y, '#b3bac6', 10);
+    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
+    RUN.pack[k]--;
+    beltClean();
+    endTurn();
+    return;
+  }
+  if (k === 'potion') {
+    const sp = P.sub === 'soul' ? pets()[0] : null,
+      sph = !!sp && sp.hp < sp.mhp;
+    if (P.hp >= P.mhp && !P.poison && !P.burn && !sph) {
+      log('You are already at full health.', 'info');
+      return;
+    }
+    P.poison = 0;
+    P.burn = 0;
+    RUN.pots = (RUN.pots || 0) + 1;
+    const fh = flaskHeal();
+    healP(fh);
+    let sg = 0;
+    if (sph) {
+      sg = Math.min(sp.mhp - sp.hp, Math.max(1, Math.round(fh * (P.perks.shared ? 1 : 0.5))));
+      sp.hp += sg;
+      addFloat(sp.x, sp.y, '+' + sg, '#5be0b1');
+    }
+    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good');
+  } else if (k === 'flame') {
+    const t = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]);
+    if (!t.length && !RUN.items.some(o => o.k === 'keg' && !o.lit && vis[I(o.x, o.y)])) {
+      log('There is nothing in sight to burn.', 'info');
+      return;
+    }
+    const d = 9 + Math.round(RUN.floor * 2.4);
+    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
+    FX.shake = 8;
+    FX.flash = { t: now(), c: '#ff8a3d' };
+    t.forEach(m => {
+      addBurst(m.x, m.y, '#ff9f5a', 12);
+      damageMon(m, d, false, 'fire');
+      if (!m.dead) m.burn = Math.max(m.burn, 3);
+    });
+    for (const o of RUN.items.slice()) if (o.k === 'keg' && !o.lit && vis[I(o.x, o.y)]) lightKeg(o);
+  } else if (k === 'blink') {
+    const d = bfs(P.x, P.y),
+      hunt = RUN.mons.filter(m => !m.dead && m.awake);
+    let best = -1,
+      bs = -1e9;
+    for (let i = 0; i < d.length; i++) {
+      if (d[i] < 5 || d[i] > 22 || tiles[i] !== 1) continue;
+      const x = i % MW,
+        y = (i - x) / MW;
+      if (occupied(x, y) || itemAt(x, y) || trapAt(x, y)) continue;
+      let sc = Math.min(d[i], 14) - R() * 3;
+      for (const m of hunt) {
+        const md = man(m, { x, y });
+        if (md < 5) sc -= 30;
+        else sc += Math.min(md, 10) * 0.4;
+        if (los(m.x, m.y, x, y)) sc -= 8;
+      }
+      if (sc > bs) {
+        bs = sc;
+        best = i;
+      }
+    }
+    if (best < 0) {
+      log('The scroll fizzles: there is nowhere safe to go.', 'info');
+    } else {
+      const ox2 = P.x,
+        oy2 = P.y;
+      addBurst(P.x, P.y, '#4f8fe0', 16);
+      P.x = best % MW;
+      P.y = (best - P.x) / MW;
+      P._dx = P.x;
+      P._dy = P.y;
+      addBurst(P.x, P.y, '#4f8fe0', 16);
+      let n = 0;
+      for (const m of hunt) {
+        if (MON[m.t].boss) continue;
+        m.ai = 'search';
+        m.lkp = { x: ox2, y: oy2 };
+        m.reached = 0;
+        m.lost = 0;
+        m.sp2 = null;
+        m.chase = 0;
+        n++;
+      }
+      log(
+        n
+          ? `You vanish. ${n} hunter${n > 1 ? 's lose' : ' loses'} track of you.`
+          : 'You vanish and reappear somewhere quieter.',
+        'good'
+      );
+    }
+  } else {
+    revealMap();
+    for (const t of RUN.traps) t.seen = 1;
+    for (let i = 0; i < tiles.length; i++)
+      if (tiles[i] === 5 || tiles[i] === 2) {
+        seen[i] = 1;
+      }
+    const hid = tiles.filter(v => v === 5).length;
+    log(
+      `The floor unfolds in your mind: stairs, ${RUN.traps.length} trap${RUN.traps.length === 1 ? '' : 's'}${hid ? ` and ${hid} hidden room${hid > 1 ? 's' : ''}` : ''}.`,
+      'good'
+    );
+  }
+  RUN.pack[k]--;
+  beltClean();
+  endTurn();
+}
+function useAimedItem(k, t) {
+  if (!RUN.pack[k]) return false;
+  tutEv('belt');
+  if (k === 'bomb') {
+    const d = 6 + Math.round(RUN.floor * 1.8);
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ffb347', big: 1 });
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = t.x + dx,
+          y = t.y + dy;
+        if (!inb(x, y) || solid(I(x, y))) continue;
+        RUN.warn.push({
+          x,
+          y,
+          t: RUN.turn + 1,
+          d,
+          src: 'your own bomb',
+          poison: 0,
+          burst: d + 2,
+          boom: !dx && !dy ? 1 : 0
+        });
+      }
+    log('The bomb lands with a hiss. It blows after your next move.', 'info');
+  } else if (k === 'net') {
+    const m = monAt(t.x, t.y);
+    if (!m) return false;
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#94603a' });
+    if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
+    m.awake = 1;
+    if (MON[m.t].rooted || m.inv) {
+      log(`The net does nothing to ${nm(m)}.`, 'info');
+    } else {
+      m.sres = 0;
+      m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 3);
+      m.sres = MON[m.t].boss ? 8 : 0;
+      addFloat(m.x, m.y, 'netted', '#e9d6a4');
+      log(`The net tangles ${nm(m)}.`, 'good');
+    }
+  } else if (k === 'knives') {
+    const m = monAt(t.x, t.y);
+    if (!m) return false;
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 150, c: '#d9dde6' });
+    if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
+    const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
+    if (kc) P.smoke = 0;
+    const d = Math.max(1, Math.round(atkP() * 1.5 * dmgMul(m) * (kc ? 2 : 1)) - Math.floor((m.def || 0) / 2));
+    m.awake = 1;
+    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
+    damageMon(m, d, kc, 'knife');
+    if (!m.dead) afterHit(m, d);
+  }
+  RUN.pack[k]--;
+  beltClean();
+  endTurn();
+  return true;
+}

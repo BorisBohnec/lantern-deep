@@ -1,0 +1,765 @@
+/* ---------- combat ---------- */
+function addFloat(x, y, s, c) {
+  if (!vis[I(x, y)] && !(x === P.x && y === P.y)) return;
+  const t = now(),
+    n = FX.float.filter(f => f.x === x && f.y0 === y && t - f.t < 350).length;
+  FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t });
+}
+function addBurst(x, y, c, n) {
+  if (!vis[I(x, y)]) return;
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.28,
+      v = 1.5 + R() * 3;
+    FX.parts.push({
+      x: x + 0.5,
+      y: y + 0.5,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - 1.5,
+      c,
+      t: now(),
+      life: 400 + R() * 450
+    });
+  }
+}
+function bump(e, dx, dy) {
+  e._bump = { dx, dy, t: now() };
+  if (dx) e.face = dx < 0 ? -1 : 1;
+}
+function healP(n) {
+  if (!P || P.dead) return;
+  const b = P.hp;
+  P.hp = Math.min(P.mhp, P.hp + n);
+  const g = P.hp - b;
+  if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1');
+}
+function causeOf(src) {
+  if (typeof src === 'string')
+    return (
+      {
+        poison: 'Poison took you',
+        fire: 'Burned to ash',
+        lava: 'Lost to the lava',
+        blast: 'Caught in a blast',
+        thorns: 'Cut down by thorns',
+        trap: 'Impaled by a spike trap',
+        flamevent: 'Burned by a flame vent'
+      }[src] || `Slain by ${src}`
+    );
+  return `Slain by ${nm(src)}`;
+}
+function hurtP(d, src, kind) {
+  if (!RUN.active || P.dead) return;
+  const hp0 = P.hp;
+  if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
+    addFloat(P.x, P.y, 'block!', '#c9ccd6');
+    addBurst(P.x, P.y, '#c9ccd6', 8);
+    return;
+  }
+  if (kind !== 'dot') {
+    if (hasR('aegis') && P.aegis) {
+      P.aegis = 0;
+      P.aegisT = 10;
+      addFloat(P.x, P.y, 'blocked', '#5aa0ff');
+      return;
+    }
+    if (hasR('stone')) d = Math.max(0, d - 1);
+  }
+  if (d <= 0) {
+    addFloat(P.x, P.y, '0', '#c9bcc4');
+    return;
+  }
+  if (hasR('gchain') && kind !== 'greedy') d = Math.max(d, Math.round(d * 1.25));
+  if (P.bark > 0) d = Math.max(1, Math.ceil(d / 2));
+  if (kind !== 'dot' && P.ms > 0 && RUN.turn <= (P.msT || 0) && d > 0 && msOk(src)) {
+    d = Math.max(0, Math.round(d * 0.25));
+    P.ms--;
+    P.msB = (P.msB | 0) + 1;
+    if (P.cls === 'pyro' && (P.perks.award || P.msB % 2 === 0) && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y - 0.8, '+1 mana', '#9fc4ff');
+    }
+    addFloat(P.x, P.y - 0.4, 'warded', '#9fc4ff');
+    if (!P.ms) log('Your mana shield is spent.', 'info');
+    if (d <= 0) {
+      addFloat(P.x, P.y, '0', '#9fc4ff');
+      return;
+    }
+  }
+  if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
+  if (P.cls === 'berserker' && d > 0) {
+    P.rageAct = RUN.turn;
+    if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
+      P.rage = (P.rage | 0) + 1;
+      P.rageGain = RUN.turn;
+      addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
+    }
+  }
+  P.hp -= d;
+  addFloat(P.x, P.y, '-' + d, '#ff6b6b');
+  P._flash = now();
+  if (META.up.wind && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
+    P.windUsed = 1;
+    healP(Math.round(P.mhp * 0.25));
+    banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
+    log('Second wind! You catch your breath.', 'good');
+  }
+  FX.shake = Math.max(FX.shake, d >= 6 ? 8 : 4);
+  if (walkPath) cancelWalk();
+  if (P.hp <= 0) {
+    if (P.perks.last && !P.lastUsed) {
+      P.lastUsed = 1;
+      P.hp = 1;
+      FX.shake = 12;
+      addBurst(P.x, P.y, '#e5414f', 30);
+      banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
+      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good');
+      return;
+    }
+    if (hasR('phoenix') && !P.phoenixUsed) {
+      P.phoenixUsed = 1;
+      P.hp = Math.ceil(P.mhp / 2);
+      FX.shake = 10;
+      addBurst(P.x, P.y, '#f5d04a', 40);
+      addBurst(P.x, P.y, '#ff8a3d', 30);
+      FX.rise = { x: P.x, y: P.y, t: now() };
+      banner('REBORN', 'The phoenix feather burns away and you rise with half your health.', '#ffcf5a');
+      log('PHOENIX FEATHER: it burns away and you rise again with half your health.', 'good');
+      return;
+    }
+    P.hp = 0;
+    P.dead = 1;
+    addBurst(P.x, P.y, '#e5414f', 18);
+    endRun('dead', causeOf(src));
+    return;
+  }
+  if (hasR('smokev') && !RUN.smokeUsed && P.hp < P.mhp * 0.3) {
+    RUN.smokeUsed = 1;
+    let k = 0;
+    RUN.mons.forEach(m => {
+      if (!m.dead && cheb(m, P) <= 2 && stunMon(m, 2)) k++;
+    });
+    smokePuff();
+    log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
+  }
+}
+function smokePuff() {
+  for (let i = 0; i < 26; i++) {
+    const a = R() * 6.28,
+      v = R() * 2.4;
+    FX.parts.push({
+      x: P.x + 0.5,
+      y: P.y + 0.5,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      c: '#8d8296',
+      t: now(),
+      life: 700 + R() * 500,
+      g: 0
+    });
+  }
+}
+function stunMon(m, n) {
+  if (m.dead || MON[m.t].rooted) return false;
+  if (m.sres > 0) {
+    addFloat(m.x, m.y, 'resists', '#c9bcc4');
+    return false;
+  }
+  if (MON[m.t].boss) n = 1;
+  m.stun = Math.max(m.stun || 0, n);
+  m.sres = MON[m.t].boss ? 8 : 4;
+  return true;
+}
+function damageMon(m, d, crit, kind) {
+  if (m.dead) return;
+  if (m.inv) {
+    m._flash = now();
+    addFloat(m.x, m.y, 'sealed', '#c08cff');
+    if (!RUN.sealTold) {
+      RUN.sealTold = 1;
+      log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info');
+    }
+    return;
+  }
+  if (m.shield > 0 && BLOCKABLE[kind]) {
+    m.shield--;
+    if (!m.shield && m.afx && m.afx.indexOf('shielded') >= 0) m.shieldT = 6;
+    m._flash = now();
+    m.awake = 1;
+    addFloat(m.x, m.y, 'blocked', '#5aa0ff');
+    return;
+  }
+  d = Math.max(0, Math.round(d));
+  if (m.mark >= RUN.turn && MARKK[kind]) {
+    if (P.sub === 'assassin') {
+      d = Math.round(d * (P.perks.deadeye ? 3 : 2));
+      addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
+    } else if (P.sub === 'bounty') {
+      d = Math.round(d * 1.3);
+      addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
+    } else if (m.markB) {
+      d = Math.round(d * 1.5);
+      m.markB = 0;
+      addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
+    }
+  }
+  if (P.blust > 0 && (kind === 'melee' || kind === 'ability') && d > 0) {
+    const h = Math.round(Math.min(d, Math.max(0, m.hp)) * (P.perks.redthirst ? 0.5 : 0.33));
+    if (h > 0) healP(h);
+    P.blust--;
+    if (!P.blust) log('Your bloodlust ebbs.', 'info');
+  }
+  if (m.st === 'statue') wakeVault(m.vault);
+  if (P.cls === 'berserker' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0)
+    P.rageAct = RUN.turn;
+  if (
+    P.cls === 'necro' &&
+    !monPhase &&
+    ['ally', 'burn', 'poison', 'thorn', 'blast'].indexOf(kind) < 0 &&
+    !m.foc
+  ) {
+    for (const o of RUN.mons) o.foc = 0;
+    m.foc = 1;
+  }
+  if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
+  m.hp -= d;
+  if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
+  m.awake = 1;
+  m._flash = now();
+  if (RUN && kind !== 'burn' && kind !== 'poison' && kind !== 'ally' && kind !== 'thorn' && kind !== 'blast')
+    m.kited = RUN.turn + 3;
+  addFloat(
+    m.x,
+    m.y,
+    crit ? d + '!' : String(d),
+    crit
+      ? '#ffd166'
+      : kind === 'fire' || kind === 'burn' || kind === 'blast'
+        ? '#ff9f5a'
+        : kind === 'poison'
+          ? '#7ee06a'
+          : '#f2e7d4'
+  );
+  if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(3);
+  if (m.hp <= 0) {
+    if (canSubdue(m, kind)) {
+      subdue(m);
+      return;
+    }
+    killMon(m);
+    return;
+  }
+  if (MON[m.t].split && m.hp >= 2 && m.gen < 2) {
+    const sp = DIRS.map(([dx, dy]) => [m.x + dx, m.y + dy]).find(
+      ([x, y]) => inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y)
+    );
+    if (sp) {
+      const h = Math.floor(m.hp / 2);
+      m.hp -= h;
+      m.gen++;
+      const c = addMon('slime', sp[0], sp[1], 1);
+      c.hp = h;
+      c.mhp = m.mhp;
+      c.atk = m.atk;
+      c.gen = m.gen;
+      c.split = 1;
+      m.split = 1;
+      c._dx = m.x;
+      c._dy = m.y;
+      log('The slime splits in two!', 'info');
+    }
+  }
+}
+function explode(m, spores) {
+  const dmg = spores ? 2 : 3 + Math.floor(RUN.floor * 0.8),
+    src = spores ? `${nm(m)}'s spores` : `${nm(m)}'s blast`;
+  addBurst(m.x, m.y, spores ? '#7ee06a' : '#ff8a3d', 8);
+  for (let y = m.y - 1; y <= m.y + 1; y++)
+    for (let x = m.x - 1; x <= m.x + 1; x++) {
+      if (!inb(x, y) || solid(I(x, y))) continue;
+      RUN.warn.push({ x, y, t: RUN.turn + 1, d: dmg, src, poison: spores ? 3 : 0, burst: spores ? 0 : dmg });
+    }
+  if (vis[I(m.x, m.y)])
+    log(
+      spores
+        ? `${cap(nm(m))} swells with spores. Step clear before it bursts!`
+        : `${cap(nm(m))} glows white-hot. Step clear before it explodes!`,
+      'bad'
+    );
+}
+function killMon(m) {
+  const B = MON[m.t],
+    el = isElite(m);
+  m.dead = 1;
+  m.hp = 0;
+  RUN.kills++;
+  RUN.floorKills = (RUN.floorKills || 0) + 1;
+  addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
+  if (
+    P.cls === 'pyro' &&
+    PYV() !== 'lvl' &&
+    !el &&
+    !B.boss &&
+    !(m.sum && m.wave > 4) &&
+    P.charges < maxCh()
+  ) {
+    P.pk = (P.pk | 0) + 1;
+    if (P.pk >= ((typeof window !== 'undefined' && window.__pyroK) || 3)) {
+      P.pk = 0;
+      P.charges++;
+      addFloat(P.x, P.y, '+1 charge', '#ff9f5a');
+    }
+  }
+  if (el && !m.norew) {
+    RUN.elites++;
+    if (RUN.elites >= 12) feat('elites');
+    if (usesCh() && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 charge', P.cls === 'necro' ? '#a8e070' : '#ff9f5a');
+    }
+  }
+  if (hasR('chalice') && ((el && !m.norew) || B.boss)) {
+    P.hp += gainMhp(3);
+  }
+  if (B.spores) explode(m, true);
+  if (B.pyre) {
+    const dd = 4 + Math.round(RUN.floor * 0.8);
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = m.x + dx,
+          y = m.y + dy;
+        if (inb(x, y) && !solid(I(x, y)) && !RUN.warn.some(w => w.x === x && w.y === y))
+          RUN.warn.push({
+            x,
+            y,
+            t: RUN.turn + (monPhase ? 0 : 1),
+            d: dd,
+            src: "a heretic's pyre",
+            poison: 0,
+            burst: dd,
+            fire: 1,
+            soft: 1
+          });
+      }
+    if (vis[I(m.x, m.y)]) log('The heretic bursts into flame. Get clear!', 'bad');
+  }
+  if (m.loot) {
+    P.gold += m.loot;
+    log(`You take back ${m.loot} gold.`, 'gold');
+    addFloat(m.x, m.y, `+${m.loot} gold`, '#f5d04a');
+    m.loot = 0;
+  }
+  if (B.mimic && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y))
+    RUN.items.push({ k: 'chest', x: m.x, y: m.y });
+  else if ((m.afx && m.afx.indexOf('volatile') >= 0) || curse('volatile')) explode(m, false);
+  if (!RUN.active) return;
+  if (m.mark >= RUN.turn && P.cls === 'rogue') {
+    m.mark = 0;
+    if (!m.sum && pAbs().indexOf('tox') >= 0 && (P.toxCh == null ? 2 : P.toxCh) < 2) {
+      P.toxCh = (P.toxCh == null ? 2 : P.toxCh) + 1;
+      addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
+    }
+    if (P.sub === 'assassin') {
+      P.hide = RUN.turn + (P.perks.deadeye ? 3 : 2);
+      addFloat(P.x, P.y, 'unseen', '#b9b0c4');
+      smokePuff();
+      for (const o of RUN.mons)
+        if (!o.dead && !MON[o.t].boss && o.ai === 'hunt') {
+          o.ai = 'search';
+          o.reached = 0;
+          o.lost = 0;
+        }
+      log(`The kill goes unseen. Foes lose track of you for ${P.hide - RUN.turn} turns.`, 'good');
+    } else {
+      if (!m.sum && P.cds && P.cds[1] > 0 && TUNE('noReset') == null) {
+        P.cds[1] = 0;
+        addFloat(P.x, P.y, 'reset!', '#ffd166');
+        log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
+      }
+      if (P.sub === 'bounty') {
+        const pr = P.perks.price;
+        if (!m.sum) {
+          const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
+          P.gold += gg;
+          addFloat(m.x, m.y, `+${gg} gold`, '#f5d04a');
+        }
+        const nx = RUN.mons
+          .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= (pr ? 6 : 4))
+          .sort((a, b) => man(a, m) - man(b, m))[0];
+        if (nx) {
+          nx.mark = RUN.turn + 4;
+          nx.markB = 1;
+          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: now(), dur: 200, c: '#ff5a5a' });
+          addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
+        }
+      }
+    }
+  }
+  if (m.fbK >= RUN.turn && P.cls === 'pyro' && !m.sum) {
+    if (P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
+    }
+  }
+  if (wkOn(m) && m.wkCid && RUN.wkC && RUN.wkC[m.wkCid] != null && RUN.wkC[m.wkCid] < 2) {
+    RUN.wkC[m.wkCid]++;
+    if (RUN.wkC[m.wkCid] === 2 && P.cls === 'pyro') {
+      if (P.charges < maxCh()) P.charges++;
+      addFloat(P.x, P.y - 0.4, '+1 mana', '#c08cff');
+      log('Two cursed foes have fallen: 1 mana flows back to you.', 'good');
+    }
+  }
+  if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
+  if (!B.boss && tiles[I(m.x, m.y)] === 1) {
+    RUN.corpses = RUN.corpses || [];
+    RUN.corpses = RUN.corpses.filter(c => c.x !== m.x || c.y !== m.y);
+    RUN.corpses.push({
+      x: m.x,
+      y: m.y,
+      t: m.t,
+      mhp: m.mhp,
+      atk: m.atk,
+      def: m.def || 0,
+      el: isElite(m) ? 1 : 0
+    });
+    if (RUN.corpses.length > 12) RUN.corpses.shift();
+    if (m.dmark >= RUN.turn && !m.sum && P.cls === 'necro') deathRise(RUN.corpses[RUN.corpses.length - 1]);
+  }
+  if (B.boss) {
+    bossDown(m);
+    return;
+  }
+  const sumK = m.sum ? (m.wave <= 4 ? 1 : m.wave <= 8 ? 0.5 : 0) : m.split ? 0.5 : 1,
+    xB = m.sum && MON[m.xb] ? MON[m.xb].xp : B.xp;
+  if (sumK)
+    gainXP(
+      Math.max(1, Math.round((xB + Math.floor((RUN.floor - 1) / 2)) * (el && !m.norew ? 2.5 : 1) * sumK))
+    );
+  else if (m.sum && vis[I(m.x, m.y)] && !RUN.noXpTold) {
+    RUN.noXpTold = 1;
+    log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
+  }
+  if (!m.sum) RUN.emb += (B.xp / 14) * (el ? 2 : 1) * emMult();
+  if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
+  if (sumK && P.perks.blood) healP(2 * P.perks.blood);
+  if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
+  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
+  const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
+  if (el && free) {
+    if (R() < 0.12) {
+      const id = offerRelics(1)[0];
+      if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
+      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
+    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
+  } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
+    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: ri(2, 5) + RUN.floor });
+  log(`You slay ${nm(m)}.`, 'good');
+}
+function bossDown(m) {
+  const B = MON[m.t];
+  FX.shake = 12;
+  gainXP(B.xp);
+  RUN.emb += (B.xp / 4) * emMult();
+  if (m.t === 'king') {
+    log('The Hollow King crumbles to dust. His guards fall with him.', 'good');
+    RUN.mons.forEach(o => {
+      if (!o.dead && o !== m) {
+        o.dead = 1;
+        addBurst(o.x, o.y, '#c9a7ff', 8);
+      }
+    });
+    RUN.bossAlive = 0;
+    winRewards();
+    RUN.pendingWin = 1;
+    tiles[I(m.x, m.y)] = 2;
+    RUN.hellKey = 1;
+    addBurst(m.x, m.y, '#ff5a3a', 30);
+    log('A key of black iron, hot as a coal, falls from his ribs: the Key to Hell.', 'gold');
+    return;
+  }
+  if (m.t === 'satan') {
+    satanDown(m);
+    return;
+  }
+  RUN.bossAlive = 0;
+  feat(m.t);
+  log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
+  const ids = offerRelics(META.up.lore ? 4 : 3);
+  if (ids.length) RUN.relicOpts = ids;
+  else {
+    P.gold += 60;
+    log('A pile of 60 gold spills out.', 'gold');
+  }
+}
+function gainXP(n) {
+  P.xp += Math.round(n * (1 + 0.1 * (META.up.study || 0)) * (hasR('horde') ? 1.3 : 1));
+  while (P.xp >= need(P.lvl)) {
+    P.xp -= need(P.lvl);
+    P.lvl++;
+    gainMhp(3);
+    healP(Math.round(P.mhp * 0.2));
+    RUN.pending++;
+    if (P.cls === 'tamer') petsGrow();
+    if (P.cls === 'pyro') {
+      P.sp += 2;
+      P.charges = Math.min(maxCh(), P.charges + 1);
+    }
+    if (P.cls === 'necro') {
+      P.sp += 1;
+      P.charges = Math.min(maxCh(), P.charges + 1);
+      for (const a of RUN.allies || []) if (a.champ && !a.dead) champGrow(a);
+    }
+    addFloat(P.x, P.y, 'Level up', '#5be0b1');
+    log(`You reach level ${P.lvl}. Choose a perk.`, 'good');
+  }
+}
+function afterHit(m, d) {
+  if (hasR('fang') && !(m.sum && m.wave > 8)) {
+    P.fangN = (P.fangN | 0) + 1;
+    if (P.fangN % 2 === 0) healP(1);
+  }
+  if (!m.dead) {
+    if (hasR('ember')) m.burn = Math.max(m.burn, 2);
+    if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
+    if (hasR('shard') && R() < 0.15 && stunMon(m, 1)) addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
+  }
+  if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
+  if (hasR('storm') && RUN.active) {
+    RUN.hitN = (RUN.hitN || 0) + 1;
+    if (RUN.hitN % 6 === 0) {
+      const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
+      if (t.length) {
+        log('Lightning answers your strike!', 'good');
+        FX.shake = 6;
+        t.forEach(o => {
+          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: now(), dur: 110, c: '#bfe9ff', big: 1 });
+          damageMon(o, Math.max(1, atkP()), false, 'blast');
+        });
+      }
+    }
+  }
+}
+function attackMon(m, dx, dy) {
+  bump(P, dx, dy);
+  tutEv('hit');
+  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
+  if (P.smoke) P.smoke = 0;
+  const unaware = !m.awake,
+    dazed = m.stun > 0;
+  m.awake = 1;
+  const hits = hasR('twin') && R() < 0.25 ? 2 : 1;
+  let last = 1;
+  for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
+    const crit = back || R() < critP();
+    slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
+    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
+    if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
+    if (hasR('owl') && unaware && h === 0) d = Math.round(d * 1.5);
+    if (P.perks.opport && dazed) d = Math.round(d * 1.5);
+    if (crit) d *= P.perks.cutthroat ? 3 : 2;
+    if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
+    let oiled = false;
+    if (P.oil > 0) {
+      d += 3;
+      P.oil--;
+      oiled = true;
+    }
+    let brute = false;
+    if (P.brute && h === 0) {
+      d = Math.round(d * 2.5);
+      P.brute = 0;
+      brute = true;
+      addFloat(m.x, m.y - 0.4, 'brute!', '#c9a06a');
+    }
+    let sbh = false;
+    if (P.sbl > 0 && h === 0) {
+      d += spP();
+      P.sbl--;
+      sbh = true;
+      addBurst(m.x, m.y, '#9fc4ff', 8);
+    }
+    damageMon(m, d, crit, 'melee');
+    last = d;
+    afterHit(m, d);
+    if (brute && !m.dead) stunMon(m, 1);
+    if (P.bbite && h === 0) {
+      P.bbite = 0;
+      const hh = Math.round(d / 2);
+      if (hh > 0) healP(hh);
+    }
+    if (P.acid > 0 && !m.dead && m.def > 0) {
+      m.def--;
+      addFloat(m.x, m.y, '-1 armour', '#a8e070');
+    }
+    if (sbh && P.perks.wildfire && !m.dead) {
+      m.burn = Math.max(m.burn || 0, 3);
+      m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
+    }
+    if ((oiled || hasR('wildfire')) && !m.dead) m.burn = Math.max(m.burn || 0, 3);
+    if (hasR('wildfire') && P.hp > 1) {
+      P.hp--;
+      addFloat(P.x, P.y, '-1', '#ff9f5a');
+    }
+  }
+  if (P.perks.cleave && RUN.active)
+    RUN.mons
+      .filter(o => o !== m && !o.dead && man(o, P) === 1)
+      .forEach(o => {
+        o.awake = 1;
+        damageMon(o, Math.ceil(last / 2), false, 'melee');
+      });
+}
+function hitP(m) {
+  const B = MON[m.t],
+    af = m.afx || [];
+  bump(m, P.x - m.x, P.y - m.y);
+  if (R() < dodgeP()) {
+    addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    return;
+  }
+  slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
+  {
+    const sh = sharerAtP();
+    if (sh) return hitAlly(m, sh);
+  }
+  let d = Math.max(1, roll(m.atk) - defP());
+  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
+  if (P.stance && d > 0) {
+    const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
+    d = Math.max(0, d - bl);
+    if (!m.dead) {
+      slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
+      addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
+      damageMon(m, bl, false, 'thorn');
+      log(`Your stance throws ${bl} back at ${nm(m)}.`, 'good');
+    }
+  }
+  if (d <= 0) {
+    log(`${cap(nm(m))} hits your raised shield. You take nothing.`, 'good');
+    addFloat(P.x, P.y, '0', '#c9ccd6');
+    return;
+  }
+  log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
+  hurtP(d, m, 'greedy');
+  if (P.dead || !RUN.active) return;
+  if (B.thief && P.gold > 0 && !m.flee) {
+    const g = Math.min(P.gold, 8 + 2 * RUN.floor);
+    P.gold -= g;
+    m.loot = (m.loot | 0) + g;
+    m.flee = 7;
+    addFloat(P.x, P.y, `-${g} gold`, '#f5d04a');
+    log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad');
+  }
+  if ((B.drain || af.indexOf('vampiric') >= 0) && m.hp < m.mhp)
+    m.hp = Math.min(m.mhp, m.hp + Math.ceil(d / 2));
+  if (B.poison && !hasR('ward')) {
+    if (!P.poison) log('You are poisoned.', 'bad');
+    P.poison = Math.max(P.poison, B.poison);
+  }
+  let back = 0;
+  if (P.perks.thorns) back += 2 * P.perks.thorns;
+  if (hasR('spikes')) back += defP();
+  if (hasR('thornc')) back += 6;
+  if (back && !m.dead) damageMon(m, back, false, 'thorn');
+  if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
+    log('Riposte!', 'good');
+    attackMon(m, m.x - P.x, m.y - P.y);
+  }
+}
+function lobAt(m) {
+  const B = MON[m.t],
+    ddx = m.x - P.x,
+    ddy = m.y - P.y;
+  if (!ddx && !ddy) return false;
+  const dir = Math.abs(ddx) >= Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)],
+    perp = [dir[1], dir[0]];
+  let pts = [];
+  const at = (x, y) => {
+    if (inb(x, y) && !solid(I(x, y)) && tiles[I(x, y)] !== 3 && !(x === m.x && y === m.y)) pts.push({ x, y });
+  };
+  if (B.lob === 'line') {
+    for (let k = 1; k <= 3; k++) {
+      const x = P.x + dir[0] * k,
+        y = P.y + dir[1] * k;
+      if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
+      at(x, y);
+    }
+  } else if (B.lob === 'pair') {
+    for (let k = 1; k <= 2; k++) {
+      const x = P.x + dir[0] * k,
+        y = P.y + dir[1] * k;
+      if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
+      at(x, y);
+    }
+  } else {
+    const cx0 = P.x + dir[0],
+      cy0 = P.y + dir[1];
+    if (inb(cx0, cy0) && !solid(I(cx0, cy0))) {
+      at(cx0, cy0);
+      at(cx0 + perp[0], cy0 + perp[1]);
+      at(cx0 - perp[0], cy0 - perp[1]);
+    }
+  }
+  if (!pts.length) return false;
+  m.cd = B.lcd;
+  if (ddx) m.face = ddx > 0 ? -1 : 1;
+  bump(m, -Math.sign(ddx), -Math.sign(ddy));
+  const dmg = Math.max(2, Math.round(m.atk * 1.3)),
+    src = nm(m),
+    pois = B.lob === 'wall' ? 3 : 0;
+  for (const q of pts)
+    if (!RUN.warn.some(w => w.x === q.x && w.y === q.y))
+      RUN.warn.push({ x: q.x, y: q.y, t: RUN.turn, d: dmg, src, poison: pois, burst: dmg });
+  const mid = pts[Math.floor(pts.length / 2)];
+  FX.proj.push({
+    x0: m.x,
+    y0: m.y,
+    x1: mid.x,
+    y1: mid.y,
+    t: now(),
+    dur: 240,
+    c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6'
+  });
+  if (vis[I(m.x, m.y)])
+    log(
+      B.lob === 'line'
+        ? `${cap(nm(m))} hurls bone spears into your path.`
+        : B.lob === 'pair'
+          ? `${cap(nm(m))} lobs a bomb where you are about to step.`
+          : `${cap(nm(m))} puffs a spore cloud across your path.`,
+      'bad'
+    );
+  return true;
+}
+function shootP(m, kind) {
+  if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+  FX.proj.push({
+    x0: m.x,
+    y0: m.y,
+    x1: P.x,
+    y1: P.y,
+    t: now(),
+    dur: kind === 'hex' ? 260 : 180,
+    c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
+  });
+  const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
+  if (R() < dodgeP()) {
+    addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    log(`You dodge ${nm(m)}'s ${what}.`, 'info');
+    return;
+  }
+  {
+    const sh = sharerAtP();
+    if (sh) return hitAlly(m, sh);
+  }
+  const df = kind === 'hex' ? (hasR('tower') ? defP() : Math.floor(defP() / 2)) : defP();
+  let d = Math.max(1, roll(m.atk) - df);
+  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
+  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
+  hurtP(d, m, 'greedy');
+  if (kind === 'fire' && RUN.active && !hasR('ward')) {
+    if (!P.burn) log('You catch fire!', 'bad');
+    P.burn = Math.max(P.burn, 2);
+  }
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Deep</title>
+<!-- @fonts -->
+<style>
+/* @css */
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>Lantern Deep</h1>
+<span class="chip" id="floorChip">Floor 1 of 10</span>
+<span class="chip heat" id="heatChip" hidden>Heat 0</span>
+<span class="sp"></span>
+<button id="campBtn" type="button">Camp</button>
+<button id="helpBtn" type="button">Help</button>
+</header>
+<div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
+<div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
+<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="logbox"><ol id="log" aria-live="polite"></ol></div>
+<ol id="mlog" aria-hidden="true"></ol>
+<div id="mctl">
+<div class="dpad">
+<span></span><button type="button" data-md="0,-1" aria-label="Move up">&#8593;</button><span></span>
+<button type="button" data-md="-1,0" aria-label="Move left">&#8592;</button><button type="button" id="mwait" data-mwait>Wait</button><button type="button" data-md="1,0" aria-label="Move right">&#8594;</button>
+<span></span><button type="button" data-md="0,1" aria-label="Move down">&#8595;</button><span></span>
+</div>
+<div class="acts"><div class="mabs"><button type="button" id="mab0" class="mab"></button><button type="button" id="mab1" class="mab"></button></div><div class="mpack" id="mpack"></div></div>
+</div>
+<aside id="side">
+<div id="pad">
+<span></span><button type="button" data-d="0,-1" aria-label="Move up">&#8593;</button><button type="button" data-ab aria-label="Use ability" class="w">Q</button>
+<button type="button" data-d="-1,0" aria-label="Move left">&#8592;</button><button type="button" data-wait class="w">Wait</button><button type="button" data-d="1,0" aria-label="Move right">&#8594;</button>
+<span></span><button type="button" data-d="0,1" aria-label="Move down">&#8595;</button><span></span>
+</div>
+<div class="hero"><img id="portrait" alt=""><div><div class="px" id="heroName">Knight</div><div class="mute" id="heroLvl">Level 1</div></div></div>
+<div class="bar hp"><span id="hpFill"></span><b id="hpTxt"></b></div>
+<div class="bar xp"><span id="xpFill"></span><b id="xpTxt"></b></div>
+<dl class="stats" id="stats"></dl>
+<p class="lbl">Abilities</p>
+<div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div><p class="psv" id="abP"></p>
+<p class="lbl">Flask and belt</p>
+<div class="pack" id="pack"></div>
+<p class="lbl">Relics</p>
+<div class="tags" id="relics"></div>
+<p class="lbl">Perks</p>
+<div class="tags" id="perks"></div>
+<p class="lbl" id="essL" hidden>Essences</p>
+<div class="esslist" id="essList" hidden></div>
+<div class="tags" id="status"></div>
+</aside>
+</div>
+<div id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+/* @js */
+}
+</script>
+</body>
+</html>

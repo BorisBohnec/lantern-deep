@@ -1,0 +1,174 @@
+# How Lantern Deep is built
+
+Lantern Deep is one web page: plain JavaScript and a canvas, with no framework and no npm packages at
+runtime. The source is split into files under `src/`, and `tools/build.js` joins them back into the
+single page that GitHub Pages serves. These notes say where things live and the rules for adding to it.
+
+## Build and release
+
+```
+node tools/build.js        # or: npm run build
+```
+
+This writes, at the repo root:
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The web build GitHub Pages serves (manifest, icons, service worker, fonts embedded) |
+| `LanternDeep-portable.html` / `.zip` | One offline file to download and double-click |
+| `CHANGELOG.md` | Made from the patch notes in `src/js/data/notes.js` |
+| `sw.js` | Its cache `VERSION` is set to `ld-<GAMEVER>-<hash>`, so installed copies always update |
+
+Never edit those files by hand; change `src/` and rebuild. The built files are committed because
+Pages serves the repo root. The build checks the script's syntax and stops on an error. It also
+stops if a file in `src/js` is missing from `src/build.json`.
+
+A release:
+1. Make the change in `src/`.
+2. Bump `GAMEVER` in `src/js/core/save.js`.
+3. Add a notes entry at the top of `NOTES` in `src/js/data/notes.js`.
+4. Build.
+5. Run the tests from the dev repo.
+6. Commit and push.
+
+## Layout
+
+```
+src/
+  index.html        page markup, with markers the build fills: <!-- @fonts -->, /* @css */, /* @js */
+  fonts.html        the two fonts as embedded data (Pixelify Sans, Rubik)
+  build.json        which CSS and JS files go in, in order
+  css/game.css      all styles
+  js/
+    core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
+    data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
+    data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
+    data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
+    data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), UPS camp upgrades, FEATS
+    data/items.js        SHOP stock, PACK/BELT items, belt helpers, item sprites (ISPR)
+    data/notes.js        NOTES patch notes, shown in game and turned into CHANGELOG.md
+    core/state.js        global state (META, RUN, P, tiles, seen, vis, FX), lookups (monAt, itemAt, hasR),
+                         derived player stats (atkP, defP, critP, dodgeP), TUNE()
+    core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
+    render/sprite-cache.js  sprite and icon caches
+    world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
+    world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
+    world/run.js         line of sight and FOV, newRun, loadRun, enterFloor, descend, path choice, Hell dressing
+    world/satan.js       Satan's arena, seals, braziers and attack patterns
+    world/run-end.js     feats, rewards, endRun, victory, Arena waves
+    world/turn.js        endTurn (the turn loop), resumePending, act (player input -> action), traps, stairs
+    world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
+    combat/allies.js     companion and thrall movement, targeting and attacks
+    combat/damage.js     floating text, healing, damage to the player and to monsters, kills, XP and levels, melee
+    combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
+    player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
+    player/belt.js       flasks and belt items
+    player/walk.js       click-to-walk pathing
+    ui/modals.js         modal open/close, relic, Kindred and perk choices
+    ui/shop.js           merchant, peddler, altars
+    ui/tutorial.js       the practice floor
+    ui/camp.js           Help, camp screen, loadouts, unlocks
+    ui/hud.js            message log, side panel, ability buttons, mobile HUD, hero screen
+    render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
+    ui/input.js          keyboard, mouse, touch and buttons
+    boot.js              starts the game; the #ldtest test hook
+tools/build.js      the build
+docs/               these notes
+```
+
+## How the code runs
+
+The build puts every JS file, in `build.json` order, inside one block `{ ... }` in one classic script.
+That means:
+
+- **One shared scope.** Any file can use anything from any other file *when a function runs*.
+  Top-level code that runs straight away while the page loads may only use names from **earlier**
+  files. Examples are data tables built from helpers, and snapshots like `ABIL0`. When moving code
+  between files, keep that order.
+- **No `import`/`export`, no modules, no bundler.** Don't add them; the build is just concatenation.
+- **`function` declarations end up on `window`; `const`/`let` do not.** The tests rely on this to
+  call game functions (`window.makePet(...)`). Keep game functions as `function` declarations.
+- **The browser runs the page as one script**, so a typo anywhere stops the whole game. The build's
+  syntax check catches parse errors; the tests catch the rest.
+
+## State and saves
+
+| Name | What it is | Saved as |
+| --- | --- | --- |
+| `META` | The player's profile: embers, unlocks, upgrades, heat, stats | `ld_meta` in localStorage |
+| `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
+| `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
+| `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
+
+Rules for state:
+- A new field must work on old saves. Read it with a default (`P.toxCh == null ? 2 : P.toxCh`,
+  `RUN.seals | 0`), or set it in `fixMeta` for META. Never assume a field exists.
+- Fields starting with `_` are temporary (animation offsets and the like) and are not saved.
+- A save that can't be loaded starts a fresh run but keeps META. Don't break META compatibility.
+- The desktop wrapper (Neutralino) also gets every save (`LS.set`). Boot waits for
+  `window.__ldDeskReady` when it exists.
+
+## The turn and time model
+
+- Nothing moves until the player acts. `act()` in `world/turn.js` turns input into an action, then
+  `endTurn()` runs the world: `RUN.turn++` first, then allies, monsters, hazards, regeneration,
+  pending choices.
+- Speed is energy. Each turn a monster gains `sp` energy and acts once per 100. So `sp: 80` acts
+  4 turns in 5, and `sp: 150` acts 3 times in 2 turns. The player always acts once per turn.
+- Telegraphed attacks (`RUN.warn`) go off when `w.t < RUN.turn`.
+- Randomness goes through `R()` (`Math.random`), `ri(a, b)`, `pick(list)` and `shuffle(list)`.
+
+## Adding content: where it goes
+
+| To add | Data | Behaviour |
+| --- | --- | --- |
+| A monster | `MON` entry in `data/monsters.js` (n, hp, atk, def, xp, sp, flags, `note` for the bestiary), plus a spawn pool | Sprite in `SPR` (`data/sprites.js`); special moves in `combat/monster-ai.js` |
+| A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
+| A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub) | Read it with `P.perks.id` where it matters |
+| A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d; cursed: 1) | Check it with `hasR('id')` |
+| A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
+| A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
+| A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
+| Patch notes | Top of `NOTES` in `data/notes.js`, newest first | Shown once to every player after an update |
+
+Every description players see (`d` fields, log lines, notes) states the effect in plain words with
+the exact numbers. When a number changes, change the text in the same edit.
+
+## Design rules
+
+- **Nothing that heals can be used for free.** Every heal needs a real cost or trigger: a cooldown
+  plus a fight, a kill, a consumable, or a per-floor cap. Idle farming of health must be impossible.
+  The same goes for other resources. For example, kills of summoned minions don't refund anything.
+- **Balance is decided by playtesting.** The bot sims are a sanity check for stalls, crashes and
+  wild outliers, not the final word.
+- Cursed relics carry a real downside, and they're the ones in the cursed pool.
+
+## Testing hook
+
+Opening the game with `#ldtest` at the end of the address sets `TESTMODE`. This turns off the
+modal click delay, skips the service worker, and puts a test API on `window.__LD` (see `boot.js`).
+The bot and the mechanics tests live in the private dev repo. If you rename a function listed in
+the hook, rename it there too.
+
+## Keeping it fast
+
+It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. Keep it that way:
+- `draw()` runs every animation frame. Don't allocate big arrays or rebuild sprites there; use
+  the caches in `render/sprite-cache.js`.
+- Per-turn work (`computeFOV`, `flow`, monster AI) runs once per player action, so it can afford
+  more. Still, avoid a full-map pathfinding search per monster per turn. Reuse `flow()` fields.
+- Cap visual effects: particles and floats live in `FX` and should stay in the hundreds.
+- If something stutters, profile first (browser dev tools, Performance tab), then fix that spot.
+
+## Code style
+
+- Prettier with the settings in `.prettierrc` (single quotes, 110 columns). Run
+  `npx prettier --write src` after big edits, or format the files you touched.
+- Keep a file to one topic. When a file grows past about 1,500 lines, split it by topic and add
+  the new file to `build.json`.
+- Next cleanup targets, best done when next touched:
+  - `genFloor` (about 1,400 lines in `world/mapgen.js`) should become one function per floor
+    type and feature.
+  - `cast()` (about 900 lines in `player/abilities.js`) should become one handler per ability,
+    in a table keyed by ability id.

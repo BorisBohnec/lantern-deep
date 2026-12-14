@@ -1,0 +1,10 @@
+{
+  "name": "lantern-deep",
+  "version": "6.2.0",
+  "private": true,
+  "description": "A turn-based roguelite dungeon crawler in one web page",
+  "scripts": {
+    "build": "node tools/build.js",
+    "format": "npx prettier --write src"
+  }
+}

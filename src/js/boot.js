@@ -1,0 +1,98 @@
+/* ---------- boot ---------- */
+function boot() {
+  META = fixMeta(LS.get('ld_meta'));
+  const r = LS.get('ld_run');
+  let oldRun = false;
+  if (r && r.active) {
+    if (r.v === 2 || r.v === 3) {
+      try {
+        loadRun(r);
+      } catch (e) {
+        RUN = null;
+        P = null;
+      }
+    } else oldRun = true;
+  }
+  if (!RUN || !RUN.active) {
+    if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
+    else newRun(META.cls);
+  }
+  if (oldRun)
+    log(
+      'Lantern Deep has changed a lot. Your old run could not carry over, but your embers, upgrades and heroes did.',
+      'gold'
+    );
+  if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
+    $('#tip').innerHTML =
+      'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
+  renderUI();
+  resumePending();
+  if (tutOn()) tutDraw(true);
+  else if (META.seenVer !== GAMEVER && !modal) {
+    META.seenVer = GAMEVER;
+    saveMeta();
+    openNotes(true);
+  }
+  requestAnimationFrame(frame);
+}
+
+// Test hook, only with #ldtest in the address: the dev repo's bot and mechanics tests drive the game through this.
+if (TESTMODE)
+  window.__LD = {
+    S: () => ({ RUN, P, META, modal, tiles, seen, vis, fstyle }),
+    act,
+    waitOrDescend,
+    pathTo,
+    useAbility,
+    aim: () => aim,
+    confirmAim,
+    cancelAim,
+    spawnWave,
+    usePack,
+    pickPerk,
+    pickRelic,
+    closeModal,
+    newRun,
+    enterFloor,
+    endTurn,
+    openCamp,
+    gainRelic,
+    openAltar,
+    openShop,
+    geo: () => ({ TS, OX, OY }),
+    startWalkT: startWalk,
+    gainXP,
+    addFloatT: addFloat,
+    specialTurnT: specialTurn,
+    pushObjT: pushObj,
+    buyT: buy,
+    canBuyT: canBuy,
+    priceT: price,
+    SHOPT: () => SHOP,
+    makePetT: makePet,
+    damageMonT: damageMon,
+    beltAddT: beltAdd,
+    useSlotT: useSlot,
+    doSwapT: doSwap,
+    hurtAllyT: hurtAlly,
+    itemNameT: itemName,
+    losT: los,
+    flowT: flow,
+    computeFOVT: computeFOV,
+    specialTurn,
+    makeElite,
+    addMon,
+    killMon,
+    ABILT: () => ABIL,
+    SUBST: () => SUBS,
+    PERKST: () => PERKS,
+    fx: () => {
+      FX.float.length = 0;
+      FX.parts.length = 0;
+      FX.proj.length = 0;
+    }
+  };
+
+// The desktop wrapper (Neutralino) loads its saved files before the game starts.
+if (window.__ldDeskReady) window.__ldDeskReady.then(boot);
+else boot();

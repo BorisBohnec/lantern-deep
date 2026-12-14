@@ -20,6 +20,10 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 - New players start on a practice floor that shows every trick; open it again from the **Tutorial** button at camp or in **Help**
 - Press **Help** in game for everything else
 
+## Building from source
+
+The game lives in `src/`, split by topic. Run `node tools/build.js` (or `npm run build`) to rebuild `index.html`, the portable file and `CHANGELOG.md`. No packages need installing. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for where everything lives and how to add to it.
+
 ## Patch notes
 
 See [CHANGELOG.md](CHANGELOG.md), or the **Patch notes** tab at camp in the game.

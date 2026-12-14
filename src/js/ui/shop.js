@@ -1,0 +1,236 @@
+const disc = () => (hasR('idol') ? 0.8 : 1) * (1 - 0.1 * (META.up.barter || 0));
+const INC = {
+  potion: 0.15,
+  flame: 0.15,
+  blink: 0.15,
+  map: 0.15,
+  bomb: 0.15,
+  knives: 0.15,
+  frost: 0.15,
+  bark: 0.15,
+  oil: 0.15,
+  whet: 0.3,
+  plate: 0.3,
+  feast: 0.25,
+  heart: 0.4
+};
+const price = (s, extra) =>
+  Math.max(
+    1,
+    Math.round(
+      (s.c + Math.max(0, RUN.floor - 2) * 5) *
+        disc() *
+        (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
+    )
+  );
+function mkStock() {
+  const st = { potion: 99 };
+  for (const k of shuffle([
+    'bomb',
+    'knives',
+    'frost',
+    'bark',
+    'oil',
+    'flame',
+    'blink',
+    'map',
+    'caltrops',
+    'horn',
+    'ether',
+    'net',
+    'whet',
+    'plate',
+    'feast'
+  ]).slice(0, 3 + Math.min(2, META.up.wares || 0)))
+    st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
+  return st;
+}
+const restockCost = () =>
+  shopObj && !shopObj.rr && META.up.haggle
+    ? 0
+    : Math.round((20 + 6 * RUN.floor) * (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) * disc());
+function restock() {
+  if (!shopObj) return;
+  const c = restockCost();
+  if (P.gold < c) return;
+  P.gold -= c;
+  shopObj.rr = (shopObj.rr || 0) + 1;
+  shopObj.stock = mkStock();
+  log(
+    c
+      ? `You pay ${c} gold and the merchant digs out fresh wares.`
+      : 'The merchant digs out fresh wares, on the house.',
+    'gold'
+  );
+  saveRun();
+  renderShop();
+  renderUI();
+}
+function stockOf() {
+  if (!shopObj) return {};
+  if (!shopObj.stock) shopObj.stock = mkStock();
+  return shopObj.stock;
+}
+const relicPrice = () => Math.round((140 + RUN.floor * 12) * disc());
+function openShop(o) {
+  shopObj = o;
+  openModal('shop', '');
+  renderShop();
+}
+function renderShop() {
+  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !hasR(id)),
+    rp = relicPrice();
+  card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
+    .map(id => {
+      const r = RL[id];
+      return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+    })
+    .join('')}${SHOP.map((s, i) => {
+    const st = stockOf(),
+      left = st[s.k] | 0;
+    if (!(s.k in st)) return '';
+    const c = price(s),
+      m = canBuy(i),
+      full = PK[s.k] && RUN.pack[s.k] >= 9;
+    return `<div class="srow${left ? '' : ' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of 9` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
+  }).join(
+    ''
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and relics; it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button><button type="button" class="go" data-close>Leave</button></div>`;
+}
+function canBuy(i) {
+  const s = SHOP[i];
+  if (!s) return 0;
+  let cap = stockOf()[s.k] | 0;
+  if (PK[s.k]) cap = Math.min(cap, Math.floor(beltRoom(s.k) / ((BELT[s.k] && BELT[s.k].pick) || 1)));
+  let n = 0,
+    g = P.gold;
+  while (n < cap) {
+    const c = price(s, n);
+    if (g < c) break;
+    g -= c;
+    n++;
+  }
+  return n;
+}
+function buy(i, want) {
+  const s = SHOP[i];
+  if (!s) return;
+  if (PK[s.k] && beltRoom(s.k) < 1) {
+    log(s.k === 'potion' ? 'You cannot carry more flasks.' : 'Your belt has no room for that.', 'info');
+    return;
+  }
+  const n = Math.min(canBuy(i), want === 'max' ? Infinity : want || 1);
+  if (n < 1) return;
+  let c = 0;
+  RUN.buys = RUN.buys || {};
+  for (let k = 0; k < n; k++) {
+    c += price(s);
+    RUN.buys[s.k] = (RUN.buys[s.k] || 0) + 1;
+  }
+  P.gold -= c;
+  stockOf()[s.k] = Math.max(0, (stockOf()[s.k] | 0) - n);
+  c = Math.round(c / n);
+  if (PK[s.k]) beltAdd(s.k, n * ((BELT[s.k] && BELT[s.k].pick) || 1));
+  else if (s.k === 'whet') P.atk += n;
+  else if (s.k === 'plate') P.def += n;
+  else if (s.k === 'heart') {
+    healP(gainMhp(10 * n));
+  } else {
+    healP(gainMhp(6 * n));
+  }
+  log(
+    n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
+    'gold'
+  );
+  saveRun();
+  renderShop();
+  renderUI();
+}
+let pedObj = null;
+const cursedPrice = () => Math.round((120 + 20 * RUN.floor) * disc());
+const hpPrice = () => Math.max(3, Math.round(P.mhp * 0.15)),
+  hpOk = () => P.mhp - hpPrice() >= 10;
+function openPeddler(o) {
+  pedObj = o;
+  if (!o.relics) o.relics = shuffle(RELICS.filter(r => r.cursed && !hasR(r.id)).map(r => r.id)).slice(0, 3);
+  const cp = cursedPrice(),
+    rl = o.relics.filter(id => !hasR(id));
+  openModal(
+    'peddler',
+    `<h2>Hooded peddler</h2><p class="mute">"Power, friend. It only costs a little of you." You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${
+      rl.length
+        ? rl
+            .map(id => {
+              const r = RL[id];
+              return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /, '')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold < cp ? 'disabled' : ''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${hpOk() ? '' : 'disabled'} title="Pay with ${hpPrice()} of your max health, for good">${hpPrice()} max health</button></div></div>`;
+            })
+            .join('')
+        : '<p>Nothing left to sell.</p>'
+    }<p class="mute small">Cursed relics never come off. Paying in blood takes about 15% of your max health, for good (you need at least 10 left afterwards). Each cursed relic also <b>corrupts your soul</b>: the lords of Hell grow stronger for every one you carry${corrupt() ? ` (you carry ${corrupt()})` : ''}.</p><div class="foot"><button type="button" class="go" data-close>Leave</button></div>`
+  );
+}
+function buyCursed(id, hp) {
+  const cp = cursedPrice();
+  if (!pedObj || !RL[id] || hasR(id)) return;
+  if (hp) {
+    if (!hpOk()) return;
+    const l = loseMhp(hpPrice());
+    addBurst(P.x, P.y, '#e5414f', 14);
+    log(`The peddler takes ${l} of your max health as payment.`, 'bad');
+  } else {
+    if (P.gold < cp) return;
+    P.gold -= cp;
+  }
+  gainRelic(id);
+  log(`You take the ${RL[id].n}. It feels heavier than it should.`, 'bad');
+  saveRun();
+  openPeddler(pedObj);
+  renderUI();
+}
+function buyRelic(id) {
+  const rp = relicPrice();
+  if (!RL[id] || hasR(id) || P.gold < rp) return;
+  P.gold -= rp;
+  gainRelic(id);
+  saveRun();
+  renderShop();
+  renderUI();
+}
+const altarGold = () => Math.round((50 + RUN.floor * 8) * disc());
+function openAltar(o) {
+  altarObj = o;
+  if (!RL[o.relic] || hasR(o.relic)) {
+    const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [])[0];
+    if (!id) {
+      o.used = 1;
+      log('The altar is cold. It has nothing left to offer you.', 'info');
+      return;
+    }
+    o.relic = id;
+  }
+  const r = RL[o.relic];
+  const blood = o.kind === 'blood',
+    loss = Math.round(P.mhp * 0.2),
+    g = altarGold();
+  openModal(
+    'altar',
+    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
+  );
+}
+function acceptAltar() {
+  const o = altarObj;
+  if (!o || o.used) return;
+  const blood = o.kind === 'blood';
+  if (blood) {
+    loseMhp(Math.round(P.mhp * 0.2));
+    addBurst(P.x, P.y, '#e5414f', 14);
+  } else {
+    const g = altarGold();
+    if (P.gold < g) return;
+    P.gold -= g;
+  }
+  o.used = 1;
+  gainRelic(o.relic);
+  saveRun();
+  closeModal();
+}

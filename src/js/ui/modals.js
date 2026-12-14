@@ -1,0 +1,168 @@
+/* ---------- modals ---------- */
+let armUntil = 0,
+  armT = 0,
+  armNext = false;
+const ARMED = { perk: 1, relic: 1, victory: 1, sub: 1 };
+function fixNums(root) {
+  const sel = 'h1,h2,.choice .t,.cls .t,.go,.abil .n,.mab .n';
+  root.querySelectorAll(sel).forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+      nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    for (const t of nodes) {
+      if (
+        !/\d/.test(t.nodeValue) ||
+        (t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('num'))
+      )
+        continue;
+      const f = document.createDocumentFragment();
+      t.nodeValue.split(/(\d+)/).forEach((part, k) => {
+        if (!part) return;
+        if (k % 2) {
+          const sp = document.createElement('span');
+          sp.className = 'num';
+          sp.textContent = part;
+          f.appendChild(sp);
+        } else f.appendChild(document.createTextNode(part));
+      });
+      t.parentNode.replaceChild(f, t);
+    }
+  });
+}
+function openModal(kind, html) {
+  modal = kind;
+  card.innerHTML = html;
+  fixNums(card);
+  $('#modal').hidden = false;
+  card.scrollTop = 0;
+  clearTimeout(armT);
+  card.classList.remove('arming');
+  const arm = ARMED[kind] || armNext;
+  armNext = false;
+  if (arm && !reduced) {
+    stopHold();
+    cancelWalk();
+    armUntil = performance.now() + (TESTMODE ? 0 : 850);
+    void card.offsetWidth;
+    card.classList.add('arming');
+    armT = setTimeout(() => card.classList.remove('arming'), 850);
+  } else if (arm) {
+    armUntil = performance.now() + (TESTMODE ? 0 : 850);
+  } else armUntil = 0;
+  const b = card.querySelector('button:not(:disabled)');
+  if (b) b.focus({ preventScroll: true });
+}
+const armed = () => performance.now() < armUntil;
+function closeModal() {
+  modal = null;
+  $('#modal').hidden = true;
+  abandonArm = false;
+  resumePending();
+  renderUI();
+  if (!modal) tutDraw();
+}
+function relicCard(id, i, attr) {
+  const r = RL[id];
+  return `<button type="button" class="choice" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></button>`;
+}
+function openRelicChoice() {
+  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id));
+  if (!ids.length) {
+    RUN.relicOpts = null;
+    return;
+  }
+  openModal(
+    'relic',
+    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">Choose one to carry for the rest of the run. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
+  );
+}
+function pickRelic(i) {
+  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id)),
+    id = ids[i];
+  if (!id) return;
+  RUN.relicOpts = null;
+  gainRelic(id);
+  saveRun();
+  closeModal();
+}
+function openKin() {
+  const a = soulPet();
+  if (!a || a.kin || !P.perks.kindred) {
+    RUN.kinPend = 0;
+    RUN.kinOpts = null;
+    return;
+  }
+  if (!RUN.kinOpts || !RUN.kinOpts.length) RUN.kinOpts = kinOpts(a);
+  openModal(
+    'kin',
+    `<h2>Kindred</h2><p class="mute">Choose a power for your ${petN(a)}. It keeps it for good. Keys 1 to ${RUN.kinOpts.length} pick too.</p><div class="choices">${RUN.kinOpts
+      .map((q, i) => {
+        const sp = SBTN[q.t].split(': ');
+        return `<button type="button" class="choice" data-kin="${i}"><span class="k">${i + 1}${q.r && RL[q.r] ? `, from your ${RL[q.r].n}` : ''}</span><span class="t">${sp[0]}</span><span>${cap(sp[1])}.</span></button>`;
+      })
+      .join('')}</div>`
+  );
+}
+function pickKin(i) {
+  const q = RUN.kinOpts && RUN.kinOpts[i];
+  if (!q) return;
+  const a = soulPet();
+  RUN.kinPend = 0;
+  RUN.kinOpts = null;
+  if (a) {
+    a.kin = q.t;
+    petRestat(a);
+    if (!a.dead) addFloat(a.x, a.y, 'kindred', '#ffd166');
+    log(`Your ${petN(a)} takes on your power: ${SBTN[q.t].split(':')[0].toLowerCase()}.`, 'good');
+  }
+  saveRun();
+  closeModal();
+}
+function openPerk() {
+  if (!RUN.perkOpts) {
+    RUN.pupOpts = null;
+    const pool = shuffle(
+      PERKS.filter(
+        p =>
+          (!p.cls || p.cls === P.cls) &&
+          (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+          (!p.sub || p.sub === P.sub) &&
+          (P.perks[p.id] || 0) < p.max
+      )
+    );
+    RUN.perkOpts = pool.slice(0, META.up.insight ? 4 : 3).map(p => p.id);
+    if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
+  }
+  if (P.cls === 'tamer' && P.sub === 'soul') {
+    if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
+      RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
+  } else RUN.pupOpts = null;
+  openModal(
+    'perk',
+    `<h2>Level ${P.lvl}</h2><p class="mute">Choose a perk. Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+      .map((id, i) => {
+        const p = PERKS.find(q => q.id === id),
+          r = P.perks[id] || 0;
+        return `<button type="button" class="choice" data-perk="${i}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
+      })
+      .join(
+        ''
+      )}</div>${RUN.rerolls > 0 ? `<div class="foot"><button type="button" data-reroll>Reroll the choices (${RUN.rerolls} left)</button></div>` : ''}`
+  );
+}
+function pickPerk(i) {
+  const id = RUN.perkOpts && RUN.perkOpts[i];
+  if (!id) return;
+  const p = PERKS.find(q => q.id === id),
+    pu = RUN.pupOpts && RUN.pupOpts[i];
+  P.perks[id] = (P.perks[id] || 0) + 1;
+  if (p.ap) p.ap(P);
+  RUN.pending = Math.max(0, RUN.pending - 1);
+  RUN.perkOpts = null;
+  RUN.pupOpts = null;
+  log(`Perk gained: ${p.n}.`, 'good');
+  if (pu) givePup(pu);
+  computeFOV();
+  saveRun();
+  closeModal();
+}

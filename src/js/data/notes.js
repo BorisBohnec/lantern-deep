@@ -1,0 +1,260 @@
+const NOTES = [
+  {
+    v: '6.2',
+    t: 'Bonds and the Fallen',
+    l: [
+      '<b>Satan</b> is a real fight now. Breaking all three seals costs him 25% of his health in total (it was 60%), and 5% less for every cursed relic you carry. His health bar stays at the top of the screen, the whole arena is revealed when you arrive, and once he steps down he is slower than you, so you can kite him and dodge his fire. Other bosses get the same health bar once you have seen them.',
+      '<b>Soulbond</b>: every level-up perk now shows what it gives your companion (+8% health, +8% attack or +1 defense) and gives it when you take the perk. With <b>Kindred</b> each perk gives two bonuses. Kindred now lets you choose one of five powers for your companion (your relics offer some of them) instead of a random one.',
+      '<b>Soulbond</b>: your companion gets half the healing of every flask you drink. New perk <b>Shared draught</b> makes it the full amount.',
+      '<b>Essence</b>: the essence ability works while you have a companion (it used to do nothing). A companion you sacrifice gives more the stronger it is: every trait, gear piece and level-up bonus it has raises the share you absorb. Your essences and their effects are listed in the side panel under your perks.',
+      '<b>No free healing for companions</b>: tamed trolls no longer mend on their own, and the Regrowth trait is replaced by Iron hide.',
+      '<b>Rogue</b>: a kill on a marked foe brews one Toxic vial back (up to 2).'
+    ]
+  },
+  {
+    v: '6.1',
+    t: 'Essences',
+    l: [
+      "<b>Sacrifice is now Essence.</b> Sacrificing a companion is for good: you absorb a little of its max health and attack plus a lasting gift of its kind (a rat lets you spot traps next to you, a bat gives +1 sight, a troll lets you smash cracked walls with your fists, a frostfang stops ice from sliding you, and so on). Your Sacrifice slot becomes that beast's essence ability (Scurry, Blood bite, Web, Fire breath, Acid touch, Brute force, Pounce, Gust, Devour, Gore, Frost nova, Three heads). You can never tame that kind again this run. To swap in a new essence, use Tame twice on a companion.",
+      '<b>Healing never comes for free.</b> Battle cry needs a foe within 5 tiles and heals 5% (was 10%). Bloodlust heals a third of the damage (Red thirst: half). Last breath heals 10%. Bloodrage heals 1 per kill per rank, up to 3 ranks. Vampire fang heals on every other hit. Death mark now costs 8% of your max health.',
+      '<b>Death mark</b>: your undead go for the marked foe and deal 30% more damage to it. Bone champions raised from trolls no longer regenerate.',
+      '<b>Toxic vial</b>: 2 vials per floor.',
+      '<b>Iron stance</b> now always throws at least 1 damage back, and a hit it fully blocks does nothing to you. While you hold it, every step gives foes 2 turns, and they show it.',
+      '<b>Fireball</b> costs 1 mana (was 2), hits for your full spell power, and every foe it kills gives you 1 mana back. Pyromania: 25% harder and twice the burning.',
+      '<b>Relics are rarer</b>: at most one altar per floor and fewer of them, fewer relics in chests, and merchants carry a single relic that restocking never replaces. Piggy bank pays up to 250 gold.',
+      '<b>Fraud</b>: the real stairs now hide among the false ones, so the room no longer gives it away.',
+      'Fixed: the chest in a barred corner cage was hidden. Bars are see-through again (but you still cannot step or teleport through them).'
+    ]
+  },
+  {
+    v: '6.0',
+    t: 'Paths',
+    l: [
+      '<b>Paths.</b> On the stairs down to floor 5, every hero picks one of two forms for their signature ability, for the rest of the run. Each one changes how the ability works and brings its own perk.',
+      '<b>Knight, Shield bash</b>: <b>Warden</b> stuns everything around you, diagonals too, for 2 turns, and recharges in 6. <b>Executioner</b> drops the stun and hits for 2.5x; foes left below 30% health are executed, and every execution makes Shield bash ready again.',
+      '<b>Rogue, Mark</b>: <b>Assassin</b> marks take double damage from every hit, and a marked kill hides you for 2 turns (your hits are backstabs). <b>Bounty hunter</b> marks take 30% more; a marked kill drops gold, resets your other ability, and the mark jumps to the next foe.',
+      '<b>Mage, Magic missile</b>: <b>Spellblade</b> turns it into Spellstrike, 2 tiles of reach, and your next 3 melee hits add your spell power. <b>Archmage</b> turns it into Arcane barrage: a bolt at every awake foe in sight for 2 mana that knocks close foes back, and gives you 2 more mana.',
+      "<b>Berserker, Whirlwind</b>: <b>Death's door</b> costs 5 health (it can kill you) and hits for 1.5x, up to 4x the lower your health is. <b>Rampage</b> is a free 3-turn spin that hits everything around you every turn, but you cannot wait while spinning.",
+      '<b>Necromancer, Raise dead</b>: <b>Horde</b> commands 8 thralls at 75% strength that crumble after 150 turns, and raises one for free when you have nothing left. <b>Bone champion</b> raises a single thrall at 2.5 times the strength that grows as you level, draws foes onto itself, gives you the full thrall defense bonus and fights like the foe it was (archers shoot, hellhounds burn). Bone merge becomes Feed: corpses grow your champion for good, up to double.',
+      '<b>Beast tamer, Tame</b>: the tamer now starts alone. <b>Packmaster</b> leads up to 3 companions; the bigger the pack, the weaker each one (20% with two, 30% with three). <b>Soulbond</b> keeps one companion, 10% weaker, that never dies for good (it gets back up after 15 turns, longer if it keeps falling) and learns a trait every few levels; Tame it twice to release it forever.',
+      "<b>Ability swaps</b>: the Rogue's Snare goes to the Beast tamer, replacing Bait. The Rogue gets <b>Toxic vial</b>: a 3 by 3 poison cloud for 4 turns. If you had unlocked Snare or Bait, the new ability is unlocked too.",
+      '<b>Mana shield</b> now costs 10% of your max health, blocks 75% of the next 4 enemy attacks or death blasts (never traps or hazards), and gives 1 mana back for every 2 hits it blocks. <b>Weakening curse</b> now scales with spell power, and two cursed foes dying give you 1 mana back.',
+      '<b>Perks</b>: Shield mastery, Cyclone, Pack leader and Prime cuts are gone. New: Bastion, Headsman and Shield block (Knight), Deadeye and Price on their head (Rogue paths) plus Virulence, Last breath, Unending and Fury (Berserker), Legion and Undying (Necromancer paths), Pack tactics and Kindred (Tamer paths). Wildfire and Colossus follow your path. The old Executioner perk is now called Finisher.',
+      '<b>Cursed relics</b>: Glass blade, Cursed crown and Thorn crown have real drawbacks, so they are cursed now: only the hooded peddler sells them. If you had unlocked them at camp, you get those embers back. Thorn crown hits back for 6 and costs 2 defense.',
+      '<b>Knight</b>: base attack 4 (was 3).',
+      'Fixed: the hero sheet showed your default second ability instead of the one you carry. Key 4 now picks the fourth relic when you have Lorekeeper.'
+    ]
+  },
+  {
+    v: '5.1',
+    t: 'Fair trades and wild beasts',
+    l: [
+      "<b>Max health trades are flat now.</b> The blood altar and the hooded peddler just take max health, without shrinking your later gains. Only Blood pact and Glass blade still do that. The peddler's blood price is about 15% of your max health, and it works at any size as long as you keep 10.",
+      "<b>Healing flasks</b> heal less: 28% of your max health plus 4 (was 34% plus 5). Alchemist is now 4 ranks of +10% each (was one rank of +50%), and the Alchemist's kit gives +50% (was double).",
+      '<b>Mark</b>: 8 turn cooldown (was 4) and marks last 4 turns (was 10).',
+      '<b>Hidden rooms</b> always hold a relic now, plus a chest, a fountain or supplies, and a big pile of gold.',
+      '<b>Beast tamer</b>: Bait only lures beasts. Your companion now joins in on whatever you attack, and goes for sleeping foes it can reach, so it no longer just trails behind you. A tamed troll only mends out of combat (1 health every 3 turns). The cower message names the right key.',
+      '<b>Wild beasts of Hell</b>: ash cats, harpies, gorgers, cinder boars and frostfangs roam the circles, and Beast tamers can tame every one. Each has its own trick as a companion.',
+      '<b>More things to find</b>: 14 new relics (2 of them cursed), 4 new belt items (caltrops, war horn, ether flask, weighted net), 5 new perks and 3 new camp upgrades. The Heart crystal is gone from merchants (Hearty stew does the same job).',
+      '<b>Mud</b> works visibly now: step in and you are stuck, and your next move only pulls you free (a "Stuck in mud" tag shows it).',
+      '<b>Ice</b>: you pick up and stop on anything lying on the ice, including the tile you step onto first. You slide past your own companion instead of stopping. Spike traps no longer appear in the middle of the ice.',
+      "Fixed: burning tombs next to each other could swallow half of each other's flames. Tombs are spaced apart now, and every eruption is full.",
+      'Fixed: you could see through a wall corner where two rooms meet diagonally.'
+    ]
+  },
+  {
+    v: '5.0',
+    t: 'Loadouts',
+    l: [
+      '<b>Every hero now has a signature ability (Q) and one flex ability (E)</b> that you pick at camp, in the Heroes tab, before you descend. The second and third choices are unlocked with embers. Perks only offer upgrades for abilities you carry.',
+      '<b>Knight</b>: Shield bash, plus Charge, <b>Iron stance</b> (halves melee damage and throws the rest back, but every step takes 2 turns) or <b>Chain hook</b> (drag a foe to you).',
+      '<b>Rogue</b>: new signature <b>Mark</b> (takes no time; your next hit on the target lands 50% harder, and if it dies your other ability resets), plus Shadowstep, <b>Coin shot</b> (throw gold for damage) or <b>Snare</b> (a hidden trap that stuns and marks). Smoke bomb is gone.',
+      '<b>The Pyromancer is now the Mage</b>: signature <b>Magic missile</b> (1 mana, never misses), plus <b>Fireball</b> (now 5 by 5, lands after your next move and hurts you and your allies too), <b>Weakening curse</b> or <b>Mana shield</b>. When you run dry, mana trickles back slowly, so you are never helpless.',
+      '<b>Berserker</b>: signature Whirlwind, plus <b>Leap</b> (now hits harder the lower your health), <b>Battle cry</b> (pull foes in, full rage, +3 defense per adjacent foe) or <b>Bloodlust</b> (6 healing hits, no waiting).',
+      '<b>Necromancer</b>: Raise dead, plus Bone merge, <b>Detonate</b> (blow up one of your undead) or <b>Death mark</b> (a marked foe that dies rises free).',
+      "<b>Beast tamer</b>: Tame, plus Sic 'em, <b>Sacrifice</b> (your companion gives you its strength for the floor; Tame can bring it back) or <b>Bait</b> (lure foes to eat; fed beasts are easier to tame). Since 6.0 the third choice is Snare instead.",
+      'Fifteen new perks for the new abilities, including Mark. The Knight is a little sturdier and Shield bash recharges a turn faster.'
+    ]
+  },
+  {
+    v: '4.1',
+    t: 'Seals, scars and fair weights',
+    l: [
+      "<b>Cracked walls</b> only give way to explosions now: fire bombs, kegs, or a Pyromancer's fireball.",
+      '<b>Lunging</b> works as intended: hit a monster and back away within 3 turns, and it closes in and swings at you right away. Hit-and-run costs you a hit.',
+      '<b>Shadowstep</b>: your next hit really is critical now, knives included.',
+      "<b>Shields</b> (elite and the Bone Warden's) block throwing knives too, and the Warden's bones block every kind of hit.",
+      'Spotting a spike trap stops your auto-walk.',
+      "<b>Lost max health stays lost</b>: Blood pact, the Glass blade, blood altars and the peddler's blood price also shrink every later max health gain (levels, heart crystals, relics) by the same share.",
+      '<b>Merchants</b>: restocking has its own button next to Leave.',
+      '<b>The hooded peddler</b> asks a lot more gold, or 10% of your max health instead. Every cursed relic also <b>corrupts your soul</b>: the lords of Hell (Cerberus, the Minotaur and Satan) get 12% more health and +1 attack per cursed relic you carry.',
+      '<b>Hungering stone</b> reworked: each kill heals 10% of your max health and adds +1 attack for the floor (up to +6); you lose 1 health every 4 turns.',
+      '<b>Greed</b>: rolling weights always leave you a way out. In a narrow corridor they run across it, and when there is no room at all a single weight drops on your tile.',
+      "In the mud, the extra turn no longer lets a glutton's bile land before you could see it.",
+      'Escape now leaves an item you found when your belt is full.',
+      '<b>Satan</b> leaves an extra turn between attacks and keeps changing them: rain, crossing lines, an X, raking bars and a ring of fire you must stay inside. More patterns join as his seals break.',
+      "Cursed relics show up properly in the camp's relic list."
+    ]
+  },
+  {
+    v: '4.0',
+    t: 'The Key to Hell',
+    l: [
+      '<b>The Hollow King</b> is tougher, calls his guards when he quickens, and drops the <b>Key to Hell</b>. After the win you can claim it, go into the Endless Deep, or use the key.',
+      '<b>Nine circles of Hell</b>: Limbo (fog and shades), Lust (gales: wait to brace), Gluttony (mud and Cerberus), Greed (rolling weights and gold thieves), Wrath (everyone hits harder, the Styx burns), Heresy (erupting tombs, exploding heretics), Violence (blood, thorns, centaurs and the Minotaur), Fraud (false stairs and mimics) and Treachery (ice). New monsters, new looks for every circle.',
+      '<b>Satan</b> waits at the bottom. Break his three seals (runes, plates, brazier) while dodging hellfire, then face him when he steps down. Beating him is the true ending.',
+      '<b>Merchants</b> carry three kinds of goods besides healing flasks, and you can <b>restock</b> them for gold. New camp upgrades: <b>Wider wares</b> (up to 5 kinds) and <b>Friendly haggler</b> (first restock free).',
+      '<b>Cursed relics</b> from a hooded peddler: big upsides, real drawbacks. <b>Greed</b> is back to +50% gold with no penalty; the old drawback lives on in the Gilded chains.',
+      '<b>Spike traps</b> no longer give a grace turn. Instead you get a warning when you walk next to one: the Rogue always spots them, other heroes more often the brighter their lantern.',
+      '<b>Rune chambers</b> no longer put runes in doorways, so you can always walk in without stepping on one. The tablet opens a popup that fits on phones.'
+    ]
+  },
+  {
+    v: '3.11',
+    t: 'A belt full of tricks, smarter undead and a practice floor',
+    l: [
+      '<b>Tutorial</b>: a hand-made practice floor that walks through every tip, room by room. Open it from the <b>Tutorial</b> button at camp or in Help; your current run waits until you are done. The tips now have a <b>Back</b> button. New players start there.',
+      '<b>Pyromancer</b>: Firebolt needs no aiming, it hits the nearest foe you can see, and deals your spell power + 2. Charges now grow with you: 4 at level 1 and one more every level, so late in a run you can nearly spam it.',
+      '<b>Berserker</b>: new Rage. Every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage it fades by 1 each turn.',
+      '<b>Rogue</b>: Shadowstep takes no time. Nothing moves before you act again, so you can step in and strike first. It recharges in 11 turns (was 6), and the Rogue is back to 26 health.',
+      'Vent halls are back to the full checkerboard: wait for the flare to pass or run through and take the burn.',
+      'Puzzles are a little harder: the boulder and the weighing-room crates can no longer be pushed straight onto their plates, the ember island crates come in from the side, and the rune chamber has four runes and stings on a wrong step. Every one is checked to be solvable.',
+      'About half of all crates rattle: they hold gold, a flask or a belt item that spills out when you smash them. Bombs and keg blasts cave in cracked walls.',
+      'Slots 2 to 4 are now a <b>belt</b> that holds any three kinds of item. New items: <b>fire bombs</b> (throw within 4 tiles, they blow after your next move), <b>throwing knives</b> (1.5x your attack at range, bundles of 3), <b>frost vials</b> (freeze every foe within 2 tiles for 2 turns), <b>ironbark draughts</b> (half damage for 6 turns) and <b>fire oil</b> (your next 6 hits burn). Scrolls fit on the belt too. You find about one belt item per floor, chests and crates hold them, and every run starts with a fire bomb. With a full belt you can swap.',
+      'Merchants: flasks never run out, each merchant now carries six kinds of goods plus often a <b>heart crystal</b> (+10 max health) and two relics, so there is plenty to spend gold on.',
+      '<b>Necromancer</b>: thralls go after whatever you hit and keep at it until it dies. Raise dead now doubles as orders: aim at an empty spot to send your thralls to guard it, at yourself to call them back, or at a thrall to release it (no charge). Undead walk through you in corridors and spread out to surround their target. Up to 4 thralls (Legion: 6), each a bit weaker. Thralls take damage from bombs, blasts and spike traps.',
+      '<b>Colossus</b> no longer mends bone giants every turn: giants mend 3 health whenever they slay a foe.',
+      "<b>Beast Tamer</b>: tamed beasts join at full health; remains come back at half. A companion on your tile now takes every hit meant for you. Beasts cower after your companion's finishing blows too, and you can tame a cowering beast even while Tame is recharging. Beast whisperer now gives a 4th tame per floor instead of healing. Companions ignore bombs and blasts.",
+      'The bat companion is no longer immortal: it heals a quarter of the damage it bites (was half) and is a little slower and frailer.'
+    ]
+  },
+  {
+    v: '3.10',
+    t: 'Crates, kegs and a wilder Beast Tamer',
+    l: [
+      'Movable objects everywhere. <b>Crates</b>: push one into lava to make a bridge, onto a spike trap or vent to jam it, or into a monster to slam and stun it. A stuck crate breaks after two hits, so you can never wall yourself in. <b>Powder kegs</b>: push them around; if one cannot move (a wall or a monster in the way) you light the fuse and it blows after your next move. Fire and blasts set kegs off, and one keg can set off the next.',
+      'Two new puzzle rooms: the <b>weighing room</b> (push a crate onto each pressure plate; a blue rune puts the crates back) and the <b>ember island</b> (push a crate into the lava to cool a bridge to the treasure). Special rooms show up more often.',
+      'Easier ability aiming: press the key again, click a lit tile or press <b>Use</b>. Arrows jump between targets. <b>Esc</b>, right-click, <b>Cancel</b> or a click anywhere else backs out. When an ability cannot be used, a message on screen says why.',
+      'Merchants each carry a different, limited stock (now with scrolls of mapping) and raise a price a little every time you buy the same thing. They set up shop in a stall of their own.',
+      '<b>Beast Tamer</b>: Tame has 3 uses per floor. A fallen companion leaves its remains: Tame them to bring it back, 20% weaker each time until you tame a new beast. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can tame it; otherwise it dies. Freshly tamed beasts start at half health.',
+      "<b>Sic 'em</b> works from where you stand: every companion dashes to the target, so standing in its way no longer blocks it. It bites for 1.5x (was 2x) and recharges in 5 turns (Feral command: 4).",
+      "Companions can share your tile to fight past you in corridors; so can the Necromancer's bone giant. A companion on your tile sometimes takes a hit meant for you.",
+      'New Beast Tamer perk, <b>Pack gear</b>: every beast you tame or bring back gets two random pieces of your kit, such as part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
+      'No boss can be farmed: summoned minions give experience only for the first 8 waves, and late ones no longer feed healing perks or relics. Split slimes give half experience.',
+      'Vent halls always leave a safe stone path between their doors and only flare while you are close. Spike traps never spawn in corridors or doorways, and click-to-walk steps over a known trap instead of taking a long detour.',
+      'Fountains, chests and other solid objects can no longer block a secret room entrance or cut off part of a floor.',
+      'Warning tiles, blasts and damage numbers are no longer drawn through walls.',
+      'Rogue: 28 health (was 26).'
+    ]
+  },
+  {
+    v: '3.9',
+    t: 'Puzzles, a tutorial and a boss that fights back',
+    l: [
+      'New players get a short tutorial on floor 1: moving, zooming, <b>Space to wait</b>, fighting, red tiles, abilities, the healing flask and the stairs. Replay it any time from Help.',
+      'Patch notes now live in camp and in Help, and a short note pops up after each update.',
+      'Two puzzle rooms. <b>Boulder vault</b>: push the boulder onto the pressure plate to open the barred corner; a blue rune rolls it back if it gets stuck. <b>Rune chamber</b>: a checkerboard hall with three runes; step on them in the order the stone tablet gives.',
+      'Three new monsters lob blasts at the tiles in front of you, which land after your next move: the <b>Bone lancer</b> (crypt, a line of 3), the <b>Puffcap</b> (caverns, a poison wall of 3) and the <b>Goblin sapper</b> (forge, 2 tiles). Walking straight at them gets you hit; wait or come at an angle.',
+      'Bosses can no longer be farmed forever. Their first 9 summon waves bring the same monsters as before; then come tougher monsters (imps, golems, trolls and the like), from wave 17 more health and damage, and from wave 24 elites. Summoned minions never drop loot or embers, and late ones give little or no experience. At wave 30 the boss itself turns furious: faster and harder-hitting.',
+      'Draught of healing is now the <b>Healing flask</b>. Scroll of flames hits harder and sets foes alight. Scroll of blinking became the <b>Scroll of vanishing</b>: it moves you out of sight and every hunter loses you. Scroll of mapping also reveals traps, secret walls and the stairs.',
+      'Greed: +75% gold from every pile, but you take 25% more damage.',
+      'Phoenix feather, Last stand and Second wind now flash a banner on screen when they save you.',
+      'Your hero looks bloodied below 35% health and the screen edge pulses red. Every hit now shows a slash.',
+      'Fix: monsters you hit in melee now lunge if you back away, just like ones you hit from range. Before, only ranged hits counted, so it looked as if they always tired.',
+      'Spike traps click first: you get one move to step off. Monsters set them off too and take damage right away.'
+    ]
+  },
+  {
+    v: '3.8',
+    t: 'Necromancer rework',
+    l: [
+      'Raised thralls take their strength from the foe they were raised from: a troll makes a far better skeleton than a rat.',
+      'New <b>Bone merge</b>: fuse your thralls into one bone giant. A giant cannot merge again.',
+      "Raising the dead now uses bone charges that refill each floor, like the Pyromancer's fire. Life drain is gone.",
+      'Ten new camp upgrades.'
+    ]
+  },
+  {
+    v: '3.7',
+    t: 'Readable numbers',
+    l: [
+      'Every number uses a clear font, so 1 and 7 or 2 and 8 can no longer be mixed up.',
+      'Larger, easier text across the game.',
+      'Popups ignore clicks for a moment, so you cannot click through one by accident.'
+    ]
+  },
+  {
+    v: '3.6',
+    t: 'The Beast Tamer',
+    l: [
+      'New hero: the <b>Beast Tamer</b> fights beside a wolf and can tame beasts to join them.',
+      'Hold the mouse button or an arrow to keep walking.',
+      'More room decorations.'
+    ]
+  },
+  {
+    v: '3.5',
+    t: 'Special rooms and heat',
+    l: [
+      'Special rooms: the sealed chamber, the vent-scarred hall and the guarded vault.',
+      'The heat ladder: after a win, raise the heat one curse at a time for bigger ember rewards.',
+      'Monsters that chase you tire every few turns, so running away works.',
+      'Exploding monsters mark the ground before they burst.'
+    ]
+  },
+  {
+    v: '3.4',
+    t: 'No more hit and run',
+    l: ['Hit a monster and back away, and it lunges after you for a free step.']
+  },
+  {
+    v: '3.3',
+    t: 'Smarter monsters',
+    l: [
+      'Monsters sleep, wander or stand guard. Break line of sight and a hunter searches where it last saw you, then gives up.',
+      'New curse: Hunters.'
+    ]
+  },
+  {
+    v: '3.1 and 3.2',
+    t: 'Fixes',
+    l: [
+      'Altars and traps behave properly. Buy several items at once in the shop.',
+      'Bosses can no longer flood the room with summons.'
+    ]
+  },
+  {
+    v: '3.0',
+    t: 'Abilities, the Endless Deep and the Arena',
+    l: [
+      'Every hero gets two abilities on Q and E.',
+      'New hero: the Necromancer.',
+      'Beat the Hollow King and carry on into the Endless Deep. The Arena is a quick wave-survival mode.',
+      'New floor layouts and room types.'
+    ]
+  },
+  {
+    v: 'Mobile',
+    t: 'Play on your phone',
+    l: ['Touch controls with an on-screen pad and a phone-sized layout.']
+  },
+  {
+    v: '2.0',
+    t: 'Regions and bosses',
+    l: ['Three regions, each closed by a guardian boss, down to the Hollow King.']
+  },
+  {
+    v: '1.0',
+    t: 'First release',
+    l: ['A turn-based dungeon crawl ten floors deep, with a camp to spend embers between runs.']
+  }
+];
+function notesHTML(all) {
+  return `<div class="notes">${(all ? NOTES : NOTES.slice(0, 1)).map((n, i) => `<div class="note${i === 0 ? ' cur' : ''}"><h3>${/^\d/.test(n.v) ? 'Version ' + n.v : n.v} <span class="mute">${n.t}</span></h3><ul>${n.l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+function openNotes(fresh) {
+  openModal(
+    'notes',
+    `<h2>${fresh ? "What's new" : 'Patch notes'}</h2>${fresh ? `<p class="mute">Lantern Deep has been updated to version ${GAMEVER}.</p>` : ''}${notesHTML(!fresh)}<div class="foot">${fresh ? '<button type="button" class="ghost" data-allnotes>All patch notes</button>' : ''}<button type="button" class="go" data-close>Back to the dungeon</button></div>`
+  );
+}
