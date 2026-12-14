@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.2: Bonds and the Fallen
+
+- **Satan** is a real fight now. Breaking all three seals costs him 25% of his health in total (it was 60%), and 5% less for every cursed relic you carry. His health bar stays at the top of the screen, the whole arena is revealed when you arrive, and once he steps down he is slower than you, so you can kite him and dodge his fire. Other bosses get the same health bar once you have seen them.
+- **Soulbond**: every level-up perk now shows what it gives your companion (+8% health, +8% attack or +1 defense) and gives it when you take the perk. With **Kindred** each perk gives two bonuses. Kindred now lets you choose one of five powers for your companion (your relics offer some of them) instead of a random one.
+- **Soulbond**: your companion gets half the healing of every flask you drink. New perk **Shared draught** makes it the full amount.
+- **Essence**: the essence ability works while you have a companion (it used to do nothing). A companion you sacrifice gives more the stronger it is: every trait, gear piece and level-up bonus it has raises the share you absorb. Your essences and their effects are listed in the side panel under your perks.
+- **No free healing for companions**: tamed trolls no longer mend on their own, and the Regrowth trait is replaced by Iron hide.
+- **Rogue**: a kill on a marked foe brews one Toxic vial back (up to 2).
+
 ## Version 6.1: Essences
 
 - **Sacrifice is now Essence.** Sacrificing a companion is for good: you absorb a little of its max health and attack plus a lasting gift of its kind (a rat lets you spot traps next to you, a bat gives +1 sight, a troll lets you smash cracked walls with your fists, a frostfang stops ice from sliding you, and so on). Your Sacrifice slot becomes that beast's essence ability (Scurry, Blood bite, Web, Fire breath, Acid touch, Brute force, Pounce, Gust, Devour, Gore, Frost nova, Three heads). You can never tame that kind again this run. To swap in a new essence, use Tame twice on a companion.
