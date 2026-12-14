@@ -166,7 +166,9 @@ const HAZSRC = new Set([
   'your own fury'
 ]);
 const msOk = src => (typeof src === 'object' && !!src) || !HAZSRC.has(src);
-const hidP = () => !!(P && RUN && P.hide >= RUN.turn);
+// P.hide is the last turn foes cannot see you. During the foes' move (monPhase) that turn still counts;
+// on your own move it has already passed, so your hits stop being backstabs as the hiding ends.
+const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
   (wkOn(m) ? 1 + (m.wkB || 0.2) : 1) *

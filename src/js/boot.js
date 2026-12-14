@@ -71,6 +71,7 @@ if (TESTMODE)
     SHOPT: () => SHOP,
     makePetT: makePet,
     damageMonT: damageMon,
+    hidPT: () => hidP(),
     beltAddT: beltAdd,
     useSlotT: useSlot,
     doSwapT: doSwap,

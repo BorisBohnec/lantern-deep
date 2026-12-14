@@ -335,7 +335,10 @@ function renderUI() {
   if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
   if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
   if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);
-  if (hidP()) st.push(`<span class="tag">Unseen ${P.hide - RUN.turn + 1}</span>`);
+  if (hidP())
+    st.push(
+      `<span class="tag" title="Foes cannot see you, and your hits are backstabs">Unseen ${P.hide - RUN.turn}</span>`
+    );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
   if (P.stance)
@@ -384,8 +387,7 @@ function renderUI() {
             m =>
               !m.dead &&
               MON[m.t] &&
-              MON[m.t].boss &&
-              (m.t === 'satan' || m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))
+              (m.t === 'satan' || (m.t === 'king' && (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
           )
         : null,
       bb = $('#bossbar');

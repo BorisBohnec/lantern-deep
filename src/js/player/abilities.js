@@ -180,7 +180,6 @@ function finishCast(slot, id) {
   }
   if (
     id === 'step' ||
-    id === 'mark' ||
     id === 'snare' ||
     id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)

@@ -549,6 +549,9 @@ header button {
   z-index: 2;
   font-size: 14px;
 }
+#bossbar[hidden] {
+  display: none;
+}
 #bossbar b {
   font:
     700 16px/1 'Pixelify Sans',
@@ -3576,7 +3579,7 @@ const ABIL = {
   },
   mark: {
     n: 'Mark',
-    d: 'Takes no time. Mark a foe within 7 tiles: your next hit on it deals 50% more. If it dies while marked, your other ability recharges at once (not from boss minions). Marks fade after 4 turns.',
+    d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: your next hit on it deals 50% more. The bonus is extra damage on top of everything else, criticals included. If it dies while marked, your other ability is ready again at once (not from summoned minions).',
     cd: 8,
     tg: 'foe',
     r: 7
@@ -3705,16 +3708,16 @@ const SUBS = {
     {
       id: 'assassin',
       n: 'Assassin',
-      tag: 'Burst',
-      d: 'A marked foe takes double damage from every one of your hits. Killing a marked foe hides you for 2 turns: foes lose track of you, and your hits are backstabs.',
-      pairs: 'Venom blades and Toxic vial'
+      tag: 'Single target',
+      d: 'A marked foe takes double damage from every one of your hits, on top of criticals. Killing it hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill no longer makes your other ability ready again, and your hits on foes that are not marked deal 15% less.',
+      pairs: 'Venom blades and Coin shot'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
-      tag: 'Chain',
-      d: 'A marked foe takes 30% more from every hit. When it dies it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
-      pairs: 'Shadowstep and Coin shot'
+      tag: 'Crowds',
+      d: 'A marked foe takes 30% more from every hit. When it dies, the foes next to it take your attack in damage, it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
+      pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
     }
   ],
   pyro: [
@@ -3800,12 +3803,12 @@ const SUBAB = {
   },
   assassin: {
     mark: {
-      d: 'Takes no time. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits. Killing it while marked hides you for 2 turns: foes lose track of you, and your hits are backstabs.'
+      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits, on top of criticals (a critical on it deals 4x). Killing it while marked hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill does not make your other ability ready again.'
     }
   },
   bounty: {
     mark: {
-      d: 'Takes no time. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits. When a marked foe dies it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
+      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits, on top of criticals. When a marked foe dies, the foes next to it take your attack in damage (ignoring armour), it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
     }
   },
   spellblade: {
@@ -4163,7 +4166,13 @@ const PERKS = [
     max: 1
   },
   { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
-  { id: 'cutthroat', cls: 'rogue', n: 'Cutthroat', d: 'Your criticals deal triple damage.', max: 1 },
+  {
+    id: 'cutthroat',
+    cls: 'rogue',
+    n: 'Cutthroat',
+    d: 'Your criticals deal 2.5x damage instead of 2x.',
+    max: 1
+  },
   {
     id: 'kindling',
     cls: 'pyro',
@@ -4194,7 +4203,15 @@ const PERKS = [
     d: 'Charge also stuns the foe it hits, and recharges 2 turns faster.',
     max: 1
   },
-  { id: 'ghost', cls: 'rogue', ab: 'step', n: 'Ghost', d: 'Shadowstep recharges 3 turns faster.', max: 1 },
+  {
+    id: 'ghost',
+    cls: 'rogue',
+    sub: 'bounty',
+    ab: 'step',
+    n: 'Ghost',
+    d: 'Shadowstep recharges 3 turns faster.',
+    max: 1
+  },
   {
     id: 'lastb',
     cls: 'berserker',
@@ -4369,7 +4386,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 turns.',
+    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 more turns instead of 2.',
     max: 1
   },
   {
@@ -5344,7 +5361,9 @@ const HAZSRC = new Set([
   'your own fury'
 ]);
 const msOk = src => (typeof src === 'object' && !!src) || !HAZSRC.has(src);
-const hidP = () => !!(P && RUN && P.hide >= RUN.turn);
+// P.hide is the last turn foes cannot see you. During the foes' move (monPhase) that turn still counts;
+// on your own move it has already passed, so your hits stop being backstabs as the hiding ends.
+const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
   (wkOn(m) ? 1 + (m.wkB || 0.2) : 1) *
@@ -5473,7 +5492,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.2';
+const GAMEVER = '6.3';
 function freshMeta() {
   return {
     v: 2,
@@ -9617,6 +9636,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
       d = Math.round(d * (P.perks.deadeye ? 3 : 2));
@@ -9787,7 +9807,9 @@ function killMon(m) {
       addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
     }
     if (P.sub === 'assassin') {
-      P.hide = RUN.turn + (P.perks.deadeye ? 3 : 2);
+      // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
+      const hn = P.perks.deadeye ? 3 : 2;
+      P.hide = Math.max(P.hide | 0, RUN.turn + hn + (monPhase ? 0 : 1));
       addFloat(P.x, P.y, 'unseen', '#b9b0c4');
       smokePuff();
       for (const o of RUN.mons)
@@ -9796,7 +9818,7 @@ function killMon(m) {
           o.reached = 0;
           o.lost = 0;
         }
-      log(`The kill goes unseen. Foes lose track of you for ${P.hide - RUN.turn} turns.`, 'good');
+      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good');
     } else {
       if (!m.sum && P.cds && P.cds[1] > 0 && TUNE('noReset') == null) {
         P.cds[1] = 0;
@@ -9805,6 +9827,14 @@ function killMon(m) {
       }
       if (P.sub === 'bounty') {
         const pr = P.perks.price;
+        const near = RUN.mons.filter(
+          o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && cheb(o, m) === 1
+        );
+        if (near.length) {
+          addBurst(m.x, m.y, '#ff5a5a', 14);
+          for (const o of near) if (!o.dead && RUN.active) damageMon(o, roll(atkP()), false, 'blast');
+        }
+        if (!RUN.active) return;
         if (!m.sum) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
@@ -9983,7 +10013,7 @@ function attackMon(m, dx, dy) {
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * 1.5);
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
-    if (crit) d *= P.perks.cutthroat ? 3 : 2;
+    if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
     let oiled = false;
     if (P.oil > 0) {
@@ -12196,7 +12226,6 @@ function finishCast(slot, id) {
   }
   if (
     id === 'step' ||
-    id === 'mark' ||
     id === 'snare' ||
     id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
@@ -14608,6 +14637,17 @@ function acceptAltar() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '6.3',
+    t: 'Knives in the Dark',
+    l: [
+      "<b>Rogue, Mark</b>: marking a foe now takes a turn. The mark bonus is extra damage on top of everything else, criticals included: an Assassin's critical on a marked foe deals 4x.",
+      '<b>Cutthroat</b>: criticals deal 2.5x damage (was 3x).',
+      '<b>Assassin</b> is built to kill one target: marked foes still take double damage (triple with Deadeye), but hits on foes that are not marked deal 15% less. A marked kill hides you for the rest of that turn and 2 full turns after (3 with Deadeye); it used to end a turn early. It does not make your other ability ready again, and the path text now says so. While hidden, the rogue turns see-through and trails smoke.',
+      '<b>Bounty hunter</b> is built for crowds: when a marked foe dies, every foe next to it takes your attack in damage, ignoring armour, before the mark jumps on. <b>Ghost</b> (Shadowstep recharges 3 turns faster) is now a Bounty hunter perk.',
+      'Fixed: the boss health bar stayed on screen all the time. It now shows only for the Hollow King on floor 10 and for Satan.'
+    ]
+  },
+  {
     v: '6.2',
     t: 'Bonds and the Fallen',
     l: [
@@ -15647,7 +15687,10 @@ function renderUI() {
   if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
   if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
   if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);
-  if (hidP()) st.push(`<span class="tag">Unseen ${P.hide - RUN.turn + 1}</span>`);
+  if (hidP())
+    st.push(
+      `<span class="tag" title="Foes cannot see you, and your hits are backstabs">Unseen ${P.hide - RUN.turn}</span>`
+    );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
   if (P.stance)
@@ -15696,8 +15739,7 @@ function renderUI() {
             m =>
               !m.dead &&
               MON[m.t] &&
-              MON[m.t].boss &&
-              (m.t === 'satan' || m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))
+              (m.t === 'satan' || (m.t === 'king' && (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
           )
         : null,
       bb = $('#bossbar');
@@ -16118,7 +16160,8 @@ function ent(e, t) {
     }
   }
   const fl = e._flash ? Math.max(0, 1 - (t - e._flash) / 170) : 0;
-  shadow(px, py, sc);
+  const ghost = isP && hidP();
+  if (!ghost) shadow(px, py, sc);
   const ring = c => {
     cx.strokeStyle = c;
     cx.lineWidth = Math.max(1.2, TS * 0.05);
@@ -16131,6 +16174,10 @@ function ent(e, t) {
     const pz = 0.55 + 0.45 * Math.sin(t / 140);
     cx.setLineDash([4, 3]);
     ring(`rgba(126,224,106,${pz})`);
+    cx.setLineDash([]);
+  } else if (ghost) {
+    cx.setLineDash([3, 3]);
+    ring(`rgba(185,176,196,${reduced ? 0.7 : 0.5 + 0.25 * Math.sin(t / 220)})`);
     cx.setLineDash([]);
   } else if (isP) ring('rgba(255,217,168,.55)');
   else if (e.awake && !el && !B.boss) ring(e.ai === 'search' ? 'rgba(255,209,102,.6)' : 'rgba(229,65,79,.6)');
@@ -16157,7 +16204,15 @@ function ent(e, t) {
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0),
     e.face < 0,
-    B && B.phase ? 0.8 : !isP && e.subdued ? 0.75 : 1,
+    ghost
+      ? reduced
+        ? 0.4
+        : 0.34 + 0.1 * Math.sin(t / 260)
+      : B && B.phase
+        ? 0.8
+        : !isP && e.subdued
+          ? 0.75
+          : 1,
     statue ? 0.62 : fl * 0.85,
     sc
   );
@@ -16179,6 +16234,17 @@ function ent(e, t) {
     cx.stroke();
   }
   if (isP) {
+    if (ghost && !reduced && R() < 0.12)
+      FX.parts.push({
+        x: P._dx + 0.2 + R() * 0.6,
+        y: P._dy + 0.55 + R() * 0.35,
+        vx: (R() - 0.5) * 0.3,
+        vy: -0.5,
+        c: R() < 0.5 ? '#b9b0c4' : '#7d7390',
+        t: now(),
+        life: 700,
+        g: 0
+      });
     if (P.poison && !reduced && R() < 0.08)
       FX.parts.push({
         x: P._dx + 0.3 + R() * 0.4,
@@ -17404,6 +17470,7 @@ if (TESTMODE)
     SHOPT: () => SHOP,
     makePetT: makePet,
     damageMonT: damageMon,
+    hidPT: () => hidP(),
     beltAddT: beltAdd,
     useSlotT: useSlot,
     doSwapT: doSwap,

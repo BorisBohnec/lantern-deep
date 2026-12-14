@@ -318,7 +318,8 @@ function ent(e, t) {
     }
   }
   const fl = e._flash ? Math.max(0, 1 - (t - e._flash) / 170) : 0;
-  shadow(px, py, sc);
+  const ghost = isP && hidP();
+  if (!ghost) shadow(px, py, sc);
   const ring = c => {
     cx.strokeStyle = c;
     cx.lineWidth = Math.max(1.2, TS * 0.05);
@@ -331,6 +332,10 @@ function ent(e, t) {
     const pz = 0.55 + 0.45 * Math.sin(t / 140);
     cx.setLineDash([4, 3]);
     ring(`rgba(126,224,106,${pz})`);
+    cx.setLineDash([]);
+  } else if (ghost) {
+    cx.setLineDash([3, 3]);
+    ring(`rgba(185,176,196,${reduced ? 0.7 : 0.5 + 0.25 * Math.sin(t / 220)})`);
     cx.setLineDash([]);
   } else if (isP) ring('rgba(255,217,168,.55)');
   else if (e.awake && !el && !B.boss) ring(e.ai === 'search' ? 'rgba(255,209,102,.6)' : 'rgba(229,65,79,.6)');
@@ -357,7 +362,15 @@ function ent(e, t) {
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0),
     e.face < 0,
-    B && B.phase ? 0.8 : !isP && e.subdued ? 0.75 : 1,
+    ghost
+      ? reduced
+        ? 0.4
+        : 0.34 + 0.1 * Math.sin(t / 260)
+      : B && B.phase
+        ? 0.8
+        : !isP && e.subdued
+          ? 0.75
+          : 1,
     statue ? 0.62 : fl * 0.85,
     sc
   );
@@ -379,6 +392,17 @@ function ent(e, t) {
     cx.stroke();
   }
   if (isP) {
+    if (ghost && !reduced && R() < 0.12)
+      FX.parts.push({
+        x: P._dx + 0.2 + R() * 0.6,
+        y: P._dy + 0.55 + R() * 0.35,
+        vx: (R() - 0.5) * 0.3,
+        vy: -0.5,
+        c: R() < 0.5 ? '#b9b0c4' : '#7d7390',
+        t: now(),
+        life: 700,
+        g: 0
+      });
     if (P.poison && !reduced && R() < 0.08)
       FX.parts.push({
         x: P._dx + 0.3 + R() * 0.4,

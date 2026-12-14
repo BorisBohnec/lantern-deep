@@ -189,6 +189,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
       d = Math.round(d * (P.perks.deadeye ? 3 : 2));
@@ -359,7 +360,9 @@ function killMon(m) {
       addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
     }
     if (P.sub === 'assassin') {
-      P.hide = RUN.turn + (P.perks.deadeye ? 3 : 2);
+      // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
+      const hn = P.perks.deadeye ? 3 : 2;
+      P.hide = Math.max(P.hide | 0, RUN.turn + hn + (monPhase ? 0 : 1));
       addFloat(P.x, P.y, 'unseen', '#b9b0c4');
       smokePuff();
       for (const o of RUN.mons)
@@ -368,7 +371,7 @@ function killMon(m) {
           o.reached = 0;
           o.lost = 0;
         }
-      log(`The kill goes unseen. Foes lose track of you for ${P.hide - RUN.turn} turns.`, 'good');
+      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good');
     } else {
       if (!m.sum && P.cds && P.cds[1] > 0 && TUNE('noReset') == null) {
         P.cds[1] = 0;
@@ -377,6 +380,14 @@ function killMon(m) {
       }
       if (P.sub === 'bounty') {
         const pr = P.perks.price;
+        const near = RUN.mons.filter(
+          o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && cheb(o, m) === 1
+        );
+        if (near.length) {
+          addBurst(m.x, m.y, '#ff5a5a', 14);
+          for (const o of near) if (!o.dead && RUN.active) damageMon(o, roll(atkP()), false, 'blast');
+        }
+        if (!RUN.active) return;
         if (!m.sum) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
@@ -555,7 +566,7 @@ function attackMon(m, dx, dy) {
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * 1.5);
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
-    if (crit) d *= P.perks.cutthroat ? 3 : 2;
+    if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
     let oiled = false;
     if (P.oil > 0) {

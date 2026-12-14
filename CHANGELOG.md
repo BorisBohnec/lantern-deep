@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.3: Knives in the Dark
+
+- **Rogue, Mark**: marking a foe now takes a turn. The mark bonus is extra damage on top of everything else, criticals included: an Assassin's critical on a marked foe deals 4x.
+- **Cutthroat**: criticals deal 2.5x damage (was 3x).
+- **Assassin** is built to kill one target: marked foes still take double damage (triple with Deadeye), but hits on foes that are not marked deal 15% less. A marked kill hides you for the rest of that turn and 2 full turns after (3 with Deadeye); it used to end a turn early. It does not make your other ability ready again, and the path text now says so. While hidden, the rogue turns see-through and trails smoke.
+- **Bounty hunter** is built for crowds: when a marked foe dies, every foe next to it takes your attack in damage, ignoring armour, before the mark jumps on. **Ghost** (Shadowstep recharges 3 turns faster) is now a Bounty hunter perk.
+- Fixed: the boss health bar stayed on screen all the time. It now shows only for the Hollow King on floor 10 and for Satan.
+
 ## Version 6.2: Bonds and the Fallen
 
 - **Satan** is a real fight now. Breaking all three seals costs him 25% of his health in total (it was 60%), and 5% less for every cursed relic you carry. His health bar stays at the top of the screen, the whole arena is revealed when you arrive, and once he steps down he is slower than you, so you can kite him and dodge his fire. Other bosses get the same health bar once you have seen them.

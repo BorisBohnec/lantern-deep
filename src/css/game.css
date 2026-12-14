@@ -535,6 +535,9 @@ header button {
   z-index: 2;
   font-size: 14px;
 }
+#bossbar[hidden] {
+  display: none;
+}
 #bossbar b {
   font:
     700 16px/1 'Pixelify Sans',

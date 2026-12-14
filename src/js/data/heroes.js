@@ -172,7 +172,7 @@ const ABIL = {
   },
   mark: {
     n: 'Mark',
-    d: 'Takes no time. Mark a foe within 7 tiles: your next hit on it deals 50% more. If it dies while marked, your other ability recharges at once (not from boss minions). Marks fade after 4 turns.',
+    d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: your next hit on it deals 50% more. The bonus is extra damage on top of everything else, criticals included. If it dies while marked, your other ability is ready again at once (not from summoned minions).',
     cd: 8,
     tg: 'foe',
     r: 7
@@ -301,16 +301,16 @@ const SUBS = {
     {
       id: 'assassin',
       n: 'Assassin',
-      tag: 'Burst',
-      d: 'A marked foe takes double damage from every one of your hits. Killing a marked foe hides you for 2 turns: foes lose track of you, and your hits are backstabs.',
-      pairs: 'Venom blades and Toxic vial'
+      tag: 'Single target',
+      d: 'A marked foe takes double damage from every one of your hits, on top of criticals. Killing it hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill no longer makes your other ability ready again, and your hits on foes that are not marked deal 15% less.',
+      pairs: 'Venom blades and Coin shot'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
-      tag: 'Chain',
-      d: 'A marked foe takes 30% more from every hit. When it dies it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
-      pairs: 'Shadowstep and Coin shot'
+      tag: 'Crowds',
+      d: 'A marked foe takes 30% more from every hit. When it dies, the foes next to it take your attack in damage, it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
+      pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
     }
   ],
   pyro: [
@@ -396,12 +396,12 @@ const SUBAB = {
   },
   assassin: {
     mark: {
-      d: 'Takes no time. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits. Killing it while marked hides you for 2 turns: foes lose track of you, and your hits are backstabs.'
+      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits, on top of criticals (a critical on it deals 4x). Killing it while marked hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill does not make your other ability ready again.'
     }
   },
   bounty: {
     mark: {
-      d: 'Takes no time. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits. When a marked foe dies it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
+      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits, on top of criticals. When a marked foe dies, the foes next to it take your attack in damage (ignoring armour), it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
     }
   },
   spellblade: {
@@ -759,7 +759,13 @@ const PERKS = [
     max: 1
   },
   { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
-  { id: 'cutthroat', cls: 'rogue', n: 'Cutthroat', d: 'Your criticals deal triple damage.', max: 1 },
+  {
+    id: 'cutthroat',
+    cls: 'rogue',
+    n: 'Cutthroat',
+    d: 'Your criticals deal 2.5x damage instead of 2x.',
+    max: 1
+  },
   {
     id: 'kindling',
     cls: 'pyro',
@@ -790,7 +796,15 @@ const PERKS = [
     d: 'Charge also stuns the foe it hits, and recharges 2 turns faster.',
     max: 1
   },
-  { id: 'ghost', cls: 'rogue', ab: 'step', n: 'Ghost', d: 'Shadowstep recharges 3 turns faster.', max: 1 },
+  {
+    id: 'ghost',
+    cls: 'rogue',
+    sub: 'bounty',
+    ab: 'step',
+    n: 'Ghost',
+    d: 'Shadowstep recharges 3 turns faster.',
+    max: 1
+  },
   {
     id: 'lastb',
     cls: 'berserker',
@@ -965,7 +979,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 turns.',
+    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 more turns instead of 2.',
     max: 1
   },
   {

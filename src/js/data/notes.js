@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '6.3',
+    t: 'Knives in the Dark',
+    l: [
+      "<b>Rogue, Mark</b>: marking a foe now takes a turn. The mark bonus is extra damage on top of everything else, criticals included: an Assassin's critical on a marked foe deals 4x.",
+      '<b>Cutthroat</b>: criticals deal 2.5x damage (was 3x).',
+      '<b>Assassin</b> is built to kill one target: marked foes still take double damage (triple with Deadeye), but hits on foes that are not marked deal 15% less. A marked kill hides you for the rest of that turn and 2 full turns after (3 with Deadeye); it used to end a turn early. It does not make your other ability ready again, and the path text now says so. While hidden, the rogue turns see-through and trails smoke.',
+      '<b>Bounty hunter</b> is built for crowds: when a marked foe dies, every foe next to it takes your attack in damage, ignoring armour, before the mark jumps on. <b>Ghost</b> (Shadowstep recharges 3 turns faster) is now a Bounty hunter perk.',
+      'Fixed: the boss health bar stayed on screen all the time. It now shows only for the Hollow King on floor 10 and for Satan.'
+    ]
+  },
+  {
     v: '6.2',
     t: 'Bonds and the Fallen',
     l: [
