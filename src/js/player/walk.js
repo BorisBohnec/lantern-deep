@@ -1,6 +1,6 @@
 /* ---------- auto walk ---------- */
 function pathTo(tx, ty, risk, flat) {
-  const iceOn = !flat && !hasR('anchor') && !essB('frostfang') && fstyle.indexOf(10) >= 0;
+  const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
   const N = MW * MH,
     dist = new Int32Array(N).fill(1e9),
     prev = new Int32Array(N).fill(-1),

@@ -126,10 +126,10 @@ function newRun(cls, mode) {
   campSummary = null;
   if (U.heirloom && mode !== 'tutorial') {
     if (U.curator) {
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { noL: 1 });
       if (ids.length) RUN.relicOpts = ids;
     } else {
-      const id = offerRelics(1)[0];
+      const id = offerRelics(1, null, { noL: 1 })[0];
       if (id) gainRelic(id, true);
     }
   }
@@ -229,7 +229,12 @@ function loadRun(r) {
   RUN.log = RUN.log || [];
   RUN.items = RUN.items || [];
   RUN.warn = RUN.warn || [];
-  RUN.relics = RUN.relics || [];
+  RUN.relics = (RUN.relics || []).filter(id => RL[id] && !RL[id].purse);
+  for (const o of RUN.items)
+    if (o.k === 'relic' && !RL[o.id]) {
+      o.k = 'gold';
+      o.v = 30 + RUN.floor * 5;
+    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -262,11 +267,22 @@ function enterFloor(f) {
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 10 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
-  healP(Math.round(P.mhp * (0.1 + (hasR('heart2') ? 0.25 : 0) + 0.15 * (P.perks.mend | 0))));
+  P.guard = 0;
+  if (hasR('sandals')) {
+    P.hp += gainMhp(relN('sandals'));
+    addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
+  }
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.15 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
-    const g = Math.min(250, Math.round(P.gold * 0.1));
+    const n = relN('piggy'),
+      g = Math.min(100 * n, Math.round(P.gold * 0.05 * n));
     P.gold += g;
     log(`Your piggy bank pays ${g} gold of interest.`, 'gold');
+  }
+  if (hasR('ledger') && P.gold > 0) {
+    const g = Math.round(P.gold * 0.15);
+    P.gold -= g;
+    if (g) log(`The usurer's ledger takes its cut: ${g} gold.`, 'bad');
   }
   RUN.emb += (f > 10 ? 3 : 1) * emMult();
   const bi = bioNow();
@@ -641,7 +657,7 @@ function hellTurn() {
         m.y = y;
       }
       RUN.mons = RUN.mons.filter(m => !m.dead);
-      if ((RUN.braceT | 0) >= g.t - 1 || hasR('anchor') || essB('harpy')) {
+      if ((RUN.braceT | 0) >= g.t - 1 || essB('harpy')) {
         addFloat(P.x, P.y, 'braced', '#c9bcc4');
         log('You brace yourself and the gale howls past.', 'good');
       } else {

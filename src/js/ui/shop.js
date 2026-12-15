@@ -1,4 +1,4 @@
-const disc = () => (hasR('idol') ? 0.8 : 1) * (1 - 0.1 * (META.up.barter || 0));
+const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1) * (1 - 0.1 * (META.up.barter || 0));
 const INC = {
   potion: 0.15,
   flame: 0.15,
@@ -71,19 +71,20 @@ function stockOf() {
   if (!shopObj.stock) shopObj.stock = mkStock();
   return shopObj.stock;
 }
-const relicPrice = () => Math.round((140 + RUN.floor * 12) * disc());
+const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
+const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
 function openShop(o) {
   shopObj = o;
   openModal('shop', '');
   renderShop();
 }
 function renderShop() {
-  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !hasR(id)),
-    rp = relicPrice();
+  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !RL[id].purse && canGain(id));
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
-      const r = RL[id];
-      return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+      const r = RL[id],
+        rp = relicPrice(id);
+      return `<div class="srow"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
     })
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -188,19 +189,24 @@ function buyCursed(id, hp) {
   renderUI();
 }
 function buyRelic(id) {
-  const rp = relicPrice();
-  if (!RL[id] || hasR(id) || P.gold < rp) return;
+  const rp = relicPrice(id);
+  if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
   P.gold -= rp;
   gainRelic(id);
   saveRun();
   renderShop();
   renderUI();
 }
-const altarGold = () => Math.round((50 + RUN.floor * 8) * disc());
+const altarGold = () =>
+  Math.round(
+    (50 + RUN.floor * 8) *
+      (altarObj && RL[altarObj.relic] && RL[altarObj.relic].tier === 'l' ? 2 : 1) *
+      disc()
+  );
 function openAltar(o) {
   altarObj = o;
-  if (!RL[o.relic] || hasR(o.relic)) {
-    const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [])[0];
+  if (!RL[o.relic] || RL[o.relic].purse || !canGain(o.relic)) {
+    const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0];
     if (!id) {
       o.used = 1;
       log('The altar is cold. It has nothing left to offer you.', 'info');
@@ -214,7 +220,7 @@ function openAltar(o) {
     g = altarGold();
   openModal(
     'altar',
-    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
+    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
   );
 }
 function acceptAltar() {

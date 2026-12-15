@@ -430,6 +430,68 @@ header button {
 .bar.xp b {
   line-height: 18px;
 }
+.bar.guard {
+  height: 16px;
+}
+.bar.guard span {
+  background: linear-gradient(#8fb6ff, #4a6fc0);
+}
+.bar.guard b {
+  font-size: 12px;
+  line-height: 14px;
+}
+.bar.guard.full {
+  border-color: #ffd166;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.55);
+}
+.bar.guard.full span {
+  background: linear-gradient(#ffe29a, #e0a92e);
+}
+/* relic tiers */
+.tier {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tc, #c9bcc4);
+}
+.t-c {
+  --tc: #c9bcc4;
+}
+.t-r {
+  --tc: #5aa0ff;
+}
+.t-l {
+  --tc: #ffb02e;
+}
+.t-x {
+  --tc: #b04ae0;
+}
+.choice.t-r,
+.choice.t-l,
+.choice.t-x {
+  border-color: var(--tc);
+}
+.choice.t-l {
+  box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
+}
+.rel.t-r,
+.rel.t-l,
+.rel.t-x {
+  border-color: var(--tc);
+}
+.rel .cnt {
+  margin-left: 4px;
+  color: var(--tc);
+}
+img.t-r,
+img.t-l,
+img.t-x,
+.rc.t-r img,
+.rc.t-l img {
+  outline: 2px solid var(--tc);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
 .stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2056,6 +2118,7 @@ kbd {
 <div class="hero"><img id="portrait" alt=""><div><div class="px" id="heroName">Knight</div><div class="mute" id="heroLvl">Level 1</div></div></div>
 <div class="bar hp"><span id="hpFill"></span><b id="hpTxt"></b></div>
 <div class="bar xp"><span id="xpFill"></span><b id="xpTxt"></b></div>
+<div class="bar guard" id="guardBar" title="Damage you avoid from enemy attacks (dodged, blocked by defense, soaked) fills your guard. Full, your next hit adds it as a Riposte. It drains out of combat."><span id="guardFill"></span><b id="guardTxt"></b></div>
 <dl class="stats" id="stats"></dl>
 <p class="lbl">Abilities</p>
 <div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div><p class="psv" id="abP"></p>
@@ -2753,7 +2816,24 @@ Object.assign(SPR, {
   crown2: rc('crown', { y: 'g', r: 'G' }),
   gem2: rc('gem', { c: 'r', t: 'R' }),
   heart2: rc('heart', { r: 'p' }),
-  relic: rc('gem', { c: 'y', t: 'o' })
+  relic: rc('gem', { c: 'y', t: 'o' }),
+  irons: ['........', '.mm..mm.', 'm..mm..m', 'm..mm..m', 'm..mm..m', '.mm..mm.', '...MM...', '...MM...'],
+  glove: ['..e.e...', '.eeeee..', '.eeeee.e', '.eeeeeee', '.eeeeee.', '..eeee..', '..NNNN..', '..NNNN..'],
+  gambeson: ['.e....e.', '.ee..ee.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '..eeee..'],
+  gauntlet: ['........', '.mmmm...', '.mmmmm..', '.mmmmmm.', '.mmmmmmm', '..mmmmm.', '..MMMM..', '..MMMM..'],
+  buckle: ['........', '.yyyyyy.', '.y....y.', '.y.mm.y.', '.y.mm.y.', '.y....y.', '.yyyyyy.', '........'],
+  dice: ['........', '.wwwwww.', '.wkwwkw.', '.wwwwww.', '.wwkkww.', '.wkwwkw.', '.wwwwww.', '........'],
+  mask: ['........', '.rrrrrr.', 'rrrrrrrr', 'rkkrrkkr', 'rrrrrrrr', 'r.rrrr.r', '..r..r..', '........'],
+  sandals: rc('boots', { n: 'a', N: 'n' }),
+  hexward: rc('amulet', { c: 'p', w: 'x' }),
+  idol3: rc('idol', { y: 'r' }),
+  ring4: rc('ring', { r: 'y', w: 'w' }),
+  ring5: rc('ring', { r: 'b', w: 'x' }),
+  heart3: rc('heart', { r: 'o', w: 'y' }),
+  heart4: rc('heart', { r: 'R', w: 'q' }),
+  coin2: rc('coin', { y: 'm', o: 'r' }),
+  eye2: rc('eye', { w: 'l', c: 'g' }),
+  tome3: rc('tome', { P: 'G' })
 });
 
 // ==== js/data/monsters.js ====
@@ -4157,7 +4237,7 @@ const PERKS = [
   {
     id: 'riposte',
     cls: 'knight',
-    n: 'Riposte',
+    n: 'Counter',
     d: 'When a foe hits you in melee, 30% chance to strike straight back.',
     max: 1
   },
@@ -4492,284 +4572,653 @@ const PERKS = [
 ];
 
 // ==== js/data/relics.js ====
+// Relics. Normal relics come in three tiers: common (small, stack up to `max` copies), rare (build-shaping,
+// up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
+// Cursed relics sit outside the tiers: one copy each, sold by the peddler.
 const RELICS = [
   {
-    id: 'gchain',
-    n: 'Gilded chains',
-    ic: 'coin',
-    d: 'Cursed. +75% gold from piles and chests, but you take 25% more damage.',
-    cursed: 1
+    id: 'whet',
+    n: 'Whetted edge',
+    ic: 'sword',
+    d: '+1 attack per copy.',
+    tier: 'c',
+    max: 5,
+    start: 1
   },
   {
-    id: 'bpact',
-    n: 'Blood pact',
-    ic: 'fang',
-    d: 'Cursed. +3 attack and +10% critical chance, but 25% less max health, and every later max health gain is 25% smaller.',
-    cursed: 1
+    id: 'troll',
+    n: 'Troll heart',
+    ic: 'heart',
+    d: '+10 max health per copy.',
+    tier: 'c',
+    max: 5,
+    start: 1
   },
-  {
-    id: 'hunger',
-    n: 'Hungering stone',
-    ic: 'gem2',
-    d: 'Cursed. Every kill heals 10% of your max health and gives +1 attack for the rest of the floor (up to +6). You lose 1 health every 4 turns.',
-    cursed: 1
-  },
-  {
-    id: 'veil',
-    n: 'Shadow veil',
-    ic: 'feather',
-    d: 'Cursed. +20% dodge, but your lantern radius is 2 smaller.',
-    cursed: 1
-  },
-  {
-    id: 'wildfire',
-    n: 'Wild ember',
-    ic: 'vial3',
-    d: 'Cursed. Your hits set foes on fire, but every hit singes you for 1.',
-    cursed: 1
-  },
-  {
-    id: 'leech',
-    n: 'Leech crown',
-    ic: 'crown2',
-    d: 'Cursed. +20 max health, but healing flasks heal half as much.',
-    cursed: 1
-  },
-  {
-    id: 'die',
-    n: 'Loaded die',
-    ic: 'ring3',
-    d: 'Cursed. +25% critical chance, but hits that are not critical deal 20% less.',
-    cursed: 1
-  },
-  {
-    id: 'famine',
-    n: 'Starving sigil',
-    ic: 'sigil',
-    d: 'Cursed. +2 attack and +2 defense, but you can carry only 3 healing flasks.',
-    cursed: 1
-  },
-  {
-    id: 'horde',
-    n: 'Horde banner',
-    ic: 'hbanner',
-    d: 'Cursed. +30% experience and embers, but foes have 15% more health.',
-    cursed: 1
-  },
-  { id: 'whet', n: 'Whetted edge', ic: 'sword', d: '+2 attack.', start: 1 },
-  { id: 'fang', n: 'Vampire fang', ic: 'fang', d: 'Heal 1 on every other hit you land on a foe.', start: 1 },
   {
     id: 'tower',
     n: 'Tower shield',
     ic: 'shield',
-    d: '+2 defense. Your defense fully blocks hexes too.',
+    d: '+1 defense per copy.',
+    tier: 'c',
+    max: 3,
     start: 1
   },
-  { id: 'troll', n: 'Troll heart', ic: 'heart', d: '+15 max health.', start: 1 },
   {
-    id: 'phoenix',
-    n: 'Phoenix feather',
-    ic: 'feather',
-    d: 'The first time you would die, rise with half your health.',
+    id: 'lucky',
+    n: 'Lucky coin',
+    ic: 'coin',
+    d: '+5% critical chance and +5% dodge chance per copy.',
+    tier: 'c',
+    max: 4,
     start: 1
   },
   {
     id: 'cat',
     n: "Cat's eye",
     ic: 'eye',
-    d: '+2 lantern radius. You see the stairs as you arrive.',
+    d: '+1 lantern radius per copy. With 3 copies you see the stairs as you arrive on a floor.',
+    tier: 'c',
+    max: 3,
     start: 1
   },
-  { id: 'idol', n: 'Golden idol', ic: 'idol', d: 'Double gold. Merchants charge 20% less.', start: 1 },
-  { id: 'lucky', n: 'Lucky coin', ic: 'coin', d: '+10% critical and dodge chance.', start: 1 },
-  {
-    id: 'kit',
-    n: "Alchemist's kit",
-    ic: 'vial',
-    d: 'Healing flasks heal 50% more. One extra flask on every floor.',
-    start: 1
-  },
-  {
-    id: 'spikes',
-    n: 'Spiked pauldrons',
-    ic: 'spikes',
-    d: 'Foes that hit you in melee take damage equal to your defense.',
-    start: 1
-  },
-  { id: 'ember', n: 'Ember ring', ic: 'ring', d: 'Your melee hits set foes burning.', start: 1 },
-  { id: 'boots', n: 'Fleet boots', ic: 'boots', d: 'Foes never lunge after you.', start: 1 },
-  { id: 'hunter', n: "Hunter's mark", ic: 'amulet', d: '+50% damage against elites and bosses.', start: 1 },
-  { id: 'banner', n: 'War banner', ic: 'banner', d: '+1 attack for every foe next to you.', start: 1 },
   {
     id: 'cloak',
     n: "Wanderer's cloak",
     ic: 'cloak',
-    d: '+12% dodge while you are above half health.',
+    d: '+6% dodge chance per copy while you are above half health.',
+    tier: 'c',
+    max: 4,
     start: 1
   },
   {
     id: 'owl',
     n: 'Owl feather',
     ic: 'owlf',
-    d: 'Your hits deal 50% more damage to foes that have not noticed you.',
+    d: 'Your hits deal 25% more per copy to foes that have not noticed you.',
+    tier: 'c',
+    max: 4,
     start: 1
   },
   {
-    id: 'axe',
-    n: "Butcher's cleaver",
-    ic: 'axe',
-    d: 'Every kill takes 1 turn off your ability cooldowns.',
+    id: 'hunter',
+    n: "Hunter's mark",
+    ic: 'amulet',
+    d: '+20% damage per copy against elites and bosses.',
+    tier: 'c',
+    max: 4,
     start: 1
   },
   {
-    id: 'anchor',
-    n: 'Iron anchor',
-    ic: 'anchor',
-    d: '+1 defense. Gales, ice and mud never move you or hold you back.',
-    start: 1
-  },
-  {
-    id: 'piggy',
-    n: 'Piggy bank',
-    ic: 'piggy',
-    d: 'On every new floor, gain 10% of your gold as interest (up to 250).',
+    id: 'spikes',
+    n: 'Spiked pauldrons',
+    ic: 'spikes',
+    d: 'Foes that hit you in melee take damage equal to half your defense, per copy.',
+    tier: 'c',
+    max: 3,
     start: 1
   },
   {
     id: 'shard',
     n: 'Frost shard',
     ic: 'shard',
-    d: 'Your melee hits have a 15% chance to freeze the foe for a turn.',
+    d: 'Your melee hits have an 8% chance per copy to freeze the foe for a turn.',
+    tier: 'c',
+    max: 4,
     start: 1
   },
-  { id: 'tooth', n: 'Gold tooth', ic: 'tooth', d: 'Every pile of gold you pick up heals you 2.', start: 1 },
-  { id: 'stone', n: 'Stoneskin charm', ic: 'amulet2', d: 'Take 1 less damage from every hit.', start: 1 },
   {
-    id: 'glass',
-    n: 'Glass blade',
-    ic: 'blade2',
-    d: 'Cursed. +60% damage, but 25% less max health, and every later max health gain is 25% smaller.',
-    cursed: 1
-  },
-  { id: 'twin', n: 'Twin daggers', ic: 'sword', d: '25% chance to strike twice.', cost: 50 },
-  {
-    id: 'storm',
-    n: 'Storm charm',
-    ic: 'ring2',
-    d: 'Every 6th hit calls lightning down on every foe in sight.',
-    cost: 60
+    id: 'ember',
+    n: 'Ember ring',
+    ic: 'ring',
+    d: 'Your melee hits have a 25% chance per copy to set the foe burning.',
+    tier: 'c',
+    max: 4,
+    start: 1
   },
   {
-    id: 'bloodlust',
-    n: 'Bloodlust totem',
-    ic: 'idol2',
-    d: '+1 attack for each kill on the current floor.',
+    id: 'tooth',
+    n: 'Gold tooth',
+    ic: 'tooth',
+    d: 'Every pile of gold you pick up heals you 1 per copy.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'idol',
+    n: 'Golden idol',
+    ic: 'idol',
+    d: '+25% gold per copy, and merchants charge 5% less per copy.',
+    tier: 'c',
+    max: 4,
+    start: 1
+  },
+  {
+    id: 'piggy',
+    n: 'Piggy bank',
+    ic: 'piggy',
+    d: 'On every new floor, gain 5% of your gold as interest per copy (up to 100 per copy).',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'bloodgem',
+    n: 'Blood gem',
+    ic: 'gem2',
+    d: 'Criticals heal you 2 per copy.',
+    tier: 'c',
+    max: 3,
     cost: 50
-  },
-  {
-    id: 'aegis',
-    n: 'Aegis',
-    ic: 'shield2',
-    d: 'Blocks one hit completely, then recharges over 10 turns.',
-    cost: 60
-  },
-  {
-    id: 'bulwark',
-    n: 'Bulwark sigil',
-    ic: 'amulet3',
-    d: '+1 attack for every 2 points of defense.',
-    cost: 50
-  },
-  {
-    id: 'hourglass',
-    n: 'Hourglass',
-    ic: 'hourglass',
-    d: 'Your abilities recharge twice as fast. Spells that use charges hold 2 more.',
-    cost: 60
-  },
-  { id: 'grimoire', n: 'Grimoire', ic: 'tome', d: 'Your abilities deal 50% more damage.', cost: 50 },
-  {
-    id: 'crown',
-    n: 'Cursed crown',
-    ic: 'crown',
-    d: 'Cursed. +60% embers, but every foe has +1 attack.',
-    cursed: 1
   },
   {
     id: 'chalice',
     n: 'Blood chalice',
     ic: 'vial2',
-    d: '+3 max health for every elite or boss you slay.',
+    d: '+2 max health per copy for every elite or boss you slay.',
+    tier: 'c',
+    max: 3,
     cost: 50
   },
-  { id: 'mapr', n: "Cartographer's map", ic: 'scrollM', d: 'Every floor starts fully mapped.', cost: 40 },
   {
-    id: 'smokev',
-    n: 'Smoke vial',
-    ic: 'vial3',
-    d: 'Once per floor, falling below 30% health stuns foes near you.',
+    id: 'grimoire',
+    n: 'Grimoire',
+    ic: 'tome',
+    d: 'Your abilities deal 25% more damage per copy.',
+    tier: 'c',
+    max: 4,
     cost: 50
-  },
-  { id: 'ward', n: 'Ward stone', ic: 'gem', d: 'Immune to poison and burning.', cost: 40 },
-  {
-    id: 'torc',
-    n: "Berserker's torc",
-    ic: 'ring3',
-    d: '+1 attack for every 10% health you are missing.',
-    cost: 60
-  },
-  {
-    id: 'thornc',
-    n: 'Thorn crown',
-    ic: 'crown2',
-    d: 'Cursed. Foes that hit you in melee take 6 damage, but you have 2 less defense.',
-    cursed: 1
   },
   {
     id: 'scrollc',
     n: 'Scroll case',
     ic: 'tome2',
-    d: 'An extra belt item (a bomb, knives, a net, caltrops, a vial, a draught, a horn or a scroll) waits on every floor.',
+    d: 'An extra belt item waits on every other floor. With 2 copies, on every floor.',
+    tier: 'c',
+    max: 2,
     cost: 40
   },
   {
     id: 'heart2',
     n: 'Second heart',
     ic: 'heart2',
-    d: 'Heal 25% of your health on every new floor.',
-    cost: 50
-  },
-  { id: 'bloodgem', n: 'Blood gem', ic: 'gem2', d: 'Criticals heal you for 3.', cost: 50 },
-  {
-    id: 'censer',
-    n: 'Ember censer',
-    ic: 'censer',
-    d: 'Every turn, foes next to you take fire damage (more on deeper floors).',
+    d: 'Heal 12% of your health per copy on every new floor.',
+    tier: 'c',
+    max: 3,
     cost: 50
   },
   {
-    id: 'medal',
-    n: "Collector's medal",
-    ic: 'medal',
-    d: '+1 attack for every 4 relics you carry.',
+    id: 'fang',
+    n: 'Vampire fang',
+    ic: 'fang',
+    d: 'Every 3rd hit you land on a foe heals you 1 per copy.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'irons',
+    n: 'Cruel irons',
+    ic: 'irons',
+    d: '+10% damage per copy against stunned or frozen foes.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'duel',
+    n: "Duelist's glove",
+    ic: 'glove',
+    d: '+10% damage per copy while only one foe is next to you.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'sandals',
+    n: "Pilgrim's sandals",
+    ic: 'sandals',
+    d: '+1 max health per copy on every new floor you reach.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'quiver',
+    n: 'Quiver',
+    ic: 'knives',
+    d: 'Throwing knives deal 25% more per copy, and every elite you slay drops 2 knives onto your belt.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'gambeson',
+    n: 'Padded gambeson',
+    ic: 'gambeson',
+    d: 'Your Guard meter fills 25% faster per copy.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'gauntlet',
+    n: 'Reprisal gauntlet',
+    ic: 'gauntlet',
+    d: 'Your Riposte deals 5 more damage per copy.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'boots',
+    n: 'Fleet boots',
+    ic: 'boots',
+    d: 'Foes never lunge after you.',
+    tier: 'c',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'mapr',
+    n: "Cartographer's map",
+    ic: 'scrollM',
+    d: 'Every floor starts fully mapped.',
+    tier: 'c',
+    max: 1,
     cost: 40
   },
   {
-    id: 'pick',
-    n: "Miner's pick",
-    ic: 'pickaxe',
-    d: 'Walk into a cracked wall to dig it open. Every floor has a hidden room.',
+    id: 'smokev',
+    n: 'Smoke vial',
+    ic: 'vial3',
+    d: 'Once per floor, falling below 30% health stuns foes near you.',
+    tier: 'c',
+    max: 1,
     cost: 50
+  },
+  {
+    id: 'twin',
+    n: 'Twin daggers',
+    ic: 'sword',
+    d: '20% chance per copy to strike twice.',
+    tier: 'r',
+    max: 2,
+    cost: 50
+  },
+  {
+    id: 'storm',
+    n: 'Storm charm',
+    ic: 'ring2',
+    d: 'Every 7th hit calls lightning down on every foe in sight. With 2 copies, every 4th hit.',
+    tier: 'r',
+    max: 2,
+    cost: 60
+  },
+  {
+    id: 'aegis',
+    n: 'Aegis',
+    ic: 'shield2',
+    d: 'Blocks one hit completely, then recharges over 10 turns. With 2 copies, over 7 turns.',
+    tier: 'r',
+    max: 2,
+    cost: 60
+  },
+  {
+    id: 'axe',
+    n: "Butcher's cleaver",
+    ic: 'axe',
+    d: 'Every kill takes 1 turn per copy off your ability cooldowns.',
+    tier: 'r',
+    max: 2,
+    start: 1
   },
   {
     id: 'echo',
     n: 'Echo stone',
     ic: 'echo',
-    d: 'Your abilities have a 20% chance to recharge at once.',
+    d: 'Your abilities have a 15% chance per copy to recharge at once.',
+    tier: 'r',
+    max: 2,
     cost: 60
+  },
+  {
+    id: 'stone',
+    n: 'Stoneskin charm',
+    ic: 'amulet2',
+    d: 'Take 1 less damage from every hit.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'banner',
+    n: 'War banner',
+    ic: 'banner',
+    d: '+1 attack per copy for every foe next to you.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
+    id: 'bloodlust',
+    n: 'Bloodlust totem',
+    ic: 'idol2',
+    d: '+1 attack for each kill on the current floor, up to +4 per copy.',
+    tier: 'r',
+    max: 2,
+    cost: 50
+  },
+  {
+    id: 'torc',
+    n: "Berserker's torc",
+    ic: 'ring3',
+    d: '+1 attack per copy for every 15% health you are missing.',
+    tier: 'r',
+    max: 2,
+    cost: 60
+  },
+  {
+    id: 'bulwark',
+    n: 'Bulwark sigil',
+    ic: 'amulet3',
+    d: '+1 attack per copy for every 3 points of defense.',
+    tier: 'r',
+    max: 2,
+    cost: 50
+  },
+  {
+    id: 'censer',
+    n: 'Ember censer',
+    ic: 'censer',
+    d: 'Every turn, foes next to you take fire damage (more on deeper floors). With 2 copies, double.',
+    tier: 'r',
+    max: 2,
+    cost: 50
+  },
+  {
+    id: 'kit',
+    n: "Alchemist's kit",
+    ic: 'vial',
+    d: 'Healing flasks heal 20% more per copy. With 2 copies, one extra flask waits on every floor.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
+    id: 'ward',
+    n: 'Ward stone',
+    ic: 'gem',
+    d: 'Immune to poison and burning.',
+    tier: 'r',
+    max: 1,
+    cost: 40
+  },
+  {
+    id: 'medal',
+    n: "Collector's medal",
+    ic: 'medal',
+    d: '+1 attack for every 5 relics you carry (copies count).',
+    tier: 'r',
+    max: 1,
+    cost: 40
+  },
+  {
+    id: 'hexward',
+    n: 'Hexward amulet',
+    ic: 'hexward',
+    d: 'Your defense fully blocks hexes (normally only half of it counts).',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'vengeance',
+    n: 'Vengeance idol',
+    ic: 'idol3',
+    d: 'After a single hit costs you 15% of your max health or more, your next hit deals 50% more per copy.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
+    id: 'miser',
+    n: "Miser's ring",
+    ic: 'ring4',
+    d: '+1 attack for every 100 gold you carry, up to +3 per copy.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
+    id: 'emberheart',
+    n: 'Ember heart',
+    ic: 'heart3',
+    d: 'When a burning foe dies, the fire spreads to every foe next to it.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'bonedice',
+    n: 'Bone dice',
+    ic: 'dice',
+    d: 'Every critical hit takes 1 turn off your ability cooldowns.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'oath',
+    n: 'Oath ring',
+    ic: 'ring5',
+    d: 'After a Riposte, your Guard meter starts 30% full per copy instead of empty.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
+    id: 'breaker',
+    n: "Breaker's buckle",
+    ic: 'buckle',
+    d: 'Your Riposte also hits every other foe next to you.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'phoenix',
+    n: 'Phoenix feather',
+    ic: 'feather',
+    d: 'The first time you would die, rise with full health. For 5 turns after, you deal double damage and take half.',
+    tier: 'l',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'hourglass',
+    n: 'Hourglass',
+    ic: 'hourglass',
+    d: 'Your abilities recharge twice as fast. Spells that use charges hold 2 more.',
+    tier: 'l',
+    max: 1,
+    cost: 60
+  },
+  {
+    id: 'execoin',
+    n: "Executioner's coin",
+    ic: 'coin2',
+    d: 'Foes at 25% health or less die to any hit of yours (bosses take double damage instead).',
+    tier: 'l',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'dragon',
+    n: 'Dragon heart',
+    ic: 'heart4',
+    d: '+5 attack, +4 defense and +50 max health, and you cannot catch fire.',
+    tier: 'l',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'wyrm',
+    n: "Wyrm's eye",
+    ic: 'eye2',
+    d: '+20% critical chance, and every critical also hits every foe next to your target for the same damage.',
+    tier: 'l',
+    max: 1,
+    start: 1
+  },
+  {
+    id: 'gchain',
+    n: 'Gilded chains',
+    ic: 'coin',
+    d: 'Cursed. +75% gold from piles and chests, but you take 25% more damage.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'bpact',
+    n: 'Blood pact',
+    ic: 'fang',
+    d: 'Cursed. +3 attack and +10% critical chance, but 25% less max health, and every later max health gain is 25% smaller.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'hunger',
+    n: 'Hungering stone',
+    ic: 'gem2',
+    d: 'Cursed. Every kill heals 10% of your max health and gives +1 attack for the rest of the floor (up to +6). You lose 1 health every 4 turns.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'veil',
+    n: 'Shadow veil',
+    ic: 'feather',
+    d: 'Cursed. +20% dodge, but your lantern radius is 2 smaller.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'wildfire',
+    n: 'Wild ember',
+    ic: 'vial3',
+    d: 'Cursed. Your hits set foes on fire, but every hit singes you for 1.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'leech',
+    n: 'Leech crown',
+    ic: 'crown2',
+    d: 'Cursed. +20 max health, but healing flasks heal half as much.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'die',
+    n: 'Loaded die',
+    ic: 'ring3',
+    d: 'Cursed. +25% critical chance, but hits that are not critical deal 20% less.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'famine',
+    n: 'Starving sigil',
+    ic: 'sigil',
+    d: 'Cursed. +2 attack and +2 defense, but you can carry only 3 healing flasks.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'horde',
+    n: 'Horde banner',
+    ic: 'hbanner',
+    d: 'Cursed. +30% experience and embers, but foes have 15% more health.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'glass',
+    n: 'Glass blade',
+    ic: 'blade2',
+    d: 'Cursed. +60% damage, but 25% less max health, and every later max health gain is 25% smaller.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'crown',
+    n: 'Cursed crown',
+    ic: 'crown',
+    d: 'Cursed. +60% embers, but every foe has +1 attack.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'thornc',
+    n: 'Thorn crown',
+    ic: 'crown2',
+    d: 'Cursed. Foes that hit you in melee take 6 damage, but you have 2 less defense.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'mask',
+    n: 'Berserk mask',
+    ic: 'mask',
+    d: 'Cursed. +40% damage while 2 or more foes are next to you, but you cannot drink flasks while any foe is next to you.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'ledger',
+    n: "Usurer's ledger",
+    ic: 'tome3',
+    d: 'Cursed. Merchants charge 40% less, but you lose 15% of your gold on every new floor.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
   }
 ];
+// Tier display data and the gold a 'purse' gives when a tier has nothing left to offer you.
+const TIER = {
+  c: { n: 'Common', col: '#c9bcc4' },
+  r: { n: 'Rare', col: '#5aa0ff' },
+  l: { n: 'Legendary', col: '#ffb02e' },
+  x: { n: 'Cursed', col: '#b04ae0' }
+};
+const PURSE = { c: 'purseC', r: 'purseR', l: 'purseL' };
+const purseGold = t =>
+  Math.round(({ c: 20, r: 45, l: 120 }[t] || 20) + RUN.floor * ({ c: 4, r: 8, l: 15 }[t] || 4));
 const RL = Object.fromEntries(RELICS.map(r => [r.id, r]));
+for (const t of ['c', 'r', 'l'])
+  RL[PURSE[t]] = {
+    id: PURSE[t],
+    n: 'Purse of gold',
+    ic: 'coin',
+    d: `No ${TIER[t].n.toLowerCase()} relics are left for you, so it holds gold instead.`,
+    tier: t,
+    max: 99,
+    purse: 1
+  };
 const CURSES = [
   { id: 'dim', n: 'Dim lantern', d: 'Your lantern radius is 2 smaller.', h: 1 },
   { id: 'hard', n: 'Hardened', d: 'Monsters have 40% more health.', h: 1 },
@@ -5268,6 +5717,16 @@ const canDescend = () =>
   RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
 const occupied = (x, y) => (P.x === x && P.y === y) || !!monAt(x, y) || !!allyAt(x, y) || blockAt(x, y);
 const hasR = id => !!(RUN && RUN.relics && RUN.relics.indexOf(id) >= 0);
+// relN(id): copies of a relic you carry (relics stack up to RL[id].max).
+const relN = id => {
+  if (!RUN || !RUN.relics) return 0;
+  let n = 0;
+  for (const x of RUN.relics) if (x === id) n++;
+  return n;
+};
+// Each relic you carry once, in the order you first got it (RUN.relics holds one entry per copy).
+const relicIds = () => (RUN && RUN.relics ? RUN.relics.filter((id, i, a) => a.indexOf(id) === i) : []);
+const canGain = id => !!RL[id] && (!!RL[id].purse || relN(id) < (RL[id].max || 1));
 const gainMhp = n => {
   const v = Math.max(1, Math.round(n * (P.hpMul || 1)));
   P.mhp += v;
@@ -5280,9 +5739,11 @@ const loseMhp = n => {
   return n;
 };
 const potCap = () => (hasR('famine') ? 3 : 9);
+// Ward stone and Dragon heart keep you from catching fire.
+const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.1 * (P.perks.alch | 0)) * (hasR('kit') ? 1.5 : 1) * (hasR('leech') ? 0.5 : 1)
+    (P.mhp * 0.28 + 4) * (1 + 0.1 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
   );
 const loseMhpPct = f => {
   P.hpMul = (P.hpMul || 1) * (1 - f);
@@ -5308,31 +5769,33 @@ function defP() {
       2,
       RUN.allies.filter(a => !a.dead && !a.pet).reduce((v, a) => v + (a.champ ? 2 : 1), 0)
     );
-  if (hasR('tower')) d += 2;
+  d += relN('tower');
+  if (hasR('dragon')) d += 4;
   if (hasR('thornc')) d -= 2;
   if (hasR('famine')) d += 2;
-  if (hasR('anchor')) d += 1;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
   return Math.max(0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
-  if (hasR('whet')) a += 2;
+  a += relN('whet');
+  if (hasR('dragon')) a += 5;
+  if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
   const df = defP();
-  a += Math.floor(df * ((P.cls === 'knight' ? 0.5 : 0) + (hasR('bulwark') ? 0.5 : 0)));
+  a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
-  if (hasR('torc')) a += Math.floor(miss * 10);
-  if (hasR('bloodlust')) a += RUN.floorKills || 0;
+  if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
+  if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
   if (hasR('famine')) a += 2;
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
-  if (hasR('medal')) a += Math.floor((RUN.relics || []).length / 4);
+  if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
     const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
-    if (hasR('banner')) a += adj;
+    if (hasR('banner')) a += adj * relN('banner');
     if (P.perks.brawler && adj >= 2) a += 2;
   }
   return a;
@@ -5366,7 +5829,10 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
   wrathM() *
   (hasR('glass') ? 1.6 : 1) *
-  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1.5 : 1) *
+  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
+  (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
+  ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
+  (P && P.reborn > (RUN ? RUN.turn : 0) ? 2 : 1) *
   (P &&
   P.cls === 'tamer' &&
   m &&
@@ -5374,22 +5840,29 @@ const dmgMul = m =>
   (RUN.allies || []).some(a => a.pet && !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y))
     ? 1.25
     : 1);
-const grim = () => (hasR('grimoire') ? 1.5 : 1);
-const critP = () => P.crit + (hasR('lucky') ? 0.1 : 0) + (hasR('bpact') ? 0.1 : 0) + (hasR('die') ? 0.25 : 0);
+// Duelist's glove (one foe next to you) and Berserk mask (two or more).
+const adjMul = () => {
+  const n = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue' && !m.subdued).length;
+  return (n === 1 ? 1 + 0.1 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
+};
+const grim = () => 1 + 0.25 * relN('grimoire');
+const critP = () =>
+  P.crit +
+  0.05 * relN('lucky') +
+  (hasR('wyrm') ? 0.2 : 0) +
+  (hasR('bpact') ? 0.1 : 0) +
+  (hasR('die') ? 0.25 : 0);
 const dodgeP = () =>
   Math.min(
     0.6,
-    P.dodge +
-      (hasR('lucky') ? 0.1 : 0) +
-      (hasR('veil') ? 0.2 : 0) +
-      (hasR('cloak') && P.hp > P.mhp / 2 ? 0.12 : 0)
+    P.dodge + 0.05 * relN('lucky') + (hasR('veil') ? 0.2 : 0) + (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
     2,
     P.vis +
       (essB('bat') ? 1 : 0) +
-      (hasR('cat') ? 2 : 0) -
+      relN('cat') -
       (curse('dim') ? 2 : 0) -
       (hasR('veil') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
@@ -5447,24 +5920,50 @@ const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');
 const visibleCount = () => RUN.mons.filter(m => vis[I(m.x, m.y)]).length;
-const relicPool = () =>
-  RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) && !hasR(r.id)).map(
-    r => r.id
-  );
+// Relics of one tier that can still drop: unlocked, and fewer copies than the cap.
+const relicPool = t =>
+  RELICS.filter(
+    r =>
+      !r.cursed &&
+      (!t || r.tier === t) &&
+      (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
+      relN(r.id) < (r.max || 1)
+  ).map(r => r.id);
+// Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
+const rollTier = o => {
+  const x = R(),
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)),
+    r = o && o.boss ? 0.45 : 0.25;
+  return x < l ? 'l' : x < l + r ? 'r' : 'c';
+};
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
         o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
       )
     : [];
-const offerRelics = (n, ex) => {
-  const no = new Set(floorOffers().concat(ex || []));
-  return shuffle(relicPool().filter(id => !no.has(id))).slice(0, n);
+// n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
+// unless o.noPurse (merchants and altars), which falls back to the nearest tier that still has relics.
+const offerRelics = (n, ex, o) => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < n; k++) {
+    const t = rollTier(o);
+    let pool = shuffle(relicPool(t).filter(id => !no.has(id) && out.indexOf(id) < 0));
+    if (!pool.length && o && o.noPurse)
+      for (const t2 of { c: ['r', 'l'], r: ['c', 'l'], l: ['r', 'c'] }[t]) {
+        pool = shuffle(relicPool(t2).filter(id => !no.has(id) && out.indexOf(id) < 0));
+        if (pool.length) break;
+      }
+    if (pool.length) out.push(pool[0]);
+    else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
 };
-const BLOOD_NO = ['troll', 'glass', 'chalice'];
+const BLOOD_NO = ['troll', 'glass', 'chalice', 'sandals', 'dragon'];
 const mkAltar = () => {
   const kind = R() < 0.5 ? 'blood' : 'gold';
-  return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [])[0] };
+  return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0] };
 };
 
 // ==== js/core/save.js ====
@@ -5488,7 +5987,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.4';
+const GAMEVER = '6.5';
 function freshMeta() {
   return {
     v: 2,
@@ -5524,6 +6023,12 @@ function fixMeta(m) {
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   if (!hadTut) m.tut = m.stats.runs > 0 ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
+  if (!m.m65) {
+    // 6.5 removed Miner's pick (an ember unlock): give the embers back.
+    m.m65 = 1;
+    if (Array.isArray(m.relicsUnlocked) && m.relicsUnlocked.indexOf('pick') >= 0)
+      m.embers = (m.embers | 0) + 50;
+  }
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
   m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
@@ -6266,9 +6771,13 @@ function genFloor(f) {
       return false;
     };
     let pots = curse('barren') ? (R() < 0.5 ? 1 : 0) : ri(0, 1) + (f % 2);
-    if (hasR('kit')) pots++;
+    if (relN('kit') >= 2) pots++;
     for (let i = pots; i > 0; i--) put({ k: 'potion' });
-    for (let i = ri(0, 1) + (f % 2 ? 0 : 1) + (hasR('scrollc') ? 1 : 0); i > 0; i--) {
+    for (
+      let i = ri(0, 1) + (f % 2 ? 0 : 1) + (relN('scrollc') >= 2 || (hasR('scrollc') && f % 2 === 0) ? 1 : 0);
+      i > 0;
+      i--
+    ) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
@@ -6279,7 +6788,7 @@ function genFloor(f) {
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
-      const mo = { k: 'merchant', relics: offerRelics(1), stock: mkStock() };
+      const mo = { k: 'merchant', relics: offerRelics(1, null, { noPurse: 1 }), stock: mkStock() };
       const sr = shuffle(
         rooms
           .slice(1)
@@ -7023,7 +7532,7 @@ function genFloor(f) {
         }
       }
     }
-    if (R() < (hasR('pick') ? 1 : 0.55 + 0.15 * (META.up.trove || 0))) {
+    if (R() < 0.55 + 0.15 * (META.up.trove || 0)) {
       const sr = secretRoom(rooms);
       if (sr) {
         RUN.rooms.push({ x: sr.x, y: sr.y, w: sr.w, h: sr.h, n: 'a hidden room', seen: 0 });
@@ -7208,7 +7717,7 @@ function genFloor(f) {
   if (RUN.petDown && RUN.petDown.length) petReturn();
   if (hasR('mapr')) revealMap();
   computeFOV();
-  if (hasR('cat')) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
+  if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
 }
 function secretRoom(rooms) {
@@ -7901,10 +8410,10 @@ function newRun(cls, mode) {
   campSummary = null;
   if (U.heirloom && mode !== 'tutorial') {
     if (U.curator) {
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { noL: 1 });
       if (ids.length) RUN.relicOpts = ids;
     } else {
-      const id = offerRelics(1)[0];
+      const id = offerRelics(1, null, { noL: 1 })[0];
       if (id) gainRelic(id, true);
     }
   }
@@ -8004,7 +8513,12 @@ function loadRun(r) {
   RUN.log = RUN.log || [];
   RUN.items = RUN.items || [];
   RUN.warn = RUN.warn || [];
-  RUN.relics = RUN.relics || [];
+  RUN.relics = (RUN.relics || []).filter(id => RL[id] && !RL[id].purse);
+  for (const o of RUN.items)
+    if (o.k === 'relic' && !RL[o.id]) {
+      o.k = 'gold';
+      o.v = 30 + RUN.floor * 5;
+    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -8037,11 +8551,22 @@ function enterFloor(f) {
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 10 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
-  healP(Math.round(P.mhp * (0.1 + (hasR('heart2') ? 0.25 : 0) + 0.15 * (P.perks.mend | 0))));
+  P.guard = 0;
+  if (hasR('sandals')) {
+    P.hp += gainMhp(relN('sandals'));
+    addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
+  }
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.15 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
-    const g = Math.min(250, Math.round(P.gold * 0.1));
+    const n = relN('piggy'),
+      g = Math.min(100 * n, Math.round(P.gold * 0.05 * n));
     P.gold += g;
     log(`Your piggy bank pays ${g} gold of interest.`, 'gold');
+  }
+  if (hasR('ledger') && P.gold > 0) {
+    const g = Math.round(P.gold * 0.15);
+    P.gold -= g;
+    if (g) log(`The usurer's ledger takes its cut: ${g} gold.`, 'bad');
   }
   RUN.emb += (f > 10 ? 3 : 1) * emMult();
   const bi = bioNow();
@@ -8416,7 +8941,7 @@ function hellTurn() {
         m.y = y;
       }
       RUN.mons = RUN.mons.filter(m => !m.dead);
-      if ((RUN.braceT | 0) >= g.t - 1 || hasR('anchor') || essB('harpy')) {
+      if ((RUN.braceT | 0) >= g.t - 1 || essB('harpy')) {
         addFloat(P.x, P.y, 'braced', '#c9bcc4');
         log('You brace yourself and the gale howls past.', 'good');
       } else {
@@ -8981,6 +9506,7 @@ function endRun(kind, cause) {
       ['Level', P.lvl],
       ['Slain', RUN.kills],
       ['Relics', RUN.relics.length],
+      ['Ripostes', RUN.ripN | 0],
       ['Embers', `+${e}`]
     ]
   };
@@ -9019,7 +9545,7 @@ function spawnWave() {
   if (w > 1) {
     RUN.emb += (2 + Math.floor(w / 5)) * emMult();
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');
@@ -9468,6 +9994,23 @@ function bump(e, dx, dy) {
   e._bump = { dx, dy, t: now() };
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
+// Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
+// Mana shield, stance and the like) fills it. Full, your next hit adds the meter as a Riposte.
+const guardCap = () => TUNE('guardCap') ?? 20;
+function addGuard(n) {
+  if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
+  const cap = guardCap(),
+    was = P.guard || 0;
+  if (was >= cap) return;
+  P.guard = Math.min(cap, was + n * (1 + 0.25 * relN('gambeson')));
+  const got = Math.floor(P.guard) - Math.floor(was);
+  if (got > 0) addFloat(P.x + 0.35, P.y - 0.55, `+${got} guard`, '#8fb6ff');
+  if (P.guard >= cap) {
+    addBurst(P.x, P.y, '#ffd166', 12);
+    addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
+    log('Your guard is full: your next hit is a Riposte.', 'good');
+  }
+}
 function healP(n) {
   if (!P || P.dead) return;
   const b = P.hp;
@@ -9493,28 +10036,41 @@ function causeOf(src) {
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
+  const real = kind !== 'dot' && msOk(src);
   if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
     addFloat(P.x, P.y, 'block!', '#c9ccd6');
     addBurst(P.x, P.y, '#c9ccd6', 8);
+    addGuard(d);
     return;
   }
   if (kind !== 'dot') {
     if (hasR('aegis') && P.aegis) {
       P.aegis = 0;
-      P.aegisT = 10;
+      P.aegisT = relN('aegis') >= 2 ? 7 : 10;
       addFloat(P.x, P.y, 'blocked', '#5aa0ff');
+      if (real) addGuard(d);
       return;
     }
-    if (hasR('stone')) d = Math.max(0, d - 1);
+    if (hasR('stone')) {
+      if (real && d > 0) addGuard(1);
+      d = Math.max(0, d - 1);
+    }
   }
   if (d <= 0) {
     addFloat(P.x, P.y, '0', '#c9bcc4');
     return;
   }
   if (hasR('gchain') && kind !== 'greedy') d = Math.max(d, Math.round(d * 1.25));
-  if (P.bark > 0) d = Math.max(1, Math.ceil(d / 2));
+  if (P.bark > 0) {
+    const h = Math.max(1, Math.ceil(d / 2));
+    if (real) addGuard(d - h);
+    d = h;
+  }
+  if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.ms > 0 && RUN.turn <= (P.msT || 0) && d > 0 && msOk(src)) {
-    d = Math.max(0, Math.round(d * 0.25));
+    const w = Math.max(0, Math.round(d * 0.25));
+    addGuard(d - w);
+    d = w;
     P.ms--;
     P.msB = (P.msB | 0) + 1;
     if (P.cls === 'pyro' && (P.perks.award || P.msB % 2 === 0) && P.charges < maxCh()) {
@@ -9536,6 +10092,10 @@ function hurtP(d, src, kind) {
       P.rageGain = RUN.turn;
       addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
     }
+  }
+  if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
+    P.veng = 1;
+    addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
   }
   P.hp -= d;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b');
@@ -9560,13 +10120,22 @@ function hurtP(d, src, kind) {
     }
     if (hasR('phoenix') && !P.phoenixUsed) {
       P.phoenixUsed = 1;
-      P.hp = Math.ceil(P.mhp / 2);
-      FX.shake = 10;
+      P.hp = P.mhp;
+      P.reborn = RUN.turn + 5;
+      FX.shake = 12;
+      FX.flash = { t: now(), c: '#ffcf5a' };
       addBurst(P.x, P.y, '#f5d04a', 40);
       addBurst(P.x, P.y, '#ff8a3d', 30);
       FX.rise = { x: P.x, y: P.y, t: now() };
-      banner('REBORN', 'The phoenix feather burns away and you rise with half your health.', '#ffcf5a');
-      log('PHOENIX FEATHER: it burns away and you rise again with half your health.', 'good');
+      banner(
+        'REBORN',
+        'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
+        '#ffcf5a'
+      );
+      log(
+        'PHOENIX FEATHER: you rise again with full health. For 5 turns you deal double damage and take half.',
+        'good'
+      );
       return;
     }
     P.hp = 0;
@@ -9612,6 +10181,23 @@ function stunMon(m, n) {
   m.sres = MON[m.t].boss ? 8 : 4;
   return true;
 }
+// Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
+function riposte(m) {
+  const b = Math.round(P.guard) + 5 * relN('gauntlet');
+  P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
+  RUN.ripN = (RUN.ripN | 0) + 1;
+  RUN.ripD = (RUN.ripD | 0) + b;
+  FX.shake = Math.max(FX.shake, 12);
+  FX.flash = { t: now(), c: '#ffd166' };
+  addBurst(m.x, m.y, '#ffd166', 30);
+  addBurst(P.x, P.y, '#8fb6ff', 16);
+  addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166');
+  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  if (hasR('breaker'))
+    for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
+      damageMon(o, b, false, 'blast');
+  return b;
+}
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
   if (m.inv) {
@@ -9644,6 +10230,22 @@ function damageMon(m, d, crit, kind) {
       d = Math.round(d * 1.5);
       m.markB = 0;
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
+    }
+  }
+  if (MARKK[kind] && d > 0) {
+    if (P.veng) {
+      d = Math.round(d * (1 + 0.5 * relN('vengeance')));
+      P.veng = 0;
+      addFloat(m.x, m.y - 0.4, 'vengeance!', '#ff5a5a');
+    }
+    if ((P.guard || 0) >= guardCap()) d += riposte(m);
+    if (hasR('execoin') && m.st !== 'statue') {
+      if (MON[m.t].boss) {
+        if (m.hp <= m.mhp * 0.25) d *= 2;
+      } else if (m.hp - d > 0 && m.hp - d <= m.mhp * 0.25) {
+        d = m.hp;
+        addFloat(m.x, m.y - 0.4, 'executed', '#ffb02e');
+      }
     }
   }
   if (P.blust > 0 && (kind === 'melee' || kind === 'ability') && d > 0) {
@@ -9683,7 +10285,7 @@ function damageMon(m, d, crit, kind) {
           ? '#7ee06a'
           : '#f2e7d4'
   );
-  if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(3);
+  if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(2 * relN('bloodgem'));
   if (m.hp <= 0) {
     if (canSubdue(m, kind)) {
       subdue(m);
@@ -9762,8 +10364,15 @@ function killMon(m) {
     }
   }
   if (hasR('chalice') && ((el && !m.norew) || B.boss)) {
-    P.hp += gainMhp(3);
+    P.hp += gainMhp(2 * relN('chalice'));
   }
+  if (el && !m.norew && hasR('quiver')) beltAdd('knives', 2);
+  if (m.burn > 0 && hasR('emberheart'))
+    for (const o of RUN.mons)
+      if (!o.dead && o !== m && cheb(o, m) === 1) {
+        o.burn = Math.max(o.burn || 0, 3);
+        addBurst(o.x, o.y, '#ff8a3d', 6);
+      }
   if (B.spores) explode(m, true);
   if (B.pyre) {
     const dd = 4 + Math.round(RUN.floor * 0.8);
@@ -9896,7 +10505,7 @@ function killMon(m) {
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
-  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
+  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
     if (R() < 0.12) {
@@ -9937,7 +10546,7 @@ function bossDown(m) {
   RUN.bossAlive = 0;
   feat(m.t);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(META.up.lore ? 4 : 3);
+  const ids = offerRelics(META.up.lore ? 4 : 3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
@@ -9969,17 +10578,18 @@ function gainXP(n) {
 function afterHit(m, d) {
   if (hasR('fang') && !(m.sum && m.wave > 8)) {
     P.fangN = (P.fangN | 0) + 1;
-    if (P.fangN % 2 === 0) healP(1);
+    if (P.fangN % 3 === 0) healP(relN('fang'));
   }
   if (!m.dead) {
-    if (hasR('ember')) m.burn = Math.max(m.burn, 2);
+    if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.15 && stunMon(m, 1)) addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
+    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1))
+      addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
   if (hasR('storm') && RUN.active) {
     RUN.hitN = (RUN.hitN || 0) + 1;
-    if (RUN.hitN % 6 === 0) {
+    if (RUN.hitN % (relN('storm') >= 2 ? 4 : 7) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
         log('Lightning answers your strike!', 'good');
@@ -10000,14 +10610,14 @@ function attackMon(m, dx, dy) {
   const unaware = !m.awake,
     dazed = m.stun > 0;
   m.awake = 1;
-  const hits = hasR('twin') && R() < 0.25 ? 2 : 1;
+  const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
     const crit = back || R() < critP();
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
-    if (hasR('owl') && unaware && h === 0) d = Math.round(d * 1.5);
+    if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
@@ -10033,6 +10643,10 @@ function attackMon(m, dx, dy) {
     }
     damageMon(m, d, crit, 'melee');
     last = d;
+    if (crit && hasR('wyrm'))
+      for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
+        damageMon(o, d, false, 'blast');
+    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
     afterHit(m, d);
     if (brute && !m.dead) stunMon(m, 1);
     if (P.bbite && h === 0) {
@@ -10066,8 +10680,10 @@ function hitP(m) {
   const B = MON[m.t],
     af = m.afx || [];
   bump(m, P.x - m.x, P.y - m.y);
+  const raw = roll(m.atk);
   if (R() < dodgeP()) {
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    addGuard(raw);
     return;
   }
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
@@ -10075,12 +10691,14 @@ function hitP(m) {
     const sh = sharerAtP();
     if (sh) return hitAlly(m, sh);
   }
-  let d = Math.max(1, roll(m.atk) - defP());
+  let d = Math.max(1, raw - defP());
+  addGuard(raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   if (P.stance && d > 0) {
     const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
     d = Math.max(0, d - bl);
+    addGuard(bl);
     if (!m.dead) {
       slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
       addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
@@ -10112,11 +10730,11 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += 2 * P.perks.thorns;
-  if (hasR('spikes')) back += defP();
+  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += 6;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
-    log('Riposte!', 'good');
+    log('Counter!', 'good');
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
@@ -10200,22 +10818,25 @@ function shootP(m, kind) {
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
   });
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
+  const raw = roll(m.atk);
   if (R() < dodgeP()) {
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
+    addGuard(raw);
     return;
   }
   {
     const sh = sharerAtP();
     if (sh) return hitAlly(m, sh);
   }
-  const df = kind === 'hex' ? (hasR('tower') ? defP() : Math.floor(defP() / 2)) : defP();
-  let d = Math.max(1, roll(m.atk) - df);
+  const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
+  let d = Math.max(1, raw - df);
+  addGuard(raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
-  if (kind === 'fire' && RUN.active && !hasR('ward')) {
+  if (kind === 'fire' && RUN.active && !fireproof()) {
     if (!P.burn) log('You catch fire!', 'bad');
     P.burn = Math.max(P.burn, 2);
   }
@@ -11042,8 +11663,10 @@ function endTurn() {
           if (!P.poison) log('Spores fill your lungs.', 'bad');
           P.poison = Math.max(P.poison, hit.poison);
         }
-        hurtP(Math.max(1, hit.d - Math.floor(defP() / 2)), hit.src);
-        if (hit.fire && RUN.active && !hasR('ward')) P.burn = Math.max(P.burn, 2);
+        const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
+        if (msOk(hit.src)) addGuard(hit.d - hd);
+        hurtP(hd, hit.src);
+        if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
         tutEv('warnok');
@@ -11107,7 +11730,7 @@ function endTurn() {
   }
   if (RUN.active && P.burn > 0) {
     P.burn--;
-    if (!hasR('ward')) hurtP(1 + Math.floor(RUN.floor / 3), 'fire', 'dot');
+    if (!fireproof()) hurtP(1 + Math.floor(RUN.floor / 3), 'fire', 'dot');
   }
   if (!RUN.active) {
     renderUI();
@@ -11124,6 +11747,12 @@ function endTurn() {
       addFloat(P.x, P.y, 'aegis ready', '#5aa0ff');
     }
   }
+  // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
+  if (
+    P.guard > 0 &&
+    !RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+  )
+    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 2));
   P.cds = P.cds || [0, 0];
   for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
   if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
@@ -11176,7 +11805,7 @@ function endTurn() {
   if (hasR('censer') && RUN.active)
     for (const m of RUN.mons.slice())
       if (!m.dead && man(m, P) === 1 && m.st !== 'statue' && !m.subdued)
-        damageMon(m, 1 + Math.floor(RUN.floor / 6), false, 'burn');
+        damageMon(m, (1 + Math.floor(RUN.floor / 6)) * relN('censer'), false, 'burn');
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
     P.hp--;
     addFloat(P.x, P.y, '-1', '#c08cff');
@@ -11396,7 +12025,7 @@ function act(dx, dy) {
     const st = trapAt(nx, ny);
     if (st) springTrap(st);
     if (RUN.active) pickup();
-    if (fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+    if (fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
     endTurn();
     return true;
   }
@@ -11405,16 +12034,11 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (hasR('pick') || essB('troll'))) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     FX.shake = Math.max(FX.shake, 6);
-    log(
-      hasR('pick')
-        ? 'You dig through the cracked wall with your pick.'
-        : 'You smash the cracked wall with your bare fists.',
-      'good'
-    );
+    log('You smash the cracked wall with your bare fists.', 'good');
     endTurn();
     return true;
   }
@@ -11440,10 +12064,10 @@ function act(dx, dy) {
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
     log('The lava sears you!', 'bad');
-    if (!hasR('ward')) P.burn = Math.max(P.burn, 2);
+    if (!fireproof()) P.burn = Math.max(P.burn, 2);
     hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
   }
-  if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !hasR('anchor') && !essB('frostfang')) {
+  if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !essB('frostfang')) {
     let k = 0;
     const first = itemAt(P.x, P.y);
     if (first && !isBlock(first)) pickup();
@@ -11492,7 +12116,7 @@ function act(dx, dy) {
     }
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
-  if (RUN.active && fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+  if (RUN.active && fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
   const mire = RUN.active && P.stance;
   if (RUN.active) {
     pickup();
@@ -11547,7 +12171,7 @@ const trapSpot = () =>
     ? 1
     : Math.min(
         0.9,
-        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + (hasR('cat') ? 0.25 : 0) + 0.2 * (META.up.sense || 0)
+        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + 0.2 * (META.up.sense || 0)
       );
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
@@ -11648,13 +12272,26 @@ function itemName(o) {
   if (o.k === 'merchant') return 'A wandering merchant. Walk into her to trade.';
   return '';
 }
+// Gold given in place of a relic: a purse, or a relic you can no longer take another copy of.
+function relicGold(t, why) {
+  const g = purseGold(t);
+  P.gold += g;
+  addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
+  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
+}
 function gainRelic(id, quiet) {
   if (id === 'famine' && RUN && RUN.pack && (RUN.pack.potion | 0) > 3) RUN.pack.potion = 3;
   const r = RL[id];
-  if (!r || hasR(id)) return;
+  if (!r) return;
+  if (r.purse) return relicGold(r.tier);
+  if (!canGain(id)) return relicGold(r.tier, `You cannot carry another ${r.n}.`);
   RUN.relics.push(id);
   if (id === 'troll') {
-    P.hp += gainMhp(15);
+    P.hp += gainMhp(10);
+  }
+  if (id === 'dragon') {
+    P.hp += gainMhp(50);
+    P.burn = 0;
   }
   if (id === 'bpact') loseMhpPct(0.25);
   if (id === 'leech') {
@@ -11666,23 +12303,30 @@ function gainRelic(id, quiet) {
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
     if (id === 'mapr') revealMap();
+    if (id === 'cat' && relN('cat') >= 3)
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
+  }
+  if (r.tier === 'l' && !quiet) {
+    FX.flash = { t: now(), c: TIER.l.col };
+    banner('LEGENDARY', r.n, TIER.l.col);
   }
   if (!quiet) {
     addFloat(P.x, P.y, r.n, '#ffd9a8');
     addBurst(P.x, P.y, '#f5d04a', 14);
   }
-  log(`Relic: ${r.n}. ${r.d}`, 'gold');
+  const n = relN(id);
+  log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
   if (RUN.relics.length >= 6) feat('relics6');
 }
 function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
-      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (hasR('idol') ? 2 : 1)
+      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
     );
     P.gold += v;
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
-    if (hasR('tooth')) healP(2);
+    if (hasR('tooth')) healP(relN('tooth'));
     return true;
   }
   if (o.k === 'relic') {
@@ -12001,7 +12645,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     addBurst(o.x, o.y, '#f5d04a', 20);
     const g = 20 + RUN.floor * 4;
-    P.gold += Math.round(g * (hasR('idol') ? 2 : 1));
+    P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
     if (id) gainRelic(id);
@@ -12024,7 +12668,7 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     const g = ri(6, 12) + RUN.floor * 2;
     P.gold += Math.round(
-      g * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (hasR('idol') ? 2 : 1)
+      g * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
     );
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');
@@ -12218,7 +12862,7 @@ function finishCast(slot, id) {
   freeCast = false;
   const rf = castRefund;
   castRefund = false;
-  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.2;
+  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
     log(`The echo stone hums: ${A.n} is ready again.`, 'good');
@@ -13749,7 +14393,7 @@ function cast(id, t) {
       );
       gainXP(MON.cerberus.xp);
       feat('goodboy');
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       return true;
     }
@@ -13810,6 +14454,14 @@ function usePack(k) {
   cancelWalk();
   if (!RUN.pack[k]) {
     log(`You have no ${PK[k].n.toLowerCase()}.`, 'info');
+    return;
+  }
+  if (
+    k === 'potion' &&
+    hasR('mask') &&
+    RUN.mons.some(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue')
+  ) {
+    log('The berserk mask will not let you drink with a foe next to you.', 'bad');
     return;
   }
   if (k === 'potion') tutEv('flask');
@@ -14069,7 +14721,11 @@ function useAimedItem(k, t) {
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
     if (kc) P.smoke = 0;
-    const d = Math.max(1, Math.round(atkP() * 1.5 * dmgMul(m) * (kc ? 2 : 1)) - Math.floor((m.def || 0) / 2));
+    const d = Math.max(
+      1,
+      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? 2 : 1)) -
+        Math.floor((m.def || 0) / 2)
+    );
     m.awake = 1;
     log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
     damageMon(m, d, kc, 'knife');
@@ -14084,7 +14740,7 @@ function useAimedItem(k, t) {
 // ==== js/player/walk.js ====
 /* ---------- auto walk ---------- */
 function pathTo(tx, ty, risk, flat) {
-  const iceOn = !flat && !hasR('anchor') && !essB('frostfang') && fstyle.indexOf(10) >= 0;
+  const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
   const N = MW * MH,
     dist = new Int32Array(N).fill(1e9),
     prev = new Int32Array(N).fill(-1),
@@ -14300,12 +14956,21 @@ function closeModal() {
   renderUI();
   if (!modal) tutDraw();
 }
+// "Rare, you have 1 of 2" style label for a relic offer.
+function relicTag(id) {
+  const r = RL[id];
+  if (!r || !r.tier) return '';
+  const n = relN(id),
+    T = TIER[r.tier];
+  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
+}
 function relicCard(id, i, attr) {
   const r = RL[id];
-  return `<button type="button" class="choice" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></button>`;
+  const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
-  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id));
+  const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
     return;
@@ -14316,7 +14981,7 @@ function openRelicChoice() {
   );
 }
 function pickRelic(i) {
-  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id)),
+  const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
   RUN.relicOpts = null;
@@ -14407,7 +15072,7 @@ function pickPerk(i) {
 }
 
 // ==== js/ui/shop.js ====
-const disc = () => (hasR('idol') ? 0.8 : 1) * (1 - 0.1 * (META.up.barter || 0));
+const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1) * (1 - 0.1 * (META.up.barter || 0));
 const INC = {
   potion: 0.15,
   flame: 0.15,
@@ -14480,19 +15145,20 @@ function stockOf() {
   if (!shopObj.stock) shopObj.stock = mkStock();
   return shopObj.stock;
 }
-const relicPrice = () => Math.round((140 + RUN.floor * 12) * disc());
+const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
+const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
 function openShop(o) {
   shopObj = o;
   openModal('shop', '');
   renderShop();
 }
 function renderShop() {
-  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !hasR(id)),
-    rp = relicPrice();
+  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !RL[id].purse && canGain(id));
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
-      const r = RL[id];
-      return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>Relic: ${r.n}</b><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+      const r = RL[id],
+        rp = relicPrice(id);
+      return `<div class="srow"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
     })
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -14597,19 +15263,24 @@ function buyCursed(id, hp) {
   renderUI();
 }
 function buyRelic(id) {
-  const rp = relicPrice();
-  if (!RL[id] || hasR(id) || P.gold < rp) return;
+  const rp = relicPrice(id);
+  if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
   P.gold -= rp;
   gainRelic(id);
   saveRun();
   renderShop();
   renderUI();
 }
-const altarGold = () => Math.round((50 + RUN.floor * 8) * disc());
+const altarGold = () =>
+  Math.round(
+    (50 + RUN.floor * 8) *
+      (altarObj && RL[altarObj.relic] && RL[altarObj.relic].tier === 'l' ? 2 : 1) *
+      disc()
+  );
 function openAltar(o) {
   altarObj = o;
-  if (!RL[o.relic] || hasR(o.relic)) {
-    const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [])[0];
+  if (!RL[o.relic] || RL[o.relic].purse || !canGain(o.relic)) {
+    const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0];
     if (!id) {
       o.used = 1;
       log('The altar is cold. It has nothing left to offer you.', 'info');
@@ -14623,7 +15294,7 @@ function openAltar(o) {
     g = altarGold();
   openModal(
     'altar',
-    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
+    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
   );
 }
 function acceptAltar() {
@@ -14646,6 +15317,18 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '6.5',
+    t: 'Guard and Glory',
+    l: [
+      '<b>Relics come in three tiers.</b> <b>Common</b> relics are smaller than before and stack: every copy adds its effect again, up to a cap (Whetted edge: +1 attack per copy, up to 5). <b>Rare</b> relics shape a build and stack up to twice. <b>Legendary</b> relics are one of a kind and much stronger, and you will find one or two in a good run. Boss rewards lean rare and legendary. When a tier has nothing left for you, you get a purse of gold instead. The side panel shows each relic once with its count, and the tier by colour.',
+      "<b>New legendaries</b>: <b>Executioner's coin</b> (foes at 25% health or less die to any hit), <b>Dragon heart</b> (+5 attack, +4 defense, +50 max health, you cannot catch fire) and <b>Wyrm's eye</b> (+20% critical chance, criticals also hit every foe next to the target). <b>Phoenix feather</b> is legendary now: you rise with full health and for 5 turns deal double damage and take half. Hourglass is legendary too.",
+      "<b>New relics</b>: Cruel irons, Duelist's glove, Pilgrim's sandals and Quiver (common); Hexward amulet (Tower shield's hex blocking, now its own rare relic), Vengeance idol, Miser's ring, Ember heart and Bone dice (rare); Berserk mask and Usurer's ledger (cursed). <b>Miner's pick and Iron anchor are gone</b>: if you unlocked the pick, you get its 50 embers back.",
+      "Retuned relics, per copy: Cat's eye +1 lantern radius (up to 3; with 3 you see the stairs on arrival), Alchemist's kit +20% flask healing (the extra flask needs 2 copies), Stoneskin one copy only, Lucky coin +5% critical and dodge, Troll heart +10 max health, Golden idol +25% gold, Vampire fang heals on every 3rd hit. Every relic's text says what one copy does.",
+      "<b>Guard meter</b>, the blue bar under your XP: every point of damage you avoid from an enemy attack fills it. A dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield, Iron stance and Shield block count what they soak. Hazards and traps never count. At 20 your next hit adds all of it as a <b>Riposte</b>, with a flash. It drains when no foe is in sight. New relics feed it: Padded gambeson and Reprisal gauntlet (common), Oath ring and Breaker's buckle (rare). The end-of-run summary counts your Ripostes.",
+      'The knight perk Riposte is renamed <b>Counter</b>, so it is not confused with the Guard meter.'
+    ]
+  },
   {
     v: '6.4',
     t: 'The Headsman',
@@ -15111,7 +15794,7 @@ function openHelp() {
 </div>
 <p>Every hero carries a <b>signature ability</b> (Q) and one more you pick at camp (E). On the stairs down to floor 5 you choose one of two <b>paths</b> for your signature ability, such as Warden or Executioner for the Knight. The path lasts the rest of the run, changes how the ability works, and some perks only show up on one path.</p>
 <p>Ten floors in three regions lead down to the Hollow King. A guardian waits at the end of each region and keeps the stairs sealed: beat it to choose a relic. Red or green tiles mark an attack about to land; the number is how many moves you have left to step off.</p>
-<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p>
+<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p><p><b>Relics</b> come in three tiers. Common ones are small and stack: every copy adds its effect again, up to a cap. Rare ones shape a build and stack up to twice. Legendary ones are one of a kind and rarely found. When a tier has nothing left for you, you get gold instead.</p><p><b>Guard</b>: every point of damage you avoid from an enemy attack fills the blue bar under your XP: a dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield and stances count what they soak. Hazards and traps do not count. At 20 your next hit adds it all as a <b>Riposte</b>. The bar drains when no foe is in sight.</p>
 <p>Monsters sleep, wander or stand guard. Awake ones spot you when they have a clear line to you within 7 tiles. Break line of sight and a hunter goes to where it last saw you, searches for a few turns (a ? over its head), then gives up and goes home. Wait around a corner to ambush whatever follows.</p>
 <p>Special rooms: a sealed chamber drops bars over its doors when you enter and lets you out after two waves, with a reward. A vent-scarred hall flares every third turn: the marked tiles burn after your next move. A guarded vault holds a relic, and its statues come alive when you take it. Exploding monsters mark the ground around them first, so you have one move to step clear.</p>
 <p>Puzzle rooms: in a boulder vault, push the boulder onto the pressure plate to open the barred corner; if it gets stuck, the blue rune rolls it back. A weighing room needs a crate on each plate. In a rune chamber, read the stone tablet and step on the three runes in that order. On an ember island, push a crate into the lava to make a bridge.</p>
@@ -15192,16 +15875,14 @@ function campHTML() {
   } else if (campTab === 'relics') {
     const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
       nrm = RELICS.filter(r => !r.cursed).length;
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool.</p><div class="codex">${RELICS.filter(
-      r => !r.cursed
-    )
-      .map(r => {
-        const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
-        return `<div class="rc${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
-      })
-      .join(
-        ''
-      )}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    const tierList = t =>
+      RELICS.filter(r => r.tier === t)
+        .map(r => {
+          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
+          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
+        })
+        .join('');
+    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(
@@ -15650,6 +16331,15 @@ function renderUI() {
   $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health`;
   $('#xpFill').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#xpTxt').textContent = `${P.xp} / ${need(P.lvl)} XP`;
+  {
+    const g = Math.floor(P.guard || 0),
+      cap = guardCap(),
+      gb = $('#guardBar');
+    $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
+    $('#guardTxt').textContent =
+      g >= cap ? `Riposte ready: +${g + 5 * relN('gauntlet')}` : `Guard ${g} / ${cap}`;
+    gb.classList.toggle('full', g >= cap);
+  }
   const stats = [
     ['Attack', atkP()],
     ['Defense', defP()],
@@ -15670,11 +16360,12 @@ function renderUI() {
   $('#abP').textContent = C.pas;
   paintSlots($('#pack'));
   $('#relics').innerHTML = RUN.relics.length
-    ? RUN.relics
+    ? relicIds()
         .map(id => {
-          const r = RL[id];
+          const r = RL[id],
+            n = relN(id);
           return r
-            ? `<span class="rel" title="${r.n}: ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}</span>`
+            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
             : '';
         })
         .join('')
@@ -15730,6 +16421,8 @@ function renderUI() {
       `<span class="tag${P.aegis ? '' : ' warn'}">Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}</span>`
     );
   if (hasR('phoenix') && !P.phoenixUsed) st.push('<span class="tag">Phoenix ready</span>');
+  if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
+  if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
@@ -15822,11 +16515,12 @@ function openHero() {
   const C = CLASSES[P.cls],
     bi = bioNow();
   const rel =
-    RUN.relics
+    relicIds()
       .map(id => {
-        const r = RL[id];
+        const r = RL[id],
+          n = relN(id);
         return r
-          ? `<div class="hrow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d}</div></div></div>`
+          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${r.d}</div></div></div>`
           : '';
       })
       .join('') ||
@@ -17490,6 +18184,19 @@ if (TESTMODE)
     makePetT: makePet,
     damageMonT: damageMon,
     hidPT: () => hidP(),
+    offerRelicsT: offerRelics,
+    RELICST: () => RELICS,
+    relNT: relN,
+    guardCapT: () => guardCap(),
+    statT: () => ({
+      atk: atkP(),
+      def: defP(),
+      crit: critP(),
+      dodge: dodgeP(),
+      vis: visP(),
+      flask: flaskHeal(),
+      mhp: P.mhp
+    }),
     beltAddT: beltAdd,
     useSlotT: useSlot,
     doSwapT: doSwap,

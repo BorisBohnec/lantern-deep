@@ -755,7 +755,7 @@ const PERKS = [
   {
     id: 'riposte',
     cls: 'knight',
-    n: 'Riposte',
+    n: 'Counter',
     d: 'When a foe hits you in melee, 30% chance to strike straight back.',
     max: 1
   },

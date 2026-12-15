@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '6.5',
+    t: 'Guard and Glory',
+    l: [
+      '<b>Relics come in three tiers.</b> <b>Common</b> relics are smaller than before and stack: every copy adds its effect again, up to a cap (Whetted edge: +1 attack per copy, up to 5). <b>Rare</b> relics shape a build and stack up to twice. <b>Legendary</b> relics are one of a kind and much stronger, and you will find one or two in a good run. Boss rewards lean rare and legendary. When a tier has nothing left for you, you get a purse of gold instead. The side panel shows each relic once with its count, and the tier by colour.',
+      "<b>New legendaries</b>: <b>Executioner's coin</b> (foes at 25% health or less die to any hit), <b>Dragon heart</b> (+5 attack, +4 defense, +50 max health, you cannot catch fire) and <b>Wyrm's eye</b> (+20% critical chance, criticals also hit every foe next to the target). <b>Phoenix feather</b> is legendary now: you rise with full health and for 5 turns deal double damage and take half. Hourglass is legendary too.",
+      "<b>New relics</b>: Cruel irons, Duelist's glove, Pilgrim's sandals and Quiver (common); Hexward amulet (Tower shield's hex blocking, now its own rare relic), Vengeance idol, Miser's ring, Ember heart and Bone dice (rare); Berserk mask and Usurer's ledger (cursed). <b>Miner's pick and Iron anchor are gone</b>: if you unlocked the pick, you get its 50 embers back.",
+      "Retuned relics, per copy: Cat's eye +1 lantern radius (up to 3; with 3 you see the stairs on arrival), Alchemist's kit +20% flask healing (the extra flask needs 2 copies), Stoneskin one copy only, Lucky coin +5% critical and dodge, Troll heart +10 max health, Golden idol +25% gold, Vampire fang heals on every 3rd hit. Every relic's text says what one copy does.",
+      "<b>Guard meter</b>, the blue bar under your XP: every point of damage you avoid from an enemy attack fills it. A dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield, Iron stance and Shield block count what they soak. Hazards and traps never count. At 20 your next hit adds all of it as a <b>Riposte</b>, with a flash. It drains when no foe is in sight. New relics feed it: Padded gambeson and Reprisal gauntlet (common), Oath ring and Breaker's buckle (rare). The end-of-run summary counts your Ripostes.",
+      'The knight perk Riposte is renamed <b>Counter</b>, so it is not confused with the Guard meter.'
+    ]
+  },
+  {
     v: '6.4',
     t: 'The Headsman',
     l: [

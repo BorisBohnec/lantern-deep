@@ -14,7 +14,7 @@ function openHelp() {
 </div>
 <p>Every hero carries a <b>signature ability</b> (Q) and one more you pick at camp (E). On the stairs down to floor 5 you choose one of two <b>paths</b> for your signature ability, such as Warden or Executioner for the Knight. The path lasts the rest of the run, changes how the ability works, and some perks only show up on one path.</p>
 <p>Ten floors in three regions lead down to the Hollow King. A guardian waits at the end of each region and keeps the stairs sealed: beat it to choose a relic. Red or green tiles mark an attack about to land; the number is how many moves you have left to step off.</p>
-<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p>
+<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p><p><b>Relics</b> come in three tiers. Common ones are small and stack: every copy adds its effect again, up to a cap. Rare ones shape a build and stack up to twice. Legendary ones are one of a kind and rarely found. When a tier has nothing left for you, you get gold instead.</p><p><b>Guard</b>: every point of damage you avoid from an enemy attack fills the blue bar under your XP: a dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield and stances count what they soak. Hazards and traps do not count. At 20 your next hit adds it all as a <b>Riposte</b>. The bar drains when no foe is in sight.</p>
 <p>Monsters sleep, wander or stand guard. Awake ones spot you when they have a clear line to you within 7 tiles. Break line of sight and a hunter goes to where it last saw you, searches for a few turns (a ? over its head), then gives up and goes home. Wait around a corner to ambush whatever follows.</p>
 <p>Special rooms: a sealed chamber drops bars over its doors when you enter and lets you out after two waves, with a reward. A vent-scarred hall flares every third turn: the marked tiles burn after your next move. A guarded vault holds a relic, and its statues come alive when you take it. Exploding monsters mark the ground around them first, so you have one move to step clear.</p>
 <p>Puzzle rooms: in a boulder vault, push the boulder onto the pressure plate to open the barred corner; if it gets stuck, the blue rune rolls it back. A weighing room needs a crate on each plate. In a rune chamber, read the stone tablet and step on the three runes in that order. On an ember island, push a crate into the lava to make a bridge.</p>
@@ -95,16 +95,14 @@ function campHTML() {
   } else if (campTab === 'relics') {
     const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
       nrm = RELICS.filter(r => !r.cursed).length;
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool.</p><div class="codex">${RELICS.filter(
-      r => !r.cursed
-    )
-      .map(r => {
-        const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
-        return `<div class="rc${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
-      })
-      .join(
-        ''
-      )}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    const tierList = t =>
+      RELICS.filter(r => r.tier === t)
+        .map(r => {
+          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
+          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
+        })
+        .join('');
+    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(

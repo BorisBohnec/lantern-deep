@@ -40,13 +40,26 @@ function itemName(o) {
   if (o.k === 'merchant') return 'A wandering merchant. Walk into her to trade.';
   return '';
 }
+// Gold given in place of a relic: a purse, or a relic you can no longer take another copy of.
+function relicGold(t, why) {
+  const g = purseGold(t);
+  P.gold += g;
+  addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
+  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
+}
 function gainRelic(id, quiet) {
   if (id === 'famine' && RUN && RUN.pack && (RUN.pack.potion | 0) > 3) RUN.pack.potion = 3;
   const r = RL[id];
-  if (!r || hasR(id)) return;
+  if (!r) return;
+  if (r.purse) return relicGold(r.tier);
+  if (!canGain(id)) return relicGold(r.tier, `You cannot carry another ${r.n}.`);
   RUN.relics.push(id);
   if (id === 'troll') {
-    P.hp += gainMhp(15);
+    P.hp += gainMhp(10);
+  }
+  if (id === 'dragon') {
+    P.hp += gainMhp(50);
+    P.burn = 0;
   }
   if (id === 'bpact') loseMhpPct(0.25);
   if (id === 'leech') {
@@ -58,23 +71,30 @@ function gainRelic(id, quiet) {
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
     if (id === 'mapr') revealMap();
+    if (id === 'cat' && relN('cat') >= 3)
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
+  }
+  if (r.tier === 'l' && !quiet) {
+    FX.flash = { t: now(), c: TIER.l.col };
+    banner('LEGENDARY', r.n, TIER.l.col);
   }
   if (!quiet) {
     addFloat(P.x, P.y, r.n, '#ffd9a8');
     addBurst(P.x, P.y, '#f5d04a', 14);
   }
-  log(`Relic: ${r.n}. ${r.d}`, 'gold');
+  const n = relN(id);
+  log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
   if (RUN.relics.length >= 6) feat('relics6');
 }
 function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
-      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (hasR('idol') ? 2 : 1)
+      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
     );
     P.gold += v;
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
-    if (hasR('tooth')) healP(2);
+    if (hasR('tooth')) healP(relN('tooth'));
     return true;
   }
   if (o.k === 'relic') {
@@ -393,7 +413,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     addBurst(o.x, o.y, '#f5d04a', 20);
     const g = 20 + RUN.floor * 4;
-    P.gold += Math.round(g * (hasR('idol') ? 2 : 1));
+    P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
     if (id) gainRelic(id);
@@ -416,7 +436,7 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     const g = ri(6, 12) + RUN.floor * 2;
     P.gold += Math.round(
-      g * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (hasR('idol') ? 2 : 1)
+      g * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
     );
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');

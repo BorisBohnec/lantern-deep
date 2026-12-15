@@ -61,12 +61,21 @@ function closeModal() {
   renderUI();
   if (!modal) tutDraw();
 }
+// "Rare, you have 1 of 2" style label for a relic offer.
+function relicTag(id) {
+  const r = RL[id];
+  if (!r || !r.tier) return '';
+  const n = relN(id),
+    T = TIER[r.tier];
+  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
+}
 function relicCard(id, i, attr) {
   const r = RL[id];
-  return `<button type="button" class="choice" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span><span>${r.d}</span></button>`;
+  const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
-  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id));
+  const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
     return;
@@ -77,7 +86,7 @@ function openRelicChoice() {
   );
 }
 function pickRelic(i) {
-  const ids = (RUN.relicOpts || []).filter(id => RL[id] && !hasR(id)),
+  const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
   RUN.relicOpts = null;

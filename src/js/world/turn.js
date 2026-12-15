@@ -29,8 +29,10 @@ function endTurn() {
           if (!P.poison) log('Spores fill your lungs.', 'bad');
           P.poison = Math.max(P.poison, hit.poison);
         }
-        hurtP(Math.max(1, hit.d - Math.floor(defP() / 2)), hit.src);
-        if (hit.fire && RUN.active && !hasR('ward')) P.burn = Math.max(P.burn, 2);
+        const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
+        if (msOk(hit.src)) addGuard(hit.d - hd);
+        hurtP(hd, hit.src);
+        if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
         tutEv('warnok');
@@ -94,7 +96,7 @@ function endTurn() {
   }
   if (RUN.active && P.burn > 0) {
     P.burn--;
-    if (!hasR('ward')) hurtP(1 + Math.floor(RUN.floor / 3), 'fire', 'dot');
+    if (!fireproof()) hurtP(1 + Math.floor(RUN.floor / 3), 'fire', 'dot');
   }
   if (!RUN.active) {
     renderUI();
@@ -111,6 +113,12 @@ function endTurn() {
       addFloat(P.x, P.y, 'aegis ready', '#5aa0ff');
     }
   }
+  // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
+  if (
+    P.guard > 0 &&
+    !RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+  )
+    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 2));
   P.cds = P.cds || [0, 0];
   for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
   if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
@@ -163,7 +171,7 @@ function endTurn() {
   if (hasR('censer') && RUN.active)
     for (const m of RUN.mons.slice())
       if (!m.dead && man(m, P) === 1 && m.st !== 'statue' && !m.subdued)
-        damageMon(m, 1 + Math.floor(RUN.floor / 6), false, 'burn');
+        damageMon(m, (1 + Math.floor(RUN.floor / 6)) * relN('censer'), false, 'burn');
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
     P.hp--;
     addFloat(P.x, P.y, '-1', '#c08cff');
@@ -383,7 +391,7 @@ function act(dx, dy) {
     const st = trapAt(nx, ny);
     if (st) springTrap(st);
     if (RUN.active) pickup();
-    if (fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+    if (fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
     endTurn();
     return true;
   }
@@ -392,16 +400,11 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (hasR('pick') || essB('troll'))) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     FX.shake = Math.max(FX.shake, 6);
-    log(
-      hasR('pick')
-        ? 'You dig through the cracked wall with your pick.'
-        : 'You smash the cracked wall with your bare fists.',
-      'good'
-    );
+    log('You smash the cracked wall with your bare fists.', 'good');
     endTurn();
     return true;
   }
@@ -427,10 +430,10 @@ function act(dx, dy) {
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
     log('The lava sears you!', 'bad');
-    if (!hasR('ward')) P.burn = Math.max(P.burn, 2);
+    if (!fireproof()) P.burn = Math.max(P.burn, 2);
     hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
   }
-  if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !hasR('anchor') && !essB('frostfang')) {
+  if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !essB('frostfang')) {
     let k = 0;
     const first = itemAt(P.x, P.y);
     if (first && !isBlock(first)) pickup();
@@ -479,7 +482,7 @@ function act(dx, dy) {
     }
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
-  if (RUN.active && fstyle[I(P.x, P.y)] === 9 && !hasR('anchor')) RUN.mud = I(P.x, P.y);
+  if (RUN.active && fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
   const mire = RUN.active && P.stance;
   if (RUN.active) {
     pickup();
@@ -534,7 +537,7 @@ const trapSpot = () =>
     ? 1
     : Math.min(
         0.9,
-        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + (hasR('cat') ? 0.25 : 0) + 0.2 * (META.up.sense || 0)
+        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + 0.2 * (META.up.sense || 0)
       );
 function monTrap(m) {
   const t = trapAt(m.x, m.y);

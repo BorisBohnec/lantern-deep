@@ -173,7 +173,7 @@ function finishCast(slot, id) {
   freeCast = false;
   const rf = castRefund;
   castRefund = false;
-  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.2;
+  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
     log(`The echo stone hums: ${A.n} is ready again.`, 'good');
@@ -1704,7 +1704,7 @@ function cast(id, t) {
       );
       gainXP(MON.cerberus.xp);
       feat('goodboy');
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       return true;
     }

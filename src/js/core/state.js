@@ -77,6 +77,16 @@ const canDescend = () =>
   RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
 const occupied = (x, y) => (P.x === x && P.y === y) || !!monAt(x, y) || !!allyAt(x, y) || blockAt(x, y);
 const hasR = id => !!(RUN && RUN.relics && RUN.relics.indexOf(id) >= 0);
+// relN(id): copies of a relic you carry (relics stack up to RL[id].max).
+const relN = id => {
+  if (!RUN || !RUN.relics) return 0;
+  let n = 0;
+  for (const x of RUN.relics) if (x === id) n++;
+  return n;
+};
+// Each relic you carry once, in the order you first got it (RUN.relics holds one entry per copy).
+const relicIds = () => (RUN && RUN.relics ? RUN.relics.filter((id, i, a) => a.indexOf(id) === i) : []);
+const canGain = id => !!RL[id] && (!!RL[id].purse || relN(id) < (RL[id].max || 1));
 const gainMhp = n => {
   const v = Math.max(1, Math.round(n * (P.hpMul || 1)));
   P.mhp += v;
@@ -89,9 +99,11 @@ const loseMhp = n => {
   return n;
 };
 const potCap = () => (hasR('famine') ? 3 : 9);
+// Ward stone and Dragon heart keep you from catching fire.
+const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.1 * (P.perks.alch | 0)) * (hasR('kit') ? 1.5 : 1) * (hasR('leech') ? 0.5 : 1)
+    (P.mhp * 0.28 + 4) * (1 + 0.1 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
   );
 const loseMhpPct = f => {
   P.hpMul = (P.hpMul || 1) * (1 - f);
@@ -117,31 +129,33 @@ function defP() {
       2,
       RUN.allies.filter(a => !a.dead && !a.pet).reduce((v, a) => v + (a.champ ? 2 : 1), 0)
     );
-  if (hasR('tower')) d += 2;
+  d += relN('tower');
+  if (hasR('dragon')) d += 4;
   if (hasR('thornc')) d -= 2;
   if (hasR('famine')) d += 2;
-  if (hasR('anchor')) d += 1;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
   return Math.max(0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
-  if (hasR('whet')) a += 2;
+  a += relN('whet');
+  if (hasR('dragon')) a += 5;
+  if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
   const df = defP();
-  a += Math.floor(df * ((P.cls === 'knight' ? 0.5 : 0) + (hasR('bulwark') ? 0.5 : 0)));
+  a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
-  if (hasR('torc')) a += Math.floor(miss * 10);
-  if (hasR('bloodlust')) a += RUN.floorKills || 0;
+  if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
+  if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
   if (hasR('famine')) a += 2;
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
-  if (hasR('medal')) a += Math.floor((RUN.relics || []).length / 4);
+  if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
     const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
-    if (hasR('banner')) a += adj;
+    if (hasR('banner')) a += adj * relN('banner');
     if (P.perks.brawler && adj >= 2) a += 2;
   }
   return a;
@@ -175,7 +189,10 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
   wrathM() *
   (hasR('glass') ? 1.6 : 1) *
-  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1.5 : 1) *
+  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
+  (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
+  ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
+  (P && P.reborn > (RUN ? RUN.turn : 0) ? 2 : 1) *
   (P &&
   P.cls === 'tamer' &&
   m &&
@@ -183,22 +200,29 @@ const dmgMul = m =>
   (RUN.allies || []).some(a => a.pet && !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y))
     ? 1.25
     : 1);
-const grim = () => (hasR('grimoire') ? 1.5 : 1);
-const critP = () => P.crit + (hasR('lucky') ? 0.1 : 0) + (hasR('bpact') ? 0.1 : 0) + (hasR('die') ? 0.25 : 0);
+// Duelist's glove (one foe next to you) and Berserk mask (two or more).
+const adjMul = () => {
+  const n = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue' && !m.subdued).length;
+  return (n === 1 ? 1 + 0.1 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
+};
+const grim = () => 1 + 0.25 * relN('grimoire');
+const critP = () =>
+  P.crit +
+  0.05 * relN('lucky') +
+  (hasR('wyrm') ? 0.2 : 0) +
+  (hasR('bpact') ? 0.1 : 0) +
+  (hasR('die') ? 0.25 : 0);
 const dodgeP = () =>
   Math.min(
     0.6,
-    P.dodge +
-      (hasR('lucky') ? 0.1 : 0) +
-      (hasR('veil') ? 0.2 : 0) +
-      (hasR('cloak') && P.hp > P.mhp / 2 ? 0.12 : 0)
+    P.dodge + 0.05 * relN('lucky') + (hasR('veil') ? 0.2 : 0) + (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
     2,
     P.vis +
       (essB('bat') ? 1 : 0) +
-      (hasR('cat') ? 2 : 0) -
+      relN('cat') -
       (curse('dim') ? 2 : 0) -
       (hasR('veil') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
@@ -256,22 +280,48 @@ const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');
 const visibleCount = () => RUN.mons.filter(m => vis[I(m.x, m.y)]).length;
-const relicPool = () =>
-  RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) && !hasR(r.id)).map(
-    r => r.id
-  );
+// Relics of one tier that can still drop: unlocked, and fewer copies than the cap.
+const relicPool = t =>
+  RELICS.filter(
+    r =>
+      !r.cursed &&
+      (!t || r.tier === t) &&
+      (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
+      relN(r.id) < (r.max || 1)
+  ).map(r => r.id);
+// Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
+const rollTier = o => {
+  const x = R(),
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)),
+    r = o && o.boss ? 0.45 : 0.25;
+  return x < l ? 'l' : x < l + r ? 'r' : 'c';
+};
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
         o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
       )
     : [];
-const offerRelics = (n, ex) => {
-  const no = new Set(floorOffers().concat(ex || []));
-  return shuffle(relicPool().filter(id => !no.has(id))).slice(0, n);
+// n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
+// unless o.noPurse (merchants and altars), which falls back to the nearest tier that still has relics.
+const offerRelics = (n, ex, o) => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < n; k++) {
+    const t = rollTier(o);
+    let pool = shuffle(relicPool(t).filter(id => !no.has(id) && out.indexOf(id) < 0));
+    if (!pool.length && o && o.noPurse)
+      for (const t2 of { c: ['r', 'l'], r: ['c', 'l'], l: ['r', 'c'] }[t]) {
+        pool = shuffle(relicPool(t2).filter(id => !no.has(id) && out.indexOf(id) < 0));
+        if (pool.length) break;
+      }
+    if (pool.length) out.push(pool[0]);
+    else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
 };
-const BLOOD_NO = ['troll', 'glass', 'chalice'];
+const BLOOD_NO = ['troll', 'glass', 'chalice', 'sandals', 'dragon'];
 const mkAltar = () => {
   const kind = R() < 0.5 ? 'blood' : 'gold';
-  return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [])[0] };
+  return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0] };
 };

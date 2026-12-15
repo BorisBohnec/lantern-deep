@@ -421,6 +421,68 @@ header button {
 .bar.xp b {
   line-height: 18px;
 }
+.bar.guard {
+  height: 16px;
+}
+.bar.guard span {
+  background: linear-gradient(#8fb6ff, #4a6fc0);
+}
+.bar.guard b {
+  font-size: 12px;
+  line-height: 14px;
+}
+.bar.guard.full {
+  border-color: #ffd166;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.55);
+}
+.bar.guard.full span {
+  background: linear-gradient(#ffe29a, #e0a92e);
+}
+/* relic tiers */
+.tier {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tc, #c9bcc4);
+}
+.t-c {
+  --tc: #c9bcc4;
+}
+.t-r {
+  --tc: #5aa0ff;
+}
+.t-l {
+  --tc: #ffb02e;
+}
+.t-x {
+  --tc: #b04ae0;
+}
+.choice.t-r,
+.choice.t-l,
+.choice.t-x {
+  border-color: var(--tc);
+}
+.choice.t-l {
+  box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
+}
+.rel.t-r,
+.rel.t-l,
+.rel.t-x {
+  border-color: var(--tc);
+}
+.rel .cnt {
+  margin-left: 4px;
+  color: var(--tc);
+}
+img.t-r,
+img.t-l,
+img.t-x,
+.rc.t-r img,
+.rc.t-l img {
+  outline: 2px solid var(--tc);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
 .stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

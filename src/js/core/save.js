@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.4';
+const GAMEVER = '6.5';
 function freshMeta() {
   return {
     v: 2,
@@ -54,6 +54,12 @@ function fixMeta(m) {
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   if (!hadTut) m.tut = m.stats.runs > 0 ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
+  if (!m.m65) {
+    // 6.5 removed Miner's pick (an ember unlock): give the embers back.
+    m.m65 = 1;
+    if (Array.isArray(m.relicsUnlocked) && m.relicsUnlocked.indexOf('pick') >= 0)
+      m.embers = (m.embers | 0) + 50;
+  }
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
   m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];

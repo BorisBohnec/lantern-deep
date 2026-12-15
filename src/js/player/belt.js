@@ -19,6 +19,14 @@ function usePack(k) {
     log(`You have no ${PK[k].n.toLowerCase()}.`, 'info');
     return;
   }
+  if (
+    k === 'potion' &&
+    hasR('mask') &&
+    RUN.mons.some(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue')
+  ) {
+    log('The berserk mask will not let you drink with a foe next to you.', 'bad');
+    return;
+  }
   if (k === 'potion') tutEv('flask');
   if (BELT[k] && !BELT[k].aim) tutEv('belt');
   if (BELT[k] && BELT[k].aim) {
@@ -276,7 +284,11 @@ function useAimedItem(k, t) {
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
     if (kc) P.smoke = 0;
-    const d = Math.max(1, Math.round(atkP() * 1.5 * dmgMul(m) * (kc ? 2 : 1)) - Math.floor((m.def || 0) / 2));
+    const d = Math.max(
+      1,
+      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? 2 : 1)) -
+        Math.floor((m.def || 0) / 2)
+    );
     m.awake = 1;
     log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
     damageMon(m, d, kc, 'knife');

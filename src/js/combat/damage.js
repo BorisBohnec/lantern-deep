@@ -25,6 +25,23 @@ function bump(e, dx, dy) {
   e._bump = { dx, dy, t: now() };
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
+// Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
+// Mana shield, stance and the like) fills it. Full, your next hit adds the meter as a Riposte.
+const guardCap = () => TUNE('guardCap') ?? 20;
+function addGuard(n) {
+  if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
+  const cap = guardCap(),
+    was = P.guard || 0;
+  if (was >= cap) return;
+  P.guard = Math.min(cap, was + n * (1 + 0.25 * relN('gambeson')));
+  const got = Math.floor(P.guard) - Math.floor(was);
+  if (got > 0) addFloat(P.x + 0.35, P.y - 0.55, `+${got} guard`, '#8fb6ff');
+  if (P.guard >= cap) {
+    addBurst(P.x, P.y, '#ffd166', 12);
+    addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
+    log('Your guard is full: your next hit is a Riposte.', 'good');
+  }
+}
 function healP(n) {
   if (!P || P.dead) return;
   const b = P.hp;
@@ -50,28 +67,41 @@ function causeOf(src) {
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
+  const real = kind !== 'dot' && msOk(src);
   if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
     addFloat(P.x, P.y, 'block!', '#c9ccd6');
     addBurst(P.x, P.y, '#c9ccd6', 8);
+    addGuard(d);
     return;
   }
   if (kind !== 'dot') {
     if (hasR('aegis') && P.aegis) {
       P.aegis = 0;
-      P.aegisT = 10;
+      P.aegisT = relN('aegis') >= 2 ? 7 : 10;
       addFloat(P.x, P.y, 'blocked', '#5aa0ff');
+      if (real) addGuard(d);
       return;
     }
-    if (hasR('stone')) d = Math.max(0, d - 1);
+    if (hasR('stone')) {
+      if (real && d > 0) addGuard(1);
+      d = Math.max(0, d - 1);
+    }
   }
   if (d <= 0) {
     addFloat(P.x, P.y, '0', '#c9bcc4');
     return;
   }
   if (hasR('gchain') && kind !== 'greedy') d = Math.max(d, Math.round(d * 1.25));
-  if (P.bark > 0) d = Math.max(1, Math.ceil(d / 2));
+  if (P.bark > 0) {
+    const h = Math.max(1, Math.ceil(d / 2));
+    if (real) addGuard(d - h);
+    d = h;
+  }
+  if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.ms > 0 && RUN.turn <= (P.msT || 0) && d > 0 && msOk(src)) {
-    d = Math.max(0, Math.round(d * 0.25));
+    const w = Math.max(0, Math.round(d * 0.25));
+    addGuard(d - w);
+    d = w;
     P.ms--;
     P.msB = (P.msB | 0) + 1;
     if (P.cls === 'pyro' && (P.perks.award || P.msB % 2 === 0) && P.charges < maxCh()) {
@@ -93,6 +123,10 @@ function hurtP(d, src, kind) {
       P.rageGain = RUN.turn;
       addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
     }
+  }
+  if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
+    P.veng = 1;
+    addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
   }
   P.hp -= d;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b');
@@ -117,13 +151,22 @@ function hurtP(d, src, kind) {
     }
     if (hasR('phoenix') && !P.phoenixUsed) {
       P.phoenixUsed = 1;
-      P.hp = Math.ceil(P.mhp / 2);
-      FX.shake = 10;
+      P.hp = P.mhp;
+      P.reborn = RUN.turn + 5;
+      FX.shake = 12;
+      FX.flash = { t: now(), c: '#ffcf5a' };
       addBurst(P.x, P.y, '#f5d04a', 40);
       addBurst(P.x, P.y, '#ff8a3d', 30);
       FX.rise = { x: P.x, y: P.y, t: now() };
-      banner('REBORN', 'The phoenix feather burns away and you rise with half your health.', '#ffcf5a');
-      log('PHOENIX FEATHER: it burns away and you rise again with half your health.', 'good');
+      banner(
+        'REBORN',
+        'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
+        '#ffcf5a'
+      );
+      log(
+        'PHOENIX FEATHER: you rise again with full health. For 5 turns you deal double damage and take half.',
+        'good'
+      );
       return;
     }
     P.hp = 0;
@@ -169,6 +212,23 @@ function stunMon(m, n) {
   m.sres = MON[m.t].boss ? 8 : 4;
   return true;
 }
+// Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
+function riposte(m) {
+  const b = Math.round(P.guard) + 5 * relN('gauntlet');
+  P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
+  RUN.ripN = (RUN.ripN | 0) + 1;
+  RUN.ripD = (RUN.ripD | 0) + b;
+  FX.shake = Math.max(FX.shake, 12);
+  FX.flash = { t: now(), c: '#ffd166' };
+  addBurst(m.x, m.y, '#ffd166', 30);
+  addBurst(P.x, P.y, '#8fb6ff', 16);
+  addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166');
+  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  if (hasR('breaker'))
+    for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
+      damageMon(o, b, false, 'blast');
+  return b;
+}
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
   if (m.inv) {
@@ -201,6 +261,22 @@ function damageMon(m, d, crit, kind) {
       d = Math.round(d * 1.5);
       m.markB = 0;
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
+    }
+  }
+  if (MARKK[kind] && d > 0) {
+    if (P.veng) {
+      d = Math.round(d * (1 + 0.5 * relN('vengeance')));
+      P.veng = 0;
+      addFloat(m.x, m.y - 0.4, 'vengeance!', '#ff5a5a');
+    }
+    if ((P.guard || 0) >= guardCap()) d += riposte(m);
+    if (hasR('execoin') && m.st !== 'statue') {
+      if (MON[m.t].boss) {
+        if (m.hp <= m.mhp * 0.25) d *= 2;
+      } else if (m.hp - d > 0 && m.hp - d <= m.mhp * 0.25) {
+        d = m.hp;
+        addFloat(m.x, m.y - 0.4, 'executed', '#ffb02e');
+      }
     }
   }
   if (P.blust > 0 && (kind === 'melee' || kind === 'ability') && d > 0) {
@@ -240,7 +316,7 @@ function damageMon(m, d, crit, kind) {
           ? '#7ee06a'
           : '#f2e7d4'
   );
-  if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(3);
+  if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(2 * relN('bloodgem'));
   if (m.hp <= 0) {
     if (canSubdue(m, kind)) {
       subdue(m);
@@ -319,8 +395,15 @@ function killMon(m) {
     }
   }
   if (hasR('chalice') && ((el && !m.norew) || B.boss)) {
-    P.hp += gainMhp(3);
+    P.hp += gainMhp(2 * relN('chalice'));
   }
+  if (el && !m.norew && hasR('quiver')) beltAdd('knives', 2);
+  if (m.burn > 0 && hasR('emberheart'))
+    for (const o of RUN.mons)
+      if (!o.dead && o !== m && cheb(o, m) === 1) {
+        o.burn = Math.max(o.burn || 0, 3);
+        addBurst(o.x, o.y, '#ff8a3d', 6);
+      }
   if (B.spores) explode(m, true);
   if (B.pyre) {
     const dd = 4 + Math.round(RUN.floor * 0.8);
@@ -453,7 +536,7 @@ function killMon(m) {
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
-  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
+  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
     if (R() < 0.12) {
@@ -494,7 +577,7 @@ function bossDown(m) {
   RUN.bossAlive = 0;
   feat(m.t);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(META.up.lore ? 4 : 3);
+  const ids = offerRelics(META.up.lore ? 4 : 3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
@@ -526,17 +609,18 @@ function gainXP(n) {
 function afterHit(m, d) {
   if (hasR('fang') && !(m.sum && m.wave > 8)) {
     P.fangN = (P.fangN | 0) + 1;
-    if (P.fangN % 2 === 0) healP(1);
+    if (P.fangN % 3 === 0) healP(relN('fang'));
   }
   if (!m.dead) {
-    if (hasR('ember')) m.burn = Math.max(m.burn, 2);
+    if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.15 && stunMon(m, 1)) addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
+    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1))
+      addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
   if (hasR('storm') && RUN.active) {
     RUN.hitN = (RUN.hitN || 0) + 1;
-    if (RUN.hitN % 6 === 0) {
+    if (RUN.hitN % (relN('storm') >= 2 ? 4 : 7) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
         log('Lightning answers your strike!', 'good');
@@ -557,14 +641,14 @@ function attackMon(m, dx, dy) {
   const unaware = !m.awake,
     dazed = m.stun > 0;
   m.awake = 1;
-  const hits = hasR('twin') && R() < 0.25 ? 2 : 1;
+  const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
     const crit = back || R() < critP();
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
-    if (hasR('owl') && unaware && h === 0) d = Math.round(d * 1.5);
+    if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
@@ -590,6 +674,10 @@ function attackMon(m, dx, dy) {
     }
     damageMon(m, d, crit, 'melee');
     last = d;
+    if (crit && hasR('wyrm'))
+      for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
+        damageMon(o, d, false, 'blast');
+    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
     afterHit(m, d);
     if (brute && !m.dead) stunMon(m, 1);
     if (P.bbite && h === 0) {
@@ -623,8 +711,10 @@ function hitP(m) {
   const B = MON[m.t],
     af = m.afx || [];
   bump(m, P.x - m.x, P.y - m.y);
+  const raw = roll(m.atk);
   if (R() < dodgeP()) {
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    addGuard(raw);
     return;
   }
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
@@ -632,12 +722,14 @@ function hitP(m) {
     const sh = sharerAtP();
     if (sh) return hitAlly(m, sh);
   }
-  let d = Math.max(1, roll(m.atk) - defP());
+  let d = Math.max(1, raw - defP());
+  addGuard(raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   if (P.stance && d > 0) {
     const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
     d = Math.max(0, d - bl);
+    addGuard(bl);
     if (!m.dead) {
       slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
       addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
@@ -669,11 +761,11 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += 2 * P.perks.thorns;
-  if (hasR('spikes')) back += defP();
+  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += 6;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
-    log('Riposte!', 'good');
+    log('Counter!', 'good');
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
@@ -757,22 +849,25 @@ function shootP(m, kind) {
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
   });
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
+  const raw = roll(m.atk);
   if (R() < dodgeP()) {
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
+    addGuard(raw);
     return;
   }
   {
     const sh = sharerAtP();
     if (sh) return hitAlly(m, sh);
   }
-  const df = kind === 'hex' ? (hasR('tower') ? defP() : Math.floor(defP() / 2)) : defP();
-  let d = Math.max(1, roll(m.atk) - df);
+  const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
+  let d = Math.max(1, raw - df);
+  addGuard(raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
-  if (kind === 'fire' && RUN.active && !hasR('ward')) {
+  if (kind === 'fire' && RUN.active && !fireproof()) {
     if (!P.burn) log('You catch fire!', 'bad');
     P.burn = Math.max(P.burn, 2);
   }

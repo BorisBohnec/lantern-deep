@@ -641,5 +641,22 @@ Object.assign(SPR, {
   crown2: rc('crown', { y: 'g', r: 'G' }),
   gem2: rc('gem', { c: 'r', t: 'R' }),
   heart2: rc('heart', { r: 'p' }),
-  relic: rc('gem', { c: 'y', t: 'o' })
+  relic: rc('gem', { c: 'y', t: 'o' }),
+  irons: ['........', '.mm..mm.', 'm..mm..m', 'm..mm..m', 'm..mm..m', '.mm..mm.', '...MM...', '...MM...'],
+  glove: ['..e.e...', '.eeeee..', '.eeeee.e', '.eeeeeee', '.eeeeee.', '..eeee..', '..NNNN..', '..NNNN..'],
+  gambeson: ['.e....e.', '.ee..ee.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '..eeee..'],
+  gauntlet: ['........', '.mmmm...', '.mmmmm..', '.mmmmmm.', '.mmmmmmm', '..mmmmm.', '..MMMM..', '..MMMM..'],
+  buckle: ['........', '.yyyyyy.', '.y....y.', '.y.mm.y.', '.y.mm.y.', '.y....y.', '.yyyyyy.', '........'],
+  dice: ['........', '.wwwwww.', '.wkwwkw.', '.wwwwww.', '.wwkkww.', '.wkwwkw.', '.wwwwww.', '........'],
+  mask: ['........', '.rrrrrr.', 'rrrrrrrr', 'rkkrrkkr', 'rrrrrrrr', 'r.rrrr.r', '..r..r..', '........'],
+  sandals: rc('boots', { n: 'a', N: 'n' }),
+  hexward: rc('amulet', { c: 'p', w: 'x' }),
+  idol3: rc('idol', { y: 'r' }),
+  ring4: rc('ring', { r: 'y', w: 'w' }),
+  ring5: rc('ring', { r: 'b', w: 'x' }),
+  heart3: rc('heart', { r: 'o', w: 'y' }),
+  heart4: rc('heart', { r: 'R', w: 'q' }),
+  coin2: rc('coin', { y: 'm', o: 'r' }),
+  eye2: rc('eye', { w: 'l', c: 'g' }),
+  tome3: rc('tome', { P: 'G' })
 });

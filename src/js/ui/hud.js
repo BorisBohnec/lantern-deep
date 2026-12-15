@@ -279,6 +279,15 @@ function renderUI() {
   $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health`;
   $('#xpFill').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#xpTxt').textContent = `${P.xp} / ${need(P.lvl)} XP`;
+  {
+    const g = Math.floor(P.guard || 0),
+      cap = guardCap(),
+      gb = $('#guardBar');
+    $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
+    $('#guardTxt').textContent =
+      g >= cap ? `Riposte ready: +${g + 5 * relN('gauntlet')}` : `Guard ${g} / ${cap}`;
+    gb.classList.toggle('full', g >= cap);
+  }
   const stats = [
     ['Attack', atkP()],
     ['Defense', defP()],
@@ -299,11 +308,12 @@ function renderUI() {
   $('#abP').textContent = C.pas;
   paintSlots($('#pack'));
   $('#relics').innerHTML = RUN.relics.length
-    ? RUN.relics
+    ? relicIds()
         .map(id => {
-          const r = RL[id];
+          const r = RL[id],
+            n = relN(id);
           return r
-            ? `<span class="rel" title="${r.n}: ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}</span>`
+            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
             : '';
         })
         .join('')
@@ -359,6 +369,8 @@ function renderUI() {
       `<span class="tag${P.aegis ? '' : ' warn'}">Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}</span>`
     );
   if (hasR('phoenix') && !P.phoenixUsed) st.push('<span class="tag">Phoenix ready</span>');
+  if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
+  if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
@@ -451,11 +463,12 @@ function openHero() {
   const C = CLASSES[P.cls],
     bi = bioNow();
   const rel =
-    RUN.relics
+    relicIds()
       .map(id => {
-        const r = RL[id];
+        const r = RL[id],
+          n = relN(id);
         return r
-          ? `<div class="hrow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d}</div></div></div>`
+          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${r.d}</div></div></div>`
           : '';
       })
       .join('') ||

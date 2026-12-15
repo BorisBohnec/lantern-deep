@@ -126,7 +126,7 @@ Rules for state:
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
 | A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub) | Read it with `P.perks.id` where it matters |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
-| A relic | `RELICS` in `data/relics.js` (id, n, ic, d; cursed: 1) | Check it with `hasR('id')` |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1) | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
 | A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
@@ -143,6 +143,14 @@ the exact numbers. When a number changes, change the text in the same edit.
 - **Balance is decided by playtesting.** The bot sims are a sanity check for stalls, crashes and
   wild outliers, not the final word.
 - Cursed relics carry a real downside, and they're the ones in the cursed pool.
+- **Relic tiers.** Common relics are small and stack (each copy adds the effect again, up to `max`);
+  rare ones shape a build and stack up to 2; legendary ones are one copy and deliberately too strong.
+  `offerRelics(n, ex, {boss, noL, noPurse})` rolls a tier per offer (TUNE `leg`/`legB` for the
+  legendary odds); when that tier has nothing left the offer is a `purse` (gold). Merchants and altars
+  pass `noPurse`.
+- **Guard meter** (`P.guard`, `addGuard`, `riposte` in `combat/damage.js`): damage avoided from real
+  enemy attacks fills it (`msOk(src)`, the Mana shield rule: hazards never count). Full at
+  `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. It drains out of combat.
 
 ## Testing hook
 

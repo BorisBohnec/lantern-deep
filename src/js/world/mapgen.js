@@ -583,9 +583,13 @@ function genFloor(f) {
       return false;
     };
     let pots = curse('barren') ? (R() < 0.5 ? 1 : 0) : ri(0, 1) + (f % 2);
-    if (hasR('kit')) pots++;
+    if (relN('kit') >= 2) pots++;
     for (let i = pots; i > 0; i--) put({ k: 'potion' });
-    for (let i = ri(0, 1) + (f % 2 ? 0 : 1) + (hasR('scrollc') ? 1 : 0); i > 0; i--) {
+    for (
+      let i = ri(0, 1) + (f % 2 ? 0 : 1) + (relN('scrollc') >= 2 || (hasR('scrollc') && f % 2 === 0) ? 1 : 0);
+      i > 0;
+      i--
+    ) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
@@ -596,7 +600,7 @@ function genFloor(f) {
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
-      const mo = { k: 'merchant', relics: offerRelics(1), stock: mkStock() };
+      const mo = { k: 'merchant', relics: offerRelics(1, null, { noPurse: 1 }), stock: mkStock() };
       const sr = shuffle(
         rooms
           .slice(1)
@@ -1340,7 +1344,7 @@ function genFloor(f) {
         }
       }
     }
-    if (R() < (hasR('pick') ? 1 : 0.55 + 0.15 * (META.up.trove || 0))) {
+    if (R() < 0.55 + 0.15 * (META.up.trove || 0)) {
       const sr = secretRoom(rooms);
       if (sr) {
         RUN.rooms.push({ x: sr.x, y: sr.y, w: sr.w, h: sr.h, n: 'a hidden room', seen: 0 });
@@ -1525,7 +1529,7 @@ function genFloor(f) {
   if (RUN.petDown && RUN.petDown.length) petReturn();
   if (hasR('mapr')) revealMap();
   computeFOV();
-  if (hasR('cat')) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
+  if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
 }
 function secretRoom(rooms) {

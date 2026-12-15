@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.5: Guard and Glory
+
+- **Relics come in three tiers.** **Common** relics are smaller than before and stack: every copy adds its effect again, up to a cap (Whetted edge: +1 attack per copy, up to 5). **Rare** relics shape a build and stack up to twice. **Legendary** relics are one of a kind and much stronger, and you will find one or two in a good run. Boss rewards lean rare and legendary. When a tier has nothing left for you, you get a purse of gold instead. The side panel shows each relic once with its count, and the tier by colour.
+- **New legendaries**: **Executioner's coin** (foes at 25% health or less die to any hit), **Dragon heart** (+5 attack, +4 defense, +50 max health, you cannot catch fire) and **Wyrm's eye** (+20% critical chance, criticals also hit every foe next to the target). **Phoenix feather** is legendary now: you rise with full health and for 5 turns deal double damage and take half. Hourglass is legendary too.
+- **New relics**: Cruel irons, Duelist's glove, Pilgrim's sandals and Quiver (common); Hexward amulet (Tower shield's hex blocking, now its own rare relic), Vengeance idol, Miser's ring, Ember heart and Bone dice (rare); Berserk mask and Usurer's ledger (cursed). **Miner's pick and Iron anchor are gone**: if you unlocked the pick, you get its 50 embers back.
+- Retuned relics, per copy: Cat's eye +1 lantern radius (up to 3; with 3 you see the stairs on arrival), Alchemist's kit +20% flask healing (the extra flask needs 2 copies), Stoneskin one copy only, Lucky coin +5% critical and dodge, Troll heart +10 max health, Golden idol +25% gold, Vampire fang heals on every 3rd hit. Every relic's text says what one copy does.
+- **Guard meter**, the blue bar under your XP: every point of damage you avoid from an enemy attack fills it. A dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield, Iron stance and Shield block count what they soak. Hazards and traps never count. At 20 your next hit adds all of it as a **Riposte**, with a flash. It drains when no foe is in sight. New relics feed it: Padded gambeson and Reprisal gauntlet (common), Oath ring and Breaker's buckle (rare). The end-of-run summary counts your Ripostes.
+- The knight perk Riposte is renamed **Counter**, so it is not confused with the Guard meter.
+
 ## Version 6.4: The Headsman
 
 - **Executioner**: Shield bash is now called **Execute**. Any kill with it makes it ready again, not only an execution (it used to miss most resets, because a hit that killed outright did not count). It resets only once in a row: the refunded Execute always goes on cooldown, whatever it kills.

@@ -94,6 +94,7 @@ function endRun(kind, cause) {
       ['Level', P.lvl],
       ['Slain', RUN.kills],
       ['Relics', RUN.relics.length],
+      ['Ripostes', RUN.ripN | 0],
       ['Embers', `+${e}`]
     ]
   };
@@ -132,7 +133,7 @@ function spawnWave() {
   if (w > 1) {
     RUN.emb += (2 + Math.floor(w / 5)) * emMult();
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(3);
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');
