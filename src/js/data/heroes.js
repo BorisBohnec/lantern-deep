@@ -10,7 +10,7 @@ const CLASSES = {
     abs: ['bash', 'charge'],
     sig: 'bash',
     flex: ['charge', 'stance', 'hook'],
-    pas: 'Bulwark: +1 attack for every 2 points of defense.'
+    pas: 'Bulwark: +1 attack for every 2 defense.'
   },
   rogue: {
     n: 'Rogue',
@@ -23,7 +23,8 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'
+    pas: 'Backstab: hits on stunned or unaware foes always crit.',
+    pasx: 'Keen eyes: you always spot traps next to you.'
   },
   pyro: {
     n: 'Mage',
@@ -37,7 +38,8 @@ const CLASSES = {
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
-    pas: 'Mana: 4 at level 1 and one more every third level. Magic missile costs 1, Fireball 2. When you run dry, mana trickles back: 1 every 10 turns. It refills on new floors and at fountains, and you gain one on level-up and for every elite slain. Spell power grows by 2 each level.'
+    pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
+    pasx: 'Magic missile and Fireball cost 1. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -50,7 +52,8 @@ const CLASSES = {
     abs: ['whirl', 'leap'],
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
-    pas: 'Rage: every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
+    pas: 'Rage: +1 attack for each turn you are hurt, up to +10.',
+    pasx: 'After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
   },
   necro: {
     n: 'Necromancer',
@@ -64,7 +67,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command four at most. Thralls chase whatever you hit until it dies, and you can send them to guard a spot. Blasts and traps hurt them. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'
+    pas: 'Raise dead uses bone charges: 4 a floor. Command 4 thralls.',
+    pasx: 'Charges refill on new floors and at fountains, +1 on level-up and per elite. Thralls are as strong as the foe was, chase whatever you hit and can guard a spot. Blasts and traps hurt them. +1 defense per thrall (up to 2); each slain thrall heals you 3. +1 spell power per level.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -77,19 +81,21 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'snare'],
-    pas: 'Starts alone: tame your first companion from a weakened beast. Your companion grows as you level and can share your tile to fight beside you in corridors. If it falls, Tame its remains to bring it back weaker. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can Tame it. Your hits deal 25% more to foes next to your companion.'
+    pas: 'Tame weakened beasts; companions grow with you. +25% near them.',
+    pasx: 'You start alone. A companion can share your tile. Tame its remains to bring it back weaker. A killing blow on a tameable beast next to you leaves it cowering for a turn. Your hits deal 25% more to foes next to your companion.'
   }
 };
 const ABIL = {
   bash: {
     n: 'Shield bash',
-    d: 'Hit every adjacent foe for 1.5x damage and stun it for 1 turn.',
+    d: 'Hit adjacent foes for 1.5x and stun them 1 turn.',
     cd: 7,
     tg: 'none'
   },
   charge: {
     n: 'Charge',
-    d: 'Aim along a straight line up to 5 tiles and rush there. A foe in the way takes 1.5x damage and is knocked back.',
+    d: 'Rush up to 5 tiles in a line; a foe in the way takes 1.5x.',
+    x: 'The foe is knocked back.',
     cd: 8,
     tg: 'line',
     r: 5
@@ -97,14 +103,16 @@ const ABIL = {
   smoke: { n: 'Smoke bomb', d: 'Stun foes within 3 tiles for 2 turns.', cd: 8, tg: 'none' },
   step: {
     n: 'Shadowstep',
-    d: 'Aim at a visible tile up to 5 away and reappear there. It takes no time: nothing else moves before you act again. Your next hit is critical.',
+    d: 'Teleport to a visible tile within 5. Your next hit is critical.',
+    x: 'Takes no time: nothing moves before you act again.',
     cd: 11,
     tg: 'tile',
     r: 5
   },
   bolt: {
     n: 'Firebolt',
-    d: 'No aiming: hurls fire at the nearest foe you can see within 8 tiles for 1.2x your spell power + 2, ignoring armour, and it burns. 1 charge.',
+    d: 'Fire at the nearest foe within 8: 1.2x spell power + 2, burns.',
+    x: 'No aiming. Ignores armour. 1 charge.',
     cd: 1,
     tg: 'none',
     r: 8,
@@ -113,7 +121,8 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'Aim at a tile within 7: a fireball lands there after your next move and blasts the 5 by 5 area for your full spell power, setting it burning. Every foe it kills, by blast or by burning, gives you 1 mana back. It hurts you and your allies too. 1 mana.',
+    d: 'A 5x5 blast within 7 for your spell power, after your next move. 1 mana.',
+    x: 'Sets the area burning. Each kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -122,20 +131,23 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Aim at a foe up to 5 tiles away: land beside it, stun it for 1 turn and hit it for 1.5x damage, rising to 3x the lower your health is.',
+    d: 'Leap to a foe within 5: stun it 1 turn and hit for 1.5x to 3x.',
+    x: 'Damage rises as your health falls.',
     cd: 6,
     tg: 'foe',
     r: 5
   },
   whirl: {
     n: 'Whirlwind',
-    d: 'Hit every foe around you, diagonals included. Costs 3 health, which feeds your rage.',
+    d: 'Hit every foe around you. Costs 3 health.',
+    x: 'Diagonals count. The health cost feeds your rage.',
     cd: 3,
     tg: 'none'
   },
   raise: {
     n: 'Raise dead',
-    d: 'Aim at a corpse within 5 tiles to raise it (1 charge): it rises as a skeleton as strong as the foe it was. Aim at an empty spot to send your thralls there to guard it, at yourself to call them back, or at a thrall to release it. Commands cost no charge.',
+    d: 'Raise a corpse within 5 as a thrall. 1 charge.',
+    x: 'It is as strong as the foe it was. Aim at an empty spot to send your thralls to guard it, at yourself to call them back, at a thrall to release it. Commands are free.',
     cd: 1,
     tg: 'corpse',
     r: 5,
@@ -143,7 +155,8 @@ const ABIL = {
   },
   merge: {
     n: 'Bone merge',
-    d: 'Fuse every ordinary thrall into one bone giant: as strong as the best of them plus a share of the rest, fully healed. Foes next to a giant attack it first. Giants cannot merge again.',
+    d: 'Fuse your thralls into one bone giant, fully healed.',
+    x: 'As strong as the best of them plus a share of the rest. Foes next to a giant attack it first. Giants cannot merge again.',
     cd: 5,
     tg: 'none'
   },
@@ -152,42 +165,47 @@ const ABIL = {
   item_net: { n: 'Weighted net', d: '', cd: 0, tg: 'foe', r: 4 },
   sic: {
     n: "Sic 'em",
-    d: 'Aim at a foe you can see within 6 tiles: every companion dashes to it from wherever it is and bites for 1.5x damage.',
+    d: 'Every companion dashes to a foe within 6 and bites for 1.5x.',
     cd: 5,
     tg: 'foe',
     r: 6
   },
   tame: {
     n: 'Tame',
-    d: "3 uses per floor. Aim at an adjacent beast below 40% health (rat, bat, spider, slime, troll, hellhound or a wild beast of Hell), or one cowering after a finishing blow (that works even while Tame recharges). It joins you at full health, replacing your old companion. Or aim at your fallen companion's remains to bring it back at half health, 20% weaker each time.",
+    d: 'Tame an adjacent beast under 40% health. 3 uses per floor.',
+    x: "Rats, bats, spiders, slimes, trolls, hellhounds and beasts of Hell. A cowering beast can be tamed even while Tame recharges. Aim at your fallen companion's remains to revive it at half health, 20% weaker each time. A new companion replaces the old one.",
     cd: 4,
     tg: 'foe',
     r: 1
   },
   mark: {
     n: 'Mark',
-    d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: your next hit on it deals 50% more. The bonus is extra damage on top of everything else, criticals included. If it dies while marked, your other ability is ready again at once (not from summoned minions).',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals +50%.',
+    x: 'Takes a turn. Stacks with criticals. A marked kill readies your other ability (not summoned minions).',
     cd: 8,
     tg: 'foe',
     r: 7
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw a fistful of gold at a foe within 5 tiles: your attack plus 3 damage for every 5 gold thrown, ignoring armour. You throw up to 8 gold plus 3 per floor, and half of it lands where the foe stood.',
+    d: 'Throw gold at a foe within 5: attack +3 per 5 gold, no armour.',
+    x: 'Throws up to 8 gold plus 3 per floor; half of it lands where the foe stood.',
     cd: 3,
     tg: 'foe',
     r: 5
   },
   snare: {
     n: 'Snare',
-    d: 'Takes no time. Hide a snare on an open tile within 4. The first foe to step on it takes 2.5x your attack and is stunned for 3 turns. Three snares at most.',
+    d: 'Hide a snare within 4: the first foe takes 2.5x, stunned 3 turns.',
+    x: 'Takes no time. Three snares at most.',
     cd: 5,
     tg: 'tile',
     r: 4
   },
   missile: {
     n: 'Magic missile',
-    d: 'Aim at a foe within 6 tiles: a bolt that never misses, for 85% of your spell power + 2, ignoring armour. 1 mana.',
+    d: 'A bolt at a foe within 6: 85% spell power + 2. 1 mana.',
+    x: 'Never misses. Ignores armour.',
     cd: 1,
     tg: 'foe',
     r: 6,
@@ -195,72 +213,83 @@ const ABIL = {
   },
   curse: {
     n: 'Weakening curse',
-    d: 'No mana needed. Every foe you can see within 4 tiles is cursed for 5 turns: it loses all its armour, deals 15% less damage and takes 10% more, plus 1% more of each per point of spell power (up to 50% and 60%). If two foes cursed by the same cast die, you get 1 mana back.',
+    d: 'Curse foes within 4 for 5 turns: no armour, weaker, more damage taken.',
+    x: 'No mana. They deal 15% less and take 10% more, plus 1% of each per spell power (up to 50% and 60%). Two kills from one cast give 1 mana back.',
     cd: 12,
     tg: 'none'
   },
   mshield: {
     n: 'Mana shield',
-    d: 'Costs 10% of your max health, no mana. For 12 turns a ward blocks 75% of the next 4 enemy attacks or death blasts (not traps, lava or other hazards). Every 2 hits it blocks give back 1 mana.',
+    d: 'For 12 turns, block 75% of the next 4 enemy attacks.',
+    x: 'Costs 10% of your max health, no mana. Death blasts count; traps, lava and hazards do not. Every 2 blocks give 1 mana back.',
     cd: 16,
     tg: 'none'
   },
   stance: {
     n: 'Iron stance',
-    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
+    d: 'Toggle: block 60% of melee hits and throw it back. Foes act twice.',
+    x: 'Takes no time. Blocks at least 1. Foes get 2 turns for each step you take. Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
     cd: 1,
     tg: 'none'
   },
   hook: {
     n: 'Chain hook',
-    d: 'Aim at a foe within 4 tiles: drag it next to you and hit it for half your attack. Elites come 1 tile less. Bosses are too heavy.',
+    d: 'Drag a foe within 4 next to you and hit it for half attack.',
+    x: 'Elites come 1 tile less. Bosses are too heavy.',
     cd: 6,
     tg: 'foe',
     r: 4
   },
   cry: {
     n: 'Battle cry',
-    d: 'Every foe within 5 tiles wakes and rushes at you, your rage jumps to full and you heal 10% of your max health. For 8 turns you gain +3 defense for every foe next to you.',
+    d: 'Foes within 5 rush you. Full rage, heal 10%, +3 defense per adjacent foe.',
+    x: 'The defense bonus lasts 8 turns.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: 'Your next 6 hits heal you for a third of the damage they deal. Until then you cannot wait: Space only takes the stairs.',
+    d: 'Your next 6 hits heal a third of their damage.',
+    x: 'Until then you cannot wait: Space only takes the stairs.',
     cd: 11,
     tg: 'none'
   },
   deton: {
     n: 'Detonate',
-    d: 'Aim at one of your undead within 7 tiles: it bursts for 80% of its max health plus your spell power, hitting everything next to it, you and your other undead included. Bone giants burst wider. It leaves no corpse.',
+    d: 'Burst one of your undead within 7: 80% of its health + spell power.',
+    x: 'Hits everything next to it, you and your undead included. Bone giants burst wider. Leaves no corpse.',
     cd: 3,
     tg: 'ally',
     r: 7
   },
   dmark: {
     n: 'Death mark',
-    d: 'Costs 8% of your max health. Curse a foe within 6 tiles for 6 turns: your undead go for it and deal 30% more damage to it, and if it dies in that time it rises at once as your thrall, without a bone charge.',
+    d: 'Curse a foe within 6 for 6 turns: undead hit it +30%; it rises if it dies.',
+    x: 'Costs 8% of your max health. Your undead go for it. It rises as your thrall without a bone charge.',
     cd: 8,
     tg: 'foe',
     r: 6
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Aim at an adjacent companion to sacrifice it for good: you absorb a little of its strength (max health and attack, plus a lasting gift of its kind), and this slot becomes its essence ability. You can never tame that kind of beast again this run. Later, use Tame twice on a companion to take a new essence instead.',
+    d: 'Sacrifice an adjacent companion: gain its strength and its essence ability.',
+    x: 'For good: a little max health and attack plus a lasting gift of its kind. You cannot tame that kind again this run. Later, use Tame twice on a companion to take a new essence.',
     cd: 4,
     tg: 'pet',
     r: 1
   },
   bait: {
     n: 'Bait',
-    d: 'Toss meat on an open tile within 5. Beasts that can see it go and eat it for 3 turns instead of fighting (other foes ignore it). A beast that has eaten can be tamed below 60% health instead of 40%.',
+    d: 'Toss meat within 5: beasts eat it for 3 turns instead of fighting.',
+    x: 'Other foes ignore it. A beast that has eaten can be tamed under 60% health.',
     cd: 8,
     tg: 'tile',
     r: 5
   },
   tox: {
     n: 'Toxic vial',
-    d: '2 vials per floor, and a kill on a marked foe brews one back. Aim at a tile within 5: the vial shatters into a 3 by 3 poison cloud that lasts 4 turns. Every foe inside is poisoned each turn, on top of Venom blades. It never hurts you or your allies.',
+    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor.',
+    x: 'A marked kill brews one back. Stacks with Venom blades. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -268,7 +297,8 @@ const ABIL = {
   },
   drain: {
     n: 'Life drain',
-    d: 'Aim at a foe within 5 tiles: your spell power in damage, ignoring armour, and you heal for half of it.',
+    d: 'Hit a foe within 5 for your spell power and heal half.',
+    x: 'Ignores armour.',
     cd: 3,
     tg: 'foe',
     r: 5
@@ -280,14 +310,15 @@ const SUBS = {
       id: 'warden',
       n: 'Warden',
       tag: 'Control',
-      d: 'Shield bash hits every foe around you, diagonals too, and stuns them for 2 turns. Slow and safe: stun them and wear them down.',
+      d: 'Shield bash hits all around you and stuns for 2 turns.',
       pairs: 'Iron stance'
     },
     {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
-      d: 'Shield bash becomes Execute: it stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot. If Execute kills anything, it is ready again at once, but only once: the next use always goes on cooldown. Bosses cannot be executed.',
+      d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
+      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.',
       pairs: 'Chain hook: pull a wounded foe in, then execute it'
     }
   ],
@@ -296,14 +327,16 @@ const SUBS = {
       id: 'assassin',
       n: 'Assassin',
       tag: 'Single target',
-      d: 'A marked foe takes double damage from every one of your hits, on top of criticals. Killing it hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill no longer makes your other ability ready again, and your hits on foes that are not marked deal 15% less.',
+      d: 'Marked foes take double damage, and a marked kill hides you.',
+      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.',
       pairs: 'Venom blades and Coin shot'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'A marked foe takes 30% more from every hit. When it dies, the foes next to it take your attack in damage, it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
+      d: 'Marked foes take +30%; their death hits neighbours and the mark jumps.',
+      x: 'Adjacent foes take your attack. It drops extra gold and readies your other ability. The mark jumps to the nearest foe within 4.',
       pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
     }
   ],
@@ -312,14 +345,16 @@ const SUBS = {
       id: 'spellblade',
       n: 'Spellblade',
       tag: 'Melee mage',
-      d: 'Magic missile becomes Spellstrike: only 2 tiles of reach, but it charges your weapon: your next 3 melee hits add your spell power.',
+      d: 'Magic missile becomes Spellstrike: 2 tiles, powers your next 3 hits.',
+      x: 'Each charged melee hit adds your spell power.',
       pairs: 'Mana shield and Weakening curse'
     },
     {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: 2 mana for one bolt at every awake foe in sight that knocks close foes back a step, and your mana pool grows by 2. You clear rooms from range, but you can still run dry.',
+      d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
+      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.',
       pairs: 'Fireball'
     }
   ],
@@ -328,14 +363,16 @@ const SUBS = {
       id: 'deathsdoor',
       n: "Death's door",
       tag: 'Gambler',
-      d: 'Whirlwind costs 5 health, and that can kill you, but it hits far harder: 1.5x, rising to 4x near death.',
+      d: 'Whirlwind costs 5 health but hits 1.5x to 4x near death.',
+      x: 'The cost can kill you.',
       pairs: 'Bloodlust and your Rage'
     },
     {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
-      d: 'Whirlwind becomes a 3-turn spin with no health cost: it hits everything around you now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
+      d: 'Whirlwind becomes a 3-turn spin with no health cost.',
+      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
       pairs: 'Leap and Battle cry'
     }
   ],
@@ -344,14 +381,16 @@ const SUBS = {
       id: 'horde',
       n: 'Horde',
       tag: 'Swarm',
-      d: 'Command up to 8 thralls, each 25% weaker, that crumble to dust after 150 turns. With no bone charges and no thralls left, Raise dead still raises one for free.',
+      d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
+      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.',
       pairs: 'Detonate and Bone merge'
     },
     {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One giant',
-      d: "Command a single thrall that rises at 2.5 times the strength, grows as you level, draws foes onto itself and keeps the dead foe's way of fighting: a raised archer still shoots, a hellhound is still fast and burns. Raising a new one replaces it, and it alone gives you the full +2 defense of your thralls. Bone merge becomes Feed: corpses make your champion bigger for good.",
+      d: 'A single champion thrall at 2.5x strength that grows with you.',
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.',
       pairs: 'Bone merge (as Feed)'
     }
   ],
@@ -360,14 +399,16 @@ const SUBS = {
       id: 'pack',
       n: 'Packmaster',
       tag: 'Pack',
-      d: "Lead up to 3 companions. The bigger the pack, the weaker each one: 20% weaker with two, 30% with three. Taming adds to the pack instead of replacing, and Sic 'em sends every one of them.",
+      d: 'Lead up to 3 companions; the bigger the pack, the weaker each.',
+      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all.",
       pairs: "Sic 'em"
     },
     {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
-      d: 'A single companion, 10% weaker, that never dies for good: at 0 health it goes down for 15 turns (5 more each time on the same floor), then gets back up at 40% health. It learns a new trait every few levels, based on what kind of beast it is, and every level-up perk shows the bonus it gives your companion. It also gets half the healing of every flask you drink. Use Tame on it to release it forever.',
+      d: 'One bond: a single companion that gets back up when it falls.',
+      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every perk shows its bonus, and it gets half of every flask you drink. Tame it to release it forever.',
       pairs: 'Sacrifice'
     }
   ]
@@ -379,30 +420,35 @@ const subInfo = id => {
 const SUBAB = {
   warden: {
     bash: {
-      d: 'Hit every foe around you, diagonals included, for 1.5x damage and stun them for 2 turns.',
+      d: 'Hit every foe around you for 1.5x and stun them 2 turns.',
+      x: 'Diagonals count.',
       cd: 6
     }
   },
   exec: {
     bash: {
       n: 'Execute',
-      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot (not bosses). If this kills anything, Execute is ready again at once, but only once: the next use always goes on cooldown.'
+      d: '2.5x damage; foes left under 30% die. A kill readies it once more.',
+      x: "Hits every adjacent foe, no stun. Bosses can't be executed. A refunded Execute always goes on cooldown."
     }
   },
   assassin: {
     mark: {
-      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits, on top of criticals (a critical on it deals 4x). Killing it while marked hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill does not make your other ability ready again.'
+      d: 'Mark a foe within 7 for 4 turns: double damage from all your hits.',
+      x: 'Takes a turn. Stacks with criticals (a critical on it deals 4x). Killing it hides you for 2 more turns: foes lose you and your hits are backstabs. A marked kill does not ready your other ability.'
     }
   },
   bounty: {
     mark: {
-      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits, on top of criticals. When a marked foe dies, the foes next to it take your attack in damage (ignoring armour), it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
+      d: 'Mark a foe within 7 for 4 turns: +30% damage; its death spreads.',
+      x: 'Takes a turn. Stacks with criticals. When it dies, adjacent foes take your attack (ignoring armour), it drops extra gold, your other ability is ready again (not summoned minions) and the mark jumps to the nearest foe within 4.'
     }
   },
   spellblade: {
     missile: {
       n: 'Spellstrike',
-      d: 'Aim at a foe within 2 tiles: a bolt for 85% of your spell power + 2, ignoring armour, and it charges your weapon: your next 3 melee hits add your spell power. 1 mana.',
+      d: 'A bolt at a foe within 2; your next 3 melee hits add spell power.',
+      x: '85% spell power + 2, ignores armour. 1 mana.',
       r: 2,
       ch: 1
     }
@@ -410,7 +456,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'No aiming: one bolt at every awake foe in sight within 7 tiles (and any foe within 3), each for 80% of your spell power + 2, ignoring armour, and foes within 2 tiles are knocked back a step. Sleeping foes further off are left alone. 2 mana.',
+      d: 'A bolt at every awake foe in sight within 7. 2 mana.',
+      x: '80% spell power + 2 each, ignoring armour. Also hits any foe within 3; sleeping foes further off are left alone. Foes within 2 are knocked back.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -418,40 +465,47 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you, diagonals included, for 1.5x your attack, rising to 4x the lower your health is. Costs 5 health, and that can kill you.'
+      d: 'Hit every foe around you for 1.5x to 4x. Costs 5 health.',
+      x: 'Damage rises as your health falls. The cost can kill you.'
     }
   },
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'A 3-turn spin with no health cost: you hit every foe around you, diagonals included, right away and at the end of each of the next 2 turns. You cannot wait while spinning.',
+      d: 'Spin for 3 turns, hitting every foe around you each turn.',
+      x: 'No health cost. Hits now and at the end of each of the next 2 turns. You cannot wait while spinning.',
       cd: 8
     }
   },
   horde: {
     raise: {
-      d: 'Aim at a corpse within 5 tiles to raise it (1 charge): it rises as a thrall, 25% weaker than usual, and crumbles after 150 turns. Command 8 at most. With no charges and no thralls, the raise is free. Aim at an empty spot to send your thralls there, at yourself to call them back, or at a thrall to release it.'
+      d: 'Raise a corpse within 5 as a weaker thrall. 1 charge.',
+      x: 'Thralls are 25% weaker and crumble after 150 turns. Command 8 at most. Free with no charges and no thralls. Aim at an empty spot to send thralls, at yourself to recall them, at a thrall to release it.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: 'Aim at a corpse within 5 tiles (1 charge): it rises as your champion at 2.5 times the strength, fights the way that foe did, and grows as you level. A new champion replaces the old one. Aim at an empty spot to send it there, at yourself to call it back.'
+      d: 'Raise a corpse within 5 as your champion, 2.5x as strong. 1 charge.',
+      x: 'It fights like that foe did and grows as you level. A new champion replaces the old one. Aim at an empty spot to send it, at yourself to recall it.'
     },
     merge: {
       n: 'Feed',
-      d: 'Your champion devours every corpse within 3 tiles of it: each one makes it 10% stronger and tougher for good (up to double), and heals it. With no corpse nearby it eats a bone charge instead, for 5%.',
+      d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
+      x: 'For good, up to double. With no corpse nearby it eats a bone charge instead, for 5%.',
       cd: 4
     }
   },
   pack: {
     tame: {
-      d: "3 uses per floor. Aim at an adjacent beast below 40% health, or one cowering after a finishing blow (that works even while Tame recharges). It joins your pack, up to 3 companions; the bigger the pack, the weaker each one. Or aim at a fallen companion's remains to bring it back at half health, 20% weaker each time."
+      d: 'Tame an adjacent beast under 40% health into your pack of 3.',
+      x: 'A bigger pack makes each weaker. 3 uses per floor. A cowering beast can be tamed while Tame recharges. Aim at fallen remains to revive at half health, 20% weaker each time.'
     }
   },
   soul: {
     tame: {
-      d: '3 uses per floor. Aim at an adjacent beast below 40% health, or one cowering after a finishing blow. It becomes your soulbound companion, replacing the old one. Aim Tame at your own companion twice to release it forever: you can never tame that kind of beast again this run.'
+      d: 'Tame an adjacent beast under 40% health as your soulbound companion.',
+      x: 'Replaces the old one. 3 uses per floor; a cowering beast works too. Tame your own companion twice to release it forever: you cannot tame that kind again this run.'
     }
   }
 };
@@ -472,7 +526,7 @@ const SUBPERK = {
 const ESS = {
   rat: {
     n: 'Scurry',
-    d: 'Takes no time. Dart to an open tile within 2 that you can walk to.',
+    d: 'Takes no time. Dart to an open tile within 2.',
     cd: 5,
     tg: 'tile',
     r: 2,
@@ -482,7 +536,7 @@ const ESS = {
   },
   bat: {
     n: 'Blood bite',
-    d: 'Takes no time. Your next melee hit heals you for half the damage it deals.',
+    d: 'Takes no time. Your next melee hit heals half its damage.',
     cd: 6,
     tg: 'none',
     free: 1,
@@ -491,7 +545,8 @@ const ESS = {
   },
   spider: {
     n: 'Web',
-    d: 'Aim at a foe within 4: it is stuck in a web and cannot act for 2 turns (bosses for 1).',
+    d: 'Web a foe within 4: it cannot act for 2 turns.',
+    x: 'Bosses for 1 turn.',
     cd: 6,
     tg: 'foe',
     r: 4,
@@ -500,7 +555,7 @@ const ESS = {
   },
   hound: {
     n: 'Fire breath',
-    d: 'Aim at a foe within 3: it and every foe next to it take 1.2x your attack and catch fire.',
+    d: 'Breathe fire at a foe within 3: it and its neighbours take 1.2x and burn.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -509,7 +564,7 @@ const ESS = {
   },
   slime: {
     n: 'Acid touch',
-    d: 'For 6 turns, every hit you land strips 1 armour from the foe.',
+    d: 'For 6 turns, each hit you land strips 1 armour.',
     cd: 9,
     tg: 'none',
     free: 1,
@@ -518,7 +573,7 @@ const ESS = {
   },
   troll: {
     n: 'Brute force',
-    d: 'Takes no time. Your next melee hit deals 2.5x damage and stuns for 1 turn.',
+    d: 'Takes no time. Your next melee hit deals 2.5x and stuns.',
     cd: 7,
     tg: 'none',
     free: 1,
@@ -527,7 +582,7 @@ const ESS = {
   },
   ashcat: {
     n: 'Pounce',
-    d: 'Aim at a foe within 3: leap next to it and strike for 1.5x your attack.',
+    d: 'Pounce on a foe within 3 for 1.5x your attack.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -536,7 +591,7 @@ const ESS = {
   },
   harpy: {
     n: 'Gust',
-    d: 'Every foe next to you, diagonals too, is blown 2 tiles away.',
+    d: 'Blow every foe next to you 2 tiles away.',
     cd: 7,
     tg: 'none',
     gift: 'gales never move you',
@@ -544,7 +599,7 @@ const ESS = {
   },
   gorger: {
     n: 'Devour',
-    d: 'Aim at an adjacent foe: bite it for 1.5x your attack and heal half the damage you deal.',
+    d: 'Bite an adjacent foe for 1.5x and heal half the damage.',
     cd: 8,
     tg: 'foe',
     r: 1,
@@ -553,7 +608,7 @@ const ESS = {
   },
   boar: {
     n: 'Gore',
-    d: 'Aim at a foe within 4: charge next to it, strike for 2x your attack and stun it for 1 turn.',
+    d: 'Charge a foe within 4: 2x damage and a 1-turn stun.',
     cd: 8,
     tg: 'foe',
     r: 4,
@@ -562,7 +617,7 @@ const ESS = {
   },
   frostfang: {
     n: 'Frost nova',
-    d: 'Every foe around you, diagonals too, is frozen for 2 turns.',
+    d: 'Freeze every foe around you for 2 turns.',
     cd: 9,
     tg: 'none',
     gift: 'ice never makes you slide',
@@ -570,7 +625,7 @@ const ESS = {
   },
   cerbpup: {
     n: 'Three heads',
-    d: 'Bite every foe around you, diagonals too, for 1.5x your attack and set them burning.',
+    d: 'Bite every foe around you for 1.5x and set them burning.',
     cd: 6,
     tg: 'none',
     gift: '+1 attack and +1 defense',
@@ -591,7 +646,8 @@ const essAb = k => {
   return e
     ? {
         n: e.n,
-        d: `${e.d} Essence of the ${(BEAST[k] || { n: k }).n}. To take a new essence, use Tame twice on an adjacent companion.`,
+        d: e.d,
+        x: `${e.x ? e.x + ' ' : ''}Essence of the ${(BEAST[k] || { n: k }).n}. To take a new essence, use Tame twice on an adjacent companion.`,
         cd: e.cd,
         tg: e.tg,
         r: e.r || 1
@@ -602,9 +658,13 @@ const essB = k => !!(P && P.essB && P.essB[k]);
 let ABIL0 = null;
 function applySub(sub) {
   if (!ABIL0) ABIL0 = JSON.parse(JSON.stringify(ABIL));
-  for (const k in ABIL0) ABIL[k] = Object.assign({}, ABIL0[k], (SUBAB[sub] || {})[k] || {});
+  // A path's own text replaces the base edge cases (x), so they never leak onto it.
+  for (const k in ABIL0) {
+    const sa = (SUBAB[sub] || {})[k];
+    ABIL[k] = Object.assign({}, ABIL0[k], sa ? Object.assign({ x: '' }, sa) : {});
+  }
   if (sub === 'spellblade' && TUNE('sbCost')) ABIL.missile.ch = TUNE('sbCost');
-  if (P && P.ess && ESS[P.ess]) ABIL.sac = Object.assign({}, ABIL0.sac, essAb(P.ess));
+  if (P && P.ess && ESS[P.ess]) ABIL.sac = Object.assign({}, ABIL0.sac, { x: '' }, essAb(P.ess));
 }
 const baseAb = id => (ABIL0 || ABIL)[id];
 const needSub = f =>
@@ -680,7 +740,7 @@ const PERKS = [
   {
     id: 'regen',
     n: 'Regeneration',
-    d: 'Heal 1 every 6 turns, up to 10 health per floor per rank.',
+    d: 'Heal 1 every 6 turns, up to 10 per floor per rank.',
     max: 2,
     ap: p => {
       p.regenLeft = (p.regenLeft || 0) + 10;
@@ -720,8 +780,8 @@ const PERKS = [
   {
     id: 'focus',
     n: 'Focus',
-    d: 'Your abilities recharge 1 turn faster.',
-    dp: 'You gain 1 more mana per floor.',
+    d: 'Abilities recharge 1 turn faster.',
+    dp: '+1 mana per floor.',
     max: 2,
     ap: p => {
       if (p.cls === 'pyro') p.charges++;
@@ -749,7 +809,7 @@ const PERKS = [
     id: 'riposte',
     cls: 'knight',
     n: 'Counter',
-    d: 'When a foe hits you in melee, 30% chance to strike straight back.',
+    d: 'When hit in melee, 30% chance to strike straight back.',
     max: 1
   },
   { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
@@ -775,10 +835,10 @@ const PERKS = [
     cls: 'pyro',
     ab: 'missile',
     n: 'Wildfire',
-    d: 'Magic missile sets its target and the foes next to it burning.',
+    d: 'Magic missile burns its target and the foes beside it.',
     dsub: {
       spellblade: 'Your charged melee hits set foes burning.',
-      archmage: 'Arcane barrage bolts set every foe they hit burning.'
+      archmage: 'Barrage bolts set every foe they hit burning.'
     },
     max: 1
   },
@@ -804,7 +864,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'deathsdoor',
     n: 'Last breath',
-    d: 'Whirlwind can never drop you below 1 health, and hitting 3 or more foes with it heals you 10% of your max health.',
+    d: 'Whirlwind cannot drop you below 1; hitting 3+ foes heals 10%.',
     max: 1
   },
   {
@@ -812,14 +872,14 @@ const PERKS = [
     cls: 'berserker',
     sub: 'rampage',
     n: 'Unending',
-    d: 'Rampage spins for 5 turns, and its first hit on each foe stuns it for 1 turn.',
+    d: 'Rampage spins 5 turns; its first hit on each foe stuns.',
     max: 1
   },
   {
     id: 'fury',
     cls: 'berserker',
     n: 'Fury',
-    d: 'Rage builds up to +15 attack instead of +10, and fades half as fast.',
+    d: 'Rage caps at +15 and fades half as fast.',
     max: 1
   },
   {
@@ -847,14 +907,15 @@ const PERKS = [
     cls: 'tamer',
     ab: 'sic',
     n: 'Feral command',
-    d: "Sic 'em recharges 1 turn faster and stuns its target for 1 turn.",
+    d: "Sic 'em recharges 1 turn faster and stuns 1 turn.",
     max: 1
   },
   {
     id: 'packgear',
     cls: 'tamer',
     n: 'Pack gear',
-    d: 'Every beast you tame or bring back gets two random pieces of your kit: part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
+    d: 'Each beast you tame or revive gets two pieces of your kit.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
     max: 1
   },
   {
@@ -871,7 +932,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Kindred',
-    d: 'Choose one of five powers for your companion (your relics offer some of them). It learns its traits twice as often, and every level-up perk from now on gives it two bonuses instead of one.',
+    d: 'Pick one of five powers for your companion; perks give two bonuses.',
+    x: 'Your relics offer some of the powers. It learns traits twice as often.',
     max: 1,
     ap: () => {
       kinApply();
@@ -883,7 +945,7 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Shared draught',
-    d: 'Your healing flasks heal your companion as much as they heal you, instead of half.',
+    d: 'Flasks heal your companion as much as you, not half.',
     max: 1
   },
   {
@@ -891,7 +953,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'tame',
     n: 'Beast whisperer',
-    d: 'Tame works on beasts below 60% health, and you get 4 tames per floor instead of 3.',
+    d: 'Tame works under 60% health, with 4 tames per floor.',
     max: 1,
     ap: p => {
       p.tameCh = (p.tameCh | 0) + 1;
@@ -902,7 +964,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'horde',
     n: 'Legion',
-    d: 'Command up to 10 thralls, and they crumble after 250 turns instead of 150.',
+    d: 'Command up to 10 thralls; they last 250 turns.',
     max: 1
   },
   {
@@ -910,7 +972,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'champion',
     n: 'Undying',
-    d: 'Once per floor, your champion rises again at half health when it falls.',
+    d: 'Once per floor, your champion rises again at half health.',
     max: 1
   },
   {
@@ -935,10 +997,9 @@ const PERKS = [
     cls: 'necro',
     ab: 'merge',
     n: 'Colossus',
-    d: 'Bone giants have 30% more health and attack, and mend 3 health each time they slay a foe.',
+    d: 'Bone giants get +30% health and attack and mend 3 per kill.',
     dsub: {
-      champion:
-        'Feeding your champion gives double growth, and it can grow to 2.5 times its size instead of 2.'
+      champion: 'Feeding gives double growth, up to 2.5x size.'
     },
     max: 1
   },
@@ -957,7 +1018,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Iron stance blocks 80% of every melee hit instead of 60%, and throws all of it back.',
+    d: 'Iron stance blocks 80% and throws all of it back.',
     max: 1
   },
   {
@@ -973,7 +1034,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 more turns instead of 2.',
+    d: 'Marked foes take triple damage; a marked kill hides you 3 turns.',
     max: 1
   },
   {
@@ -981,7 +1042,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'bounty',
     n: 'Price on their head',
-    d: 'The mark jumps up to 6 tiles instead of 4, and marked kills drop double gold.',
+    d: 'The mark jumps up to 6 tiles; marked kills drop double gold.',
     max: 1
   },
   {
@@ -997,7 +1058,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: 'All the gold from Coin shot lands where the foe stood, ready to pick back up.',
+    d: 'All Coin shot gold lands where the foe stood.',
     max: 1
   },
   {
@@ -1021,7 +1082,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'curse',
     n: 'Hex master',
-    d: 'Weakening curse lasts 8 turns, reaches 6 tiles, and its effects are 25% stronger.',
+    d: 'Weakening curse lasts 8 turns, reaches 6 tiles, 25% stronger.',
     max: 1
   },
   {
@@ -1029,7 +1090,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Arcane ward',
-    d: 'Mana shield lasts for 6 hits, and every hit it blocks gives back 1 mana.',
+    d: 'Mana shield lasts 6 hits; every block gives back 1 mana.',
     max: 1
   },
   {

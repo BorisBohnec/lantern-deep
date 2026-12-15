@@ -322,10 +322,7 @@ function allyDies(a) {
         weak: a.weak || 0,
         gear: a.gear || null
       });
-      log(
-        `Your ${petN(a)} falls! Stand by its remains and use Tame to bring it back, weaker than before.`,
-        'bad'
-      );
+      log(`Your ${petN(a)} falls! Tame its remains to bring it back, weaker.`, 'bad');
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }

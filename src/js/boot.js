@@ -17,11 +17,7 @@ function boot() {
     if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
     else newRun(META.cls);
   }
-  if (oldRun)
-    log(
-      'Lantern Deep has changed a lot. Your old run could not carry over, but your heroes and unlocks did.',
-      'gold'
-    );
+  if (oldRun) log('Your old run could not carry over, but your heroes and unlocks did.', 'gold');
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
     $('#tip').innerHTML =
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';

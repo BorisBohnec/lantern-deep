@@ -388,7 +388,7 @@ function act(dx, dy) {
     addBurst(P.x, P.y, '#8a6a3a', 6);
     if (!RUN.mudTold) {
       RUN.mudTold = 1;
-      log('Your boots are stuck in the mud. That move only pulled them free: move again to step out.', 'bad');
+      log('Stuck in the mud: that move only freed your boots.', 'bad');
     }
     endTurn();
     return true;

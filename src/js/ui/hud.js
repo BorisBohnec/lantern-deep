@@ -303,11 +303,13 @@ function renderUI() {
     const A = ABIL[id],
       st = abState(slot),
       b = $('#ab' + slot);
+    b.title = fullD(A);
     b.innerHTML = `<span class="n">${A.n}</span><span class="k">${slot ? 'E' : 'Q'}</span><span class="d">${A.d}</span><span class="cd">${st.txt}</span><i class="fill" style="width:${st.fill}%"></i>`;
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
   });
   $('#abP').textContent = C.pas;
+  $('#abP').title = C.pasx || '';
   paintSlots($('#pack'));
   $('#relics').innerHTML = RUN.relics.length
     ? relicIds()
@@ -315,7 +317,7 @@ function renderUI() {
           const r = RL[id],
             n = relN(id);
           return r
-            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
+            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
             : '';
         })
         .join('')
@@ -325,7 +327,9 @@ function renderUI() {
     ? pk
         .map(([id, r]) => {
           const p = PERKS.find(q => q.id === id);
-          return p ? `<span class="tag" title="${perkD(p)}">${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</span>` : '';
+          return p
+            ? `<span class="tag" title="${attr(perkFull(p))}">${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</span>`
+            : '';
         })
         .join('')
     : '<span class="none">None yet. Each level-up offers a choice.</span>';
@@ -470,7 +474,7 @@ function openHero() {
         const r = RL[id],
           n = relN(id);
         return r
-          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${r.d}</div></div></div>`
+          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${fullD(r)}</div></div></div>`
           : '';
       })
       .join('') ||
@@ -480,7 +484,7 @@ function openHero() {
       .map(([id, r]) => {
         const p = PERKS.find(q => q.id === id);
         return p
-          ? `<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkD(p)}</div></div></div>`
+          ? `<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkFull(p)}</div></div></div>`
           : '';
       })
       .join('') || '<p class="mute small">None yet. Each level-up offers a choice.</p>';
@@ -488,7 +492,7 @@ function openHero() {
   openModal(
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${$('#stats').innerHTML}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
-      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${ABIL[id].d}</p>`)
+      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
         ? `<h3>Essences</h3>${Object.keys(P.essB)
@@ -498,6 +502,6 @@ function openHero() {
             })
             .join('')}`
         : ''
-    }${!P.sub && SUBS[P.cls] ? `<p class="small mute">On the stairs down to floor 5 you choose a path: ${SUBS[P.cls].map(q => q.n).join(' or ')}.</p>` : ''}<p class="small" style="color:#d9c7ff">${C.pas}</p><h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt ? `<h3>Gear and status</h3><div class="tags">${stt}</div>` : ''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`
+    }${!P.sub && SUBS[P.cls] ? `<p class="small mute">On the stairs down to floor 5 you choose a path: ${SUBS[P.cls].map(q => q.n).join(' or ')}.</p>` : ''}<p class="small" style="color:#d9c7ff">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</p>${P.sub && SUBS[P.cls] ? (q => (q ? `<p class="small"><b>${q.n}</b> (${q.tag.toLowerCase()}): ${fullD(q)}</p>` : ''))(SUBS[P.cls].find(q => q.id === P.sub)) : ''}<h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt ? `<h3>Gear and status</h3><div class="tags">${stt}</div>` : ''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }

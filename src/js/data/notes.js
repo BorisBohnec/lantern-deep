@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '7.1',
+    t: 'Fewer Words',
+    l: [
+      'Every card (abilities, paths, perks, relics, essences, items) is now one short line. The fine print moved to tooltips and the hero screen (click your portrait); nothing was removed.',
+      'Help is a short reference, circle descriptions are one line each, and the longest log messages are shorter.',
+      'Fixed: the Mage passive said Fireball costs 2 mana. It costs 1.'
+    ]
+  },
+  {
     v: '7.0',
     t: 'The Freed',
     l: [

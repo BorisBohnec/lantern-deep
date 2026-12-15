@@ -3282,16 +3282,16 @@ const CIRCLES = [
 ];
 const CIRCLE_D = [
   '',
-  'A grey fog hangs here, so you see less. Shades drift through the walls.',
-  'Howling gales sweep these halls. When the wind rises, wait (Space) to brace yourself, or it throws you.',
-  'Sucking mud covers the floors: step into it and you get stuck, and your next move only pulls you free. Cerberus guards the stairs.',
-  'Iron weights roll down the halls: step off the marked line. Hoarders steal your gold; kill them to get it back.',
-  'Everything hits a third harder here, you included. The Styx burns: stay out of the water.',
-  'Burning tombs erupt every few turns: stay clear of the marked tiles. Heretics burst into flame when they die.',
-  'Rivers of boiling blood, thorns that rake your legs and centaur archers. The Minotaur guards the stairs.',
+  'Grey fog shrinks your sight, and shades drift through the walls.',
+  'Gales sweep the halls: wait (Space) to brace, or they throw you.',
+  'Mud holds you for a move; Cerberus guards the stairs.',
+  'Iron weights roll down marked lines, and hoarders steal your gold.',
+  'Everything hits a third harder, you included, and the Styx burns.',
+  'Burning tombs erupt on marked tiles, and heretics burst into flame.',
+  'Boiling blood, raking thorns and centaur archers; the Minotaur guards the stairs.',
   'Not every stair here is real, and not every chest is a chest.',
   'The floors are ice: you slide until something stops you.',
-  'Satan sits his throne behind a moat of fire. Break his three seals, dodge his hellfire, then face him.'
+  "Break Satan's three seals, dodge his hellfire, then face him."
 ];
 const BIOMES = [
   'The Crypt',
@@ -3520,7 +3520,7 @@ const CLASSES = {
     abs: ['bash', 'charge'],
     sig: 'bash',
     flex: ['charge', 'stance', 'hook'],
-    pas: 'Bulwark: +1 attack for every 2 points of defense.'
+    pas: 'Bulwark: +1 attack for every 2 defense.'
   },
   rogue: {
     n: 'Rogue',
@@ -3533,7 +3533,8 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'
+    pas: 'Backstab: hits on stunned or unaware foes always crit.',
+    pasx: 'Keen eyes: you always spot traps next to you.'
   },
   pyro: {
     n: 'Mage',
@@ -3547,7 +3548,8 @@ const CLASSES = {
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
-    pas: 'Mana: 4 at level 1 and one more every third level. Magic missile costs 1, Fireball 2. When you run dry, mana trickles back: 1 every 10 turns. It refills on new floors and at fountains, and you gain one on level-up and for every elite slain. Spell power grows by 2 each level.'
+    pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
+    pasx: 'Magic missile and Fireball cost 1. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -3560,7 +3562,8 @@ const CLASSES = {
     abs: ['whirl', 'leap'],
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
-    pas: 'Rage: every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
+    pas: 'Rage: +1 attack for each turn you are hurt, up to +10.',
+    pasx: 'After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
   },
   necro: {
     n: 'Necromancer',
@@ -3574,7 +3577,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command four at most. Thralls chase whatever you hit until it dies, and you can send them to guard a spot. Blasts and traps hurt them. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'
+    pas: 'Raise dead uses bone charges: 4 a floor. Command 4 thralls.',
+    pasx: 'Charges refill on new floors and at fountains, +1 on level-up and per elite. Thralls are as strong as the foe was, chase whatever you hit and can guard a spot. Blasts and traps hurt them. +1 defense per thrall (up to 2); each slain thrall heals you 3. +1 spell power per level.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -3587,19 +3591,21 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'snare'],
-    pas: 'Starts alone: tame your first companion from a weakened beast. Your companion grows as you level and can share your tile to fight beside you in corridors. If it falls, Tame its remains to bring it back weaker. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can Tame it. Your hits deal 25% more to foes next to your companion.'
+    pas: 'Tame weakened beasts; companions grow with you. +25% near them.',
+    pasx: 'You start alone. A companion can share your tile. Tame its remains to bring it back weaker. A killing blow on a tameable beast next to you leaves it cowering for a turn. Your hits deal 25% more to foes next to your companion.'
   }
 };
 const ABIL = {
   bash: {
     n: 'Shield bash',
-    d: 'Hit every adjacent foe for 1.5x damage and stun it for 1 turn.',
+    d: 'Hit adjacent foes for 1.5x and stun them 1 turn.',
     cd: 7,
     tg: 'none'
   },
   charge: {
     n: 'Charge',
-    d: 'Aim along a straight line up to 5 tiles and rush there. A foe in the way takes 1.5x damage and is knocked back.',
+    d: 'Rush up to 5 tiles in a line; a foe in the way takes 1.5x.',
+    x: 'The foe is knocked back.',
     cd: 8,
     tg: 'line',
     r: 5
@@ -3607,14 +3613,16 @@ const ABIL = {
   smoke: { n: 'Smoke bomb', d: 'Stun foes within 3 tiles for 2 turns.', cd: 8, tg: 'none' },
   step: {
     n: 'Shadowstep',
-    d: 'Aim at a visible tile up to 5 away and reappear there. It takes no time: nothing else moves before you act again. Your next hit is critical.',
+    d: 'Teleport to a visible tile within 5. Your next hit is critical.',
+    x: 'Takes no time: nothing moves before you act again.',
     cd: 11,
     tg: 'tile',
     r: 5
   },
   bolt: {
     n: 'Firebolt',
-    d: 'No aiming: hurls fire at the nearest foe you can see within 8 tiles for 1.2x your spell power + 2, ignoring armour, and it burns. 1 charge.',
+    d: 'Fire at the nearest foe within 8: 1.2x spell power + 2, burns.',
+    x: 'No aiming. Ignores armour. 1 charge.',
     cd: 1,
     tg: 'none',
     r: 8,
@@ -3623,7 +3631,8 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'Aim at a tile within 7: a fireball lands there after your next move and blasts the 5 by 5 area for your full spell power, setting it burning. Every foe it kills, by blast or by burning, gives you 1 mana back. It hurts you and your allies too. 1 mana.',
+    d: 'A 5x5 blast within 7 for your spell power, after your next move. 1 mana.',
+    x: 'Sets the area burning. Each kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -3632,20 +3641,23 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Aim at a foe up to 5 tiles away: land beside it, stun it for 1 turn and hit it for 1.5x damage, rising to 3x the lower your health is.',
+    d: 'Leap to a foe within 5: stun it 1 turn and hit for 1.5x to 3x.',
+    x: 'Damage rises as your health falls.',
     cd: 6,
     tg: 'foe',
     r: 5
   },
   whirl: {
     n: 'Whirlwind',
-    d: 'Hit every foe around you, diagonals included. Costs 3 health, which feeds your rage.',
+    d: 'Hit every foe around you. Costs 3 health.',
+    x: 'Diagonals count. The health cost feeds your rage.',
     cd: 3,
     tg: 'none'
   },
   raise: {
     n: 'Raise dead',
-    d: 'Aim at a corpse within 5 tiles to raise it (1 charge): it rises as a skeleton as strong as the foe it was. Aim at an empty spot to send your thralls there to guard it, at yourself to call them back, or at a thrall to release it. Commands cost no charge.',
+    d: 'Raise a corpse within 5 as a thrall. 1 charge.',
+    x: 'It is as strong as the foe it was. Aim at an empty spot to send your thralls to guard it, at yourself to call them back, at a thrall to release it. Commands are free.',
     cd: 1,
     tg: 'corpse',
     r: 5,
@@ -3653,7 +3665,8 @@ const ABIL = {
   },
   merge: {
     n: 'Bone merge',
-    d: 'Fuse every ordinary thrall into one bone giant: as strong as the best of them plus a share of the rest, fully healed. Foes next to a giant attack it first. Giants cannot merge again.',
+    d: 'Fuse your thralls into one bone giant, fully healed.',
+    x: 'As strong as the best of them plus a share of the rest. Foes next to a giant attack it first. Giants cannot merge again.',
     cd: 5,
     tg: 'none'
   },
@@ -3662,42 +3675,47 @@ const ABIL = {
   item_net: { n: 'Weighted net', d: '', cd: 0, tg: 'foe', r: 4 },
   sic: {
     n: "Sic 'em",
-    d: 'Aim at a foe you can see within 6 tiles: every companion dashes to it from wherever it is and bites for 1.5x damage.',
+    d: 'Every companion dashes to a foe within 6 and bites for 1.5x.',
     cd: 5,
     tg: 'foe',
     r: 6
   },
   tame: {
     n: 'Tame',
-    d: "3 uses per floor. Aim at an adjacent beast below 40% health (rat, bat, spider, slime, troll, hellhound or a wild beast of Hell), or one cowering after a finishing blow (that works even while Tame recharges). It joins you at full health, replacing your old companion. Or aim at your fallen companion's remains to bring it back at half health, 20% weaker each time.",
+    d: 'Tame an adjacent beast under 40% health. 3 uses per floor.',
+    x: "Rats, bats, spiders, slimes, trolls, hellhounds and beasts of Hell. A cowering beast can be tamed even while Tame recharges. Aim at your fallen companion's remains to revive it at half health, 20% weaker each time. A new companion replaces the old one.",
     cd: 4,
     tg: 'foe',
     r: 1
   },
   mark: {
     n: 'Mark',
-    d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: your next hit on it deals 50% more. The bonus is extra damage on top of everything else, criticals included. If it dies while marked, your other ability is ready again at once (not from summoned minions).',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals +50%.',
+    x: 'Takes a turn. Stacks with criticals. A marked kill readies your other ability (not summoned minions).',
     cd: 8,
     tg: 'foe',
     r: 7
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw a fistful of gold at a foe within 5 tiles: your attack plus 3 damage for every 5 gold thrown, ignoring armour. You throw up to 8 gold plus 3 per floor, and half of it lands where the foe stood.',
+    d: 'Throw gold at a foe within 5: attack +3 per 5 gold, no armour.',
+    x: 'Throws up to 8 gold plus 3 per floor; half of it lands where the foe stood.',
     cd: 3,
     tg: 'foe',
     r: 5
   },
   snare: {
     n: 'Snare',
-    d: 'Takes no time. Hide a snare on an open tile within 4. The first foe to step on it takes 2.5x your attack and is stunned for 3 turns. Three snares at most.',
+    d: 'Hide a snare within 4: the first foe takes 2.5x, stunned 3 turns.',
+    x: 'Takes no time. Three snares at most.',
     cd: 5,
     tg: 'tile',
     r: 4
   },
   missile: {
     n: 'Magic missile',
-    d: 'Aim at a foe within 6 tiles: a bolt that never misses, for 85% of your spell power + 2, ignoring armour. 1 mana.',
+    d: 'A bolt at a foe within 6: 85% spell power + 2. 1 mana.',
+    x: 'Never misses. Ignores armour.',
     cd: 1,
     tg: 'foe',
     r: 6,
@@ -3705,72 +3723,83 @@ const ABIL = {
   },
   curse: {
     n: 'Weakening curse',
-    d: 'No mana needed. Every foe you can see within 4 tiles is cursed for 5 turns: it loses all its armour, deals 15% less damage and takes 10% more, plus 1% more of each per point of spell power (up to 50% and 60%). If two foes cursed by the same cast die, you get 1 mana back.',
+    d: 'Curse foes within 4 for 5 turns: no armour, weaker, more damage taken.',
+    x: 'No mana. They deal 15% less and take 10% more, plus 1% of each per spell power (up to 50% and 60%). Two kills from one cast give 1 mana back.',
     cd: 12,
     tg: 'none'
   },
   mshield: {
     n: 'Mana shield',
-    d: 'Costs 10% of your max health, no mana. For 12 turns a ward blocks 75% of the next 4 enemy attacks or death blasts (not traps, lava or other hazards). Every 2 hits it blocks give back 1 mana.',
+    d: 'For 12 turns, block 75% of the next 4 enemy attacks.',
+    x: 'Costs 10% of your max health, no mana. Death blasts count; traps, lava and hazards do not. Every 2 blocks give 1 mana back.',
     cd: 16,
     tg: 'none'
   },
   stance: {
     n: 'Iron stance',
-    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
+    d: 'Toggle: block 60% of melee hits and throw it back. Foes act twice.',
+    x: 'Takes no time. Blocks at least 1. Foes get 2 turns for each step you take. Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
     cd: 1,
     tg: 'none'
   },
   hook: {
     n: 'Chain hook',
-    d: 'Aim at a foe within 4 tiles: drag it next to you and hit it for half your attack. Elites come 1 tile less. Bosses are too heavy.',
+    d: 'Drag a foe within 4 next to you and hit it for half attack.',
+    x: 'Elites come 1 tile less. Bosses are too heavy.',
     cd: 6,
     tg: 'foe',
     r: 4
   },
   cry: {
     n: 'Battle cry',
-    d: 'Every foe within 5 tiles wakes and rushes at you, your rage jumps to full and you heal 10% of your max health. For 8 turns you gain +3 defense for every foe next to you.',
+    d: 'Foes within 5 rush you. Full rage, heal 10%, +3 defense per adjacent foe.',
+    x: 'The defense bonus lasts 8 turns.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: 'Your next 6 hits heal you for a third of the damage they deal. Until then you cannot wait: Space only takes the stairs.',
+    d: 'Your next 6 hits heal a third of their damage.',
+    x: 'Until then you cannot wait: Space only takes the stairs.',
     cd: 11,
     tg: 'none'
   },
   deton: {
     n: 'Detonate',
-    d: 'Aim at one of your undead within 7 tiles: it bursts for 80% of its max health plus your spell power, hitting everything next to it, you and your other undead included. Bone giants burst wider. It leaves no corpse.',
+    d: 'Burst one of your undead within 7: 80% of its health + spell power.',
+    x: 'Hits everything next to it, you and your undead included. Bone giants burst wider. Leaves no corpse.',
     cd: 3,
     tg: 'ally',
     r: 7
   },
   dmark: {
     n: 'Death mark',
-    d: 'Costs 8% of your max health. Curse a foe within 6 tiles for 6 turns: your undead go for it and deal 30% more damage to it, and if it dies in that time it rises at once as your thrall, without a bone charge.',
+    d: 'Curse a foe within 6 for 6 turns: undead hit it +30%; it rises if it dies.',
+    x: 'Costs 8% of your max health. Your undead go for it. It rises as your thrall without a bone charge.',
     cd: 8,
     tg: 'foe',
     r: 6
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Aim at an adjacent companion to sacrifice it for good: you absorb a little of its strength (max health and attack, plus a lasting gift of its kind), and this slot becomes its essence ability. You can never tame that kind of beast again this run. Later, use Tame twice on a companion to take a new essence instead.',
+    d: 'Sacrifice an adjacent companion: gain its strength and its essence ability.',
+    x: 'For good: a little max health and attack plus a lasting gift of its kind. You cannot tame that kind again this run. Later, use Tame twice on a companion to take a new essence.',
     cd: 4,
     tg: 'pet',
     r: 1
   },
   bait: {
     n: 'Bait',
-    d: 'Toss meat on an open tile within 5. Beasts that can see it go and eat it for 3 turns instead of fighting (other foes ignore it). A beast that has eaten can be tamed below 60% health instead of 40%.',
+    d: 'Toss meat within 5: beasts eat it for 3 turns instead of fighting.',
+    x: 'Other foes ignore it. A beast that has eaten can be tamed under 60% health.',
     cd: 8,
     tg: 'tile',
     r: 5
   },
   tox: {
     n: 'Toxic vial',
-    d: '2 vials per floor, and a kill on a marked foe brews one back. Aim at a tile within 5: the vial shatters into a 3 by 3 poison cloud that lasts 4 turns. Every foe inside is poisoned each turn, on top of Venom blades. It never hurts you or your allies.',
+    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor.',
+    x: 'A marked kill brews one back. Stacks with Venom blades. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -3778,7 +3807,8 @@ const ABIL = {
   },
   drain: {
     n: 'Life drain',
-    d: 'Aim at a foe within 5 tiles: your spell power in damage, ignoring armour, and you heal for half of it.',
+    d: 'Hit a foe within 5 for your spell power and heal half.',
+    x: 'Ignores armour.',
     cd: 3,
     tg: 'foe',
     r: 5
@@ -3790,14 +3820,15 @@ const SUBS = {
       id: 'warden',
       n: 'Warden',
       tag: 'Control',
-      d: 'Shield bash hits every foe around you, diagonals too, and stuns them for 2 turns. Slow and safe: stun them and wear them down.',
+      d: 'Shield bash hits all around you and stuns for 2 turns.',
       pairs: 'Iron stance'
     },
     {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
-      d: 'Shield bash becomes Execute: it stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot. If Execute kills anything, it is ready again at once, but only once: the next use always goes on cooldown. Bosses cannot be executed.',
+      d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
+      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.',
       pairs: 'Chain hook: pull a wounded foe in, then execute it'
     }
   ],
@@ -3806,14 +3837,16 @@ const SUBS = {
       id: 'assassin',
       n: 'Assassin',
       tag: 'Single target',
-      d: 'A marked foe takes double damage from every one of your hits, on top of criticals. Killing it hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill no longer makes your other ability ready again, and your hits on foes that are not marked deal 15% less.',
+      d: 'Marked foes take double damage, and a marked kill hides you.',
+      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.',
       pairs: 'Venom blades and Coin shot'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'A marked foe takes 30% more from every hit. When it dies, the foes next to it take your attack in damage, it drops extra gold, your other ability is ready again, and the mark jumps to the nearest foe within 4 tiles.',
+      d: 'Marked foes take +30%; their death hits neighbours and the mark jumps.',
+      x: 'Adjacent foes take your attack. It drops extra gold and readies your other ability. The mark jumps to the nearest foe within 4.',
       pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
     }
   ],
@@ -3822,14 +3855,16 @@ const SUBS = {
       id: 'spellblade',
       n: 'Spellblade',
       tag: 'Melee mage',
-      d: 'Magic missile becomes Spellstrike: only 2 tiles of reach, but it charges your weapon: your next 3 melee hits add your spell power.',
+      d: 'Magic missile becomes Spellstrike: 2 tiles, powers your next 3 hits.',
+      x: 'Each charged melee hit adds your spell power.',
       pairs: 'Mana shield and Weakening curse'
     },
     {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: 2 mana for one bolt at every awake foe in sight that knocks close foes back a step, and your mana pool grows by 2. You clear rooms from range, but you can still run dry.',
+      d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
+      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.',
       pairs: 'Fireball'
     }
   ],
@@ -3838,14 +3873,16 @@ const SUBS = {
       id: 'deathsdoor',
       n: "Death's door",
       tag: 'Gambler',
-      d: 'Whirlwind costs 5 health, and that can kill you, but it hits far harder: 1.5x, rising to 4x near death.',
+      d: 'Whirlwind costs 5 health but hits 1.5x to 4x near death.',
+      x: 'The cost can kill you.',
       pairs: 'Bloodlust and your Rage'
     },
     {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
-      d: 'Whirlwind becomes a 3-turn spin with no health cost: it hits everything around you now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
+      d: 'Whirlwind becomes a 3-turn spin with no health cost.',
+      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
       pairs: 'Leap and Battle cry'
     }
   ],
@@ -3854,14 +3891,16 @@ const SUBS = {
       id: 'horde',
       n: 'Horde',
       tag: 'Swarm',
-      d: 'Command up to 8 thralls, each 25% weaker, that crumble to dust after 150 turns. With no bone charges and no thralls left, Raise dead still raises one for free.',
+      d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
+      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.',
       pairs: 'Detonate and Bone merge'
     },
     {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One giant',
-      d: "Command a single thrall that rises at 2.5 times the strength, grows as you level, draws foes onto itself and keeps the dead foe's way of fighting: a raised archer still shoots, a hellhound is still fast and burns. Raising a new one replaces it, and it alone gives you the full +2 defense of your thralls. Bone merge becomes Feed: corpses make your champion bigger for good.",
+      d: 'A single champion thrall at 2.5x strength that grows with you.',
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.',
       pairs: 'Bone merge (as Feed)'
     }
   ],
@@ -3870,14 +3909,16 @@ const SUBS = {
       id: 'pack',
       n: 'Packmaster',
       tag: 'Pack',
-      d: "Lead up to 3 companions. The bigger the pack, the weaker each one: 20% weaker with two, 30% with three. Taming adds to the pack instead of replacing, and Sic 'em sends every one of them.",
+      d: 'Lead up to 3 companions; the bigger the pack, the weaker each.',
+      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all.",
       pairs: "Sic 'em"
     },
     {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
-      d: 'A single companion, 10% weaker, that never dies for good: at 0 health it goes down for 15 turns (5 more each time on the same floor), then gets back up at 40% health. It learns a new trait every few levels, based on what kind of beast it is, and every level-up perk shows the bonus it gives your companion. It also gets half the healing of every flask you drink. Use Tame on it to release it forever.',
+      d: 'One bond: a single companion that gets back up when it falls.',
+      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every perk shows its bonus, and it gets half of every flask you drink. Tame it to release it forever.',
       pairs: 'Sacrifice'
     }
   ]
@@ -3889,30 +3930,35 @@ const subInfo = id => {
 const SUBAB = {
   warden: {
     bash: {
-      d: 'Hit every foe around you, diagonals included, for 1.5x damage and stun them for 2 turns.',
+      d: 'Hit every foe around you for 1.5x and stun them 2 turns.',
+      x: 'Diagonals count.',
       cd: 6
     }
   },
   exec: {
     bash: {
       n: 'Execute',
-      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot (not bosses). If this kills anything, Execute is ready again at once, but only once: the next use always goes on cooldown.'
+      d: '2.5x damage; foes left under 30% die. A kill readies it once more.',
+      x: "Hits every adjacent foe, no stun. Bosses can't be executed. A refunded Execute always goes on cooldown."
     }
   },
   assassin: {
     mark: {
-      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes double damage from all your hits, on top of criticals (a critical on it deals 4x). Killing it while marked hides you for 2 more turns: foes lose track of you, and your hits are backstabs. A marked kill does not make your other ability ready again.'
+      d: 'Mark a foe within 7 for 4 turns: double damage from all your hits.',
+      x: 'Takes a turn. Stacks with criticals (a critical on it deals 4x). Killing it hides you for 2 more turns: foes lose you and your hits are backstabs. A marked kill does not ready your other ability.'
     }
   },
   bounty: {
     mark: {
-      d: 'Takes a turn. Mark a foe within 7 tiles for 4 turns: it takes 30% more from all your hits, on top of criticals. When a marked foe dies, the foes next to it take your attack in damage (ignoring armour), it drops extra gold, your other ability is ready again (not from summoned minions), and the mark jumps to the nearest foe within 4 tiles.'
+      d: 'Mark a foe within 7 for 4 turns: +30% damage; its death spreads.',
+      x: 'Takes a turn. Stacks with criticals. When it dies, adjacent foes take your attack (ignoring armour), it drops extra gold, your other ability is ready again (not summoned minions) and the mark jumps to the nearest foe within 4.'
     }
   },
   spellblade: {
     missile: {
       n: 'Spellstrike',
-      d: 'Aim at a foe within 2 tiles: a bolt for 85% of your spell power + 2, ignoring armour, and it charges your weapon: your next 3 melee hits add your spell power. 1 mana.',
+      d: 'A bolt at a foe within 2; your next 3 melee hits add spell power.',
+      x: '85% spell power + 2, ignores armour. 1 mana.',
       r: 2,
       ch: 1
     }
@@ -3920,7 +3966,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'No aiming: one bolt at every awake foe in sight within 7 tiles (and any foe within 3), each for 80% of your spell power + 2, ignoring armour, and foes within 2 tiles are knocked back a step. Sleeping foes further off are left alone. 2 mana.',
+      d: 'A bolt at every awake foe in sight within 7. 2 mana.',
+      x: '80% spell power + 2 each, ignoring armour. Also hits any foe within 3; sleeping foes further off are left alone. Foes within 2 are knocked back.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -3928,40 +3975,47 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you, diagonals included, for 1.5x your attack, rising to 4x the lower your health is. Costs 5 health, and that can kill you.'
+      d: 'Hit every foe around you for 1.5x to 4x. Costs 5 health.',
+      x: 'Damage rises as your health falls. The cost can kill you.'
     }
   },
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'A 3-turn spin with no health cost: you hit every foe around you, diagonals included, right away and at the end of each of the next 2 turns. You cannot wait while spinning.',
+      d: 'Spin for 3 turns, hitting every foe around you each turn.',
+      x: 'No health cost. Hits now and at the end of each of the next 2 turns. You cannot wait while spinning.',
       cd: 8
     }
   },
   horde: {
     raise: {
-      d: 'Aim at a corpse within 5 tiles to raise it (1 charge): it rises as a thrall, 25% weaker than usual, and crumbles after 150 turns. Command 8 at most. With no charges and no thralls, the raise is free. Aim at an empty spot to send your thralls there, at yourself to call them back, or at a thrall to release it.'
+      d: 'Raise a corpse within 5 as a weaker thrall. 1 charge.',
+      x: 'Thralls are 25% weaker and crumble after 150 turns. Command 8 at most. Free with no charges and no thralls. Aim at an empty spot to send thralls, at yourself to recall them, at a thrall to release it.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: 'Aim at a corpse within 5 tiles (1 charge): it rises as your champion at 2.5 times the strength, fights the way that foe did, and grows as you level. A new champion replaces the old one. Aim at an empty spot to send it there, at yourself to call it back.'
+      d: 'Raise a corpse within 5 as your champion, 2.5x as strong. 1 charge.',
+      x: 'It fights like that foe did and grows as you level. A new champion replaces the old one. Aim at an empty spot to send it, at yourself to recall it.'
     },
     merge: {
       n: 'Feed',
-      d: 'Your champion devours every corpse within 3 tiles of it: each one makes it 10% stronger and tougher for good (up to double), and heals it. With no corpse nearby it eats a bone charge instead, for 5%.',
+      d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
+      x: 'For good, up to double. With no corpse nearby it eats a bone charge instead, for 5%.',
       cd: 4
     }
   },
   pack: {
     tame: {
-      d: "3 uses per floor. Aim at an adjacent beast below 40% health, or one cowering after a finishing blow (that works even while Tame recharges). It joins your pack, up to 3 companions; the bigger the pack, the weaker each one. Or aim at a fallen companion's remains to bring it back at half health, 20% weaker each time."
+      d: 'Tame an adjacent beast under 40% health into your pack of 3.',
+      x: 'A bigger pack makes each weaker. 3 uses per floor. A cowering beast can be tamed while Tame recharges. Aim at fallen remains to revive at half health, 20% weaker each time.'
     }
   },
   soul: {
     tame: {
-      d: '3 uses per floor. Aim at an adjacent beast below 40% health, or one cowering after a finishing blow. It becomes your soulbound companion, replacing the old one. Aim Tame at your own companion twice to release it forever: you can never tame that kind of beast again this run.'
+      d: 'Tame an adjacent beast under 40% health as your soulbound companion.',
+      x: 'Replaces the old one. 3 uses per floor; a cowering beast works too. Tame your own companion twice to release it forever: you cannot tame that kind again this run.'
     }
   }
 };
@@ -3982,7 +4036,7 @@ const SUBPERK = {
 const ESS = {
   rat: {
     n: 'Scurry',
-    d: 'Takes no time. Dart to an open tile within 2 that you can walk to.',
+    d: 'Takes no time. Dart to an open tile within 2.',
     cd: 5,
     tg: 'tile',
     r: 2,
@@ -3992,7 +4046,7 @@ const ESS = {
   },
   bat: {
     n: 'Blood bite',
-    d: 'Takes no time. Your next melee hit heals you for half the damage it deals.',
+    d: 'Takes no time. Your next melee hit heals half its damage.',
     cd: 6,
     tg: 'none',
     free: 1,
@@ -4001,7 +4055,8 @@ const ESS = {
   },
   spider: {
     n: 'Web',
-    d: 'Aim at a foe within 4: it is stuck in a web and cannot act for 2 turns (bosses for 1).',
+    d: 'Web a foe within 4: it cannot act for 2 turns.',
+    x: 'Bosses for 1 turn.',
     cd: 6,
     tg: 'foe',
     r: 4,
@@ -4010,7 +4065,7 @@ const ESS = {
   },
   hound: {
     n: 'Fire breath',
-    d: 'Aim at a foe within 3: it and every foe next to it take 1.2x your attack and catch fire.',
+    d: 'Breathe fire at a foe within 3: it and its neighbours take 1.2x and burn.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -4019,7 +4074,7 @@ const ESS = {
   },
   slime: {
     n: 'Acid touch',
-    d: 'For 6 turns, every hit you land strips 1 armour from the foe.',
+    d: 'For 6 turns, each hit you land strips 1 armour.',
     cd: 9,
     tg: 'none',
     free: 1,
@@ -4028,7 +4083,7 @@ const ESS = {
   },
   troll: {
     n: 'Brute force',
-    d: 'Takes no time. Your next melee hit deals 2.5x damage and stuns for 1 turn.',
+    d: 'Takes no time. Your next melee hit deals 2.5x and stuns.',
     cd: 7,
     tg: 'none',
     free: 1,
@@ -4037,7 +4092,7 @@ const ESS = {
   },
   ashcat: {
     n: 'Pounce',
-    d: 'Aim at a foe within 3: leap next to it and strike for 1.5x your attack.',
+    d: 'Pounce on a foe within 3 for 1.5x your attack.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -4046,7 +4101,7 @@ const ESS = {
   },
   harpy: {
     n: 'Gust',
-    d: 'Every foe next to you, diagonals too, is blown 2 tiles away.',
+    d: 'Blow every foe next to you 2 tiles away.',
     cd: 7,
     tg: 'none',
     gift: 'gales never move you',
@@ -4054,7 +4109,7 @@ const ESS = {
   },
   gorger: {
     n: 'Devour',
-    d: 'Aim at an adjacent foe: bite it for 1.5x your attack and heal half the damage you deal.',
+    d: 'Bite an adjacent foe for 1.5x and heal half the damage.',
     cd: 8,
     tg: 'foe',
     r: 1,
@@ -4063,7 +4118,7 @@ const ESS = {
   },
   boar: {
     n: 'Gore',
-    d: 'Aim at a foe within 4: charge next to it, strike for 2x your attack and stun it for 1 turn.',
+    d: 'Charge a foe within 4: 2x damage and a 1-turn stun.',
     cd: 8,
     tg: 'foe',
     r: 4,
@@ -4072,7 +4127,7 @@ const ESS = {
   },
   frostfang: {
     n: 'Frost nova',
-    d: 'Every foe around you, diagonals too, is frozen for 2 turns.',
+    d: 'Freeze every foe around you for 2 turns.',
     cd: 9,
     tg: 'none',
     gift: 'ice never makes you slide',
@@ -4080,7 +4135,7 @@ const ESS = {
   },
   cerbpup: {
     n: 'Three heads',
-    d: 'Bite every foe around you, diagonals too, for 1.5x your attack and set them burning.',
+    d: 'Bite every foe around you for 1.5x and set them burning.',
     cd: 6,
     tg: 'none',
     gift: '+1 attack and +1 defense',
@@ -4101,7 +4156,8 @@ const essAb = k => {
   return e
     ? {
         n: e.n,
-        d: `${e.d} Essence of the ${(BEAST[k] || { n: k }).n}. To take a new essence, use Tame twice on an adjacent companion.`,
+        d: e.d,
+        x: `${e.x ? e.x + ' ' : ''}Essence of the ${(BEAST[k] || { n: k }).n}. To take a new essence, use Tame twice on an adjacent companion.`,
         cd: e.cd,
         tg: e.tg,
         r: e.r || 1
@@ -4112,9 +4168,13 @@ const essB = k => !!(P && P.essB && P.essB[k]);
 let ABIL0 = null;
 function applySub(sub) {
   if (!ABIL0) ABIL0 = JSON.parse(JSON.stringify(ABIL));
-  for (const k in ABIL0) ABIL[k] = Object.assign({}, ABIL0[k], (SUBAB[sub] || {})[k] || {});
+  // A path's own text replaces the base edge cases (x), so they never leak onto it.
+  for (const k in ABIL0) {
+    const sa = (SUBAB[sub] || {})[k];
+    ABIL[k] = Object.assign({}, ABIL0[k], sa ? Object.assign({ x: '' }, sa) : {});
+  }
   if (sub === 'spellblade' && TUNE('sbCost')) ABIL.missile.ch = TUNE('sbCost');
-  if (P && P.ess && ESS[P.ess]) ABIL.sac = Object.assign({}, ABIL0.sac, essAb(P.ess));
+  if (P && P.ess && ESS[P.ess]) ABIL.sac = Object.assign({}, ABIL0.sac, { x: '' }, essAb(P.ess));
 }
 const baseAb = id => (ABIL0 || ABIL)[id];
 const needSub = f =>
@@ -4190,7 +4250,7 @@ const PERKS = [
   {
     id: 'regen',
     n: 'Regeneration',
-    d: 'Heal 1 every 6 turns, up to 10 health per floor per rank.',
+    d: 'Heal 1 every 6 turns, up to 10 per floor per rank.',
     max: 2,
     ap: p => {
       p.regenLeft = (p.regenLeft || 0) + 10;
@@ -4230,8 +4290,8 @@ const PERKS = [
   {
     id: 'focus',
     n: 'Focus',
-    d: 'Your abilities recharge 1 turn faster.',
-    dp: 'You gain 1 more mana per floor.',
+    d: 'Abilities recharge 1 turn faster.',
+    dp: '+1 mana per floor.',
     max: 2,
     ap: p => {
       if (p.cls === 'pyro') p.charges++;
@@ -4259,7 +4319,7 @@ const PERKS = [
     id: 'riposte',
     cls: 'knight',
     n: 'Counter',
-    d: 'When a foe hits you in melee, 30% chance to strike straight back.',
+    d: 'When hit in melee, 30% chance to strike straight back.',
     max: 1
   },
   { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
@@ -4285,10 +4345,10 @@ const PERKS = [
     cls: 'pyro',
     ab: 'missile',
     n: 'Wildfire',
-    d: 'Magic missile sets its target and the foes next to it burning.',
+    d: 'Magic missile burns its target and the foes beside it.',
     dsub: {
       spellblade: 'Your charged melee hits set foes burning.',
-      archmage: 'Arcane barrage bolts set every foe they hit burning.'
+      archmage: 'Barrage bolts set every foe they hit burning.'
     },
     max: 1
   },
@@ -4314,7 +4374,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'deathsdoor',
     n: 'Last breath',
-    d: 'Whirlwind can never drop you below 1 health, and hitting 3 or more foes with it heals you 10% of your max health.',
+    d: 'Whirlwind cannot drop you below 1; hitting 3+ foes heals 10%.',
     max: 1
   },
   {
@@ -4322,14 +4382,14 @@ const PERKS = [
     cls: 'berserker',
     sub: 'rampage',
     n: 'Unending',
-    d: 'Rampage spins for 5 turns, and its first hit on each foe stuns it for 1 turn.',
+    d: 'Rampage spins 5 turns; its first hit on each foe stuns.',
     max: 1
   },
   {
     id: 'fury',
     cls: 'berserker',
     n: 'Fury',
-    d: 'Rage builds up to +15 attack instead of +10, and fades half as fast.',
+    d: 'Rage caps at +15 and fades half as fast.',
     max: 1
   },
   {
@@ -4357,14 +4417,15 @@ const PERKS = [
     cls: 'tamer',
     ab: 'sic',
     n: 'Feral command',
-    d: "Sic 'em recharges 1 turn faster and stuns its target for 1 turn.",
+    d: "Sic 'em recharges 1 turn faster and stuns 1 turn.",
     max: 1
   },
   {
     id: 'packgear',
     cls: 'tamer',
     n: 'Pack gear',
-    d: 'Every beast you tame or bring back gets two random pieces of your kit: part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
+    d: 'Each beast you tame or revive gets two pieces of your kit.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
     max: 1
   },
   {
@@ -4381,7 +4442,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Kindred',
-    d: 'Choose one of five powers for your companion (your relics offer some of them). It learns its traits twice as often, and every level-up perk from now on gives it two bonuses instead of one.',
+    d: 'Pick one of five powers for your companion; perks give two bonuses.',
+    x: 'Your relics offer some of the powers. It learns traits twice as often.',
     max: 1,
     ap: () => {
       kinApply();
@@ -4393,7 +4455,7 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Shared draught',
-    d: 'Your healing flasks heal your companion as much as they heal you, instead of half.',
+    d: 'Flasks heal your companion as much as you, not half.',
     max: 1
   },
   {
@@ -4401,7 +4463,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'tame',
     n: 'Beast whisperer',
-    d: 'Tame works on beasts below 60% health, and you get 4 tames per floor instead of 3.',
+    d: 'Tame works under 60% health, with 4 tames per floor.',
     max: 1,
     ap: p => {
       p.tameCh = (p.tameCh | 0) + 1;
@@ -4412,7 +4474,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'horde',
     n: 'Legion',
-    d: 'Command up to 10 thralls, and they crumble after 250 turns instead of 150.',
+    d: 'Command up to 10 thralls; they last 250 turns.',
     max: 1
   },
   {
@@ -4420,7 +4482,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'champion',
     n: 'Undying',
-    d: 'Once per floor, your champion rises again at half health when it falls.',
+    d: 'Once per floor, your champion rises again at half health.',
     max: 1
   },
   {
@@ -4445,10 +4507,9 @@ const PERKS = [
     cls: 'necro',
     ab: 'merge',
     n: 'Colossus',
-    d: 'Bone giants have 30% more health and attack, and mend 3 health each time they slay a foe.',
+    d: 'Bone giants get +30% health and attack and mend 3 per kill.',
     dsub: {
-      champion:
-        'Feeding your champion gives double growth, and it can grow to 2.5 times its size instead of 2.'
+      champion: 'Feeding gives double growth, up to 2.5x size.'
     },
     max: 1
   },
@@ -4467,7 +4528,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Iron stance blocks 80% of every melee hit instead of 60%, and throws all of it back.',
+    d: 'Iron stance blocks 80% and throws all of it back.',
     max: 1
   },
   {
@@ -4483,7 +4544,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage instead of double, and a marked kill hides you for 3 more turns instead of 2.',
+    d: 'Marked foes take triple damage; a marked kill hides you 3 turns.',
     max: 1
   },
   {
@@ -4491,7 +4552,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'bounty',
     n: 'Price on their head',
-    d: 'The mark jumps up to 6 tiles instead of 4, and marked kills drop double gold.',
+    d: 'The mark jumps up to 6 tiles; marked kills drop double gold.',
     max: 1
   },
   {
@@ -4507,7 +4568,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: 'All the gold from Coin shot lands where the foe stood, ready to pick back up.',
+    d: 'All Coin shot gold lands where the foe stood.',
     max: 1
   },
   {
@@ -4531,7 +4592,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'curse',
     n: 'Hex master',
-    d: 'Weakening curse lasts 8 turns, reaches 6 tiles, and its effects are 25% stronger.',
+    d: 'Weakening curse lasts 8 turns, reaches 6 tiles, 25% stronger.',
     max: 1
   },
   {
@@ -4539,7 +4600,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Arcane ward',
-    d: 'Mana shield lasts for 6 hits, and every hit it blocks gives back 1 mana.',
+    d: 'Mana shield lasts 6 hits; every block gives back 1 mana.',
     max: 1
   },
   {
@@ -4637,7 +4698,7 @@ const RELICS = [
     id: 'cat',
     n: "Cat's eye",
     ic: 'eye',
-    d: '+1 lantern radius per copy. With 3 copies you see the stairs as you arrive on a floor.',
+    d: '+1 lantern radius per copy. With 3, see the stairs on arrival.',
     tier: 'c',
     max: 3,
     start: 1
@@ -4655,7 +4716,7 @@ const RELICS = [
     id: 'owl',
     n: 'Owl feather',
     ic: 'owlf',
-    d: 'Your hits deal 25% more per copy to foes that have not noticed you.',
+    d: '+25% damage per copy to foes that have not noticed you.',
     tier: 'c',
     max: 4,
     start: 1
@@ -4673,7 +4734,7 @@ const RELICS = [
     id: 'spikes',
     n: 'Spiked pauldrons',
     ic: 'spikes',
-    d: 'Foes that hit you in melee take damage equal to half your defense, per copy.',
+    d: 'Melee attackers take half your defense in damage, per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -4682,7 +4743,8 @@ const RELICS = [
     id: 'shard',
     n: 'Frost shard',
     ic: 'shard',
-    d: 'Your melee hits have an 8% chance per copy to freeze the foe for a turn.',
+    d: '8% chance per copy that a melee hit freezes the foe.',
+    x: 'Frozen for 1 turn.',
     tier: 'c',
     max: 4,
     start: 1
@@ -4691,7 +4753,7 @@ const RELICS = [
     id: 'ember',
     n: 'Ember ring',
     ic: 'ring',
-    d: 'Your melee hits have a 25% chance per copy to set the foe burning.',
+    d: '25% chance per copy that a melee hit sets the foe burning.',
     tier: 'c',
     max: 4,
     start: 1
@@ -4718,7 +4780,8 @@ const RELICS = [
     id: 'piggy',
     n: 'Piggy bank',
     ic: 'piggy',
-    d: 'On every new floor, gain 5% of your gold as interest per copy (up to 100 per copy).',
+    d: 'Each new floor, gain 5% of your gold per copy as interest.',
+    x: 'Up to 100 gold per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -4751,7 +4814,7 @@ const RELICS = [
     id: 'scrollc',
     n: 'Scroll case',
     ic: 'tome2',
-    d: 'An extra belt item waits on every other floor. With 2 copies, on every floor.',
+    d: 'An extra belt item every other floor; every floor with 2 copies.',
     tier: 'c',
     max: 2
   },
@@ -4767,7 +4830,7 @@ const RELICS = [
     id: 'fang',
     n: 'Vampire fang',
     ic: 'fang',
-    d: 'Every 3rd hit you land on a foe heals you 1 per copy.',
+    d: 'Every 3rd hit on a foe heals you 1 per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -4803,7 +4866,8 @@ const RELICS = [
     id: 'quiver',
     n: 'Quiver',
     ic: 'knives',
-    d: 'Throwing knives deal 25% more per copy, and every elite you slay drops 2 knives onto your belt.',
+    d: 'Knives deal +25% per copy, and elites drop 2 knives.',
+    x: 'The knives go straight onto your belt.',
     tier: 'c',
     max: 3,
     start: 1
@@ -4863,7 +4927,7 @@ const RELICS = [
     id: 'storm',
     n: 'Storm charm',
     ic: 'ring2',
-    d: 'Every 7th hit calls lightning down on every foe in sight. With 2 copies, every 4th hit.',
+    d: 'Every 7th hit calls lightning on all foes in sight (4th with 2).',
     tier: 'r',
     max: 2
   },
@@ -4871,7 +4935,7 @@ const RELICS = [
     id: 'aegis',
     n: 'Aegis',
     ic: 'shield2',
-    d: 'Blocks one hit completely, then recharges over 10 turns. With 2 copies, over 7 turns.',
+    d: 'Block one hit completely; it recharges in 10 turns (7 with 2).',
     tier: 'r',
     max: 2
   },
@@ -4914,7 +4978,7 @@ const RELICS = [
     id: 'bloodlust',
     n: 'Bloodlust totem',
     ic: 'idol2',
-    d: '+1 attack for each kill on the current floor, up to +4 per copy.',
+    d: '+1 attack per kill on this floor, up to +4 per copy.',
     tier: 'r',
     max: 2
   },
@@ -4938,7 +5002,8 @@ const RELICS = [
     id: 'censer',
     n: 'Ember censer',
     ic: 'censer',
-    d: 'Every turn, foes next to you take fire damage (more on deeper floors). With 2 copies, double.',
+    d: 'Foes next to you take fire damage every turn.',
+    x: 'More on deeper floors; double with 2 copies.',
     tier: 'r',
     max: 2
   },
@@ -4946,7 +5011,7 @@ const RELICS = [
     id: 'kit',
     n: "Alchemist's kit",
     ic: 'vial',
-    d: 'Healing flasks heal 20% more per copy. With 2 copies, one extra flask waits on every floor.',
+    d: 'Flasks heal +20% per copy; 2 copies add a flask every floor.',
     tier: 'r',
     max: 2,
     start: 1
@@ -4980,7 +5045,7 @@ const RELICS = [
     id: 'vengeance',
     n: 'Vengeance idol',
     ic: 'idol3',
-    d: 'After a single hit costs you 15% of your max health or more, your next hit deals 50% more per copy.',
+    d: 'After a hit costs you 15% health or more, your next hit deals +50% per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -4989,7 +5054,7 @@ const RELICS = [
     id: 'miser',
     n: "Miser's ring",
     ic: 'ring4',
-    d: '+1 attack for every 100 gold you carry, up to +3 per copy.',
+    d: '+1 attack per 100 gold you carry, up to +3 per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -4998,7 +5063,7 @@ const RELICS = [
     id: 'emberheart',
     n: 'Ember heart',
     ic: 'heart3',
-    d: 'When a burning foe dies, the fire spreads to every foe next to it.',
+    d: "A burning foe's death sets its neighbours on fire.",
     tier: 'r',
     max: 1,
     start: 1
@@ -5016,7 +5081,7 @@ const RELICS = [
     id: 'oath',
     n: 'Oath ring',
     ic: 'ring5',
-    d: 'After a Riposte, your Guard meter starts 30% full per copy instead of empty.',
+    d: 'After a Riposte, your Guard meter starts 30% full per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -5034,7 +5099,7 @@ const RELICS = [
     id: 'phoenix',
     n: 'Phoenix feather',
     ic: 'feather',
-    d: 'The first time you would die, rise with full health. For 5 turns after, you deal double damage and take half.',
+    d: 'Revive once at full health, then 5 turns of double damage, half taken.',
     tier: 'l',
     max: 1,
     start: 1
@@ -5043,7 +5108,7 @@ const RELICS = [
     id: 'hourglass',
     n: 'Hourglass',
     ic: 'hourglass',
-    d: 'Your abilities recharge twice as fast. Spells that use charges hold 2 more.',
+    d: 'Abilities recharge twice as fast; charge spells hold 2 more.',
     tier: 'l',
     max: 1
   },
@@ -5051,7 +5116,8 @@ const RELICS = [
     id: 'execoin',
     n: "Executioner's coin",
     ic: 'coin2',
-    d: 'Foes at 25% health or less die to any hit of yours (bosses take double damage instead).',
+    d: 'Foes at 25% health or less die to any hit of yours.',
+    x: 'Bosses take double damage instead.',
     tier: 'l',
     max: 1,
     start: 1
@@ -5060,7 +5126,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +4 defense and +50 max health, and you cannot catch fire.',
+    d: '+5 attack, +4 defense and +50 max health; you cannot burn.',
     tier: 'l',
     max: 1,
     start: 1
@@ -5069,7 +5135,8 @@ const RELICS = [
     id: 'wyrm',
     n: "Wyrm's eye",
     ic: 'eye2',
-    d: '+20% critical chance, and every critical also hits every foe next to your target for the same damage.',
+    d: "+20% critical chance; criticals also hit the target's neighbours.",
+    x: 'For the same damage.',
     tier: 'l',
     max: 1,
     start: 1
@@ -5078,7 +5145,7 @@ const RELICS = [
     id: 'gchain',
     n: 'Gilded chains',
     ic: 'coin',
-    d: 'Cursed. +75% gold from piles and chests, but you take 25% more damage.',
+    d: 'Cursed. +75% gold from piles and chests; you take 25% more damage.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5087,7 +5154,8 @@ const RELICS = [
     id: 'bpact',
     n: 'Blood pact',
     ic: 'fang',
-    d: 'Cursed. +3 attack and +10% critical chance, but 25% less max health, and every later max health gain is 25% smaller.',
+    d: 'Cursed. +3 attack and +10% crit; 25% less max health.',
+    x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5096,7 +5164,8 @@ const RELICS = [
     id: 'hunger',
     n: 'Hungering stone',
     ic: 'gem2',
-    d: 'Cursed. Every kill heals 10% of your max health and gives +1 attack for the rest of the floor (up to +6). You lose 1 health every 4 turns.',
+    d: 'Cursed. Kills heal 10% and add +1 attack this floor; -1 health every 4 turns.',
+    x: 'Up to +6 attack.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5114,7 +5183,7 @@ const RELICS = [
     id: 'wildfire',
     n: 'Wild ember',
     ic: 'vial3',
-    d: 'Cursed. Your hits set foes on fire, but every hit singes you for 1.',
+    d: 'Cursed. Your hits set foes on fire; each hit singes you for 1.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5132,7 +5201,7 @@ const RELICS = [
     id: 'die',
     n: 'Loaded die',
     ic: 'ring3',
-    d: 'Cursed. +25% critical chance, but hits that are not critical deal 20% less.',
+    d: 'Cursed. +25% crit chance; hits that are not critical deal 20% less.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5141,7 +5210,7 @@ const RELICS = [
     id: 'famine',
     n: 'Starving sigil',
     ic: 'sigil',
-    d: 'Cursed. +2 attack and +2 defense, but you can carry only 3 healing flasks.',
+    d: 'Cursed. +2 attack and +2 defense; you carry only 3 flasks.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5159,7 +5228,8 @@ const RELICS = [
     id: 'glass',
     n: 'Glass blade',
     ic: 'blade2',
-    d: 'Cursed. +60% damage, but 25% less max health, and every later max health gain is 25% smaller.',
+    d: 'Cursed. +60% damage; 25% less max health.',
+    x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5177,7 +5247,7 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Foes that hit you in melee take 6 damage, but you have 2 less defense.',
+    d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5186,7 +5256,7 @@ const RELICS = [
     id: 'mask',
     n: 'Berserk mask',
     ic: 'mask',
-    d: 'Cursed. +40% damage while 2 or more foes are next to you, but you cannot drink flasks while any foe is next to you.',
+    d: "Cursed. +40% damage next to 2+ foes; can't drink with a foe adjacent.",
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5195,7 +5265,7 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants charge 40% less, but you lose 15% of your gold on every new floor.',
+    d: 'Cursed. Merchants charge 40% less; you lose 15% of your gold each floor.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5204,7 +5274,7 @@ const RELICS = [
     id: 'wind',
     n: 'Second wind',
     ic: 'heart2',
-    d: 'Once per run, dropping to a quarter of your health heals you 25%.',
+    d: 'Once per run, at a quarter of your health, heal 25%.',
     tier: 'r',
     max: 1
   },
@@ -5248,7 +5318,7 @@ const CURSES = [
   {
     id: 'hunters',
     n: 'Hunters',
-    d: 'Monsters never sleep, spot you from further away, search twice as long, and lunge whenever you run from them.',
+    d: 'Monsters never sleep, see further, search longer and lunge when you flee.',
     h: 1
   },
   { id: 'frenzy', n: 'Frenzy', d: 'Monsters act 25% faster.', h: 1 },
@@ -5464,7 +5534,7 @@ const SHOP = [
   {
     k: 'map',
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     c: 20,
     spr: 'scrollM'
   },
@@ -5517,38 +5587,40 @@ const PACK = [
   {
     k: 'blink',
     n: 'Scroll of vanishing',
-    d: 'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',
+    d: 'Vanish to a safe spot; every hunter loses track of you.',
     spr: 'scrollB'
   },
   {
     k: 'map',
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     spr: 'scrollM'
   }
 ];
 const BELT = {
   flame: {
     n: 'Scroll of flames',
-    d: 'Every foe in sight takes heavy fire damage and burns for 3 turns. It sets off powder kegs too.',
+    d: 'Every foe in sight takes heavy fire damage and burns 3 turns.',
+    x: 'Sets off powder kegs too.',
     spr: 'scrollF',
     max: 5
   },
   blink: {
     n: 'Scroll of vanishing',
-    d: 'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',
+    d: 'Vanish to a safe spot; every hunter loses track of you.',
     spr: 'scrollB',
     max: 5
   },
   map: {
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     spr: 'scrollM',
     max: 5
   },
   bomb: {
     n: 'Fire bomb',
-    d: 'Throw it at a spot within 4 tiles you can see. It explodes after your next move and hurts everything around it, you included.',
+    d: 'Throw within 4; it explodes after your next move.',
+    x: 'Hurts everything around it, you included.',
     spr: 'bomb',
     max: 5,
     aim: 'area',
@@ -5556,7 +5628,8 @@ const BELT = {
   },
   knives: {
     n: 'Throwing knives',
-    d: 'Throw one at a foe within 5 tiles you can see: 1.5x your attack and it never misses. They come in bundles of 3.',
+    d: 'Throw at a foe within 5 for 1.5x; never misses.',
+    x: 'They come in bundles of 3.',
     spr: 'knives',
     max: 9,
     aim: 'foe',
@@ -5565,38 +5638,41 @@ const BELT = {
   },
   frost: {
     n: 'Frost vial',
-    d: 'Shatter it at your feet: every foe within 2 tiles freezes solid for 2 turns (guardians for 1).',
+    d: 'Freeze every foe within 2 for 2 turns.',
+    x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
   },
   bark: {
     n: 'Ironbark draught',
-    d: 'For the next 6 turns you take half damage from everything.',
+    d: 'Take half damage from everything for 6 turns.',
     spr: 'bark',
     max: 5
   },
   oil: {
     n: 'Fire oil',
-    d: 'Coat your weapon: your next 6 melee hits deal 3 more damage and set foes on fire.',
+    d: 'Your next 6 melee hits deal +3 and set foes burning.',
     spr: 'oil',
     max: 5
   },
   caltrops: {
     n: 'Caltrops',
-    d: 'Scatter spikes on the open tiles around you. A foe that steps on them gets hurt and staggers for a turn; each spike breaks after one use. Yours never hurt you.',
+    d: 'Spikes around you hurt and stagger foes that step on them.',
+    x: 'Each spike breaks after one use. Yours never hurt you.',
     spr: 'caltrops',
     max: 5
   },
-  horn: { n: 'War horn', d: 'Blow it: you deal 40% more damage for the next 6 turns.', spr: 'horn', max: 5 },
+  horn: { n: 'War horn', d: 'Deal 40% more damage for 6 turns.', spr: 'horn', max: 5 },
   ether: {
     n: 'Ether flask',
-    d: 'Drink it: all your abilities recharge at once, and you regain 2 spell or bone charges.',
+    d: 'All abilities recharge, and you regain 2 spell or bone charges.',
     spr: 'ether',
     max: 5
   },
   net: {
     n: 'Weighted net',
-    d: 'Throw it at a foe within 4 tiles you can see: it is tangled and cannot act for 3 turns (bosses for 1).',
+    d: 'Tangle a foe within 4: it cannot act for 3 turns.',
+    x: 'Bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',
@@ -6004,6 +6080,14 @@ const nm = m => {
   if (B.boss) return B.n.replace(/^The /, 'the ');
   return 'the ' + (isElite(m) ? AFX[m.afx[0]].n.toLowerCase() + ' ' : '') + B.n.toLowerCase();
 };
+// Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
+const fullD = o => (o ? (o.d || '') + (o.x ? ' ' + o.x : '') : '');
+const attr = s =>
+  String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+const perkFull = p => perkD(p) + (p.x ? ' ' + p.x : '');
 const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');
@@ -6075,7 +6159,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.0';
+const GAMEVER = '7.1';
 function freshMeta() {
   return {
     v: 2,
@@ -8730,7 +8814,7 @@ function openSub() {
     `<h2>Choose your path</h2><p class="mute">Before you go deeper, your ${sig.n} takes one of two forms for the rest of this run. This choice is for good. Keys 1 and 2 pick too.</p><div class="subs">${ss
       .map((q, i) => {
         const pk = PERKS.find(x => x.id === SUBPERK[q.id]);
-        return `<button type="button" class="subc" data-sub="${i}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span><span class="sp">Pairs with ${q.pairs}.</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
+        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span><span class="sp">Pairs with ${q.pairs}.</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
       })
       .join('')}</div>`
   );
@@ -10105,10 +10189,7 @@ function allyDies(a) {
         weak: a.weak || 0,
         gear: a.gear || null
       });
-      log(
-        `Your ${petN(a)} falls! Stand by its remains and use Tame to bring it back, weaker than before.`,
-        'bad'
-      );
+      log(`Your ${petN(a)} falls! Tame its remains to bring it back, weaker.`, 'bad');
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }
@@ -10285,10 +10366,7 @@ function hurtP(d, src, kind) {
         'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
         '#ffcf5a'
       );
-      log(
-        'PHOENIX FEATHER: you rise again with full health. For 5 turns you deal double damage and take half.',
-        'good'
-      );
+      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good');
       return;
     }
     P.hp = 0;
@@ -10701,7 +10779,7 @@ function bossDown(m) {
     tiles[I(m.x, m.y)] = 2;
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
-    log('A key of black iron, hot as a coal, falls from his ribs: the Key to Hell.', 'gold');
+    log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
     // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;
@@ -11552,7 +11630,7 @@ function bossAct(m, d, seenM) {
       m.boned = 1;
       m.shield = 3;
       addBurst(m.x, m.y, '#e8eeff', 16);
-      log('The Bone Warden raises a shield of bones. It will block the next three hits of any kind.', 'bad');
+      log('The Bone Warden raises a bone shield: it blocks the next 3 hits.', 'bad');
       return;
     }
     if (m.tick % 8 === 0 && canSummon(4) && summon(m, 'skel', 1)) {
@@ -12195,7 +12273,7 @@ function act(dx, dy) {
     addBurst(P.x, P.y, '#8a6a3a', 6);
     if (!RUN.mudTold) {
       RUN.mudTold = 1;
-      log('Your boots are stuck in the mud. That move only pulled them free: move again to step out.', 'bad');
+      log('Stuck in the mud: that move only freed your boots.', 'bad');
     }
     endTurn();
     return true;
@@ -13023,7 +13101,7 @@ function useAbility(slot) {
   const vt = targets(id);
   if (!vt.length && id === 'tame') {
     say(
-      `Tame needs an adjacent beast (rat, bat, spider, slime, troll, hellhound or a wild beast of Hell) below ${P.perks.whisper ? 60 : 40}% health, or your fallen companion's remains next to you.`
+      `Tame needs an adjacent beast under ${P.perks.whisper ? 60 : 40}% health, or your companion's remains.`
     );
     return;
   }
@@ -13815,9 +13893,7 @@ function cast(id, t) {
         !(P.perks.last && !P.lastUsed)
       ) {
         P.ddArm = RUN.turn;
-        say(
-          `Whirlwind costs ${c} health and you have ${P.hp}: it would kill you. Use it again to do it anyway.`
-        );
+        say(`Whirlwind costs ${c} health and you have ${P.hp}: use it again to risk it.`);
         return false;
       }
       if (c > 0) hurtP(c, 'your own fury', 'dot');
@@ -14023,10 +14099,7 @@ function cast(id, t) {
     P.msB = 0;
     P.msT = RUN.turn + 13;
     addBurst(P.x, P.y, '#9fc4ff', 18);
-    log(
-      `You pay ${cost} health for a shimmering ward. It blocks 75% of the next ${P.ms} enemy attacks.`,
-      'good'
-    );
+    log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
     return true;
   }
   if (id === 'stance') {
@@ -14367,7 +14440,7 @@ function cast(id, t) {
       for (const m of RUN.mons) m.foc = 0;
       freeCast = true;
       addBurst(t.x, t.y, '#a8e070', 10);
-      log('Your thralls march off to guard that spot. Aim Raise dead at yourself to call them back.', 'info');
+      log('Your thralls guard that spot. Aim Raise dead at yourself to recall them.', 'info');
       return true;
     }
     if (occupied(c.x, c.y)) return false;
@@ -14529,18 +14602,13 @@ function cast(id, t) {
         RUN.allies = RUN.allies.filter(q => !q.dead);
         RUN.petDown = [];
         addBurst(own.x, own.y, '#c9bcc4', 18);
-        log(
-          `You release your ${petN(own)}. It walks into the dark without looking back. No ${petN(own)} will ever follow you again this run.`,
-          'bad'
-        );
+        log(`You release your ${petN(own)}. No ${petN(own)} will follow you again this run.`, 'bad');
         saveRun();
         renderUI();
         return false;
       }
       RUN.relArm = { k: own.kind, t: RUN.turn };
-      say(
-        `Use Tame on your ${petN(own)} again to release it forever. You could never tame a ${petN(own)} again this run.`
-      );
+      say(`Tame your ${petN(own)} again to release it forever (no ${petN(own)} again this run).`);
       return false;
     }
     const pc = (RUN.petCorpses || []).find(c => c.x === t.x && c.y === t.y);
@@ -14563,7 +14631,7 @@ function cast(id, t) {
       RUN.allies.push(a);
       addBurst(a.x, a.y, '#7ee06a', 14);
       log(
-        `Your ${petN(a)} staggers back to its feet, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when you tamed it. A newly tamed beast starts fresh.`,
+        `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
         'good'
       );
       return true;
@@ -14592,10 +14660,7 @@ function cast(id, t) {
       addBurst(m.x, m.y, '#ffd166', 40);
       FX.shake = 12;
       banner("WHO'S A GOOD BOY", 'Cerberus lowers all three heads. It is yours now.', '#ffd166');
-      log(
-        'Against every law of Hell, Cerberus lowers its three heads and licks your hand. The stairs are open.',
-        'gold'
-      );
+      log('Cerberus lowers its three heads and licks your hand. The stairs are open.', 'gold');
       gainXP(MON.cerberus.xp);
       feat('goodboy');
       const ids = offerRelics(3, null, { boss: 1 });
@@ -15172,10 +15237,11 @@ function relicTag(id) {
     T = TIER[r.tier];
   return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
 }
+const attrEsc = s => attr(s);
 function relicCard(id, i, attr) {
   const r = RL[id];
   const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
-  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
@@ -15288,7 +15354,7 @@ function openPerk() {
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
-        return `<button type="button" class="choice" data-perk="${i}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
+        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
       })
       .join(
         ''
@@ -15400,7 +15466,7 @@ function renderShop() {
     .map(id => {
       const r = RL[id],
         rp = relicPrice(id);
-      return `<div class="srow"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+      return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
     })
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -15409,7 +15475,7 @@ function renderShop() {
     const c = price(s),
       m = canBuy(i),
       full = PK[s.k] && RUN.pack[s.k] >= 9;
-    return `<div class="srow${left ? '' : ' sold'}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of 9` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
+    return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of 9` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
   )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and relics; it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button><button type="button" class="go" data-close>Leave</button></div>`;
@@ -15561,6 +15627,15 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '7.1',
+    t: 'Fewer Words',
+    l: [
+      'Every card (abilities, paths, perks, relics, essences, items) is now one short line. The fine print moved to tooltips and the hero screen (click your portrait); nothing was removed.',
+      'Help is a short reference, circle descriptions are one line each, and the longest log messages are shorter.',
+      'Fixed: the Mage passive said Fireball costs 2 mana. It costs 1.'
+    ]
+  },
   {
     v: '7.0',
     t: 'The Freed',
@@ -16037,30 +16112,30 @@ function endTutorial(done) {
 function openHelp() {
   openModal(
     'help',
-    `<h2>How to play</h2><p class="mute">Lantern Deep is turn-based: nothing moves until you do, so you can walk away mid-fight. Your run saves itself.</p>
+    `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
+<h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a monster to attack it, or into a chest, altar, fountain or merchant to use it.</span>
-<span><kbd>Click</kbd></span><span>Walk to a tile you have seen. Hover anything to learn what it is.</span>
-<span><kbd>Hold</kbd></span><span>Hold the mouse button to keep walking toward the cursor. Hold it on a monster to keep attacking it. Walking never attacks a monster that steps into your way.</span>
-<span><kbd>Space</kbd></span><span>Wait a turn, or go down the stairs while standing on them. Waiting is your best tool: when a monster is two steps away, wait, and it walks into your reach so you strike first.</span>
-<span><kbd>Q</kbd> <kbd>E</kbd></span><span>Q is your hero's signature ability, E the one you picked at camp (Heroes tab). Aimed ones light up their targets: press the key again, click or tap a lit tile, or press Use. Arrows jump between targets. Esc, right-click, Cancel or a click anywhere else backs out.</span>
-<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a healing flask. 2 to 4 use your belt: fire bombs and throwing knives are aimed like abilities (press the key again to throw), frost vials, ironbark draughts, fire oil and scrolls work at once. With a full belt, picking up something new lets you swap.</span>
-<span><kbd>C</kbd></span><span>Camp: heroes, upgrades, relics, curses and feats.</span>
-<span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom the map.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Click</kbd></span><span>Walk to a seen tile. Hold to keep walking or attacking. Hover anything to learn what it is.</span>
+<span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
+<span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
+<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
+<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics.</span>
+<span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
-<p>Every hero carries a <b>signature ability</b> (Q) and one more you pick at camp (E). On the stairs down to floor 5 you choose one of two <b>paths</b> for your signature ability, such as Warden or Executioner for the Knight. The path lasts the rest of the run, changes how the ability works, and some perks only show up on one path.</p>
-<p>Ten floors in three regions lead down to the Hollow King. A guardian waits at the end of each region and keeps the stairs sealed: beat it to choose a relic. Red or green tiles mark an attack about to land; the number is how many moves you have left to step off.</p>
-<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p><p><b>Relics</b> come in three tiers. Common ones are small and stack: every copy adds its effect again, up to a cap. Rare ones shape a build and stack up to twice. Legendary ones are one of a kind and rarely found. When a tier has nothing left for you, you get gold instead.</p><p><b>Guard</b>: every point of damage you avoid from an enemy attack fills the blue bar under your XP: a dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield and stances count what they soak. Hazards and traps do not count. At 20 your next hit adds it all as a <b>Riposte</b>. The bar drains when no foe is in sight.</p>
-<p>Monsters sleep, wander or stand guard. Awake ones spot you when they have a clear line to you within 7 tiles. Break line of sight and a hunter goes to where it last saw you, searches for a few turns (a ? over its head), then gives up and goes home. Wait around a corner to ambush whatever follows.</p>
-<p>Special rooms: a sealed chamber drops bars over its doors when you enter and lets you out after two waves, with a reward. A vent-scarred hall flares every third turn: the marked tiles burn after your next move. A guarded vault holds a relic, and its statues come alive when you take it. Exploding monsters mark the ground around them first, so you have one move to step clear.</p>
-<p>Puzzle rooms: in a boulder vault, push the boulder onto the pressure plate to open the barred corner; if it gets stuck, the blue rune rolls it back. A weighing room needs a crate on each plate. In a rune chamber, read the stone tablet and step on the three runes in that order. On an ember island, push a crate into the lava to make a bridge.</p>
-<p>Crates and powder kegs can be pushed by walking into them. A crate pushed into lava cools into a bridge, jams a spike trap or flame vent, and slams any monster in its way; a stuck crate breaks after two hits. A keg that cannot move (wall or monster behind it) has its fuse lit and explodes after your next move, hurting everything around it. Fire and blasts set kegs off too.</p>
-<p>Bone lancers, Puffcaps and Goblin sappers lob blasts onto the tiles between you and them. The blasts land after your next move, so walking straight at them gets you hit: wait a turn or come at an angle.</p>
-<p>Rooms vary: pillared halls, dens full of sleeping monsters, flooded caves, shrines, trapped halls. A cracked wall hides a secret room: blast it open with a fire bomb or a keg (a Mage's fireball works too). Spike traps stay hidden until you spot them or step on them, and they hurt at once. Walking past one gives you a chance to spot it: the Rogue always does, other heroes more often the brighter their lantern. Monsters set them off too.</p>
-<p>Beat the Hollow King and he drops the <b>Key to Hell</b>. Claim your win, go on into the Endless Deep, or use the key: nine circles of Hell, each with its own rule (fog, gales, mud, rolling weights, wrath, burning tombs, thorns, false stairs, ice) and its own wild beasts, and then Satan. He sits behind a moat of fire and cannot be hurt until you break his three seals: walk the runes in order, push crates onto the plates, and blast the brazier. Then he comes down to fight. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
-<p>Merchants carry healing flasks and three other kinds of goods (more with the Wider wares upgrade). <b>Restock</b> pays for fresh wares and relics, and costs more each time. A hooded <b>peddler</b> sometimes sells cursed relics: strong, with a real drawback, and they never come off.</p>
-<p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away within 3 turns, and it lunges: a free step to close in and a swing at you. Hit-and-run costs you a hit; plain running does not. Stunned foes resist another stun for a few turns. Lava burns.</p>
-<p>Your hero never grows stronger between runs. Feats unlock new abilities, relics, camp boons and modes (see the Unlocks tab at camp). New heroes are caged in the Hollow King's throne room: each time you defeat him, free one. After your first win, heat adds curses for a harder run.</p>
+<h3>The descent</h3>
+<p>Ten floors to the Hollow King. A guardian seals the stairs at the end of each region: beat it for a relic. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
+<p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
+<h3>Monsters</h3>
+<p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
+<h3>Relics and Guard</h3>
+<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you avoid from enemy attacks fills the blue Guard bar; at 20 your next hit adds it as a Riposte. It drains out of combat.</p>
+<h3>Rooms and puzzles</h3>
+<p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
+<h3>After the King</h3>
+<p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
+<h3>Unlocks</h3>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill, the Endless Deep when every hero is free. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -16107,7 +16182,7 @@ function campHTML() {
             : '');
         if (!un)
           return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
-        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
+        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}" title="${attr(c.pasx || '')}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
       })
       .join('');
     const hm = META.heatMax || 0,
@@ -16130,10 +16205,10 @@ function campHTML() {
         .map(r => {
           const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
             f = featFor('relic:' + r.id);
-          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
+          return `<div class="rc t-${t}${un ? '' : ' locked'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
         })
         .join('');
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Feats unlock the rest. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    body = `<p class="mute small">${open} of ${nrm} relics can drop; feats unlock the rest. Commons stack to a cap, rares to 2, legendaries are one of a kind. An empty tier pays gold.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold by the hooded peddler. Strong, with a drawback; each one makes Hell's lords stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(
@@ -16156,12 +16231,12 @@ function loadoutHTML() {
     C = CLASSES[k];
   if (!C || !META.unlocked[k]) return '';
   const cur = flexOf(k);
-  return `<h3>${C.n}: abilities</h3><p class="mute small">Your signature ability is always yours. Pick one more before you descend; it stays with you for the whole run${RUN && RUN.active ? ' (changes apply from your next run)' : ''}. Perks only offer upgrades for the abilities you carry.</p><div class="loadout"><div class="lo sig"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
+  return `<h3>${C.n}: abilities</h3><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div>`;
 }
@@ -16211,7 +16286,7 @@ function unlocksHTML() {
     ['Modes', f => f.u && f.u.startsWith('mode:')],
     ['Bragging rights', f => !f.u]
   ];
-  return `<p class="mute small">${done} of ${FV.length} feats done. Feats unlock new abilities, relics, boons and modes; your hero never gets stronger between runs, only your options widen.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+  return `<p class="mute small">${done} of ${FV.length} feats done. Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t);
       return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
@@ -16285,7 +16360,7 @@ card.addEventListener('click', e => {
     closeModal();
     FX.shake = 10;
     banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-    log('You turn the Key to Hell in the throne. The stair below glows red. Abandon all hope.', 'gold');
+    log('The Key to Hell turns. The stair below glows red.', 'gold');
     saveRun();
   } else if ('abandon' in ds) {
     if (abandonArm) {
@@ -16604,11 +16679,13 @@ function renderUI() {
     const A = ABIL[id],
       st = abState(slot),
       b = $('#ab' + slot);
+    b.title = fullD(A);
     b.innerHTML = `<span class="n">${A.n}</span><span class="k">${slot ? 'E' : 'Q'}</span><span class="d">${A.d}</span><span class="cd">${st.txt}</span><i class="fill" style="width:${st.fill}%"></i>`;
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
   });
   $('#abP').textContent = C.pas;
+  $('#abP').title = C.pasx || '';
   paintSlots($('#pack'));
   $('#relics').innerHTML = RUN.relics.length
     ? relicIds()
@@ -16616,7 +16693,7 @@ function renderUI() {
           const r = RL[id],
             n = relN(id);
           return r
-            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${r.d}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
+            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
             : '';
         })
         .join('')
@@ -16626,7 +16703,9 @@ function renderUI() {
     ? pk
         .map(([id, r]) => {
           const p = PERKS.find(q => q.id === id);
-          return p ? `<span class="tag" title="${perkD(p)}">${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</span>` : '';
+          return p
+            ? `<span class="tag" title="${attr(perkFull(p))}">${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</span>`
+            : '';
         })
         .join('')
     : '<span class="none">None yet. Each level-up offers a choice.</span>';
@@ -16771,7 +16850,7 @@ function openHero() {
         const r = RL[id],
           n = relN(id);
         return r
-          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${r.d}</div></div></div>`
+          ? `<div class="hrow"><img src="${icon(r.ic)}" alt="" class="t-${r.tier}"><div><b>${r.n}${n > 1 ? ` x${n}` : ''}</b> <span class="tier t-${r.tier}">${TIER[r.tier].n}</span><div class="mute">${fullD(r)}</div></div></div>`
           : '';
       })
       .join('') ||
@@ -16781,7 +16860,7 @@ function openHero() {
       .map(([id, r]) => {
         const p = PERKS.find(q => q.id === id);
         return p
-          ? `<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkD(p)}</div></div></div>`
+          ? `<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkFull(p)}</div></div></div>`
           : '';
       })
       .join('') || '<p class="mute small">None yet. Each level-up offers a choice.</p>';
@@ -16789,7 +16868,7 @@ function openHero() {
   openModal(
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${$('#stats').innerHTML}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
-      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${ABIL[id].d}</p>`)
+      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
         ? `<h3>Essences</h3>${Object.keys(P.essB)
@@ -16799,7 +16878,7 @@ function openHero() {
             })
             .join('')}`
         : ''
-    }${!P.sub && SUBS[P.cls] ? `<p class="small mute">On the stairs down to floor 5 you choose a path: ${SUBS[P.cls].map(q => q.n).join(' or ')}.</p>` : ''}<p class="small" style="color:#d9c7ff">${C.pas}</p><h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt ? `<h3>Gear and status</h3><div class="tags">${stt}</div>` : ''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`
+    }${!P.sub && SUBS[P.cls] ? `<p class="small mute">On the stairs down to floor 5 you choose a path: ${SUBS[P.cls].map(q => q.n).join(' or ')}.</p>` : ''}<p class="small" style="color:#d9c7ff">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</p>${P.sub && SUBS[P.cls] ? (q => (q ? `<p class="small"><b>${q.n}</b> (${q.tag.toLowerCase()}): ${fullD(q)}</p>` : ''))(SUBS[P.cls].find(q => q.id === P.sub)) : ''}<h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt ? `<h3>Gear and status</h3><div class="tags">${stt}</div>` : ''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
 
@@ -18407,11 +18486,7 @@ function boot() {
     if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
     else newRun(META.cls);
   }
-  if (oldRun)
-    log(
-      'Lantern Deep has changed a lot. Your old run could not carry over, but your heroes and unlocks did.',
-      'gold'
-    );
+  if (oldRun) log('Your old run could not carry over, but your heroes and unlocks did.', 'gold');
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
     $('#tip').innerHTML =
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';

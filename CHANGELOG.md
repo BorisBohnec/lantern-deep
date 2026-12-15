@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.1: Fewer Words
+
+- Every card (abilities, paths, perks, relics, essences, items) is now one short line. The fine print moved to tooltips and the hero screen (click your portrait); nothing was removed.
+- Help is a short reference, circle descriptions are one line each, and the longest log messages are shorter.
+- Fixed: the Mage passive said Fireball costs 2 mana. It costs 1.
+
 ## Version 7.0: The Freed
 
 - **Feats unlock things now.** Your hero never gets stronger between runs; your options widen instead. Feats unlock E abilities, relics, camp boons and modes. The camp Unlocks tab shows every feat, what it unlocks and your progress, and anything locked says which feat opens it.

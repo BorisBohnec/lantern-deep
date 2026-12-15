@@ -69,10 +69,11 @@ function relicTag(id) {
     T = TIER[r.tier];
   return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
 }
+const attrEsc = s => attr(s);
 function relicCard(id, i, attr) {
   const r = RL[id];
   const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
-  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
@@ -185,7 +186,7 @@ function openPerk() {
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
-        return `<button type="button" class="choice" data-perk="${i}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
+        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
       })
       .join(
         ''

@@ -534,7 +534,7 @@ function bossAct(m, d, seenM) {
       m.boned = 1;
       m.shield = 3;
       addBurst(m.x, m.y, '#e8eeff', 16);
-      log('The Bone Warden raises a shield of bones. It will block the next three hits of any kind.', 'bad');
+      log('The Bone Warden raises a bone shield: it blocks the next 3 hits.', 'bad');
       return;
     }
     if (m.tick % 8 === 0 && canSummon(4) && summon(m, 'skel', 1)) {

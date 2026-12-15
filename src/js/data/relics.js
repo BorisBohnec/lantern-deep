@@ -42,7 +42,7 @@ const RELICS = [
     id: 'cat',
     n: "Cat's eye",
     ic: 'eye',
-    d: '+1 lantern radius per copy. With 3 copies you see the stairs as you arrive on a floor.',
+    d: '+1 lantern radius per copy. With 3, see the stairs on arrival.',
     tier: 'c',
     max: 3,
     start: 1
@@ -60,7 +60,7 @@ const RELICS = [
     id: 'owl',
     n: 'Owl feather',
     ic: 'owlf',
-    d: 'Your hits deal 25% more per copy to foes that have not noticed you.',
+    d: '+25% damage per copy to foes that have not noticed you.',
     tier: 'c',
     max: 4,
     start: 1
@@ -78,7 +78,7 @@ const RELICS = [
     id: 'spikes',
     n: 'Spiked pauldrons',
     ic: 'spikes',
-    d: 'Foes that hit you in melee take damage equal to half your defense, per copy.',
+    d: 'Melee attackers take half your defense in damage, per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -87,7 +87,8 @@ const RELICS = [
     id: 'shard',
     n: 'Frost shard',
     ic: 'shard',
-    d: 'Your melee hits have an 8% chance per copy to freeze the foe for a turn.',
+    d: '8% chance per copy that a melee hit freezes the foe.',
+    x: 'Frozen for 1 turn.',
     tier: 'c',
     max: 4,
     start: 1
@@ -96,7 +97,7 @@ const RELICS = [
     id: 'ember',
     n: 'Ember ring',
     ic: 'ring',
-    d: 'Your melee hits have a 25% chance per copy to set the foe burning.',
+    d: '25% chance per copy that a melee hit sets the foe burning.',
     tier: 'c',
     max: 4,
     start: 1
@@ -123,7 +124,8 @@ const RELICS = [
     id: 'piggy',
     n: 'Piggy bank',
     ic: 'piggy',
-    d: 'On every new floor, gain 5% of your gold as interest per copy (up to 100 per copy).',
+    d: 'Each new floor, gain 5% of your gold per copy as interest.',
+    x: 'Up to 100 gold per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -156,7 +158,7 @@ const RELICS = [
     id: 'scrollc',
     n: 'Scroll case',
     ic: 'tome2',
-    d: 'An extra belt item waits on every other floor. With 2 copies, on every floor.',
+    d: 'An extra belt item every other floor; every floor with 2 copies.',
     tier: 'c',
     max: 2
   },
@@ -172,7 +174,7 @@ const RELICS = [
     id: 'fang',
     n: 'Vampire fang',
     ic: 'fang',
-    d: 'Every 3rd hit you land on a foe heals you 1 per copy.',
+    d: 'Every 3rd hit on a foe heals you 1 per copy.',
     tier: 'c',
     max: 3,
     start: 1
@@ -208,7 +210,8 @@ const RELICS = [
     id: 'quiver',
     n: 'Quiver',
     ic: 'knives',
-    d: 'Throwing knives deal 25% more per copy, and every elite you slay drops 2 knives onto your belt.',
+    d: 'Knives deal +25% per copy, and elites drop 2 knives.',
+    x: 'The knives go straight onto your belt.',
     tier: 'c',
     max: 3,
     start: 1
@@ -268,7 +271,7 @@ const RELICS = [
     id: 'storm',
     n: 'Storm charm',
     ic: 'ring2',
-    d: 'Every 7th hit calls lightning down on every foe in sight. With 2 copies, every 4th hit.',
+    d: 'Every 7th hit calls lightning on all foes in sight (4th with 2).',
     tier: 'r',
     max: 2
   },
@@ -276,7 +279,7 @@ const RELICS = [
     id: 'aegis',
     n: 'Aegis',
     ic: 'shield2',
-    d: 'Blocks one hit completely, then recharges over 10 turns. With 2 copies, over 7 turns.',
+    d: 'Block one hit completely; it recharges in 10 turns (7 with 2).',
     tier: 'r',
     max: 2
   },
@@ -319,7 +322,7 @@ const RELICS = [
     id: 'bloodlust',
     n: 'Bloodlust totem',
     ic: 'idol2',
-    d: '+1 attack for each kill on the current floor, up to +4 per copy.',
+    d: '+1 attack per kill on this floor, up to +4 per copy.',
     tier: 'r',
     max: 2
   },
@@ -343,7 +346,8 @@ const RELICS = [
     id: 'censer',
     n: 'Ember censer',
     ic: 'censer',
-    d: 'Every turn, foes next to you take fire damage (more on deeper floors). With 2 copies, double.',
+    d: 'Foes next to you take fire damage every turn.',
+    x: 'More on deeper floors; double with 2 copies.',
     tier: 'r',
     max: 2
   },
@@ -351,7 +355,7 @@ const RELICS = [
     id: 'kit',
     n: "Alchemist's kit",
     ic: 'vial',
-    d: 'Healing flasks heal 20% more per copy. With 2 copies, one extra flask waits on every floor.',
+    d: 'Flasks heal +20% per copy; 2 copies add a flask every floor.',
     tier: 'r',
     max: 2,
     start: 1
@@ -385,7 +389,7 @@ const RELICS = [
     id: 'vengeance',
     n: 'Vengeance idol',
     ic: 'idol3',
-    d: 'After a single hit costs you 15% of your max health or more, your next hit deals 50% more per copy.',
+    d: 'After a hit costs you 15% health or more, your next hit deals +50% per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -394,7 +398,7 @@ const RELICS = [
     id: 'miser',
     n: "Miser's ring",
     ic: 'ring4',
-    d: '+1 attack for every 100 gold you carry, up to +3 per copy.',
+    d: '+1 attack per 100 gold you carry, up to +3 per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -403,7 +407,7 @@ const RELICS = [
     id: 'emberheart',
     n: 'Ember heart',
     ic: 'heart3',
-    d: 'When a burning foe dies, the fire spreads to every foe next to it.',
+    d: "A burning foe's death sets its neighbours on fire.",
     tier: 'r',
     max: 1,
     start: 1
@@ -421,7 +425,7 @@ const RELICS = [
     id: 'oath',
     n: 'Oath ring',
     ic: 'ring5',
-    d: 'After a Riposte, your Guard meter starts 30% full per copy instead of empty.',
+    d: 'After a Riposte, your Guard meter starts 30% full per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -439,7 +443,7 @@ const RELICS = [
     id: 'phoenix',
     n: 'Phoenix feather',
     ic: 'feather',
-    d: 'The first time you would die, rise with full health. For 5 turns after, you deal double damage and take half.',
+    d: 'Revive once at full health, then 5 turns of double damage, half taken.',
     tier: 'l',
     max: 1,
     start: 1
@@ -448,7 +452,7 @@ const RELICS = [
     id: 'hourglass',
     n: 'Hourglass',
     ic: 'hourglass',
-    d: 'Your abilities recharge twice as fast. Spells that use charges hold 2 more.',
+    d: 'Abilities recharge twice as fast; charge spells hold 2 more.',
     tier: 'l',
     max: 1
   },
@@ -456,7 +460,8 @@ const RELICS = [
     id: 'execoin',
     n: "Executioner's coin",
     ic: 'coin2',
-    d: 'Foes at 25% health or less die to any hit of yours (bosses take double damage instead).',
+    d: 'Foes at 25% health or less die to any hit of yours.',
+    x: 'Bosses take double damage instead.',
     tier: 'l',
     max: 1,
     start: 1
@@ -465,7 +470,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +4 defense and +50 max health, and you cannot catch fire.',
+    d: '+5 attack, +4 defense and +50 max health; you cannot burn.',
     tier: 'l',
     max: 1,
     start: 1
@@ -474,7 +479,8 @@ const RELICS = [
     id: 'wyrm',
     n: "Wyrm's eye",
     ic: 'eye2',
-    d: '+20% critical chance, and every critical also hits every foe next to your target for the same damage.',
+    d: "+20% critical chance; criticals also hit the target's neighbours.",
+    x: 'For the same damage.',
     tier: 'l',
     max: 1,
     start: 1
@@ -483,7 +489,7 @@ const RELICS = [
     id: 'gchain',
     n: 'Gilded chains',
     ic: 'coin',
-    d: 'Cursed. +75% gold from piles and chests, but you take 25% more damage.',
+    d: 'Cursed. +75% gold from piles and chests; you take 25% more damage.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -492,7 +498,8 @@ const RELICS = [
     id: 'bpact',
     n: 'Blood pact',
     ic: 'fang',
-    d: 'Cursed. +3 attack and +10% critical chance, but 25% less max health, and every later max health gain is 25% smaller.',
+    d: 'Cursed. +3 attack and +10% crit; 25% less max health.',
+    x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -501,7 +508,8 @@ const RELICS = [
     id: 'hunger',
     n: 'Hungering stone',
     ic: 'gem2',
-    d: 'Cursed. Every kill heals 10% of your max health and gives +1 attack for the rest of the floor (up to +6). You lose 1 health every 4 turns.',
+    d: 'Cursed. Kills heal 10% and add +1 attack this floor; -1 health every 4 turns.',
+    x: 'Up to +6 attack.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -519,7 +527,7 @@ const RELICS = [
     id: 'wildfire',
     n: 'Wild ember',
     ic: 'vial3',
-    d: 'Cursed. Your hits set foes on fire, but every hit singes you for 1.',
+    d: 'Cursed. Your hits set foes on fire; each hit singes you for 1.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -537,7 +545,7 @@ const RELICS = [
     id: 'die',
     n: 'Loaded die',
     ic: 'ring3',
-    d: 'Cursed. +25% critical chance, but hits that are not critical deal 20% less.',
+    d: 'Cursed. +25% crit chance; hits that are not critical deal 20% less.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -546,7 +554,7 @@ const RELICS = [
     id: 'famine',
     n: 'Starving sigil',
     ic: 'sigil',
-    d: 'Cursed. +2 attack and +2 defense, but you can carry only 3 healing flasks.',
+    d: 'Cursed. +2 attack and +2 defense; you carry only 3 flasks.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -564,7 +572,8 @@ const RELICS = [
     id: 'glass',
     n: 'Glass blade',
     ic: 'blade2',
-    d: 'Cursed. +60% damage, but 25% less max health, and every later max health gain is 25% smaller.',
+    d: 'Cursed. +60% damage; 25% less max health.',
+    x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -582,7 +591,7 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Foes that hit you in melee take 6 damage, but you have 2 less defense.',
+    d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -591,7 +600,7 @@ const RELICS = [
     id: 'mask',
     n: 'Berserk mask',
     ic: 'mask',
-    d: 'Cursed. +40% damage while 2 or more foes are next to you, but you cannot drink flasks while any foe is next to you.',
+    d: "Cursed. +40% damage next to 2+ foes; can't drink with a foe adjacent.",
     cursed: 1,
     tier: 'x',
     max: 1
@@ -600,7 +609,7 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants charge 40% less, but you lose 15% of your gold on every new floor.',
+    d: 'Cursed. Merchants charge 40% less; you lose 15% of your gold each floor.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -609,7 +618,7 @@ const RELICS = [
     id: 'wind',
     n: 'Second wind',
     ic: 'heart2',
-    d: 'Once per run, dropping to a quarter of your health heals you 25%.',
+    d: 'Once per run, at a quarter of your health, heal 25%.',
     tier: 'r',
     max: 1
   },
@@ -653,7 +662,7 @@ const CURSES = [
   {
     id: 'hunters',
     n: 'Hunters',
-    d: 'Monsters never sleep, spot you from further away, search twice as long, and lunge whenever you run from them.',
+    d: 'Monsters never sleep, see further, search longer and lunge when you flee.',
     h: 1
   },
   { id: 'frenzy', n: 'Frenzy', d: 'Monsters act 25% faster.', h: 1 },

@@ -1,30 +1,30 @@
 function openHelp() {
   openModal(
     'help',
-    `<h2>How to play</h2><p class="mute">Lantern Deep is turn-based: nothing moves until you do, so you can walk away mid-fight. Your run saves itself.</p>
+    `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
+<h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a monster to attack it, or into a chest, altar, fountain or merchant to use it.</span>
-<span><kbd>Click</kbd></span><span>Walk to a tile you have seen. Hover anything to learn what it is.</span>
-<span><kbd>Hold</kbd></span><span>Hold the mouse button to keep walking toward the cursor. Hold it on a monster to keep attacking it. Walking never attacks a monster that steps into your way.</span>
-<span><kbd>Space</kbd></span><span>Wait a turn, or go down the stairs while standing on them. Waiting is your best tool: when a monster is two steps away, wait, and it walks into your reach so you strike first.</span>
-<span><kbd>Q</kbd> <kbd>E</kbd></span><span>Q is your hero's signature ability, E the one you picked at camp (Heroes tab). Aimed ones light up their targets: press the key again, click or tap a lit tile, or press Use. Arrows jump between targets. Esc, right-click, Cancel or a click anywhere else backs out.</span>
-<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a healing flask. 2 to 4 use your belt: fire bombs and throwing knives are aimed like abilities (press the key again to throw), frost vials, ironbark draughts, fire oil and scrolls work at once. With a full belt, picking up something new lets you swap.</span>
-<span><kbd>C</kbd></span><span>Camp: heroes, upgrades, relics, curses and feats.</span>
-<span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom the map.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Click</kbd></span><span>Walk to a seen tile. Hold to keep walking or attacking. Hover anything to learn what it is.</span>
+<span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
+<span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
+<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
+<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics.</span>
+<span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
-<p>Every hero carries a <b>signature ability</b> (Q) and one more you pick at camp (E). On the stairs down to floor 5 you choose one of two <b>paths</b> for your signature ability, such as Warden or Executioner for the Knight. The path lasts the rest of the run, changes how the ability works, and some perks only show up on one path.</p>
-<p>Ten floors in three regions lead down to the Hollow King. A guardian waits at the end of each region and keeps the stairs sealed: beat it to choose a relic. Red or green tiles mark an attack about to land; the number is how many moves you have left to step off.</p>
-<p>Elite monsters glow and carry affixes such as Shielded or Volatile. They are tough, but often drop relics. Altars and locked chests hold relics too.</p><p><b>Relics</b> come in three tiers. Common ones are small and stack: every copy adds its effect again, up to a cap. Rare ones shape a build and stack up to twice. Legendary ones are one of a kind and rarely found. When a tier has nothing left for you, you get gold instead.</p><p><b>Guard</b>: every point of damage you avoid from an enemy attack fills the blue bar under your XP: a dodge counts the whole hit, defense counts what it blocks, and Aegis, Mana shield and stances count what they soak. Hazards and traps do not count. At 20 your next hit adds it all as a <b>Riposte</b>. The bar drains when no foe is in sight.</p>
-<p>Monsters sleep, wander or stand guard. Awake ones spot you when they have a clear line to you within 7 tiles. Break line of sight and a hunter goes to where it last saw you, searches for a few turns (a ? over its head), then gives up and goes home. Wait around a corner to ambush whatever follows.</p>
-<p>Special rooms: a sealed chamber drops bars over its doors when you enter and lets you out after two waves, with a reward. A vent-scarred hall flares every third turn: the marked tiles burn after your next move. A guarded vault holds a relic, and its statues come alive when you take it. Exploding monsters mark the ground around them first, so you have one move to step clear.</p>
-<p>Puzzle rooms: in a boulder vault, push the boulder onto the pressure plate to open the barred corner; if it gets stuck, the blue rune rolls it back. A weighing room needs a crate on each plate. In a rune chamber, read the stone tablet and step on the three runes in that order. On an ember island, push a crate into the lava to make a bridge.</p>
-<p>Crates and powder kegs can be pushed by walking into them. A crate pushed into lava cools into a bridge, jams a spike trap or flame vent, and slams any monster in its way; a stuck crate breaks after two hits. A keg that cannot move (wall or monster behind it) has its fuse lit and explodes after your next move, hurting everything around it. Fire and blasts set kegs off too.</p>
-<p>Bone lancers, Puffcaps and Goblin sappers lob blasts onto the tiles between you and them. The blasts land after your next move, so walking straight at them gets you hit: wait a turn or come at an angle.</p>
-<p>Rooms vary: pillared halls, dens full of sleeping monsters, flooded caves, shrines, trapped halls. A cracked wall hides a secret room: blast it open with a fire bomb or a keg (a Mage's fireball works too). Spike traps stay hidden until you spot them or step on them, and they hurt at once. Walking past one gives you a chance to spot it: the Rogue always does, other heroes more often the brighter their lantern. Monsters set them off too.</p>
-<p>Beat the Hollow King and he drops the <b>Key to Hell</b>. Claim your win, go on into the Endless Deep, or use the key: nine circles of Hell, each with its own rule (fog, gales, mud, rolling weights, wrath, burning tombs, thorns, false stairs, ice) and its own wild beasts, and then Satan. He sits behind a moat of fire and cannot be hurt until you break his three seals: walk the runes in order, push crates onto the plates, and blast the brazier. Then he comes down to fight. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
-<p>Merchants carry healing flasks and three other kinds of goods (more with the Wider wares upgrade). <b>Restock</b> pays for fresh wares and relics, and costs more each time. A hooded <b>peddler</b> sometimes sells cursed relics: strong, with a real drawback, and they never come off.</p>
-<p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away within 3 turns, and it lunges: a free step to close in and a swing at you. Hit-and-run costs you a hit; plain running does not. Stunned foes resist another stun for a few turns. Lava burns.</p>
-<p>Your hero never grows stronger between runs. Feats unlock new abilities, relics, camp boons and modes (see the Unlocks tab at camp). New heroes are caged in the Hollow King's throne room: each time you defeat him, free one. After your first win, heat adds curses for a harder run.</p>
+<h3>The descent</h3>
+<p>Ten floors to the Hollow King. A guardian seals the stairs at the end of each region: beat it for a relic. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
+<p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
+<h3>Monsters</h3>
+<p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
+<h3>Relics and Guard</h3>
+<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you avoid from enemy attacks fills the blue Guard bar; at 20 your next hit adds it as a Riposte. It drains out of combat.</p>
+<h3>Rooms and puzzles</h3>
+<p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
+<h3>After the King</h3>
+<p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
+<h3>Unlocks</h3>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill, the Endless Deep when every hero is free. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -71,7 +71,7 @@ function campHTML() {
             : '');
         if (!un)
           return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
-        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
+        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}" title="${attr(c.pasx || '')}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
       })
       .join('');
     const hm = META.heatMax || 0,
@@ -94,10 +94,10 @@ function campHTML() {
         .map(r => {
           const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
             f = featFor('relic:' + r.id);
-          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
+          return `<div class="rc t-${t}${un ? '' : ' locked'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
         })
         .join('');
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Feats unlock the rest. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    body = `<p class="mute small">${open} of ${nrm} relics can drop; feats unlock the rest. Commons stack to a cap, rares to 2, legendaries are one of a kind. An empty tier pays gold.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold by the hooded peddler. Strong, with a drawback; each one makes Hell's lords stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(
@@ -120,12 +120,12 @@ function loadoutHTML() {
     C = CLASSES[k];
   if (!C || !META.unlocked[k]) return '';
   const cur = flexOf(k);
-  return `<h3>${C.n}: abilities</h3><p class="mute small">Your signature ability is always yours. Pick one more before you descend; it stays with you for the whole run${RUN && RUN.active ? ' (changes apply from your next run)' : ''}. Perks only offer upgrades for the abilities you carry.</p><div class="loadout"><div class="lo sig"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
+  return `<h3>${C.n}: abilities</h3><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div>`;
 }
@@ -175,7 +175,7 @@ function unlocksHTML() {
     ['Modes', f => f.u && f.u.startsWith('mode:')],
     ['Bragging rights', f => !f.u]
   ];
-  return `<p class="mute small">${done} of ${FV.length} feats done. Feats unlock new abilities, relics, boons and modes; your hero never gets stronger between runs, only your options widen.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+  return `<p class="mute small">${done} of ${FV.length} feats done. Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t);
       return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
@@ -249,7 +249,7 @@ card.addEventListener('click', e => {
     closeModal();
     FX.shake = 10;
     banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-    log('You turn the Key to Hell in the throne. The stair below glows red. Abandon all hope.', 'gold');
+    log('The Key to Hell turns. The stair below glows red.', 'gold');
     saveRun();
   } else if ('abandon' in ds) {
     if (abandonArm) {

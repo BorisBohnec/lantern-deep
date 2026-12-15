@@ -40,7 +40,7 @@ const SHOP = [
   {
     k: 'map',
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     c: 20,
     spr: 'scrollM'
   },
@@ -93,38 +93,40 @@ const PACK = [
   {
     k: 'blink',
     n: 'Scroll of vanishing',
-    d: 'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',
+    d: 'Vanish to a safe spot; every hunter loses track of you.',
     spr: 'scrollB'
   },
   {
     k: 'map',
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     spr: 'scrollM'
   }
 ];
 const BELT = {
   flame: {
     n: 'Scroll of flames',
-    d: 'Every foe in sight takes heavy fire damage and burns for 3 turns. It sets off powder kegs too.',
+    d: 'Every foe in sight takes heavy fire damage and burns 3 turns.',
+    x: 'Sets off powder kegs too.',
     spr: 'scrollF',
     max: 5
   },
   blink: {
     n: 'Scroll of vanishing',
-    d: 'Escape: you vanish to a safe spot away from danger, and every hunter loses track of you.',
+    d: 'Vanish to a safe spot; every hunter loses track of you.',
     spr: 'scrollB',
     max: 5
   },
   map: {
     n: 'Scroll of mapping',
-    d: 'Reveals the floor, the stairs, every trap and every hidden room.',
+    d: 'Reveal the floor, the stairs, every trap and hidden room.',
     spr: 'scrollM',
     max: 5
   },
   bomb: {
     n: 'Fire bomb',
-    d: 'Throw it at a spot within 4 tiles you can see. It explodes after your next move and hurts everything around it, you included.',
+    d: 'Throw within 4; it explodes after your next move.',
+    x: 'Hurts everything around it, you included.',
     spr: 'bomb',
     max: 5,
     aim: 'area',
@@ -132,7 +134,8 @@ const BELT = {
   },
   knives: {
     n: 'Throwing knives',
-    d: 'Throw one at a foe within 5 tiles you can see: 1.5x your attack and it never misses. They come in bundles of 3.',
+    d: 'Throw at a foe within 5 for 1.5x; never misses.',
+    x: 'They come in bundles of 3.',
     spr: 'knives',
     max: 9,
     aim: 'foe',
@@ -141,38 +144,41 @@ const BELT = {
   },
   frost: {
     n: 'Frost vial',
-    d: 'Shatter it at your feet: every foe within 2 tiles freezes solid for 2 turns (guardians for 1).',
+    d: 'Freeze every foe within 2 for 2 turns.',
+    x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
   },
   bark: {
     n: 'Ironbark draught',
-    d: 'For the next 6 turns you take half damage from everything.',
+    d: 'Take half damage from everything for 6 turns.',
     spr: 'bark',
     max: 5
   },
   oil: {
     n: 'Fire oil',
-    d: 'Coat your weapon: your next 6 melee hits deal 3 more damage and set foes on fire.',
+    d: 'Your next 6 melee hits deal +3 and set foes burning.',
     spr: 'oil',
     max: 5
   },
   caltrops: {
     n: 'Caltrops',
-    d: 'Scatter spikes on the open tiles around you. A foe that steps on them gets hurt and staggers for a turn; each spike breaks after one use. Yours never hurt you.',
+    d: 'Spikes around you hurt and stagger foes that step on them.',
+    x: 'Each spike breaks after one use. Yours never hurt you.',
     spr: 'caltrops',
     max: 5
   },
-  horn: { n: 'War horn', d: 'Blow it: you deal 40% more damage for the next 6 turns.', spr: 'horn', max: 5 },
+  horn: { n: 'War horn', d: 'Deal 40% more damage for 6 turns.', spr: 'horn', max: 5 },
   ether: {
     n: 'Ether flask',
-    d: 'Drink it: all your abilities recharge at once, and you regain 2 spell or bone charges.',
+    d: 'All abilities recharge, and you regain 2 spell or bone charges.',
     spr: 'ether',
     max: 5
   },
   net: {
     n: 'Weighted net',
-    d: 'Throw it at a foe within 4 tiles you can see: it is tangled and cannot act for 3 turns (bosses for 1).',
+    d: 'Tangle a foe within 4: it cannot act for 3 turns.',
+    x: 'Bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',

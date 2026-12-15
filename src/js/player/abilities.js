@@ -136,7 +136,7 @@ function useAbility(slot) {
   const vt = targets(id);
   if (!vt.length && id === 'tame') {
     say(
-      `Tame needs an adjacent beast (rat, bat, spider, slime, troll, hellhound or a wild beast of Hell) below ${P.perks.whisper ? 60 : 40}% health, or your fallen companion's remains next to you.`
+      `Tame needs an adjacent beast under ${P.perks.whisper ? 60 : 40}% health, or your companion's remains.`
     );
     return;
   }
@@ -928,9 +928,7 @@ function cast(id, t) {
         !(P.perks.last && !P.lastUsed)
       ) {
         P.ddArm = RUN.turn;
-        say(
-          `Whirlwind costs ${c} health and you have ${P.hp}: it would kill you. Use it again to do it anyway.`
-        );
+        say(`Whirlwind costs ${c} health and you have ${P.hp}: use it again to risk it.`);
         return false;
       }
       if (c > 0) hurtP(c, 'your own fury', 'dot');
@@ -1136,10 +1134,7 @@ function cast(id, t) {
     P.msB = 0;
     P.msT = RUN.turn + 13;
     addBurst(P.x, P.y, '#9fc4ff', 18);
-    log(
-      `You pay ${cost} health for a shimmering ward. It blocks 75% of the next ${P.ms} enemy attacks.`,
-      'good'
-    );
+    log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
     return true;
   }
   if (id === 'stance') {
@@ -1480,7 +1475,7 @@ function cast(id, t) {
       for (const m of RUN.mons) m.foc = 0;
       freeCast = true;
       addBurst(t.x, t.y, '#a8e070', 10);
-      log('Your thralls march off to guard that spot. Aim Raise dead at yourself to call them back.', 'info');
+      log('Your thralls guard that spot. Aim Raise dead at yourself to recall them.', 'info');
       return true;
     }
     if (occupied(c.x, c.y)) return false;
@@ -1642,18 +1637,13 @@ function cast(id, t) {
         RUN.allies = RUN.allies.filter(q => !q.dead);
         RUN.petDown = [];
         addBurst(own.x, own.y, '#c9bcc4', 18);
-        log(
-          `You release your ${petN(own)}. It walks into the dark without looking back. No ${petN(own)} will ever follow you again this run.`,
-          'bad'
-        );
+        log(`You release your ${petN(own)}. No ${petN(own)} will follow you again this run.`, 'bad');
         saveRun();
         renderUI();
         return false;
       }
       RUN.relArm = { k: own.kind, t: RUN.turn };
-      say(
-        `Use Tame on your ${petN(own)} again to release it forever. You could never tame a ${petN(own)} again this run.`
-      );
+      say(`Tame your ${petN(own)} again to release it forever (no ${petN(own)} again this run).`);
       return false;
     }
     const pc = (RUN.petCorpses || []).find(c => c.x === t.x && c.y === t.y);
@@ -1676,7 +1666,7 @@ function cast(id, t) {
       RUN.allies.push(a);
       addBurst(a.x, a.y, '#7ee06a', 14);
       log(
-        `Your ${petN(a)} staggers back to its feet, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when you tamed it. A newly tamed beast starts fresh.`,
+        `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
         'good'
       );
       return true;
@@ -1705,10 +1695,7 @@ function cast(id, t) {
       addBurst(m.x, m.y, '#ffd166', 40);
       FX.shake = 12;
       banner("WHO'S A GOOD BOY", 'Cerberus lowers all three heads. It is yours now.', '#ffd166');
-      log(
-        'Against every law of Hell, Cerberus lowers its three heads and licks your hand. The stairs are open.',
-        'gold'
-      );
+      log('Cerberus lowers its three heads and licks your hand. The stairs are open.', 'gold');
       gainXP(MON.cerberus.xp);
       feat('goodboy');
       const ids = offerRelics(3, null, { boss: 1 });

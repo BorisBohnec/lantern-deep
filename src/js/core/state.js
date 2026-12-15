@@ -272,6 +272,14 @@ const nm = m => {
   if (B.boss) return B.n.replace(/^The /, 'the ');
   return 'the ' + (isElite(m) ? AFX[m.afx[0]].n.toLowerCase() + ' ' : '') + B.n.toLowerCase();
 };
+// Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
+const fullD = o => (o ? (o.d || '') + (o.x ? ' ' + o.x : '') : '');
+const attr = s =>
+  String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+const perkFull = p => perkD(p) + (p.x ? ' ' + p.x : '');
 const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');

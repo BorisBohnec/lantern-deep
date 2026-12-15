@@ -163,10 +163,7 @@ function hurtP(d, src, kind) {
         'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
         '#ffcf5a'
       );
-      log(
-        'PHOENIX FEATHER: you rise again with full health. For 5 turns you deal double damage and take half.',
-        'good'
-      );
+      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good');
       return;
     }
     P.hp = 0;
@@ -579,7 +576,7 @@ function bossDown(m) {
     tiles[I(m.x, m.y)] = 2;
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
-    log('A key of black iron, hot as a coal, falls from his ribs: the Key to Hell.', 'gold');
+    log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
     // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;

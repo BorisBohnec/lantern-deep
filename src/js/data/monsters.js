@@ -415,16 +415,16 @@ const CIRCLES = [
 ];
 const CIRCLE_D = [
   '',
-  'A grey fog hangs here, so you see less. Shades drift through the walls.',
-  'Howling gales sweep these halls. When the wind rises, wait (Space) to brace yourself, or it throws you.',
-  'Sucking mud covers the floors: step into it and you get stuck, and your next move only pulls you free. Cerberus guards the stairs.',
-  'Iron weights roll down the halls: step off the marked line. Hoarders steal your gold; kill them to get it back.',
-  'Everything hits a third harder here, you included. The Styx burns: stay out of the water.',
-  'Burning tombs erupt every few turns: stay clear of the marked tiles. Heretics burst into flame when they die.',
-  'Rivers of boiling blood, thorns that rake your legs and centaur archers. The Minotaur guards the stairs.',
+  'Grey fog shrinks your sight, and shades drift through the walls.',
+  'Gales sweep the halls: wait (Space) to brace, or they throw you.',
+  'Mud holds you for a move; Cerberus guards the stairs.',
+  'Iron weights roll down marked lines, and hoarders steal your gold.',
+  'Everything hits a third harder, you included, and the Styx burns.',
+  'Burning tombs erupt on marked tiles, and heretics burst into flame.',
+  'Boiling blood, raking thorns and centaur archers; the Minotaur guards the stairs.',
   'Not every stair here is real, and not every chest is a chest.',
   'The floors are ice: you slide until something stops you.',
-  'Satan sits his throne behind a moat of fire. Break his three seals, dodge his hellfire, then face him.'
+  "Break Satan's three seals, dodge his hellfire, then face him."
 ];
 const BIOMES = [
   'The Crypt',
