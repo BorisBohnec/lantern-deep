@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.4: Your Pace
+
+- Walking no longer speeds up when your device asks for reduced motion. Reduced motion now only turns animation off.
+- **Walk speed** in Settings: Slow, Normal or Fast, for click-to-walk and held moves. Normal is the usual pace; Fast is for those who want quick auto-walk on purpose. Turns still pass one at a time.
+
 ## Version 7.3: Stunned Means Stunned
 
 - **Stuns** now last through the end of your next turn, so the hit you follow up with lands on a stunned foe (Backstab crits and stun bonuses count). Foes still lose the same number of turns. This covers every stun: Shield bash, Juggernaut Charge, Leap, Web, snares, Frost nova and the rest.

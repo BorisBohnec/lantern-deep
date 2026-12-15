@@ -206,7 +206,7 @@ function holdStep() {
       holdSeen = visibleCount();
     }
   }
-  holdT = setTimeout(holdStep, reduced ? 60 : 125);
+  holdT = setTimeout(holdStep, holdMs());
 }
 stage.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || !RUN || !RUN.active || modal || P.dead || aim) return;

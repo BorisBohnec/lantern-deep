@@ -165,6 +165,9 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - Settings use their own localStorage keys, not META or the run. `ld_pad` = `right` puts
   `pad-right` on `body`; an inline script at the top of `<body>` applies it before the first
   frame. `openSettings()` lives in `ui/camp.js`.
+- `ld_walk` = `slow` / `normal` / `fast` sets the walk speed (`WALK_MS` in `core/util.js`:
+  ms per click-to-walk step and per held-move step). Reduced motion (`reduced`) only turns
+  animation off and must never change game speed or timing.
 - Touch: a long press on anything with a `title` shows it in `#ltip` instead of pressing it
   (`ui/input.js`).
 

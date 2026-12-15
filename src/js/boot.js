@@ -73,6 +73,7 @@ if (TESTMODE)
     offerRelicsT: offerRelics,
     RELICST: () => RELICS,
     abilsT: () => pAbs().map(id => ABIL[id]),
+    walkMsT: () => [walkMs(), holdMs()],
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

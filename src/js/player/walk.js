@@ -145,7 +145,7 @@ function stepWalk() {
     walkPath = null;
     return;
   }
-  walkTimer = setTimeout(stepWalk, reduced ? 30 : 80);
+  walkTimer = setTimeout(stepWalk, walkMs());
 }
 function cancelWalk() {
   walkPath = null;

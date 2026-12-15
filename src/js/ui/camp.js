@@ -33,16 +33,43 @@ let setFrom = null;
 const padSide = () => (document.body.classList.contains('pad-right') ? 'right' : 'left');
 function openSettings(from) {
   setFrom = from || null;
-  const p = padSide();
+  const p = padSide(),
+    seg = (k, cur, opts, label) =>
+      `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
   openModal(
     'settings',
-    `<h2>Settings</h2><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div><div class="seg" role="group" aria-label="Move pad side"><button type="button" data-pad="left" aria-pressed="${p === 'left'}">Left</button><button type="button" data-pad="right" aria-pressed="${p === 'right'}">Right</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    `<h2>Settings</h2><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
+      'pad',
+      p,
+      [
+        ['left', 'Left'],
+        ['right', 'Right']
+      ],
+      'Move pad side'
+    )}</div><div class="setrow"><div><b>Walk speed</b><div class="mute small">How fast click-to-walk and held moves step. Turns still pass one at a time.</div></div>${seg(
+      'walk',
+      walkPref,
+      [
+        ['slow', 'Slow'],
+        ['normal', 'Normal'],
+        ['fast', 'Fast']
+      ],
+      'Walk speed'
+    )}</div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 function setPad(side) {
   document.body.classList.toggle('pad-right', side === 'right');
   try {
     localStorage.setItem('ld_pad', side);
+  } catch (e) {}
+  openSettings(setFrom);
+}
+function setWalk(v) {
+  if (!WALK_MS[v]) return;
+  walkPref = v;
+  try {
+    localStorage.setItem('ld_walk', v);
   } catch (e) {}
   openSettings(setFrom);
 }
@@ -220,6 +247,7 @@ card.addEventListener('click', e => {
   else if ('relic' in ds) pickRelic(+ds.relic);
   else if ('free' in ds) pickFree(+ds.free);
   else if ('pad' in ds) setPad(ds.pad);
+  else if ('walk' in ds) setWalk(ds.walk);
   else if ('settings' in ds) openSettings('camp');
   else if ('setback' in ds) {
     if (setFrom === 'camp') openCamp();

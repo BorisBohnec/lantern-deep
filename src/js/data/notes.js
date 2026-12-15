@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '7.4',
+    t: 'Your Pace',
+    l: [
+      'Walking no longer speeds up when your device asks for reduced motion. Reduced motion now only turns animation off.',
+      '<b>Walk speed</b> in Settings: Slow, Normal or Fast, for click-to-walk and held moves. Normal is the usual pace; Fast is for those who want quick auto-walk on purpose. Turns still pass one at a time.'
+    ]
+  },
+  {
     v: '7.3',
     t: 'Stunned Means Stunned',
     l: [
