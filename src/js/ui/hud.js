@@ -238,7 +238,7 @@ function abState(slot) {
   if (A.ch) {
     const ch = P.charges || 0,
       mc = maxCh(),
-      cost = id === 'ball' && P.perks.pyromania ? 1 : A.ch,
+      cost = costOf(id),
       u = P.cls === 'pyro' ? 'mana' : 'charge';
     return {
       txt: `${cost} ${u}${cost > 1 && u === 'charge' ? 's' : ''}. ${ch} of ${mc} left${cd ? `, ready in ${cd}` : ''}`,
@@ -321,9 +321,9 @@ function renderUI() {
       st = abState(slot),
       b = $('#ab' + slot);
     b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
-    // Key, name and cooldown only; the shade drains as the ability recharges.
+    // Name, key and cooldown, then the one-line card text; the shade drains as the ability recharges.
     const cdt = st.short;
-    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
+    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${A.d}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
     b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);

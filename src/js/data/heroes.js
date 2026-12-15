@@ -39,7 +39,7 @@ const CLASSES = {
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
     pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
-    pasx: 'Magic missile and Fireball cost 1. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
+    pasx: 'Magic missile costs 1, Fireball 2. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -121,12 +121,12 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 for your spell power, after your next move. 1 mana.',
-    x: 'Sets the area burning. Each kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
+    d: 'A 5x5 blast within 7 for your spell power, after your next move. 2 mana.',
+    x: 'Sets the area burning. Every 3rd kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
     cd: 2,
     tg: 'area',
     r: 7,
-    ch: 1,
+    ch: 2,
     ar: 2
   },
   leap: {
@@ -242,7 +242,7 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Full rage, heal 10%, +3 defense per adjacent foe.',
+    d: 'Foes within 5 rush you. Full rage, heal 5%, +3 defense per adjacent foe.',
     x: 'The defense bonus lasts 8 turns.',
     cd: 9,
     tg: 'none'
@@ -1075,6 +1075,14 @@ const PERKS = [
     ab: 'ball',
     n: 'Pyromania',
     d: 'Fireball hits 25% harder and burns twice as long.',
+    max: 1
+  },
+  {
+    id: 'kindle',
+    cls: 'pyro',
+    ab: 'ball',
+    n: 'Kindling',
+    d: 'Fireball gives 1 mana back for every 2 kills instead of 3.',
     max: 1
   },
   {

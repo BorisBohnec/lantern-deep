@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '7.3',
+    t: 'Stunned Means Stunned',
+    l: [
+      '<b>Stuns</b> now last through the end of your next turn, so the hit you follow up with lands on a stunned foe (Backstab crits and stun bonuses count). Foes still lose the same number of turns. This covers every stun: Shield bash, Juggernaut Charge, Leap, Web, snares, Frost nova and the rest.',
+      '<b>Fireball</b> costs 2 mana. Every 3rd kill by its blast or burn gives 1 mana back. New Mage perk <b>Kindling</b>: every 2nd kill. Pyromania no longer lowers the cost.',
+      'Ability buttons show their card text again.',
+      "Fixes found by checking every ability: Whirlwind's health cost now builds rage, as its text said. Mana shield lasts 12 turns, as its text says (it was 13). Battle cry heals 5%; its text said 10%."
+    ]
+  },
+  {
     v: '7.2',
     t: 'A Calmer Screen',
     l: [

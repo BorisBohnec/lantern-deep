@@ -607,6 +607,7 @@ function bossAct(m, d, seenM) {
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
         m.stun = 2;
+        m.stunN = 1;
         FX.shake = 10;
         addBurst(x, y, '#c9bcc4', 16);
         log('The Minotaur smashes into the wall and staggers!', 'good');
@@ -669,10 +670,8 @@ function bossAct(m, d, seenM) {
 function monAct(m) {
   const B = MON[m.t];
   if (m.dummy) return;
-  if (m.stun > 0) {
-    m.stun--;
-    return;
-  }
+  // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
+  if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   const d = man(m, P),
     seenM = vis[I(m.x, m.y)];

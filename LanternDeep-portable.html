@@ -2410,6 +2410,42 @@ button:hover:not(:disabled) {
     display: none;
   }
 }
+
+/* 7.3: ability buttons show their card text again, stacked full width. */
+.abils {
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.abil {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-height: 0;
+  padding: 8px 10px 9px;
+}
+.abil .n {
+  grid-column: 1;
+  grid-row: 1;
+}
+.abil .cd {
+  grid-column: 2;
+  grid-row: 1;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+.abil .d {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #d6cad1;
+  position: relative;
+  z-index: 1;
+}
 </style>
 </head>
 <body>
@@ -3848,7 +3884,7 @@ const CLASSES = {
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
     pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
-    pasx: 'Magic missile and Fireball cost 1. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
+    pasx: 'Magic missile costs 1, Fireball 2. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -3930,12 +3966,12 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 for your spell power, after your next move. 1 mana.',
-    x: 'Sets the area burning. Each kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
+    d: 'A 5x5 blast within 7 for your spell power, after your next move. 2 mana.',
+    x: 'Sets the area burning. Every 3rd kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
     cd: 2,
     tg: 'area',
     r: 7,
-    ch: 1,
+    ch: 2,
     ar: 2
   },
   leap: {
@@ -4051,7 +4087,7 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Full rage, heal 10%, +3 defense per adjacent foe.',
+    d: 'Foes within 5 rush you. Full rage, heal 5%, +3 defense per adjacent foe.',
     x: 'The defense bonus lasts 8 turns.',
     cd: 9,
     tg: 'none'
@@ -4884,6 +4920,14 @@ const PERKS = [
     ab: 'ball',
     n: 'Pyromania',
     d: 'Fireball hits 25% harder and burns twice as long.',
+    max: 1
+  },
+  {
+    id: 'kindle',
+    cls: 'pyro',
+    ab: 'ball',
+    n: 'Kindling',
+    d: 'Fireball gives 1 mana back for every 2 kills instead of 3.',
     max: 1
   },
   {
@@ -6342,7 +6386,9 @@ const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
-const costOf = id => (id === 'ball' && P.perks.pyromania ? 1 : ABIL[id].ch || 0);
+const costOf = id => ABIL[id].ch || 0;
+// Fireball kills needed for 1 mana back.
+const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
 const flexOf = k => {
   const C = CLASSES[k],
@@ -6458,7 +6504,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.2';
+const GAMEVER = '7.3';
 function freshMeta() {
   return {
     v: 2,
@@ -10566,6 +10612,15 @@ function causeOf(src) {
     );
   return `Slain by ${nm(src)}`;
 }
+// Being hurt this turn: +1 rage (once a turn).
+function rageHurt() {
+  P.rageAct = RUN.turn;
+  if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
+    P.rage = (P.rage | 0) + 1;
+    P.rageGain = RUN.turn;
+    addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
+  }
+}
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
@@ -10618,14 +10673,7 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
-  if (P.cls === 'berserker' && d > 0) {
-    P.rageAct = RUN.turn;
-    if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
-      P.rage = (P.rage | 0) + 1;
-      P.rageGain = RUN.turn;
-      addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
-    }
-  }
+  if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
     P.veng = 1;
     addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
@@ -10708,6 +10756,7 @@ function stunMon(m, n) {
   }
   if (MON[m.t].boss) n = 1;
   m.stun = Math.max(m.stun || 0, n);
+  m.stunN = 1;
   m.sres = MON[m.t].boss ? 8 : 4;
   if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
@@ -11001,9 +11050,13 @@ function killMon(m) {
     }
   }
   if (m.fbK >= RUN.turn && P.cls === 'pyro' && !m.sum) {
-    if (P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
+    P.fbk = (P.fbk | 0) + 1;
+    if (P.fbk >= fbPer()) {
+      P.fbk = 0;
+      if (P.charges < maxCh()) {
+        P.charges++;
+        addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
+      }
     }
   }
   if (wkOn(m) && m.wkCid && RUN.wkC && RUN.wkC[m.wkCid] != null && RUN.wkC[m.wkCid] < 2) {
@@ -12002,6 +12055,7 @@ function bossAct(m, d, seenM) {
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
         m.stun = 2;
+        m.stunN = 1;
         FX.shake = 10;
         addBurst(x, y, '#c9bcc4', 16);
         log('The Minotaur smashes into the wall and staggers!', 'good');
@@ -12064,10 +12118,8 @@ function bossAct(m, d, seenM) {
 function monAct(m) {
   const B = MON[m.t];
   if (m.dummy) return;
-  if (m.stun > 0) {
-    m.stun--;
-    return;
-  }
+  // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
+  if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   const d = man(m, P),
     seenM = vis[I(m.x, m.y)];
@@ -12398,6 +12450,12 @@ function endTurn() {
   for (const m of RUN.mons.slice()) {
     if (!RUN.active) break;
     if (m.dead) continue;
+    // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
+    // turns and stays stunned through your next n turns.
+    if (m.stun > 0) {
+      if (m.stunN) m.stunN = 0;
+      else m.stun--;
+    }
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -13550,6 +13608,7 @@ function essCast(k, t, g) {
     if (!m) return false;
     m.sres = 0;
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
+    m.stunN = 1;
     m.sres = MON[m.t].boss ? 8 : 0;
     m.awake = 1;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#e9e4f0' });
@@ -14202,6 +14261,7 @@ function cast(id, t) {
     } else if (P.hp > 3) {
       P.hp -= 3;
       addFloat(P.x, P.y, '-3', '#ff6b6b');
+      rageHurt();
     }
     log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
     FX.shake = 6;
@@ -14396,7 +14456,7 @@ function cast(id, t) {
     addFloat(P.x, P.y, '-' + cost, '#ff6b6b');
     P.ms = P.perks.award ? 6 : 4;
     P.msB = 0;
-    P.msT = RUN.turn + 13;
+    P.msT = RUN.turn + 12;
     addBurst(P.x, P.y, '#9fc4ff', 18);
     log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
     return true;
@@ -15065,6 +15125,7 @@ function usePack(k) {
     FX.flash = { t: now(), c: '#71e3d6' };
     for (const m of t) {
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
+      m.stunN = 1;
       m.sres = 0;
       m.awake = 1;
       addBurst(m.x, m.y, '#a8f0ff', 10);
@@ -15282,6 +15343,7 @@ function useAimedItem(k, t) {
     } else {
       m.sres = 0;
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 3);
+      m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;
       addFloat(m.x, m.y, 'netted', '#e9d6a4');
       log(`The net tangles ${nm(m)}.`, 'good');
@@ -15926,6 +15988,16 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '7.3',
+    t: 'Stunned Means Stunned',
+    l: [
+      '<b>Stuns</b> now last through the end of your next turn, so the hit you follow up with lands on a stunned foe (Backstab crits and stun bonuses count). Foes still lose the same number of turns. This covers every stun: Shield bash, Juggernaut Charge, Leap, Web, snares, Frost nova and the rest.',
+      '<b>Fireball</b> costs 2 mana. Every 3rd kill by its blast or burn gives 1 mana back. New Mage perk <b>Kindling</b>: every 2nd kill. Pyromania no longer lowers the cost.',
+      'Ability buttons show their card text again.',
+      "Fixes found by checking every ability: Whirlwind's health cost now builds rage, as its text said. Mana shield lasts 12 turns, as its text says (it was 13). Battle cry heals 5%; its text said 10%."
+    ]
+  },
   {
     v: '7.2',
     t: 'A Calmer Screen',
@@ -16947,7 +17019,7 @@ function abState(slot) {
   if (A.ch) {
     const ch = P.charges || 0,
       mc = maxCh(),
-      cost = id === 'ball' && P.perks.pyromania ? 1 : A.ch,
+      cost = costOf(id),
       u = P.cls === 'pyro' ? 'mana' : 'charge';
     return {
       txt: `${cost} ${u}${cost > 1 && u === 'charge' ? 's' : ''}. ${ch} of ${mc} left${cd ? `, ready in ${cd}` : ''}`,
@@ -17030,9 +17102,9 @@ function renderUI() {
       st = abState(slot),
       b = $('#ab' + slot);
     b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
-    // Key, name and cooldown only; the shade drains as the ability recharges.
+    // Name, key and cooldown, then the one-line card text; the shade drains as the ability recharges.
     const cdt = st.short;
-    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
+    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${A.d}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
     b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);

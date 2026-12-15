@@ -286,6 +286,7 @@ function essCast(k, t, g) {
     if (!m) return false;
     m.sres = 0;
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
+    m.stunN = 1;
     m.sres = MON[m.t].boss ? 8 : 0;
     m.awake = 1;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#e9e4f0' });
@@ -938,6 +939,7 @@ function cast(id, t) {
     } else if (P.hp > 3) {
       P.hp -= 3;
       addFloat(P.x, P.y, '-3', '#ff6b6b');
+      rageHurt();
     }
     log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
     FX.shake = 6;
@@ -1132,7 +1134,7 @@ function cast(id, t) {
     addFloat(P.x, P.y, '-' + cost, '#ff6b6b');
     P.ms = P.perks.award ? 6 : 4;
     P.msB = 0;
-    P.msT = RUN.turn + 13;
+    P.msT = RUN.turn + 12;
     addBurst(P.x, P.y, '#9fc4ff', 18);
     log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
     return true;

@@ -235,7 +235,9 @@ const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
-const costOf = id => (id === 'ball' && P.perks.pyromania ? 1 : ABIL[id].ch || 0);
+const costOf = id => ABIL[id].ch || 0;
+// Fireball kills needed for 1 mana back.
+const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
 const flexOf = k => {
   const C = CLASSES[k],

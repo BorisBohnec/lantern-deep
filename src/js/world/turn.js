@@ -214,6 +214,12 @@ function endTurn() {
   for (const m of RUN.mons.slice()) {
     if (!RUN.active) break;
     if (m.dead) continue;
+    // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
+    // turns and stays stunned through your next n turns.
+    if (m.stun > 0) {
+      if (m.stunN) m.stunN = 0;
+      else m.stun--;
+    }
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;

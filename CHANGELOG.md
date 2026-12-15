@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.3: Stunned Means Stunned
+
+- **Stuns** now last through the end of your next turn, so the hit you follow up with lands on a stunned foe (Backstab crits and stun bonuses count). Foes still lose the same number of turns. This covers every stun: Shield bash, Juggernaut Charge, Leap, Web, snares, Frost nova and the rest.
+- **Fireball** costs 2 mana. Every 3rd kill by its blast or burn gives 1 mana back. New Mage perk **Kindling**: every 2nd kill. Pyromania no longer lowers the cost.
+- Ability buttons show their card text again.
+- Fixes found by checking every ability: Whirlwind's health cost now builds rage, as its text said. Mana shield lasts 12 turns, as its text says (it was 13). Battle cry heals 5%; its text said 10%.
+
 ## Version 7.2: A Calmer Screen
 
 - Side panel: stats are an icon grid, Guard is a thin bar under your health, ability buttons show only key, name and cooldown (a shade drains as they recharge), the passive is a small i, and relics are an icon grid with copy counts. Hover for details; on a phone, long-press.

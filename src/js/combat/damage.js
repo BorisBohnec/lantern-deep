@@ -64,6 +64,15 @@ function causeOf(src) {
     );
   return `Slain by ${nm(src)}`;
 }
+// Being hurt this turn: +1 rage (once a turn).
+function rageHurt() {
+  P.rageAct = RUN.turn;
+  if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
+    P.rage = (P.rage | 0) + 1;
+    P.rageGain = RUN.turn;
+    addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
+  }
+}
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
@@ -116,14 +125,7 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
-  if (P.cls === 'berserker' && d > 0) {
-    P.rageAct = RUN.turn;
-    if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
-      P.rage = (P.rage | 0) + 1;
-      P.rageGain = RUN.turn;
-      addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
-    }
-  }
+  if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
     P.veng = 1;
     addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
@@ -206,6 +208,7 @@ function stunMon(m, n) {
   }
   if (MON[m.t].boss) n = 1;
   m.stun = Math.max(m.stun || 0, n);
+  m.stunN = 1;
   m.sres = MON[m.t].boss ? 8 : 4;
   if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
@@ -499,9 +502,13 @@ function killMon(m) {
     }
   }
   if (m.fbK >= RUN.turn && P.cls === 'pyro' && !m.sum) {
-    if (P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
+    P.fbk = (P.fbk | 0) + 1;
+    if (P.fbk >= fbPer()) {
+      P.fbk = 0;
+      if (P.charges < maxCh()) {
+        P.charges++;
+        addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
+      }
     }
   }
   if (wkOn(m) && m.wkCid && RUN.wkC && RUN.wkC[m.wkCid] != null && RUN.wkC[m.wkCid] < 2) {

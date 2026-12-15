@@ -116,6 +116,11 @@ Rules for state:
 - Speed is energy. Each turn a monster gains `sp` energy and acts once per 100. So `sp: 80` acts
   4 turns in 5, and `sp: 150` acts 3 times in 2 turns. The player always acts once per turn.
 - Telegraphed attacks (`RUN.warn`) go off when `w.t < RUN.turn`.
+- Stuns (7.3): `m.stun` is how many enemy turns a foe loses. It counts down at the start of the
+  foe's turn in `endTurn()`, not in `monAct()`, and a stun applied since the last count (`m.stunN`)
+  holds once, so the foe is still stunned during the player's next turn. Apply stuns with
+  `stunMon()`, or set `m.stunN = 1` beside a direct `m.stun` write.
+- Ability rules are checked one by one in the dev repo's `tests/m73.py`; run it after changing any.
 - Randomness goes through `R()` (`Math.random`), `ri(a, b)`, `pick(list)` and `shuffle(list)`.
 
 ## Adding content: where it goes
