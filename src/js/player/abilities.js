@@ -129,7 +129,7 @@ function useAbility(slot) {
     say('No tames left on this floor. They come back on the next floor.');
     return;
   }
-  if (id === 'tox' && (P.toxCh == null ? 2 : P.toxCh) <= 0) {
+  if (id === 'tox' && toxLeft() <= 0) {
     say('No vials left on this floor. You brew 2 more on the next floor.');
     return;
   }
@@ -168,7 +168,7 @@ function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
-  if (id === 'tox') P.toxCh = Math.max(0, (P.toxCh == null ? 2 : P.toxCh) - 1);
+  if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
   freeCast = false;
   const rf = castRefund;
@@ -180,6 +180,7 @@ function finishCast(slot, id) {
   }
   if (
     id === 'step' ||
+    id === 'hook' ||
     id === 'snare' ||
     id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
@@ -1212,13 +1213,14 @@ function cast(id, t) {
   if (id === 'tox') {
     RUN.clouds = RUN.clouds || [];
     const dur = P.perks.virul ? 8 : 4;
-    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1 });
+    const cr = toxR();
+    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1, r: cr });
     FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 220, c: '#7ee06a', big: 1 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -cr; dy <= cr; dy++)
+      for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
-    for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= 1 && m.st !== 'statue') m.awake = 1;
+    for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= cr && m.st !== 'statue') m.awake = 1;
     log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
     return true;
   }

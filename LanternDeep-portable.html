@@ -3878,8 +3878,7 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Backstab: hits on stunned or unaware foes always crit.',
-    pasx: 'Keen eyes: you always spot traps next to you.'
+    pas: 'Hits on stunned or unaware foes always crit. Keen eyes: you always spot traps next to you.'
   },
   pyro: {
     n: 'Mage',
@@ -3894,7 +3893,7 @@ const CLASSES = {
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
     pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
-    pasx: 'Magic missile costs 1, Fireball 2. When you run dry, 1 mana returns every 10 turns. Refills on new floors and at fountains; +1 on level-up and per elite slain.'
+    pasx: 'Out of mana, 1 comes back every 10 turns. Refills on new floors and at fountains; +1 on level-up and for each elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -3908,7 +3907,7 @@ const CLASSES = {
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
     pas: 'Rage: +1 attack for each turn you are hurt, up to +10.',
-    pasx: 'After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
+    pasx: 'After 3 calm turns (no damage dealt or taken), rage drops 1 a turn.'
   },
   necro: {
     n: 'Necromancer',
@@ -3922,8 +3921,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Raise dead uses bone charges: 4 a floor. Command 4 thralls.',
-    pasx: 'Charges refill on new floors and at fountains, +1 on level-up and per elite. Thralls are as strong as the foe was, chase whatever you hit and can guard a spot. Blasts and traps hurt them. +1 defense per thrall (up to 2); each slain thrall heals you 3. +1 spell power per level.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power per level.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 on level-up and per elite slain.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -3936,21 +3935,20 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'snare'],
-    pas: 'Tame weakened beasts; companions grow with you. +25% near them.',
-    pasx: 'You start alone. A companion can share your tile. Tame its remains to bring it back weaker. A killing blow on a tameable beast next to you leaves it cowering for a turn. Your hits deal 25% more to foes next to your companion.'
+    pas: 'Tame weakened beasts; companions grow as you level. You deal 1.25x damage to foes next to your companion.',
+    pasx: 'A companion can share your tile. A killing blow on a tameable beast next to you leaves it cowering for a turn.'
   }
 };
 const ABIL = {
   bash: {
     n: 'Shield bash',
-    d: 'Hit adjacent foes for 1.5x and stun them 1 turn.',
+    d: 'Hit adjacent foes for 1.5x damage and stun them 1 turn.',
     cd: 7,
     tg: 'none'
   },
   charge: {
     n: 'Charge',
-    d: 'Rush up to 5 tiles in a line; a foe in the way takes 1.5x.',
-    x: 'The foe is knocked back.',
+    d: 'Rush up to 5 tiles in a line, knock back an enemy and deal 1.5x damage.',
     cd: 8,
     tg: 'line',
     r: 5
@@ -3958,8 +3956,7 @@ const ABIL = {
   smoke: { n: 'Smoke bomb', d: 'Stun foes within 3 tiles for 2 turns.', cd: 8, tg: 'none' },
   step: {
     n: 'Shadowstep',
-    d: 'Teleport to a visible tile within 5. Your next hit is critical.',
-    x: 'Takes no time: nothing moves before you act again.',
+    d: 'Teleport to a visible tile within 5. Your next hit is critical. (does not take a turn)',
     cd: 11,
     tg: 'tile',
     r: 5
@@ -3976,8 +3973,8 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 for your spell power, after your next move. 2 mana.',
-    x: 'Sets the area burning. Every 3rd kill, by blast or burn, gives 1 mana back. It hurts you and your allies too.',
+    d: 'A 5x5 blast within 7 that lands after your next turn: 1.0x spell power, and the area burns. Hurts you and your allies too. 2 mana.',
+    x: 'Every 3rd kill by the blast or its fire gives 1 mana back.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -3986,23 +3983,21 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Leap to a foe within 5: stun it 1 turn and hit for 1.5x to 3x.',
-    x: 'Damage rises as your health falls.',
+    d: 'Leap to a foe within 5: 1.5x to 3.0x damage, more as your health falls, and stun it 1 turn.',
     cd: 6,
     tg: 'foe',
     r: 5
   },
   whirl: {
     n: 'Whirlwind',
-    d: 'Hit every foe around you. Costs 3 health.',
-    x: 'Diagonals count. The health cost feeds your rage.',
+    d: 'Hit every foe around you for 1.0x damage. Costs 3 health, which feeds your rage.',
     cd: 3,
     tg: 'none'
   },
   raise: {
     n: 'Raise dead',
-    d: 'Raise a corpse within 5 as a thrall. 1 charge.',
-    x: 'It is as strong as the foe it was. Aim at an empty spot to send your thralls to guard it, at yourself to call them back, at a thrall to release it. Commands are free.',
+    d: 'Raise a corpse within 5 as a thrall as strong as the foe was. 1 charge.',
+    x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free.',
     cd: 1,
     tg: 'corpse',
     r: 5,
@@ -4010,8 +4005,8 @@ const ABIL = {
   },
   merge: {
     n: 'Bone merge',
-    d: 'Fuse your thralls into one bone giant, fully healed.',
-    x: 'As strong as the best of them plus a share of the rest. Foes next to a giant attack it first. Giants cannot merge again.',
+    d: 'Fuse 2 or more thralls into one fully healed bone giant.',
+    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first.",
     cd: 5,
     tg: 'none'
   },
@@ -4020,7 +4015,7 @@ const ABIL = {
   item_net: { n: 'Weighted net', d: '', cd: 0, tg: 'foe', r: 4 },
   sic: {
     n: "Sic 'em",
-    d: 'Every companion dashes to a foe within 6 and bites for 1.5x.',
+    d: 'Every companion dashes to a foe within 6 and bites it for 1.5x damage.',
     cd: 5,
     tg: 'foe',
     r: 6
@@ -4028,39 +4023,38 @@ const ABIL = {
   tame: {
     n: 'Tame',
     d: 'Tame an adjacent beast under 40% health. 3 uses per floor.',
-    x: "Rats, bats, spiders, slimes, trolls, hellhounds and beasts of Hell. A cowering beast can be tamed even while Tame recharges. Aim at your fallen companion's remains to revive it at half health, 20% weaker each time. A new companion replaces the old one.",
+    x: "A cowering beast can be tamed even while Tame recharges. Aim at your fallen companion's remains to revive it at half health, a little weaker each time. A new companion replaces the old one.",
     cd: 4,
     tg: 'foe',
     r: 1
   },
   mark: {
     n: 'Mark',
-    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals +50%.',
-    x: 'Takes a turn. Stacks with criticals. A marked kill readies your other ability (not summoned minions).',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage. If the target dies, your second ability resets.',
+    x: 'Does not work on summoned minions.',
     cd: 8,
     tg: 'foe',
     r: 7
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw gold at a foe within 5: attack +3 per 5 gold, no armour.',
-    x: 'Throws up to 8 gold plus 3 per floor; half of it lands where the foe stood.',
+    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour. Half the gold lands where the foe stood.',
+    x: 'Throws up to 8 gold, +3 per floor.',
     cd: 3,
     tg: 'foe',
     r: 5
   },
   snare: {
     n: 'Snare',
-    d: 'Hide a snare within 4: the first foe takes 2.5x, stunned 3 turns.',
-    x: 'Takes no time. Three snares at most.',
+    d: 'Hide a snare within 4: the first foe to step on it takes 2.5x damage and is stunned 3 turns. (does not take a turn)',
+    x: 'Three snares at most.',
     cd: 5,
     tg: 'tile',
     r: 4
   },
   missile: {
     n: 'Magic missile',
-    d: 'A bolt at a foe within 6: 85% spell power + 2. 1 mana.',
-    x: 'Never misses. Ignores armour.',
+    d: 'A bolt at a foe within 6 for 0.85x spell power + 2. Never misses, ignores armour. 1 mana.',
     cd: 1,
     tg: 'foe',
     r: 6,
@@ -4068,28 +4062,28 @@ const ABIL = {
   },
   curse: {
     n: 'Weakening curse',
-    d: 'Curse foes within 4 for 5 turns: no armour, weaker, more damage taken.',
-    x: 'No mana. They deal 15% less and take 10% more, plus 1% of each per spell power (up to 50% and 60%). Two kills from one cast give 1 mana back.',
+    d: 'Curse every foe within 4 for 5 turns: no armour, they deal less damage and take more. No mana.',
+    x: 'They deal 15% less and take 10% more, +1% each per spell power (up to 50% and 60%). If two of them die before it ends, you get 1 mana back.',
     cd: 12,
     tg: 'none'
   },
   mshield: {
     n: 'Mana shield',
-    d: 'For 12 turns, block 75% of the next 4 enemy attacks.',
-    x: 'Costs 10% of your max health, no mana. Death blasts count; traps, lava and hazards do not. Every 2 blocks give 1 mana back.',
+    d: 'For 12 turns, block 75% of the next 4 enemy attacks. Costs 10% of your max health, no mana.',
+    x: 'Every 2nd block gives 1 mana back. Traps, lava and hazards are not blocked.',
     cd: 16,
     tg: 'none'
   },
   stance: {
     n: 'Iron stance',
-    d: 'Toggle: block 60% of melee hits and throw it back. Foes act twice.',
-    x: 'Takes no time. Blocks at least 1. Foes get 2 turns for each step you take. Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
+    d: "Toggle: block 60% of melee hits and throw it back. Enemies get 2 turns while it's active.",
+    x: 'Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
     cd: 1,
     tg: 'none'
   },
   hook: {
     n: 'Chain hook',
-    d: 'Drag a foe within 4 next to you and hit it for half attack.',
+    d: 'Drag a foe within 4 next to you and hit it for 0.5x damage. (does not take a turn)',
     x: 'Elites come 1 tile less. Bosses are too heavy.',
     cd: 6,
     tg: 'foe',
@@ -4097,38 +4091,37 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Full rage, heal 5%, +3 defense per adjacent foe.',
-    x: 'The defense bonus lasts 8 turns.',
+    d: 'Foes within 5 rush you. Gain full rage, heal 5%, and +3 defense per adjacent foe for 8 turns.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: 'Your next 6 hits heal a third of their damage.',
-    x: 'Until then you cannot wait: Space only takes the stairs.',
+    d: "Your next 6 hits heal a third of their damage. Until then you can't wait.",
+    x: 'Space only takes the stairs until the hits are used.',
     cd: 11,
     tg: 'none'
   },
   deton: {
     n: 'Detonate',
-    d: 'Burst one of your undead within 7: 80% of its health + spell power.',
-    x: 'Hits everything next to it, you and your undead included. Bone giants burst wider. Leaves no corpse.',
+    d: 'Burst one of your undead within 7: everything next to it takes 0.8x its max health + spell power.',
+    x: 'Hurts you and your other undead too. Bone giants burst wider.',
     cd: 3,
     tg: 'ally',
     r: 7
   },
   dmark: {
     n: 'Death mark',
-    d: 'Curse a foe within 6 for 6 turns: undead hit it +30%; it rises if it dies.',
-    x: 'Costs 8% of your max health. Your undead go for it. It rises as your thrall without a bone charge.',
+    d: 'Curse a foe within 6 for 6 turns: undead deal 1.3x damage to it, and it rises as your thrall if it dies. Costs 8% max health.',
+    x: 'The thrall costs no bone charge. Not on bosses.',
     cd: 8,
     tg: 'foe',
     r: 6
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Sacrifice an adjacent companion: gain its strength and its essence ability.',
-    x: 'For good: a little max health and attack plus a lasting gift of its kind. You cannot tame that kind again this run. Later, use Tame twice on a companion to take a new essence.',
+    d: 'Sacrifice an adjacent companion for good: gain part of its health and attack, its gift, and its essence ability.',
+    x: "You can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
     cd: 4,
     tg: 'pet',
     r: 1
@@ -4143,8 +4136,8 @@ const ABIL = {
   },
   tox: {
     n: 'Toxic vial',
-    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor.',
-    x: 'A marked kill brews one back. Stacks with Venom blades. Never hurts you or your allies.',
+    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor, +1 every third level.',
+    x: 'A marked kill brews a vial back. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -4190,8 +4183,8 @@ const SUBS = {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'Marked foes take +30%; their death hits neighbours and the mark jumps.',
-      x: 'Adjacent foes take your attack. It drops extra gold and readies your other ability. The mark jumps to the nearest foe within 4.',
+      d: 'Marked foes take 1.3x damage; when one dies, the mark and the extra damage jump on.',
+      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability.",
       pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
     }
   ],
@@ -4275,35 +4268,31 @@ const subInfo = id => {
 const SUBAB = {
   warden: {
     bash: {
-      d: 'Hit every foe around you for 1.5x and stun them 2 turns.',
-      x: 'Diagonals count.',
+      d: 'Hit every foe around you (corners too) for 1.5x damage and stun them 2 turns.',
       cd: 6
     }
   },
   exec: {
     bash: {
       n: 'Execute',
-      d: '2.5x damage; foes left under 30% die. A kill readies it once more.',
-      x: "Hits every adjacent foe, no stun. Bosses can't be executed. A refunded Execute always goes on cooldown."
+      d: 'No longer stuns. Instead: 2.5x damage, and foes left under 30% die. A kill resets it (once).',
+      x: "Bosses can't be executed. A refunded Execute always goes on cooldown."
     }
   },
   assassin: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: double damage from all your hits.',
-      x: 'Takes a turn. Stacks with criticals (a critical on it deals 4x). Killing it hides you for 2 more turns: foes lose you and your hits are backstabs. A marked kill does not ready your other ability.'
+      d: 'Marked kills no longer reset your second ability. Mark a foe within 7 tiles for 4 turns: 2.0x damage from all your hits; unmarked targets take 0.85x damage. After killing your mark you go invisible for 2 turns.'
     }
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: +30% damage; its death spreads.',
-      x: 'Takes a turn. Stacks with criticals. When it dies, adjacent foes take your attack (ignoring armour), it drops extra gold, your other ability is ready again (not summoned minions) and the mark jumps to the nearest foe within 4.'
+      d: 'Mark a foe within 7 for 4 turns: 1.3x damage. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
     }
   },
   spellblade: {
     missile: {
       n: 'Spellstrike',
-      d: 'A bolt at a foe within 2; your next 3 melee hits add spell power.',
-      x: '85% spell power + 2, ignores armour. 1 mana.',
+      d: 'Range drops to 2: a bolt for 0.85x spell power + 2, and your next 3 melee hits add your spell power. 1 mana.',
       r: 2,
       ch: 1
     }
@@ -4311,8 +4300,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'A bolt at every awake foe in sight within 7. 2 mana.',
-      x: '80% spell power + 2 each, ignoring armour. Also hits any foe within 3; sleeping foes further off are left alone. Foes within 2 are knocked back.',
+      d: 'No aiming: a bolt at every awake foe in sight within 7 for 0.8x spell power + 2 each. Foes within 2 are knocked back. 2 mana.',
+      x: 'Ignores armour. Sleeping foes are only hit within 3.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -4320,47 +4309,47 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you for 1.5x to 4x. Costs 5 health.',
-      x: 'Damage rises as your health falls. The cost can kill you.'
+      d: 'Costs 5 health instead: hit every foe around you for 1.5x to 4.0x damage, more as your health falls.',
+      x: 'The health cost can kill you, so it asks you to press again first.'
     }
   },
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'Spin for 3 turns, hitting every foe around you each turn.',
-      x: 'No health cost. Hits now and at the end of each of the next 2 turns. You cannot wait while spinning.',
+      d: 'No health cost: spin for 3 turns, hitting every foe around you for 1.0x damage each turn.',
+      x: "You can't wait while spinning.",
       cd: 8
     }
   },
   horde: {
     raise: {
-      d: 'Raise a corpse within 5 as a weaker thrall. 1 charge.',
-      x: 'Thralls are 25% weaker and crumble after 150 turns. Command 8 at most. Free with no charges and no thralls. Aim at an empty spot to send thralls, at yourself to recall them, at a thrall to release it.'
+      d: 'Command 8 thralls instead of 4, each at 0.75x strength; they crumble after 150 turns. 1 charge.',
+      x: 'Free when you have no charges and no thralls.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: 'Raise a corpse within 5 as your champion, 2.5x as strong. 1 charge.',
-      x: 'It fights like that foe did and grows as you level. A new champion replaces the old one. Aim at an empty spot to send it, at yourself to recall it.'
+      d: "Raise one champion at 2.5x the corpse's strength; it grows as you level. 1 charge.",
+      x: 'A new champion replaces the old one.'
     },
     merge: {
       n: 'Feed',
       d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
-      x: 'For good, up to double. With no corpse nearby it eats a bone charge instead, for 5%.',
+      x: 'Up to double, for good. With no corpse near, it eats a bone charge for +5%.',
       cd: 4
     }
   },
   pack: {
     tame: {
-      d: 'Tame an adjacent beast under 40% health into your pack of 3.',
-      x: 'A bigger pack makes each weaker. 3 uses per floor. A cowering beast can be tamed while Tame recharges. Aim at fallen remains to revive at half health, 20% weaker each time.'
+      d: 'Keep up to 3 companions instead of 1; a bigger pack makes each weaker.',
+      x: '0.8x strength with two, 0.7x with three.'
     }
   },
   soul: {
     tame: {
-      d: 'Tame an adjacent beast under 40% health as your soulbound companion.',
-      x: 'Replaces the old one. 3 uses per floor; a cowering beast works too. Tame your own companion twice to release it forever: you cannot tame that kind again this run.'
+      d: 'One companion at 0.9x strength that gets back up 15 turns after it falls.',
+      x: 'It returns at 40% health. Tame it twice to release it forever.'
     }
   }
 };
@@ -4381,7 +4370,7 @@ const SUBPERK = {
 const ESS = {
   rat: {
     n: 'Scurry',
-    d: 'Takes no time. Dart to an open tile within 2.',
+    d: 'Dart to an open tile within 2. (does not take a turn)',
     cd: 5,
     tg: 'tile',
     r: 2,
@@ -4391,7 +4380,7 @@ const ESS = {
   },
   bat: {
     n: 'Blood bite',
-    d: 'Takes no time. Your next melee hit heals half its damage.',
+    d: 'Your next melee hit heals half its damage. (does not take a turn)',
     cd: 6,
     tg: 'none',
     free: 1,
@@ -4400,8 +4389,8 @@ const ESS = {
   },
   spider: {
     n: 'Web',
-    d: 'Web a foe within 4: it cannot act for 2 turns.',
-    x: 'Bosses for 1 turn.',
+    d: 'Web a foe within 4: it loses 2 turns.',
+    x: 'Bosses lose 1.',
     cd: 6,
     tg: 'foe',
     r: 4,
@@ -4410,7 +4399,7 @@ const ESS = {
   },
   hound: {
     n: 'Fire breath',
-    d: 'Breathe fire at a foe within 3: it and its neighbours take 1.2x and burn.',
+    d: 'Breathe fire at a foe within 3: it and its neighbours take 1.2x damage and burn.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -4419,7 +4408,7 @@ const ESS = {
   },
   slime: {
     n: 'Acid touch',
-    d: 'For 6 turns, each hit you land strips 1 armour.',
+    d: 'For 6 turns, each hit you land strips 1 armour. (does not take a turn)',
     cd: 9,
     tg: 'none',
     free: 1,
@@ -4428,7 +4417,7 @@ const ESS = {
   },
   troll: {
     n: 'Brute force',
-    d: 'Takes no time. Your next melee hit deals 2.5x and stuns.',
+    d: 'Your next melee hit deals 2.5x damage and stuns. (does not take a turn)',
     cd: 7,
     tg: 'none',
     free: 1,
@@ -4437,7 +4426,7 @@ const ESS = {
   },
   ashcat: {
     n: 'Pounce',
-    d: 'Pounce on a foe within 3 for 1.5x your attack.',
+    d: 'Pounce on a foe within 3 for 1.5x damage.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -4447,6 +4436,7 @@ const ESS = {
   harpy: {
     n: 'Gust',
     d: 'Blow every foe next to you 2 tiles away.',
+    x: 'Bosses and rooted foes stand firm.',
     cd: 7,
     tg: 'none',
     gift: 'gales never move you',
@@ -4454,7 +4444,7 @@ const ESS = {
   },
   gorger: {
     n: 'Devour',
-    d: 'Bite an adjacent foe for 1.5x and heal half the damage.',
+    d: 'Bite an adjacent foe for 1.5x damage and heal half of it.',
     cd: 8,
     tg: 'foe',
     r: 1,
@@ -4463,7 +4453,7 @@ const ESS = {
   },
   boar: {
     n: 'Gore',
-    d: 'Charge a foe within 4: 2x damage and a 1-turn stun.',
+    d: 'Charge a foe within 4: 2.0x damage and a 1-turn stun.',
     cd: 8,
     tg: 'foe',
     r: 4,
@@ -4480,7 +4470,7 @@ const ESS = {
   },
   cerbpup: {
     n: 'Three heads',
-    d: 'Bite every foe around you for 1.5x and set them burning.',
+    d: 'Bite every foe around you for 1.5x damage and set them burning.',
     cd: 6,
     tg: 'none',
     gift: '+1 attack and +1 defense',
@@ -4488,7 +4478,7 @@ const ESS = {
   },
   wolf: {
     n: 'Howl',
-    d: 'Takes no time. +3 attack for 6 turns.',
+    d: '+3 attack for 6 turns. (does not take a turn)',
     cd: 10,
     tg: 'none',
     free: 1,
@@ -4906,6 +4896,14 @@ const PERKS = [
     ab: 'tox',
     n: 'Virulence',
     d: 'Toxic clouds last twice as long and poison twice as hard.',
+    max: 1
+  },
+  {
+    id: 'miasma',
+    cls: 'rogue',
+    ab: 'tox',
+    n: 'Miasma',
+    d: 'Toxic vial clouds are 5x5.',
     max: 1
   },
   {
@@ -6206,7 +6204,16 @@ let TS = 20,
   DPR = 1;
 
 const monAt = (x, y) => RUN.mons.find(m => !m.dead && m.x === x && m.y === y);
-const itemAt = (x, y) => RUN.items.find(o => o.x === x && o.y === y);
+// The item on a tile. A pushed crate or keg can stand on loot, so a solid object comes first.
+const itemAt = (x, y) => {
+  let f = null;
+  for (const o of RUN.items)
+    if (o.x === x && o.y === y) {
+      if (isBlock(o)) return o;
+      if (!f) f = o;
+    }
+  return f;
+};
 const inRm2 = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 const isBlock = o =>
   !!o &&
@@ -6397,6 +6404,10 @@ const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => ABIL[id].ch || 0;
+// Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
+const toxMax = () => 2 + Math.floor((P.lvl - 1) / 3);
+const toxLeft = () => (P.toxCh == null ? toxMax() : P.toxCh);
+const toxR = () => (P.perks.miasma ? 2 : 1);
 // Fireball kills needed for 1 mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
@@ -6514,7 +6525,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.4';
+const GAMEVER = '7.5';
 function freshMeta() {
   return {
     v: 2,
@@ -7336,7 +7347,7 @@ function genFloor(f) {
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
-      const mo = { k: 'merchant', relics: offerRelics(1, null, { noPurse: 1 }), stock: mkStock() };
+      const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
       const sr = shuffle(
         rooms
           .slice(1)
@@ -8959,7 +8970,7 @@ function newRun(cls, mode) {
   beltAdd('bomb', 1);
   if (usesCh()) P.charges = maxCh();
   if (P.cls === 'tamer') P.tameCh = tameMax();
-  P.toxCh = 2;
+  P.toxCh = toxMax();
   genFloor(1);
   if (RUN.mode === 'arena') {
     RUN.pack.potion++;
@@ -9076,7 +9087,7 @@ function enterFloor(f) {
     RUN.petCorpses = [];
   }
   if (P.cls === 'tamer') P.tameCh = tameMax();
-  P.toxCh = 2;
+  P.toxCh = toxMax();
   RUN.rally = null;
   RUN.mud = -1;
   RUN.sbDowns = 0;
@@ -9088,7 +9099,6 @@ function enterFloor(f) {
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 10 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
-  P.guard = 0;
   if (hasR('sandals')) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
@@ -10859,6 +10869,7 @@ function damageMon(m, d, crit, kind) {
     m.foc = 1;
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
+  m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
@@ -11009,8 +11020,8 @@ function killMon(m) {
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
-    if (!m.sum && pAbs().indexOf('tox') >= 0 && (P.toxCh == null ? 2 : P.toxCh) < 2) {
-      P.toxCh = (P.toxCh == null ? 2 : P.toxCh) + 1;
+    if (!m.sum && pAbs().indexOf('tox') >= 0 && toxLeft() < toxMax()) {
+      P.toxCh = toxLeft() + 1;
       addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
     }
     if (P.sub === 'assassin') {
@@ -11033,15 +11044,8 @@ function killMon(m) {
         log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
       }
       if (P.sub === 'bounty') {
-        const pr = P.perks.price;
-        const near = RUN.mons.filter(
-          o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && cheb(o, m) === 1
-        );
-        if (near.length) {
-          addBurst(m.x, m.y, '#ff5a5a', 14);
-          for (const o of near) if (!o.dead && RUN.active) damageMon(o, roll(atkP()), false, 'blast');
-        }
-        if (!RUN.active) return;
+        const pr = P.perks.price,
+          ov = m._over | 0;
         if (!m.sum) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
@@ -11055,6 +11059,12 @@ function killMon(m) {
           nx.markB = 1;
           FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: now(), dur: 200, c: '#ff5a5a' });
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
+          // Leftover damage from the killing hit lands on the new mark (and can chain).
+          if (ov > 0 && RUN.active) {
+            addBurst(nx.x, nx.y, '#ff5a5a', 10);
+            damageMon(nx, ov, false, 'blast');
+            if (!RUN.active) return;
+          }
         }
       }
     }
@@ -11175,6 +11185,10 @@ function gainXP(n) {
     healP(Math.round(P.mhp * 0.2));
     RUN.pending++;
     if (P.cls === 'tamer') petsGrow();
+    if (P.lvl % 3 === 1 && pAbs().indexOf('tox') >= 0) {
+      P.toxCh = Math.min(toxMax(), toxLeft() + 1);
+      addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
+    }
     if (P.cls === 'pyro') {
       P.sp += 2;
       P.charges = Math.min(maxCh(), P.charges + 1);
@@ -12244,7 +12258,29 @@ function monAct(m) {
 }
 
 // ==== js/world/turn.js ====
+// One turn of the world after your action. In Iron stance foes get a bonus turn after every turn
+// you take; on it your cooldowns, stuns and Guard countdown hold, so they still last in your turns.
 function endTurn() {
+  const st = RUN.active && P.stance && !RUN.extraT;
+  worldTurn();
+  if (!st || !P.stance || !RUN.active || P.dead) return;
+  for (const w of RUN.warn) w.t++;
+  for (const m of RUN.mons)
+    if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
+      addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
+  addBurst(P.x, P.y, '#8a8494', 6);
+  if (!RUN.stanceTold) {
+    RUN.stanceTold = 1;
+    log('In iron stance, foes get 2 turns for every turn you take.', 'info');
+  }
+  RUN.extraT = 1;
+  try {
+    worldTurn();
+  } finally {
+    RUN.extraT = 0;
+  }
+}
+function worldTurn() {
   hideTip();
   if (!RUN.active) {
     renderUI();
@@ -12364,15 +12400,20 @@ function endTurn() {
   }
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
-  // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
-  if (
-    P.guard > 0 &&
-    !RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
-  )
-    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 2));
+  // Guard holds while a foe is in sight and for 5 turns after, then drains 1 a turn.
+  // Iron stance's bonus turns (RUN.extraT) count neither this nor your cooldowns.
+  if (!RUN.extraT) {
+    if (RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]))
+      P.gIdle = 0;
+    else P.gIdle = (P.gIdle | 0) + 1;
+    if (P.guard > 0 && P.gIdle > (TUNE('guardIdle') ?? 5))
+      P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
+  }
   P.cds = P.cds || [0, 0];
-  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
-  if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
+  if (!RUN.extraT) {
+    for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+    if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
+  }
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
@@ -12462,7 +12503,7 @@ function endTurn() {
     if (m.dead) continue;
     // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
     // turns and stays stunned through your next n turns.
-    if (m.stun > 0) {
+    if (m.stun > 0 && !RUN.extraT) {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
@@ -12479,7 +12520,7 @@ function endTurn() {
       af = m.afx || [];
     if (!m.stun && m.sres > 0) m.sres--;
     if (RUN.clouds && RUN.clouds.length && m.st !== 'statue') {
-      const cl = RUN.clouds.find(c => cheb(c, m) <= 1);
+      const cl = RUN.clouds.find(c => cheb(c, m) <= (c.r || 1));
       if (cl) {
         m.poison = Math.max(m.poison || 0, 2);
         damageMon(m, Math.max(1, Math.round((2 + atkP() * 0.3) * cl.v)), false, 'poison');
@@ -12748,7 +12789,6 @@ function act(dx, dy) {
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
-  const mire = RUN.active && P.stance;
   if (RUN.active) {
     pickup();
     if (tiles[I(P.x, P.y)] === 2 && canDescend())
@@ -12760,18 +12800,6 @@ function act(dx, dy) {
       );
   }
   endTurn();
-  if (mire && RUN.active && !P.dead) {
-    for (const w of RUN.warn) w.t++;
-    for (const m of RUN.mons)
-      if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
-        addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
-    addBurst(P.x, P.y, '#8a8494', 6);
-    if (!RUN.stanceTold) {
-      RUN.stanceTold = 1;
-      log('In iron stance, foes get 2 turns for every step you take.', 'info');
-    }
-    endTurn();
-  }
   return true;
 }
 function openSecret(x, y) {
@@ -13118,7 +13146,7 @@ function pushObj(o, dx, dy) {
     return;
   }
   const t = inb(bx, by) ? tiles[I(bx, by)] : 0;
-  if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || itemAt(bx, by)) {
+  if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || isBlock(itemAt(bx, by))) {
     if (o.k === 'keg') {
       lightKeg(o);
       log('The keg will not budge, so you light the fuse. Run!', 'bad');
@@ -13143,6 +13171,7 @@ function pushObj(o, dx, dy) {
   o.cr = 0;
   P.x = ox0;
   P.y = oy0;
+  pickup();
   addBurst(bx, by, '#9a8676', 4);
   if (t === 3) {
     if (o.k === 'crate') {
@@ -13223,7 +13252,7 @@ function interact(o, dx, dy) {
       !inb(bx, by) ||
       tiles[I(bx, by)] !== 1 ||
       occupied(bx, by) ||
-      itemAt(bx, by) ||
+      isBlock(itemAt(bx, by)) ||
       trapAt(bx, by) ||
       (bsp && (bx < bsp.x || by < bsp.y || bx >= bsp.x + bsp.w || by >= bsp.y + bsp.h))
     ) {
@@ -13461,7 +13490,7 @@ function useAbility(slot) {
     say('No tames left on this floor. They come back on the next floor.');
     return;
   }
-  if (id === 'tox' && (P.toxCh == null ? 2 : P.toxCh) <= 0) {
+  if (id === 'tox' && toxLeft() <= 0) {
     say('No vials left on this floor. You brew 2 more on the next floor.');
     return;
   }
@@ -13500,7 +13529,7 @@ function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
-  if (id === 'tox') P.toxCh = Math.max(0, (P.toxCh == null ? 2 : P.toxCh) - 1);
+  if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
   freeCast = false;
   const rf = castRefund;
@@ -13512,6 +13541,7 @@ function finishCast(slot, id) {
   }
   if (
     id === 'step' ||
+    id === 'hook' ||
     id === 'snare' ||
     id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
@@ -14544,13 +14574,14 @@ function cast(id, t) {
   if (id === 'tox') {
     RUN.clouds = RUN.clouds || [];
     const dur = P.perks.virul ? 8 : 4;
-    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1 });
+    const cr = toxR();
+    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1, r: cr });
     FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 220, c: '#7ee06a', big: 1 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -cr; dy <= cr; dy++)
+      for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
-    for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= 1 && m.st !== 'statue') m.awake = 1;
+    for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= cr && m.st !== 'statue') m.awake = 1;
     log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
     return true;
   }
@@ -15797,6 +15828,14 @@ function mkStock() {
     st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
   return st;
 }
+// A merchant's relic and its stock: 1 or 2 copies (legendaries 1), like the wares.
+function mkRelics() {
+  const relics = offerRelics(1, null, { noPurse: 1 }),
+    rstock = {};
+  for (const id of relics) rstock[id] = RL[id] && RL[id].tier === 'l' ? 1 : ri(1, 2);
+  return { relics, rstock };
+}
+const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
 const restockCost = () =>
   shopObj && !shopObj.rr && boon('haggle')
     ? 0
@@ -15809,6 +15848,7 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
+  Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
@@ -15836,8 +15876,9 @@ function renderShop() {
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
       const r = RL[id],
-        rp = relicPrice(id);
-      return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+        rp = relicPrice(id),
+        left = relLeft(id);
+      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -15944,8 +15985,12 @@ function buyCursed(id, hp) {
 }
 function buyRelic(id) {
   const rp = relicPrice(id);
-  if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
+  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp) return;
   P.gold -= rp;
+  if (shopObj) {
+    shopObj.rstock = shopObj.rstock || {};
+    shopObj.rstock[id] = relLeft(id) - 1;
+  }
   tallyAdd('spend', rp);
   gainRelic(id);
   saveRun();
@@ -15998,6 +16043,20 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '7.5',
+    t: 'Plain Words',
+    l: [
+      'New ability text for every hero, path and essence: the important numbers sit on the button, multipliers read like 1.5x, and the tooltip only adds what you really need.',
+      '<b>Iron stance</b>: foes now get 2 turns after every turn you take, not only when you move. Your cooldowns and the stuns you deal still count in your own turns.',
+      '<b>Chain hook</b> no longer takes a turn.',
+      "<b>Bounty hunter</b>: when your mark dies, the mark and the killing hit's leftover damage jump to the nearest foe within 4 (it can chain). Foes next to it no longer take your attack.",
+      '<b>Toxic vial</b>: 2 vials per floor, +1 at levels 4, 7 and 10 (you get it on the level-up). New rogue perk <b>Miasma</b>: 5x5 clouds.',
+      '<b>Guard</b> holds for 5 turns after the last foe leaves sight, then drains 1 a turn. It no longer empties on the stairs.',
+      'Merchants: each relic has a stock of 1 or 2 (legendaries 1), and Restock brings a new relic as well as new wares.',
+      'Loot on the floor no longer stops a pushed crate, keg or boulder, and no longer lights a keg. A crate can sit on loot; push it off to pick the loot up.'
+    ]
+  },
   {
     v: '7.4',
     t: 'Your Pace',
@@ -16529,7 +16588,7 @@ function openHelp() {
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
-<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you avoid from enemy attacks fills the blue Guard bar; at 20 your next hit adds it as a Riposte. It drains out of combat.</p>
+<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you avoid from enemy attacks fills the blue Guard bar; at 20 your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -17044,11 +17103,12 @@ function abState(slot) {
   if (aim && aim.slot === slot)
     return { txt: 'Aiming: pick a target', short: 'Aiming', fill: 100, ready: true };
   if (id === 'tox') {
-    const ch = P.toxCh == null ? 2 : P.toxCh;
+    const ch = toxLeft(),
+      mx = toxMax();
     return {
-      txt: `${ch} of 2 vials left this floor${cd ? `, ready in ${cd}` : ''}`,
-      short: `${ch}/2${cd ? `, ${cd}` : ''}`,
-      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : (100 * ch) / 2,
+      txt: `${ch} of ${mx} vials left this floor${cd ? `, ready in ${cd}` : ''}`,
+      short: `${ch}/${mx}${cd ? `, ${cd}` : ''}`,
+      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : (100 * ch) / mx,
       ready: ch > 0 && !cd
     };
   }
@@ -17128,7 +17188,7 @@ function renderUI() {
     gb.title =
       g >= cap
         ? `Guard full: your next hit is a Riposte for +${g + 5 * relN('gauntlet')}.`
-        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. It drains out of combat.`;
+        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
   }
   // Stats as an icon grid; the name is in the tooltip.
@@ -17206,7 +17266,7 @@ function renderUI() {
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
   if (P.stance)
     st.push(
-      `<span class="tag" title="Foes get 2 turns for every step you take">Iron stance: foes act twice per step</span>`
+      `<span class="tag" title="Foes get 2 turns for every turn you take">Iron stance: foes act twice</span>`
     );
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);
@@ -18111,8 +18171,8 @@ function draw(t, dt) {
     }
   if (RUN.clouds && RUN.clouds.length) {
     for (const c of RUN.clouds)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -(c.r || 1); dy <= (c.r || 1); dy++)
+        for (let dx = -(c.r || 1); dx <= (c.r || 1); dx++) {
           const x = c.x + dx,
             y = c.y + dy;
           if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y))) continue;
@@ -18151,7 +18211,8 @@ function draw(t, dt) {
         );
     }
   }
-  for (const o of RUN.items) {
+  // Loot first, so a crate or keg pushed onto it is drawn on top.
+  for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
     const v = vis[i];
@@ -18373,7 +18434,7 @@ function draw(t, dt) {
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
     if (A.tg === 'area') {
-      const ar = A.ar || 1;
+      const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {
           if (!inb(ax + dx, ay + dy) || solid(I(ax + dx, ay + dy))) continue;

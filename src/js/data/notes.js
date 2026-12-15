@@ -1,5 +1,19 @@
 const NOTES = [
   {
+    v: '7.5',
+    t: 'Plain Words',
+    l: [
+      'New ability text for every hero, path and essence: the important numbers sit on the button, multipliers read like 1.5x, and the tooltip only adds what you really need.',
+      '<b>Iron stance</b>: foes now get 2 turns after every turn you take, not only when you move. Your cooldowns and the stuns you deal still count in your own turns.',
+      '<b>Chain hook</b> no longer takes a turn.',
+      "<b>Bounty hunter</b>: when your mark dies, the mark and the killing hit's leftover damage jump to the nearest foe within 4 (it can chain). Foes next to it no longer take your attack.",
+      '<b>Toxic vial</b>: 2 vials per floor, +1 at levels 4, 7 and 10 (you get it on the level-up). New rogue perk <b>Miasma</b>: 5x5 clouds.',
+      '<b>Guard</b> holds for 5 turns after the last foe leaves sight, then drains 1 a turn. It no longer empties on the stairs.',
+      'Merchants: each relic has a stock of 1 or 2 (legendaries 1), and Restock brings a new relic as well as new wares.',
+      'Loot on the floor no longer stops a pushed crate, keg or boulder, and no longer lights a keg. A crate can sit on loot; push it off to pick the loot up.'
+    ]
+  },
+  {
     v: '7.4',
     t: 'Your Pace',
     l: [

@@ -611,7 +611,7 @@ function genFloor(f) {
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
-      const mo = { k: 'merchant', relics: offerRelics(1, null, { noPurse: 1 }), stock: mkStock() };
+      const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
       const sr = shuffle(
         rooms
           .slice(1)

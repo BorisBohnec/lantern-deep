@@ -217,11 +217,12 @@ function abState(slot) {
   if (aim && aim.slot === slot)
     return { txt: 'Aiming: pick a target', short: 'Aiming', fill: 100, ready: true };
   if (id === 'tox') {
-    const ch = P.toxCh == null ? 2 : P.toxCh;
+    const ch = toxLeft(),
+      mx = toxMax();
     return {
-      txt: `${ch} of 2 vials left this floor${cd ? `, ready in ${cd}` : ''}`,
-      short: `${ch}/2${cd ? `, ${cd}` : ''}`,
-      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : (100 * ch) / 2,
+      txt: `${ch} of ${mx} vials left this floor${cd ? `, ready in ${cd}` : ''}`,
+      short: `${ch}/${mx}${cd ? `, ${cd}` : ''}`,
+      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : (100 * ch) / mx,
       ready: ch > 0 && !cd
     };
   }
@@ -301,7 +302,7 @@ function renderUI() {
     gb.title =
       g >= cap
         ? `Guard full: your next hit is a Riposte for +${g + 5 * relN('gauntlet')}.`
-        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. It drains out of combat.`;
+        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
   }
   // Stats as an icon grid; the name is in the tooltip.
@@ -379,7 +380,7 @@ function renderUI() {
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
   if (P.stance)
     st.push(
-      `<span class="tag" title="Foes get 2 turns for every step you take">Iron stance: foes act twice per step</span>`
+      `<span class="tag" title="Foes get 2 turns for every turn you take">Iron stance: foes act twice</span>`
     );
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);

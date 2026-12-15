@@ -751,8 +751,8 @@ function draw(t, dt) {
     }
   if (RUN.clouds && RUN.clouds.length) {
     for (const c of RUN.clouds)
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -(c.r || 1); dy <= (c.r || 1); dy++)
+        for (let dx = -(c.r || 1); dx <= (c.r || 1); dx++) {
           const x = c.x + dx,
             y = c.y + dy;
           if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y))) continue;
@@ -791,7 +791,8 @@ function draw(t, dt) {
         );
     }
   }
-  for (const o of RUN.items) {
+  // Loot first, so a crate or keg pushed onto it is drawn on top.
+  for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
     const v = vis[i];
@@ -1013,7 +1014,7 @@ function draw(t, dt) {
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
     if (A.tg === 'area') {
-      const ar = A.ar || 1;
+      const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {
           if (!inb(ax + dx, ay + dy) || solid(I(ax + dx, ay + dy))) continue;

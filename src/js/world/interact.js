@@ -258,7 +258,7 @@ function pushObj(o, dx, dy) {
     return;
   }
   const t = inb(bx, by) ? tiles[I(bx, by)] : 0;
-  if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || itemAt(bx, by)) {
+  if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || isBlock(itemAt(bx, by))) {
     if (o.k === 'keg') {
       lightKeg(o);
       log('The keg will not budge, so you light the fuse. Run!', 'bad');
@@ -283,6 +283,7 @@ function pushObj(o, dx, dy) {
   o.cr = 0;
   P.x = ox0;
   P.y = oy0;
+  pickup();
   addBurst(bx, by, '#9a8676', 4);
   if (t === 3) {
     if (o.k === 'crate') {
@@ -363,7 +364,7 @@ function interact(o, dx, dy) {
       !inb(bx, by) ||
       tiles[I(bx, by)] !== 1 ||
       occupied(bx, by) ||
-      itemAt(bx, by) ||
+      isBlock(itemAt(bx, by)) ||
       trapAt(bx, by) ||
       (bsp && (bx < bsp.x || by < bsp.y || bx >= bsp.x + bsp.w || by >= bsp.y + bsp.h))
     ) {

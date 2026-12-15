@@ -127,7 +127,7 @@ function newRun(cls, mode) {
   beltAdd('bomb', 1);
   if (usesCh()) P.charges = maxCh();
   if (P.cls === 'tamer') P.tameCh = tameMax();
-  P.toxCh = 2;
+  P.toxCh = toxMax();
   genFloor(1);
   if (RUN.mode === 'arena') {
     RUN.pack.potion++;
@@ -244,7 +244,7 @@ function enterFloor(f) {
     RUN.petCorpses = [];
   }
   if (P.cls === 'tamer') P.tameCh = tameMax();
-  P.toxCh = 2;
+  P.toxCh = toxMax();
   RUN.rally = null;
   RUN.mud = -1;
   RUN.sbDowns = 0;
@@ -256,7 +256,6 @@ function enterFloor(f) {
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 10 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
-  P.guard = 0;
   if (hasR('sandals')) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');

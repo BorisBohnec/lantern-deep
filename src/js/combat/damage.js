@@ -301,6 +301,7 @@ function damageMon(m, d, crit, kind) {
     m.foc = 1;
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
+  m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
@@ -451,8 +452,8 @@ function killMon(m) {
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
-    if (!m.sum && pAbs().indexOf('tox') >= 0 && (P.toxCh == null ? 2 : P.toxCh) < 2) {
-      P.toxCh = (P.toxCh == null ? 2 : P.toxCh) + 1;
+    if (!m.sum && pAbs().indexOf('tox') >= 0 && toxLeft() < toxMax()) {
+      P.toxCh = toxLeft() + 1;
       addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
     }
     if (P.sub === 'assassin') {
@@ -475,15 +476,8 @@ function killMon(m) {
         log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
       }
       if (P.sub === 'bounty') {
-        const pr = P.perks.price;
-        const near = RUN.mons.filter(
-          o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && cheb(o, m) === 1
-        );
-        if (near.length) {
-          addBurst(m.x, m.y, '#ff5a5a', 14);
-          for (const o of near) if (!o.dead && RUN.active) damageMon(o, roll(atkP()), false, 'blast');
-        }
-        if (!RUN.active) return;
+        const pr = P.perks.price,
+          ov = m._over | 0;
         if (!m.sum) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
@@ -497,6 +491,12 @@ function killMon(m) {
           nx.markB = 1;
           FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: now(), dur: 200, c: '#ff5a5a' });
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
+          // Leftover damage from the killing hit lands on the new mark (and can chain).
+          if (ov > 0 && RUN.active) {
+            addBurst(nx.x, nx.y, '#ff5a5a', 10);
+            damageMon(nx, ov, false, 'blast');
+            if (!RUN.active) return;
+          }
         }
       }
     }
@@ -617,6 +617,10 @@ function gainXP(n) {
     healP(Math.round(P.mhp * 0.2));
     RUN.pending++;
     if (P.cls === 'tamer') petsGrow();
+    if (P.lvl % 3 === 1 && pAbs().indexOf('tox') >= 0) {
+      P.toxCh = Math.min(toxMax(), toxLeft() + 1);
+      addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
+    }
     if (P.cls === 'pyro') {
       P.sp += 2;
       P.charges = Math.min(maxCh(), P.charges + 1);

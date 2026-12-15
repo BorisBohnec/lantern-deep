@@ -121,6 +121,14 @@ Rules for state:
   holds once, so the foe is still stunned during the player's next turn. Apply stuns with
   `stunMon()`, or set `m.stunN = 1` beside a direct `m.stun` write.
 - Ability rules are checked one by one in the dev repo's `tests/m73.py`; run it after changing any.
+- Iron stance (7.5): `endTurn()` runs `worldTurn()` twice while `P.stance` is on. The second run
+  sets `RUN.extraT`; on it player cooldowns, stun countdowns and the Guard idle count hold, so all
+  three still count in the player's own turns.
+- Guard (7.5): `P.gIdle` counts turns with no awake foe in sight; past 5 it drains 1 a turn
+  (TUNE `guardIdle`, `guardDecay`). It is kept across floors.
+- Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal
+  (`1.5x`, `2.0x`); `x` only for edge cases. Boris keeps the master copy in the Sheet
+  "Lantern Deep ability text".
 - Randomness goes through `R()` (`Math.random`), `ri(a, b)`, `pick(list)` and `shuffle(list)`.
 
 ## Adding content: where it goes
@@ -186,7 +194,8 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   pass `noPurse`.
 - **Guard meter** (`P.guard`, `addGuard`, `riposte` in `combat/damage.js`): damage avoided from real
   enemy attacks fills it (`msOk(src)`, the Mana shield rule: hazards never count). Full at
-  `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. It drains out of combat.
+  `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. Out of combat it holds
+  5 turns, then drains 1 a turn; it carries over between floors.
 
 ## Testing hook
 

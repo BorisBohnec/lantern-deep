@@ -1,4 +1,26 @@
+// One turn of the world after your action. In Iron stance foes get a bonus turn after every turn
+// you take; on it your cooldowns, stuns and Guard countdown hold, so they still last in your turns.
 function endTurn() {
+  const st = RUN.active && P.stance && !RUN.extraT;
+  worldTurn();
+  if (!st || !P.stance || !RUN.active || P.dead) return;
+  for (const w of RUN.warn) w.t++;
+  for (const m of RUN.mons)
+    if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
+      addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
+  addBurst(P.x, P.y, '#8a8494', 6);
+  if (!RUN.stanceTold) {
+    RUN.stanceTold = 1;
+    log('In iron stance, foes get 2 turns for every turn you take.', 'info');
+  }
+  RUN.extraT = 1;
+  try {
+    worldTurn();
+  } finally {
+    RUN.extraT = 0;
+  }
+}
+function worldTurn() {
   hideTip();
   if (!RUN.active) {
     renderUI();
@@ -118,15 +140,20 @@ function endTurn() {
   }
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
-  // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
-  if (
-    P.guard > 0 &&
-    !RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
-  )
-    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 2));
+  // Guard holds while a foe is in sight and for 5 turns after, then drains 1 a turn.
+  // Iron stance's bonus turns (RUN.extraT) count neither this nor your cooldowns.
+  if (!RUN.extraT) {
+    if (RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]))
+      P.gIdle = 0;
+    else P.gIdle = (P.gIdle | 0) + 1;
+    if (P.guard > 0 && P.gIdle > (TUNE('guardIdle') ?? 5))
+      P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
+  }
   P.cds = P.cds || [0, 0];
-  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
-  if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
+  if (!RUN.extraT) {
+    for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+    if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
+  }
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
@@ -216,7 +243,7 @@ function endTurn() {
     if (m.dead) continue;
     // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
     // turns and stays stunned through your next n turns.
-    if (m.stun > 0) {
+    if (m.stun > 0 && !RUN.extraT) {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
@@ -233,7 +260,7 @@ function endTurn() {
       af = m.afx || [];
     if (!m.stun && m.sres > 0) m.sres--;
     if (RUN.clouds && RUN.clouds.length && m.st !== 'statue') {
-      const cl = RUN.clouds.find(c => cheb(c, m) <= 1);
+      const cl = RUN.clouds.find(c => cheb(c, m) <= (c.r || 1));
       if (cl) {
         m.poison = Math.max(m.poison || 0, 2);
         damageMon(m, Math.max(1, Math.round((2 + atkP() * 0.3) * cl.v)), false, 'poison');
@@ -502,7 +529,6 @@ function act(dx, dy) {
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 9) RUN.mud = I(P.x, P.y);
-  const mire = RUN.active && P.stance;
   if (RUN.active) {
     pickup();
     if (tiles[I(P.x, P.y)] === 2 && canDescend())
@@ -514,18 +540,6 @@ function act(dx, dy) {
       );
   }
   endTurn();
-  if (mire && RUN.active && !P.dead) {
-    for (const w of RUN.warn) w.t++;
-    for (const m of RUN.mons)
-      if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
-        addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
-    addBurst(P.x, P.y, '#8a8494', 6);
-    if (!RUN.stanceTold) {
-      RUN.stanceTold = 1;
-      log('In iron stance, foes get 2 turns for every step you take.', 'info');
-    }
-    endTurn();
-  }
   return true;
 }
 function openSecret(x, y) {

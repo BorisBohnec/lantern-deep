@@ -45,6 +45,14 @@ function mkStock() {
     st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
   return st;
 }
+// A merchant's relic and its stock: 1 or 2 copies (legendaries 1), like the wares.
+function mkRelics() {
+  const relics = offerRelics(1, null, { noPurse: 1 }),
+    rstock = {};
+  for (const id of relics) rstock[id] = RL[id] && RL[id].tier === 'l' ? 1 : ri(1, 2);
+  return { relics, rstock };
+}
+const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
 const restockCost = () =>
   shopObj && !shopObj.rr && boon('haggle')
     ? 0
@@ -57,6 +65,7 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
+  Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
@@ -84,8 +93,9 @@ function renderShop() {
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
       const r = RL[id],
-        rp = relicPrice(id);
-      return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${P.gold < rp ? 'disabled' : ''}>${rp} gold</button></div>`;
+        rp = relicPrice(id),
+        left = relLeft(id);
+      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -192,8 +202,12 @@ function buyCursed(id, hp) {
 }
 function buyRelic(id) {
   const rp = relicPrice(id);
-  if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
+  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp) return;
   P.gold -= rp;
+  if (shopObj) {
+    shopObj.rstock = shopObj.rstock || {};
+    shopObj.rstock[id] = relLeft(id) - 1;
+  }
   tallyAdd('spend', rp);
   gainRelic(id);
   saveRun();

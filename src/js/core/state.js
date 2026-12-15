@@ -45,7 +45,16 @@ let TS = 20,
   DPR = 1;
 
 const monAt = (x, y) => RUN.mons.find(m => !m.dead && m.x === x && m.y === y);
-const itemAt = (x, y) => RUN.items.find(o => o.x === x && o.y === y);
+// The item on a tile. A pushed crate or keg can stand on loot, so a solid object comes first.
+const itemAt = (x, y) => {
+  let f = null;
+  for (const o of RUN.items)
+    if (o.x === x && o.y === y) {
+      if (isBlock(o)) return o;
+      if (!f) f = o;
+    }
+  return f;
+};
 const inRm2 = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 const isBlock = o =>
   !!o &&
@@ -236,6 +245,10 @@ const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => ABIL[id].ch || 0;
+// Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
+const toxMax = () => 2 + Math.floor((P.lvl - 1) / 3);
+const toxLeft = () => (P.toxCh == null ? toxMax() : P.toxCh);
+const toxR = () => (P.perks.miasma ? 2 : 1);
 // Fireball kills needed for 1 mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
