@@ -50,6 +50,7 @@ const inRm2 = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.
 const isBlock = o =>
   !!o &&
   (o.k === 'chest' ||
+    o.k === 'cage' ||
     o.k === 'fountain' ||
     o.k === 'merchant' ||
     o.k === 'altar' ||
@@ -71,7 +72,9 @@ const bioNow = () =>
     ? 5
     : RUN && RUN.route === 'hell' && RUN.floor > 10
       ? 5 + Math.min(10, RUN.floor - 10)
-      : biomeOf(RUN.floor);
+      : RUN && RUN.endless && RUN.floor === 10
+        ? 4
+        : biomeOf(RUN.floor);
 const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? Math.min(10, RUN.floor - 10) : 0);
 const canDescend = () =>
   RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
@@ -231,15 +234,9 @@ const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
 const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
-const emMult = () =>
-  (1 + 0.15 * (RUN.heat || 0)) *
-  (P.perks.ember ? 1.3 : 1) *
-  (hasR('crown') ? 1.6 : 1) *
-  (hasR('horde') ? 1.3 : 1);
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => (id === 'ball' && P.perks.pyromania ? 1 : ABIL[id].ch || 0);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
-const FLEXCOST = [0, 60, 100];
 const flexOf = k => {
   const C = CLASSES[k],
     id = META.load && META.load[k];
@@ -256,8 +253,7 @@ const maxCh = () =>
   (P.perks.focus && P.cls === 'pyro' ? P.perks.focus : 0) +
   (P.perks.ewell ? 2 : 0) +
   (P.perks.ossuary ? 2 : 0) +
-  (hasR('hourglass') ? 2 : 0) +
-  (META.up.reserve || 0);
+  (hasR('hourglass') ? 2 : 0);
 const abilCd = a => {
   const A = ABIL[a];
   if (A.ch) return A.cd;

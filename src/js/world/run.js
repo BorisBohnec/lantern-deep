@@ -51,25 +51,24 @@ function computeFOV() {
 
 /* ---------- run flow ---------- */
 function newRun(cls, mode) {
-  const C = CLASSES[cls] || CLASSES.knight,
-    U = META.up;
+  const C = CLASSES[cls] || CLASSES.knight;
   cancelWalk();
   P = {
     x: 0,
     y: 0,
     cls: CLASSES[cls] ? cls : 'knight',
     face: 1,
-    mhp: C.hp + 4 * (U.vit || 0),
+    mhp: C.hp,
     hp: 0,
-    atk: C.atk + (U.whet || 0),
-    def: C.def + (U.plate || 0),
-    crit: C.crit + 0.02 * (U.edge || 0),
-    dodge: C.dodge + 0.02 * (U.step || 0),
-    vis: C.vis + (U.oil || 0),
+    atk: C.atk,
+    def: C.def,
+    crit: C.crit,
+    dodge: C.dodge,
+    vis: C.vis,
     sp: C.sp || 0,
     lvl: 1,
     xp: 0,
-    gold: 25 * (U.purse || 0),
+    gold: 0,
     weapon: 0,
     armor: 0,
     poison: 0,
@@ -90,7 +89,7 @@ function newRun(cls, mode) {
   RUN = {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
-    endless: 0,
+    endless: mode === 'endless' ? 1 : 0,
     wave: 0,
     petDown: [],
     petCorpses: [],
@@ -108,15 +107,15 @@ function newRun(cls, mode) {
     turn: 0,
     kills: 0,
     elites: 0,
-    emb: 0,
-    rerolls: U.reroll || 0,
+    tally: {},
+    rerolls: boon('reroll') ? 1 : 0,
     pending: 0,
     perkOpts: null,
     relicOpts: null,
     relics: [],
     pots: 0,
     hitN: 0,
-    pack: { potion: 1 + (U.satchel || 0), flame: 0, blink: 0, map: 0 },
+    pack: { potion: 1, flame: 0, blink: 0, map: 0 },
     mons: [],
     items: [],
     warn: [],
@@ -124,22 +123,8 @@ function newRun(cls, mode) {
     savedAt: Date.now()
   };
   campSummary = null;
-  if (U.heirloom && mode !== 'tutorial') {
-    if (U.curator) {
-      const ids = offerRelics(3, null, { noL: 1 });
-      if (ids.length) RUN.relicOpts = ids;
-    } else {
-      const id = offerRelics(1, null, { noL: 1 })[0];
-      if (id) gainRelic(id, true);
-    }
-  }
   RUN.belt = [null, null, null];
-  beltAdd('bomb', U.bando ? 2 : 1);
-  if (U.bando) beltAdd('knives', 3);
-  for (let k = 0; k < (U.case || 0); k++) {
-    const q = randBelt();
-    beltAdd(q, BELT[q].pick || 1);
-  }
+  beltAdd('bomb', 1);
   if (usesCh()) P.charges = maxCh();
   if (P.cls === 'tamer') P.tameCh = tameMax();
   P.toxCh = 2;
@@ -153,7 +138,11 @@ function newRun(cls, mode) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
-  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
+  else
+    log(
+      `${RUN.endless ? 'An endless descent' : 'A new descent'} begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`,
+      'info'
+    );
   saveRun();
   renderUI();
 }
@@ -284,7 +273,6 @@ function enterFloor(f) {
     P.gold -= g;
     if (g) log(`The usurer's ledger takes its cut: ${g} gold.`, 'bad');
   }
-  RUN.emb += (f > 10 ? 3 : 1) * emMult();
   const bi = bioNow();
   if (RUN.hell) {
     const c = RUN.hell;
@@ -300,11 +288,11 @@ function enterFloor(f) {
       'gold'
     );
     if (c === 9) feat('circle9');
-  } else if (f > 10) {
+    if (c === 5) feat('circle5');
+  } else if (RUN.endless && f >= 10) {
     log(`Endless floor ${f}. The dark grows teeth.`, 'gold');
     META.bestEndless = Math.max(META.bestEndless || 0, f);
-    if (f >= 15) feat('deep15');
-    if (f >= 20) feat('deep20');
+    tallySet('deep', f);
   } else if (bi !== bi0) {
     log(
       f === 10 ? 'Floor 10. Cold air spills from a throne room ahead.' : `You enter ${BIOMES[bi]}.`,
@@ -312,13 +300,6 @@ function enterFloor(f) {
     );
     if (bi === 1) feat('first');
   } else log(`You descend to floor ${f}.`, 'info');
-  if (META.up.scout && RUN.mode !== 'arena') {
-    const si = tiles.indexOf(2);
-    if (si >= 0) {
-      seen[si] = 1;
-      log('Your map marks the stairs.', 'info');
-    }
-  }
   if (RUN.hell && corrupt()) {
     const bm = RUN.mons.find(q => MON[q.t].boss);
     if (bm)

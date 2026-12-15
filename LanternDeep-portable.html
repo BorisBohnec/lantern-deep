@@ -1228,6 +1228,25 @@ body.aiming #coach {
 .cls.locked img {
   filter: grayscale(1) brightness(0.7);
 }
+.cls.caged img {
+  filter: brightness(0);
+  opacity: 0.8;
+}
+.cls.caged {
+  cursor: default;
+}
+.tag.lockby {
+  white-space: normal;
+  color: #ffd166;
+}
+.newunl {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid #6b5a2a;
+  border-radius: 10px;
+  background: #2a2218;
+  color: #ffd166;
+}
 .ups {
   display: flex;
   flex-direction: column;
@@ -1387,8 +1406,12 @@ body.aiming #coach {
   background: #1c2a25;
 }
 .feat .r {
-  white-space: nowrap;
   font-size: 14px;
+  text-align: right;
+  max-width: 45%;
+}
+.feat .r .ok {
+  color: var(--xp);
 }
 .bank {
   display: flex;
@@ -3492,7 +3515,6 @@ const CLASSES = {
     abs: ['bash', 'charge'],
     sig: 'bash',
     flex: ['charge', 'stance', 'hook'],
-    cost: 0,
     pas: 'Bulwark: +1 attack for every 2 points of defense.'
   },
   rogue: {
@@ -3506,7 +3528,6 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    cost: 80,
     pas: 'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'
   },
   pyro: {
@@ -3520,7 +3541,6 @@ const CLASSES = {
     abs: ['missile', 'ball'],
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
-    cost: 150,
     sp: 7,
     pas: 'Mana: 4 at level 1 and one more every third level. Magic missile costs 1, Fireball 2. When you run dry, mana trickles back: 1 every 10 turns. It refills on new floors and at fountains, and you gain one on level-up and for every elite slain. Spell power grows by 2 each level.'
   },
@@ -3535,7 +3555,6 @@ const CLASSES = {
     abs: ['whirl', 'leap'],
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
-    cost: 200,
     pas: 'Rage: every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
   },
   necro: {
@@ -3549,7 +3568,6 @@ const CLASSES = {
     abs: ['raise', 'merge'],
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
-    cost: 250,
     sp: 6,
     pas: 'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command four at most. Thralls chase whatever you hit until it dies, and you can send them to guard a spot. Blasts and traps hurt them. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'
   },
@@ -3564,7 +3582,6 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'snare'],
-    cost: 300,
     pas: 'Starts alone: tame your first companion from a weakened beast. Your companion grows as you level and can share your tile to fight beside you in corridors. If it falls, Tame its remains to bring it back weaker. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can Tame it. Your hits deal 25% more to foes next to your companion.'
   }
 };
@@ -4216,7 +4233,6 @@ const PERKS = [
     }
   },
   { id: 'last', n: 'Last stand', d: 'Once this run, survive a killing blow with 1 health.', max: 1 },
-  { id: 'ember', n: 'Ember heart', d: '+30% embers earned this run.', max: 1 },
   {
     id: 'wbast',
     cls: 'knight',
@@ -4708,8 +4724,7 @@ const RELICS = [
     ic: 'gem2',
     d: 'Criticals heal you 2 per copy.',
     tier: 'c',
-    max: 3,
-    cost: 50
+    max: 3
   },
   {
     id: 'chalice',
@@ -4717,8 +4732,7 @@ const RELICS = [
     ic: 'vial2',
     d: '+2 max health per copy for every elite or boss you slay.',
     tier: 'c',
-    max: 3,
-    cost: 50
+    max: 3
   },
   {
     id: 'grimoire',
@@ -4726,8 +4740,7 @@ const RELICS = [
     ic: 'tome',
     d: 'Your abilities deal 25% more damage per copy.',
     tier: 'c',
-    max: 4,
-    cost: 50
+    max: 4
   },
   {
     id: 'scrollc',
@@ -4735,8 +4748,7 @@ const RELICS = [
     ic: 'tome2',
     d: 'An extra belt item waits on every other floor. With 2 copies, on every floor.',
     tier: 'c',
-    max: 2,
-    cost: 40
+    max: 2
   },
   {
     id: 'heart2',
@@ -4744,8 +4756,7 @@ const RELICS = [
     ic: 'heart2',
     d: 'Heal 12% of your health per copy on every new floor.',
     tier: 'c',
-    max: 3,
-    cost: 50
+    max: 3
   },
   {
     id: 'fang',
@@ -4825,8 +4836,7 @@ const RELICS = [
     ic: 'scrollM',
     d: 'Every floor starts fully mapped.',
     tier: 'c',
-    max: 1,
-    cost: 40
+    max: 1
   },
   {
     id: 'smokev',
@@ -4834,8 +4844,7 @@ const RELICS = [
     ic: 'vial3',
     d: 'Once per floor, falling below 30% health stuns foes near you.',
     tier: 'c',
-    max: 1,
-    cost: 50
+    max: 1
   },
   {
     id: 'twin',
@@ -4843,8 +4852,7 @@ const RELICS = [
     ic: 'sword',
     d: '20% chance per copy to strike twice.',
     tier: 'r',
-    max: 2,
-    cost: 50
+    max: 2
   },
   {
     id: 'storm',
@@ -4852,8 +4860,7 @@ const RELICS = [
     ic: 'ring2',
     d: 'Every 7th hit calls lightning down on every foe in sight. With 2 copies, every 4th hit.',
     tier: 'r',
-    max: 2,
-    cost: 60
+    max: 2
   },
   {
     id: 'aegis',
@@ -4861,8 +4868,7 @@ const RELICS = [
     ic: 'shield2',
     d: 'Blocks one hit completely, then recharges over 10 turns. With 2 copies, over 7 turns.',
     tier: 'r',
-    max: 2,
-    cost: 60
+    max: 2
   },
   {
     id: 'axe',
@@ -4879,8 +4885,7 @@ const RELICS = [
     ic: 'echo',
     d: 'Your abilities have a 15% chance per copy to recharge at once.',
     tier: 'r',
-    max: 2,
-    cost: 60
+    max: 2
   },
   {
     id: 'stone',
@@ -4906,8 +4911,7 @@ const RELICS = [
     ic: 'idol2',
     d: '+1 attack for each kill on the current floor, up to +4 per copy.',
     tier: 'r',
-    max: 2,
-    cost: 50
+    max: 2
   },
   {
     id: 'torc',
@@ -4915,8 +4919,7 @@ const RELICS = [
     ic: 'ring3',
     d: '+1 attack per copy for every 15% health you are missing.',
     tier: 'r',
-    max: 2,
-    cost: 60
+    max: 2
   },
   {
     id: 'bulwark',
@@ -4924,8 +4927,7 @@ const RELICS = [
     ic: 'amulet3',
     d: '+1 attack per copy for every 3 points of defense.',
     tier: 'r',
-    max: 2,
-    cost: 50
+    max: 2
   },
   {
     id: 'censer',
@@ -4933,8 +4935,7 @@ const RELICS = [
     ic: 'censer',
     d: 'Every turn, foes next to you take fire damage (more on deeper floors). With 2 copies, double.',
     tier: 'r',
-    max: 2,
-    cost: 50
+    max: 2
   },
   {
     id: 'kit',
@@ -4951,8 +4952,7 @@ const RELICS = [
     ic: 'gem',
     d: 'Immune to poison and burning.',
     tier: 'r',
-    max: 1,
-    cost: 40
+    max: 1
   },
   {
     id: 'medal',
@@ -4960,8 +4960,7 @@ const RELICS = [
     ic: 'medal',
     d: '+1 attack for every 5 relics you carry (copies count).',
     tier: 'r',
-    max: 1,
-    cost: 40
+    max: 1
   },
   {
     id: 'hexward',
@@ -5041,8 +5040,7 @@ const RELICS = [
     ic: 'hourglass',
     d: 'Your abilities recharge twice as fast. Spells that use charges hold 2 more.',
     tier: 'l',
-    max: 1,
-    cost: 60
+    max: 1
   },
   {
     id: 'execoin',
@@ -5147,7 +5145,7 @@ const RELICS = [
     id: 'horde',
     n: 'Horde banner',
     ic: 'hbanner',
-    d: 'Cursed. +30% experience and embers, but foes have 15% more health.',
+    d: 'Cursed. +30% experience, but foes have 15% more health.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5165,7 +5163,7 @@ const RELICS = [
     id: 'crown',
     n: 'Cursed crown',
     ic: 'crown',
-    d: 'Cursed. +60% embers, but every foe has +1 attack.',
+    d: 'Cursed. +40% experience and gold, but every foe has +1 attack.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -5195,6 +5193,22 @@ const RELICS = [
     d: 'Cursed. Merchants charge 40% less, but you lose 15% of your gold on every new floor.',
     cursed: 1,
     tier: 'x',
+    max: 1
+  },
+  {
+    id: 'wind',
+    n: 'Second wind',
+    ic: 'heart2',
+    d: 'Once per run, dropping to a quarter of your health heals you 25%.',
+    tier: 'r',
+    max: 1
+  },
+  {
+    id: 'kinship',
+    n: 'Kinship charm',
+    ic: 'amulet2',
+    d: 'Your companions and thralls have 30% more health.',
+    tier: 'r',
     max: 1
   }
 ];
@@ -5236,97 +5250,170 @@ const CURSES = [
   { id: 'volatile', n: 'Unstable', d: 'Every monster explodes when slain.', h: 1 },
   { id: 'tyrant', n: 'Tyrants', d: 'Bosses have 50% more health and act faster.', h: 1 }
 ];
-const UPS = [
-  { id: 'vit', n: 'Vitality', d: '+4 starting health per rank.', costs: [15, 30, 50, 75, 100] },
-  { id: 'whet', n: 'Whetstone', d: '+1 starting attack per rank.', costs: [30, 60, 100] },
-  { id: 'plate', n: 'Padded armour', d: '+1 starting defense per rank.', costs: [40, 90, 150] },
-  { id: 'satchel', n: 'Satchel', d: 'Start with one more healing flask per rank.', costs: [20, 40, 70] },
-  { id: 'oil', n: 'Lantern oil', d: '+1 lantern radius per rank.', costs: [25, 50] },
-  { id: 'purse', n: 'Coin purse', d: 'Start with 25 more gold per rank.', costs: [15, 30, 50] },
-  { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run, per rank.', costs: [40, 80, 130] },
-  { id: 'insight', n: 'Insight', d: 'See four perk choices instead of three.', costs: [90] },
-  { id: 'heirloom', n: 'Heirloom', d: 'Start every run with a random relic.', costs: [160] },
-  { id: 'barter', n: 'Silver tongue', d: 'Merchants charge 10% less per rank.', costs: [40, 90] },
-  { id: 'study', n: 'Quick study', d: '+10% experience per rank.', costs: [50, 110] },
-  { id: 'edge', n: 'Keen edge', d: '+2% critical chance per rank.', costs: [30, 60, 100] },
-  { id: 'step', n: 'Light step', d: '+2% dodge per rank.', costs: [40, 80] },
-  {
-    id: 'sense',
-    n: 'Trap sense',
-    d: '+20% chance per rank to spot a hidden trap when you walk past it.',
-    costs: [25, 50]
-  },
-  {
-    id: 'scout',
-    n: "Scout's map",
-    d: 'Every floor starts with the stairs marked on your map.',
-    costs: [120]
-  },
-  { id: 'case', n: 'Scroll case', d: 'Start every run with a random scroll per rank.', costs: [30, 60] },
-  { id: 'bond', n: 'Kinship', d: 'Companions and thralls get 15% more health per rank.', costs: [50, 100] },
-  {
-    id: 'wares',
-    n: 'Wider wares',
-    d: 'Merchants carry one more kind of goods per rank (3 kinds at base).',
-    costs: [40, 80]
-  },
-  { id: 'haggle', n: 'Friendly haggler', d: 'The first restock at every merchant is free.', costs: [70] },
-  {
-    id: 'reserve',
-    n: 'Ember reserve',
-    d: 'Spell and bone charges: +1 per floor per rank.',
-    costs: [60, 120]
-  },
-  {
-    id: 'bando',
-    n: 'Bandolier',
-    d: 'Start every run with a bundle of throwing knives and a second fire bomb.',
-    costs: [40]
-  },
-  { id: 'trove', n: 'Treasure hunter', d: 'Hidden rooms show up 15% more often per rank.', costs: [40, 80] },
-  {
-    id: 'lore',
-    n: 'Lorekeeper',
-    d: 'Bosses offer four relics to choose from instead of three.',
-    costs: [100]
-  },
-  {
-    id: 'wind',
-    n: 'Second wind',
-    d: 'Once per run, dropping to a quarter of your health instantly heals you 25%.',
-    costs: [140]
-  },
-  {
-    id: 'curator',
-    n: 'Curator',
-    d: 'Heirloom lets you choose from three relics instead of getting a random one.',
-    costs: [120],
-    req: 'heirloom'
-  }
+// Camp boons: permanent once their feat is done, always on.
+const BOONS = [
+  { id: 'insight', n: 'Insight', d: 'Level-ups offer 4 perks instead of 3.' },
+  { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run.' },
+  { id: 'wares', n: 'Wider wares', d: 'Merchants carry one more kind of goods.' },
+  { id: 'haggle', n: 'Friendly haggler', d: 'The first restock at every merchant is free.' },
+  { id: 'lore', n: 'Lorekeeper', d: 'Bosses offer 4 relics instead of 3.' }
 ];
+// Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'boon:id', 'mode:id'), or none.
+// p: a counted goal { k: tally key, n: target, cls: only as this hero, life: counts across runs };
+// progress is checked in one place (tallySet in world/run-end.js) and the best value is kept in META.prog.
 const FEATS = [
-  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.', r: 20 },
-  { id: 'warden', n: 'Grave robber', d: 'Defeat the Bone Warden.', r: 25 },
-  { id: 'spore', n: 'Weed killer', d: 'Defeat the Mother Spore.', r: 35 },
-  { id: 'tyrant', n: 'Forge breaker', d: 'Defeat the Forge Tyrant.', r: 45 },
-  { id: 'win', n: 'Kingslayer', d: 'Defeat the Hollow King.', r: 60 },
-  { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', r: 200 },
-  { id: 'bigfriend', n: 'Big friend', d: 'Tame a troll.', r: 40 },
-  { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', r: 150, hid: 1 },
-  { id: 'circle9', n: 'Down to the ice', d: 'Reach the ninth circle of Hell.', r: 100 },
-  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', r: 250 },
-  { id: 'deep15', n: 'Abyss walker', d: 'Reach floor 15 in the Endless Deep.', r: 80 },
-  { id: 'deep20', n: 'Bottomless', d: 'Reach floor 20 in the Endless Deep.', r: 150 },
-  { id: 'arena10', n: 'Pit fighter', d: 'Reach wave 10 in the Arena.', r: 50 },
-  { id: 'arena20', n: 'Champion of the pit', d: 'Reach wave 20 in the Arena.', r: 120 },
-  { id: 'secrets', n: 'Treasure hunter', d: 'Find 10 hidden rooms.', r: 40 },
-  { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.', r: 100 },
-  { id: 'heat10', n: 'Into the furnace', d: 'Win at heat 10, with every curse active.', r: 300 },
-  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.', r: 60 },
-  { id: 'relics6', n: 'Hoarder', d: 'Hold 6 relics in one run.', r: 40 },
-  { id: 'elites', n: 'Champion hunter', d: 'Slay 12 elites in one run.', r: 50 },
-  { id: 'nopot', n: 'Teetotaller', d: 'Win without drinking a single healing flask.', r: 80 },
-  { id: 'speed', n: 'Swift descent', d: 'Win in under 1500 turns.', r: 80 }
+  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.', u: 'relic:heart2' },
+  { id: 'warden', n: 'Grave robber', d: 'Defeat the Bone Warden.', u: 'relic:smokev' },
+  { id: 'spore', n: 'Weed killer', d: 'Defeat the Mother Spore.', u: 'relic:ward' },
+  { id: 'tyrant', n: 'Forge breaker', d: 'Defeat the Forge Tyrant.', u: 'relic:censer' },
+  { id: 'win', n: 'Kingslayer', d: 'Defeat the Hollow King.', u: 'mode:arena' },
+  {
+    id: 'stun30',
+    n: 'Bell ringer',
+    d: 'Stun 30 foes in one run as the Knight.',
+    u: 'ab:stance',
+    p: { k: 'stun', n: 30, cls: 'knight' }
+  },
+  { id: 'tyr_knight', n: 'Hammer and anvil', d: 'Defeat the Forge Tyrant as the Knight.', u: 'ab:hook' },
+  {
+    id: 'mark20',
+    n: 'Bounty board',
+    d: 'Kill 20 marked foes in one run as the Rogue.',
+    u: 'ab:coin',
+    p: { k: 'mark', n: 20, cls: 'rogue' }
+  },
+  { id: 'tyr_rogue', n: 'Cold forge', d: 'Defeat the Forge Tyrant as the Rogue.', u: 'ab:tox' },
+  {
+    id: 'ball3',
+    n: 'Chain reaction',
+    d: 'Kill 3 foes with one Fireball.',
+    u: 'ab:curse',
+    p: { k: 'ball', n: 3, cls: 'pyro' }
+  },
+  { id: 'tyr_pyro', n: 'Fire with fire', d: 'Defeat the Forge Tyrant as the Mage.', u: 'ab:mshield' },
+  {
+    id: 'whirl4',
+    n: 'Eye of the storm',
+    d: 'Kill 4 foes with one Whirlwind.',
+    u: 'ab:cry',
+    p: { k: 'whirl', n: 4, cls: 'berserker' }
+  },
+  { id: 'tyr_berserker', n: 'Molten fury', d: 'Defeat the Forge Tyrant as the Berserker.', u: 'ab:blust' },
+  {
+    id: 'undead6',
+    n: 'Grave legion',
+    d: 'Have 6 undead at once.',
+    u: 'ab:deton',
+    p: { k: 'undead', n: 6, cls: 'necro' }
+  },
+  { id: 'tyr_necro', n: 'Ashes to ashes', d: 'Defeat the Forge Tyrant as the Necromancer.', u: 'ab:dmark' },
+  {
+    id: 'tame3',
+    n: 'Menagerie',
+    d: 'Tame 3 different kinds of beast in one run.',
+    u: 'ab:sac',
+    p: { k: 'tame', n: 3, cls: 'tamer' }
+  },
+  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:snare' },
+  {
+    id: 'elites',
+    n: 'Champion hunter',
+    d: 'Slay 12 elites in one run.',
+    u: 'relic:chalice',
+    p: { k: 'elites', n: 12 }
+  },
+  { id: 'relics6', n: 'Hoarder', d: 'Hold 6 relics in one run.', u: 'relic:echo', p: { k: 'relics', n: 6 } },
+  {
+    id: 'secrets',
+    n: 'Treasure hunter',
+    d: 'Find 10 hidden rooms.',
+    u: 'relic:mapr',
+    p: { k: 'secrets', n: 10, life: 1 }
+  },
+  { id: 'nopot', n: 'Teetotaller', d: 'Win without drinking a healing flask.', u: 'relic:aegis' },
+  { id: 'speed', n: 'Swift descent', d: 'Win in under 1500 turns.', u: 'relic:twin' },
+  { id: 'bigfriend', n: 'Big friend', d: 'Tame a troll.', u: 'relic:kinship' },
+  { id: 'circle9', n: 'Down to the ice', d: 'Reach the ninth circle of Hell.', u: 'relic:hourglass' },
+  {
+    id: 'crit25',
+    n: 'Sharp eye',
+    d: 'Land 25 critical hits in one run.',
+    u: 'relic:bloodgem',
+    p: { k: 'crit', n: 25 }
+  },
+  {
+    id: 'scroll5',
+    n: 'Bookworm',
+    d: 'Read 5 scrolls in one run.',
+    u: 'relic:scrollc',
+    p: { k: 'scroll', n: 5 }
+  },
+  {
+    id: 'abil40',
+    n: 'Spellsword',
+    d: 'Kill 40 foes with abilities in one run.',
+    u: 'relic:grimoire',
+    p: { k: 'abilK', n: 40 }
+  },
+  {
+    id: 'floor15',
+    n: 'Bloodbath',
+    d: 'Kill 15 foes on one floor.',
+    u: 'relic:bloodlust',
+    p: { k: 'floorK', n: 15 }
+  },
+  { id: 'lowboss', n: 'By a thread', d: 'Kill a boss while below 15% health.', u: 'relic:torc' },
+  {
+    id: 'def10',
+    n: 'Iron wall',
+    d: 'Reach 10 defense in one run.',
+    u: 'relic:bulwark',
+    p: { k: 'def', n: 10 }
+  },
+  { id: 'circle5', n: 'Into the wrath', d: 'Reach the fifth circle of Hell (Wrath).', u: 'relic:storm' },
+  {
+    id: 'relics10',
+    n: 'Collector',
+    d: 'Hold 10 relics in one run.',
+    u: 'relic:medal',
+    p: { k: 'relics', n: 10 }
+  },
+  {
+    id: 'win3',
+    n: 'Three crowns',
+    d: 'Win with 3 different heroes.',
+    u: 'relic:wind',
+    p: { k: 'wins', n: 3, life: 1 }
+  },
+  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.', u: 'boon:insight' },
+  {
+    id: 'arena10',
+    n: 'Pit fighter',
+    d: 'Reach wave 10 in the Arena.',
+    u: 'boon:reroll',
+    p: { k: 'wave', n: 10 }
+  },
+  {
+    id: 'spend400',
+    n: 'Big spender',
+    d: 'Spend 400 gold at merchants in one run.',
+    u: 'boon:wares',
+    p: { k: 'spend', n: 400 }
+  },
+  {
+    id: 'arena20',
+    n: 'Champion of the pit',
+    d: 'Reach wave 20 in the Arena.',
+    u: 'boon:haggle',
+    p: { k: 'wave', n: 20 }
+  },
+  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
+  { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
+  { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
+  { id: 'deep15', n: 'Abyss walker', d: 'Reach floor 15 in the Endless Deep.', p: { k: 'deep', n: 15 } },
+  { id: 'deep20', n: 'Bottomless', d: 'Reach floor 20 in the Endless Deep.', p: { k: 'deep', n: 20 } },
+  { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },
+  { id: 'heat10', n: 'Into the furnace', d: 'Win at heat 10, with every curse active.' }
 ];
 
 // ==== js/data/items.js ====
@@ -5690,6 +5777,7 @@ const inRm2 = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.
 const isBlock = o =>
   !!o &&
   (o.k === 'chest' ||
+    o.k === 'cage' ||
     o.k === 'fountain' ||
     o.k === 'merchant' ||
     o.k === 'altar' ||
@@ -5711,7 +5799,9 @@ const bioNow = () =>
     ? 5
     : RUN && RUN.route === 'hell' && RUN.floor > 10
       ? 5 + Math.min(10, RUN.floor - 10)
-      : biomeOf(RUN.floor);
+      : RUN && RUN.endless && RUN.floor === 10
+        ? 4
+        : biomeOf(RUN.floor);
 const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? Math.min(10, RUN.floor - 10) : 0);
 const canDescend = () =>
   RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
@@ -5871,15 +5961,9 @@ const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
 const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => 8 + l * 9;
-const emMult = () =>
-  (1 + 0.15 * (RUN.heat || 0)) *
-  (P.perks.ember ? 1.3 : 1) *
-  (hasR('crown') ? 1.6 : 1) *
-  (hasR('horde') ? 1.3 : 1);
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => (id === 'ball' && P.perks.pyromania ? 1 : ABIL[id].ch || 0);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
-const FLEXCOST = [0, 60, 100];
 const flexOf = k => {
   const C = CLASSES[k],
     id = META.load && META.load[k];
@@ -5896,8 +5980,7 @@ const maxCh = () =>
   (P.perks.focus && P.cls === 'pyro' ? P.perks.focus : 0) +
   (P.perks.ewell ? 2 : 0) +
   (P.perks.ossuary ? 2 : 0) +
-  (hasR('hourglass') ? 2 : 0) +
-  (META.up.reserve || 0);
+  (hasR('hourglass') ? 2 : 0);
 const abilCd = a => {
   const A = ABIL[a];
   if (A.ch) return A.cd;
@@ -5987,15 +6070,16 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.5';
+const GAMEVER = '7.0';
 function freshMeta() {
   return {
     v: 2,
     tut: 0,
     seenVer: GAMEVER,
-    embers: 0,
-    up: {},
     unlocked: { knight: 1 },
+    boons: {},
+    modes: {},
+    prog: {},
     cls: 'knight',
     relicsUnlocked: [],
     curses: [],
@@ -6018,27 +6102,19 @@ function fixMeta(m) {
     hadVer = !!m && typeof m === 'object' && 'seenVer' in m;
   const d = freshMeta();
   m = Object.assign(d, m && typeof m === 'object' ? m : {});
-  m.up = Object.assign({}, m.up);
   m.unlocked = Object.assign({ knight: 1 }, m.unlocked);
+  m.boons = Object.assign({}, m.boons);
+  m.modes = Object.assign({}, m.modes);
+  m.prog = Object.assign({}, m.prog);
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   if (!hadTut) m.tut = m.stats.runs > 0 ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
-  if (!m.m65) {
-    // 6.5 removed Miner's pick (an ember unlock): give the embers back.
-    m.m65 = 1;
-    if (Array.isArray(m.relicsUnlocked) && m.relicsUnlocked.indexOf('pick') >= 0)
-      m.embers = (m.embers | 0) + 50;
-  }
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
   m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
   if (!m.m60) {
     m.m60 = 1;
-    const cur = m.relicsUnlocked.filter(id => RL[id].cursed);
-    if (cur.length) {
-      m.embers = (m.embers | 0) + 40 * cur.length;
-      m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
-    }
+    m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
     if (m.abUn.indexOf('bait') >= 0 && m.abUn.indexOf('snare') < 0) m.abUn.push('snare');
     if (m.abUn.indexOf('snare') >= 0 && m.abUn.indexOf('tox') < 0) m.abUn.push('tox');
     if (m.load.rogue === 'snare') m.load.rogue = 'tox';
@@ -6061,7 +6137,24 @@ function fixMeta(m) {
   m.bestEndless = m.bestEndless | 0;
   m.wonWith = Object.assign({}, m.wonWith);
   m.feats = Object.assign({}, m.feats);
-  for (const u of UPS) if ((m.up[u.id] | 0) > u.costs.length) m.up[u.id] = u.costs.length;
+  if (!m.m70) {
+    // 7.0 replaced embers and camp upgrades with unlocks. Bought boons stay; so does the Arena for
+    // anyone who has played it or won. Embers and stat upgrades are dropped (old fields are ignored).
+    m.m70 = 1;
+    const up = m.up || {};
+    for (const b of ['insight', 'reroll', 'lore', 'wares', 'haggle']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
+    if (Object.keys(m.bestWave).length || m.stats.wins > 0) m.modes.arena = 1;
+  }
+  // Every feat done grants its unlock (idempotent, so later-added unlocks reach old saves too).
+  for (const f of FEATS) {
+    if (!m.feats[f.id] || !f.u) continue;
+    const [k, id] = f.u.split(':');
+    if (k === 'ab' && m.abUn.indexOf(id) < 0) m.abUn.push(id);
+    else if (k === 'relic' && m.relicsUnlocked.indexOf(id) < 0) m.relicsUnlocked.push(id);
+    else if (k === 'boon') m.boons[id] = 1;
+    else if (k === 'mode') m.modes[id] = 1;
+  }
+  if (Object.keys(CLASSES).every(k => m.unlocked[k])) m.modes.endless = 1;
   if (!CLASSES[m.cls] || !m.unlocked[m.cls]) m.cls = 'knight';
   delete m.depth;
   delete m.maxDepth;
@@ -6428,7 +6521,7 @@ function genFloor(f) {
     P.y = 15;
     for (let k = 0; k < 16; k++) deco(ri(7, 40), ri(4, 25), pick(['bones', 'skull', 'bones', 'skull']));
     for (let y = 12; y <= 18; y++) for (let x = 21; x <= 27; x++) fstyle[I(x, y)] = 2;
-  } else if (f === 10) {
+  } else if (f === 10 && !RUN.endless) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
     carve(24, 16, 1, 5);
@@ -6449,6 +6542,17 @@ function genFloor(f) {
     P.y = 24;
     addMon('king', 24, 5);
     RUN.bossAlive = 1;
+    // A hanging cage for every hero still locked. Killing the King frees one of them.
+    const cs = [
+      [20, 2],
+      [28, 2],
+      [16, 2],
+      [32, 2],
+      [12, 2]
+    ];
+    Object.keys(CLASSES)
+      .filter(k => !META.unlocked[k])
+      .forEach((k, i) => cs[i] && RUN.items.push({ k: 'cage', cls: k, x: cs[i][0], y: cs[i][1] }));
     RUN.items.push(
       { k: 'fountain', x: 20, y: 22 },
       { k: 'potion', x: 27, y: 22 },
@@ -6660,7 +6764,7 @@ function genFloor(f) {
     tiles[I(st.x, st.y)] = 2;
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
-      : f <= 10
+      : f < 10 || (f === 10 && !RUN.endless)
         ? BOSSES[f]
         : f % 5 === 0
           ? pick(['warden', 'spore', 'tyrant'])
@@ -7532,7 +7636,7 @@ function genFloor(f) {
         }
       }
     }
-    if (R() < 0.55 + 0.15 * (META.up.trove || 0)) {
+    if (R() < 0.55) {
       const sr = secretRoom(rooms);
       if (sr) {
         RUN.rooms.push({ x: sr.x, y: sr.y, w: sr.w, h: sr.h, n: 'a hidden room', seen: 0 });
@@ -7844,7 +7948,7 @@ function petStats(kind, a) {
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.9 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
-  let mhp = Math.round((14 + 4 * P.lvl) * B.hp * m * (1 + 0.15 * (META.up.bond || 0)) * w),
+  let mhp = Math.round((14 + 4 * P.lvl) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
     atk = Math.max(1, Math.round((2 + 0.7 * P.lvl) * B.atk * m * w)),
     def = B.def;
   for (const q of (a && a.gear) || []) {
@@ -8241,7 +8345,7 @@ function champShoot(a, tgt, bd) {
 }
 function thrallStats(c) {
   const m = P.perks.bonelord ? 1.5 : 1,
-    b = META.up.bond ? 1 + 0.15 * META.up.bond : 1;
+    b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * P.lvl) * m * b);
     return { hp, atk: Math.round((1.5 + spP() * 0.4) * m), def: 1 };
@@ -8335,25 +8439,24 @@ function computeFOV() {
 
 /* ---------- run flow ---------- */
 function newRun(cls, mode) {
-  const C = CLASSES[cls] || CLASSES.knight,
-    U = META.up;
+  const C = CLASSES[cls] || CLASSES.knight;
   cancelWalk();
   P = {
     x: 0,
     y: 0,
     cls: CLASSES[cls] ? cls : 'knight',
     face: 1,
-    mhp: C.hp + 4 * (U.vit || 0),
+    mhp: C.hp,
     hp: 0,
-    atk: C.atk + (U.whet || 0),
-    def: C.def + (U.plate || 0),
-    crit: C.crit + 0.02 * (U.edge || 0),
-    dodge: C.dodge + 0.02 * (U.step || 0),
-    vis: C.vis + (U.oil || 0),
+    atk: C.atk,
+    def: C.def,
+    crit: C.crit,
+    dodge: C.dodge,
+    vis: C.vis,
     sp: C.sp || 0,
     lvl: 1,
     xp: 0,
-    gold: 25 * (U.purse || 0),
+    gold: 0,
     weapon: 0,
     armor: 0,
     poison: 0,
@@ -8374,7 +8477,7 @@ function newRun(cls, mode) {
   RUN = {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
-    endless: 0,
+    endless: mode === 'endless' ? 1 : 0,
     wave: 0,
     petDown: [],
     petCorpses: [],
@@ -8392,15 +8495,15 @@ function newRun(cls, mode) {
     turn: 0,
     kills: 0,
     elites: 0,
-    emb: 0,
-    rerolls: U.reroll || 0,
+    tally: {},
+    rerolls: boon('reroll') ? 1 : 0,
     pending: 0,
     perkOpts: null,
     relicOpts: null,
     relics: [],
     pots: 0,
     hitN: 0,
-    pack: { potion: 1 + (U.satchel || 0), flame: 0, blink: 0, map: 0 },
+    pack: { potion: 1, flame: 0, blink: 0, map: 0 },
     mons: [],
     items: [],
     warn: [],
@@ -8408,22 +8511,8 @@ function newRun(cls, mode) {
     savedAt: Date.now()
   };
   campSummary = null;
-  if (U.heirloom && mode !== 'tutorial') {
-    if (U.curator) {
-      const ids = offerRelics(3, null, { noL: 1 });
-      if (ids.length) RUN.relicOpts = ids;
-    } else {
-      const id = offerRelics(1, null, { noL: 1 })[0];
-      if (id) gainRelic(id, true);
-    }
-  }
   RUN.belt = [null, null, null];
-  beltAdd('bomb', U.bando ? 2 : 1);
-  if (U.bando) beltAdd('knives', 3);
-  for (let k = 0; k < (U.case || 0); k++) {
-    const q = randBelt();
-    beltAdd(q, BELT[q].pick || 1);
-  }
+  beltAdd('bomb', 1);
   if (usesCh()) P.charges = maxCh();
   if (P.cls === 'tamer') P.tameCh = tameMax();
   P.toxCh = 2;
@@ -8437,7 +8526,11 @@ function newRun(cls, mode) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
-  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
+  else
+    log(
+      `${RUN.endless ? 'An endless descent' : 'A new descent'} begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`,
+      'info'
+    );
   saveRun();
   renderUI();
 }
@@ -8568,7 +8661,6 @@ function enterFloor(f) {
     P.gold -= g;
     if (g) log(`The usurer's ledger takes its cut: ${g} gold.`, 'bad');
   }
-  RUN.emb += (f > 10 ? 3 : 1) * emMult();
   const bi = bioNow();
   if (RUN.hell) {
     const c = RUN.hell;
@@ -8584,11 +8676,11 @@ function enterFloor(f) {
       'gold'
     );
     if (c === 9) feat('circle9');
-  } else if (f > 10) {
+    if (c === 5) feat('circle5');
+  } else if (RUN.endless && f >= 10) {
     log(`Endless floor ${f}. The dark grows teeth.`, 'gold');
     META.bestEndless = Math.max(META.bestEndless || 0, f);
-    if (f >= 15) feat('deep15');
-    if (f >= 20) feat('deep20');
+    tallySet('deep', f);
   } else if (bi !== bi0) {
     log(
       f === 10 ? 'Floor 10. Cold air spills from a throne room ahead.' : `You enter ${BIOMES[bi]}.`,
@@ -8596,13 +8688,6 @@ function enterFloor(f) {
     );
     if (bi === 1) feat('first');
   } else log(`You descend to floor ${f}.`, 'info');
-  if (META.up.scout && RUN.mode !== 'arena') {
-    const si = tiles.indexOf(2);
-    if (si >= 0) {
-      seen[si] = 1;
-      log('Your map marks the stairs.', 'info');
-    }
-  }
   if (RUN.hell && corrupt()) {
     const bm = RUN.mons.find(q => MON[q.t].boss);
     if (bm)
@@ -9256,7 +9341,6 @@ function satanDown(m) {
       addBurst(o.x, o.y, '#ff6a3a', 8);
     }
   });
-  RUN.emb += (100 + 20 * RUN.heat) * emMult();
   META.stats.hellWins = (META.stats.hellWins || 0) + 1;
   saveMeta();
   banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');
@@ -9410,22 +9494,87 @@ function satanAct(m, d) {
 }
 
 // ==== js/world/run-end.js ====
+/* ---------- feats and unlocks ---------- */
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena, endless).
+const ROLE = {
+  knight: 'Tank',
+  rogue: 'Crits and stealth',
+  pyro: 'Spells',
+  berserker: 'Rage',
+  necro: 'Undead army',
+  tamer: 'Beasts'
+};
+const boon = id => !!(META.boons && META.boons[id]);
+const modeOpen = id => !!(META.modes && META.modes[id]);
+const featFor = u => FEATS.find(f => f.u === u);
+function unlockName(u) {
+  const [k, id] = String(u).split(':');
+  if (k === 'hero') return CLASSES[id] ? CLASSES[id].n : id;
+  if (k === 'ab') {
+    const c = Object.keys(CLASSES).find(c => CLASSES[c].flex.indexOf(id) >= 0);
+    return `${baseAb(id).n}${c ? ` (${CLASSES[c].n})` : ''}`;
+  }
+  if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
+  if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
+  if (k === 'mode') return id === 'arena' ? 'The Arena' : 'The Endless Deep';
+  return u;
+}
+function hasUnl(u) {
+  const [k, id] = String(u).split(':');
+  if (k === 'hero') return !!META.unlocked[id];
+  if (k === 'ab') return (META.abUn || []).indexOf(id) >= 0;
+  if (k === 'relic') return (META.relicsUnlocked || []).indexOf(id) >= 0;
+  if (k === 'boon') return boon(id);
+  if (k === 'mode') return modeOpen(id);
+  return false;
+}
+// Unlock something for good. quiet: no banner (save migration).
+function grant(u, quiet) {
+  if (!u || hasUnl(u)) return false;
+  const [k, id] = u.split(':');
+  if (k === 'hero') META.unlocked[id] = 1;
+  else if (k === 'ab') META.abUn = (META.abUn || []).concat(id);
+  else if (k === 'relic') META.relicsUnlocked = (META.relicsUnlocked || []).concat(id);
+  else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
+  else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
+  else return false;
+  if (k === 'hero' && Object.keys(CLASSES).every(c => META.unlocked[c])) grant('mode:endless', quiet);
+  if (!quiet && RUN) {
+    RUN.newUnl = (RUN.newUnl || []).concat(u);
+    banner('UNLOCKED', unlockName(u), '#ffd166');
+    log(`Unlocked: ${unlockName(u)}.`, 'gold');
+  }
+  return true;
+}
 function feat(id) {
   if (META.feats[id]) return;
   const F = FEATS.find(q => q.id === id);
   if (!F) return;
   META.feats[id] = 1;
-  META.embers += F.r;
   if (RUN) {
     RUN.newFeats = (RUN.newFeats || []).concat(id);
-    log(`Feat: ${F.n}. +${F.r} embers.`, 'gold');
+    log(`Feat: ${F.n}.`, 'gold');
   }
+  if (F.u) grant(F.u);
   saveMeta();
 }
+// Counted goals live here and only here: raise a tally, keep the best in META.prog, award the feat.
+function tallySet(k, v) {
+  if (!RUN || !P || RUN.mode === 'tutorial') return;
+  RUN.tally = RUN.tally || {};
+  if (!(v > (RUN.tally[k] || 0))) return;
+  RUN.tally[k] = v;
+  for (const F of FEATS) {
+    if (!F.p || F.p.k !== k || META.feats[F.id] || (F.p.cls && F.p.cls !== P.cls)) continue;
+    META.prog = META.prog || {};
+    if (v > (META.prog[F.id] || 0)) META.prog[F.id] = Math.min(v, F.p.n);
+    if (v >= F.p.n) feat(F.id);
+  }
+}
+const tallyAdd = (k, n) => tallySet(k, ((RUN && RUN.tally && RUN.tally[k]) || 0) + (n || 1));
 function winRewards() {
   if (RUN.won) return;
   RUN.won = 1;
-  RUN.emb += (30 + 10 * RUN.heat) * emMult();
   META.stats.wins++;
   RUN.firstWin = !META.cursesOpen;
   META.cursesOpen = 1;
@@ -9436,7 +9585,7 @@ function winRewards() {
   META.wonWith[P.cls] = 1;
   META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.heat);
   feat('win');
-  if (Object.keys(CLASSES).every(k => META.wonWith[k])) feat('allwin');
+  tallySet('wins', Object.keys(CLASSES).filter(k => META.wonWith[k]).length);
   if (RUN.heat >= 5) feat('heat5');
   if (RUN.heat >= 10) feat('heat10');
   if (RUN.heat >= 3) feat('heat16');
@@ -9453,10 +9602,8 @@ function endRun(kind, cause) {
   cancelWalk();
   cancelAim();
   if (kind === 'win') winRewards();
-  const e = Math.round(RUN.emb),
-    arena = RUN.mode === 'arena';
+  const arena = RUN.mode === 'arena';
   RUN.active = 0;
-  META.embers += e;
   META.stats.runs++;
   META.stats.kills += RUN.kills;
   if (!arena) META.stats.best = Math.max(META.stats.best, RUN.floor);
@@ -9464,7 +9611,7 @@ function endRun(kind, cause) {
     META.bestWave = Object.assign({}, META.bestWave);
     META.bestWave[P.cls] = Math.max(META.bestWave[P.cls] || 0, RUN.wave);
   }
-  if (RUN.floor > 10 && !arena && RUN.route !== 'hell')
+  if (RUN.endless && !arena && RUN.route !== 'hell')
     META.bestEndless = Math.max(META.bestEndless || 0, RUN.floor);
   if (RUN.route === 'hell' && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
   let title, line;
@@ -9479,10 +9626,10 @@ function endRun(kind, cause) {
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'win') {
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse and raises the ember reward' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
-    line = `Run abandoned on floor ${RUN.floor}. You keep the embers you earned.`;
+    line = `Run abandoned on floor ${RUN.floor}.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
@@ -9493,21 +9640,24 @@ function endRun(kind, cause) {
   } else if (RUN.won) {
     title = `Lost on endless floor ${RUN.floor}`;
     line = `You beat the Hollow King, then went on into the Endless Deep. ${cause} on floor ${RUN.floor}. Your win still counts.`;
+  } else if (RUN.endless) {
+    title = `Lost on floor ${RUN.floor} of the Endless Deep`;
+    line = `${cause} after ${RUN.turn} turns. Your best: floor ${META.bestEndless}.`;
   } else {
     title = `Fallen on floor ${RUN.floor}`;
-    line = `${cause} after ${RUN.turn} turns. The embers you earned are yours to keep.`;
+    line = `${cause} after ${RUN.turn} turns.`;
   }
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
+    unl: (RUN.newUnl || []).map(unlockName),
     items: [
       arena ? ['Wave', RUN.wave] : ['Floor', RUN.floor],
       ['Level', P.lvl],
       ['Slain', RUN.kills],
       ['Relics', RUN.relics.length],
-      ['Ripostes', RUN.ripN | 0],
-      ['Embers', `+${e}`]
+      ['Ripostes', RUN.ripN | 0]
     ]
   };
   log(
@@ -9535,7 +9685,7 @@ function endRun(kind, cause) {
 function openVictory() {
   openModal(
     'victory',
-    `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hourglass')}" alt=""><div><b>The Endless Deep</b><div class="mute">Floors that never end and only grow crueler, with a guardian every fifth floor and a merchant every third.</div></div><button type="button" data-endless>Descend</button></div><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
+    `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
 }
 function spawnWave() {
@@ -9543,9 +9693,8 @@ function spawnWave() {
   RUN.gap = 0;
   RUN.waveT = 0;
   if (w > 1) {
-    RUN.emb += (2 + Math.floor(w / 5)) * emMult();
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(3, null, { boss: 1 });
+      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');
@@ -9623,8 +9772,7 @@ function spawnWave() {
     .forEach(m => makeElite(m, w >= 12 ? 2 : 1));
   fresh.forEach(m => addBurst(m.x, m.y, '#c8a060', 6));
   log(`Wave ${w}${w % 10 === 0 ? ': a guardian enters the pit!' : ''}.`, 'bad');
-  if (w >= 10) feat('arena10');
-  if (w >= 20) feat('arena20');
+  tallySet('wave', w);
 }
 
 // ==== js/combat/allies.js ====
@@ -10100,7 +10248,7 @@ function hurtP(d, src, kind) {
   P.hp -= d;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b');
   P._flash = now();
-  if (META.up.wind && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
+  if (hasR('wind') && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
     P.windUsed = 1;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
@@ -10179,6 +10327,7 @@ function stunMon(m, n) {
   if (MON[m.t].boss) n = 1;
   m.stun = Math.max(m.stun || 0, n);
   m.sres = MON[m.t].boss ? 8 : 4;
+  if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
@@ -10218,6 +10367,8 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  m._lk = kind;
+  if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
@@ -10339,6 +10490,16 @@ function killMon(m) {
   m.hp = 0;
   RUN.kills++;
   RUN.floorKills = (RUN.floorKills || 0) + 1;
+  if (!m.sum || m.wave <= 4) {
+    tallySet('floorK', RUN.floorKills);
+    if (m._lk === 'ability' || m._lk === 'spell' || m._lk === 'fire') tallyAdd('abilK');
+    if (m.mark >= RUN.turn && P.cls === 'rogue') tallyAdd('mark');
+    if (m.fbK >= RUN.turn && m.fbId) {
+      RUN.fbKs = RUN.fbKs || {};
+      RUN.fbKs[m.fbId] = (RUN.fbKs[m.fbId] | 0) + 1;
+      tallySet('ball', RUN.fbKs[m.fbId]);
+    }
+  }
   addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
   if (
     P.cls === 'pyro' &&
@@ -10357,7 +10518,7 @@ function killMon(m) {
   }
   if (el && !m.norew) {
     RUN.elites++;
-    if (RUN.elites >= 12) feat('elites');
+    tallySet('elites', RUN.elites);
     if (usesCh() && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y, '+1 charge', P.cls === 'necro' ? '#a8e070' : '#ff9f5a');
@@ -10501,7 +10662,6 @@ function killMon(m) {
     RUN.noXpTold = 1;
     log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
   }
-  if (!m.sum) RUN.emb += (B.xp / 14) * (el ? 2 : 1) * emMult();
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
@@ -10521,7 +10681,7 @@ function bossDown(m) {
   const B = MON[m.t];
   FX.shake = 12;
   gainXP(B.xp);
-  RUN.emb += (B.xp / 4) * emMult();
+  if (P.hp < P.mhp * 0.15) feat('lowboss');
   if (m.t === 'king') {
     log('The Hollow King crumbles to dust. His guards fall with him.', 'good');
     RUN.mons.forEach(o => {
@@ -10537,6 +10697,13 @@ function bossDown(m) {
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
     log('A key of black iron, hot as a coal, falls from his ribs: the Key to Hell.', 'gold');
+    // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
+    const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
+    if (caged.length) RUN.freeOpts = caged;
+    else {
+      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      if (ids.length) RUN.relicOpts = ids;
+    }
     return;
   }
   if (m.t === 'satan') {
@@ -10545,8 +10712,9 @@ function bossDown(m) {
   }
   RUN.bossAlive = 0;
   feat(m.t);
+  if (m.t === 'tyrant') feat('tyr_' + P.cls);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(META.up.lore ? 4 : 3, null, { boss: 1 });
+  const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
@@ -10554,7 +10722,7 @@ function bossDown(m) {
   }
 }
 function gainXP(n) {
-  P.xp += Math.round(n * (1 + 0.1 * (META.up.study || 0)) * (hasR('horde') ? 1.3 : 1));
+  P.xp += Math.round(n * (hasR('horde') ? 1.3 : 1) * (hasR('crown') ? 1.4 : 1));
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
     P.lvl++;
@@ -11675,7 +11843,10 @@ function endTurn() {
         if (w.burst && RUN.active) {
           const o = monAt(w.x, w.y);
           if (o && !o.dead) {
-            if (w.fb) o.fbK = RUN.turn + 8;
+            if (w.fb) {
+              o.fbK = RUN.turn + 8;
+              o.fbId = w.fb;
+            }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
             if (w.fb && !o.dead) {
               o.burn = Math.max(o.burn || 0, P.perks.pyromania ? 6 : 3);
@@ -11747,6 +11918,8 @@ function endTurn() {
       addFloat(P.x, P.y, 'aegis ready', '#5aa0ff');
     }
   }
+  tallySet('def', defP());
+  if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
   // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
   if (
     P.guard > 0 &&
@@ -11959,10 +12132,18 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
+  if (RUN.freeOpts && RUN.freeOpts.length) {
+    openFree();
+    if (modal) return;
+  }
+  if (RUN.pendingWin && RUN.relicOpts && RUN.relicOpts.length) {
+    openRelicChoice();
+    if (modal) return;
+  }
   if (RUN.pendingWin) {
     openVictory();
     return;
@@ -12149,7 +12330,7 @@ function openSecret(x, y) {
   FX.shake = 4;
   log('The cracked wall crumbles away. A hidden room!', 'gold');
   META.stats.secrets = (META.stats.secrets || 0) + 1;
-  if (META.stats.secrets >= 10) feat('secrets');
+  tallySet('secrets', META.stats.secrets);
   computeFOV();
   flow();
 }
@@ -12169,10 +12350,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(
-        0.9,
-        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + 0.2 * (META.up.sense || 0)
-      );
+    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat'));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;
@@ -12231,6 +12409,8 @@ const GLY = ['Moon', 'Sun', 'Star', 'Eye'];
 
 // ==== js/world/interact.js ====
 function itemName(o) {
+  if (o.k === 'cage')
+    return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Hollow King to free a prisoner.`;
   if (o.k === 'tomb') return 'A burning tomb. Every few turns it erupts and scorches the tiles around it.';
   if (o.k === 'brazier')
     return 'The Seal of Wrath: a brazier of black iron. Blast it: push a keg against it, or throw a bomb.';
@@ -12289,6 +12469,15 @@ function gainRelic(id, quiet) {
   if (id === 'troll') {
     P.hp += gainMhp(10);
   }
+  if (id === 'kinship')
+    for (const a of RUN.allies || [])
+      if (a.dead) continue;
+      else if (a.pet) petRestat(a);
+      else {
+        const g = Math.round(a.mhp * 0.3);
+        a.mhp += g;
+        a.hp += g;
+      }
   if (id === 'dragon') {
     P.hp += gainMhp(50);
     P.burn = 0;
@@ -12317,12 +12506,16 @@ function gainRelic(id, quiet) {
   }
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
-  if (RUN.relics.length >= 6) feat('relics6');
+  tallySet('relics', RUN.relics.length);
 }
 function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
-      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
+      o.v *
+        (P.perks.greed ? 1.5 : 1) *
+        (hasR('gchain') ? 1.75 : 1) *
+        (hasR('crown') ? 1.4 : 1) *
+        (1 + 0.25 * relN('idol'))
     );
     P.gold += v;
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
@@ -12548,7 +12741,7 @@ function openVault(sp, msg) {
   log(msg, 'gold');
 }
 function interact(o, dx, dy) {
-  if (o.k === 'tomb' || o.k === 'brazier') {
+  if (o.k === 'tomb' || o.k === 'brazier' || o.k === 'cage') {
     bump(P, dx, dy);
     log(itemName(o), 'info');
     return;
@@ -13117,6 +13310,10 @@ function spinHit() {
       stunMon(m, 1);
     }
   }
+  // One Whirlwind spin counts its kills over all its turns.
+  P.spinK = (P.spinKid === P.spinId ? P.spinK | 0 : 0) + adj.filter(m => m.dead).length;
+  P.spinKid = P.spinId;
+  tallySet('whirl', P.spinK);
 }
 function hookSpot(m) {
   const elite = isElite(m),
@@ -13644,6 +13841,7 @@ function cast(id, t) {
     adj.forEach(m => {
       damageMon(m, Math.max(1, Math.round(roll(atkP() * wm) * dmgMul(m) * g) - m.def), false, 'ability');
     });
+    tallySet('whirl', adj.filter(m => m.dead).length);
     if (P.sub === 'deathsdoor' && P.perks.lastb && adj.length >= 3) healP(Math.round(P.mhp * 0.1));
     return true;
   }
@@ -14086,13 +14284,15 @@ function cast(id, t) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ff7a3d', big: 1 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
-    let n = 0;
+    let n = 0,
+      fid = 0;
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) {
         const x = t.x + dx,
           y = t.y + dy;
         if (!inb(x, y) || solid(I(x, y))) continue;
         RUN.warn = RUN.warn.filter(w => !(w.x === x && w.y === y && w.fb));
+        if (!fid) fid = RUN.fbN = (RUN.fbN | 0) + 1;
         RUN.warn.push({
           x,
           y,
@@ -14102,7 +14302,7 @@ function cast(id, t) {
           poison: 0,
           burst: dmg,
           fire: 1,
-          fb: 1,
+          fb: fid,
           boom: dx === 0 && dy === 0 ? 1 : 0
         });
         n++;
@@ -14416,6 +14616,8 @@ function cast(id, t) {
       'good'
     );
     if (m.t === 'troll') feat('bigfriend');
+    RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
+    tallySet('tame', RUN.tamed.length);
     return true;
   }
   if (id === 'drain') {
@@ -14672,6 +14874,7 @@ function usePack(k) {
       'good'
     );
   }
+  if (k === 'flame' || k === 'blink' || k === 'map') tallyAdd('scroll');
   RUN.pack[k]--;
   beltClean();
   endTurn();
@@ -14989,6 +15192,39 @@ function pickRelic(i) {
   saveRun();
   closeModal();
 }
+// The Hollow King is dead: free one caged hero for good. META is saved at once.
+function openFree() {
+  const ids = (RUN.freeOpts || []).filter(k => CLASSES[k] && !META.unlocked[k]);
+  if (!ids.length) {
+    RUN.freeOpts = null;
+    return;
+  }
+  openModal(
+    'free',
+    `<h2>Free a prisoner</h2><p class="mute">The King's cages hang open. Choose one hero to free; they wait for you at camp from now on. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids
+      .map(
+        (k, i) =>
+          `<button type="button" class="choice" data-free="${i}"><img src="${icon(k)}" alt="" class="ri"><span class="t">${CLASSES[k].n}</span><span class="tier">${ROLE[k] || ''}</span><span>Signature: ${baseAb(CLASSES[k].sig).n}</span></button>`
+      )
+      .join('')}</div>`
+  );
+}
+function pickFree(i) {
+  const ids = (RUN.freeOpts || []).filter(k => CLASSES[k] && !META.unlocked[k]),
+    k = ids[i];
+  if (!k) return;
+  RUN.freeOpts = null;
+  grant('hero:' + k);
+  saveMeta();
+  const c = RUN.items.find(o => o.k === 'cage' && o.cls === k);
+  if (c) {
+    RUN.items.splice(RUN.items.indexOf(c), 1);
+    addBurst(c.x, c.y, '#ffd166', 20);
+  }
+  log(`The cage swings open. The ${CLASSES[k].n} is free and will wait for you at camp.`, 'gold');
+  saveRun();
+  closeModal();
+}
 function openKin() {
   const a = soulPet();
   if (!a || a.kin || !P.perks.kindred) {
@@ -15034,7 +15270,7 @@ function openPerk() {
           (P.perks[p.id] || 0) < p.max
       )
     );
-    RUN.perkOpts = pool.slice(0, META.up.insight ? 4 : 3).map(p => p.id);
+    RUN.perkOpts = pool.slice(0, boon('insight') ? 4 : 3).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
   if (P.cls === 'tamer' && P.sub === 'soul') {
@@ -15072,7 +15308,7 @@ function pickPerk(i) {
 }
 
 // ==== js/ui/shop.js ====
-const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1) * (1 - 0.1 * (META.up.barter || 0));
+const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1);
 const INC = {
   potion: 0.15,
   flame: 0.15,
@@ -15115,12 +15351,12 @@ function mkStock() {
     'whet',
     'plate',
     'feast'
-  ]).slice(0, 3 + Math.min(2, META.up.wares || 0)))
+  ]).slice(0, boon('wares') ? 4 : 3))
     st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
   return st;
 }
 const restockCost = () =>
-  shopObj && !shopObj.rr && META.up.haggle
+  shopObj && !shopObj.rr && boon('haggle')
     ? 0
     : Math.round((20 + 6 * RUN.floor) * (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) * disc());
 function restock() {
@@ -15128,6 +15364,7 @@ function restock() {
   const c = restockCost();
   if (P.gold < c) return;
   P.gold -= c;
+  tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
   log(
@@ -15203,6 +15440,7 @@ function buy(i, want) {
     RUN.buys[s.k] = (RUN.buys[s.k] || 0) + 1;
   }
   P.gold -= c;
+  tallyAdd('spend', c);
   stockOf()[s.k] = Math.max(0, (stockOf()[s.k] | 0) - n);
   c = Math.round(c / n);
   if (PK[s.k]) beltAdd(s.k, n * ((BELT[s.k] && BELT[s.k].pick) || 1));
@@ -15266,6 +15504,7 @@ function buyRelic(id) {
   const rp = relicPrice(id);
   if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
   P.gold -= rp;
+  tallyAdd('spend', rp);
   gainRelic(id);
   saveRun();
   renderShop();
@@ -15317,6 +15556,18 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '7.0',
+    t: 'The Freed',
+    l: [
+      '<b>Feats unlock things now.</b> Your hero never gets stronger between runs; your options widen instead. Feats unlock E abilities, relics, camp boons and modes. The camp Unlocks tab shows every feat, what it unlocks and your progress, and anything locked says which feat opens it.',
+      "<b>New heroes are caged in the Hollow King's throne room.</b> Each time you defeat him, free one. Once every hero is free, he gives a relic instead.",
+      '<b>The Endless Deep is its own mode at camp</b>, open once every hero is free: floors 1 to 9 as usual, then endless floors from floor 10. The Hollow King no longer offers it. The Arena opens when you first defeat him.',
+      '<b>Camp boons</b> (always on once unlocked): Insight, Second thoughts, Wider wares, Friendly haggler and Lorekeeper. New rare relics <b>Second wind</b> and <b>Kinship charm</b> replace those upgrades.',
+      'Cursed crown now gives +40% experience and gold. The Ember heart perk is gone.',
+      'Embers and the stat upgrades are gone: leftover embers and upgrade ranks are dropped. Heroes, abilities and relics you unlocked stay unlocked, bought boons stay, finished feats grant their new unlocks, and the Arena stays open if you have played it.'
+    ]
+  },
   {
     v: '6.5',
     t: 'Guard and Glory',
@@ -15804,7 +16055,7 @@ function openHelp() {
 <p>Beat the Hollow King and he drops the <b>Key to Hell</b>. Claim your win, go on into the Endless Deep, or use the key: nine circles of Hell, each with its own rule (fog, gales, mud, rolling weights, wrath, burning tombs, thorns, false stairs, ice) and its own wild beasts, and then Satan. He sits behind a moat of fire and cannot be hurt until you break his three seals: walk the runes in order, push crates onto the plates, and blast the brazier. Then he comes down to fight. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
 <p>Merchants carry healing flasks and three other kinds of goods (more with the Wider wares upgrade). <b>Restock</b> pays for fresh wares and relics, and costs more each time. A hooded <b>peddler</b> sometimes sells cursed relics: strong, with a real drawback, and they never come off.</p>
 <p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away within 3 turns, and it lunges: a free step to close in and a swing at you. Hit-and-run costs you a hit; plain running does not. Stunned foes resist another stun for a few turns. Lava burns.</p>
-<p>When a run ends you keep its embers. Spend them at camp on upgrades, heroes and new relics for the pool. After your first win, curses let you raise the heat for bigger rewards.</p>
+<p>Your hero never grows stronger between runs. Feats unlock new abilities, relics, camp boons and modes (see the Unlocks tab at camp). New heroes are caged in the Hollow King's throne room: each time you defeat him, free one. After your first win, heat adds curses for a harder run.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -15823,13 +16074,12 @@ function campHTML() {
     active = RUN && RUN.active,
     st = META.stats;
   const head = S
-    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p><div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
-    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. What you buy here applies from your next run.' : 'Spend embers, choose a hero and your curses, then descend again.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
+    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
   const tabs = [
     ['heroes', 'Heroes'],
-    ['upgrades', 'Upgrades'],
+    ['unlocks', 'Unlocks'],
     ['relics', 'Relics'],
-    ['feats', 'Feats'],
     ['notes', 'Patch notes']
   ];
   let body = '';
@@ -15850,39 +16100,35 @@ function campHTML() {
           (META.bestWave && META.bestWave[k]
             ? `<span class="tag">Arena wave ${META.bestWave[k]}</span>`
             : '');
-        return `<button type="button" class="cls${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-cls="${k}" ${!un && META.embers < c.cost ? 'disabled' : ''} aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${un ? (sel ? '<span class="tag">Chosen</span>' : '') + best : `<span class="tag em-tag"><i class="emi"></i>Unlock for ${c.cost}</span>`}</button>`;
+        if (!un)
+          return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
+        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
       })
       .join('');
     const hm = META.heatMax || 0,
       hv = Math.min(META.heat || 0, hm);
     const cur = hm
-      ? `<h3>Heat</h3><div class="heatline"><button type="button" class="hb" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">-</button><b>Heat ${hv}</b><button type="button" class="hb" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button><span class="mute">${hv ? `Embers x${(1 + 0.15 * hv).toFixed(2)}.` : 'No curses.'} ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every heat level is open.'}</span></div><div class="curses">${CURSES.map(
+      ? `<h3>Heat</h3><div class="heatline"><button type="button" class="hb" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">-</button><b>Heat ${hv}</b><button type="button" class="hb" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button><span class="mute">${hv ? `${hv} curse${hv > 1 ? 's' : ''} active.` : 'No curses.'} ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every heat level is open.'}</span></div><div class="curses">${CURSES.map(
           (c, i) => {
             const on = i < hv,
               lock = i >= hm;
             return `<div class="cur${on ? ' on' : ''}${lock ? ' locked' : ''}"><b>${i + 1}. ${c.n}</b><span class="mute">${c.d}</span><span class="h">${lock ? 'Locked' : on ? 'Active' : 'Off at this heat'}</span></div>`;
           }
         ).join('')}</div>`
-      : `<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it and raises the ember reward.</p>`;
+      : `<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it.</p>`;
     body = `<div class="classes">${cls}</div>${loadoutHTML()}${cur}`;
-  } else if (campTab === 'upgrades') {
-    body = `<div class="ups">${UPS.map(u => {
-      const r = META.up[u.id] || 0,
-        max = u.costs.length,
-        c = u.costs[r];
-      return `<div class="up"><div><b>${u.n}</b><div class="mute">${u.d}</div></div><div class="pips" aria-label="Rank ${r} of ${max}">${u.costs.map((_, j) => `<span class="${j < r ? 'on' : ''}"></span>`).join('')}</div><button type="button" data-up="${u.id}" ${r >= max || META.embers < c || (u.req && !META.up[u.req]) ? 'disabled' : ''}>${r >= max ? 'Maxed' : u.req && !META.up[u.req] ? `Needs ${UPS.find(q => q.id === u.req).n}` : `<i class="emi"></i>${c}`}</button></div>`;
-    }).join('')}</div>`;
   } else if (campTab === 'relics') {
     const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
       nrm = RELICS.filter(r => !r.cursed).length;
     const tierList = t =>
       RELICS.filter(r => r.tier === t)
         .map(r => {
-          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
-          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
+          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
+            f = featFor('relic:' + r.id);
+          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
         })
         .join('');
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Feats unlock the rest. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(
@@ -15893,19 +16139,12 @@ function campHTML() {
   } else if (campTab === 'notes') {
     body = `<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes first.</p>${notesHTML(true)}`;
   } else {
-    const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
-      done = FV.filter(f => META.feats[f.id]).length;
-    body = `<p class="mute small">${done} of ${FV.length} feats. Each pays out embers once.</p><div class="feats">${FV.map(
-      f => {
-        const d = !!META.feats[f.id];
-        return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}</div></div><span class="r">${d ? 'Done' : `<i class="emi"></i>${f.r}`}</span></div>`;
-      }
-    ).join('')}</div>`;
+    body = unlocksHTML();
   }
   const foot = active
     ? `<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-arena>Arena: survive the waves</button><button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
-  return `${head}<div class="bank"><i class="emi"></i><b class="px">${META.embers}</b><span class="mute">embers to spend. ${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
+    : `<button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
+  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function loadoutHTML() {
   const k = META.cls,
@@ -15916,8 +16155,8 @@ function loadoutHTML() {
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
-        cost = FLEXCOST[q];
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${!un && META.embers < cost ? 'disabled' : ''}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag em-tag"><i class="emi"></i>Unlock for ${cost}</span>`}</button>`;
+        f = featFor('ab:' + id);
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div>`;
 }
@@ -15927,11 +16166,7 @@ function chooseFlex(id) {
   if (!C) return;
   const q = C.flex.indexOf(id);
   if (q < 0) return;
-  if (q > 0 && (META.abUn || []).indexOf(id) < 0) {
-    if (META.embers < FLEXCOST[q]) return;
-    META.embers -= FLEXCOST[q];
-    META.abUn = (META.abUn || []).concat(id);
-  }
+  if (q > 0 && (META.abUn || []).indexOf(id) < 0) return;
   META.load = META.load || {};
   META.load[k] = id;
   saveMeta();
@@ -15940,33 +16175,43 @@ function chooseFlex(id) {
 function chooseClass(k) {
   const c = CLASSES[k];
   if (!c) return;
-  if (!META.unlocked[k]) {
-    if (META.embers < c.cost) return;
-    META.embers -= c.cost;
-    META.unlocked[k] = 1;
-  }
+  if (!META.unlocked[k]) return;
   META.cls = k;
   saveMeta();
   renderCamp();
 }
-function buyUp(id) {
-  const u = UPS.find(q => q.id === id);
-  if (!u) return;
-  const r = META.up[id] || 0;
-  if (r >= u.costs.length || META.embers < u.costs[r] || (u.req && !META.up[u.req])) return;
-  META.embers -= u.costs[r];
-  META.up[id] = r + 1;
-  saveMeta();
-  renderCamp();
+// Progress on a counted feat, " (7/12)", from the best run so far.
+function progTxt(f) {
+  if (!f || !f.p || META.feats[f.id]) return '';
+  const v = f.p.life
+    ? f.p.k === 'secrets'
+      ? META.stats.secrets | 0
+      : Object.keys(META.wonWith || {}).length
+    : META.prog && META.prog[f.id];
+  return v ? ` (${Math.min(v, f.p.n)}/${f.p.n})` : '';
 }
-function unlockRelic(id) {
-  if (RL[id] && RL[id].cursed) return;
-  const r = RL[id];
-  if (!r || r.start || META.relicsUnlocked.indexOf(id) >= 0 || META.embers < r.cost) return;
-  META.embers -= r.cost;
-  META.relicsUnlocked.push(id);
-  saveMeta();
-  renderCamp();
+// Camp tab: every feat with what it unlocks, plus the heroes still caged.
+function unlocksHTML() {
+  const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
+    done = FV.filter(f => META.feats[f.id]).length,
+    caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]);
+  const row = f => {
+    const d = !!META.feats[f.id];
+    return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}${progTxt(f)}</div></div><span class="r">${f.u ? unlockName(f.u) : 'Bragging rights'}${d ? '<br><span class="ok">Unlocked</span>' : ''}</span></div>`;
+  };
+  const grp = [
+    ['Abilities', f => f.u && f.u.startsWith('ab:')],
+    ['Relics', f => f.u && f.u.startsWith('relic:')],
+    ['Camp boons', f => f.u && f.u.startsWith('boon:')],
+    ['Modes', f => f.u && f.u.startsWith('mode:')],
+    ['Bragging rights', f => !f.u]
+  ];
+  return `<p class="mute small">${done} of ${FV.length} feats done. Feats unlock new abilities, relics, boons and modes; your hero never gets stronger between runs, only your options widen.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+    .map(([n, t]) => {
+      const L = FV.filter(t);
+      return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
+    })
+    .join('')}<p class="mute small">The Endless Deep opens once every hero is free.</p>`;
 }
 card.addEventListener('click', e => {
   if (armed()) {
@@ -15986,6 +16231,7 @@ card.addEventListener('click', e => {
   else if ('kin' in ds) pickKin(+ds.kin);
   else if ('sub' in ds) pickSub(+ds.sub);
   else if ('relic' in ds) pickRelic(+ds.relic);
+  else if ('free' in ds) pickFree(+ds.free);
   else if ('reroll' in ds) {
     if (RUN.rerolls > 0) {
       RUN.rerolls--;
@@ -16005,8 +16251,6 @@ card.addEventListener('click', e => {
     card.scrollTop = 0;
   } else if ('cls' in ds) chooseClass(ds.cls);
   else if ('flex' in ds) chooseFlex(ds.flex);
-  else if ('up' in ds) buyUp(ds.up);
-  else if ('unlock' in ds) unlockRelic(ds.unlock);
   else if ('heat' in ds) {
     META.heat = clamp((META.heat || 0) + +ds.heat, 0, META.heatMax || 0);
     saveMeta();
@@ -16016,6 +16260,7 @@ card.addEventListener('click', e => {
     $('#modal').hidden = true;
     newRun(META.cls);
   } else if ('arena' in ds) {
+    if (!modeOpen('arena')) return;
     modal = null;
     $('#modal').hidden = true;
     newRun(META.cls, 'arena');
@@ -16025,11 +16270,10 @@ card.addEventListener('click', e => {
     $('#modal').hidden = true;
     endRun('win');
   } else if ('endless' in ds) {
-    RUN.pendingWin = 0;
-    RUN.endless = 1;
-    closeModal();
-    log('A stair spirals down beneath the throne, into the Endless Deep.', 'gold');
-    saveRun();
+    if (!modeOpen('endless') || (RUN && RUN.active)) return;
+    modal = null;
+    $('#modal').hidden = true;
+    newRun(META.cls, 'endless');
   } else if ('hell' in ds) {
     RUN.pendingWin = 0;
     RUN.route = 'hell';
@@ -16306,9 +16550,11 @@ function where() {
           ? hellC() >= 10
             ? 'The Pit'
             : `Circle ${hellC()} of 9`
-          : RUN.floor > 10
+          : RUN.endless && RUN.floor >= 10
             ? `Endless floor ${RUN.floor}`
-            : `Floor ${RUN.floor} of 10`;
+            : RUN.endless
+              ? `Floor ${RUN.floor}, the Endless Deep`
+              : `Floor ${RUN.floor} of 10`;
 }
 function renderUI() {
   if (!RUN || !P) return;
@@ -16347,7 +16593,7 @@ function renderUI() {
     ['Dodge', pct(dodgeP())]
   ];
   if (P.sp) stats.push(['Spell power', spP()]);
-  stats.push(['Gold', P.gold], ['Embers', Math.floor(RUN.emb)]);
+  stats.push(['Gold', P.gold]);
   $('#stats').innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],
@@ -17350,6 +17596,30 @@ function draw(t, dt) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
     const v = vis[i];
+    if (o.k === 'cage') {
+      // A caged hero: chain, dark back, the hero darkened, bars in front, a slow sway.
+      const px = ox + o.x * TS,
+        py = oy + o.y * TS,
+        sw = reduced ? 0 : Math.sin(t / 900 + o.x) * TS * 0.05,
+        qx = px + sw,
+        lw = Math.max(1, Math.round(TS * 0.05));
+      cx.strokeStyle = '#5a5f6b';
+      cx.lineWidth = lw;
+      cx.beginPath();
+      cx.moveTo(px + TS / 2, py - TS * 0.5);
+      cx.lineTo(qx + TS / 2, py + TS * 0.08);
+      cx.stroke();
+      cx.fillStyle = 'rgba(16,10,22,.6)';
+      cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
+      spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
+      cx.fillStyle = v ? 'rgba(8,4,12,.28)' : 'rgba(8,4,12,.5)';
+      cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
+      cx.fillStyle = v ? '#9aa0ad' : '#555a66';
+      for (let b = 0; b < 5; b++) cx.fillRect(qx + TS * (0.13 + b * 0.18), py + TS * 0.08, lw, TS * 0.86);
+      cx.fillRect(qx + TS * 0.1, py + TS * 0.05, TS * 0.8, lw * 1.5);
+      cx.fillRect(qx + TS * 0.1, py + TS * 0.9, TS * 0.8, lw * 1.5);
+      continue;
+    }
     let name =
       o.k === 'fountain'
         ? o.dry
@@ -17799,6 +18069,9 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'relic' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickRelic(+key - 1);
+    } else if (modal === 'free' && /^[1-5]$/.test(key)) {
+      e.preventDefault();
+      pickFree(+key - 1);
     } else if (modal === 'sub' && /^[1-2]$/.test(key)) {
       e.preventDefault();
       pickSub(+key - 1);
@@ -18131,7 +18404,7 @@ function boot() {
   }
   if (oldRun)
     log(
-      'Lantern Deep has changed a lot. Your old run could not carry over, but your embers, upgrades and heroes did.',
+      'Lantern Deep has changed a lot. Your old run could not carry over, but your heroes and unlocks did.',
       'gold'
     );
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
@@ -18184,6 +18457,8 @@ if (TESTMODE)
     makePetT: makePet,
     damageMonT: damageMon,
     hidPT: () => hidP(),
+    tallyAddT: tallyAdd,
+    grantT: grant,
     offerRelicsT: offerRelics,
     RELICST: () => RELICS,
     relNT: relN,

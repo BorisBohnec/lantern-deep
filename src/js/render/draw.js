@@ -795,6 +795,30 @@ function draw(t, dt) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
     const v = vis[i];
+    if (o.k === 'cage') {
+      // A caged hero: chain, dark back, the hero darkened, bars in front, a slow sway.
+      const px = ox + o.x * TS,
+        py = oy + o.y * TS,
+        sw = reduced ? 0 : Math.sin(t / 900 + o.x) * TS * 0.05,
+        qx = px + sw,
+        lw = Math.max(1, Math.round(TS * 0.05));
+      cx.strokeStyle = '#5a5f6b';
+      cx.lineWidth = lw;
+      cx.beginPath();
+      cx.moveTo(px + TS / 2, py - TS * 0.5);
+      cx.lineTo(qx + TS / 2, py + TS * 0.08);
+      cx.stroke();
+      cx.fillStyle = 'rgba(16,10,22,.6)';
+      cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
+      spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
+      cx.fillStyle = v ? 'rgba(8,4,12,.28)' : 'rgba(8,4,12,.5)';
+      cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
+      cx.fillStyle = v ? '#9aa0ad' : '#555a66';
+      for (let b = 0; b < 5; b++) cx.fillRect(qx + TS * (0.13 + b * 0.18), py + TS * 0.08, lw, TS * 0.86);
+      cx.fillRect(qx + TS * 0.1, py + TS * 0.05, TS * 0.8, lw * 1.5);
+      cx.fillRect(qx + TS * 0.1, py + TS * 0.9, TS * 0.8, lw * 1.5);
+      continue;
+    }
     let name =
       o.k === 'fountain'
         ? o.dry

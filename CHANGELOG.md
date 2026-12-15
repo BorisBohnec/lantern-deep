@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.0: The Freed
+
+- **Feats unlock things now.** Your hero never gets stronger between runs; your options widen instead. Feats unlock E abilities, relics, camp boons and modes. The camp Unlocks tab shows every feat, what it unlocks and your progress, and anything locked says which feat opens it.
+- **New heroes are caged in the Hollow King's throne room.** Each time you defeat him, free one. Once every hero is free, he gives a relic instead.
+- **The Endless Deep is its own mode at camp**, open once every hero is free: floors 1 to 9 as usual, then endless floors from floor 10. The Hollow King no longer offers it. The Arena opens when you first defeat him.
+- **Camp boons** (always on once unlocked): Insight, Second thoughts, Wider wares, Friendly haggler and Lorekeeper. New rare relics **Second wind** and **Kinship charm** replace those upgrades.
+- Cursed crown now gives +40% experience and gold. The Ember heart perk is gone.
+- Embers and the stat upgrades are gone: leftover embers and upgrade ranks are dropped. Heroes, abilities and relics you unlocked stay unlocked, bought boons stay, finished feats grant their new unlocks, and the Arena stays open if you have played it.
+
 ## Version 6.5: Guard and Glory
 
 - **Relics come in three tiers.** **Common** relics are smaller than before and stack: every copy adds its effect again, up to a cap (Whetted edge: +1 attack per copy, up to 5). **Rare** relics shape a build and stack up to twice. **Legendary** relics are one of a kind and much stronger, and you will find one or two in a good run. Boss rewards lean rare and legendary. When a tier has nothing left for you, you get a purse of gold instead. The side panel shows each relic once with its count, and the tier by colour.

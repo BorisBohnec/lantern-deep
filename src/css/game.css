@@ -1219,6 +1219,25 @@ body.aiming #coach {
 .cls.locked img {
   filter: grayscale(1) brightness(0.7);
 }
+.cls.caged img {
+  filter: brightness(0);
+  opacity: 0.8;
+}
+.cls.caged {
+  cursor: default;
+}
+.tag.lockby {
+  white-space: normal;
+  color: #ffd166;
+}
+.newunl {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 1px solid #6b5a2a;
+  border-radius: 10px;
+  background: #2a2218;
+  color: #ffd166;
+}
 .ups {
   display: flex;
   flex-direction: column;
@@ -1378,8 +1397,12 @@ body.aiming #coach {
   background: #1c2a25;
 }
 .feat .r {
-  white-space: nowrap;
   font-size: 14px;
+  text-align: right;
+  max-width: 45%;
+}
+.feat .r .ok {
+  color: var(--xp);
 }
 .bank {
   display: flex;

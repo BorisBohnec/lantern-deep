@@ -18,15 +18,16 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.5';
+const GAMEVER = '7.0';
 function freshMeta() {
   return {
     v: 2,
     tut: 0,
     seenVer: GAMEVER,
-    embers: 0,
-    up: {},
     unlocked: { knight: 1 },
+    boons: {},
+    modes: {},
+    prog: {},
     cls: 'knight',
     relicsUnlocked: [],
     curses: [],
@@ -49,27 +50,19 @@ function fixMeta(m) {
     hadVer = !!m && typeof m === 'object' && 'seenVer' in m;
   const d = freshMeta();
   m = Object.assign(d, m && typeof m === 'object' ? m : {});
-  m.up = Object.assign({}, m.up);
   m.unlocked = Object.assign({ knight: 1 }, m.unlocked);
+  m.boons = Object.assign({}, m.boons);
+  m.modes = Object.assign({}, m.modes);
+  m.prog = Object.assign({}, m.prog);
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   if (!hadTut) m.tut = m.stats.runs > 0 ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
-  if (!m.m65) {
-    // 6.5 removed Miner's pick (an ember unlock): give the embers back.
-    m.m65 = 1;
-    if (Array.isArray(m.relicsUnlocked) && m.relicsUnlocked.indexOf('pick') >= 0)
-      m.embers = (m.embers | 0) + 50;
-  }
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
   m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
   if (!m.m60) {
     m.m60 = 1;
-    const cur = m.relicsUnlocked.filter(id => RL[id].cursed);
-    if (cur.length) {
-      m.embers = (m.embers | 0) + 40 * cur.length;
-      m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
-    }
+    m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
     if (m.abUn.indexOf('bait') >= 0 && m.abUn.indexOf('snare') < 0) m.abUn.push('snare');
     if (m.abUn.indexOf('snare') >= 0 && m.abUn.indexOf('tox') < 0) m.abUn.push('tox');
     if (m.load.rogue === 'snare') m.load.rogue = 'tox';
@@ -92,7 +85,24 @@ function fixMeta(m) {
   m.bestEndless = m.bestEndless | 0;
   m.wonWith = Object.assign({}, m.wonWith);
   m.feats = Object.assign({}, m.feats);
-  for (const u of UPS) if ((m.up[u.id] | 0) > u.costs.length) m.up[u.id] = u.costs.length;
+  if (!m.m70) {
+    // 7.0 replaced embers and camp upgrades with unlocks. Bought boons stay; so does the Arena for
+    // anyone who has played it or won. Embers and stat upgrades are dropped (old fields are ignored).
+    m.m70 = 1;
+    const up = m.up || {};
+    for (const b of ['insight', 'reroll', 'lore', 'wares', 'haggle']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
+    if (Object.keys(m.bestWave).length || m.stats.wins > 0) m.modes.arena = 1;
+  }
+  // Every feat done grants its unlock (idempotent, so later-added unlocks reach old saves too).
+  for (const f of FEATS) {
+    if (!m.feats[f.id] || !f.u) continue;
+    const [k, id] = f.u.split(':');
+    if (k === 'ab' && m.abUn.indexOf(id) < 0) m.abUn.push(id);
+    else if (k === 'relic' && m.relicsUnlocked.indexOf(id) < 0) m.relicsUnlocked.push(id);
+    else if (k === 'boon') m.boons[id] = 1;
+    else if (k === 'mode') m.modes[id] = 1;
+  }
+  if (Object.keys(CLASSES).every(k => m.unlocked[k])) m.modes.endless = 1;
   if (!CLASSES[m.cls] || !m.unlocked[m.cls]) m.cls = 'knight';
   delete m.depth;
   delete m.maxDepth;

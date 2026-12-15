@@ -41,7 +41,10 @@ function endTurn() {
         if (w.burst && RUN.active) {
           const o = monAt(w.x, w.y);
           if (o && !o.dead) {
-            if (w.fb) o.fbK = RUN.turn + 8;
+            if (w.fb) {
+              o.fbK = RUN.turn + 8;
+              o.fbId = w.fb;
+            }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
             if (w.fb && !o.dead) {
               o.burn = Math.max(o.burn || 0, P.perks.pyromania ? 6 : 3);
@@ -113,6 +116,8 @@ function endTurn() {
       addFloat(P.x, P.y, 'aegis ready', '#5aa0ff');
     }
   }
+  tallySet('def', defP());
+  if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
   // The Guard meter drains out of combat, so you cannot bank a Riposte between fights.
   if (
     P.guard > 0 &&
@@ -325,10 +330,18 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
+  if (RUN.freeOpts && RUN.freeOpts.length) {
+    openFree();
+    if (modal) return;
+  }
+  if (RUN.pendingWin && RUN.relicOpts && RUN.relicOpts.length) {
+    openRelicChoice();
+    if (modal) return;
+  }
   if (RUN.pendingWin) {
     openVictory();
     return;
@@ -515,7 +528,7 @@ function openSecret(x, y) {
   FX.shake = 4;
   log('The cracked wall crumbles away. A hidden room!', 'gold');
   META.stats.secrets = (META.stats.secrets || 0) + 1;
-  if (META.stats.secrets >= 10) feat('secrets');
+  tallySet('secrets', META.stats.secrets);
   computeFOV();
   flow();
 }
@@ -535,10 +548,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(
-        0.9,
-        Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + 0.2 * (META.up.sense || 0)
-      );
+    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat'));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;

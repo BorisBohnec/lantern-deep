@@ -94,6 +94,39 @@ function pickRelic(i) {
   saveRun();
   closeModal();
 }
+// The Hollow King is dead: free one caged hero for good. META is saved at once.
+function openFree() {
+  const ids = (RUN.freeOpts || []).filter(k => CLASSES[k] && !META.unlocked[k]);
+  if (!ids.length) {
+    RUN.freeOpts = null;
+    return;
+  }
+  openModal(
+    'free',
+    `<h2>Free a prisoner</h2><p class="mute">The King's cages hang open. Choose one hero to free; they wait for you at camp from now on. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids
+      .map(
+        (k, i) =>
+          `<button type="button" class="choice" data-free="${i}"><img src="${icon(k)}" alt="" class="ri"><span class="t">${CLASSES[k].n}</span><span class="tier">${ROLE[k] || ''}</span><span>Signature: ${baseAb(CLASSES[k].sig).n}</span></button>`
+      )
+      .join('')}</div>`
+  );
+}
+function pickFree(i) {
+  const ids = (RUN.freeOpts || []).filter(k => CLASSES[k] && !META.unlocked[k]),
+    k = ids[i];
+  if (!k) return;
+  RUN.freeOpts = null;
+  grant('hero:' + k);
+  saveMeta();
+  const c = RUN.items.find(o => o.k === 'cage' && o.cls === k);
+  if (c) {
+    RUN.items.splice(RUN.items.indexOf(c), 1);
+    addBurst(c.x, c.y, '#ffd166', 20);
+  }
+  log(`The cage swings open. The ${CLASSES[k].n} is free and will wait for you at camp.`, 'gold');
+  saveRun();
+  closeModal();
+}
 function openKin() {
   const a = soulPet();
   if (!a || a.kin || !P.perks.kindred) {
@@ -139,7 +172,7 @@ function openPerk() {
           (P.perks[p.id] || 0) < p.max
       )
     );
-    RUN.perkOpts = pool.slice(0, META.up.insight ? 4 : 3).map(p => p.id);
+    RUN.perkOpts = pool.slice(0, boon('insight') ? 4 : 3).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
   if (P.cls === 'tamer' && P.sub === 'soul') {

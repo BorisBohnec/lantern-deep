@@ -1,4 +1,4 @@
-const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1) * (1 - 0.1 * (META.up.barter || 0));
+const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1);
 const INC = {
   potion: 0.15,
   flame: 0.15,
@@ -41,12 +41,12 @@ function mkStock() {
     'whet',
     'plate',
     'feast'
-  ]).slice(0, 3 + Math.min(2, META.up.wares || 0)))
+  ]).slice(0, boon('wares') ? 4 : 3))
     st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
   return st;
 }
 const restockCost = () =>
-  shopObj && !shopObj.rr && META.up.haggle
+  shopObj && !shopObj.rr && boon('haggle')
     ? 0
     : Math.round((20 + 6 * RUN.floor) * (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) * disc());
 function restock() {
@@ -54,6 +54,7 @@ function restock() {
   const c = restockCost();
   if (P.gold < c) return;
   P.gold -= c;
+  tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
   log(
@@ -129,6 +130,7 @@ function buy(i, want) {
     RUN.buys[s.k] = (RUN.buys[s.k] || 0) + 1;
   }
   P.gold -= c;
+  tallyAdd('spend', c);
   stockOf()[s.k] = Math.max(0, (stockOf()[s.k] | 0) - n);
   c = Math.round(c / n);
   if (PK[s.k]) beltAdd(s.k, n * ((BELT[s.k] && BELT[s.k].pick) || 1));
@@ -192,6 +194,7 @@ function buyRelic(id) {
   const rp = relicPrice(id);
   if (!RL[id] || RL[id].purse || !canGain(id) || P.gold < rp) return;
   P.gold -= rp;
+  tallyAdd('spend', rp);
   gainRelic(id);
   saveRun();
   renderShop();

@@ -71,7 +71,7 @@ function petStats(kind, a) {
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.9 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
-  let mhp = Math.round((14 + 4 * P.lvl) * B.hp * m * (1 + 0.15 * (META.up.bond || 0)) * w),
+  let mhp = Math.round((14 + 4 * P.lvl) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
     atk = Math.max(1, Math.round((2 + 0.7 * P.lvl) * B.atk * m * w)),
     def = B.def;
   for (const q of (a && a.gear) || []) {
@@ -468,7 +468,7 @@ function champShoot(a, tgt, bd) {
 }
 function thrallStats(c) {
   const m = P.perks.bonelord ? 1.5 : 1,
-    b = META.up.bond ? 1 + 0.15 * META.up.bond : 1;
+    b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * P.lvl) * m * b);
     return { hp, atk: Math.round((1.5 + spP() * 0.4) * m), def: 1 };

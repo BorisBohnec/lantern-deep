@@ -428,6 +428,10 @@ function spinHit() {
       stunMon(m, 1);
     }
   }
+  // One Whirlwind spin counts its kills over all its turns.
+  P.spinK = (P.spinKid === P.spinId ? P.spinK | 0 : 0) + adj.filter(m => m.dead).length;
+  P.spinKid = P.spinId;
+  tallySet('whirl', P.spinK);
 }
 function hookSpot(m) {
   const elite = isElite(m),
@@ -955,6 +959,7 @@ function cast(id, t) {
     adj.forEach(m => {
       damageMon(m, Math.max(1, Math.round(roll(atkP() * wm) * dmgMul(m) * g) - m.def), false, 'ability');
     });
+    tallySet('whirl', adj.filter(m => m.dead).length);
     if (P.sub === 'deathsdoor' && P.perks.lastb && adj.length >= 3) healP(Math.round(P.mhp * 0.1));
     return true;
   }
@@ -1397,13 +1402,15 @@ function cast(id, t) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ff7a3d', big: 1 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
-    let n = 0;
+    let n = 0,
+      fid = 0;
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) {
         const x = t.x + dx,
           y = t.y + dy;
         if (!inb(x, y) || solid(I(x, y))) continue;
         RUN.warn = RUN.warn.filter(w => !(w.x === x && w.y === y && w.fb));
+        if (!fid) fid = RUN.fbN = (RUN.fbN | 0) + 1;
         RUN.warn.push({
           x,
           y,
@@ -1413,7 +1420,7 @@ function cast(id, t) {
           poison: 0,
           burst: dmg,
           fire: 1,
-          fb: 1,
+          fb: fid,
           boom: dx === 0 && dy === 0 ? 1 : 0
         });
         n++;
@@ -1727,6 +1734,8 @@ function cast(id, t) {
       'good'
     );
     if (m.t === 'troll') feat('bigfriend');
+    RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
+    tallySet('tame', RUN.tamed.length);
     return true;
   }
   if (id === 'drain') {

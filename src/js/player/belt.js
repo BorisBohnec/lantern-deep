@@ -235,6 +235,7 @@ function usePack(k) {
       'good'
     );
   }
+  if (k === 'flame' || k === 'blink' || k === 'map') tallyAdd('scroll');
   RUN.pack[k]--;
   beltClean();
   endTurn();

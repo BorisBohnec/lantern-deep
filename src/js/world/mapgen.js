@@ -240,7 +240,7 @@ function genFloor(f) {
     P.y = 15;
     for (let k = 0; k < 16; k++) deco(ri(7, 40), ri(4, 25), pick(['bones', 'skull', 'bones', 'skull']));
     for (let y = 12; y <= 18; y++) for (let x = 21; x <= 27; x++) fstyle[I(x, y)] = 2;
-  } else if (f === 10) {
+  } else if (f === 10 && !RUN.endless) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
     carve(24, 16, 1, 5);
@@ -261,6 +261,17 @@ function genFloor(f) {
     P.y = 24;
     addMon('king', 24, 5);
     RUN.bossAlive = 1;
+    // A hanging cage for every hero still locked. Killing the King frees one of them.
+    const cs = [
+      [20, 2],
+      [28, 2],
+      [16, 2],
+      [32, 2],
+      [12, 2]
+    ];
+    Object.keys(CLASSES)
+      .filter(k => !META.unlocked[k])
+      .forEach((k, i) => cs[i] && RUN.items.push({ k: 'cage', cls: k, x: cs[i][0], y: cs[i][1] }));
     RUN.items.push(
       { k: 'fountain', x: 20, y: 22 },
       { k: 'potion', x: 27, y: 22 },
@@ -472,7 +483,7 @@ function genFloor(f) {
     tiles[I(st.x, st.y)] = 2;
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
-      : f <= 10
+      : f < 10 || (f === 10 && !RUN.endless)
         ? BOSSES[f]
         : f % 5 === 0
           ? pick(['warden', 'spore', 'tyrant'])
@@ -1344,7 +1355,7 @@ function genFloor(f) {
         }
       }
     }
-    if (R() < 0.55 + 0.15 * (META.up.trove || 0)) {
+    if (R() < 0.55) {
       const sr = secretRoom(rooms);
       if (sr) {
         RUN.rooms.push({ x: sr.x, y: sr.y, w: sr.w, h: sr.h, n: 'a hidden room', seen: 0 });

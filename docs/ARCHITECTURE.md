@@ -44,7 +44,7 @@ src/
     data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
-    data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), UPS camp upgrades, FEATS
+    data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)
     data/items.js        SHOP stock, PACK/BELT items, belt helpers, item sprites (ISPR)
     data/notes.js        NOTES patch notes, shown in game and turned into CHANGELOG.md
     core/state.js        global state (META, RUN, P, tiles, seen, vis, FX), lookups (monAt, itemAt, hasR),
@@ -55,7 +55,7 @@ src/
     world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
     world/run.js         line of sight and FOV, newRun, loadRun, enterFloor, descend, path choice, Hell dressing
     world/satan.js       Satan's arena, seals, braziers and attack patterns
-    world/run-end.js     feats, rewards, endRun, victory, Arena waves
+    world/run-end.js     feats, unlocks (grant, tallySet), rewards, endRun, victory, Arena waves
     world/turn.js        endTurn (the turn loop), resumePending, act (player input -> action), traps, stairs
     world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
     combat/allies.js     companion and thrall movement, targeting and attacks
@@ -95,7 +95,7 @@ That means:
 
 | Name | What it is | Saved as |
 | --- | --- | --- |
-| `META` | The player's profile: embers, unlocks, upgrades, heat, stats | `ld_meta` in localStorage |
+| `META` | The player's profile: unlocked heroes (`unlocked`), E options (`abUn`), relics (`relicsUnlocked`), `boons`, `modes` (arena, endless), feats and their best progress (`feats`, `prog`), heat, stats | `ld_meta` in localStorage |
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
@@ -134,6 +134,23 @@ Rules for state:
 
 Every description players see (`d` fields, log lines, notes) states the effect in plain words with
 the exact numbers. When a number changes, change the text in the same edit.
+
+## Unlocks (7.0)
+
+There is no meta currency. The hero never gets stronger between runs; feats widen the options.
+
+- `FEATS` entries carry `u` (what they unlock: `ab:id`, `relic:id`, `boon:id`, `mode:id`) and, for
+  counted goals, `p` (`{ k: tally key, n: target, cls: hero only, life: counts across runs }`).
+- Counted goals go through `tallySet(k, v)` / `tallyAdd(k)` in `world/run-end.js`, the one place
+  that checks them. Run counts live in `RUN.tally`; the best value per feat in `META.prog`.
+- `feat(id)` marks it done and calls `grant(u)`, which writes to the META lists above, shows an
+  "UNLOCKED" banner and records it in `RUN.newUnl` for the end-of-run screen.
+- Heroes are only freed from the Hollow King's cages (`k: 'cage'` items in the throne room; the
+  King's death sets `RUN.freeOpts`; `openFree`/`pickFree` in `ui/modals.js` save META at once).
+  All six free grants `mode:endless`; then the King gives a boss relic choice instead.
+- Endless Deep is `newRun(cls, 'endless')`: `RUN.endless` from the start, floor 10 is an endless
+  floor (no throne), bosses every fifth floor.
+- `fixMeta` re-grants every finished feat's unlock on load, so new unlocks reach old saves.
 
 ## Design rules
 

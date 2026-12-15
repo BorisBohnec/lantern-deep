@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '7.0',
+    t: 'The Freed',
+    l: [
+      '<b>Feats unlock things now.</b> Your hero never gets stronger between runs; your options widen instead. Feats unlock E abilities, relics, camp boons and modes. The camp Unlocks tab shows every feat, what it unlocks and your progress, and anything locked says which feat opens it.',
+      "<b>New heroes are caged in the Hollow King's throne room.</b> Each time you defeat him, free one. Once every hero is free, he gives a relic instead.",
+      '<b>The Endless Deep is its own mode at camp</b>, open once every hero is free: floors 1 to 9 as usual, then endless floors from floor 10. The Hollow King no longer offers it. The Arena opens when you first defeat him.',
+      '<b>Camp boons</b> (always on once unlocked): Insight, Second thoughts, Wider wares, Friendly haggler and Lorekeeper. New rare relics <b>Second wind</b> and <b>Kinship charm</b> replace those upgrades.',
+      'Cursed crown now gives +40% experience and gold. The Ember heart perk is gone.',
+      'Embers and the stat upgrades are gone: leftover embers and upgrade ranks are dropped. Heroes, abilities and relics you unlocked stay unlocked, bought boons stay, finished feats grant their new unlocks, and the Arena stays open if you have played it.'
+    ]
+  },
+  {
     v: '6.5',
     t: 'Guard and Glory',
     l: [

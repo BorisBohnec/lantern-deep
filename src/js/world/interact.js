@@ -1,4 +1,6 @@
 function itemName(o) {
+  if (o.k === 'cage')
+    return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Hollow King to free a prisoner.`;
   if (o.k === 'tomb') return 'A burning tomb. Every few turns it erupts and scorches the tiles around it.';
   if (o.k === 'brazier')
     return 'The Seal of Wrath: a brazier of black iron. Blast it: push a keg against it, or throw a bomb.';
@@ -57,6 +59,15 @@ function gainRelic(id, quiet) {
   if (id === 'troll') {
     P.hp += gainMhp(10);
   }
+  if (id === 'kinship')
+    for (const a of RUN.allies || [])
+      if (a.dead) continue;
+      else if (a.pet) petRestat(a);
+      else {
+        const g = Math.round(a.mhp * 0.3);
+        a.mhp += g;
+        a.hp += g;
+      }
   if (id === 'dragon') {
     P.hp += gainMhp(50);
     P.burn = 0;
@@ -85,12 +96,16 @@ function gainRelic(id, quiet) {
   }
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
-  if (RUN.relics.length >= 6) feat('relics6');
+  tallySet('relics', RUN.relics.length);
 }
 function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
-      o.v * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
+      o.v *
+        (P.perks.greed ? 1.5 : 1) *
+        (hasR('gchain') ? 1.75 : 1) *
+        (hasR('crown') ? 1.4 : 1) *
+        (1 + 0.25 * relN('idol'))
     );
     P.gold += v;
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
@@ -316,7 +331,7 @@ function openVault(sp, msg) {
   log(msg, 'gold');
 }
 function interact(o, dx, dy) {
-  if (o.k === 'tomb' || o.k === 'brazier') {
+  if (o.k === 'tomb' || o.k === 'brazier' || o.k === 'cage') {
     bump(P, dx, dy);
     log(itemName(o), 'info');
     return;

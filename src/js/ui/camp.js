@@ -24,7 +24,7 @@ function openHelp() {
 <p>Beat the Hollow King and he drops the <b>Key to Hell</b>. Claim your win, go on into the Endless Deep, or use the key: nine circles of Hell, each with its own rule (fog, gales, mud, rolling weights, wrath, burning tombs, thorns, false stairs, ice) and its own wild beasts, and then Satan. He sits behind a moat of fire and cannot be hurt until you break his three seals: walk the runes in order, push crates onto the plates, and blast the brazier. Then he comes down to fight. The Arena at camp is a quick mode: waves of monsters until you fall.</p>
 <p>Merchants carry healing flasks and three other kinds of goods (more with the Wider wares upgrade). <b>Restock</b> pays for fresh wares and relics, and costs more each time. A hooded <b>peddler</b> sometimes sells cursed relics: strong, with a real drawback, and they never come off.</p>
 <p>Running away is allowed: a monster chasing you tires and falls a step behind every few turns, so you can gain ground and break line of sight. Fast monsters still keep up. But hit a monster, in melee or from range, and then back away within 3 turns, and it lunges: a free step to close in and a swing at you. Hit-and-run costs you a hit; plain running does not. Stunned foes resist another stun for a few turns. Lava burns.</p>
-<p>When a run ends you keep its embers. Spend them at camp on upgrades, heroes and new relics for the pool. After your first win, curses let you raise the heat for bigger rewards.</p>
+<p>Your hero never grows stronger between runs. Feats unlock new abilities, relics, camp boons and modes (see the Unlocks tab at camp). New heroes are caged in the Hollow King's throne room: each time you defeat him, free one. After your first win, heat adds curses for a harder run.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -43,13 +43,12 @@ function campHTML() {
     active = RUN && RUN.active,
     st = META.stats;
   const head = S
-    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p><div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
-    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. What you buy here applies from your next run.' : 'Spend embers, choose a hero and your curses, then descend again.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
+    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
   const tabs = [
     ['heroes', 'Heroes'],
-    ['upgrades', 'Upgrades'],
+    ['unlocks', 'Unlocks'],
     ['relics', 'Relics'],
-    ['feats', 'Feats'],
     ['notes', 'Patch notes']
   ];
   let body = '';
@@ -70,39 +69,35 @@ function campHTML() {
           (META.bestWave && META.bestWave[k]
             ? `<span class="tag">Arena wave ${META.bestWave[k]}</span>`
             : '');
-        return `<button type="button" class="cls${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-cls="${k}" ${!un && META.embers < c.cost ? 'disabled' : ''} aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${un ? (sel ? '<span class="tag">Chosen</span>' : '') + best : `<span class="tag em-tag"><i class="emi"></i>Unlock for ${c.cost}</span>`}</button>`;
+        if (!un)
+          return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
+        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
       })
       .join('');
     const hm = META.heatMax || 0,
       hv = Math.min(META.heat || 0, hm);
     const cur = hm
-      ? `<h3>Heat</h3><div class="heatline"><button type="button" class="hb" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">-</button><b>Heat ${hv}</b><button type="button" class="hb" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button><span class="mute">${hv ? `Embers x${(1 + 0.15 * hv).toFixed(2)}.` : 'No curses.'} ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every heat level is open.'}</span></div><div class="curses">${CURSES.map(
+      ? `<h3>Heat</h3><div class="heatline"><button type="button" class="hb" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">-</button><b>Heat ${hv}</b><button type="button" class="hb" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button><span class="mute">${hv ? `${hv} curse${hv > 1 ? 's' : ''} active.` : 'No curses.'} ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every heat level is open.'}</span></div><div class="curses">${CURSES.map(
           (c, i) => {
             const on = i < hv,
               lock = i >= hm;
             return `<div class="cur${on ? ' on' : ''}${lock ? ' locked' : ''}"><b>${i + 1}. ${c.n}</b><span class="mute">${c.d}</span><span class="h">${lock ? 'Locked' : on ? 'Active' : 'Off at this heat'}</span></div>`;
           }
         ).join('')}</div>`
-      : `<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it and raises the ember reward.</p>`;
+      : `<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it.</p>`;
     body = `<div class="classes">${cls}</div>${loadoutHTML()}${cur}`;
-  } else if (campTab === 'upgrades') {
-    body = `<div class="ups">${UPS.map(u => {
-      const r = META.up[u.id] || 0,
-        max = u.costs.length,
-        c = u.costs[r];
-      return `<div class="up"><div><b>${u.n}</b><div class="mute">${u.d}</div></div><div class="pips" aria-label="Rank ${r} of ${max}">${u.costs.map((_, j) => `<span class="${j < r ? 'on' : ''}"></span>`).join('')}</div><button type="button" data-up="${u.id}" ${r >= max || META.embers < c || (u.req && !META.up[u.req]) ? 'disabled' : ''}>${r >= max ? 'Maxed' : u.req && !META.up[u.req] ? `Needs ${UPS.find(q => q.id === u.req).n}` : `<i class="emi"></i>${c}`}</button></div>`;
-    }).join('')}</div>`;
   } else if (campTab === 'relics') {
     const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
       nrm = RELICS.filter(r => !r.cursed).length;
     const tierList = t =>
       RELICS.filter(r => r.tier === t)
         .map(r => {
-          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0;
-          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<button type="button" data-unlock="${r.id}" ${META.embers < r.cost ? 'disabled' : ''}><i class="emi"></i>${r.cost}</button>`}</div>`;
+          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
+            f = featFor('relic:' + r.id);
+          return `<div class="rc t-${t}${un ? '' : ' locked'}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
         })
         .join('');
-    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Unlock more to widen the pool. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
+    body = `<p class="mute small">${open} of ${nrm} relics can appear in your runs. Feats unlock the rest. Most drops are common; rare ones shape a build; legendary ones are rare finds, often once a run if you are lucky. Commons and rares stack: each copy adds its effect again, up to the cap. When a tier has nothing left for you, you get gold instead.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold only by the hooded peddler. Strong, with a real drawback, and each one you carry makes the lords of Hell stronger.</p><div class="codex">${RELICS.filter(
       r => r.cursed
     )
       .map(
@@ -113,19 +108,12 @@ function campHTML() {
   } else if (campTab === 'notes') {
     body = `<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes first.</p>${notesHTML(true)}`;
   } else {
-    const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
-      done = FV.filter(f => META.feats[f.id]).length;
-    body = `<p class="mute small">${done} of ${FV.length} feats. Each pays out embers once.</p><div class="feats">${FV.map(
-      f => {
-        const d = !!META.feats[f.id];
-        return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}</div></div><span class="r">${d ? 'Done' : `<i class="emi"></i>${f.r}`}</span></div>`;
-      }
-    ).join('')}</div>`;
+    body = unlocksHTML();
   }
   const foot = active
     ? `<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-arena>Arena: survive the waves</button><button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
-  return `${head}<div class="bank"><i class="emi"></i><b class="px">${META.embers}</b><span class="mute">embers to spend. ${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
+    : `<button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
+  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function loadoutHTML() {
   const k = META.cls,
@@ -136,8 +124,8 @@ function loadoutHTML() {
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
-        cost = FLEXCOST[q];
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${!un && META.embers < cost ? 'disabled' : ''}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag em-tag"><i class="emi"></i>Unlock for ${cost}</span>`}</button>`;
+        f = featFor('ab:' + id);
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div>`;
 }
@@ -147,11 +135,7 @@ function chooseFlex(id) {
   if (!C) return;
   const q = C.flex.indexOf(id);
   if (q < 0) return;
-  if (q > 0 && (META.abUn || []).indexOf(id) < 0) {
-    if (META.embers < FLEXCOST[q]) return;
-    META.embers -= FLEXCOST[q];
-    META.abUn = (META.abUn || []).concat(id);
-  }
+  if (q > 0 && (META.abUn || []).indexOf(id) < 0) return;
   META.load = META.load || {};
   META.load[k] = id;
   saveMeta();
@@ -160,33 +144,43 @@ function chooseFlex(id) {
 function chooseClass(k) {
   const c = CLASSES[k];
   if (!c) return;
-  if (!META.unlocked[k]) {
-    if (META.embers < c.cost) return;
-    META.embers -= c.cost;
-    META.unlocked[k] = 1;
-  }
+  if (!META.unlocked[k]) return;
   META.cls = k;
   saveMeta();
   renderCamp();
 }
-function buyUp(id) {
-  const u = UPS.find(q => q.id === id);
-  if (!u) return;
-  const r = META.up[id] || 0;
-  if (r >= u.costs.length || META.embers < u.costs[r] || (u.req && !META.up[u.req])) return;
-  META.embers -= u.costs[r];
-  META.up[id] = r + 1;
-  saveMeta();
-  renderCamp();
+// Progress on a counted feat, " (7/12)", from the best run so far.
+function progTxt(f) {
+  if (!f || !f.p || META.feats[f.id]) return '';
+  const v = f.p.life
+    ? f.p.k === 'secrets'
+      ? META.stats.secrets | 0
+      : Object.keys(META.wonWith || {}).length
+    : META.prog && META.prog[f.id];
+  return v ? ` (${Math.min(v, f.p.n)}/${f.p.n})` : '';
 }
-function unlockRelic(id) {
-  if (RL[id] && RL[id].cursed) return;
-  const r = RL[id];
-  if (!r || r.start || META.relicsUnlocked.indexOf(id) >= 0 || META.embers < r.cost) return;
-  META.embers -= r.cost;
-  META.relicsUnlocked.push(id);
-  saveMeta();
-  renderCamp();
+// Camp tab: every feat with what it unlocks, plus the heroes still caged.
+function unlocksHTML() {
+  const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
+    done = FV.filter(f => META.feats[f.id]).length,
+    caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]);
+  const row = f => {
+    const d = !!META.feats[f.id];
+    return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}${progTxt(f)}</div></div><span class="r">${f.u ? unlockName(f.u) : 'Bragging rights'}${d ? '<br><span class="ok">Unlocked</span>' : ''}</span></div>`;
+  };
+  const grp = [
+    ['Abilities', f => f.u && f.u.startsWith('ab:')],
+    ['Relics', f => f.u && f.u.startsWith('relic:')],
+    ['Camp boons', f => f.u && f.u.startsWith('boon:')],
+    ['Modes', f => f.u && f.u.startsWith('mode:')],
+    ['Bragging rights', f => !f.u]
+  ];
+  return `<p class="mute small">${done} of ${FV.length} feats done. Feats unlock new abilities, relics, boons and modes; your hero never gets stronger between runs, only your options widen.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+    .map(([n, t]) => {
+      const L = FV.filter(t);
+      return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
+    })
+    .join('')}<p class="mute small">The Endless Deep opens once every hero is free.</p>`;
 }
 card.addEventListener('click', e => {
   if (armed()) {
@@ -206,6 +200,7 @@ card.addEventListener('click', e => {
   else if ('kin' in ds) pickKin(+ds.kin);
   else if ('sub' in ds) pickSub(+ds.sub);
   else if ('relic' in ds) pickRelic(+ds.relic);
+  else if ('free' in ds) pickFree(+ds.free);
   else if ('reroll' in ds) {
     if (RUN.rerolls > 0) {
       RUN.rerolls--;
@@ -225,8 +220,6 @@ card.addEventListener('click', e => {
     card.scrollTop = 0;
   } else if ('cls' in ds) chooseClass(ds.cls);
   else if ('flex' in ds) chooseFlex(ds.flex);
-  else if ('up' in ds) buyUp(ds.up);
-  else if ('unlock' in ds) unlockRelic(ds.unlock);
   else if ('heat' in ds) {
     META.heat = clamp((META.heat || 0) + +ds.heat, 0, META.heatMax || 0);
     saveMeta();
@@ -236,6 +229,7 @@ card.addEventListener('click', e => {
     $('#modal').hidden = true;
     newRun(META.cls);
   } else if ('arena' in ds) {
+    if (!modeOpen('arena')) return;
     modal = null;
     $('#modal').hidden = true;
     newRun(META.cls, 'arena');
@@ -245,11 +239,10 @@ card.addEventListener('click', e => {
     $('#modal').hidden = true;
     endRun('win');
   } else if ('endless' in ds) {
-    RUN.pendingWin = 0;
-    RUN.endless = 1;
-    closeModal();
-    log('A stair spirals down beneath the throne, into the Endless Deep.', 'gold');
-    saveRun();
+    if (!modeOpen('endless') || (RUN && RUN.active)) return;
+    modal = null;
+    $('#modal').hidden = true;
+    newRun(META.cls, 'endless');
   } else if ('hell' in ds) {
     RUN.pendingWin = 0;
     RUN.route = 'hell';

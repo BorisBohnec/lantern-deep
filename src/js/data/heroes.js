@@ -10,7 +10,6 @@ const CLASSES = {
     abs: ['bash', 'charge'],
     sig: 'bash',
     flex: ['charge', 'stance', 'hook'],
-    cost: 0,
     pas: 'Bulwark: +1 attack for every 2 points of defense.'
   },
   rogue: {
@@ -24,7 +23,6 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    cost: 80,
     pas: 'Backstab: hits on stunned foes, or foes that have not noticed you, are always critical. Keen eyes: you always spot traps next to you.'
   },
   pyro: {
@@ -38,7 +36,6 @@ const CLASSES = {
     abs: ['missile', 'ball'],
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
-    cost: 150,
     sp: 7,
     pas: 'Mana: 4 at level 1 and one more every third level. Magic missile costs 1, Fireball 2. When you run dry, mana trickles back: 1 every 10 turns. It refills on new floors and at fountains, and you gain one on level-up and for every elite slain. Spell power grows by 2 each level.'
   },
@@ -53,7 +50,6 @@ const CLASSES = {
     abs: ['whirl', 'leap'],
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
-    cost: 200,
     pas: 'Rage: every turn you take damage gives +1 attack, up to +10. After 3 turns without dealing or taking damage, rage fades by 1 each turn.'
   },
   necro: {
@@ -67,7 +63,6 @@ const CLASSES = {
     abs: ['raise', 'merge'],
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
-    cost: 250,
     sp: 6,
     pas: 'Raise dead uses bone charges: 4 a floor, refilled on new floors and at fountains, +1 on level-up and when you slay an elite. A risen thrall is as strong as the foe it was. Command four at most. Thralls chase whatever you hit until it dies, and you can send them to guard a spot. Blasts and traps hurt them. Each thrall gives you +1 defense (up to 2), and each slain thrall heals you for 3. Spell power grows by 1 each level.'
   },
@@ -82,7 +77,6 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'snare'],
-    cost: 300,
     pas: 'Starts alone: tame your first companion from a weakened beast. Your companion grows as you level and can share your tile to fight beside you in corridors. If it falls, Tame its remains to bring it back weaker. A blow that would kill a tameable beast next to you leaves it cowering for one turn so you can Tame it. Your hits deal 25% more to foes next to your companion.'
   }
 };
@@ -734,7 +728,6 @@ const PERKS = [
     }
   },
   { id: 'last', n: 'Last stand', d: 'Once this run, survive a killing blow with 1 health.', max: 1 },
-  { id: 'ember', n: 'Ember heart', d: '+30% embers earned this run.', max: 1 },
   {
     id: 'wbast',
     cls: 'knight',

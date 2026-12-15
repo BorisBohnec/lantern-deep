@@ -206,7 +206,6 @@ function satanDown(m) {
       addBurst(o.x, o.y, '#ff6a3a', 8);
     }
   });
-  RUN.emb += (100 + 20 * RUN.heat) * emMult();
   META.stats.hellWins = (META.stats.hellWins || 0) + 1;
   saveMeta();
   banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');

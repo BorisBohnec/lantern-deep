@@ -1,19 +1,84 @@
+/* ---------- feats and unlocks ---------- */
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena, endless).
+const ROLE = {
+  knight: 'Tank',
+  rogue: 'Crits and stealth',
+  pyro: 'Spells',
+  berserker: 'Rage',
+  necro: 'Undead army',
+  tamer: 'Beasts'
+};
+const boon = id => !!(META.boons && META.boons[id]);
+const modeOpen = id => !!(META.modes && META.modes[id]);
+const featFor = u => FEATS.find(f => f.u === u);
+function unlockName(u) {
+  const [k, id] = String(u).split(':');
+  if (k === 'hero') return CLASSES[id] ? CLASSES[id].n : id;
+  if (k === 'ab') {
+    const c = Object.keys(CLASSES).find(c => CLASSES[c].flex.indexOf(id) >= 0);
+    return `${baseAb(id).n}${c ? ` (${CLASSES[c].n})` : ''}`;
+  }
+  if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
+  if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
+  if (k === 'mode') return id === 'arena' ? 'The Arena' : 'The Endless Deep';
+  return u;
+}
+function hasUnl(u) {
+  const [k, id] = String(u).split(':');
+  if (k === 'hero') return !!META.unlocked[id];
+  if (k === 'ab') return (META.abUn || []).indexOf(id) >= 0;
+  if (k === 'relic') return (META.relicsUnlocked || []).indexOf(id) >= 0;
+  if (k === 'boon') return boon(id);
+  if (k === 'mode') return modeOpen(id);
+  return false;
+}
+// Unlock something for good. quiet: no banner (save migration).
+function grant(u, quiet) {
+  if (!u || hasUnl(u)) return false;
+  const [k, id] = u.split(':');
+  if (k === 'hero') META.unlocked[id] = 1;
+  else if (k === 'ab') META.abUn = (META.abUn || []).concat(id);
+  else if (k === 'relic') META.relicsUnlocked = (META.relicsUnlocked || []).concat(id);
+  else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
+  else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
+  else return false;
+  if (k === 'hero' && Object.keys(CLASSES).every(c => META.unlocked[c])) grant('mode:endless', quiet);
+  if (!quiet && RUN) {
+    RUN.newUnl = (RUN.newUnl || []).concat(u);
+    banner('UNLOCKED', unlockName(u), '#ffd166');
+    log(`Unlocked: ${unlockName(u)}.`, 'gold');
+  }
+  return true;
+}
 function feat(id) {
   if (META.feats[id]) return;
   const F = FEATS.find(q => q.id === id);
   if (!F) return;
   META.feats[id] = 1;
-  META.embers += F.r;
   if (RUN) {
     RUN.newFeats = (RUN.newFeats || []).concat(id);
-    log(`Feat: ${F.n}. +${F.r} embers.`, 'gold');
+    log(`Feat: ${F.n}.`, 'gold');
   }
+  if (F.u) grant(F.u);
   saveMeta();
 }
+// Counted goals live here and only here: raise a tally, keep the best in META.prog, award the feat.
+function tallySet(k, v) {
+  if (!RUN || !P || RUN.mode === 'tutorial') return;
+  RUN.tally = RUN.tally || {};
+  if (!(v > (RUN.tally[k] || 0))) return;
+  RUN.tally[k] = v;
+  for (const F of FEATS) {
+    if (!F.p || F.p.k !== k || META.feats[F.id] || (F.p.cls && F.p.cls !== P.cls)) continue;
+    META.prog = META.prog || {};
+    if (v > (META.prog[F.id] || 0)) META.prog[F.id] = Math.min(v, F.p.n);
+    if (v >= F.p.n) feat(F.id);
+  }
+}
+const tallyAdd = (k, n) => tallySet(k, ((RUN && RUN.tally && RUN.tally[k]) || 0) + (n || 1));
 function winRewards() {
   if (RUN.won) return;
   RUN.won = 1;
-  RUN.emb += (30 + 10 * RUN.heat) * emMult();
   META.stats.wins++;
   RUN.firstWin = !META.cursesOpen;
   META.cursesOpen = 1;
@@ -24,7 +89,7 @@ function winRewards() {
   META.wonWith[P.cls] = 1;
   META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.heat);
   feat('win');
-  if (Object.keys(CLASSES).every(k => META.wonWith[k])) feat('allwin');
+  tallySet('wins', Object.keys(CLASSES).filter(k => META.wonWith[k]).length);
   if (RUN.heat >= 5) feat('heat5');
   if (RUN.heat >= 10) feat('heat10');
   if (RUN.heat >= 3) feat('heat16');
@@ -41,10 +106,8 @@ function endRun(kind, cause) {
   cancelWalk();
   cancelAim();
   if (kind === 'win') winRewards();
-  const e = Math.round(RUN.emb),
-    arena = RUN.mode === 'arena';
+  const arena = RUN.mode === 'arena';
   RUN.active = 0;
-  META.embers += e;
   META.stats.runs++;
   META.stats.kills += RUN.kills;
   if (!arena) META.stats.best = Math.max(META.stats.best, RUN.floor);
@@ -52,7 +115,7 @@ function endRun(kind, cause) {
     META.bestWave = Object.assign({}, META.bestWave);
     META.bestWave[P.cls] = Math.max(META.bestWave[P.cls] || 0, RUN.wave);
   }
-  if (RUN.floor > 10 && !arena && RUN.route !== 'hell')
+  if (RUN.endless && !arena && RUN.route !== 'hell')
     META.bestEndless = Math.max(META.bestEndless || 0, RUN.floor);
   if (RUN.route === 'hell' && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
   let title, line;
@@ -67,10 +130,10 @@ function endRun(kind, cause) {
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'win') {
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse and raises the ember reward' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
-    line = `Run abandoned on floor ${RUN.floor}. You keep the embers you earned.`;
+    line = `Run abandoned on floor ${RUN.floor}.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
@@ -81,21 +144,24 @@ function endRun(kind, cause) {
   } else if (RUN.won) {
     title = `Lost on endless floor ${RUN.floor}`;
     line = `You beat the Hollow King, then went on into the Endless Deep. ${cause} on floor ${RUN.floor}. Your win still counts.`;
+  } else if (RUN.endless) {
+    title = `Lost on floor ${RUN.floor} of the Endless Deep`;
+    line = `${cause} after ${RUN.turn} turns. Your best: floor ${META.bestEndless}.`;
   } else {
     title = `Fallen on floor ${RUN.floor}`;
-    line = `${cause} after ${RUN.turn} turns. The embers you earned are yours to keep.`;
+    line = `${cause} after ${RUN.turn} turns.`;
   }
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
+    unl: (RUN.newUnl || []).map(unlockName),
     items: [
       arena ? ['Wave', RUN.wave] : ['Floor', RUN.floor],
       ['Level', P.lvl],
       ['Slain', RUN.kills],
       ['Relics', RUN.relics.length],
-      ['Ripostes', RUN.ripN | 0],
-      ['Embers', `+${e}`]
+      ['Ripostes', RUN.ripN | 0]
     ]
   };
   log(
@@ -123,7 +189,7 @@ function endRun(kind, cause) {
 function openVictory() {
   openModal(
     'victory',
-    `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hourglass')}" alt=""><div><b>The Endless Deep</b><div class="mute">Floors that never end and only grow crueler, with a guardian every fifth floor and a merchant every third.</div></div><button type="button" data-endless>Descend</button></div><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
+    `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
 }
 function spawnWave() {
@@ -131,9 +197,8 @@ function spawnWave() {
   RUN.gap = 0;
   RUN.waveT = 0;
   if (w > 1) {
-    RUN.emb += (2 + Math.floor(w / 5)) * emMult();
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(3, null, { boss: 1 });
+      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');
@@ -211,6 +276,5 @@ function spawnWave() {
     .forEach(m => makeElite(m, w >= 12 ? 2 : 1));
   fresh.forEach(m => addBurst(m.x, m.y, '#c8a060', 6));
   log(`Wave ${w}${w % 10 === 0 ? ': a guardian enters the pit!' : ''}.`, 'bad');
-  if (w >= 10) feat('arena10');
-  if (w >= 20) feat('arena20');
+  tallySet('wave', w);
 }

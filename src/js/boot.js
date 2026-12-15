@@ -19,7 +19,7 @@ function boot() {
   }
   if (oldRun)
     log(
-      'Lantern Deep has changed a lot. Your old run could not carry over, but your embers, upgrades and heroes did.',
+      'Lantern Deep has changed a lot. Your old run could not carry over, but your heroes and unlocks did.',
       'gold'
     );
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
@@ -72,6 +72,8 @@ if (TESTMODE)
     makePetT: makePet,
     damageMonT: damageMon,
     hidPT: () => hidP(),
+    tallyAddT: tallyAdd,
+    grantT: grant,
     offerRelicsT: offerRelics,
     RELICST: () => RELICS,
     relNT: relN,

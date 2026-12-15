@@ -131,7 +131,7 @@ function hurtP(d, src, kind) {
   P.hp -= d;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b');
   P._flash = now();
-  if (META.up.wind && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
+  if (hasR('wind') && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
     P.windUsed = 1;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
@@ -210,6 +210,7 @@ function stunMon(m, n) {
   if (MON[m.t].boss) n = 1;
   m.stun = Math.max(m.stun || 0, n);
   m.sres = MON[m.t].boss ? 8 : 4;
+  if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
@@ -249,6 +250,8 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  m._lk = kind;
+  if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
@@ -370,6 +373,16 @@ function killMon(m) {
   m.hp = 0;
   RUN.kills++;
   RUN.floorKills = (RUN.floorKills || 0) + 1;
+  if (!m.sum || m.wave <= 4) {
+    tallySet('floorK', RUN.floorKills);
+    if (m._lk === 'ability' || m._lk === 'spell' || m._lk === 'fire') tallyAdd('abilK');
+    if (m.mark >= RUN.turn && P.cls === 'rogue') tallyAdd('mark');
+    if (m.fbK >= RUN.turn && m.fbId) {
+      RUN.fbKs = RUN.fbKs || {};
+      RUN.fbKs[m.fbId] = (RUN.fbKs[m.fbId] | 0) + 1;
+      tallySet('ball', RUN.fbKs[m.fbId]);
+    }
+  }
   addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
   if (
     P.cls === 'pyro' &&
@@ -388,7 +401,7 @@ function killMon(m) {
   }
   if (el && !m.norew) {
     RUN.elites++;
-    if (RUN.elites >= 12) feat('elites');
+    tallySet('elites', RUN.elites);
     if (usesCh() && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y, '+1 charge', P.cls === 'necro' ? '#a8e070' : '#ff9f5a');
@@ -532,7 +545,6 @@ function killMon(m) {
     RUN.noXpTold = 1;
     log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
   }
-  if (!m.sum) RUN.emb += (B.xp / 14) * (el ? 2 : 1) * emMult();
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
@@ -552,7 +564,7 @@ function bossDown(m) {
   const B = MON[m.t];
   FX.shake = 12;
   gainXP(B.xp);
-  RUN.emb += (B.xp / 4) * emMult();
+  if (P.hp < P.mhp * 0.15) feat('lowboss');
   if (m.t === 'king') {
     log('The Hollow King crumbles to dust. His guards fall with him.', 'good');
     RUN.mons.forEach(o => {
@@ -568,6 +580,13 @@ function bossDown(m) {
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
     log('A key of black iron, hot as a coal, falls from his ribs: the Key to Hell.', 'gold');
+    // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
+    const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
+    if (caged.length) RUN.freeOpts = caged;
+    else {
+      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      if (ids.length) RUN.relicOpts = ids;
+    }
     return;
   }
   if (m.t === 'satan') {
@@ -576,8 +595,9 @@ function bossDown(m) {
   }
   RUN.bossAlive = 0;
   feat(m.t);
+  if (m.t === 'tyrant') feat('tyr_' + P.cls);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(META.up.lore ? 4 : 3, null, { boss: 1 });
+  const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
@@ -585,7 +605,7 @@ function bossDown(m) {
   }
 }
 function gainXP(n) {
-  P.xp += Math.round(n * (1 + 0.1 * (META.up.study || 0)) * (hasR('horde') ? 1.3 : 1));
+  P.xp += Math.round(n * (hasR('horde') ? 1.3 : 1) * (hasR('crown') ? 1.4 : 1));
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
     P.lvl++;

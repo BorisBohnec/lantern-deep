@@ -254,9 +254,11 @@ function where() {
           ? hellC() >= 10
             ? 'The Pit'
             : `Circle ${hellC()} of 9`
-          : RUN.floor > 10
+          : RUN.endless && RUN.floor >= 10
             ? `Endless floor ${RUN.floor}`
-            : `Floor ${RUN.floor} of 10`;
+            : RUN.endless
+              ? `Floor ${RUN.floor}, the Endless Deep`
+              : `Floor ${RUN.floor} of 10`;
 }
 function renderUI() {
   if (!RUN || !P) return;
@@ -295,7 +297,7 @@ function renderUI() {
     ['Dodge', pct(dodgeP())]
   ];
   if (P.sp) stats.push(['Spell power', spP()]);
-  stats.push(['Gold', P.gold], ['Embers', Math.floor(RUN.emb)]);
+  stats.push(['Gold', P.gold]);
   $('#stats').innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],

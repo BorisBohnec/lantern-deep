@@ -92,6 +92,9 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'relic' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickRelic(+key - 1);
+    } else if (modal === 'free' && /^[1-5]$/.test(key)) {
+      e.preventDefault();
+      pickFree(+key - 1);
     } else if (modal === 'sub' && /^[1-2]$/.test(key)) {
       e.preventDefault();
       pickSub(+key - 1);
