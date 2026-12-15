@@ -24,7 +24,7 @@ const MON = {
     lob: 'line',
     lr: 5,
     lcd: 3,
-    note: 'Hurls bone spears into the 3 tiles in front of you, toward it. They land after your next move: wait, or step sideways'
+    note: 'Hurls bone spears into the 3 tiles in front of you, toward it. They land after your next move. Sometimes your own tile too: step sideways to be safe'
   },
   puffcap: {
     n: 'Puffcap',
@@ -36,7 +36,7 @@ const MON = {
     lob: 'wall',
     lr: 5,
     lcd: 3,
-    note: 'Lobs a spore cloud onto the 3 tiles across your path toward it. It bursts after your next move and poisons'
+    note: 'Lobs a spore cloud onto the 3 tiles across your path toward it. It bursts after your next move and poisons. Sometimes it covers your tile too'
   },
   sapper: {
     n: 'Goblin sapper',
@@ -48,7 +48,7 @@ const MON = {
     lob: 'pair',
     lr: 6,
     lcd: 3,
-    note: 'Throws bombs onto the 2 tiles you would step into walking at it. They blow after your next move'
+    note: 'Throws bombs onto the 2 tiles you would step into walking at it. They blow after your next move. Sometimes one lands on you too'
   },
   slime: { n: 'Slime', hp: 10, atk: 2, def: 0, xp: 4, sp: 75, split: 1, note: 'Splits when struck' },
   spider: { n: 'Cave spider', hp: 8, atk: 3, def: 1, xp: 6, sp: 100, poison: 3, note: 'Its bite poisons' },
@@ -176,7 +176,7 @@ const MON = {
     lob: 'wall',
     lr: 5,
     lcd: 4,
-    note: 'Slow. Spews bile across your path: it lands after your next move and poisons'
+    note: 'Slow. Spews bile across your path, sometimes onto you too: it lands after your next move and poisons'
   },
   hoarder: {
     n: 'Hoarder',

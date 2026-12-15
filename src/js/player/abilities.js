@@ -859,13 +859,24 @@ function cast(id, t) {
           ex++;
         }
       });
-      if (ex) {
+      // Any kill (by the hit itself or an execution) refunds Execute, but only once in a row:
+      // a refunded Execute always goes on cooldown, whatever it kills.
+      const kills = adj.filter(m => m.dead).length;
+      if (ex) FX.shake = 10;
+      if (kills && !P.exRe) {
         castRefund = true;
-        FX.shake = 10;
+        P.exRe = 1;
         log(
-          ex > 1 ? `${ex} executions! Shield bash is ready again.` : 'Execution! Shield bash is ready again.',
+          ex > 1
+            ? `${ex} executions! Execute is ready again.`
+            : ex
+              ? 'Execution! Execute is ready again.'
+              : 'A kill! Execute is ready again.',
           'good'
         );
+      } else {
+        P.exRe = 0;
+        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good');
       }
     } else
       adj.forEach(m => {

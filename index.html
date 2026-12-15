@@ -2788,7 +2788,7 @@ const MON = {
     lob: 'line',
     lr: 5,
     lcd: 3,
-    note: 'Hurls bone spears into the 3 tiles in front of you, toward it. They land after your next move: wait, or step sideways'
+    note: 'Hurls bone spears into the 3 tiles in front of you, toward it. They land after your next move. Sometimes your own tile too: step sideways to be safe'
   },
   puffcap: {
     n: 'Puffcap',
@@ -2800,7 +2800,7 @@ const MON = {
     lob: 'wall',
     lr: 5,
     lcd: 3,
-    note: 'Lobs a spore cloud onto the 3 tiles across your path toward it. It bursts after your next move and poisons'
+    note: 'Lobs a spore cloud onto the 3 tiles across your path toward it. It bursts after your next move and poisons. Sometimes it covers your tile too'
   },
   sapper: {
     n: 'Goblin sapper',
@@ -2812,7 +2812,7 @@ const MON = {
     lob: 'pair',
     lr: 6,
     lcd: 3,
-    note: 'Throws bombs onto the 2 tiles you would step into walking at it. They blow after your next move'
+    note: 'Throws bombs onto the 2 tiles you would step into walking at it. They blow after your next move. Sometimes one lands on you too'
   },
   slime: { n: 'Slime', hp: 10, atk: 2, def: 0, xp: 4, sp: 75, split: 1, note: 'Splits when struck' },
   spider: { n: 'Cave spider', hp: 8, atk: 3, def: 1, xp: 6, sp: 100, poison: 3, note: 'Its bite poisons' },
@@ -2940,7 +2940,7 @@ const MON = {
     lob: 'wall',
     lr: 5,
     lcd: 4,
-    note: 'Slow. Spews bile across your path: it lands after your next move and poisons'
+    note: 'Slow. Spews bile across your path, sometimes onto you too: it lands after your next move and poisons'
   },
   hoarder: {
     n: 'Hoarder',
@@ -3620,7 +3620,7 @@ const ABIL = {
   },
   stance: {
     n: 'Iron stance',
-    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash recharges twice as fast. Use it again to drop the stance.',
+    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
     cd: 1,
     tg: 'none'
   },
@@ -3700,7 +3700,7 @@ const SUBS = {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
-      d: 'Shield bash stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot, and every execution makes Shield bash ready again, so you can chain through a weakened pack. Bosses cannot be executed.',
+      d: 'Shield bash becomes Execute: it stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot. If Execute kills anything, it is ready again at once, but only once: the next use always goes on cooldown. Bosses cannot be executed.',
       pairs: 'Chain hook: pull a wounded foe in, then execute it'
     }
   ],
@@ -3798,7 +3798,8 @@ const SUBAB = {
   },
   exec: {
     bash: {
-      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot, and any execution makes Shield bash ready again. Bosses cannot be executed.'
+      n: 'Execute',
+      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot (not bosses). If this kills anything, Execute is ready again at once, but only once: the next use always goes on cooldown.'
     }
   },
   assassin: {
@@ -4087,7 +4088,7 @@ const PERKS = [
       p.dodge += 0.08;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 2 whenever you slay a foe.', max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 2 damage.', max: 3 },
   {
     id: 'regen',
@@ -4154,7 +4155,7 @@ const PERKS = [
     cls: 'knight',
     sub: 'exec',
     n: 'Headsman',
-    d: 'Shield bash executes foes below 40% health instead of 30%.',
+    d: 'Execute kills foes below 40% health instead of 30%.',
     max: 1
   },
   { id: 'sblock', cls: 'knight', n: 'Shield block', d: '20% chance to fully block an enemy attack.', max: 1 },
@@ -5492,7 +5493,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '6.3';
+const GAMEVER = '6.4';
 function freshMeta() {
   return {
     v: 2,
@@ -9898,7 +9899,7 @@ function killMon(m) {
   }
   if (!m.sum) RUN.emb += (B.xp / 14) * (el ? 2 : 1) * emMult();
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
-  if (sumK && P.perks.blood) healP(2 * P.perks.blood);
+  if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
@@ -10159,6 +10160,9 @@ function lobAt(m) {
     }
   }
   if (!pts.length) return false;
+  // About a third of the time the throw also covers the tile you stand on, so waiting is not always safe.
+  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(P.x, P.y)] !== 3;
+  if (onYou) pts.unshift({ x: P.x, y: P.y });
   m.cd = B.lcd;
   if (ddx) m.face = ddx > 0 ? -1 : 1;
   bump(m, -Math.sign(ddx), -Math.sign(ddy));
@@ -10180,11 +10184,11 @@ function lobAt(m) {
   });
   if (vis[I(m.x, m.y)])
     log(
-      B.lob === 'line'
-        ? `${cap(nm(m))} hurls bone spears into your path.`
+      (B.lob === 'line'
+        ? `${cap(nm(m))} hurls bone spears into your path`
         : B.lob === 'pair'
-          ? `${cap(nm(m))} lobs a bomb where you are about to step.`
-          : `${cap(nm(m))} puffs a spore cloud across your path.`,
+          ? `${cap(nm(m))} lobs a bomb where you are about to step`
+          : `${cap(nm(m))} puffs a spore cloud across your path`) + (onYou ? ', and onto you. Move!' : '.'),
       'bad'
     );
   return true;
@@ -12905,13 +12909,24 @@ function cast(id, t) {
           ex++;
         }
       });
-      if (ex) {
+      // Any kill (by the hit itself or an execution) refunds Execute, but only once in a row:
+      // a refunded Execute always goes on cooldown, whatever it kills.
+      const kills = adj.filter(m => m.dead).length;
+      if (ex) FX.shake = 10;
+      if (kills && !P.exRe) {
         castRefund = true;
-        FX.shake = 10;
+        P.exRe = 1;
         log(
-          ex > 1 ? `${ex} executions! Shield bash is ready again.` : 'Execution! Shield bash is ready again.',
+          ex > 1
+            ? `${ex} executions! Execute is ready again.`
+            : ex
+              ? 'Execution! Execute is ready again.'
+              : 'A kill! Execute is ready again.',
           'good'
         );
+      } else {
+        P.exRe = 0;
+        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good');
       }
     } else
       adj.forEach(m => {
@@ -14636,6 +14651,15 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '6.4',
+    t: 'The Headsman',
+    l: [
+      '<b>Executioner</b>: Shield bash is now called <b>Execute</b>. Any kill with it makes it ready again, not only an execution (it used to miss most resets, because a hit that killed outright did not count). It resets only once in a row: the refunded Execute always goes on cooldown, whatever it kills.',
+      '<b>Bone lancers, puffcaps, goblin sappers and gluttons</b> now sometimes aim at the tile you stand on as well, so waiting is not always safe. Watch the marked ground.',
+      '<b>Bloodthirst</b> heals 1 per rank on a kill (was 2).'
+    ]
+  },
   {
     v: '6.3',
     t: 'Knives in the Dark',

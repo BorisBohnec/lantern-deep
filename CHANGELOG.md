@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 6.4: The Headsman
+
+- **Executioner**: Shield bash is now called **Execute**. Any kill with it makes it ready again, not only an execution (it used to miss most resets, because a hit that killed outright did not count). It resets only once in a row: the refunded Execute always goes on cooldown, whatever it kills.
+- **Bone lancers, puffcaps, goblin sappers and gluttons** now sometimes aim at the tile you stand on as well, so waiting is not always safe. Watch the marked ground.
+- **Bloodthirst** heals 1 per rank on a kill (was 2).
+
 ## Version 6.3: Knives in the Dark
 
 - **Rogue, Mark**: marking a foe now takes a turn. The mark bonus is extra damage on top of everything else, criticals included: an Assassin's critical on a marked foe deals 4x.

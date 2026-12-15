@@ -213,7 +213,7 @@ const ABIL = {
   },
   stance: {
     n: 'Iron stance',
-    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash recharges twice as fast. Use it again to drop the stance.',
+    d: 'Toggle, takes no time. You block 60% of every melee hit (at least 1) and the attacker takes what you blocked. While you hold it, foes get 2 turns for every step you take, and Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
     cd: 1,
     tg: 'none'
   },
@@ -293,7 +293,7 @@ const SUBS = {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
-      d: 'Shield bash stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot, and every execution makes Shield bash ready again, so you can chain through a weakened pack. Bosses cannot be executed.',
+      d: 'Shield bash becomes Execute: it stops stunning and hits for 2.5x. A foe it leaves below 30% health is executed on the spot. If Execute kills anything, it is ready again at once, but only once: the next use always goes on cooldown. Bosses cannot be executed.',
       pairs: 'Chain hook: pull a wounded foe in, then execute it'
     }
   ],
@@ -391,7 +391,8 @@ const SUBAB = {
   },
   exec: {
     bash: {
-      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot, and any execution makes Shield bash ready again. Bosses cannot be executed.'
+      n: 'Execute',
+      d: 'Hit every adjacent foe for 2.5x damage, no stun. A foe left below 30% health is executed on the spot (not bosses). If this kills anything, Execute is ready again at once, but only once: the next use always goes on cooldown.'
     }
   },
   assassin: {
@@ -680,7 +681,7 @@ const PERKS = [
       p.dodge += 0.08;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 2 whenever you slay a foe.', max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 2 damage.', max: 3 },
   {
     id: 'regen',
@@ -747,7 +748,7 @@ const PERKS = [
     cls: 'knight',
     sub: 'exec',
     n: 'Headsman',
-    d: 'Shield bash executes foes below 40% health instead of 30%.',
+    d: 'Execute kills foes below 40% health instead of 30%.',
     max: 1
   },
   { id: 'sblock', cls: 'knight', n: 'Shield block', d: '20% chance to fully block an enemy attack.', max: 1 },

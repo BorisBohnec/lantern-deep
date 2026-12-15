@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '6.4',
+    t: 'The Headsman',
+    l: [
+      '<b>Executioner</b>: Shield bash is now called <b>Execute</b>. Any kill with it makes it ready again, not only an execution (it used to miss most resets, because a hit that killed outright did not count). It resets only once in a row: the refunded Execute always goes on cooldown, whatever it kills.',
+      '<b>Bone lancers, puffcaps, goblin sappers and gluttons</b> now sometimes aim at the tile you stand on as well, so waiting is not always safe. Watch the marked ground.',
+      '<b>Bloodthirst</b> heals 1 per rank on a kill (was 2).'
+    ]
+  },
+  {
     v: '6.3',
     t: 'Knives in the Dark',
     l: [

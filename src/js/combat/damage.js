@@ -451,7 +451,7 @@ function killMon(m) {
   }
   if (!m.sum) RUN.emb += (B.xp / 14) * (el ? 2 : 1) * emMult();
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
-  if (sumK && P.perks.blood) healP(2 * P.perks.blood);
+  if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
@@ -712,6 +712,9 @@ function lobAt(m) {
     }
   }
   if (!pts.length) return false;
+  // About a third of the time the throw also covers the tile you stand on, so waiting is not always safe.
+  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(P.x, P.y)] !== 3;
+  if (onYou) pts.unshift({ x: P.x, y: P.y });
   m.cd = B.lcd;
   if (ddx) m.face = ddx > 0 ? -1 : 1;
   bump(m, -Math.sign(ddx), -Math.sign(ddy));
@@ -733,11 +736,11 @@ function lobAt(m) {
   });
   if (vis[I(m.x, m.y)])
     log(
-      B.lob === 'line'
-        ? `${cap(nm(m))} hurls bone spears into your path.`
+      (B.lob === 'line'
+        ? `${cap(nm(m))} hurls bone spears into your path`
         : B.lob === 'pair'
-          ? `${cap(nm(m))} lobs a bomb where you are about to step.`
-          : `${cap(nm(m))} puffs a spore cloud across your path.`,
+          ? `${cap(nm(m))} lobs a bomb where you are about to step`
+          : `${cap(nm(m))} puffs a spore cloud across your path`) + (onYou ? ', and onto you. Move!' : '.'),
       'bad'
     );
   return true;
