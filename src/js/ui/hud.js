@@ -5,14 +5,26 @@ function log(t, c) {
   if (RUN.log.length > 30) RUN.log.shift();
   renderLog();
 }
+// The whole recent log (the last 30 messages), opened by clicking or tapping the log.
+function openLog() {
+  if (!RUN || modal) return;
+  openModal(
+    'log',
+    `<h2>Log</h2><ol class="fulllog">${RUN.log
+      .slice()
+      .reverse()
+      .map(m => `<li class="${m.c || ''}">${attr(m.t)}</li>`)
+      .join('')}</ol><div class="foot"><button type="button" class="go" data-close>Close</button></div>`
+  );
+}
 function renderLog() {
-  const L = RUN ? RUN.log.slice(-5) : [];
+  const L = RUN ? RUN.log.slice(-3) : [];
   logEl.textContent = '';
   L.forEach((m, i) => {
     const li = document.createElement('li');
     li.textContent = m.t;
     if (m.c) li.className = m.c;
-    li.style.opacity = String(0.42 + 0.58 * ((i + 1) / L.length));
+    li.style.opacity = String(i === L.length - 1 ? 1 : i === L.length - 2 ? 0.7 : 0.45);
     logEl.appendChild(li);
   });
   const ml = $('#mlog');
@@ -238,7 +250,7 @@ function abState(slot) {
   const mx = abilCd(id) + 1;
   return {
     txt: cd ? `Recharging: ${cd} turn${cd > 1 ? 's' : ''}` : 'Ready',
-    short: cd ? `Ready in ${cd}` : 'Ready',
+    short: cd ? `${cd} turn${cd > 1 ? 's' : ''}` : '',
     fill: 100 * (1 - cd / mx),
     ready: !cd
   };
@@ -286,30 +298,38 @@ function renderUI() {
       cap = guardCap(),
       gb = $('#guardBar');
     $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
-    $('#guardTxt').textContent =
-      g >= cap ? `Riposte ready: +${g + 5 * relN('gauntlet')}` : `Guard ${g} / ${cap}`;
+    gb.title =
+      g >= cap
+        ? `Guard full: your next hit is a Riposte for +${g + 5 * relN('gauntlet')}.`
+        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. It drains out of combat.`;
     gb.classList.toggle('full', g >= cap);
   }
+  // Stats as an icon grid; the name is in the tooltip.
   const stats = [
-    ['Attack', atkP()],
-    ['Defense', defP()],
-    ['Critical', pct(critP())],
-    ['Dodge', pct(dodgeP())]
+    ['Attack', atkP(), 'sword'],
+    ['Defense', defP(), 'shield'],
+    ['Critical chance', pct(critP()), 'eye'],
+    ['Dodge chance', pct(dodgeP()), 'feather']
   ];
-  if (P.sp) stats.push(['Spell power', spP()]);
-  stats.push(['Gold', P.gold]);
-  $('#stats').innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  if (P.sp) stats.push(['Spell power', spP(), 'tome']);
+  stats.push(['Gold', P.gold, 'coin']);
+  $('#stats').innerHTML = stats
+    .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
+    .join('');
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],
       st = abState(slot),
       b = $('#ab' + slot);
-    b.title = fullD(A);
-    b.innerHTML = `<span class="n">${A.n}</span><span class="k">${slot ? 'E' : 'Q'}</span><span class="d">${A.d}</span><span class="cd">${st.txt}</span><i class="fill" style="width:${st.fill}%"></i>`;
+    b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
+    // Key, name and cooldown only; the shade drains as the ability recharges.
+    const cdt = st.short;
+    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
+    b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
   });
-  $('#abP').textContent = C.pas;
-  $('#abP').title = C.pasx || '';
+  $('#abP').title = C.pas + (C.pasx ? ' ' + C.pasx : '');
+  $('#abP').setAttribute('aria-label', 'Passive: ' + C.pas);
   paintSlots($('#pack'));
   $('#relics').innerHTML = RUN.relics.length
     ? relicIds()
@@ -317,11 +337,11 @@ function renderUI() {
           const r = RL[id],
             n = relN(id);
           return r
-            ? `<span class="rel t-${r.tier}" title="${r.n} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="">${r.n}${n > 1 ? `<b class="cnt">x${n}</b>` : ''}</span>`
+            ? `<span class="rel t-${r.tier}" tabindex="0" title="${attr(r.n)} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="${attr(r.n)}">${n > 1 ? `<b class="cnt">${n}</b>` : ''}</span>`
             : '';
         })
         .join('')
-    : '<span class="none">None yet. Guardians, elites, altars and locked chests hold them.</span>';
+    : '<span class="none">None yet.</span>';
   const pk = Object.entries(P.perks);
   $('#perks').innerHTML = pk.length
     ? pk
@@ -376,6 +396,7 @@ function renderUI() {
     );
   if (hasR('phoenix') && !P.phoenixUsed) st.push('<span class="tag">Phoenix ready</span>');
   if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
+  if ((P.guard || 0) >= guardCap()) st.push(`<span class="tag gold">Riposte ready</span>`);
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
@@ -430,6 +451,8 @@ function renderMobile() {
   $('#mhpF').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
   $('#mhpT').textContent = `${Math.max(0, P.hp)} / ${P.mhp}`;
   $('#mxpF').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
+  $('#mgdF').style.width = clamp((100 * (P.guard || 0)) / guardCap(), 0, 100) + '%';
+  $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
   const l = [
     `<span>Level <b>${P.lvl}</b></span>`,
     `<span>Attack <b>${atkP()}</b></span>`,
@@ -452,6 +475,7 @@ function renderMobile() {
     const A = ABIL[id],
       st = abState(slot),
       b = $('#mab' + slot);
+    b.title = `${A.n}: ${fullD(A)}`;
     b.innerHTML = `<span class="n">${A.n}</span><span class="cd">${st.short}</span><i class="fill" style="width:${st.fill}%"></i>`;
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);

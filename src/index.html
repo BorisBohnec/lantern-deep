@@ -10,6 +10,7 @@
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('ld_pad')==='right')document.body.classList.add('pad-right')}catch(e){}</script>
 <div id="app">
 <header>
 <h1>Lantern Deep</h1>
@@ -18,11 +19,12 @@
 <span class="sp"></span>
 <button id="campBtn" type="button">Camp</button>
 <button id="helpBtn" type="button">Help</button>
+<button id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.3-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 </header>
-<div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
+<div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Guard: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
 <div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
 <div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
-<div id="logbox"><ol id="log" aria-live="polite"></ol></div>
+<div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
 <ol id="mlog" aria-hidden="true"></ol>
 <div id="mctl">
 <div class="dpad">
@@ -38,17 +40,15 @@
 <button type="button" data-d="-1,0" aria-label="Move left">&#8592;</button><button type="button" data-wait class="w">Wait</button><button type="button" data-d="1,0" aria-label="Move right">&#8594;</button>
 <span></span><button type="button" data-d="0,1" aria-label="Move down">&#8595;</button><span></span>
 </div>
-<div class="hero"><img id="portrait" alt=""><div><div class="px" id="heroName">Knight</div><div class="mute" id="heroLvl">Level 1</div></div></div>
+<div class="hero"><img id="portrait" alt=""><div class="hn"><div class="px" id="heroName">Knight</div><div class="mute" id="heroLvl">Level 1</div></div><span id="abP" class="psvi" tabindex="0" role="img" aria-label="Passive"></span></div>
 <div class="bar hp"><span id="hpFill"></span><b id="hpTxt"></b></div>
+<div class="bar guard" id="guardBar"><span id="guardFill"></span></div>
 <div class="bar xp"><span id="xpFill"></span><b id="xpTxt"></b></div>
-<div class="bar guard" id="guardBar" title="Damage you avoid from enemy attacks (dodged, blocked by defense, soaked) fills your guard. Full, your next hit adds it as a Riposte. It drains out of combat."><span id="guardFill"></span><b id="guardTxt"></b></div>
 <dl class="stats" id="stats"></dl>
-<p class="lbl">Abilities</p>
-<div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div><p class="psv" id="abP"></p>
-<p class="lbl">Flask and belt</p>
+<div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div>
 <div class="pack" id="pack"></div>
 <p class="lbl">Relics</p>
-<div class="tags" id="relics"></div>
+<div class="relgrid" id="relics"></div>
 <p class="lbl">Perks</p>
 <div class="tags" id="perks"></div>
 <p class="lbl" id="essL" hidden>Essences</p>
@@ -56,6 +56,7 @@
 <div class="tags" id="status"></div>
 </aside>
 </div>
+<div id="ltip" hidden role="tooltip"></div>
 <div id="modal" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <script>
 {

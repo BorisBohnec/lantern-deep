@@ -28,6 +28,24 @@ function openHelp() {
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
+// Settings live in their own localStorage keys (applied before the first frame), not in the run.
+let setFrom = null;
+const padSide = () => (document.body.classList.contains('pad-right') ? 'right' : 'left');
+function openSettings(from) {
+  setFrom = from || null;
+  const p = padSide();
+  openModal(
+    'settings',
+    `<h2>Settings</h2><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div><div class="seg" role="group" aria-label="Move pad side"><button type="button" data-pad="left" aria-pressed="${p === 'left'}">Left</button><button type="button" data-pad="right" aria-pressed="${p === 'right'}">Right</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+  );
+}
+function setPad(side) {
+  document.body.classList.toggle('pad-right', side === 'right');
+  try {
+    localStorage.setItem('ld_pad', side);
+  } catch (e) {}
+  openSettings(setFrom);
+}
 function openCamp() {
   abandonArm = false;
   openModal('camp', campHTML());
@@ -71,7 +89,7 @@ function campHTML() {
             : '');
         if (!un)
           return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
-        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}" title="${attr(c.pasx || '')}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">${s.join(', ')}</span><span class="s"><b>Q ${ABIL[c.sig].n}:</b> ${ABIL[c.sig].d}</span><span class="s"><b>E, pick one:</b> ${c.flex.map(id => ABIL[id].n).join(', ')}</span><span class="pas">${c.pas}</span>${sel ? '<span class="tag">Chosen</span>' : ''}${best}</button>`;
+        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="tier">${ROLE[k] || ''}</span><span class="s mute">${s.join(' · ')}</span><span class="s">${baseAb(c.sig).n} + ${c.flex.map(id => baseAb(id).n).join(' / ')}</span>${best}</button>`;
       })
       .join('');
     const hm = META.heatMax || 0,
@@ -111,8 +129,8 @@ function campHTML() {
     body = unlocksHTML();
   }
   const foot = active
-    ? `<button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
+    ? `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
+    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
   return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function loadoutHTML() {
@@ -120,14 +138,14 @@ function loadoutHTML() {
     C = CLASSES[k];
   if (!C || !META.unlocked[k]) return '';
   const cur = flexOf(k);
-  return `<h3>${C.n}: abilities</h3><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
+  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
       return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
-    .join('')}</div>`;
+    .join('')}</div></div>`;
 }
 function chooseFlex(id) {
   const k = META.cls,
@@ -201,7 +219,12 @@ card.addEventListener('click', e => {
   else if ('sub' in ds) pickSub(+ds.sub);
   else if ('relic' in ds) pickRelic(+ds.relic);
   else if ('free' in ds) pickFree(+ds.free);
-  else if ('reroll' in ds) {
+  else if ('pad' in ds) setPad(ds.pad);
+  else if ('settings' in ds) openSettings('camp');
+  else if ('setback' in ds) {
+    if (setFrom === 'camp') openCamp();
+    else closeModal();
+  } else if ('reroll' in ds) {
     if (RUN.rerolls > 0) {
       RUN.rerolls--;
       RUN.perkOpts = null;

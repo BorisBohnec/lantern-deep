@@ -399,6 +399,55 @@ $('#campBtn').addEventListener('click', () => {
 $('#helpBtn').addEventListener('click', () => {
   if (!modal) openHelp();
 });
+$('#setBtn').addEventListener('click', () => {
+  if (!modal) openSettings();
+});
+$('#logbox').addEventListener('click', () => openLog());
+$('#mlog').addEventListener('click', () => openLog());
+// Touch: a long press on anything with a tooltip shows it, instead of pressing it.
+{
+  let lpT = 0,
+    lpOn = false;
+  const box = $('#ltip');
+  const hide = () => {
+    box.hidden = true;
+  };
+  document.addEventListener(
+    'touchstart',
+    e => {
+      const el = e.target.closest && e.target.closest('[title]');
+      clearTimeout(lpT);
+      if (!el || !el.title) return;
+      lpT = setTimeout(() => {
+        const r = el.getBoundingClientRect();
+        box.textContent = el.title;
+        box.hidden = false;
+        const bw = box.offsetWidth,
+          bh = box.offsetHeight;
+        box.style.left = Math.max(6, Math.min(innerWidth - bw - 6, r.left + r.width / 2 - bw / 2)) + 'px';
+        box.style.top = (r.top - bh - 8 > 6 ? r.top - bh - 8 : r.bottom + 8) + 'px';
+        lpOn = true;
+      }, 450);
+    },
+    { passive: true }
+  );
+  document.addEventListener('touchmove', () => clearTimeout(lpT), { passive: true });
+  document.addEventListener(
+    'touchend',
+    e => {
+      clearTimeout(lpT);
+      if (lpOn) {
+        lpOn = false;
+        e.preventDefault();
+        setTimeout(hide, 1800);
+      }
+    },
+    { passive: false }
+  );
+  document.addEventListener('touchstart', e => !box.hidden && !lpOn && e.target !== box && hide(), {
+    passive: true
+  });
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && RUN && RUN.active && (RUN.turn > 0 || RUN.floor > 1)) {
     saveRun();

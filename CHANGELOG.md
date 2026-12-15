@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.2: A Calmer Screen
+
+- Side panel: stats are an icon grid, Guard is a thin bar under your health, ability buttons show only key, name and cooldown (a shade drains as they recharge), the passive is a small i, and relics are an icon grid with copy counts. Hover for details; on a phone, long-press.
+- The log shows the last 3 lines; click or tap it for the full log.
+- Camp hero cards are compact; the chosen hero's details sit in one panel below them.
+- **Settings** (gear button, also in camp): **Move pad Left / Right** mirrors the touch controls, in portrait and landscape.
+- Phones now show the Guard meter too, as a thin bar under health.
+
 ## Version 7.1: Fewer Words
 
 - Every card (abilities, paths, perks, relics, essences, items) is now one short line. The fine print moved to tooltips and the hero screen (click your portrait); nothing was removed.

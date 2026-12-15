@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '7.2',
+    t: 'A Calmer Screen',
+    l: [
+      'Side panel: stats are an icon grid, Guard is a thin bar under your health, ability buttons show only key, name and cooldown (a shade drains as they recharge), the passive is a small i, and relics are an icon grid with copy counts. Hover for details; on a phone, long-press.',
+      'The log shows the last 3 lines; click or tap it for the full log.',
+      "Camp hero cards are compact; the chosen hero's details sit in one panel below them.",
+      '<b>Settings</b> (gear button, also in camp): <b>Move pad Left / Right</b> mirrors the touch controls, in portrait and landscape.',
+      'Phones now show the Guard meter too, as a thin bar under health.'
+    ]
+  },
+  {
     v: '7.1',
     t: 'Fewer Words',
     l: [

@@ -152,6 +152,17 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   floor (no throne), bosses every fifth floor.
 - `fixMeta` re-grants every finished feat's unlock on load, so new unlocks reach old saves.
 
+## Settings and text fields (7.1, 7.2)
+
+- Card text (`d`) is one short line; edge cases go in an optional `x` (`pasx` for a hero's
+  passive). `fullD(o)` joins them for tooltips and the hero sheet. A path's SUBAB entry never
+  inherits the base ability's `x`.
+- Settings use their own localStorage keys, not META or the run. `ld_pad` = `right` puts
+  `pad-right` on `body`; an inline script at the top of `<body>` applies it before the first
+  frame. `openSettings()` lives in `ui/camp.js`.
+- Touch: a long press on anything with a `title` shows it in `#ltip` instead of pressing it
+  (`ui/input.js`).
+
 ## Design rules
 
 - **Nothing that heals can be used for free.** Every heal needs a real cost or trigger: a cooldown
