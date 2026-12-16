@@ -267,13 +267,15 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
   }
 }
-// sq squashes the sprite from its feet: above 0 wider and shorter (a hit landing).
-function spr(name, px, py, flip, alpha, flash, scale, sq) {
+// sq squashes the sprite from its feet: above 0 wider and shorter (a hit landing). rot leans it
+// around its feet (radians).
+function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   const s = sprite(name),
     S = TS * (scale || 1);
   cx.save();
   cx.globalAlpha = alpha;
   cx.translate(px + TS / 2, py + TS / 2 + S / 2);
+  if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
   cx.drawImage(s.c, -S / 2, -S, S, S);
   if (flash > 0) {
@@ -309,21 +311,20 @@ function ent(e, t) {
     sc = B && B.boss ? B.sc : el ? 1.12 : 1;
   let px = OX + e._dx * TS,
     py = OY + e._dy * TS;
-  if (e._bump) {
-    const a = bumpOff(e, t) * TS;
-    if (e._bump) {
-      px += e._bump.dx * a;
-      py += e._bump.dy * a;
-    }
+  const bv = bumpVec(e, t);
+  if (bv) {
+    px += bv[0] * TS;
+    py += bv[1] * TS;
   }
   const ho = hitOff(e, t),
-    sq = ho ? ho.sq : 0;
+    sp = stepPose(e, t),
+    sq = (ho ? ho.sq : 0) + (sp ? sp.sq : 0);
   if (ho) {
     px += ho.x * TS;
     py += ho.y * TS;
   }
   // A leap (e._jump): the figure flies from where it was in an arc; its shadow stays on the floor.
-  let jh = 0;
+  let jh = sp ? sp.h * TS : 0;
   if (e._jump) {
     const j = e._jump,
       q = (t - j.t) / j.dur;
@@ -393,7 +394,8 @@ function ent(e, t) {
           : 1,
     statue ? 0.62 : fl,
     sc,
-    sq
+    sq,
+    sp ? sp.rot : 0
   );
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
     const d = ((t / 90) | 0) % 4;
@@ -512,18 +514,18 @@ function entAlly(a, t) {
   const shr = a.x === P.x && a.y === P.y;
   let px = OX + a._dx * TS - (shr ? TS * 0.3 : 0),
     py = OY + a._dy * TS + (shr ? TS * 0.12 : 0);
-  if (a._bump) {
-    const k = bumpOff(a, t) * TS;
-    if (a._bump) {
-      px += a._bump.dx * k;
-      py += a._bump.dy * k;
-    }
+  const bv = bumpVec(a, t);
+  if (bv) {
+    px += bv[0] * TS;
+    py += bv[1] * TS;
   }
-  const ho = hitOff(a, t);
+  const ho = hitOff(a, t),
+    sp = stepPose(a, t);
   if (ho) {
     px += ho.x * TS;
     py += ho.y * TS;
   }
+  if (sp) py -= sp.h * TS;
   const fl = flashK(a._flash, t);
   shadow(px, py, 1);
   cx.strokeStyle = 'rgba(126,224,106,.8)';
@@ -574,28 +576,13 @@ function draw(t, dt) {
     H = stage.clientHeight,
     bi = bioNow(),
     pal = PALS[bi];
-  const k = reduced ? 1 : Math.min(1, dt * 22);
-  for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) {
-    if (e._dx === undefined) {
-      e._dx = e.x;
-      e._dy = e.y;
-    }
-    // _hold keeps a figure where it was until a pull or push actually lands (7.6).
-    if (e._hold) {
-      if (t < e._hold && t > e._hold - 1500) continue;
-      e._hold = 0;
-    }
-    e._dx += (e.x - e._dx) * k;
-    e._dy += (e.y - e._dy) * k;
-    if (Math.abs(e.x - e._dx) > 6 || Math.abs(e.y - e._dy) > 6) {
-      e._dx = e.x;
-      e._dy = e.y;
-    }
-  }
+  // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
+  for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) moveFig(e, t);
+  camFollow(dt);
   const mw = MW * TS,
     mh = MH * TS;
-  let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (P._dx + 0.5) * TS, W - mw, 0));
-  let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (P._dy + 0.5) * TS, H - mh, 0));
+  let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (camX + 0.5) * TS, W - mw, 0));
+  let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (camY + 0.5) * TS, H - mh, 0));
   const kv = juiceView(t);
   ox += kv[0];
   oy += kv[1];

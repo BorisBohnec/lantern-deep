@@ -31,13 +31,21 @@ const cap = s => s[0].toUpperCase() + s.slice(1),
 // Presentation clock (7.6). Every effect time (FX, flashes, bumps) and draw() run on it. It follows
 // real time, except that a hit stop (vStops, queued by hitStop() in render/juice.js) holds it still
 // for a few ms. Only pictures read it: game rules, turns and input never wait on it.
+// vFast (7.6.1): after a new action cuts a hit stop short, the clock runs 2.5x until it has caught
+// up with real time, so pictures speed through what is left instead of jumping.
 let vR = performance.now(),
-  vT = vR;
+  vT = vR,
+  vFast = 0;
 const vStops = [];
 function now() {
   const r = performance.now();
   let d = Math.min(200, r - vR);
   vR = r;
+  const lag = r - vT;
+  if (vFast && lag <= d) vFast = 0;
+  // Catching up: 2.5x after a new action cut a stop short; otherwise a gentle 1.25x once no stop is
+  // pending, so the clock is back on real time by the next keypress.
+  if (lag > d && (vFast || !vStops.length)) d = Math.min(d * (vFast ? 2.5 : 1.25), lag);
   while (d > 0) {
     const s = vStops[0];
     if (!s) {

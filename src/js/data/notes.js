@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '7.6.1',
+    t: 'Smooth moves',
+    l: [
+      'Walking now matches combat. Every step glides at an even pace instead of lurching, with a small hop, a lean and a soft landing. Mash keys and the hero glides faster to keep up, never more than a tile behind. Foes and companions step the same way.',
+      'The camera follows on a soft spring instead of jerking with every key.',
+      'Spamming attacks flows: each lunge carries on from the last, hit pauses get shorter when you act quickly, and the game speeds through a cut-short pause instead of skipping frames.',
+      'Nothing got slower: every key still moves or hits on the press. Reduced motion turns all of this off.'
+    ]
+  },
+  {
     v: '7.6',
     t: 'Impact',
     l: [

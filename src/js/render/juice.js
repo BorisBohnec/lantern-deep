@@ -10,7 +10,7 @@
 
    Reduced motion turns off every moving effect here (hit stop, knockback, squash, shake, sparks,
    rings, afterimages, shatters); the timeline itself stays, since it only orders the pictures. */
-const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700 };
+const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700, quick: 260 };
 let fxCur = 0,
   fxFrom = null;
 function fxT() {
@@ -22,13 +22,18 @@ function beat(ms) {
   fxCur = Math.min(n + FXC.ahead, Math.max(fxCur, n) + ms);
 }
 // A new player action starts its own timeline. Effects already scheduled still play, but any hit
-// stop still pending is dropped and the clock catches up with real time, so quick play never falls
-// behind: the pictures can lag your input by one action at most.
+// stop still pending is dropped and the clock fast-forwards (vFast) until it has caught up with real
+// time, so quick play never falls behind and nothing jumps. Acting again within FXC.quick ms marks
+// the action as quick: its hit stops are halved, so spamming attacks stays brisk.
+let fxQuick = 0,
+  fxLastR = 0;
 function fxStart() {
-  now();
+  fxCur = now();
   vStops.length = 0;
-  vT = vR;
-  fxCur = vT;
+  vFast = 1;
+  const r = performance.now();
+  fxQuick = r - fxLastR < FXC.quick ? 1 : 0;
+  fxLastR = r;
   fxFrom = null;
 }
 // A new floor (or a test) starts with no effects in flight and the clock running.
@@ -39,10 +44,13 @@ function fxClear() {
   vStops.length = 0;
   fxCur = 0;
   fxFrom = null;
+  camX = camY = null;
+  if (P) P._dx = P._mv = undefined;
 }
 // Hold the presentation clock still for ms at the current impact. Hits at the same moment merge.
 function hitStop(ms) {
   if (reduced || !(ms > 0)) return;
+  if (fxQuick) ms = Math.round(ms * 0.5);
   const at = fxT();
   for (const s of vStops)
     if (Math.abs(s.at - at) < 1) {
@@ -205,15 +213,43 @@ function lungeK(p) {
   const q = (p - 0.4) / 0.6;
   return 0.4 * (1 - q) * (1 - q);
 }
-function bumpOff(e, t) {
-  if (!e._bump) return 0;
-  const p = (t - e._bump.t) / (reduced ? 150 : 170);
+// The lunge as an offset in tiles. A lunge started while another is still playing (spamming attacks)
+// skips the wind-up and blends from where the last one left the figure, so it never snaps back.
+function bumpVec(e, t) {
+  const b = e._bump;
+  if (!b) return null;
+  const p = (t - b.t) / (reduced ? 150 : b.fx != null ? 140 : 170);
   if (p >= 1) {
     e._bump = null;
-    return 0;
+    return null;
   }
-  if (p < 0) return 0;
-  return reduced ? Math.sin(p * Math.PI) * 0.3 : lungeK(p);
+  if (p < 0) return b.fx != null ? [b.fx, b.fy] : null;
+  if (reduced) {
+    const a = Math.sin(p * Math.PI) * 0.3;
+    return [b.dx * a, b.dy * a];
+  }
+  if (b.fx == null) {
+    const a = lungeK(p);
+    return [b.dx * a, b.dy * a];
+  }
+  // Blended: ease from the old offset into the thrust (peak at 40%), then ease back as usual.
+  if (p < 0.4) {
+    const q = p / 0.4,
+      e = q * q * (3 - 2 * q);
+    return [b.fx + (b.dx * 0.4 - b.fx) * e, b.fy + (b.dy * 0.4 - b.fy) * e];
+  }
+  const q = (p - 0.4) / 0.6,
+    a = 0.4 * (1 - q) * (1 - q);
+  return [b.dx * a, b.dy * a];
+}
+function startBump(e, dx, dy) {
+  const t = fxT(),
+    o = e._bump && !reduced ? bumpVec(e, now()) : null;
+  e._bump = { dx, dy, t };
+  if (o) {
+    e._bump.fx = o[0];
+    e._bump.fy = o[1];
+  }
 }
 // White flash after a hit: fully white for the first third, then fading.
 function flashK(f, t) {
@@ -425,4 +461,111 @@ function juiceView(t) {
   if (q < 0) return [0, 0];
   const o = k.n * (1 - q) * (1 - q);
   return [Math.round(k.dx * o), Math.round(k.dy * o)];
+}
+
+/* ---------- movement (7.6.1) ----------
+   Rules move a figure to its new tile at once; the picture glides there. Each move is a tween from
+   where the figure is drawn to its new tile, at an even speed: its length matches the time since
+   that figure's last move (55-120 ms), so mashing keys glides fast and a lone step glides calmly.
+   The picture never trails its tile by more than about a tile. A one-tile step also hops, leans to
+   alternate feet and squashes a touch on landing; the hero kicks up a little dust. The camera follows
+   on a soft spring. Reduced motion: figures and camera sit exactly on their tiles. */
+const MOVE = { min: 55, max: 120, lag: 1.25, hop: 0.07, lean: 0.06 };
+function moveFig(e, t) {
+  if (e._dx === undefined || reduced) {
+    e._dx = e.x;
+    e._dy = e.y;
+    e._mv = null;
+    return;
+  }
+  if (e._hold) {
+    if (t < e._hold && t > e._hold - 1500) return;
+    e._hold = 0;
+  }
+  let m = e._mv;
+  if (!m || m.tx !== e.x || m.ty !== e.y) {
+    const dist = Math.hypot(e.x - e._dx, e.y - e._dy),
+      step = m ? Math.max(Math.abs(e.x - m.tx), Math.abs(e.y - m.ty)) : dist <= 1.5 ? 1 : 9;
+    if (dist < 0.01 || dist > 6) {
+      e._dx = e.x;
+      e._dy = e.y;
+      e._mv = { tx: e.x, ty: e.y, t0: t, dur: 1, fx: e.x, fy: e.y, done: 1, foot: m ? m.foot : 0 };
+      return;
+    }
+    const walk = step === 1,
+      gap = m ? t - m.t0 : 1e9,
+      chained = !!(m && !m.done && walk),
+      dur = walk ? clamp(gap, MOVE.min, MOVE.max) : Math.min(220, 70 + 30 * dist);
+    // Keep the picture within MOVE.lag tiles of the tile it is heading for.
+    let fx = e._dx,
+      fy = e._dy;
+    if (walk && dist > MOVE.lag) {
+      fx = e.x + ((e._dx - e.x) * MOVE.lag) / dist;
+      fy = e.y + ((e._dy - e.y) * MOVE.lag) / dist;
+    }
+    const foot = m ? 1 - (m.foot || 0) : 0;
+    e._mv = m = {
+      fx,
+      fy,
+      tx: e.x,
+      ty: e.y,
+      t0: t,
+      dur,
+      lin: chained,
+      hop: walk ? 1 : 0,
+      foot,
+      amp: clamp(dur / MOVE.max, 0.45, 1)
+    };
+    if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
+  }
+  if (m.done) return;
+  const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
+    q = m.lin ? p : 1 - (1 - p) * (1 - p);
+  e._dx = m.fx + (m.tx - m.fx) * q;
+  e._dy = m.fy + (m.ty - m.fy) * q;
+  if (p >= 1) {
+    m.done = 1;
+    m.land = t;
+  }
+}
+// Hop height (tiles), squash and lean for a figure's current step.
+function stepPose(e, t) {
+  const m = e._mv;
+  if (!m || !m.hop || reduced) return null;
+  if (!m.done) {
+    const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
+      s = Math.sin(p * Math.PI);
+    return { h: s * MOVE.hop * m.amp, sq: -0.05 * s * m.amp, rot: (m.foot ? 1 : -1) * MOVE.lean * s * m.amp };
+  }
+  const q = (t - m.land) / 90;
+  if (q >= 1 || q < 0) return null;
+  return { h: 0, sq: 0.1 * (1 - q) * m.amp, rot: 0 };
+}
+function dust(x, y) {
+  const t = fxT();
+  for (let i = 0; i < 2; i++)
+    FX.parts.push({
+      x: x + 0.5 + (R() - 0.5) * 0.3,
+      y: y + 0.9,
+      vx: (R() - 0.5) * 0.8,
+      vy: -0.3 - R() * 0.3,
+      c: 'rgba(196,182,158,.55)',
+      t,
+      life: 260 + R() * 120,
+      g: 0,
+      s: 0.07
+    });
+}
+// The camera's position in tiles; it springs toward the hero. null snaps it on the next frame.
+let camX = null,
+  camY = null;
+function camFollow(dt) {
+  if (camX == null || reduced || Math.abs(camX - P._dx) > 6 || Math.abs(camY - P._dy) > 6) {
+    camX = P._dx;
+    camY = P._dy;
+    return;
+  }
+  const k = 1 - Math.exp(-dt * 20);
+  camX += (P._dx - camX) * k;
+  camY += (P._dy - camY) * k;
 }

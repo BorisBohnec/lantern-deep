@@ -23,7 +23,7 @@ function addBurst(x, y, c, n) {
   }
 }
 function bump(e, dx, dy) {
-  e._bump = { dx, dy, t: fxT() };
+  startBump(e, dx, dy);
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,

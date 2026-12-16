@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.6.1: Smooth moves
+
+- Walking now matches combat. Every step glides at an even pace instead of lurching, with a small hop, a lean and a soft landing. Mash keys and the hero glides faster to keep up, never more than a tile behind. Foes and companions step the same way.
+- The camera follows on a soft spring instead of jerking with every key.
+- Spamming attacks flows: each lunge carries on from the last, hit pauses get shorter when you act quickly, and the game speeds through a cut-short pause instead of skipping frames.
+- Nothing got slower: every key still moves or hits on the press. Reduced motion turns all of this off.
+
 ## Version 7.6: Impact
 
 - Hits land harder. Your attack winds up and snaps forward, the foe flashes white, gets knocked back and squashed, and the game holds still for a split second on the blow. Crits hit harder still: a bigger number, a star burst and a jolt of the screen.

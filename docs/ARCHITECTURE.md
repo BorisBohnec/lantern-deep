@@ -170,6 +170,16 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.
+- **Movement (7.6.1).** `draw()` calls `moveFig` for every figure instead of an exponential slide:
+  each move is a tween from the drawn position to the new tile, as long as the time since that
+  figure's last move (`MOVE.min`-`MOVE.max`, 55-120 ms), linear when moves chain, never more than
+  `MOVE.lag` (1.25) tiles behind. One-tile steps hop, lean and squash (`stepPose`); the hero raises
+  dust. Set `_dx/_dy` to the tile for an instant move (blinks, leaps). The camera (`camX/camY`)
+  springs after `P._dx` (`camFollow`) and snaps on a new floor or a jump over 6 tiles.
+- **Spamming.** `fxStart()` drops pending stops and sets `vFast`: the clock runs 2.5x until it is
+  back on real time (1.25x on its own once no stop is pending), so nothing jumps. An action within
+  `FXC.quick` (260 ms) of the last has its hit stops halved. `startBump` blends a new lunge from
+  the old one's offset instead of restarting the wind-up.
 - **Reduced motion** turns off every moving effect (each helper returns early); keep it that way
   for new ones. `fxClear()` empties everything on a new floor.
 - New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
