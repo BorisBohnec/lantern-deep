@@ -51,6 +51,10 @@ src/
                          derived player stats (atkP, defP, critP, dodgeP), TUNE()
     render/juice.js      game feel (7.6): the effect timeline (fxT, beat), hit stop, shake, kick, sparks,
                          rings, afterimages, pixel shatters, and the drawing for them
+    audio/sfx.js         sound engine (7.7): every sound's recipe (SND), synthesis, reverb, limiter,
+                         volumes (VOL); the sound test page in the dev repo plays this same file
+    audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
+                         timed to the effect timeline, ability and belt sound maps, footsteps
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
@@ -184,6 +188,29 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   for new ones. `fxClear()` empties everything on a new floor.
 - New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
   `trail`, `motes`, `chainFx`, `zapFx`, `spark`) and `beat()` before damage that travels.
+
+## Sound (7.7)
+
+Every sound is made in code with Web Audio; there are no audio files.
+
+- **Recipes.** `SND` in `audio/sfx.js`: a list of layers (noise or oscillator, envelope, pitch
+  sweep, filter, FM, vibrato, tremolo, drive) plus a loudness class `k`, pitch variation `pv`,
+  reverb send `rv` and a repeat limit `cd`. `SNDG` holds each sound's gain, measured by
+  `sound/calibrate.py` in the dev repo so every class plays at one loudness. After changing a
+  recipe, run the calibration, rebuild the sound test page (`node sound/build.js`) and republish it.
+- **Playing.** Call `snd(name, x, y, o)` from game code, never `sfx()` directly: it plays at
+  `fxT()` (the impact on the effect timeline, plus hit stops still ahead), pans toward (x, y) and
+  stays silent for foes out of sight. `o.now` plays at once (casting, menus, pickups). A sound
+  can't repeat within its `cd` ms (so several foes hit at once make one sound) unless `o.force`;
+  at most `SFXMAX` (24) voices play.
+- **Where sounds come from.** Hits: `impactFx` via `hitSnd`. Kills: `killMon`. Hero hurt, blocks
+  and low health: `hurtP`. Abilities: `finishCast` via `abilitySnd` and the `ABSND` map (`castSnd`
+  lets a cast play its own sounds, as the barrage does, or swap in another, as essence powers do).
+  Belt items: `packSnd` / `PACKSND`. Refusals: `say()` plays "denied". New ability or item: add it
+  to the map.
+- **Settings.** `VOL` (master, sfx, music, mute, steps) is saved as `ld_vol`; Footsteps are on by
+  default. Audio starts on the first pointer or key press (browsers require one). TESTMODE records
+  every requested sound in `sfxLog` (`__LD.snd()`), which `tests/m77.py` reads.
 
 ## Unlocks (7.0)
 

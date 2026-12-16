@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '7.7',
+    t: 'Sound',
+    l: [
+      'The game has sound. Hits, crits, kills and getting hurt, every hero ability, explosions, Guard and Riposte, loot, chests, traps, secrets, stairs, level-ups, unlocks, the merchant, bosses, death and victory, plus quiet menu sounds and footsteps.',
+      'Sounds land with the picture: a hit sounds when the blow lands, a foe answers a beat later, and a Fireball booms when it explodes. Sounds of foes you cannot see stay silent; the rest lean a little left or right toward where they happen.',
+      'Built to stay pleasant over long runs: no two plays sound exactly alike, hitting several foes at once makes one sound, not a pile, and the low-health warning plays once, not on a loop.',
+      'Settings has Sound on or off, Volume, Effects and Footsteps. Sound starts the first time you click or press a key.'
+    ]
+  },
+  {
     v: '7.6.1',
     t: 'Smooth moves',
     l: [

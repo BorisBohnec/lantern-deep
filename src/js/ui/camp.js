@@ -36,9 +36,33 @@ function openSettings(from) {
   const p = padSide(),
     seg = (k, cur, opts, label) =>
       `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
+  const vol = (k, label) =>
+    `<input type="range" min="0" max="100" step="5" value="${Math.round(VOL[k] * 100)}" data-vol="${k}" aria-label="${label}">`;
   openModal(
     'settings',
-    `<h2>Settings</h2><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
+    `<h2>Settings</h2><div class="setrow"><div><b>Sound</b><div class="mute small">Turn every sound on or off.</div></div>${seg(
+      'snd',
+      VOL.mute ? 'off' : 'on',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Sound'
+    )}</div><div class="setrow"><div><b>Volume</b><div class="mute small">Everything together.</div></div>${vol(
+      'master',
+      'Volume'
+    )}</div><div class="setrow"><div><b>Effects</b><div class="mute small">Hits, abilities, loot and menus.</div></div>${vol(
+      'sfx',
+      'Effects volume'
+    )}</div><div class="setrow"><div><b>Footsteps</b><div class="mute small">A soft step each time you move.</div></div>${seg(
+      'steps',
+      VOL.steps ? 'on' : 'off',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Footsteps'
+    )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
       'pad',
       p,
       [
@@ -58,6 +82,24 @@ function openSettings(from) {
     )}</div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
+// Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
+function setSnd(k, v) {
+  if (k === 'snd') VOL.mute = v === 'off' ? 1 : 0;
+  else if (k === 'steps') VOL.steps = v === 'on' ? 1 : 0;
+  saveVol();
+  openSettings(setFrom);
+  if (k === 'snd' && !VOL.mute) snd('select', null, null, { now: 1 });
+  if (k === 'steps' && VOL.steps) snd('footstep', null, null, { now: 1 });
+}
+card.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.vol;
+  if (!k || !(k in VOL)) return;
+  VOL[k] = clamp(+e.target.value / 100, 0, 1);
+  saveVol();
+});
+card.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.vol) snd('hit', null, null, { now: 1 });
+});
 function setPad(side) {
   document.body.classList.toggle('pad-right', side === 'right');
   try {
@@ -247,6 +289,8 @@ card.addEventListener('click', e => {
   else if ('relic' in ds) pickRelic(+ds.relic);
   else if ('free' in ds) pickFree(+ds.free);
   else if ('pad' in ds) setPad(ds.pad);
+  else if ('snd' in ds) setSnd('snd', ds.snd);
+  else if ('steps' in ds) setSnd('steps', ds.steps);
   else if ('walk' in ds) setWalk(ds.walk);
   else if ('settings' in ds) openSettings('camp');
   else if ('setback' in ds) {

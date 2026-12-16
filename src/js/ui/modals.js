@@ -30,6 +30,7 @@ function fixNums(root) {
   });
 }
 function openModal(kind, html) {
+  if (!modal) snd('open', null, null, { now: 1 });
   modal = kind;
   card.innerHTML = html;
   fixNums(card);
@@ -54,6 +55,7 @@ function openModal(kind, html) {
 }
 const armed = () => performance.now() < armUntil;
 function closeModal() {
+  if (modal) snd('close', null, null, { now: 1 });
   modal = null;
   $('#modal').hidden = true;
   abandonArm = false;
@@ -117,6 +119,7 @@ function pickFree(i) {
     k = ids[i];
   if (!k) return;
   RUN.freeOpts = null;
+  snd('freed', null, null, { now: 1 });
   grant('hero:' + k);
   saveMeta();
   const c = RUN.items.find(o => o.k === 'cage' && o.cls === k);
@@ -149,6 +152,7 @@ function openKin() {
 function pickKin(i) {
   const q = RUN.kinOpts && RUN.kinOpts[i];
   if (!q) return;
+  snd('select', null, null, { now: 1 });
   const a = soulPet();
   RUN.kinPend = 0;
   RUN.kinOpts = null;
@@ -198,6 +202,7 @@ function pickPerk(i) {
   if (!id) return;
   const p = PERKS.find(q => q.id === id),
     pu = RUN.pupOpts && RUN.pupOpts[i];
+  snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
   RUN.pending = Math.max(0, RUN.pending - 1);

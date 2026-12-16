@@ -64,6 +64,7 @@ function worldTurn() {
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
       for (const c of booms) {
+        snd(c.fb ? 'fireBlast' : 'explosion', c.x, c.y);
         const big = c.fb ? 2.6 : 1.7,
           col = c.fb ? '#ff7a3d' : c.poison ? '#7ee06a' : '#ffb347';
         ring(c.x, c.y, col, big, { w: 0.22, dur: 420 });
@@ -451,6 +452,7 @@ function act(dx, dy) {
     }
     P.x = nx;
     P.y = ny;
+    stepSnd();
     const st = trapAt(nx, ny);
     if (st) springTrap(st);
     if (RUN.active) pickup();
@@ -484,6 +486,7 @@ function act(dx, dy) {
   if (!inb(nx, ny) || solid(I(nx, ny))) return false;
   P.x = nx;
   P.y = ny;
+  stepSnd();
   tutEv('move');
   if (tiles[I(nx, ny)] === 4 && P.burn) {
     P.burn = 0;
@@ -561,6 +564,7 @@ function act(dx, dy) {
 }
 function openSecret(x, y) {
   tiles[I(x, y)] = 1;
+  snd('secret', null, null, { now: 1 });
   addBurst(x, y, '#c9bcc4', 16);
   shake(4);
   log('The cracked wall crumbles away. A hidden room!', 'gold');
@@ -577,6 +581,7 @@ function springTrap(t) {
   if (typeof stopHold === 'function') stopHold();
   let d = 3 + Math.floor(RUN.floor * 0.8);
   if (P.perks.sure) d = Math.ceil(d / 2);
+  snd('trap', t.x, t.y, { now: 1 });
   addBurst(t.x, t.y, '#d9dde6', 12);
   shake(6);
   log('Spikes burst from the floor!', 'bad');

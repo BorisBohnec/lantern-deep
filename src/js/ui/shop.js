@@ -60,7 +60,8 @@ const restockCost = () =>
 function restock() {
   if (!shopObj) return;
   const c = restockCost();
-  if (P.gold < c) return;
+  if (P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
   P.gold -= c;
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
@@ -132,7 +133,9 @@ function buy(i, want) {
     return;
   }
   const n = Math.min(canBuy(i), want === 'max' ? Infinity : want || 1);
-  if (n < 1) return;
+  if (n < 1) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  sfxLast.heal = performance.now();
   let c = 0;
   RUN.buys = RUN.buys || {};
   for (let k = 0; k < n; k++) {
@@ -202,7 +205,9 @@ function buyCursed(id, hp) {
 }
 function buyRelic(id) {
   const rp = relicPrice(id);
-  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp) return;
+  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp)
+    return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
   P.gold -= rp;
   if (shopObj) {
     shopObj.rstock = shopObj.rstock || {};

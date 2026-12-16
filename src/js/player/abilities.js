@@ -9,6 +9,7 @@ function toast(msg) {
   toastT = setTimeout(() => el.classList.remove('on'), 2600);
 }
 function say(msg) {
+  snd('denied', null, null, { now: 1 });
   log(msg, 'info');
   toast(msg);
 }
@@ -168,6 +169,7 @@ function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
   castGlyph(castAt);
+  abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
   if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
@@ -271,6 +273,7 @@ function essHit(m, k, g) {
 }
 function essCast(k, t, g) {
   const m = t ? monAt(t.x, t.y) : null;
+  castSnd = 'essence';
   if (m && man(m, P) <= 2) {
     bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
     beat(FXC.lunge);
@@ -422,6 +425,7 @@ function essCast(k, t, g) {
 function spinHit() {
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
   spinFx(P.x, P.y, '#e9dcc0');
+  snd('whirl', null, null, { now: 1 });
   if (adj.length) {
     beat(90);
     hitStop(60);
@@ -860,6 +864,7 @@ function confirmAim(i) {
 }
 function cast(id, t) {
   fxStart();
+  castSnd = 0;
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim();
   if (id === 'bash') {
@@ -1097,6 +1102,8 @@ function cast(id, t) {
       // Each bolt leaves a little after the one before; its hit lands when it arrives.
       const fly = 170 + man(m, P) * 25;
       FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + i * 55, dur: fly, c: '#9fc4ff', big: 1 });
+      snd('missile', null, null, { now: 1, at: i * 0.055, force: 1 });
+      castSnd = 1;
       fxCur = t0 + i * 55 + fly;
       end = Math.max(end, fxCur);
       if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {

@@ -11,6 +11,8 @@
     "js/data/items.js",
     "js/core/state.js",
     "js/render/juice.js",
+    "js/audio/sfx.js",
+    "js/audio/game-audio.js",
     "js/core/save.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",

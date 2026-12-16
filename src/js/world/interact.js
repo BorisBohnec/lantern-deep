@@ -86,6 +86,7 @@ function gainRelic(id, quiet) {
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
   }
+  if (!quiet) snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
   if (r.tier === 'l' && !quiet) {
     FX.flash = { t: fxT(), c: TIER.l.col };
     banner('LEGENDARY', r.n, TIER.l.col);
@@ -108,6 +109,7 @@ function take(o) {
         (1 + 0.25 * relN('idol'))
     );
     P.gold += v;
+    snd('gold', null, null, { now: 1 });
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
     if (hasR('tooth')) healP(relN('tooth'));
     return true;
@@ -119,6 +121,7 @@ function take(o) {
   }
   if (o.k === 'key') {
     P.keys = (P.keys || 0) + 1;
+    snd('pickup', null, null, { now: 1, pitch: 1.2 });
     log('You pick up an iron key. A locked chest waits somewhere on this floor.', 'gold');
     return true;
   }
@@ -128,6 +131,7 @@ function take(o) {
       return false;
     }
     RUN.pack.potion++;
+    snd('pickup', null, null, { now: 1 });
     log('You pick up a healing flask.');
     return true;
   }
@@ -135,6 +139,7 @@ function take(o) {
     const n = o.n || BELT[o.k].pick || 1,
       got = beltAdd(o.k, n);
     if (got > 0) {
+      snd('pickup', null, null, { now: 1 });
       log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`);
       if (got < n) {
         o.n = n - got;
@@ -158,6 +163,7 @@ function take(o) {
     const w = o.k === 'weapon',
       cur = w ? P.weapon : P.armor,
       names = w ? WN : AN;
+    snd(o.v > cur ? 'pickup' : 'gold', null, null, { now: 1, pitch: o.v > cur ? 0.8 : 1 });
     if (o.v > cur) {
       if (w) P.weapon = o.v;
       else P.armor = o.v;
@@ -182,6 +188,7 @@ function removeItem(o) {
 }
 function smashObj(o, noLoot) {
   removeItem(o);
+  snd('hit', o.x, o.y, { pitch: 0.75, vol: 0.8 });
   addBurst(o.x, o.y, '#b07a4a', 12);
   if (o.sp || (noLoot && !o.loot)) return;
   const l = o.loot || (R() < (P.perks.scav ? 1 : 0.3) ? 'gold' : null);
@@ -327,6 +334,7 @@ function openVault(sp, msg) {
   for (const i of sp.bars) if (tiles[i] === 6) tiles[i] = 1;
   sp.done = 1;
   flow();
+  snd('secret', null, null, { now: 1 });
   shake(5);
   addBurst(sp.cx, sp.cy, '#ffd166', 18);
   log(msg, 'gold');
@@ -407,6 +415,7 @@ function interact(o, dx, dy) {
       return;
     }
     o.dry = 1;
+    snd('flask', null, null, { now: 1 });
     P.poison = 0;
     P.burn = 0;
     healP(P.mhp);
@@ -422,11 +431,13 @@ function interact(o, dx, dy) {
   }
   if (o.k === 'lockchest') {
     if (!P.keys) {
+      snd('denied', null, null, { now: 1 });
       log('Locked tight. The key is somewhere on this floor.', 'info');
       return;
     }
     P.keys--;
     RUN.items.splice(RUN.items.indexOf(o), 1);
+    snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
     const g = 20 + RUN.floor * 4;
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
@@ -440,6 +451,7 @@ function interact(o, dx, dy) {
   if (o.k === 'chest' && o.mimic) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     const mm = addMon('mimic', o.x, o.y, 1);
+    snd('trap', o.x, o.y, { now: 1, pitch: 0.7 });
     mm.mhp = mm.hp = Math.round(mm.hp * 1.2);
     addBurst(o.x, o.y, '#d8433a', 16);
     shake(6);
@@ -449,6 +461,8 @@ function interact(o, dx, dy) {
   }
   if (o.k === 'chest') {
     RUN.items.splice(RUN.items.indexOf(o), 1);
+    snd('chest', null, null, { now: 1 });
+    sfxLast.pickup = sfxLast.gold = performance.now();
     addBurst(o.x, o.y, '#f0c548', 14);
     const g = ri(6, 12) + RUN.floor * 2;
     P.gold += Math.round(

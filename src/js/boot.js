@@ -101,7 +101,18 @@ if (TESTMODE)
     SUBST: () => SUBS,
     PERKST: () => PERKS,
     fx: fxClear,
-    fxT: () => ({ FX, stops: vStops, cur: fxCur, now: now(), reduced, cam: [camX, camY], fast: vFast })
+    fxT: () => ({ FX, stops: vStops, cur: fxCur, now: now(), reduced, cam: [camX, camY], fast: vFast }),
+    snd: () => ({
+      log: sfxLog,
+      last: sfxLast,
+      vol: VOL,
+      on: !!AC,
+      state: AC && AC.state,
+      sfx,
+      names: Object.keys(SND),
+      ends: sfxEnds
+    }),
+    relic: id => gainRelic(id)
   };
 
 // The desktop wrapper (Neutralino) loads its saved files before the game starts.

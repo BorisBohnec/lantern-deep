@@ -68,6 +68,7 @@ function usePack(k) {
       'good'
     );
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -77,6 +78,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#8fbf5a', 12);
     log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -86,6 +88,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#ff9f5a', 10);
     log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -96,6 +99,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#f5d04a', 14);
     log('You sound the war horn: 40% more damage for 6 turns.', 'good');
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -111,6 +115,7 @@ function usePack(k) {
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
     log('The ether clears your head. Your abilities are ready.', 'good');
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -133,6 +138,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#b3bac6', 10);
     log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
     RUN.pack[k]--;
+    packSnd(k);
     beltClean();
     endTurn();
     return;
@@ -147,6 +153,8 @@ function usePack(k) {
     P.poison = 0;
     P.burn = 0;
     RUN.pots = (RUN.pots || 0) + 1;
+    snd('flask', null, null, { now: 1 });
+    sfxLast.heal = performance.now();
     const fh = flaskHeal();
     healP(fh);
     let sg = 0;
@@ -238,12 +246,15 @@ function usePack(k) {
   }
   if (k === 'flame' || k === 'blink' || k === 'map') tallyAdd('scroll');
   RUN.pack[k]--;
+  packSnd(k);
   beltClean();
   endTurn();
 }
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
   fxStart();
+  if (k === 'bomb') snd('fireball', null, null, { now: 1, vol: 0.6, pitch: 1.3 });
+  else snd('miss', null, null, { now: 1, pitch: k === 'net' ? 0.8 : 1.2 });
   tutEv('belt');
   if (k === 'bomb') {
     const d = 6 + Math.round(RUN.floor * 1.8);
@@ -272,6 +283,7 @@ function useAimedItem(k, t) {
     if (!m) return false;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
     beat(200);
+    snd('snare', m.x, m.y, { vol: 0.7, pitch: 1.2 });
     ringIn(m.x, m.y, '#e9d6a4', 1);
     hitReact(m, null, 0.6);
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;

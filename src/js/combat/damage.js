@@ -38,6 +38,7 @@ function addGuard(n) {
   const got = Math.floor(P.guard) - Math.floor(was);
   if (got > 0) addFloat(P.x + 0.35, P.y - 0.55, `+${got} guard`, '#8fb6ff');
   if (P.guard >= cap) {
+    snd('guardFull');
     addBurst(P.x, P.y, '#ffd166', 12);
     addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
     log('Your guard is full: your next hit is a Riposte.', 'good');
@@ -49,6 +50,7 @@ function healP(n) {
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
   if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1', g >= P.mhp * 0.2 ? 1.2 : 1);
+  if (g >= Math.max(3, P.mhp * 0.1)) snd('heal');
   if (g >= Math.max(3, P.mhp * 0.1)) motes(P.x, P.y, '#5be0b1', Math.min(14, 4 + g));
 }
 function causeOf(src) {
@@ -80,6 +82,7 @@ function hurtP(d, src, kind) {
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
   if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
+    snd('block');
     addFloat(P.x, P.y, 'block!', '#c9ccd6');
     addBurst(P.x, P.y, '#c9ccd6', 8);
     addGuard(d);
@@ -89,6 +92,7 @@ function hurtP(d, src, kind) {
     if (hasR('aegis') && P.aegis) {
       P.aegis = 0;
       P.aegisT = relN('aegis') >= 2 ? 7 : 10;
+      snd('block');
       addFloat(P.x, P.y, 'blocked', '#5aa0ff');
       if (real) addGuard(d);
       return;
@@ -99,6 +103,7 @@ function hurtP(d, src, kind) {
     }
   }
   if (d <= 0) {
+    if (kind !== 'dot') snd('block');
     addFloat(P.x, P.y, '0', '#c9bcc4');
     return;
   }
@@ -122,6 +127,7 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y - 0.4, 'warded', '#9fc4ff');
     if (!P.ms) log('Your mana shield is spent.', 'info');
     if (d <= 0) {
+      snd('block');
       addFloat(P.x, P.y, '0', '#9fc4ff');
       return;
     }
@@ -133,11 +139,13 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
   }
   P.hp -= d;
+  if (hp0 >= P.mhp * 0.25 && P.hp < P.mhp * 0.25 && P.hp > 0) snd('lowHp', null, null, { at: 0.25 });
   const heavy = d >= P.mhp * 0.15;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b', heavy ? 1.3 : 1.1);
   P._flash = fxT();
   if (kind !== 'dot') {
     const from = src && typeof src === 'object' && src.x != null ? src : null;
+    snd(heavy ? 'hurtBig' : 'hurt', null, null, from ? { pan: clamp((from.x - P.x) / 9, -0.6, 0.6) } : null);
     hitReact(P, from, heavy ? 1.4 : 1);
     if (from) kick(P.x - from.x, P.y - from.y, heavy ? 5 : 3);
     hitStop(heavy ? 95 : 50);
@@ -233,6 +241,7 @@ function riposte(m) {
   addBurst(m.x, m.y, '#ffd166', 30);
   addBurst(P.x, P.y, '#8fb6ff', 16);
   hitStop(140);
+  snd('riposte', m.x, m.y);
   ring(m.x, m.y, '#ffd166', 1.6, { w: 0.16 });
   ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
   addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
@@ -246,6 +255,7 @@ function riposte(m) {
 // back; crits more so. Burns, poison and allies' bites only flash.
 const HITK = { melee: 1, ability: 1, spell: 1, fire: 1, knife: 1, blast: 0.8, thorn: 0.5, ally: 0.4 };
 function impactFx(m, d, crit, kind, col) {
+  hitSnd(m, crit, kind);
   const k = HITK[kind];
   if (!k) return;
   hitReact(m, null, (crit ? 1.6 : 1) * k);
@@ -275,6 +285,7 @@ function damageMon(m, d, crit, kind) {
     m._flash = fxT();
     m.awake = 1;
     addFloat(m.x, m.y, 'blocked', '#5aa0ff');
+    snd('block', m.x, m.y);
     return;
   }
   d = Math.max(0, Math.round(d));
@@ -413,6 +424,7 @@ function killMon(m) {
   }
   addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
   shatter(m);
+  snd(B.boss ? 'killBoss' : el ? 'killElite' : 'kill', m.x, m.y);
   hitStop(B.boss ? 320 : el ? 110 : 70);
   shake(B.boss ? 12 : el ? 6 : 3);
   if (el || B.boss)
@@ -666,6 +678,7 @@ function gainXP(n) {
       for (const a of RUN.allies || []) if (a.champ && !a.dead) champGrow(a);
     }
     addFloat(P.x, P.y, 'Level up', '#5be0b1', 1.3);
+    snd('levelUp');
     ring(P.x, P.y, '#5be0b1', 1.4, { gnd: 1, dur: 500 });
     motes(P.x, P.y, '#5be0b1', 14);
     log(`You reach level ${P.lvl}. Choose a perk.`, 'good');
@@ -781,6 +794,7 @@ function hitP(m) {
   beat(FXC.lunge);
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    snd('dodge', m.x, m.y);
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     addGuard(raw);
     return;
@@ -806,6 +820,7 @@ function hitP(m) {
     }
   }
   if (d <= 0) {
+    snd('block');
     log(`${cap(nm(m))} hits your raised shield. You take nothing.`, 'good');
     addFloat(P.x, P.y, '0', '#c9ccd6');
     return;
@@ -916,10 +931,12 @@ function shootP(m, kind) {
     dur: kind === 'hex' ? 260 : 180,
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
   });
+  snd(kind === 'hex' ? 'hex' : 'shoot', m.x, m.y, kind === 'fire' ? { pitch: 0.7 } : null);
   beat(kind === 'hex' ? 260 : 180);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    snd('dodge');
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
     addGuard(raw);

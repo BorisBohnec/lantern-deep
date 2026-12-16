@@ -45,6 +45,7 @@ function grant(u, quiet) {
   if (k === 'hero' && Object.keys(CLASSES).every(c => META.unlocked[c])) grant('mode:endless', quiet);
   if (!quiet && RUN) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
+    if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
     banner('UNLOCKED', unlockName(u), '#ffd166');
     log(`Unlocked: ${unlockName(u)}.`, 'gold');
   }
@@ -105,6 +106,8 @@ function endRun(kind, cause) {
   }
   cancelWalk();
   cancelAim();
+  if (kind === 'win' || kind === 'death')
+    snd(kind === 'win' ? 'victory' : 'death', null, null, { now: 1, at: 0.3 });
   if (kind === 'win') winRewards();
   const arena = RUN.mode === 'arena';
   RUN.active = 0;

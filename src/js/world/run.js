@@ -324,7 +324,9 @@ function descend() {
     openSub();
     return;
   }
+  snd('stairs', null, null, { now: 1 });
   enterFloor(RUN.floor + 1);
+  if (RUN.bossAlive) snd('boss', null, null, { now: 1, at: 0.7 });
   renderUI();
 }
 function openSub() {
@@ -344,6 +346,7 @@ function openSub() {
 function pickSub(i) {
   const q = SUBS[P.cls] && SUBS[P.cls][i];
   if (!q || P.sub) return;
+  snd('select', null, null, { now: 1 });
   P.sub = q.id;
   applySub(P.sub);
   subSetup();
