@@ -154,9 +154,10 @@ function usePack(k) {
     P.burn = 0;
     RUN.pots = (RUN.pots || 0) + 1;
     snd('flask', null, null, { now: 1 });
-    sfxLast.heal = performance.now();
     const fh = flaskHeal();
+    healQuiet = 1;
     healP(fh);
+    healQuiet = 0;
     let sg = 0;
     if (sph) {
       sg = Math.min(sp.mhp - sp.hp, Math.max(1, Math.round(fh * (P.perks.shared ? 1 : 0.5))));

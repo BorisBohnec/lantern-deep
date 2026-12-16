@@ -253,13 +253,16 @@ const SND = {
   stance: {
     k: 'h',
     pv: 0.03,
-    rv: 0.3,
+    rv: 0.35,
     L: [
-      { f: 58, f1: 27, d: 0.55, v: 1 },
-      { n: 'lowpass', f: 420, f1: 120, d: 0.3, v: 0.6 },
-      { w: 'sawtooth', f: 55, f1: 40, lp: 260, d: 0.4, v: 0.3 },
-      { f: 140, fm: 1.5, mi: 2.5, dt: 0.01, d: 0.55, v: 0.14 },
-      { n: 'bandpass', f: 1200, q: 2, d: 0.04, v: 0.2 }
+      { n: 'bandpass', f: 1800, q: 1, d: 0.05, v: 0.5 },
+      { f: 220, fm: 2.76, mi: 5, d: 1.2, v: 0.22 },
+      { f: 330, fm: 1.41, mi: 3, d: 0.9, v: 0.12 },
+      { f: 147, fm: 2.4, mi: 4, d: 1.4, v: 0.12 },
+      { f: 55, f1: 26, d: 0.7, v: 1 },
+      { n: 'lowpass', f: 500, f1: 100, d: 0.35, v: 0.6 },
+      { w: 'sawtooth', f: 50, lp: 250, d: 0.5, v: 0.3 },
+      { n: 'highpass', f: 5000, am: [40, 1], dt: 0.02, d: 0.15, v: 0.1 }
     ]
   },
   hook: {
@@ -279,13 +282,17 @@ const SND = {
     ]
   },
   mark: {
-    k: 'l',
-    pv: 0.03,
-    rv: 0.15,
+    k: 'm',
+    pv: 0.02,
+    rv: 0.55,
+    cd: 300,
     L: [
-      { w: 'square', f: 620, lp: 1800, d: 0.05, v: 0.15 },
-      { w: 'square', f: 830, lp: 1800, dt: 0.07, d: 0.07, v: 0.15 },
-      { f: 300, f1: 450, d: 0.28, v: 0.14 }
+      { n: 'lowpass', f: 150, f1: 900, q: 2, a: 0.35, d: 0.05, v: 0.5 },
+      { f: 65, f1: 40, dt: 0.35, d: 0.9, v: 0.9 },
+      { w: 'triangle', f: 110, dt: 0.35, d: 1.2, v: 0.18 },
+      { w: 'triangle', f: 155.6, dt: 0.35, d: 1.2, v: 0.15 },
+      { w: 'sawtooth', f: 55, lp: 300, dt: 0.35, d: 1, v: 0.2 },
+      { f: 220, fm: 1.41, mi: 3, dt: 0.35, d: 1.4, v: 0.12 }
     ]
   },
   shadowstep: {
@@ -495,13 +502,14 @@ const SND = {
   sacrifice: {
     k: 'h',
     pv: 0.02,
-    rv: 0.6,
+    rv: 0.55,
     L: [
-      { w: 'sawtooth', f: 190, f1: 88, lp: 900, vib: [5, 0.03], a: 0.12, h: 0.15, d: 0.7, v: 0.2 },
-      { w: 'sawtooth', f: 192, f1: 89, lp: 700, vib: [4, 0.03], a: 0.14, h: 0.15, d: 0.7, v: 0.14 },
-      { f: 72, f1: 34, d: 0.55, v: 1 },
-      { n: 'lowpass', f: 520, f1: 120, d: 0.35, v: 0.6 },
-      { f: 55, a: 0.2, d: 1.2, v: 0.35 }
+      { w: 'sawtooth', f: 620, f1: 300, bp: [1500, 4], vib: [7, 0.03], a: 0.04, h: 0.1, d: 0.55, v: 0.45 },
+      { w: 'sawtooth', f: 620, f1: 300, bp: [2700, 6], a: 0.04, h: 0.1, d: 0.55, v: 0.18 },
+      { w: 'sawtooth', f: 480, f1: 220, bp: [1300, 4], vib: [6, 0.04], dt: 0.55, a: 0.05, d: 0.6, v: 0.3 },
+      { n: 'bandpass', f: 1100, f1: 350, q: 1.5, am: [3, 0.4], dt: 0.5, a: 0.08, d: 1, v: 0.35 },
+      { f: 70, f1: 34, dt: 0.45, d: 0.7, v: 0.7 },
+      { f: 55, a: 0.3, d: 1.6, v: 0.25 }
     ]
   },
   essence: {
@@ -574,10 +582,9 @@ const SND = {
     rv: 0.08,
     cd: 200,
     L: [
-      { f: 170, f1: 420, lp: 1200, d: 0.07, v: 0.45 },
-      { n: 'lowpass', f: 700, d: 0.05, v: 0.25 },
-      { f: 190, f1: 460, lp: 1200, dt: 0.1, d: 0.08, v: 0.4 },
-      { n: 'lowpass', f: 600, dt: 0.1, d: 0.05, v: 0.2 }
+      { f: 150, f1: 260, a: 0.02, d: 0.16, v: 0.6 },
+      { n: 'lowpass', f: 500, f1: 1200, a: 0.03, d: 0.12, v: 0.25 },
+      { f: 300, f1: 520, dt: 0.06, a: 0.02, d: 0.14, v: 0.18 }
     ]
   },
   heal: {
@@ -586,9 +593,10 @@ const SND = {
     rv: 0.15,
     cd: 250,
     L: [
-      { f: 150, f1: 260, a: 0.02, d: 0.16, v: 0.6 },
-      { n: 'lowpass', f: 500, f1: 1200, a: 0.03, d: 0.12, v: 0.25 },
-      { f: 300, f1: 520, dt: 0.06, a: 0.02, d: 0.14, v: 0.18 }
+      { f: 170, f1: 420, lp: 1200, d: 0.07, v: 0.45 },
+      { n: 'lowpass', f: 700, d: 0.05, v: 0.25 },
+      { f: 190, f1: 460, lp: 1200, dt: 0.1, d: 0.08, v: 0.4 },
+      { n: 'lowpass', f: 600, dt: 0.1, d: 0.05, v: 0.2 }
     ]
   },
   chest: {
@@ -940,11 +948,13 @@ const SND = {
     grp: 'malert',
     cd: 350,
     pv: 0.08,
-    rv: 0.1,
+    rv: 0.12,
     L: [
-      { f: 170, f1: 430, lp: 900, d: 0.1, v: 0.5 },
-      { n: 'lowpass', f: 700, d: 0.08, v: 0.3 },
-      { f: 200, f1: 480, lp: 900, dt: 0.12, d: 0.08, v: 0.35 }
+      { n: 'lowpass', f: 300, f1: 1600, q: 9, a: 0.01, d: 0.14, v: 0.55 },
+      { f: 150, f1: 420, lp: 900, d: 0.09, v: 0.45 },
+      { f: 190, f1: 520, lp: 900, dt: 0.1, d: 0.08, v: 0.35 },
+      { f: 240, f1: 600, lp: 900, dt: 0.17, d: 0.07, v: 0.25 },
+      { n: 'lowpass', f: 600, am: [24, 0.8], d: 0.25, v: 0.25 }
     ]
   },
   m_slime_atk: {
@@ -952,10 +962,11 @@ const SND = {
     grp: 'matk',
     cd: 90,
     pv: 0.08,
-    rv: 0.05,
+    rv: 0.06,
     L: [
-      { n: 'lowpass', f: 900, d: 0.08, v: 0.5 },
-      { f: 300, f1: 110, d: 0.12, v: 0.45 }
+      { n: 'lowpass', f: 1400, f1: 250, q: 8, a: 0.005, d: 0.13, v: 0.6 },
+      { f: 320, f1: 100, d: 0.12, v: 0.45 },
+      { n: 'lowpass', f: 800, am: [30, 0.9], d: 0.12, v: 0.25 }
     ]
   },
   m_slime_die: {
@@ -963,12 +974,14 @@ const SND = {
     grp: 'mdie',
     cd: 70,
     pv: 0.07,
-    rv: 0.1,
+    rv: 0.12,
     L: [
-      { n: 'lowpass', f: 1300, f1: 200, d: 0.26, v: 0.55 },
-      { f: 230, f1: 55, d: 0.25, v: 0.5 },
-      { f: 260, f1: 620, dt: 0.12, d: 0.06, v: 0.2 },
-      { f: 300, f1: 700, dt: 0.2, d: 0.06, v: 0.15 }
+      { n: 'lowpass', f: 1800, f1: 150, q: 7, d: 0.35, v: 0.6 },
+      { f: 240, f1: 50, d: 0.3, v: 0.5 },
+      { f: 260, f1: 640, lp: 1000, dt: 0.12, d: 0.06, v: 0.25 },
+      { f: 320, f1: 760, lp: 1000, dt: 0.2, d: 0.06, v: 0.2 },
+      { f: 220, f1: 560, lp: 1000, dt: 0.29, d: 0.07, v: 0.16 },
+      { n: 'lowpass', f: 700, am: [18, 0.9], dt: 0.05, d: 0.4, v: 0.3 }
     ]
   },
   m_fungus_alert: {
@@ -1054,39 +1067,43 @@ const SND = {
     ]
   },
   m_beast_alert: {
-    k: 'l',
+    k: 'm',
     grp: 'malert',
     cd: 350,
-    pv: 0.08,
+    pv: 0.07,
     rv: 0.15,
     L: [
-      { n: 'bandpass', f: 450, q: 1.5, am: [30, 0.85], a: 0.03, d: 0.3, v: 0.55 },
-      { w: 'sawtooth', f: 150, f1: 125, lp: 1000, dist: 2, am: [30, 0.6], a: 0.03, d: 0.3, v: 0.25 },
-      { w: 'sawtooth', f: 320, f1: 240, bp: [900, 3], dt: 0.3, d: 0.1, v: 0.45 }
+      { n: 'bandpass', f: 380, q: 1.3, am: [38, 0.95], dist: 3, a: 0.02, d: 0.35, v: 0.6 },
+      { w: 'sawtooth', f: 120, f1: 95, lp: 1400, dist: 5, am: [38, 0.7], a: 0.02, h: 0.08, d: 0.32, v: 0.35 },
+      { w: 'sawtooth', f: 240, f1: 190, bp: [800, 3], dist: 3, a: 0.02, h: 0.05, d: 0.3, v: 0.3 },
+      { n: 'highpass', f: 2500, a: 0.02, d: 0.25, v: 0.15 },
+      { w: 'sawtooth', f: 300, f1: 200, bp: [1000, 3], dist: 4, dt: 0.33, d: 0.16, v: 0.5 }
     ]
   },
   m_beast_atk: {
-    k: 'l',
+    k: 'm',
     grp: 'matk',
     cd: 90,
-    pv: 0.08,
+    pv: 0.07,
     rv: 0.06,
     L: [
-      { n: 'bandpass', f: 1900, q: 2, d: 0.03, v: 0.5 },
-      { n: 'bandpass', f: 400, q: 1.5, am: [32, 0.8], d: 0.15, v: 0.45 },
-      { w: 'sawtooth', f: 160, f1: 120, lp: 900, am: [32, 0.6], d: 0.15, v: 0.2 }
+      { n: 'bandpass', f: 2000, q: 1.5, d: 0.03, v: 0.6 },
+      { n: 'bandpass', f: 420, q: 1.3, am: [40, 0.95], dist: 3, d: 0.2, v: 0.55 },
+      { w: 'sawtooth', f: 140, f1: 105, lp: 1300, dist: 5, am: [40, 0.7], d: 0.2, v: 0.35 },
+      { n: 'bandpass', f: 1500, q: 3, dt: 0.06, d: 0.03, v: 0.4 }
     ]
   },
   m_beast_die: {
     k: 'l',
     grp: 'mdie',
     cd: 70,
-    pv: 0.07,
+    pv: 0.06,
     rv: 0.12,
     L: [
-      { w: 'sawtooth', f: 760, f1: 320, bp: [1400, 4], a: 0.01, d: 0.18, v: 0.5 },
-      { w: 'sawtooth', f: 760, f1: 320, bp: [2600, 6], a: 0.01, d: 0.18, v: 0.2 },
-      { w: 'sawtooth', f: 500, f1: 260, bp: [1200, 4], dt: 0.2, d: 0.2, v: 0.3 }
+      { w: 'sawtooth', f: 820, f1: 300, bp: [1400, 3], dist: 2, a: 0.01, d: 0.22, v: 0.5 },
+      { w: 'sawtooth', f: 820, f1: 300, bp: [2600, 5], a: 0.01, d: 0.22, v: 0.2 },
+      { n: 'bandpass', f: 400, q: 1.3, am: [30, 0.9], dt: 0.2, d: 0.35, v: 0.4 },
+      { w: 'sawtooth', f: 110, f1: 60, lp: 900, dist: 4, am: [30, 0.6], dt: 0.2, d: 0.35, v: 0.25 }
     ]
   },
   m_fire_alert: {
@@ -1646,142 +1663,7 @@ const SND = {
     ]
   }
 };
-let SNDG = {
-  'hit': 0.359,
-  'crit': 0.334,
-  'kill': 0.366,
-  'killElite': 0.246,
-  'killBoss': 0.274,
-  'hurt': 0.281,
-  'hurtBig': 0.301,
-  'miss': 2.507,
-  'dodge': 1.427,
-  'block': 0.727,
-  'riposte': 0.388,
-  'guardFull': 0.262,
-  'stun': 2.044,
-  'shoot': 0.604,
-  'hex': 0.759,
-  'explosion': 0.3,
-  'fireBlast': 0.258,
-  'lowHp': 0.351,
-  'bash': 0.396,
-  'execute': 0.226,
-  'charge': 1.196,
-  'stance': 0.234,
-  'hook': 0.4,
-  'mark': 0.836,
-  'shadowstep': 1.571,
-  'coin': 1.157,
-  'tox': 1.374,
-  'snare': 0.486,
-  'fireball': 0.317,
-  'missile': 1.183,
-  'curse': 0.428,
-  'manaShield': 0.991,
-  'whirl': 1.086,
-  'leap': 0.328,
-  'battleCry': 0.352,
-  'bloodlust': 0.291,
-  'raise': 0.674,
-  'boneMerge': 0.363,
-  'detonate': 0.325,
-  'deathMark': 0.412,
-  'sic': 1.844,
-  'tame': 0.975,
-  'sacrifice': 0.271,
-  'essence': 0.344,
-  'gold': 1.224,
-  'pickup': 1.024,
-  'relic': 1.608,
-  'legendary': 0.785,
-  'flask': 0.915,
-  'heal': 0.246,
-  'chest': 0.92,
-  'stairs': 0.806,
-  'levelUp': 0.826,
-  'unlock': 1.194,
-  'boss': 0.379,
-  'trap': 0.382,
-  'secret': 0.302,
-  'buy': 0.923,
-  'freed': 0.504,
-  'death': 0.472,
-  'victory': 0.951,
-  'footstep': 0.74,
-  'm_rat_alert': 0.945,
-  'm_rat_atk': 0.912,
-  'm_rat_die': 0.56,
-  'm_bat_alert': 1.644,
-  'm_bat_atk': 1.533,
-  'm_bat_die': 0.867,
-  'm_bug_alert': 0.748,
-  'm_bug_atk': 0.649,
-  'm_bug_die': 2.045,
-  'm_goblin_alert': 1.289,
-  'm_goblin_atk': 2.366,
-  'm_goblin_die': 1.347,
-  'm_bones_alert': 1.536,
-  'm_bones_atk': 4.017,
-  'm_bones_die': 0.483,
-  'm_slime_alert': 0.43,
-  'm_slime_atk': 0.476,
-  'm_slime_die': 0.292,
-  'm_fungus_alert': 0.873,
-  'm_fungus_atk': 1.438,
-  'm_fungus_die': 0.517,
-  'm_brute_alert': 0.309,
-  'm_brute_atk': 0.478,
-  'm_brute_die': 0.282,
-  'm_beast_alert': 0.676,
-  'm_beast_atk': 1.416,
-  'm_beast_die': 1.13,
-  'm_fire_alert': 0.957,
-  'm_fire_atk': 1.194,
-  'm_fire_die': 0.487,
-  'm_stone_alert': 0.193,
-  'm_stone_atk': 0.158,
-  'm_stone_die': 0.143,
-  'm_caster_alert': 0.759,
-  'm_caster_atk': 2.078,
-  'm_caster_die': 1.197,
-  'm_spirit_alert': 0.265,
-  'm_spirit_atk': 0.812,
-  'm_spirit_die': 0.376,
-  'm_demon_alert': 0.171,
-  'm_demon_atk': 0.399,
-  'm_demon_die': 0.277,
-  'm_maw_alert': 0.261,
-  'm_maw_atk': 0.27,
-  'm_maw_die': 0.212,
-  'b_warden': 0.286,
-  'b_spore': 0.331,
-  'b_tyrant': 0.212,
-  'b_king': 0.302,
-  'b_cerberus': 1.028,
-  'b_minotaur': 0.324,
-  'b_satan': 0.261,
-  'b_wardShield': 0.757,
-  'b_sporeSwell': 0.322,
-  'b_raise': 0.413,
-  'b_dark': 0.305,
-  'b_fireBreath': 0.518,
-  'b_paw': 2.928,
-  'b_seal': 0.342,
-  'b_satanCast': 0.473,
-  'summon': 0.312,
-  'lob': 1.051,
-  'split': 0.462,
-  'slam': 0.238,
-  'sporeBurst': 0.394,
-  'hellfire': 0.326,
-  'blink': 1.253,
-  'click': 1.537,
-  'open': 1.49,
-  'close': 1.852,
-  'select': 0.884,
-  'denied': 0.53
-};
+let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneMerge":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"victory":0.987,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535};
 // Loudness each class is balanced to (dB, the loudest 50 ms of the sound).
 const SNDK = { u: -31, l: -25, m: -21, h: -18, x: -15 };
 const SFXMAX = 24;

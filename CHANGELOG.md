@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.7.2: Heavier sounds
+
+- Iron stance rings like struck iron: a heavy clang with a deep, long ring under it.
+- Mark sounds like a death sentence: a dark swell that settles into a low, uneasy drone.
+- Sacrifice is a desperate, dying whimper with a last breath and a heavy drum.
+- Drinking a flask and other big heals swapped sounds: the flask now has the fuller sound, other big heals the short gulp.
+- Slimes are wetter and squelchier, and beasts snarl, bark and snap much more aggressively.
+
 ## Version 7.7.1: Monster voices
 
 - Monsters have voices. Rats squeak, bats screech, skeletons rattle, slimes squelch, brutes grunt, beasts snarl, spirits moan and demons hiss, each when it spots you, when it attacks and when it dies. Elites sound a little deeper.

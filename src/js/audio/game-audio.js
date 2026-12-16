@@ -163,6 +163,8 @@ function bossRoar(m) {
   bossSnd(m, { now: 1 });
 }
 let stepFoot = 0;
+// Set while a flask heals, so the flask's own sound isn't doubled by the big-heal sound.
+let healQuiet = 0;
 function stepSnd() {
   if (!VOL.steps) return;
   stepFoot ^= 1;

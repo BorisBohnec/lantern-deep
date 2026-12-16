@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '7.7.2',
+    t: 'Heavier sounds',
+    l: [
+      'Iron stance rings like struck iron: a heavy clang with a deep, long ring under it.',
+      'Mark sounds like a death sentence: a dark swell that settles into a low, uneasy drone.',
+      'Sacrifice is a desperate, dying whimper with a last breath and a heavy drum.',
+      'Drinking a flask and other big heals swapped sounds: the flask now has the fuller sound, other big heals the short gulp.',
+      'Slimes are wetter and squelchier, and beasts snarl, bark and snap much more aggressively.'
+    ]
+  },
+  {
     v: '7.7.1',
     t: 'Monster voices',
     l: [

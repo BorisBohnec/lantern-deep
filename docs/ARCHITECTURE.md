@@ -207,7 +207,8 @@ Every sound is made in code with Web Audio; there are no audio files.
   and low health: `hurtP`. Abilities: `finishCast` via `abilitySnd` and the `ABSND` map (`castSnd`
   lets a cast play its own sounds, as the barrage does, or swap in another, as essence powers do).
   Belt items: `packSnd` / `PACKSND`. Refusals: `say()` plays "denied". New ability or item: add it
-  to the map.
+  to the map. Heals of 10%+ of max health play "heal" in `healP`; the flask plays "flask" and sets
+  `healQuiet` around its own `healP` so the two never stack.
 - **Monsters (7.7.1).** `MVOICE` in `audio/game-audio.js` gives every monster type a voice kind
   and pitch; a kind has `m_<kind>_alert` (in `noticeP`), `_atk` (in `hitP`, `shootP`, `lobAt`)
   and `_die` (in `killMon`), played with `monSnd(m, ev)`. Alerts share the group `malert`, so a

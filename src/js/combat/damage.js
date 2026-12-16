@@ -50,7 +50,7 @@ function healP(n) {
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
   if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1', g >= P.mhp * 0.2 ? 1.2 : 1);
-  if (g >= Math.max(3, P.mhp * 0.1)) snd('heal');
+  if (g >= Math.max(3, P.mhp * 0.1) && !healQuiet) snd('heal');
   if (g >= Math.max(3, P.mhp * 0.1)) motes(P.x, P.y, '#5be0b1', Math.min(14, 4 + g));
 }
 function causeOf(src) {
