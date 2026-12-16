@@ -10,6 +10,7 @@
     "js/data/relics.js",
     "js/data/items.js",
     "js/core/state.js",
+    "js/render/juice.js",
     "js/core/save.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",

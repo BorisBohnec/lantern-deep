@@ -298,7 +298,7 @@ card.addEventListener('click', e => {
     RUN.pendingWin = 0;
     RUN.route = 'hell';
     closeModal();
-    FX.shake = 10;
+    shake(10);
     banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
     log('The Key to Hell turns. The stair below glows red.', 'gold');
     saveRun();

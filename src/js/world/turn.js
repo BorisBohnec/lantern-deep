@@ -28,6 +28,8 @@ function worldTurn() {
   }
   RUN.turn++;
   monPhase = true;
+  // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
+  if (fxCur > now()) beat(FXC.reply);
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
@@ -40,11 +42,11 @@ function worldTurn() {
             vx: (R() - 0.5) * 2,
             vy: -1 - R() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
-            t: now(),
+            t: fxT(),
             life: 500
           });
       });
-      FX.shake = Math.max(FX.shake, 5);
+      shake(5);
       const hit = due.find(w => w.x === P.x && w.y === P.y);
       if (hit) {
         if (hit.poison && !hasR('ward')) {
@@ -59,9 +61,22 @@ function worldTurn() {
         log('You slip clear of the blast.', 'info');
         tutEv('warnok');
       }
+      // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
+      const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
+      for (const c of booms) {
+        const big = c.fb ? 2.6 : 1.7,
+          col = c.fb ? '#ff7a3d' : c.poison ? '#7ee06a' : '#ffb347';
+        ring(c.x, c.y, col, big, { w: 0.22, dur: 420 });
+        ring(c.x, c.y, '#fff1c8', big * 0.6, { w: 0.1, dur: 260 });
+        ring(c.x, c.y, col, big * 0.9, { gnd: 1, dur: 500 });
+        spark(c.x, c.y, '#ffd166', 1);
+        shake(c.fb ? 9 : 7);
+        hitStop(110);
+      }
       for (const w of due)
         if (w.burst && RUN.active) {
           const o = monAt(w.x, w.y);
+          fxFrom = booms.find(c => cheb(c, w) <= (c.fb ? 2 : 1)) || null;
           if (o && !o.dead) {
             if (w.fb) {
               o.fbK = RUN.turn + 8;
@@ -79,6 +94,7 @@ function worldTurn() {
               if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
             }
         }
+      fxFrom = null;
       RUN.allies = (RUN.allies || []).filter(a => !a.dead);
       for (const w of due) {
         if (!w.burst) continue;
@@ -93,8 +109,8 @@ function worldTurn() {
           if (w.keg && it.lit) {
             removeItem(it);
             addBurst(it.x, it.y, '#ffb347', 26);
-            FX.shake = Math.max(FX.shake, 10);
-            FX.flash = { t: now(), c: '#ff8a3d' };
+            shake(10);
+            FX.flash = { t: fxT(), c: '#ff8a3d' };
           } else if (!it.lit) lightKeg(it);
         } else if (it.k === 'crate') smashObj(it, true);
       }
@@ -397,6 +413,7 @@ function resumePending() {
 /* ---------- player actions ---------- */
 function act(dx, dy) {
   if (!RUN || !RUN.active || P.dead || modal || aim) return false;
+  fxStart();
   if (dx) P.face = dx < 0 ? -1 : 1;
   const nx = P.x + dx,
     ny = P.y + dy;
@@ -449,7 +466,7 @@ function act(dx, dy) {
   if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
     bump(P, dx, dy);
     openSecret(nx, ny);
-    FX.shake = Math.max(FX.shake, 6);
+    shake(6);
     log('You smash the cracked wall with your bare fists.', 'good');
     endTurn();
     return true;
@@ -545,7 +562,7 @@ function act(dx, dy) {
 function openSecret(x, y) {
   tiles[I(x, y)] = 1;
   addBurst(x, y, '#c9bcc4', 16);
-  FX.shake = 4;
+  shake(4);
   log('The cracked wall crumbles away. A hidden room!', 'gold');
   META.stats.secrets = (META.stats.secrets || 0) + 1;
   tallySet('secrets', META.stats.secrets);
@@ -561,7 +578,7 @@ function springTrap(t) {
   let d = 3 + Math.floor(RUN.floor * 0.8);
   if (P.perks.sure) d = Math.ceil(d / 2);
   addBurst(t.x, t.y, '#d9dde6', 12);
-  FX.shake = Math.max(FX.shake, 6);
+  shake(6);
   log('Spikes burst from the floor!', 'bad');
   hurtP(d, 'trap');
 }

@@ -267,17 +267,18 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
   }
 }
-function spr(name, px, py, flip, alpha, flash, scale) {
+// sq squashes the sprite from its feet: above 0 wider and shorter (a hit landing).
+function spr(name, px, py, flip, alpha, flash, scale, sq) {
   const s = sprite(name),
     S = TS * (scale || 1);
   cx.save();
   cx.globalAlpha = alpha;
-  cx.translate(px + TS / 2, py + TS / 2);
-  if (flip) cx.scale(-1, 1);
-  cx.drawImage(s.c, -S / 2, -S / 2, S, S);
+  cx.translate(px + TS / 2, py + TS / 2 + S / 2);
+  cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  cx.drawImage(s.c, -S / 2, -S, S, S);
   if (flash > 0) {
-    cx.globalAlpha = alpha * flash;
-    cx.drawImage(s.w, -S / 2, -S / 2, S, S);
+    cx.globalAlpha = alpha * Math.min(1, flash);
+    cx.drawImage(s.w, -S / 2, -S, S, S);
   }
   cx.restore();
 }
@@ -309,15 +310,34 @@ function ent(e, t) {
   let px = OX + e._dx * TS,
     py = OY + e._dy * TS;
   if (e._bump) {
-    const p = (t - e._bump.t) / 150;
-    if (p >= 1 || p < 0) e._bump = null;
-    else {
-      const a = Math.sin(p * Math.PI) * 0.3 * TS;
+    const a = bumpOff(e, t) * TS;
+    if (e._bump) {
       px += e._bump.dx * a;
       py += e._bump.dy * a;
     }
   }
-  const fl = e._flash ? Math.max(0, 1 - (t - e._flash) / 170) : 0;
+  const ho = hitOff(e, t),
+    sq = ho ? ho.sq : 0;
+  if (ho) {
+    px += ho.x * TS;
+    py += ho.y * TS;
+  }
+  // A leap (e._jump): the figure flies from where it was in an arc; its shadow stays on the floor.
+  let jh = 0;
+  if (e._jump) {
+    const j = e._jump,
+      q = (t - j.t) / j.dur;
+    if (q >= 1 || reduced) e._jump = null;
+    else {
+      const k = Math.max(0, q);
+      px = OX + (j.x0 + (e.x - j.x0) * k) * TS;
+      py = OY + (j.y0 + (e.y - j.y0) * k) * TS;
+      jh = Math.sin(k * Math.PI) * TS * j.h;
+      e._dx = e.x;
+      e._dy = e.y;
+    }
+  }
+  const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
   if (!ghost) shadow(px, py, sc);
   const ring = c => {
@@ -360,7 +380,7 @@ function ent(e, t) {
   spr(
     isP ? P.cls + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
-    py - (sc > 1.2 ? TS * 0.18 : 0),
+    py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
     ghost
       ? reduced
@@ -371,8 +391,9 @@ function ent(e, t) {
         : !isP && e.subdued
           ? 0.75
           : 1,
-    statue ? 0.62 : fl * 0.85,
-    sc
+    statue ? 0.62 : fl,
+    sc,
+    sq
   );
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
     const d = ((t / 90) | 0) % 4;
@@ -492,15 +513,18 @@ function entAlly(a, t) {
   let px = OX + a._dx * TS - (shr ? TS * 0.3 : 0),
     py = OY + a._dy * TS + (shr ? TS * 0.12 : 0);
   if (a._bump) {
-    const p = (t - a._bump.t) / 150;
-    if (p >= 1 || p < 0) a._bump = null;
-    else {
-      const k = Math.sin(p * Math.PI) * 0.3 * TS;
+    const k = bumpOff(a, t) * TS;
+    if (a._bump) {
       px += a._bump.dx * k;
       py += a._bump.dy * k;
     }
   }
-  const fl = a._flash ? Math.max(0, 1 - (t - a._flash) / 170) : 0;
+  const ho = hitOff(a, t);
+  if (ho) {
+    px += ho.x * TS;
+    py += ho.y * TS;
+  }
+  const fl = flashK(a._flash, t);
   shadow(px, py, 1);
   cx.strokeStyle = 'rgba(126,224,106,.8)';
   cx.lineWidth = Math.max(1.5, TS * 0.06);
@@ -531,8 +555,10 @@ function entAlly(a, t) {
   }
 }
 let lastT = 0;
-function frame(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
+// Frames run on the presentation clock (now()), so a hit stop holds every picture still.
+function frame() {
+  const t = now(),
+    dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
     if (RUN && P) draw(t, dt);
@@ -554,6 +580,11 @@ function draw(t, dt) {
       e._dx = e.x;
       e._dy = e.y;
     }
+    // _hold keeps a figure where it was until a pull or push actually lands (7.6).
+    if (e._hold) {
+      if (t < e._hold && t > e._hold - 1500) continue;
+      e._hold = 0;
+    }
     e._dx += (e.x - e._dx) * k;
     e._dy += (e.y - e._dy) * k;
     if (Math.abs(e.x - e._dx) > 6 || Math.abs(e.y - e._dy) > 6) {
@@ -565,6 +596,9 @@ function draw(t, dt) {
     mh = MH * TS;
   let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (P._dx + 0.5) * TS, W - mw, 0));
   let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (P._dy + 0.5) * TS, H - mh, 0));
+  const kv = juiceView(t);
+  ox += kv[0];
+  oy += kv[1];
   if (FX.shake > 0) {
     if (!reduced) {
       ox += Math.round((R() - 0.5) * FX.shake);
@@ -929,7 +963,9 @@ function draw(t, dt) {
       0,
       0.75
     );
+  juiceUnder(t, ox, oy);
   for (const m of RUN.mons) if (!m.dead && vis[I(m.x, m.y)]) ent(m, t);
+  juiceDead(t, ox, oy);
   for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
@@ -1054,6 +1090,7 @@ function draw(t, dt) {
   FX.slash = FX.slash.filter(f => {
     const q = (t - f.t) / (f.big ? 230 : 170);
     if (q >= 1) return false;
+    if (q < 0) return true;
     const cxp = ox + (f.x + 0.5) * TS,
       cyp = oy + (f.y + 0.5) * TS,
       R0 = TS * (f.big ? 0.5 : 0.42),
@@ -1077,14 +1114,22 @@ function draw(t, dt) {
     cx.restore();
     return true;
   });
+  juiceOver(t, ox, oy);
+  // Projectiles: a streak with a bright head. p.arc lobs it (bombs, vials, fireballs); big ones
+  // shed a few embers of their colour as they fly.
   FX.proj = FX.proj.filter(p => {
     const q = (t - p.t) / p.dur;
     if (q >= 1) return false;
     if (q < 0) return true;
-    const x = ox + (p.x0 + (p.x1 - p.x0) * q + 0.5) * TS,
-      y = oy + (p.y0 + (p.y1 - p.y0) * q + 0.5) * TS,
-      tx = ox + (p.x0 + (p.x1 - p.x0) * Math.max(0, q - 0.15) + 0.5) * TS,
-      ty = oy + (p.y0 + (p.y1 - p.y0) * Math.max(0, q - 0.15) + 0.5) * TS;
+    const at = k => {
+      const h =
+        p.arc && !reduced
+          ? Math.sin(k * Math.PI) * TS * Math.min(1.6, 0.5 + 0.12 * Math.hypot(p.x1 - p.x0, p.y1 - p.y0))
+          : 0;
+      return [ox + (p.x0 + (p.x1 - p.x0) * k + 0.5) * TS, oy + (p.y0 + (p.y1 - p.y0) * k + 0.5) * TS - h];
+    };
+    const [x, y] = at(q),
+      [tx, ty] = at(Math.max(0, q - (p.arc ? 0.08 : 0.15)));
     cx.strokeStyle = p.c;
     cx.lineWidth = Math.max(2, TS * (p.big ? 0.22 : 0.1));
     cx.lineCap = 'round';
@@ -1092,6 +1137,23 @@ function draw(t, dt) {
     cx.moveTo(tx, ty);
     cx.lineTo(x, y);
     cx.stroke();
+    if (p.big) {
+      cx.fillStyle = '#ffffff';
+      cx.beginPath();
+      cx.arc(x, y, Math.max(1.5, TS * 0.07), 0, 6.3);
+      cx.fill();
+      if (!reduced && R() < 0.7)
+        FX.parts.push({
+          x: (x - ox) / TS + (R() - 0.5) * 0.15,
+          y: (y - oy) / TS + (R() - 0.5) * 0.15,
+          vx: (R() - 0.5) * 0.6,
+          vy: (R() - 0.5) * 0.6,
+          c: p.c,
+          t,
+          life: 220 + R() * 120,
+          g: 0
+        });
+    }
     return true;
   });
   FX.parts = FX.parts.filter(p => {
@@ -1103,7 +1165,7 @@ function draw(t, dt) {
     if (p.g !== 0) p.vy += 5 * dt;
     cx.globalAlpha = 1 - a;
     cx.fillStyle = p.c;
-    const s = Math.max(2, TS * 0.12);
+    const s = p.s ? Math.max(1.5, TS * p.s) : Math.max(2, TS * 0.12);
     cx.fillRect(ox + p.x * TS - s / 2, oy + p.y * TS - s / 2, s, s);
     cx.globalAlpha = 1;
     return true;
@@ -1112,7 +1174,7 @@ function draw(t, dt) {
   if (FX.rise) {
     const q = (t - FX.rise.t) / 1400;
     if (q >= 1) FX.rise = null;
-    else {
+    else if (q >= 0) {
       const bx = ox + (FX.rise.x + 0.5) * TS,
         by = oy + (FX.rise.y + 0.5) * TS;
       for (let k = 0; k < 18; k++) {
@@ -1135,7 +1197,7 @@ function draw(t, dt) {
   if (FX.flash) {
     const q = (t - FX.flash.t) / 450;
     if (q >= 1) FX.flash = null;
-    else {
+    else if (q >= 0) {
       cx.globalAlpha = 0.35 * (1 - q);
       cx.fillStyle = FX.flash.c;
       cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
@@ -1164,7 +1226,18 @@ function draw(t, dt) {
     const q = (t - f.t) / 950;
     if (q >= 1) return false;
     if (q < 0) return true;
-    txt(f.s, ox + (f.x + 0.5) * TS, oy + (f.y + 0.15 - q * 0.75) * TS, f.c, fs, 1 - q * q);
+    // 7.6: numbers pop in large, then rise quickly and hang. f.z sizes crits and big hits.
+    const e = (t - f.t) / 130,
+      pop = reduced || e >= 1 ? 1 : 1 + 0.65 * (1 - e) * (1 - e),
+      rise = reduced ? q * 0.75 : 0.8 * (1 - (1 - q) * (1 - q));
+    txt(
+      f.s,
+      ox + (f.x + 0.5) * TS,
+      oy + (f.y + 0.15 - rise) * TS,
+      f.c,
+      Math.round(fs * (f.z || 1) * pop),
+      1 - q * q * q
+    );
     return true;
   });
   if (hoverT && seen[I(hoverT.x, hoverT.y)]) {

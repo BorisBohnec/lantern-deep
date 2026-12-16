@@ -549,7 +549,7 @@ function fakeStair() {
   const i = I(P.x, P.y);
   RUN.fakes = RUN.fakes.filter(q => q !== i);
   tiles[i] = 1;
-  FX.shake = 8;
+  shake(8);
   addBurst(P.x, P.y, '#c08cff', 20);
   banner('A LIE', 'The stairs dissolve into a grinning illusion.', '#c08cff');
   log('The stairs were a lie! Deceivers step out of the air.', 'bad');
@@ -595,7 +595,7 @@ function hellTurn() {
           vx: dd[0] * 6,
           vy: dd[1] * 6,
           c: 'rgba(230,200,240,.8)',
-          t: now(),
+          t: fxT(),
           life: 600 + R() * 400,
           g: 0
         });
@@ -609,7 +609,7 @@ function hellTurn() {
           vx: g.dx * 9,
           vy: g.dy * 9,
           c: 'rgba(240,210,250,.9)',
-          t: now(),
+          t: fxT(),
           life: 500 + R() * 300,
           g: 0
         });

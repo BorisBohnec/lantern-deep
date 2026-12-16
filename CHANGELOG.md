@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.6: Impact
+
+- Hits land harder. Your attack winds up and snaps forward, the foe flashes white, gets knocked back and squashed, and the game holds still for a split second on the blow. Crits hit harder still: a bigger number, a star burst and a jolt of the screen.
+- Slain foes burst apart into their own pixels. Elites and bosses go out with a shockwave.
+- Things happen in order: your blow lands first, then the foes answer one after another, so every hit and every number reads on its own. Bolts, knives and coins hurt when they arrive, not when they leave your hand. Nothing waits on this: turns, rules and your inputs are as fast as before.
+- Every ability has its own look: Charge leaves afterimages, Leap flies in an arc, Whirlwind sweeps a full circle, Chain hook throws a real chain, Fireball and bombs blow out in a shock ring, Battle cry and Curse roll out as waves, and so on.
+- Damage numbers pop in and hang for a moment. Heals, level-ups and buffs glow upward.
+- Reduced motion turns all of this off, as before.
+
 ## Version 7.5: Plain Words
 
 - New ability text for every hero, path and essence: the important numbers sit on the button, multipliers read like 1.5x, and the tooltip only adds what you really need.

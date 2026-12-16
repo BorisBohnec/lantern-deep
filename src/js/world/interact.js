@@ -87,7 +87,7 @@ function gainRelic(id, quiet) {
     computeFOV();
   }
   if (r.tier === 'l' && !quiet) {
-    FX.flash = { t: now(), c: TIER.l.col };
+    FX.flash = { t: fxT(), c: TIER.l.col };
     banner('LEGENDARY', r.n, TIER.l.col);
   }
   if (!quiet) {
@@ -327,7 +327,7 @@ function openVault(sp, msg) {
   for (const i of sp.bars) if (tiles[i] === 6) tiles[i] = 1;
   sp.done = 1;
   flow();
-  FX.shake = Math.max(FX.shake, 5);
+  shake(5);
   addBurst(sp.cx, sp.cy, '#ffd166', 18);
   log(msg, 'gold');
 }
@@ -442,7 +442,7 @@ function interact(o, dx, dy) {
     const mm = addMon('mimic', o.x, o.y, 1);
     mm.mhp = mm.hp = Math.round(mm.hp * 1.2);
     addBurst(o.x, o.y, '#d8433a', 16);
-    FX.shake = Math.max(FX.shake, 6);
+    shake(6);
     log('The chest grows teeth! A mimic!', 'bad');
     endTurn();
     return;

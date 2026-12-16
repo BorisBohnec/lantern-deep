@@ -54,7 +54,7 @@ function usePack(k) {
       say('No foe within 2 tiles to freeze.');
       return;
     }
-    FX.flash = { t: now(), c: '#71e3d6' };
+    FX.flash = { t: fxT(), c: '#71e3d6' };
     for (const m of t) {
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
       m.stunN = 1;
@@ -92,7 +92,7 @@ function usePack(k) {
   }
   if (k === 'horn') {
     P.horn = 6;
-    FX.shake = Math.max(FX.shake, 5);
+    shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
     log('You sound the war horn: 40% more damage for 6 turns.', 'good');
     RUN.pack[k]--;
@@ -164,8 +164,8 @@ function usePack(k) {
     }
     const d = 9 + Math.round(RUN.floor * 2.4);
     log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
-    FX.shake = 8;
-    FX.flash = { t: now(), c: '#ff8a3d' };
+    shake(8);
+    FX.flash = { t: fxT(), c: '#ff8a3d' };
     t.forEach(m => {
       addBurst(m.x, m.y, '#ff9f5a', 12);
       damageMon(m, d, false, 'fire');
@@ -243,10 +243,13 @@ function usePack(k) {
 }
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
+  fxStart();
   tutEv('belt');
   if (k === 'bomb') {
     const d = 6 + Math.round(RUN.floor * 1.8);
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ffb347', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, c: '#ffb347', big: 1, arc: 1 });
+    beat(260);
+    ring(t.x, t.y, '#ffb347', 1.5, { gnd: 1, w: 0.06 });
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         const x = t.x + dx,
@@ -267,7 +270,10 @@ function useAimedItem(k, t) {
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#94603a' });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
+    beat(200);
+    ringIn(m.x, m.y, '#e9d6a4', 1);
+    hitReact(m, null, 0.6);
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     m.awake = 1;
     if (MON[m.t].rooted || m.inv) {
@@ -283,7 +289,8 @@ function useAimedItem(k, t) {
   } else if (k === 'knives') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 150, c: '#d9dde6' });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 150, c: '#d9dde6', big: 1 });
+    beat(150);
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
     if (kc) P.smoke = 0;

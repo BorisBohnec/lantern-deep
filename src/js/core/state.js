@@ -18,7 +18,23 @@ let tiles = new Uint8Array(MW * MH),
 const vis = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
-const FX = { float: [], parts: [], proj: [], slash: [], shake: 0 };
+// Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
+// spark, ring, spin, ghost, dead (dying sprites before they shatter), zap, and kick.
+const FX = {
+  float: [],
+  parts: [],
+  proj: [],
+  slash: [],
+  shake: 0,
+  shq: [],
+  spark: [],
+  ring: [],
+  spin: [],
+  ghost: [],
+  dead: [],
+  zap: [],
+  kick: null
+};
 let banT = 0;
 function banner(title, sub, color) {
   const b = document.getElementById('banner');
@@ -32,7 +48,7 @@ function banner(title, sub, color) {
 }
 function slash(x, y, dx, dy, c, big) {
   if (reduced || !vis[I(x, y)]) return;
-  FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: now(), c, big: big ? 1 : 0 });
+  FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),
   cv = $('#map'),

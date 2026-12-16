@@ -49,6 +49,8 @@ src/
     data/notes.js        NOTES patch notes, shown in game and turned into CHANGELOG.md
     core/state.js        global state (META, RUN, P, tiles, seen, vis, FX), lookups (monAt, itemAt, hasR),
                          derived player stats (atkP, defP, critP, dodgeP), TUNE()
+    render/juice.js      game feel (7.6): the effect timeline (fxT, beat), hit stop, shake, kick, sparks,
+                         rings, afterimages, pixel shatters, and the drawing for them
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
@@ -148,6 +150,31 @@ Rules for state:
 Every description players see (`d` fields, log lines, notes) states the effect in plain words with
 the exact numbers. When a number changes, change the text in the same edit.
 
+## Game feel (7.6)
+
+Rules resolve at once; only the pictures play out over time. `render/juice.js` explains the model:
+
+- **Presentation clock.** `now()` (in `core/util.js`) is the clock for every effect and for
+  `draw()`. It follows real time, except during a hit stop (`hitStop(ms)`, queued in `vStops`), when
+  it stands still. Turns, input, timers and modals never read it, so nothing waits on it.
+- **One action, one timeline.** `fxStart()` (in `act()`, `cast()` and `useAimedItem()`) starts it;
+  `fxT()` is "now" on it and `beat(ms)` moves it on. Stamp every effect with `fxT()`, never `now()`,
+  so it shows at the right moment: `attackMon` beats `FXC.lunge` before the impact, projectiles beat
+  their flight time before the damage, the foes' turn starts `FXC.reply` later, and each attacker
+  `FXC.step` after the one before. The timeline never runs more than `FXC.ahead` (700 ms) ahead.
+- **Impacts.** `damageMon` calls `impactFx` (spark, knockback `_hit`, hit stop by kind; crits shake
+  and kick), `killMon` calls `shatter` (the foe holds its pose until the blow lands, flashes, then
+  bursts into its pixels), `hurtP` reacts the hero and kicks the view away from the attacker.
+  `fxFrom` sets where a blast comes from (knockback and shatter direction); reset it after.
+- **Pulls and pushes** set `_hold` on the moved figure so it stays put until the impact time.
+- Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
+  `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
+  `FX.shake` directly so shakes land on the timeline.
+- **Reduced motion** turns off every moving effect (each helper returns early); keep it that way
+  for new ones. `fxClear()` empties everything on a new floor.
+- New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
+  `trail`, `motes`, `chainFx`, `zapFx`, `spark`) and `beat()` before damage that travels.
+
 ## Unlocks (7.0)
 
 There is no meta currency. The hero never gets stronger between runs; feats widen the options.
@@ -211,7 +238,8 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
   the caches in `render/sprite-cache.js`.
 - Per-turn work (`computeFOV`, `flow`, monster AI) runs once per player action, so it can afford
   more. Still, avoid a full-map pathfinding search per monster per turn. Reuse `flow()` fields.
-- Cap visual effects: particles and floats live in `FX` and should stay in the hundreds.
+- Cap visual effects: particles and floats live in `FX` and should stay in the hundreds. A kill
+  adds about 30-40 pixel particles; bosses keep about half their pixels.
 - If something stutters, profile first (browser dev tools, Performance tab), then fix that spot.
 
 ## Code style

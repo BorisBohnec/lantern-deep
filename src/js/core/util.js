@@ -27,8 +27,36 @@ const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
   cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const cap = s => s[0].toUpperCase() + s.slice(1),
-  now = () => performance.now(),
   pct = v => Math.round(v * 100) + '%';
+// Presentation clock (7.6). Every effect time (FX, flashes, bumps) and draw() run on it. It follows
+// real time, except that a hit stop (vStops, queued by hitStop() in render/juice.js) holds it still
+// for a few ms. Only pictures read it: game rules, turns and input never wait on it.
+let vR = performance.now(),
+  vT = vR;
+const vStops = [];
+function now() {
+  const r = performance.now();
+  let d = Math.min(200, r - vR);
+  vR = r;
+  while (d > 0) {
+    const s = vStops[0];
+    if (!s) {
+      vT += d;
+      break;
+    }
+    if (vT < s.at) {
+      const g = Math.min(d, s.at - vT);
+      vT += g;
+      d -= g;
+      continue;
+    }
+    const u = Math.min(d, s.left);
+    s.left -= u;
+    d -= u;
+    if (s.left <= 0) vStops.shift();
+  }
+  return vT;
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Walk speed (Settings, saved per device as ld_walk): ms per click-to-walk step and per held-move
 // step. Its own choice, never tied to reduced motion, which only turns animation off.

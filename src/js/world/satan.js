@@ -157,8 +157,8 @@ function breakSeal(id, msg) {
   RUN.sealsDone[id] = 1;
   RUN.seals = (RUN.seals | 0) + 1;
   const sa = RUN.mons.find(m => m.t === 'satan' && !m.dead);
-  FX.shake = 12;
-  FX.flash = { t: now(), c: '#ff4a3a' };
+  shake(12);
+  FX.flash = { t: fxT(), c: '#ff4a3a' };
   log(`${msg || ''} The Seal of ${cap(id)} breaks!`, 'gold');
   if (sa) {
     const dmg = Math.round((sa.mhp * Math.max(0, 0.25 - 0.05 * corrupt())) / 3);
@@ -166,7 +166,7 @@ function breakSeal(id, msg) {
       sa.hp = Math.max(1, sa.hp - dmg);
       addFloat(sa.x, sa.y, '-' + dmg, '#ffd166');
     } else addFloat(sa.x, sa.y, 'unharmed', '#c08cff');
-    sa._flash = now();
+    sa._flash = fxT();
     addBurst(sa.x, sa.y, '#ff4a3a', 24);
   }
   if (RUN.seals >= 3) {
@@ -272,7 +272,7 @@ function satanAct(m, d) {
           if (!inb(x, y) || solid(I(x, y))) break;
           add(x, y, T + 1, dmg(0.75), "Satan's gaze");
         }
-      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: now(), dur: 300, c: '#ff4a3a' });
+      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT(), dur: 300, c: '#ff4a3a' });
       return 'Satan points at you. Get off both lines!';
     },
     diag() {
@@ -341,7 +341,7 @@ function satanAct(m, d) {
   if (!m.enraged && m.hp < m.mhp * 0.3) {
     m.enraged = 1;
     m.sp = 92;
-    FX.shake = 12;
+    shake(12);
     log('Satan roars with fury and quickens.', 'bad');
   }
   if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {

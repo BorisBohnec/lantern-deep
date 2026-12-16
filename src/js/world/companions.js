@@ -446,7 +446,7 @@ function champShoot(a, tgt, bd) {
     y0: a.y,
     x1: tgt.x,
     y1: tgt.y,
-    t: now(),
+    t: fxT(),
     dur: 200,
     c: B.fire ? '#ff9f5a' : B.caster ? '#c08cff' : B.lob ? '#a8e070' : '#d8e4ff',
     big: B.lob ? 1 : 0

@@ -100,11 +100,8 @@ if (TESTMODE)
     ABILT: () => ABIL,
     SUBST: () => SUBS,
     PERKST: () => PERKS,
-    fx: () => {
-      FX.float.length = 0;
-      FX.parts.length = 0;
-      FX.proj.length = 0;
-    }
+    fx: fxClear,
+    fxT: () => ({ FX, stops: vStops, cur: fxCur, now: now(), reduced })
   };
 
 // The desktop wrapper (Neutralino) loads its saved files before the game starts.

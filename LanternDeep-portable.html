@@ -2529,8 +2529,36 @@ const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
   cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const cap = s => s[0].toUpperCase() + s.slice(1),
-  now = () => performance.now(),
   pct = v => Math.round(v * 100) + '%';
+// Presentation clock (7.6). Every effect time (FX, flashes, bumps) and draw() run on it. It follows
+// real time, except that a hit stop (vStops, queued by hitStop() in render/juice.js) holds it still
+// for a few ms. Only pictures read it: game rules, turns and input never wait on it.
+let vR = performance.now(),
+  vT = vR;
+const vStops = [];
+function now() {
+  const r = performance.now();
+  let d = Math.min(200, r - vR);
+  vR = r;
+  while (d > 0) {
+    const s = vStops[0];
+    if (!s) {
+      vT += d;
+      break;
+    }
+    if (vT < s.at) {
+      const g = Math.min(d, s.at - vT);
+      vT += g;
+      d -= g;
+      continue;
+    }
+    const u = Math.min(d, s.left);
+    s.left -= u;
+    d -= u;
+    if (s.left <= 0) vStops.shift();
+  }
+  return vT;
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Walk speed (Settings, saved per device as ld_walk): ms per click-to-walk step and per held-move
 // step. Its own choice, never tied to reduced motion, which only turns animation off.
@@ -6177,7 +6205,23 @@ let tiles = new Uint8Array(MW * MH),
 const vis = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
-const FX = { float: [], parts: [], proj: [], slash: [], shake: 0 };
+// Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
+// spark, ring, spin, ghost, dead (dying sprites before they shatter), zap, and kick.
+const FX = {
+  float: [],
+  parts: [],
+  proj: [],
+  slash: [],
+  shake: 0,
+  shq: [],
+  spark: [],
+  ring: [],
+  spin: [],
+  ghost: [],
+  dead: [],
+  zap: [],
+  kick: null
+};
 let banT = 0;
 function banner(title, sub, color) {
   const b = document.getElementById('banner');
@@ -6191,7 +6235,7 @@ function banner(title, sub, color) {
 }
 function slash(x, y, dx, dy, c, big) {
   if (reduced || !vis[I(x, y)]) return;
-  FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: now(), c, big: big ? 1 : 0 });
+  FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),
   cv = $('#map'),
@@ -6504,6 +6548,436 @@ const mkAltar = () => {
   return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0] };
 };
 
+// ==== js/render/juice.js ====
+/* ---------- game feel (7.6) ----------
+   Pictures that make hits land: hit stop, impact timing, knockback, sparks, rings, afterimages and
+   pixel shatters. All of it is presentation only: rules, turns and input never wait for it.
+
+   One action plays out on a short timeline. fxT() is "now" on that timeline; beat(ms) moves it on.
+   A melee hit: the lunge starts at fxT(), beat(FXC.lunge), and the impact (flash, number, spark,
+   hit stop) lands at the lunge's peak. A bolt: it flies for its duration, then the hit lands. The
+   foes' replies start FXC.reply ms after that, each attacker FXC.step ms after the one before.
+   Every effect is stamped with fxT(), and draw() shows nothing before its time.
+
+   Reduced motion turns off every moving effect here (hit stop, knockback, squash, shake, sparks,
+   rings, afterimages, shatters); the timeline itself stays, since it only orders the pictures. */
+const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700 };
+let fxCur = 0,
+  fxFrom = null;
+function fxT() {
+  const n = now();
+  return fxCur > n ? fxCur : n;
+}
+function beat(ms) {
+  const n = now();
+  fxCur = Math.min(n + FXC.ahead, Math.max(fxCur, n) + ms);
+}
+// A new player action starts its own timeline. Effects already scheduled still play, but any hit
+// stop still pending is dropped and the clock catches up with real time, so quick play never falls
+// behind: the pictures can lag your input by one action at most.
+function fxStart() {
+  now();
+  vStops.length = 0;
+  vT = vR;
+  fxCur = vT;
+  fxFrom = null;
+}
+// A new floor (or a test) starts with no effects in flight and the clock running.
+function fxClear() {
+  for (const k of ['float', 'parts', 'proj', 'slash', 'shq', 'spark', 'ring', 'spin', 'ghost', 'dead', 'zap'])
+    FX[k] = [];
+  FX.kick = null;
+  vStops.length = 0;
+  fxCur = 0;
+  fxFrom = null;
+}
+// Hold the presentation clock still for ms at the current impact. Hits at the same moment merge.
+function hitStop(ms) {
+  if (reduced || !(ms > 0)) return;
+  const at = fxT();
+  for (const s of vStops)
+    if (Math.abs(s.at - at) < 1) {
+      s.left = Math.max(s.left, Math.min(ms, 400));
+      return;
+    }
+  if (vStops.length >= 6) return;
+  vStops.push({ at, left: Math.min(ms, 400) });
+  vStops.sort((a, b) => a.at - b.at);
+}
+function shake(n) {
+  const t = fxT();
+  if (t <= now() + 1) FX.shake = Math.max(FX.shake, n);
+  else FX.shq.push({ t, n });
+}
+// A small nudge of the whole view in the hit's direction.
+function kick(dx, dy, n) {
+  if (reduced || (!dx && !dy)) return;
+  FX.kick = { dx: Math.sign(dx), dy: Math.sign(dy), n: n || 3, t: fxT() };
+}
+function onScreen(x, y) {
+  return inb(x, y) && (vis[I(x, y)] || (P && x === P.x && y === P.y));
+}
+function spark(x, y, c, big) {
+  if (reduced || !onScreen(x, y)) return;
+  FX.spark.push({ x, y, c, big: big ? 1 : 0, t: fxT(), a: R() < 0.5 ? 0 : 0.785 });
+}
+// A ring at tile (x, y): r0 to r1 tiles over dur ms. o.gnd draws it flat on the floor under figures.
+function ring(x, y, c, r1, o) {
+  if (reduced) return;
+  o = o || {};
+  FX.ring.push({
+    x,
+    y,
+    c,
+    r0: o.r0 == null ? 0.2 : o.r0,
+    r1,
+    dur: o.dur || 320,
+    w: o.w || 0.12,
+    gnd: o.gnd ? 1 : 0,
+    t: (o.at != null ? o.at : fxT()) + (o.delay || 0)
+  });
+}
+// A ring that closes in on a tile: a mark, a ward, a curse settling.
+function ringIn(x, y, c, r, o) {
+  ring(x, y, c, 0.32, Object.assign({ r0: r || 1.1, dur: 260, w: 0.08 }, o || {}));
+}
+function spinFx(x, y, c) {
+  if (reduced) return;
+  FX.spin.push({ x, y, c: c || '#e9dcc0', t: fxT() });
+}
+// A fading copy of a figure: dashes, leaps and blinks leave these behind.
+function ghost(name, x, y, flip, delay, a) {
+  if (reduced || !onScreen(x, y)) return;
+  FX.ghost.push({ n: name, x, y, f: flip ? 1 : 0, t: fxT() + (delay || 0), a: a == null ? 0.55 : a });
+}
+function trail(name, path, flip) {
+  path.forEach((p, i) => ghost(name, p.x, p.y, flip, i * 18, 0.25 + (0.4 * (i + 1)) / path.length));
+}
+// Particles drifting up from a tile: buffs, heals, rising dead.
+function motes(x, y, c, n, spread) {
+  if (reduced || !onScreen(x, y)) return;
+  const t = fxT(),
+    s = spread || 0.7;
+  for (let i = 0; i < n; i++)
+    FX.parts.push({
+      x: x + 0.5 + (R() - 0.5) * s,
+      y: y + 0.6 + (R() - 0.5) * 0.4,
+      vx: (R() - 0.5) * 0.5,
+      vy: -1.2 - R() * 1.6,
+      c,
+      t: t + R() * 160,
+      life: 450 + R() * 350,
+      g: 0
+    });
+}
+function chainFx(x0, y0, x1, y1, dur) {
+  if (reduced) return;
+  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 360, chain: 1, c: '#c9ccd6' });
+}
+function zapFx(x0, y0, x1, y1, c, dur) {
+  if (reduced) return;
+  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 200, c, seed: (R() * 1e6) | 0 });
+}
+// How a figure reacts to a hit: pushed back from fxFrom (or the hero) and squashed for a moment.
+function hitReact(e, from, p) {
+  if (reduced || !e) return;
+  const f = from || fxFrom || P;
+  e._hit = { t: fxT(), dx: f ? Math.sign(e.x - f.x) : 0, dy: f ? Math.sign(e.y - f.y) : 0, p: p || 1 };
+}
+// A slain foe: it holds its pose until the blow lands, flashes white, then bursts into its pixels.
+function shatter(m) {
+  if (!vis[I(m.x, m.y)]) return;
+  const B = MON[m.t],
+    sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
+    t = fxT();
+  FX.dead.push({
+    n: m.t,
+    x: m.x,
+    y: m.y,
+    f: m.face < 0 ? 1 : 0,
+    sc,
+    t0: now(),
+    t,
+    lift: sc > 1.2 ? 0.18 : 0
+  });
+  if (reduced) return;
+  const rows = SPR[m.t];
+  if (!rows) return;
+  const N = rows.length,
+    src = fxFrom || P,
+    hx = src ? Math.sign(m.x - src.x) : 0,
+    hy = src ? Math.sign(m.y - src.y) : 0,
+    keep = N > 8 ? 0.45 : 1,
+    sz = (sc / (N + 2)) * 1.1;
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch === '.' || R() > keep) continue;
+      const u = (i + 1.5) / (N + 2) - 0.5,
+        v = (j + 1.5) / (N + 2) - 0.5;
+      FX.parts.push({
+        x: m.x + 0.5 + u * sc,
+        y: m.y + 0.5 + v * sc - (sc > 1.2 ? 0.18 : 0),
+        vx: u * 5 + hx * (1.2 + R() * 1.6) + (R() - 0.5) * 1.2,
+        vy: v * 3 - 2.2 - R() * 1.8 + hy * 1.2,
+        c: PAL[ch] || '#fff',
+        t: t + 70,
+        life: 420 + R() * 420,
+        s: sz
+      });
+    }
+}
+// The small rune circle under the hero for every ability used, in the hero's colour.
+const CAST_C = {
+  knight: '#c9ccd6',
+  rogue: '#71e3d6',
+  pyro: '#ff9f5a',
+  berserker: '#ff6b4a',
+  necro: '#a8e070',
+  tamer: '#7ee06a'
+};
+let castAt = null;
+function castGlyph(c) {
+  if (!P || !c) return;
+  ring(c.x, c.y, CAST_C[P.cls] || '#ffd9a8', 0.8, { r0: 0.25, dur: 320, w: 0.08, gnd: 1, at: c.t });
+}
+
+/* ---------- drawing ---------- */
+function easeOut(q) {
+  return 1 - (1 - q) * (1 - q) * (1 - q);
+}
+// The lunge before a melee hit: a short wind-up, a snap forward peaking near FXC.lunge, an ease back.
+function lungeK(p) {
+  if (p < 0.18) return -0.1 * (p / 0.18);
+  if (p < 0.4) {
+    const q = (p - 0.18) / 0.22;
+    return -0.1 + 0.5 * q * q;
+  }
+  const q = (p - 0.4) / 0.6;
+  return 0.4 * (1 - q) * (1 - q);
+}
+function bumpOff(e, t) {
+  if (!e._bump) return 0;
+  const p = (t - e._bump.t) / (reduced ? 150 : 170);
+  if (p >= 1) {
+    e._bump = null;
+    return 0;
+  }
+  if (p < 0) return 0;
+  return reduced ? Math.sin(p * Math.PI) * 0.3 : lungeK(p);
+}
+// White flash after a hit: fully white for the first third, then fading.
+function flashK(f, t) {
+  if (!f) return 0;
+  const q = (t - f) / 190;
+  return q < 0 || q >= 1 ? 0 : q < 0.3 ? 1 : (1 - q) / 0.7;
+}
+// Knockback offset (tiles) and squash for a figure's current hit reaction.
+function hitOff(e, t) {
+  const h = e._hit;
+  if (!h) return null;
+  const q = (t - h.t) / 200;
+  if (q >= 1) {
+    e._hit = null;
+    return null;
+  }
+  if (q < 0) return null;
+  const k = (1 - q) * (1 - q),
+    p = Math.min(1.6, h.p);
+  return { x: h.dx * 0.15 * p * k, y: h.dy * 0.15 * p * k, sq: 0.2 * p * k };
+}
+function star(x, y, s, c) {
+  const w = s * 0.2;
+  cx.fillStyle = c;
+  cx.beginPath();
+  cx.moveTo(x, y - s);
+  cx.lineTo(x + w, y - w);
+  cx.lineTo(x + s, y);
+  cx.lineTo(x + w, y + w);
+  cx.lineTo(x, y + s);
+  cx.lineTo(x - w, y + w);
+  cx.lineTo(x - s, y);
+  cx.lineTo(x - w, y - w);
+  cx.closePath();
+  cx.fill();
+}
+// Under the figures: floor rings and afterimages.
+function juiceUnder(t, ox, oy) {
+  FX.ring = FX.ring.filter(f => {
+    if (!f.gnd) return true;
+    return drawRing(f, t, ox, oy);
+  });
+  FX.ghost = FX.ghost.filter(g => {
+    const q = (t - g.t) / 260;
+    if (q >= 1) return false;
+    if (q < 0) return true;
+    spr(g.n, ox + g.x * TS, oy + g.y * TS, g.f, g.a * (1 - q), 0.35, 1);
+    return true;
+  });
+}
+function drawRing(f, t, ox, oy) {
+  const q = (t - f.t) / f.dur;
+  if (q >= 1) return false;
+  if (q < 0) return true;
+  const r = TS * (f.r0 + (f.r1 - f.r0) * easeOut(q)),
+    x = ox + (f.x + 0.5) * TS,
+    y = oy + (f.y + (f.gnd ? 0.86 : 0.5)) * TS;
+  cx.save();
+  cx.globalAlpha = (1 - q) * (f.gnd ? 0.8 : 0.9);
+  cx.strokeStyle = f.c;
+  cx.lineWidth = Math.max(1.5, TS * f.w * (1 - q * 0.7));
+  cx.beginPath();
+  cx.ellipse(x, y, Math.max(1, r), Math.max(1, f.gnd ? r * 0.4 : r), 0, 0, 6.3);
+  cx.stroke();
+  cx.restore();
+  return true;
+}
+// Dying foes, drawn with the figures.
+function juiceDead(t, ox, oy) {
+  FX.dead = FX.dead.filter(d => {
+    if (t - d.t0 > 1500) return false;
+    const q = t - d.t;
+    if (q >= (reduced ? 0 : 70)) return false;
+    const px = ox + d.x * TS,
+      py = oy + d.y * TS - d.lift * TS;
+    if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc);
+    else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)));
+    return true;
+  });
+}
+// Over the figures: rings, spins, sparks, chains and zaps.
+function juiceOver(t, ox, oy) {
+  FX.ring = FX.ring.filter(f => (f.gnd ? true : drawRing(f, t, ox, oy)));
+  FX.spin = FX.spin.filter(f => {
+    const q = (t - f.t) / 240;
+    if (q >= 1) return false;
+    if (q < 0) return true;
+    const x = ox + (f.x + 0.5) * TS,
+      y = oy + (f.y + 0.5) * TS,
+      a = -1.2 + q * 7.4,
+      R0 = TS * (0.78 + 0.2 * q);
+    cx.save();
+    cx.lineCap = 'round';
+    cx.globalAlpha = 1 - q * q;
+    cx.strokeStyle = f.c;
+    cx.lineWidth = Math.max(2, TS * 0.16 * (1 - q * 0.6));
+    cx.beginPath();
+    cx.arc(x, y, R0, a - 2.6, a);
+    cx.stroke();
+    cx.globalAlpha = (1 - q) * 0.7;
+    cx.strokeStyle = '#ffffff';
+    cx.lineWidth = Math.max(1, TS * 0.05);
+    cx.beginPath();
+    cx.arc(x, y, R0 * 0.82, a - 1.8, a);
+    cx.stroke();
+    cx.restore();
+    return true;
+  });
+  FX.zap = FX.zap.filter(z => {
+    const q = (t - z.t) / z.dur;
+    if (q >= 1) return false;
+    if (q < 0) return true;
+    const x0 = ox + (z.x0 + 0.5) * TS,
+      y0 = oy + (z.y0 + 0.5) * TS,
+      x1 = ox + (z.x1 + 0.5) * TS,
+      y1 = oy + (z.y1 + 0.5) * TS;
+    cx.save();
+    cx.lineCap = 'round';
+    if (z.chain) {
+      // The chain shoots out for the first half, then reels back in.
+      const k = q < 0.5 ? q / 0.5 : 1 - (q - 0.5) / 0.5,
+        ex = x0 + (x1 - x0) * k,
+        ey = y0 + (y1 - y0) * k;
+      cx.strokeStyle = 'rgba(20,14,26,.9)';
+      cx.lineWidth = Math.max(3, TS * 0.12);
+      cx.beginPath();
+      cx.moveTo(x0, y0);
+      cx.lineTo(ex, ey);
+      cx.stroke();
+      cx.strokeStyle = z.c;
+      cx.lineWidth = Math.max(2, TS * 0.07);
+      cx.setLineDash([Math.max(3, TS * 0.12), Math.max(2, TS * 0.07)]);
+      cx.beginPath();
+      cx.moveTo(x0, y0);
+      cx.lineTo(ex, ey);
+      cx.stroke();
+      cx.setLineDash([]);
+      cx.fillStyle = '#e9ecf2';
+      cx.fillRect(ex - TS * 0.08, ey - TS * 0.08, TS * 0.16, TS * 0.16);
+    } else {
+      let s = z.seed + ((t / 40) | 0) * 977;
+      const rnd = () => ((s = (s * 16807) % 2147483647) % 1000) / 1000,
+        n = 6,
+        nx = -(y1 - y0),
+        ny = x1 - x0,
+        L = Math.hypot(nx, ny) || 1;
+      cx.globalAlpha = 1 - q;
+      for (const [w, c] of [
+        [Math.max(3, TS * 0.14), z.c],
+        [Math.max(1, TS * 0.05), '#ffffff']
+      ]) {
+        cx.strokeStyle = c;
+        cx.lineWidth = w;
+        cx.beginPath();
+        cx.moveTo(x0, y0);
+        for (let i = 1; i < n; i++) {
+          const k = i / n,
+            j = (rnd() - 0.5) * TS * 0.5;
+          cx.lineTo(x0 + (x1 - x0) * k + (nx / L) * j, y0 + (y1 - y0) * k + (ny / L) * j);
+        }
+        cx.lineTo(x1, y1);
+        cx.stroke();
+      }
+    }
+    cx.restore();
+    return true;
+  });
+  FX.spark = FX.spark.filter(f => {
+    const q = (t - f.t) / (f.big ? 210 : 150);
+    if (q >= 1) return false;
+    if (q < 0) return true;
+    const x = ox + (f.x + 0.5) * TS,
+      y = oy + (f.y + 0.45) * TS,
+      g = q < 0.2 ? 1.15 : 1.15 - (q - 0.2) * 0.9,
+      s = TS * (f.big ? 0.85 : 0.5) * g;
+    cx.save();
+    cx.translate(x, y);
+    cx.rotate(f.a);
+    cx.globalAlpha = 1 - q * q;
+    star(0, 0, s, f.c);
+    star(0, 0, s * 0.55, '#ffffff');
+    if (f.big) {
+      cx.globalAlpha = (1 - q) * 0.8;
+      cx.strokeStyle = f.c;
+      cx.lineWidth = Math.max(1.5, TS * 0.06);
+      cx.beginPath();
+      cx.arc(0, 0, TS * (0.3 + 0.5 * easeOut(q)), 0, 6.3);
+      cx.stroke();
+    }
+    cx.restore();
+    return true;
+  });
+}
+// Queued shakes and the directional kick, as an offset for the view this frame.
+function juiceView(t) {
+  if (FX.shq.length)
+    FX.shq = FX.shq.filter(s => {
+      if (s.t > t) return true;
+      FX.shake = Math.max(FX.shake, s.n);
+      return false;
+    });
+  const k = FX.kick;
+  if (!k || reduced) return [0, 0];
+  const q = (t - k.t) / 130;
+  if (q >= 1) {
+    FX.kick = null;
+    return [0, 0];
+  }
+  if (q < 0) return [0, 0];
+  const o = k.n * (1 - q) * (1 - q);
+  return [Math.round(k.dx * o), Math.round(k.dy * o)];
+}
+
 // ==== js/core/save.js ====
 /* ---------- saving ---------- */
 const LS = {
@@ -6525,7 +6999,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.5';
+const GAMEVER = '7.6';
 function freshMeta() {
   return {
     v: 2,
@@ -8269,9 +8743,7 @@ function genFloor(f) {
   genNoise();
   P._dx = P.x;
   P._dy = P.y;
-  FX.float = [];
-  FX.parts = [];
-  FX.proj = [];
+  fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
   if (hasR('mapr')) revealMap();
@@ -8778,7 +9250,7 @@ function champShoot(a, tgt, bd) {
     y0: a.y,
     x1: tgt.x,
     y1: tgt.y,
-    t: now(),
+    t: fxT(),
     dur: 200,
     c: B.fire ? '#ff9f5a' : B.caster ? '#c08cff' : B.lob ? '#a8e070' : '#d8e4ff',
     big: B.lob ? 1 : 0
@@ -9392,7 +9864,7 @@ function fakeStair() {
   const i = I(P.x, P.y);
   RUN.fakes = RUN.fakes.filter(q => q !== i);
   tiles[i] = 1;
-  FX.shake = 8;
+  shake(8);
   addBurst(P.x, P.y, '#c08cff', 20);
   banner('A LIE', 'The stairs dissolve into a grinning illusion.', '#c08cff');
   log('The stairs were a lie! Deceivers step out of the air.', 'bad');
@@ -9438,7 +9910,7 @@ function hellTurn() {
           vx: dd[0] * 6,
           vy: dd[1] * 6,
           c: 'rgba(230,200,240,.8)',
-          t: now(),
+          t: fxT(),
           life: 600 + R() * 400,
           g: 0
         });
@@ -9452,7 +9924,7 @@ function hellTurn() {
           vx: g.dx * 9,
           vy: g.dy * 9,
           c: 'rgba(240,210,250,.9)',
-          t: now(),
+          t: fxT(),
           life: 500 + R() * 300,
           g: 0
         });
@@ -9746,8 +10218,8 @@ function breakSeal(id, msg) {
   RUN.sealsDone[id] = 1;
   RUN.seals = (RUN.seals | 0) + 1;
   const sa = RUN.mons.find(m => m.t === 'satan' && !m.dead);
-  FX.shake = 12;
-  FX.flash = { t: now(), c: '#ff4a3a' };
+  shake(12);
+  FX.flash = { t: fxT(), c: '#ff4a3a' };
   log(`${msg || ''} The Seal of ${cap(id)} breaks!`, 'gold');
   if (sa) {
     const dmg = Math.round((sa.mhp * Math.max(0, 0.25 - 0.05 * corrupt())) / 3);
@@ -9755,7 +10227,7 @@ function breakSeal(id, msg) {
       sa.hp = Math.max(1, sa.hp - dmg);
       addFloat(sa.x, sa.y, '-' + dmg, '#ffd166');
     } else addFloat(sa.x, sa.y, 'unharmed', '#c08cff');
-    sa._flash = now();
+    sa._flash = fxT();
     addBurst(sa.x, sa.y, '#ff4a3a', 24);
   }
   if (RUN.seals >= 3) {
@@ -9861,7 +10333,7 @@ function satanAct(m, d) {
           if (!inb(x, y) || solid(I(x, y))) break;
           add(x, y, T + 1, dmg(0.75), "Satan's gaze");
         }
-      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: now(), dur: 300, c: '#ff4a3a' });
+      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT(), dur: 300, c: '#ff4a3a' });
       return 'Satan points at you. Get off both lines!';
     },
     diag() {
@@ -9930,7 +10402,7 @@ function satanAct(m, d) {
   if (!m.enraged && m.hp < m.mhp * 0.3) {
     m.enraged = 1;
     m.sp = 92;
-    FX.shake = 12;
+    shake(12);
     log('Satan roars with fury and quickens.', 'bad');
   }
   if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
@@ -10497,7 +10969,7 @@ function hurtAlly(a, d) {
   a.hitT = RUN.turn;
   d = Math.max(1, Math.round(d));
   a.hp -= d;
-  a._flash = now();
+  a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
@@ -10506,7 +10978,7 @@ function hitAlly(m, a) {
   a.hitT = RUN.turn;
   const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;
-  a._flash = now();
+  a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
@@ -10567,11 +11039,12 @@ function allyDies(a) {
 
 // ==== js/combat/damage.js ====
 /* ---------- combat ---------- */
-function addFloat(x, y, s, c) {
+// z sizes the text: crits and heavy blows show bigger numbers (7.6).
+function addFloat(x, y, s, c, z) {
   if (!vis[I(x, y)] && !(x === P.x && y === P.y)) return;
-  const t = now(),
-    n = FX.float.filter(f => f.x === x && f.y0 === y && t - f.t < 350).length;
-  FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t });
+  const t = fxT(),
+    n = FX.float.filter(f => f.x === x && f.y0 === y && Math.abs(t - f.t) < 350).length;
+  FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t, z: z || 1 });
 }
 function addBurst(x, y, c, n) {
   if (!vis[I(x, y)]) return;
@@ -10584,13 +11057,13 @@ function addBurst(x, y, c, n) {
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v - 1.5,
       c,
-      t: now(),
+      t: fxT(),
       life: 400 + R() * 450
     });
   }
 }
 function bump(e, dx, dy) {
-  e._bump = { dx, dy, t: now() };
+  e._bump = { dx, dy, t: fxT() };
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
@@ -10615,7 +11088,8 @@ function healP(n) {
   const b = P.hp;
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
-  if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1');
+  if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1', g >= P.mhp * 0.2 ? 1.2 : 1);
+  if (g >= Math.max(3, P.mhp * 0.1)) motes(P.x, P.y, '#5be0b1', Math.min(14, 4 + g));
 }
 function causeOf(src) {
   if (typeof src === 'string')
@@ -10699,21 +11173,28 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
   }
   P.hp -= d;
-  addFloat(P.x, P.y, '-' + d, '#ff6b6b');
-  P._flash = now();
+  const heavy = d >= P.mhp * 0.15;
+  addFloat(P.x, P.y, '-' + d, '#ff6b6b', heavy ? 1.3 : 1.1);
+  P._flash = fxT();
+  if (kind !== 'dot') {
+    const from = src && typeof src === 'object' && src.x != null ? src : null;
+    hitReact(P, from, heavy ? 1.4 : 1);
+    if (from) kick(P.x - from.x, P.y - from.y, heavy ? 5 : 3);
+    hitStop(heavy ? 95 : 50);
+  }
   if (hasR('wind') && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
     P.windUsed = 1;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
     log('Second wind! You catch your breath.', 'good');
   }
-  FX.shake = Math.max(FX.shake, d >= 6 ? 8 : 4);
+  shake(d >= 6 ? 8 : 4);
   if (walkPath) cancelWalk();
   if (P.hp <= 0) {
     if (P.perks.last && !P.lastUsed) {
       P.lastUsed = 1;
       P.hp = 1;
-      FX.shake = 12;
+      shake(12);
       addBurst(P.x, P.y, '#e5414f', 30);
       banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
       log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good');
@@ -10723,11 +11204,11 @@ function hurtP(d, src, kind) {
       P.phoenixUsed = 1;
       P.hp = P.mhp;
       P.reborn = RUN.turn + 5;
-      FX.shake = 12;
-      FX.flash = { t: now(), c: '#ffcf5a' };
+      shake(12);
+      FX.flash = { t: fxT(), c: '#ffcf5a' };
       addBurst(P.x, P.y, '#f5d04a', 40);
       addBurst(P.x, P.y, '#ff8a3d', 30);
-      FX.rise = { x: P.x, y: P.y, t: now() };
+      FX.rise = { x: P.x, y: P.y, t: fxT() };
       banner(
         'REBORN',
         'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
@@ -10762,7 +11243,7 @@ function smokePuff() {
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v,
       c: '#8d8296',
-      t: now(),
+      t: fxT(),
       life: 700 + R() * 500,
       g: 0
     });
@@ -10787,21 +11268,40 @@ function riposte(m) {
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
   RUN.ripN = (RUN.ripN | 0) + 1;
   RUN.ripD = (RUN.ripD | 0) + b;
-  FX.shake = Math.max(FX.shake, 12);
-  FX.flash = { t: now(), c: '#ffd166' };
+  shake(12);
+  FX.flash = { t: fxT(), c: '#ffd166' };
   addBurst(m.x, m.y, '#ffd166', 30);
   addBurst(P.x, P.y, '#8fb6ff', 16);
-  addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166');
+  hitStop(140);
+  ring(m.x, m.y, '#ffd166', 1.6, { w: 0.16 });
+  ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
+  addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
   log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
   if (hasR('breaker'))
     for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
       damageMon(o, b, false, 'blast');
   return b;
 }
+// How hard a hit lands on screen (7.6): your blows stop time for a moment, spark and knock the foe
+// back; crits more so. Burns, poison and allies' bites only flash.
+const HITK = { melee: 1, ability: 1, spell: 1, fire: 1, knife: 1, blast: 0.8, thorn: 0.5, ally: 0.4 };
+function impactFx(m, d, crit, kind, col) {
+  const k = HITK[kind];
+  if (!k) return;
+  hitReact(m, null, (crit ? 1.6 : 1) * k);
+  if (k >= 0.8)
+    spark(m.x, m.y, kind === 'melee' || kind === 'knife' ? (crit ? '#ffd166' : '#ffffff') : col, crit);
+  hitStop(Math.round((crit ? 90 : 45) * k));
+  if (crit) {
+    shake(3);
+    const f = fxFrom || P;
+    kick(m.x - f.x, m.y - f.y, 3);
+  }
+}
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
   if (m.inv) {
-    m._flash = now();
+    m._flash = fxT();
     addFloat(m.x, m.y, 'sealed', '#c08cff');
     if (!RUN.sealTold) {
       RUN.sealTold = 1;
@@ -10812,7 +11312,7 @@ function damageMon(m, d, crit, kind) {
   if (m.shield > 0 && BLOCKABLE[kind]) {
     m.shield--;
     if (!m.shield && m.afx && m.afx.indexOf('shielded') >= 0) m.shieldT = 6;
-    m._flash = now();
+    m._flash = fxT();
     m.awake = 1;
     addFloat(m.x, m.y, 'blocked', '#5aa0ff');
     return;
@@ -10873,21 +11373,20 @@ function damageMon(m, d, crit, kind) {
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
-  m._flash = now();
+  m._flash = fxT();
   if (RUN && kind !== 'burn' && kind !== 'poison' && kind !== 'ally' && kind !== 'thorn' && kind !== 'blast')
     m.kited = RUN.turn + 3;
-  addFloat(
-    m.x,
-    m.y,
-    crit ? d + '!' : String(d),
-    crit
-      ? '#ffd166'
-      : kind === 'fire' || kind === 'burn' || kind === 'blast'
-        ? '#ff9f5a'
-        : kind === 'poison'
-          ? '#7ee06a'
-          : '#f2e7d4'
-  );
+  const col = crit
+    ? '#ffd166'
+    : kind === 'fire' || kind === 'burn' || kind === 'blast'
+      ? '#ff9f5a'
+      : kind === 'poison'
+        ? '#7ee06a'
+        : kind === 'spell'
+          ? '#bcd6ff'
+          : '#f2e7d4';
+  addFloat(m.x, m.y, crit ? d + '!' : String(d), col, crit ? 1.5 : d >= m.mhp * 0.3 ? 1.2 : 1);
+  impactFx(m, d, crit, kind, col);
   if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(2 * relN('bloodgem'));
   if (m.hp <= 0) {
     if (canSubdue(m, kind)) {
@@ -10953,6 +11452,14 @@ function killMon(m) {
     }
   }
   addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
+  shatter(m);
+  hitStop(B.boss ? 320 : el ? 110 : 70);
+  shake(B.boss ? 12 : el ? 6 : 3);
+  if (el || B.boss)
+    ring(m.x, m.y, B.boss ? '#c9a7ff' : AFX[m.afx[0]].c, B.boss ? 3 : 1.5, {
+      w: 0.15,
+      dur: B.boss ? 600 : 380
+    });
   if (
     P.cls === 'pyro' &&
     PYV() !== 'lvl' &&
@@ -11057,7 +11564,7 @@ function killMon(m) {
         if (nx) {
           nx.mark = RUN.turn + 4;
           nx.markB = 1;
-          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: now(), dur: 200, c: '#ff5a5a' });
+          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 200, c: '#ff5a5a' });
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
           // Leftover damage from the killing hit lands on the new mark (and can chain).
           if (ov > 0 && RUN.active) {
@@ -11134,7 +11641,7 @@ function killMon(m) {
 }
 function bossDown(m) {
   const B = MON[m.t];
-  FX.shake = 12;
+  shake(12);
   gainXP(B.xp);
   if (P.hp < P.mhp * 0.15) feat('lowboss');
   if (m.t === 'king') {
@@ -11198,7 +11705,9 @@ function gainXP(n) {
       P.charges = Math.min(maxCh(), P.charges + 1);
       for (const a of RUN.allies || []) if (a.champ && !a.dead) champGrow(a);
     }
-    addFloat(P.x, P.y, 'Level up', '#5be0b1');
+    addFloat(P.x, P.y, 'Level up', '#5be0b1', 1.3);
+    ring(P.x, P.y, '#5be0b1', 1.4, { gnd: 1, dur: 500 });
+    motes(P.x, P.y, '#5be0b1', 14);
     log(`You reach level ${P.lvl}. Choose a perk.`, 'good');
   }
 }
@@ -11220,9 +11729,9 @@ function afterHit(m, d) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
         log('Lightning answers your strike!', 'good');
-        FX.shake = 6;
+        shake(6);
         t.forEach(o => {
-          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: now(), dur: 110, c: '#bfe9ff', big: 1 });
+          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: fxT(), dur: 110, c: '#bfe9ff', big: 1 });
           damageMon(o, Math.max(1, atkP()), false, 'blast');
         });
       }
@@ -11231,6 +11740,7 @@ function afterHit(m, d) {
 }
 function attackMon(m, dx, dy) {
   bump(P, dx, dy);
+  beat(FXC.lunge);
   tutEv('hit');
   const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
   if (P.smoke) P.smoke = 0;
@@ -11306,7 +11816,9 @@ function attackMon(m, dx, dy) {
 function hitP(m) {
   const B = MON[m.t],
     af = m.afx || [];
+  beat(FXC.step);
   bump(m, P.x - m.x, P.y - m.y);
+  beat(FXC.lunge);
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
@@ -11418,7 +11930,7 @@ function lobAt(m) {
     y0: m.y,
     x1: mid.x,
     y1: mid.y,
-    t: now(),
+    t: fxT(),
     dur: 240,
     c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6'
   });
@@ -11440,10 +11952,11 @@ function shootP(m, kind) {
     y0: m.y,
     x1: P.x,
     y1: P.y,
-    t: now(),
+    t: fxT(),
     dur: kind === 'hex' ? 260 : 180,
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
   });
+  beat(kind === 'hex' ? 260 : 180);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
@@ -11728,7 +12241,7 @@ function fireFan(m) {
     y0: m.y,
     x1: m.x + dir[0] * 4,
     y1: m.y + dir[1] * 4,
-    t: now(),
+    t: fxT(),
     dur: 260,
     c: '#ff8a3d'
   });
@@ -11782,7 +12295,7 @@ function summon(m, t, k) {
       m.fury = 1;
       m.sp = Math.round((m.sp || MON[m.t].sp) * 1.4);
       m.atk = Math.round(m.atk * 1.5);
-      FX.shake = 12;
+      shake(12);
       banner('FURY', `The ${nm2} has called thirty waves and grows stronger.`, '#ff5a5a');
       log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad');
     }
@@ -11831,7 +12344,7 @@ function lockWave(sp) {
       : 'A second wave pours out of the walls!',
     'bad'
   );
-  FX.shake = Math.max(FX.shake, 6);
+  shake(6);
 }
 function unbar(sp) {
   for (const i of sp.doors) if (tiles[i] === 6) tiles[i] = 1;
@@ -11848,7 +12361,7 @@ function wakeVault(id) {
     }
   if (n) {
     log('The statues crack and step down from their plinths!', 'bad');
-    FX.shake = Math.max(FX.shake, 5);
+    shake(5);
   }
 }
 function specialTurn() {
@@ -12043,7 +12556,7 @@ function bossAct(m, d, seenM) {
       m.enraged = 1;
       m.sp = Math.round(MON.cerberus.sp * 1.3);
       log('Cerberus howls with all three throats and quickens.', 'bad');
-      FX.shake = 10;
+      shake(10);
     }
     if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
       log('Cerberus calls the pack.', 'bad');
@@ -12080,7 +12593,7 @@ function bossAct(m, d, seenM) {
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
         m.stun = 2;
         m.stunN = 1;
-        FX.shake = 10;
+        shake(10);
         addBurst(x, y, '#c9bcc4', 16);
         log('The Minotaur smashes into the wall and staggers!', 'good');
       }
@@ -12122,7 +12635,7 @@ function bossAct(m, d, seenM) {
       m.enraged = 1;
       m.sp = Math.round((m.sp || MON.king.sp) * 1.35);
       log('The Hollow King roars and quickens, and his guards answer.', 'bad');
-      FX.shake = 10;
+      shake(10);
       if (canSummon(6)) summon(m, 'skel', 2);
       return;
     }
@@ -12288,6 +12801,8 @@ function worldTurn() {
   }
   RUN.turn++;
   monPhase = true;
+  // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
+  if (fxCur > now()) beat(FXC.reply);
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
@@ -12300,11 +12815,11 @@ function worldTurn() {
             vx: (R() - 0.5) * 2,
             vy: -1 - R() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
-            t: now(),
+            t: fxT(),
             life: 500
           });
       });
-      FX.shake = Math.max(FX.shake, 5);
+      shake(5);
       const hit = due.find(w => w.x === P.x && w.y === P.y);
       if (hit) {
         if (hit.poison && !hasR('ward')) {
@@ -12319,9 +12834,22 @@ function worldTurn() {
         log('You slip clear of the blast.', 'info');
         tutEv('warnok');
       }
+      // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
+      const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
+      for (const c of booms) {
+        const big = c.fb ? 2.6 : 1.7,
+          col = c.fb ? '#ff7a3d' : c.poison ? '#7ee06a' : '#ffb347';
+        ring(c.x, c.y, col, big, { w: 0.22, dur: 420 });
+        ring(c.x, c.y, '#fff1c8', big * 0.6, { w: 0.1, dur: 260 });
+        ring(c.x, c.y, col, big * 0.9, { gnd: 1, dur: 500 });
+        spark(c.x, c.y, '#ffd166', 1);
+        shake(c.fb ? 9 : 7);
+        hitStop(110);
+      }
       for (const w of due)
         if (w.burst && RUN.active) {
           const o = monAt(w.x, w.y);
+          fxFrom = booms.find(c => cheb(c, w) <= (c.fb ? 2 : 1)) || null;
           if (o && !o.dead) {
             if (w.fb) {
               o.fbK = RUN.turn + 8;
@@ -12339,6 +12867,7 @@ function worldTurn() {
               if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
             }
         }
+      fxFrom = null;
       RUN.allies = (RUN.allies || []).filter(a => !a.dead);
       for (const w of due) {
         if (!w.burst) continue;
@@ -12353,8 +12882,8 @@ function worldTurn() {
           if (w.keg && it.lit) {
             removeItem(it);
             addBurst(it.x, it.y, '#ffb347', 26);
-            FX.shake = Math.max(FX.shake, 10);
-            FX.flash = { t: now(), c: '#ff8a3d' };
+            shake(10);
+            FX.flash = { t: fxT(), c: '#ff8a3d' };
           } else if (!it.lit) lightKeg(it);
         } else if (it.k === 'crate') smashObj(it, true);
       }
@@ -12657,6 +13186,7 @@ function resumePending() {
 /* ---------- player actions ---------- */
 function act(dx, dy) {
   if (!RUN || !RUN.active || P.dead || modal || aim) return false;
+  fxStart();
   if (dx) P.face = dx < 0 ? -1 : 1;
   const nx = P.x + dx,
     ny = P.y + dy;
@@ -12709,7 +13239,7 @@ function act(dx, dy) {
   if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
     bump(P, dx, dy);
     openSecret(nx, ny);
-    FX.shake = Math.max(FX.shake, 6);
+    shake(6);
     log('You smash the cracked wall with your bare fists.', 'good');
     endTurn();
     return true;
@@ -12805,7 +13335,7 @@ function act(dx, dy) {
 function openSecret(x, y) {
   tiles[I(x, y)] = 1;
   addBurst(x, y, '#c9bcc4', 16);
-  FX.shake = 4;
+  shake(4);
   log('The cracked wall crumbles away. A hidden room!', 'gold');
   META.stats.secrets = (META.stats.secrets || 0) + 1;
   tallySet('secrets', META.stats.secrets);
@@ -12821,7 +13351,7 @@ function springTrap(t) {
   let d = 3 + Math.floor(RUN.floor * 0.8);
   if (P.perks.sure) d = Math.ceil(d / 2);
   addBurst(t.x, t.y, '#d9dde6', 12);
-  FX.shake = Math.max(FX.shake, 6);
+  shake(6);
   log('Spikes burst from the floor!', 'bad');
   hurtP(d, 'trap');
 }
@@ -12975,7 +13505,7 @@ function gainRelic(id, quiet) {
     computeFOV();
   }
   if (r.tier === 'l' && !quiet) {
-    FX.flash = { t: now(), c: TIER.l.col };
+    FX.flash = { t: fxT(), c: TIER.l.col };
     banner('LEGENDARY', r.n, TIER.l.col);
   }
   if (!quiet) {
@@ -13215,7 +13745,7 @@ function openVault(sp, msg) {
   for (const i of sp.bars) if (tiles[i] === 6) tiles[i] = 1;
   sp.done = 1;
   flow();
-  FX.shake = Math.max(FX.shake, 5);
+  shake(5);
   addBurst(sp.cx, sp.cy, '#ffd166', 18);
   log(msg, 'gold');
 }
@@ -13330,7 +13860,7 @@ function interact(o, dx, dy) {
     const mm = addMon('mimic', o.x, o.y, 1);
     mm.mhp = mm.hp = Math.round(mm.hp * 1.2);
     addBurst(o.x, o.y, '#d8433a', 16);
-    FX.shake = Math.max(FX.shake, 6);
+    shake(6);
     log('The chest grows teeth! A mimic!', 'bad');
     endTurn();
     return;
@@ -13528,6 +14058,7 @@ let freeCast = false,
 function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
+  castGlyph(castAt);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
   if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
@@ -13601,9 +14132,15 @@ function sacrifice(a) {
   RUN.banned = RUN.banned || {};
   RUN.banned[k === 'cerbpup' ? 'cerberus' : k] = 1;
   addBurst(a.x, a.y, '#e5414f', 22);
-  FX.flash = { t: now(), c: '#e5414f' };
-  FX.shake = Math.max(FX.shake, 6);
-  addFloat(P.x, P.y, 'essence', '#e5414f');
+  zapFx(a.x, a.y, P.x, P.y, '#e5414f', 220);
+  beat(120);
+  FX.flash = { t: fxT(), c: '#e5414f' };
+  shake(6);
+  hitStop(120);
+  ringIn(P.x, P.y, '#e5414f', 1.6, { w: 0.14, dur: 340 });
+  ring(P.x, P.y, '#e5414f', 1.4, { gnd: 1, dur: 500 });
+  motes(P.x, P.y, '#ff6b6b', 14);
+  addFloat(P.x, P.y, 'essence', '#e5414f', 1.3);
   banner(
     'ESSENCE: ' + e.n.toUpperCase(),
     `Your ${petN(a)} is part of you now: ${gainTxt(G)}, and ${e.gift}.`,
@@ -13625,9 +14162,14 @@ function essHit(m, k, g) {
 }
 function essCast(k, t, g) {
   const m = t ? monAt(t.x, t.y) : null;
+  if (m && man(m, P) <= 2) {
+    bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
+    beat(FXC.lunge);
+  }
   if (k === 'rat') {
     if (!t || occupied(t.x, t.y)) return false;
     addBurst(P.x, P.y, '#b9aa95', 10);
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.6);
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -13651,14 +14193,14 @@ function essCast(k, t, g) {
     m.stunN = 1;
     m.sres = MON[m.t].boss ? 8 : 0;
     m.awake = 1;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#e9e4f0' });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#e9e4f0' });
     addFloat(m.x, m.y, 'webbed', '#e9e4f0');
     log(`A web pins ${nm(m)}.`, 'good');
     return true;
   }
   if (k === 'hound') {
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#ff8a3d', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#ff8a3d', big: 1 });
     for (const o of RUN.mons.slice())
       if (!o.dead && cheb(o, m) <= 1) {
         essHit(o, 1.2, g);
@@ -13695,7 +14237,7 @@ function essCast(k, t, g) {
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     essHit(m, k === 'boar' ? 2 : 1.5, g);
     if (k === 'boar' && !m.dead) stunMon(m, 1);
-    FX.shake = Math.max(FX.shake, 5);
+    shake(5);
     log(k === 'boar' ? `You gore ${nm(m)}.` : `You pounce on ${nm(m)}.`, 'good');
     return true;
   }
@@ -13770,6 +14312,11 @@ function essCast(k, t, g) {
 }
 function spinHit() {
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
+  spinFx(P.x, P.y, '#e9dcc0');
+  if (adj.length) {
+    beat(90);
+    hitStop(60);
+  }
   for (let k = 0; k < 12; k++) {
     const a = (k / 12) * 6.28;
     FX.parts.push({
@@ -13778,12 +14325,12 @@ function spinHit() {
       vx: Math.cos(a + 1.6) * 3,
       vy: Math.sin(a + 1.6) * 3,
       c: '#e9dcc0',
-      t: now(),
+      t: fxT(),
       life: 280,
       g: 0
     });
   }
-  if (adj.length) FX.shake = Math.max(FX.shake, 5);
+  if (adj.length) shake(5);
   for (const m of adj) {
     damageMon(m, Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * grim()) - m.def), false, 'ability');
     if (!m.dead && P.perks.unend && m.spun !== P.spinId) {
@@ -14203,6 +14750,8 @@ function confirmAim(i) {
   else renderUI();
 }
 function cast(id, t) {
+  fxStart();
+  castAt = { t: now(), x: P.x, y: P.y };
   const g = grim();
   if (id === 'bash') {
     const sb = P.sub,
@@ -14212,15 +14761,26 @@ function cast(id, t) {
       return false;
     }
     log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good');
-    FX.shake = 7;
+    // The shield drives into each foe: a lunge at the first, then one heavy impact for all.
+    bump(P, Math.sign(adj[0].x - P.x), Math.sign(adj[0].y - P.y));
+    beat(FXC.lunge);
+    shake(7);
+    hitStop(sb === 'exec' ? 110 : 85);
+    for (const m of adj) {
+      spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
+      slash(m.x, m.y, m.x - P.x, m.y - P.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
+    }
+    ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
     if (sb === 'exec') {
       let ex = 0;
       const th = P.perks.headsman ? 0.4 : TUNE('execT') || 0.3;
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
-          addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a');
+          addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a', 1.3);
           addBurst(m.x, m.y, '#e5414f', 16);
+          ring(m.x, m.y, '#ff5a5a', 1.4, { w: 0.18 });
+          hitStop(160);
           m.hp = 0;
           killMon(m);
           ex++;
@@ -14229,7 +14789,7 @@ function cast(id, t) {
       // Any kill (by the hit itself or an execution) refunds Execute, but only once in a row:
       // a refunded Execute always goes on cooldown, whatever it kills.
       const kills = adj.filter(m => m.dead).length;
-      if (ex) FX.shake = 10;
+      if (ex) shake(10);
       if (kills && !P.exRe) {
         castRefund = true;
         P.exRe = 1;
@@ -14263,6 +14823,9 @@ function cast(id, t) {
       if (stunMon(m, 2)) addFloat(m.x, m.y, 'stunned', '#ffd166');
     });
     smokePuff();
+    ring(P.x, P.y, '#8d8296', 3.2, { w: 0.2, dur: 420 });
+    ring(P.x, P.y, '#b9b0c4', 2.4, { gnd: 1, dur: 520 });
+    for (const m of tg) ringIn(m.x, m.y, '#ffd166', 0.9, { delay: 120 });
     log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
     return true;
   }
@@ -14304,7 +14867,11 @@ function cast(id, t) {
       rageHurt();
     }
     log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
-    FX.shake = 6;
+    spinFx(P.x, P.y, '#e9dcc0');
+    beat(110);
+    shake(6);
+    hitStop(80);
+    ring(P.x, P.y, '#e9dcc0', 1.5, { gnd: 1, dur: 360 });
     for (let k = 0; k < 14; k++) {
       const a = (k / 14) * 6.28;
       FX.parts.push({
@@ -14313,7 +14880,7 @@ function cast(id, t) {
         vx: Math.cos(a + 1.6) * 3,
         vy: Math.sin(a + 1.6) * 3,
         c: '#e9dcc0',
-        t: now(),
+        t: fxT(),
         life: 300,
         g: 0
       });
@@ -14344,14 +14911,22 @@ function cast(id, t) {
       if (trapAt(x, y)) break;
     }
     addBurst(P.x, P.y, '#c9bcc4', 8);
+    const path = [];
+    for (let px = P.x, py = P.y; px !== x || py !== y; px += dx, py += dy) path.push({ x: px, y: py });
+    trail(P.cls, path, dx < 0 || (!dx && P.face < 0));
     P.x = x;
     P.y = y;
     if (dx) P.face = dx < 0 ? -1 : 1;
+    beat(Math.min(160, 40 + path.length * 25));
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
     if (hit && RUN.active) {
       bump(P, dx, dy);
+      beat(40);
+      hitStop(100);
+      ring(hit.x, hit.y, '#c9ccd6', 1.2, { w: 0.16 });
+      kick(dx, dy, 5);
       damageMon(
         hit,
         Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(hit) * g) - hit.def),
@@ -14362,24 +14937,32 @@ function cast(id, t) {
         const bx = hit.x + dx,
           by = hit.y + dy;
         if (canStep(bx, by)) {
+          hit._hold = fxT();
           hit.x = bx;
           hit.y = by;
         }
         if (P.perks.bastion2) stunMon(hit, 1);
       }
       log(`You charge into ${nm(hit)}!`, 'good');
-      FX.shake = 9;
+      shake(9);
+      ring(P.x, P.y, '#c9bcc4', 0.9, { gnd: 1 });
     } else log('You charge forward.', 'info');
     return true;
   }
   if (id === 'step') {
     addBurst(P.x, P.y, '#8d8296', 12);
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
+    ringIn(P.x, P.y, '#71e3d6', 0.9);
+    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
     P._dy = P.y;
     P.smoke = 1;
     smokePuff();
+    beat(70);
+    ring(P.x, P.y, '#71e3d6', 1.1, { r0: 0.1, w: 0.1, dur: 300 });
+    ring(P.x, P.y, '#71e3d6', 0.9, { gnd: 1 });
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -14399,21 +14982,19 @@ function cast(id, t) {
       say('No awake foe in sight within 7 tiles for Arcane barrage.');
       return false;
     }
-    for (const m of tg) {
-      FX.proj.push({
-        x0: P.x,
-        y0: P.y,
-        x1: m.x,
-        y1: m.y,
-        t: now(),
-        dur: 170 + man(m, P) * 25,
-        c: '#9fc4ff',
-        big: 1
-      });
+    const t0 = fxT();
+    let end = t0;
+    tg.forEach((m, i) => {
+      // Each bolt leaves a little after the one before; its hit lands when it arrives.
+      const fly = 170 + man(m, P) * 25;
+      FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + i * 55, dur: fly, c: '#9fc4ff', big: 1 });
+      fxCur = t0 + i * 55 + fly;
+      end = Math.max(end, fxCur);
       if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
         const bx = m.x + Math.sign(m.x - P.x),
           by = m.y + Math.sign(m.y - P.y);
         if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
+          m._hold = fxCur;
           m.x = bx;
           m.y = by;
         }
@@ -14424,15 +15005,18 @@ function cast(id, t) {
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
       }
       addBurst(m.x, m.y, '#9fc4ff', 6);
-    }
-    FX.shake = Math.max(FX.shake, 4);
+    });
+    fxCur = end;
+    shake(4);
     log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
     return true;
   }
   if (id === 'missile') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#9fc4ff', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#9fc4ff', big: 1 });
+    beat(200);
+    ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
     damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85) + 2) * dmgMul(m) * g)), false, 'spell');
@@ -14467,7 +15051,11 @@ function cast(id, t) {
       cid = (RUN.wkN = (RUN.wkN | 0) + 1);
     RUN.wkC = RUN.wkC || {};
     RUN.wkC[cid] = 0;
+    ring(P.x, P.y, '#c08cff', r + 0.5, { w: 0.1, dur: 460 });
+    ring(P.x, P.y, '#c08cff', 1.2, { gnd: 1, dur: 460 });
     for (const m of tg) {
+      ringIn(m.x, m.y, '#c08cff', 1, { delay: 60 + cheb(m, P) * 45 });
+      hitReact(m, null, 0.5);
       if (!wkOn(m)) {
         m.wkDef = m.def;
         m.def = 0;
@@ -14498,13 +15086,21 @@ function cast(id, t) {
     P.msB = 0;
     P.msT = RUN.turn + 12;
     addBurst(P.x, P.y, '#9fc4ff', 18);
+    ringIn(P.x, P.y, '#9fc4ff', 1.4, { w: 0.12, dur: 320 });
+    ring(P.x, P.y, '#9fc4ff', 0.9, { r0: 0.55, w: 0.06, dur: 520, delay: 240 });
+    motes(P.x, P.y, '#bcd6ff', 10);
     log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
     return true;
   }
   if (id === 'stance') {
     P.stance = 1;
     addBurst(P.x, P.y, '#c9bcc4', 14);
-    FX.shake = Math.max(FX.shake, 4);
+    bump(P, 0, 1);
+    beat(FXC.lunge);
+    shake(4);
+    hitStop(60);
+    ring(P.x, P.y, '#c9ccd6', 1.5, { gnd: 1, w: 0.14, dur: 380 });
+    ringIn(P.x, P.y, '#c9ccd6', 1.2);
     log('You plant your feet and raise your shield: iron stance. Use it again to drop it.', 'good');
     return true;
   }
@@ -14513,10 +15109,14 @@ function cast(id, t) {
     if (!m) return false;
     const sp = hookSpot(m);
     if (!sp) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#c9ccd6' });
-    FX.proj.push({ x0: m.x, y0: m.y, x1: sp.x, y1: sp.y, t: now() + 200, dur: 160, c: '#c9ccd6' });
+    // The chain flies out, bites, and reels the foe in; the hit lands as it arrives.
+    chainFx(P.x, P.y, m.x, m.y, 380);
+    beat(190);
+    spark(m.x, m.y, '#e9ecf2', 0);
+    m._hold = fxT();
     m.x = sp.x;
     m.y = sp.y;
+    beat(150);
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     damageMon(m, Math.max(1, Math.round(roll(atkP() * 0.5) * dmgMul(m) * g) - m.def), false, 'ability');
@@ -14540,6 +15140,8 @@ function cast(id, t) {
       }
     m.mark = RUN.turn + 4;
     m.markB = 1;
+    ringIn(m.x, m.y, '#ff5a5a', 1.3, { w: 0.1, dur: 300 });
+    zapFx(P.x, P.y, m.x, m.y, 'rgba(255,90,90,.55)', 160);
     addFloat(m.x, m.y, 'marked', '#ff5a5a');
     log(
       `You mark ${nm(m)}. ${P.sub === 'assassin' ? 'Every hit on it deals double damage.' : P.sub === 'bounty' ? 'Every hit on it deals 30% more.' : 'Your next hit on it lands harder.'}`,
@@ -14553,11 +15155,13 @@ function cast(id, t) {
     const th = Math.min(P.gold, 8 + 3 * RUN.floor);
     if (th < 1) return false;
     P.gold -= th;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 170, c: '#f5d04a', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 170, c: '#f5d04a', big: 1 });
+    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
+    beat(170);
+    ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(th * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
-    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     const mx = m.x,
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
@@ -14576,7 +15180,11 @@ function cast(id, t) {
     const dur = P.perks.virul ? 8 : 4;
     const cr = toxR();
     RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1, r: cr });
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 220, c: '#7ee06a', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 220, c: '#7ee06a', big: 1, arc: 1 });
+    beat(220);
+    ring(t.x, t.y, '#7ee06a', cr + 0.6, { w: 0.14, dur: 380 });
+    ring(t.x, t.y, '#7ee06a', cr + 0.3, { gnd: 1, dur: 480 });
+    spark(t.x, t.y, '#b8f0a0', 0);
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     for (let dy = -cr; dy <= cr; dy++)
       for (let dx = -cr; dx <= cr; dx++)
@@ -14593,6 +15201,7 @@ function cast(id, t) {
     }
     RUN.snares.push({ x: t.x, y: t.y });
     addBurst(t.x, t.y, '#c9bcc4', 6);
+    ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
     log('You hide a snare. The first foe to step on it is caught.', 'good');
     return true;
   }
@@ -14618,11 +15227,16 @@ function cast(id, t) {
       }
       addFloat(m.x, m.y, '!', '#ff6b4a');
     }
+    ring(P.x, P.y, '#ff6b4a', 5.5, { w: 0.2, dur: 520 });
+    ring(P.x, P.y, '#ffb08a', 3.5, { w: 0.1, dur: 420, delay: 90 });
+    ring(P.x, P.y, '#ff6b4a', 2.2, { gnd: 1, dur: 520 });
+    hitStop(90);
+    for (const m of tg) hitReact(m, null, 0.7);
     P.cry = RUN.turn + 9;
     P.rage = rageCap();
     P.rageAct = RUN.turn;
     healP(Math.round(P.mhp * 0.05));
-    FX.shake = Math.max(FX.shake, 8);
+    shake(8);
     for (let k = 0; k < 20; k++) {
       const a2 = (k / 20) * 6.28;
       FX.parts.push({
@@ -14631,7 +15245,7 @@ function cast(id, t) {
         vx: Math.cos(a2) * 4,
         vy: Math.sin(a2) * 4,
         c: '#ff6b4a',
-        t: now(),
+        t: fxT(),
         life: 420,
         g: 0
       });
@@ -14647,6 +15261,10 @@ function cast(id, t) {
   if (id === 'blust') {
     P.blust = P.perks.redthirst ? 9 : 6;
     addBurst(P.x, P.y, '#e5414f', 18);
+    ringIn(P.x, P.y, '#e5414f', 1.5, { w: 0.14, dur: 320 });
+    ring(P.x, P.y, '#e5414f', 1.1, { gnd: 1, dur: 420 });
+    motes(P.x, P.y, '#ff6b6b', 12);
+    hitStop(60);
     log(`Bloodlust! Your next ${P.blust} hits heal you. No resting until it is done.`, 'good');
     return true;
   }
@@ -14656,8 +15274,14 @@ function cast(id, t) {
     const r = a.big ? 2 : 1,
       dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1));
     a.dead = 1;
-    FX.shake = Math.max(FX.shake, a.big ? 12 : 8);
-    FX.flash = { t: now(), c: '#a8e070' };
+    shake(a.big ? 12 : 8);
+    FX.flash = { t: fxT(), c: '#a8e070' };
+    ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
+    ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
+    ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
+    spark(a.x, a.y, '#d8e4ff', 1);
+    hitStop(a.big ? 150 : 110);
+    fxFrom = { x: a.x, y: a.y };
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
         const x = a.x + dx,
@@ -14679,6 +15303,7 @@ function cast(id, t) {
         if (x === P.x && y === P.y && !P.perks.volatile)
           hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
       }
+    fxFrom = null;
     RUN.allies = RUN.allies.filter(q => !q.dead);
     log(
       a.big ? 'Your bone giant erupts in a storm of bone!' : 'Your thrall bursts apart in a spray of bone.',
@@ -14706,6 +15331,8 @@ function cast(id, t) {
     m.dmark = RUN.turn + (P.perks.reaper ? 12 : 6);
     addFloat(m.x, m.y, 'doomed', '#a8e070');
     addBurst(m.x, m.y, '#a8e070', 10);
+    ringIn(m.x, m.y, '#a8e070', 1.4, { w: 0.12, dur: 340 });
+    zapFx(P.x, P.y, m.x, m.y, 'rgba(168,224,112,.6)', 180);
     log(`Death marks ${nm(m)}. If it dies soon, it is yours.`, 'good');
     return true;
   }
@@ -14717,8 +15344,10 @@ function cast(id, t) {
   }
   if (id === 'bait') {
     RUN.bait = { x: t.x, y: t.y, t: RUN.turn + (P.perks.prime ? 16 : 8) };
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 200, c: '#e58a7a', arc: 1 });
+    beat(200);
     addBurst(t.x, t.y, '#e5414f', 8);
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 200, c: '#e58a7a' });
+    ring(t.x, t.y, '#e58a7a', 1.2, { gnd: 1, dur: 420 });
     log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good');
     return true;
   }
@@ -14732,7 +15361,9 @@ function cast(id, t) {
       say('No foe in sight within 8 tiles for Firebolt.');
       return false;
     }
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 220, c: '#ff9f5a', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 220, c: '#ff9f5a', big: 1 });
+    beat(220);
+    ring(m.x, m.y, '#ff9f5a', 1.1, { w: 0.14, dur: 300 });
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     log(`Your firebolt engulfs ${nm(m)}.`, 'good');
     damageMon(
@@ -14759,7 +15390,9 @@ function cast(id, t) {
     return true;
   }
   if (id === 'ball') {
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ff7a3d', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, c: '#ff7a3d', big: 1, arc: 1 });
+    beat(260);
+    ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
     let n = 0,
@@ -14797,12 +15430,22 @@ function cast(id, t) {
     if (!land) return false;
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);
+      // Fly in an arc from the old tile; the blow lands as you come down.
+      if (!reduced) P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h: 0.9 };
+      if (land.x !== P.x) P.face = land.x < P.x ? -1 : 1;
       P.x = land.x;
       P.y = land.y;
+      P._dx = P.x;
+      P._dy = P.y;
+      beat(220);
       pickup();
     }
     bump(P, m.x - P.x, m.y - P.y);
-    FX.shake = 7;
+    beat(40);
+    shake(7);
+    hitStop(110);
+    ring(P.x, P.y, '#c9bcc4', 1.6, { gnd: 1, w: 0.14, dur: 380 });
+    ring(m.x, m.y, '#ff6b4a', 1.1, { w: 0.14 });
     log(`You leap onto ${nm(m)}!`, 'good');
     damageMon(m, Math.max(1, Math.round(roll(atkP() * lm) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead) stunMon(m, P.perks.skyfall ? 2 : 1);
@@ -14870,6 +15513,9 @@ function cast(id, t) {
     RUN.allies = RUN.allies.filter(a => !a.dead);
     riseThrall(c);
     addBurst(c.x, c.y, '#a8e070', 18);
+    ring(c.x, c.y, '#a8e070', 1.2, { gnd: 1, dur: 460 });
+    motes(c.x, c.y, '#a8e070', 12);
+    zapFx(P.x, P.y, c.x, c.y, 'rgba(168,224,112,.5)', 160);
     log(
       c.t
         ? `A risen ${MON[c.t].n.toLowerCase()} claws its way up to serve you.`
@@ -14889,8 +15535,11 @@ function cast(id, t) {
     if (cs.length) {
       for (const c of cs) {
         RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-        FX.proj.push({ x0: c.x, y0: c.y, x1: ch.x, y1: ch.y, t: now(), dur: 240, c: '#d8e4ff' });
+        FX.proj.push({ x0: c.x, y0: c.y, x1: ch.x, y1: ch.y, t: fxT(), dur: 240, c: '#d8e4ff' });
       }
+      beat(240);
+      ring(ch.x, ch.y, '#d8e4ff', 1.3, { w: 0.14 });
+      motes(ch.x, ch.y, '#d8e4ff', 10);
       feedChamp(ch, cs.length * 0.1 * step);
       log(
         `Your champion devours ${cs.length} corpse${cs.length > 1 ? 's' : ''} and grows: ${ch.mhp} health, attack ${ch.atk}.`,
@@ -14924,9 +15573,13 @@ function cast(id, t) {
     for (const a of small) {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 10);
-      FX.proj.push({ x0: a.x, y0: a.y, x1: spot.x, y1: spot.y, t: now(), dur: 240, c: '#d8e4ff' });
+      FX.proj.push({ x0: a.x, y0: a.y, x1: spot.x, y1: spot.y, t: fxT(), dur: 240, c: '#d8e4ff' });
     }
     RUN.allies = RUN.allies.filter(a => !a.dead);
+    beat(240);
+    ring(spot.x, spot.y, '#a8e070', 1.8, { w: 0.18, dur: 420 });
+    ring(spot.x, spot.y, '#d8e4ff', 1.4, { gnd: 1, dur: 480 });
+    hitStop(90);
     RUN.allies.push({
       t: 'thrall',
       big: 1,
@@ -14942,7 +15595,7 @@ function cast(id, t) {
       _dx: spot.x,
       _dy: spot.y
     });
-    FX.shake = Math.max(FX.shake, 6);
+    shake(6);
     addBurst(spot.x, spot.y, '#a8e070', 24);
     log(`${small.length} thralls fuse into a bone giant: ${hp} health, attack ${atk}.`, 'good');
     return true;
@@ -14957,22 +15610,29 @@ function cast(id, t) {
       if (!sp) continue;
       if (sp.x !== a.x || sp.y !== a.y) {
         addBurst(a.x, a.y, '#c9bcc4', 6);
-        FX.proj.push({ x0: a.x, y0: a.y, x1: sp.x, y1: sp.y, t: now(), dur: 170, c: '#c9bcc4' });
+        ghost(a.t || a.kind, a.x, a.y, a.face < 0, 0, 0.5);
+        FX.proj.push({ x0: a.x, y0: a.y, x1: sp.x, y1: sp.y, t: fxT(), dur: 170, c: '#c9bcc4' });
         a.x = sp.x;
         a.y = sp.y;
+        beat(n ? 40 : 150);
       }
       a.face = m.x < a.x ? -1 : 1;
+      bump(a, Math.sign(m.x - a.x), Math.sign(m.y - a.y));
+      fxFrom = a;
+      beat(FXC.lunge);
       allyTgt.set(a, m);
       allyBite(a, m, 1.5);
       n++;
     }
+    fxFrom = null;
     if (!n) return false;
+    if (!m.dead) hitStop(80);
     log(
       n > 1 ? `Your companions lunge at ${nm(m)} together!` : `Your ${petN(pets()[0])} lunges at ${nm(m)}!`,
       'good'
     );
     if (P.perks.feral && !m.dead) stunMon(m, 1);
-    FX.shake = Math.max(FX.shake, 4);
+    shake(4);
     return true;
   }
   if (id === 'tame') {
@@ -15058,7 +15718,7 @@ function cast(id, t) {
       const a = makePet('cerbpup', m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
       RUN.allies.push(a);
       addBurst(m.x, m.y, '#ffd166', 40);
-      FX.shake = 12;
+      shake(12);
       banner("WHO'S A GOOD BOY", 'Cerberus lowers all three heads. It is yours now.', '#ffd166');
       log('Cerberus lowers its three heads and licks your hand. The stairs are open.', 'gold');
       gainXP(MON.cerberus.xp);
@@ -15081,6 +15741,9 @@ function cast(id, t) {
     const a = makePet(m.t, m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
     RUN.allies.push(a);
     addBurst(m.x, m.y, '#7ee06a', 16);
+    ringIn(m.x, m.y, '#7ee06a', 1.4, { w: 0.12, dur: 340 });
+    ring(m.x, m.y, '#7ee06a', 1.2, { gnd: 1, dur: 500, delay: 200 });
+    motes(m.x, m.y, '#b8f0a0', 12);
     log(
       `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear ? ` It carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`,
       'good'
@@ -15096,10 +15759,16 @@ function cast(id, t) {
     const d = Math.max(1, Math.round(roll(spP()) * dmgMul(m))),
       before = m.hp,
       sh = m.shield > 0;
-    FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: now(), dur: 280, c: '#a8e070', big: 1 });
+    // The life is torn out first, then flows back to you and heals when it arrives.
+    zapFx(P.x, P.y, m.x, m.y, '#a8e070', 160);
     damageMon(m, d, false, 'spell');
+    FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT(), dur: 280, c: '#a8e070', big: 1 });
+    beat(280);
     const dealt = sh ? 0 : Math.max(0, Math.min(d, before));
-    if (dealt) healP(Math.round(dealt * (P.perks.siphon ? 1 : 0.5)));
+    if (dealt) {
+      ringIn(P.x, P.y, '#a8e070', 1);
+      healP(Math.round(dealt * (P.perks.siphon ? 1 : 0.5)));
+    }
     log(`You drain the life from ${nm(m)}.`, 'good');
     return true;
   }
@@ -15163,7 +15832,7 @@ function usePack(k) {
       say('No foe within 2 tiles to freeze.');
       return;
     }
-    FX.flash = { t: now(), c: '#71e3d6' };
+    FX.flash = { t: fxT(), c: '#71e3d6' };
     for (const m of t) {
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
       m.stunN = 1;
@@ -15201,7 +15870,7 @@ function usePack(k) {
   }
   if (k === 'horn') {
     P.horn = 6;
-    FX.shake = Math.max(FX.shake, 5);
+    shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
     log('You sound the war horn: 40% more damage for 6 turns.', 'good');
     RUN.pack[k]--;
@@ -15273,8 +15942,8 @@ function usePack(k) {
     }
     const d = 9 + Math.round(RUN.floor * 2.4);
     log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
-    FX.shake = 8;
-    FX.flash = { t: now(), c: '#ff8a3d' };
+    shake(8);
+    FX.flash = { t: fxT(), c: '#ff8a3d' };
     t.forEach(m => {
       addBurst(m.x, m.y, '#ff9f5a', 12);
       damageMon(m, d, false, 'fire');
@@ -15352,10 +16021,13 @@ function usePack(k) {
 }
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
+  fxStart();
   tutEv('belt');
   if (k === 'bomb') {
     const d = 6 + Math.round(RUN.floor * 1.8);
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: now(), dur: 260, c: '#ffb347', big: 1 });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, c: '#ffb347', big: 1, arc: 1 });
+    beat(260);
+    ring(t.x, t.y, '#ffb347', 1.5, { gnd: 1, w: 0.06 });
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         const x = t.x + dx,
@@ -15376,7 +16048,10 @@ function useAimedItem(k, t) {
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 200, c: '#94603a' });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
+    beat(200);
+    ringIn(m.x, m.y, '#e9d6a4', 1);
+    hitReact(m, null, 0.6);
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     m.awake = 1;
     if (MON[m.t].rooted || m.inv) {
@@ -15392,7 +16067,8 @@ function useAimedItem(k, t) {
   } else if (k === 'knives') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: now(), dur: 150, c: '#d9dde6' });
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 150, c: '#d9dde6', big: 1 });
+    beat(150);
     if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
     if (kc) P.smoke = 0;
@@ -16043,6 +16719,18 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '7.6',
+    t: 'Impact',
+    l: [
+      'Hits land harder. Your attack winds up and snaps forward, the foe flashes white, gets knocked back and squashed, and the game holds still for a split second on the blow. Crits hit harder still: a bigger number, a star burst and a jolt of the screen.',
+      'Slain foes burst apart into their own pixels. Elites and bosses go out with a shockwave.',
+      'Things happen in order: your blow lands first, then the foes answer one after another, so every hit and every number reads on its own. Bolts, knives and coins hurt when they arrive, not when they leave your hand. Nothing waits on this: turns, rules and your inputs are as fast as before.',
+      'Every ability has its own look: Charge leaves afterimages, Leap flies in an arc, Whirlwind sweeps a full circle, Chain hook throws a real chain, Fireball and bombs blow out in a shock ring, Battle cry and Curse roll out as waves, and so on.',
+      'Damage numbers pop in and hang for a moment. Heals, level-ups and buffs glow upward.',
+      'Reduced motion turns all of this off, as before.'
+    ]
+  },
   {
     v: '7.5',
     t: 'Plain Words',
@@ -16868,7 +17556,7 @@ card.addEventListener('click', e => {
     RUN.pendingWin = 0;
     RUN.route = 'hell';
     closeModal();
-    FX.shake = 10;
+    shake(10);
     banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
     log('The Key to Hell turns. The stair below glows red.', 'gold');
     saveRun();
@@ -17687,17 +18375,18 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
   }
 }
-function spr(name, px, py, flip, alpha, flash, scale) {
+// sq squashes the sprite from its feet: above 0 wider and shorter (a hit landing).
+function spr(name, px, py, flip, alpha, flash, scale, sq) {
   const s = sprite(name),
     S = TS * (scale || 1);
   cx.save();
   cx.globalAlpha = alpha;
-  cx.translate(px + TS / 2, py + TS / 2);
-  if (flip) cx.scale(-1, 1);
-  cx.drawImage(s.c, -S / 2, -S / 2, S, S);
+  cx.translate(px + TS / 2, py + TS / 2 + S / 2);
+  cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  cx.drawImage(s.c, -S / 2, -S, S, S);
   if (flash > 0) {
-    cx.globalAlpha = alpha * flash;
-    cx.drawImage(s.w, -S / 2, -S / 2, S, S);
+    cx.globalAlpha = alpha * Math.min(1, flash);
+    cx.drawImage(s.w, -S / 2, -S, S, S);
   }
   cx.restore();
 }
@@ -17729,15 +18418,34 @@ function ent(e, t) {
   let px = OX + e._dx * TS,
     py = OY + e._dy * TS;
   if (e._bump) {
-    const p = (t - e._bump.t) / 150;
-    if (p >= 1 || p < 0) e._bump = null;
-    else {
-      const a = Math.sin(p * Math.PI) * 0.3 * TS;
+    const a = bumpOff(e, t) * TS;
+    if (e._bump) {
       px += e._bump.dx * a;
       py += e._bump.dy * a;
     }
   }
-  const fl = e._flash ? Math.max(0, 1 - (t - e._flash) / 170) : 0;
+  const ho = hitOff(e, t),
+    sq = ho ? ho.sq : 0;
+  if (ho) {
+    px += ho.x * TS;
+    py += ho.y * TS;
+  }
+  // A leap (e._jump): the figure flies from where it was in an arc; its shadow stays on the floor.
+  let jh = 0;
+  if (e._jump) {
+    const j = e._jump,
+      q = (t - j.t) / j.dur;
+    if (q >= 1 || reduced) e._jump = null;
+    else {
+      const k = Math.max(0, q);
+      px = OX + (j.x0 + (e.x - j.x0) * k) * TS;
+      py = OY + (j.y0 + (e.y - j.y0) * k) * TS;
+      jh = Math.sin(k * Math.PI) * TS * j.h;
+      e._dx = e.x;
+      e._dy = e.y;
+    }
+  }
+  const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
   if (!ghost) shadow(px, py, sc);
   const ring = c => {
@@ -17780,7 +18488,7 @@ function ent(e, t) {
   spr(
     isP ? P.cls + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
-    py - (sc > 1.2 ? TS * 0.18 : 0),
+    py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
     ghost
       ? reduced
@@ -17791,8 +18499,9 @@ function ent(e, t) {
         : !isP && e.subdued
           ? 0.75
           : 1,
-    statue ? 0.62 : fl * 0.85,
-    sc
+    statue ? 0.62 : fl,
+    sc,
+    sq
   );
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
     const d = ((t / 90) | 0) % 4;
@@ -17912,15 +18621,18 @@ function entAlly(a, t) {
   let px = OX + a._dx * TS - (shr ? TS * 0.3 : 0),
     py = OY + a._dy * TS + (shr ? TS * 0.12 : 0);
   if (a._bump) {
-    const p = (t - a._bump.t) / 150;
-    if (p >= 1 || p < 0) a._bump = null;
-    else {
-      const k = Math.sin(p * Math.PI) * 0.3 * TS;
+    const k = bumpOff(a, t) * TS;
+    if (a._bump) {
       px += a._bump.dx * k;
       py += a._bump.dy * k;
     }
   }
-  const fl = a._flash ? Math.max(0, 1 - (t - a._flash) / 170) : 0;
+  const ho = hitOff(a, t);
+  if (ho) {
+    px += ho.x * TS;
+    py += ho.y * TS;
+  }
+  const fl = flashK(a._flash, t);
   shadow(px, py, 1);
   cx.strokeStyle = 'rgba(126,224,106,.8)';
   cx.lineWidth = Math.max(1.5, TS * 0.06);
@@ -17951,8 +18663,10 @@ function entAlly(a, t) {
   }
 }
 let lastT = 0;
-function frame(t) {
-  const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
+// Frames run on the presentation clock (now()), so a hit stop holds every picture still.
+function frame() {
+  const t = now(),
+    dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
     if (RUN && P) draw(t, dt);
@@ -17974,6 +18688,11 @@ function draw(t, dt) {
       e._dx = e.x;
       e._dy = e.y;
     }
+    // _hold keeps a figure where it was until a pull or push actually lands (7.6).
+    if (e._hold) {
+      if (t < e._hold && t > e._hold - 1500) continue;
+      e._hold = 0;
+    }
     e._dx += (e.x - e._dx) * k;
     e._dy += (e.y - e._dy) * k;
     if (Math.abs(e.x - e._dx) > 6 || Math.abs(e.y - e._dy) > 6) {
@@ -17985,6 +18704,9 @@ function draw(t, dt) {
     mh = MH * TS;
   let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (P._dx + 0.5) * TS, W - mw, 0));
   let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (P._dy + 0.5) * TS, H - mh, 0));
+  const kv = juiceView(t);
+  ox += kv[0];
+  oy += kv[1];
   if (FX.shake > 0) {
     if (!reduced) {
       ox += Math.round((R() - 0.5) * FX.shake);
@@ -18349,7 +19071,9 @@ function draw(t, dt) {
       0,
       0.75
     );
+  juiceUnder(t, ox, oy);
   for (const m of RUN.mons) if (!m.dead && vis[I(m.x, m.y)]) ent(m, t);
+  juiceDead(t, ox, oy);
   for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
@@ -18474,6 +19198,7 @@ function draw(t, dt) {
   FX.slash = FX.slash.filter(f => {
     const q = (t - f.t) / (f.big ? 230 : 170);
     if (q >= 1) return false;
+    if (q < 0) return true;
     const cxp = ox + (f.x + 0.5) * TS,
       cyp = oy + (f.y + 0.5) * TS,
       R0 = TS * (f.big ? 0.5 : 0.42),
@@ -18497,14 +19222,22 @@ function draw(t, dt) {
     cx.restore();
     return true;
   });
+  juiceOver(t, ox, oy);
+  // Projectiles: a streak with a bright head. p.arc lobs it (bombs, vials, fireballs); big ones
+  // shed a few embers of their colour as they fly.
   FX.proj = FX.proj.filter(p => {
     const q = (t - p.t) / p.dur;
     if (q >= 1) return false;
     if (q < 0) return true;
-    const x = ox + (p.x0 + (p.x1 - p.x0) * q + 0.5) * TS,
-      y = oy + (p.y0 + (p.y1 - p.y0) * q + 0.5) * TS,
-      tx = ox + (p.x0 + (p.x1 - p.x0) * Math.max(0, q - 0.15) + 0.5) * TS,
-      ty = oy + (p.y0 + (p.y1 - p.y0) * Math.max(0, q - 0.15) + 0.5) * TS;
+    const at = k => {
+      const h =
+        p.arc && !reduced
+          ? Math.sin(k * Math.PI) * TS * Math.min(1.6, 0.5 + 0.12 * Math.hypot(p.x1 - p.x0, p.y1 - p.y0))
+          : 0;
+      return [ox + (p.x0 + (p.x1 - p.x0) * k + 0.5) * TS, oy + (p.y0 + (p.y1 - p.y0) * k + 0.5) * TS - h];
+    };
+    const [x, y] = at(q),
+      [tx, ty] = at(Math.max(0, q - (p.arc ? 0.08 : 0.15)));
     cx.strokeStyle = p.c;
     cx.lineWidth = Math.max(2, TS * (p.big ? 0.22 : 0.1));
     cx.lineCap = 'round';
@@ -18512,6 +19245,23 @@ function draw(t, dt) {
     cx.moveTo(tx, ty);
     cx.lineTo(x, y);
     cx.stroke();
+    if (p.big) {
+      cx.fillStyle = '#ffffff';
+      cx.beginPath();
+      cx.arc(x, y, Math.max(1.5, TS * 0.07), 0, 6.3);
+      cx.fill();
+      if (!reduced && R() < 0.7)
+        FX.parts.push({
+          x: (x - ox) / TS + (R() - 0.5) * 0.15,
+          y: (y - oy) / TS + (R() - 0.5) * 0.15,
+          vx: (R() - 0.5) * 0.6,
+          vy: (R() - 0.5) * 0.6,
+          c: p.c,
+          t,
+          life: 220 + R() * 120,
+          g: 0
+        });
+    }
     return true;
   });
   FX.parts = FX.parts.filter(p => {
@@ -18523,7 +19273,7 @@ function draw(t, dt) {
     if (p.g !== 0) p.vy += 5 * dt;
     cx.globalAlpha = 1 - a;
     cx.fillStyle = p.c;
-    const s = Math.max(2, TS * 0.12);
+    const s = p.s ? Math.max(1.5, TS * p.s) : Math.max(2, TS * 0.12);
     cx.fillRect(ox + p.x * TS - s / 2, oy + p.y * TS - s / 2, s, s);
     cx.globalAlpha = 1;
     return true;
@@ -18532,7 +19282,7 @@ function draw(t, dt) {
   if (FX.rise) {
     const q = (t - FX.rise.t) / 1400;
     if (q >= 1) FX.rise = null;
-    else {
+    else if (q >= 0) {
       const bx = ox + (FX.rise.x + 0.5) * TS,
         by = oy + (FX.rise.y + 0.5) * TS;
       for (let k = 0; k < 18; k++) {
@@ -18555,7 +19305,7 @@ function draw(t, dt) {
   if (FX.flash) {
     const q = (t - FX.flash.t) / 450;
     if (q >= 1) FX.flash = null;
-    else {
+    else if (q >= 0) {
       cx.globalAlpha = 0.35 * (1 - q);
       cx.fillStyle = FX.flash.c;
       cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
@@ -18584,7 +19334,18 @@ function draw(t, dt) {
     const q = (t - f.t) / 950;
     if (q >= 1) return false;
     if (q < 0) return true;
-    txt(f.s, ox + (f.x + 0.5) * TS, oy + (f.y + 0.15 - q * 0.75) * TS, f.c, fs, 1 - q * q);
+    // 7.6: numbers pop in large, then rise quickly and hang. f.z sizes crits and big hits.
+    const e = (t - f.t) / 130,
+      pop = reduced || e >= 1 ? 1 : 1 + 0.65 * (1 - e) * (1 - e),
+      rise = reduced ? q * 0.75 : 0.8 * (1 - (1 - q) * (1 - q));
+    txt(
+      f.s,
+      ox + (f.x + 0.5) * TS,
+      oy + (f.y + 0.15 - rise) * TS,
+      f.c,
+      Math.round(fs * (f.z || 1) * pop),
+      1 - q * q * q
+    );
     return true;
   });
   if (hoverT && seen[I(hoverT.x, hoverT.y)]) {
@@ -19154,11 +19915,8 @@ if (TESTMODE)
     ABILT: () => ABIL,
     SUBST: () => SUBS,
     PERKST: () => PERKS,
-    fx: () => {
-      FX.float.length = 0;
-      FX.parts.length = 0;
-      FX.proj.length = 0;
-    }
+    fx: fxClear,
+    fxT: () => ({ FX, stops: vStops, cur: fxCur, now: now(), reduced })
   };
 
 // The desktop wrapper (Neutralino) loads its saved files before the game starts.

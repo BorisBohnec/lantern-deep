@@ -256,7 +256,7 @@ function fireFan(m) {
     y0: m.y,
     x1: m.x + dir[0] * 4,
     y1: m.y + dir[1] * 4,
-    t: now(),
+    t: fxT(),
     dur: 260,
     c: '#ff8a3d'
   });
@@ -310,7 +310,7 @@ function summon(m, t, k) {
       m.fury = 1;
       m.sp = Math.round((m.sp || MON[m.t].sp) * 1.4);
       m.atk = Math.round(m.atk * 1.5);
-      FX.shake = 12;
+      shake(12);
       banner('FURY', `The ${nm2} has called thirty waves and grows stronger.`, '#ff5a5a');
       log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad');
     }
@@ -359,7 +359,7 @@ function lockWave(sp) {
       : 'A second wave pours out of the walls!',
     'bad'
   );
-  FX.shake = Math.max(FX.shake, 6);
+  shake(6);
 }
 function unbar(sp) {
   for (const i of sp.doors) if (tiles[i] === 6) tiles[i] = 1;
@@ -376,7 +376,7 @@ function wakeVault(id) {
     }
   if (n) {
     log('The statues crack and step down from their plinths!', 'bad');
-    FX.shake = Math.max(FX.shake, 5);
+    shake(5);
   }
 }
 function specialTurn() {
@@ -571,7 +571,7 @@ function bossAct(m, d, seenM) {
       m.enraged = 1;
       m.sp = Math.round(MON.cerberus.sp * 1.3);
       log('Cerberus howls with all three throats and quickens.', 'bad');
-      FX.shake = 10;
+      shake(10);
     }
     if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
       log('Cerberus calls the pack.', 'bad');
@@ -608,7 +608,7 @@ function bossAct(m, d, seenM) {
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
         m.stun = 2;
         m.stunN = 1;
-        FX.shake = 10;
+        shake(10);
         addBurst(x, y, '#c9bcc4', 16);
         log('The Minotaur smashes into the wall and staggers!', 'good');
       }
@@ -650,7 +650,7 @@ function bossAct(m, d, seenM) {
       m.enraged = 1;
       m.sp = Math.round((m.sp || MON.king.sp) * 1.35);
       log('The Hollow King roars and quickens, and his guards answer.', 'bad');
-      FX.shake = 10;
+      shake(10);
       if (canSummon(6)) summon(m, 'skel', 2);
       return;
     }

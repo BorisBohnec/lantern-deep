@@ -1533,9 +1533,7 @@ function genFloor(f) {
   genNoise();
   P._dx = P.x;
   P._dy = P.y;
-  FX.float = [];
-  FX.parts = [];
-  FX.proj = [];
+  fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
   if (hasR('mapr')) revealMap();

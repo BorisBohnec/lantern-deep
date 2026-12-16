@@ -265,7 +265,7 @@ function hurtAlly(a, d) {
   a.hitT = RUN.turn;
   d = Math.max(1, Math.round(d));
   a.hp -= d;
-  a._flash = now();
+  a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
@@ -274,7 +274,7 @@ function hitAlly(m, a) {
   a.hitT = RUN.turn;
   const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;
-  a._flash = now();
+  a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
