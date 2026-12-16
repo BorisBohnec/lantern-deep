@@ -208,6 +208,15 @@ Every sound is made in code with Web Audio; there are no audio files.
   lets a cast play its own sounds, as the barrage does, or swap in another, as essence powers do).
   Belt items: `packSnd` / `PACKSND`. Refusals: `say()` plays "denied". New ability or item: add it
   to the map.
+- **Monsters (7.7.1).** `MVOICE` in `audio/game-audio.js` gives every monster type a voice kind
+  and pitch; a kind has `m_<kind>_alert` (in `noticeP`), `_atk` (in `hitP`, `shootP`, `lobAt`)
+  and `_die` (in `killMon`), played with `monSnd(m, ev)`. Alerts share the group `malert`, so a
+  room waking makes one sound. Bosses roar (`b_<type>`) through `bossRoar` the first time they act
+  in sight, when they quicken and as they die; boss moves have their own sounds in `bossAct` and
+  `satanAct`. Warnings carry an optional `snd` for how they sound when they land (bombs
+  'explosion', spears 'slam', spores and bile 'sporeBurst'); otherwise fire is 'hellfire', poison
+  'sporeBurst' and the rest 'slam'. A new monster type needs an `MVOICE` entry (`tests/m77.py`
+  checks every type), a new boss a `b_<type>` roar.
 - **Settings.** `VOL` (master, sfx, music, mute, steps) is saved as `ld_vol`; Footsteps are on by
   default. Audio starts on the first pointer or key press (browsers require one). TESTMODE records
   every requested sound in `sfxLog` (`__LD.snd()`), which `tests/m77.py` reads.

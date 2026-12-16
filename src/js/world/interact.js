@@ -452,6 +452,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     const mm = addMon('mimic', o.x, o.y, 1);
     snd('trap', o.x, o.y, { now: 1, pitch: 0.7 });
+    if (mm) monSnd(mm, 'alert', { now: 1, at: 0.1, force: 1 });
     mm.mhp = mm.hp = Math.round(mm.hp * 1.2);
     addBurst(o.x, o.y, '#d8433a', 16);
     shake(6);

@@ -159,6 +159,7 @@ function breakSeal(id, msg) {
   const sa = RUN.mons.find(m => m.t === 'satan' && !m.dead);
   shake(12);
   FX.flash = { t: fxT(), c: '#ff4a3a' };
+  snd('b_seal', null, null, { now: 1 });
   log(`${msg || ''} The Seal of ${cap(id)} breaks!`, 'gold');
   if (sa) {
     const dmg = Math.round((sa.mhp * Math.max(0, 0.25 - 0.05 * corrupt())) / 3);
@@ -236,6 +237,7 @@ function pitImps(m) {
 }
 function satanAct(m, d) {
   m.tick = (m.tick || 0) + 1;
+  bossRoar(m);
   const T = RUN.turn,
     dmg = k => Math.round(m.atk * k);
   const add = (x, y, t, dd, src, fire) => {
@@ -320,10 +322,12 @@ function satanAct(m, d) {
     const opts = pool.filter(k => k !== m.lastPat);
     const k = pick(opts.length ? opts : pool);
     m.lastPat = k;
+    snd('b_satanCast', m.x, m.y);
     log(PAT[k](), 'bad');
   };
   if (!m.down) {
     if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
+      snd('summon', m.x, m.y);
       log('Satan drags damned souls up out of the fire.', 'bad');
       return;
     }

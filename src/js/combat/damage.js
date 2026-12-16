@@ -384,6 +384,7 @@ function damageMon(m, d, crit, kind) {
       m.split = 1;
       c._dx = m.x;
       c._dy = m.y;
+      snd('split', m.x, m.y);
       log('The slime splits in two!', 'info');
     }
   }
@@ -395,7 +396,16 @@ function explode(m, spores) {
   for (let y = m.y - 1; y <= m.y + 1; y++)
     for (let x = m.x - 1; x <= m.x + 1; x++) {
       if (!inb(x, y) || solid(I(x, y))) continue;
-      RUN.warn.push({ x, y, t: RUN.turn + 1, d: dmg, src, poison: spores ? 3 : 0, burst: spores ? 0 : dmg });
+      RUN.warn.push({
+        x,
+        y,
+        t: RUN.turn + 1,
+        d: dmg,
+        src,
+        poison: spores ? 3 : 0,
+        burst: spores ? 0 : dmg,
+        snd: spores ? 'sporeBurst' : 'explosion'
+      });
     }
   if (vis[I(m.x, m.y)])
     log(
@@ -425,6 +435,8 @@ function killMon(m) {
   addBurst(m.x, m.y, B.boss ? '#c9a7ff' : el ? AFX[m.afx[0]].c : '#d8c3b0', B.boss ? 46 : el ? 20 : 12);
   shatter(m);
   snd(B.boss ? 'killBoss' : el ? 'killElite' : 'kill', m.x, m.y);
+  if (B.boss) bossSnd(m, { pitch: 0.8, force: 1 });
+  else monSnd(m, 'die');
   hitStop(B.boss ? 320 : el ? 110 : 70);
   shake(B.boss ? 12 : el ? 6 : 3);
   if (el || B.boss)
@@ -792,6 +804,7 @@ function hitP(m) {
   beat(FXC.step);
   bump(m, P.x - m.x, P.y - m.y);
   beat(FXC.lunge);
+  monSnd(m, 'atk');
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
     snd('dodge', m.x, m.y);
@@ -834,6 +847,8 @@ function hitP(m) {
     m.loot = (m.loot | 0) + g;
     m.flee = 7;
     addFloat(P.x, P.y, `-${g} gold`, '#f5d04a');
+    snd('gold', null, null, { pitch: 0.75, force: 1 });
+    monSnd(m, 'alert', { force: 1, at: 0.08 });
     log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad');
   }
   if ((B.drain || af.indexOf('vampiric') >= 0) && m.hp < m.mhp)
@@ -896,9 +911,20 @@ function lobAt(m) {
   const dmg = Math.max(2, Math.round(m.atk * 1.3)),
     src = nm(m),
     pois = B.lob === 'wall' ? 3 : 0;
+  snd('lob', m.x, m.y);
+  monSnd(m, 'atk');
   for (const q of pts)
     if (!RUN.warn.some(w => w.x === q.x && w.y === q.y))
-      RUN.warn.push({ x: q.x, y: q.y, t: RUN.turn, d: dmg, src, poison: pois, burst: dmg });
+      RUN.warn.push({
+        x: q.x,
+        y: q.y,
+        t: RUN.turn,
+        d: dmg,
+        src,
+        poison: pois,
+        burst: dmg,
+        snd: B.lob === 'pair' ? 'explosion' : B.lob === 'line' ? 'slam' : 'sporeBurst'
+      });
   const mid = pts[Math.floor(pts.length / 2)];
   FX.proj.push({
     x0: m.x,
@@ -931,7 +957,11 @@ function shootP(m, kind) {
     dur: kind === 'hex' ? 260 : 180,
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
   });
-  snd(kind === 'hex' ? 'hex' : 'shoot', m.x, m.y, kind === 'fire' ? { pitch: 0.7 } : null);
+  if (kind === 'fire') monSnd(m, 'atk');
+  else {
+    snd(kind === 'hex' ? 'hex' : 'shoot', m.x, m.y);
+    if (kind === 'hex') monSnd(m, 'atk');
+  }
   beat(kind === 'hex' ? 260 : 180);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);

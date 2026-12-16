@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '7.7.1',
+    t: 'Monster voices',
+    l: [
+      'Monsters have voices. Rats squeak, bats screech, skeletons rattle, slimes squelch, brutes grunt, beasts snarl, spirits moan and demons hiss, each when it spots you, when it attacks and when it dies. Elites sound a little deeper.',
+      'Every boss roars when it turns on you and as it dies, and its big moves have their own sounds: the Bone Warden\u2019s shield, the Mother Spore swelling, the Forge Tyrant raising its fists and slamming, the Hollow King\u2019s darkness, Cerberus breathing fire, the Minotaur pawing the ground and hitting a wall, Satan\u2019s hellfire and his seals breaking.',
+      'Monster moves sound too: summons, thrown spears, spores and bombs, spores and bile bursting, slimes splitting, a Deceiver stepping out of nowhere, a Hoarder snatching your gold.',
+      'A whole room waking up makes one sound, not ten, and monster voices sit below your own.'
+    ]
+  },
+  {
     v: '7.7',
     t: 'Sound',
     l: [

@@ -110,6 +110,58 @@ function packSnd(k) {
   const q = PACKSND[k] || ['pickup', { pitch: 0.8 }];
   snd(q[0], null, null, Object.assign({ now: 1 }, q[1]));
 }
+// Each monster's voice: [kind, pitch]. A kind has three sounds: m_<kind>_alert (it spots you),
+// _atk (under its blow) and _die (under the kill). Bosses have their own roar, b_<type>.
+const MVOICE = {
+  rat: ['rat', 1],
+  bat: ['bat', 1],
+  harpy: ['bat', 0.6],
+  spider: ['bug', 1],
+  goblin: ['goblin', 1],
+  sapper: ['goblin', 0.95],
+  hoarder: ['goblin', 1.15],
+  skel: ['bones', 1],
+  archer: ['bones', 1.05],
+  lancer: ['bones', 0.9],
+  slime: ['slime', 1],
+  puffcap: ['fungus', 1],
+  sporeling: ['fungus', 1.2],
+  orc: ['brute', 1],
+  troll: ['brute', 0.8],
+  centaur: ['brute', 1.25],
+  hound: ['beast', 1],
+  frostfang: ['beast', 1.1],
+  boar: ['beast', 0.7],
+  ashcat: ['beast', 1.4],
+  imp: ['fire', 1],
+  golem: ['stone', 1],
+  cultist: ['caster', 1],
+  heretic: ['caster', 0.9],
+  wraith: ['spirit', 1],
+  shade: ['spirit', 1.2],
+  damned: ['spirit', 0.85],
+  icewraith: ['spirit', 1.1],
+  fury: ['demon', 1.1],
+  deceiver: ['demon', 1.2],
+  glutton: ['maw', 0.9],
+  gorger: ['maw', 0.85],
+  mimic: ['maw', 1.1]
+};
+// A monster's voice for ev ('alert', 'atk' or 'die'); elites sound a little deeper.
+function monSnd(m, ev, o) {
+  const v = MVOICE[m.t];
+  if (!v || (MON[m.t] && MON[m.t].boss)) return false;
+  return snd('m_' + v[0] + '_' + ev, m.x, m.y, Object.assign({ pitch: v[1] * (isElite(m) ? 0.88 : 1) }, o));
+}
+function bossSnd(m, o) {
+  return SND['b_' + m.t] ? snd('b_' + m.t, m.x, m.y, o) : false;
+}
+// A boss roars the first time it acts in sight of you.
+function bossRoar(m) {
+  if (m._roar || !vis[I(m.x, m.y)]) return;
+  m._roar = 1;
+  bossSnd(m, { now: 1 });
+}
 let stepFoot = 0;
 function stepSnd() {
   if (!VOL.steps) return;

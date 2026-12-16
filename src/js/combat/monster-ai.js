@@ -138,6 +138,7 @@ function alertMon(m) {
 }
 function noticeP(m) {
   alertMon(m);
+  monSnd(m, 'alert');
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
   for (const o of RUN.mons)
     if (
@@ -260,6 +261,7 @@ function fireFan(m) {
     dur: 260,
     c: '#ff8a3d'
   });
+  snd('b_fireBreath', m.x, m.y);
   log('Cerberus draws breath through three throats. Get out of the fan!', 'bad');
 }
 function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
@@ -275,6 +277,7 @@ function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
 }
 const TOUGH = ['imp', 'golem', 'cultist', 'orc', 'wraith', 'troll'];
 function summon(m, t, k) {
+  snd('summon', m.x, m.y);
   const w = (m.waves || 0) + 1,
     nm2 = MON[m.t].n;
   let n = 0;
@@ -528,12 +531,14 @@ function specialTurn() {
 }
 function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
+  bossRoar(m);
   const name = nm(m);
   if (m.t === 'warden') {
     if (!m.boned && m.hp < m.mhp / 2) {
       m.boned = 1;
       m.shield = 3;
       addBurst(m.x, m.y, '#e8eeff', 16);
+      snd('b_wardShield', m.x, m.y);
       log('The Bone Warden raises a bone shield: it blocks the next 3 hits.', 'bad');
       return;
     }
@@ -544,6 +549,7 @@ function bossAct(m, d, seenM) {
   } else if (m.t === 'spore') {
     if (m.tick % 4 === 0) {
       warnArea(m.x, m.y, 1, 8, name, 3, m, 1);
+      snd('b_sporeSwell', m.x, m.y);
       if (!m.warned) {
         m.warned = 1;
         log('The Mother Spore swells. Step off the marked ground!', 'bad');
@@ -561,6 +567,7 @@ function bossAct(m, d, seenM) {
     if (cheb(m, P) <= 2 && !m.slamCd) {
       warnArea(m.x, m.y, 2, 15, name, 0, m);
       m.slamCd = 4;
+      snd('b_raise', m.x, m.y);
       log('The Forge Tyrant raises its fists. Get clear!', 'bad');
       return;
     }
@@ -570,6 +577,7 @@ function bossAct(m, d, seenM) {
     if (!m.enraged && m.hp < m.mhp / 2) {
       m.enraged = 1;
       m.sp = Math.round(MON.cerberus.sp * 1.3);
+      bossSnd(m, { now: 1, force: 1 });
       log('Cerberus howls with all three throats and quickens.', 'bad');
       shake(10);
     }
@@ -610,6 +618,8 @@ function bossAct(m, d, seenM) {
         m.stunN = 1;
         shake(10);
         addBurst(x, y, '#c9bcc4', 16);
+        snd('slam', m.x, m.y, { now: 1 });
+        snd('stun', m.x, m.y, { now: 1, at: 0.1 });
         log('The Minotaur smashes into the wall and staggers!', 'good');
       }
       return;
@@ -641,6 +651,7 @@ function bossAct(m, d, seenM) {
             burst: 0
           });
         m.face = dx < 0 ? -1 : dx > 0 ? 1 : m.face;
+        snd('b_paw', m.x, m.y);
         log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad');
         return;
       }
@@ -649,6 +660,7 @@ function bossAct(m, d, seenM) {
     if (!m.enraged && m.hp < m.mhp / 2) {
       m.enraged = 1;
       m.sp = Math.round((m.sp || MON.king.sp) * 1.35);
+      bossSnd(m, { now: 1, force: 1 });
       log('The Hollow King roars and quickens, and his guards answer.', 'bad');
       shake(10);
       if (canSummon(6)) summon(m, 'skel', 2);
@@ -660,6 +672,7 @@ function bossAct(m, d, seenM) {
     }
     if (seenM && m.tick % (m.enraged ? 4 : 5) === 0) {
       warnArea(P.x, P.y, 1, 13, name);
+      snd('b_dark', P.x, P.y);
       log('Darkness gathers around you. Move!', 'bad');
       return;
     }
@@ -748,6 +761,7 @@ function monAct(m) {
         .find(q => canStep(q.x, q.y) && !itemAt(q.x, q.y));
       if (sp) {
         m.bk = 0;
+        snd('blink', sp.x, sp.y);
         addBurst(m.x, m.y, '#c08cff', 8);
         m.x = sp.x;
         m.y = sp.y;

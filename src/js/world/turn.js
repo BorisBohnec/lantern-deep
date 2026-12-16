@@ -74,6 +74,14 @@ function worldTurn() {
         shake(c.fb ? 9 : 7);
         hitStop(110);
       }
+      // Everything else landing now (7.7.1): one sound per kind, where it lands in sight.
+      const lands = {};
+      for (const w of due) {
+        if (w.boom || w.keg || w.fb || booms.some(c => cheb(c, w) <= 2) || !vis[I(w.x, w.y)]) continue;
+        const k = w.snd || (w.fire ? 'hellfire' : w.poison ? 'sporeBurst' : 'slam');
+        if (!lands[k]) lands[k] = w;
+      }
+      for (const k in lands) snd(k, lands[k].x, lands[k].y);
       for (const w of due)
         if (w.burst && RUN.active) {
           const o = monAt(w.x, w.y);

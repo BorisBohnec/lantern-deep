@@ -110,7 +110,9 @@ if (TESTMODE)
       state: AC && AC.state,
       sfx,
       names: Object.keys(SND),
-      ends: sfxEnds
+      ends: sfxEnds,
+      voice: MVOICE,
+      mons: Object.keys(MON).map(k => [k, !!MON[k].boss])
     }),
     relic: id => gainRelic(id)
   };
