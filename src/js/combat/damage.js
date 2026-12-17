@@ -818,6 +818,7 @@ function hitP(m) {
   const B = MON[m.t],
     af = m.afx || [];
   beat(FXC.step);
+  figAnim(m, m.t);
   bump(m, P.x - m.x, P.y - m.y);
   beat(FXC.lunge);
   monSnd(m, 'atk');
@@ -923,6 +924,11 @@ function lobAt(m) {
   if (onYou) pts.unshift({ x: P.x, y: P.y });
   m.cd = B.lcd;
   if (ddx) m.face = ddx > 0 ? -1 : 1;
+  // art monsters wind up first, so the throw leaves on their attack frame
+  if (artOf(m.t) && !reduced) {
+    figAnim(m, m.t);
+    beat(FXC.lunge);
+  }
   bump(m, -Math.sign(ddx), -Math.sign(ddy));
   const dmg = Math.max(2, Math.round(m.atk * 1.3)),
     src = nm(m),
@@ -964,6 +970,11 @@ function lobAt(m) {
 }
 function shootP(m, kind) {
   if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+  // art monsters wind up first, so the shot leaves on their attack frame
+  if (artOf(m.t) && !reduced) {
+    figAnim(m, m.t);
+    beat(FXC.lunge);
+  }
   FX.proj.push({
     x0: m.x,
     y0: m.y,

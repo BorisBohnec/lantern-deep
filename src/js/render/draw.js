@@ -382,7 +382,7 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   spr(
-    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') + heroFrame(t) : e.t,
+    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') + heroFrame(t) : e.t + figFrame(e, t),
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
@@ -551,10 +551,10 @@ function entAlly(a, t) {
   cx.ellipse(px + TS / 2, py + TS * 0.86, TS * 0.36, TS * 0.12, 0, 0, 6.3);
   cx.stroke();
   const ssc = shr ? 0.72 : 1;
-  if (a.src && !a.pet) spr(a.src, px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
+  if (a.src && !a.pet) spr(a.src + figFrame(a, t), px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
   else
     spr(
-      a.t || 'thrall',
+      (a.t || 'thrall') + figFrame(a, t),
       px,
       py - (a.big && !shr ? TS * 0.15 : 0),
       a.face < 0,

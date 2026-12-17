@@ -73,7 +73,7 @@ fs.writeFileSync(path.join(ROOT, 'CHANGELOG.md'), log);
 console.log(`built v${ver}: index.html ${(index.length / 1024).toFixed(0)} KB, ${cfg.js.length} scripts, ${art.n} art sprites, sw ld-${ver}-${hash}, ${NOTES.length} notes`);
 
 // ---- image art: src/art/art.json lists folders of PNG strips; each becomes a sprite ----
-// Packed as a palette plus one byte per pixel (0 = clear), so the game builds its canvases
+// Packed as a palette plus one byte per pixel (0 = clear; two bytes past 255 colours), so the game builds its canvases
 // at once, without waiting for images to load.
 function packArt() {
   const dir = path.join(SRC, 'art'), data = {};
@@ -81,19 +81,24 @@ function packArt() {
   const groups = JSON.parse(fs.readFileSync(path.join(dir, 'art.json'), 'utf8'));
   for (const [g, G] of Object.entries(groups)) {
     if (g[0] === '_') continue;
+    for (const k of Object.keys(G.each || {}))
+      if (!fs.existsSync(path.join(dir, G.dir, k + '.png'))) throw new Error(`art.json ${g}.each.${k}: no ${G.dir}/${k}.png`);
     for (const f of fs.readdirSync(path.join(dir, G.dir)).filter(f => f.endsWith('.png')).sort()) {
       const name = f.slice(0, -4), img = readPng(path.join(dir, G.dir, f));
       if (img.h !== G.frame || img.w % G.frame) throw new Error(`art ${G.dir}/${f}: ${img.w}x${img.h} is not a strip of ${G.frame}px frames`);
       if (data[name]) throw new Error(`art name ${name} is used twice`);
-      const pal = new Map(), idx = Buffer.alloc(img.w * img.h);
-      for (let i = 0; i < idx.length; i++) {
+      const pal = new Map(), ix = new Uint32Array(img.w * img.h);
+      for (let i = 0; i < ix.length; i++) {
         if (img.px[i * 4 + 3] < 128) continue;
         const k = img.px.slice(i * 4, i * 4 + 3).toString('hex');
         if (!pal.has(k)) pal.set(k, pal.size + 1);
-        if (pal.size > 255) throw new Error(`art ${G.dir}/${f} has more than 255 colours`);
-        idx[i] = pal.get(k);
+        ix[i] = pal.get(k);
       }
-      data[name] = { g, fw: G.frame, fh: G.frame, n: img.w / G.frame, foot: G.foot, size: G.size, pal: [...pal.keys()].join(''), px: idx.toString('base64') };
+      // one byte a pixel, or two (little-endian) for strips with more than 255 colours
+      const b = pal.size > 255 ? 2 : 1, idx = Buffer.alloc(ix.length * b);
+      ix.forEach((v, i) => (b === 2 ? idx.writeUInt16LE(v, i * 2) : (idx[i] = v)));
+      const E = (G.each || {})[name] || {};
+      data[name] = { g, fw: G.frame, fh: G.frame, n: img.w / G.frame, foot: E.foot ?? G.foot, size: E.size ?? G.size, lift: E.lift ?? G.lift ?? 0, b, pal: [...pal.keys()].join(''), px: idx.toString('base64') };
     }
   }
   return { data, n: Object.keys(data).length };

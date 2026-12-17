@@ -82,6 +82,7 @@ src/
   art/
     art.json        the image art groups (folder, frame size, foot row, drawn size in tiles, frame names)
     heroes/         one PNG strip per hero id (knight, rogue, pyro, berserker, necro, tamer): 4 frames of 32x32
+    monsters/       one PNG strip per monster id (rat, bat, goblin, skel, archer, ...): idle, windup, attack, recovery
 tools/build.js      the build (it also packs src/art into the page)
 docs/               these notes
 ```
@@ -215,12 +216,15 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 
 Sprites can be PNG art instead of 8x8 text rows. `src/art/art.json` lists groups: a folder of PNG
 strips (frames side by side, all one size), the frame size, the foot row (last pixel row of the
-feet) and the drawn size in tiles. Every PNG becomes the sprite named after its file, so
-`heroes/knight.png` replaces `SPR.knight` everywhere: the map, cages, afterimages, the side panel
-and camp icons. Names without art still use `SPR`.
+feet), the drawn size in tiles and `lift` (tiles above the floor, for flyers); `each` overrides
+foot, size and lift per sprite. Every PNG becomes the sprite named after its file, so
+`heroes/knight.png` replaces `SPR.knight` and `monsters/orc.png` replaces `SPR.orc` everywhere:
+the map, cages, pets and thralls, afterimages, kill shatters, the side panel and camp icons. Names
+without art still use `SPR` (bosses and the Hell and biome monsters, as of 8.2).
 
-- **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (max 255
-  colours a strip, alpha cut at 128) and one byte a pixel, and writes them into `ART_DATA` in
+- **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (alpha cut
+  at 128) and one byte a pixel (two past 255 colours, so quantize packs to 255 first: it halves the
+  size), and writes them into `ART_DATA` in
   `render/art.js` (the `/* @art */ {}` marker). The game builds canvases at once, nothing loads
   later, so icons and tests never race an image.
 - **Names.** `base+look~b@frame`: `berserker+r2~b@1` is the berserker strip with rage look 2
@@ -235,6 +239,14 @@ and camp icons. Names without art still use `SPR`.
   as `whirl` does). The windup lasts `FXC.lunge`, so the action frame lands on the impact; hit stops
   hold it, since plays run on the presentation clock. `heroFrame(t)` adds `@frame` to the hero's
   sprite name in `ent()`. The state is `P._anim` (never saved); reduced motion plays nothing.
+- **Monster and ally plays (8.2).** `figAnim(e, name, play)` / `figFrame(e, t)` are the general
+  form (the hero calls go through them); monsters and allies use `ANIM.full`. `hitP` starts it after
+  the reply step, so the attack frame lands on the impact; `shootP` and `lobAt` give art monsters a
+  `FXC.lunge` windup before the shot or throw leaves (monsters without art, or reduced motion, shoot
+  at once as before); `hitAlly` keeps a running play; `allyBite` plays for pets and thralls. Kills of
+  art monsters shatter into the art's pixels (`artShatter`).
+- **Sizes.** Monster sizes came from their old 12x12 sprites (same area, 15% bigger, as the heroes),
+  so a rat stays smaller than an orc; tune them in `art.json` `each`.
 - **Adding art.** Drop the PNG in a group's folder (or add a group to `art.json`), rebuild. A strip
   must be exactly `frame` px tall and a whole number of frames wide; the build stops otherwise.
   Boris's original packs (source sheets, previews, the scripts that cleaned them) are in the dev

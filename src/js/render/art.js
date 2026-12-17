@@ -1,6 +1,7 @@
 /* ---------- image art ---------- */
 // PNG strips from src/art, packed into the page by tools/build.js (see src/art/art.json):
-// ART_DATA[name] = { fw, fh, n frames, foot row, size in tiles, pal (hex colours), px (base64, 1 byte a pixel) }.
+// ART_DATA[name] = { fw, fh, n frames, foot row, size in tiles, lift in tiles, b bytes a pixel, pal (hex colours),
+// px (base64 palette indices, 0 = clear) }.
 // A sprite name can carry a look and a frame: 'berserker+r2~b@1' is the berserker strip, rage look 2,
 // bloodied, frame 1. Names without art fall back to the 8x8 sprites in data/sprites.js.
 const ART_DATA = /* @art */ {};
@@ -9,9 +10,11 @@ function artOf(name) {
   const d = ART_DATA[name.replace(/[+~@].*$/, '')];
   if (!d) return null;
   if (!d.idx) {
-    const bin = atob(d.px);
-    d.idx = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) d.idx[i] = bin.charCodeAt(i);
+    const bin = atob(d.px),
+      b = d.b || 1;
+    d.idx = new Uint16Array(bin.length / b);
+    for (let i = 0; i < d.idx.length; i++)
+      d.idx[i] = b === 2 ? bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8) : bin.charCodeAt(i);
     d.rgb = [];
     for (let i = 0; i < d.pal.length; i += 6)
       d.rgb.push([0, 2, 4].map(k => parseInt(d.pal.slice(i + k, i + k + 2), 16)));
@@ -76,14 +79,15 @@ function artFrame(name, p, white) {
   x.drawImage(one, 0, 0, c.width, c.height);
   return (artCache[key] = c);
 }
-// Draws an art sprite at the origin the way spr() places sprites: feet on the line 0.1 S above it.
-// It's scaled up by whole pixels first and then smoothly down to size, so pixels stay even at any zoom.
+// Draws an art sprite at the origin the way spr() places sprites: feet on the line 0.1 S above it
+// (flyers 'lift' higher). It's scaled up by whole pixels first and then smoothly down to size, so
+// pixels stay even at any zoom.
 function artDraw(name, S, flash, alpha) {
   const d = artOf(name),
     H = S * d.size,
     Wd = (H * d.fw) / d.fh,
     p = Math.max(2, Math.ceil(H / d.fh)),
-    top = -S * 0.1 - (H * (d.foot + 1)) / d.fh;
+    top = -S * (0.1 + d.lift) - (H * (d.foot + 1)) / d.fh;
   cx.imageSmoothingEnabled = true;
   cx.imageSmoothingQuality = 'high';
   cx.drawImage(artFrame(name, p), -Wd / 2, top, Wd, H);
@@ -117,8 +121,34 @@ function artIcon(name, x) {
   x.drawImage(artFrame(name, 4), bx * 4, by * 4, s * 4, s * 4, 0, 0, 40, 40);
 }
 
-/* ---------- hero attack plays ---------- */
-// Hero strips have 4 frames: 0 ready (standing), 1 windup, 2 action, 3 recover. A play is a list of
+// Pixel particles for a shatter (kills), from an art sprite's first frame: every 2nd pixel each way,
+// as squares twice the size. Same fields as the 8x8 shatter in juice.js.
+function artShatter(m, sc, hx, hy, t) {
+  const d = artOf(m.t),
+    k = (d.size * sc) / d.fh,
+    feet = m.y + 0.5 + 0.4 * sc - (d.lift + (sc > 1.2 ? 0.18 : 0)) * sc;
+  for (let y = 0; y < d.fh; y += 2)
+    for (let x = (y >> 1) & 1; x < d.fw; x += 2) {
+      const v = d.idx[y * d.fw * d.n + x];
+      if (!v || R() > 0.8) continue;
+      const u = (x + 1 - d.fw / 2) * k,
+        w = -(d.foot + 1 - (y + 1)) * k,
+        c = d.rgb[v - 1];
+      FX.parts.push({
+        x: m.x + 0.5 + u,
+        y: feet + w,
+        vx: u * 4.5 + hx * (1.2 + R() * 1.6) + (R() - 0.5) * 1.2,
+        vy: w * 2.2 - 2.2 - R() * 1.8 + hy * 1.2,
+        c: `rgb(${c[0]},${c[1]},${c[2]})`,
+        t: t + 70,
+        life: 420 + R() * 420,
+        s: k * 2.2
+      });
+    }
+}
+
+/* ---------- attack plays ---------- */
+// Strips have 4 frames: 0 ready / idle, 1 windup, 2 action, 3 recover. A play is a list of
 // [frame, ms]; the windup lasts the lunge (FXC.lunge), so the action frame lands on the impact.
 const ANIM = {
   full: [
@@ -141,15 +171,24 @@ const HERO_ANIM = {
   necro: { hit: 'chop', cast: 'full' },
   tamer: { hit: 'full', cast: 'full' }
 };
-// Starts a play on the effect timeline (fxT). Animation state lives in P._anim and is never saved.
+// Starts a play for the hero on the effect timeline (fxT).
 function heroAnim(kind, t0) {
   const h = HERO_ANIM[P.cls];
-  if (!h || reduced || !artOf(P.cls)) return;
-  P._anim = { t: t0 == null ? fxT() : t0, s: ANIM[h[kind] || h.cast] };
+  if (h) figAnim(P, P.cls, ANIM[h[kind] || h.cast], t0);
 }
-// '@frame' for the hero's current play at presentation time t, or '' when standing.
-function heroFrame(t) {
-  const a = P._anim;
+// Starts a play for any figure drawn from art (hero, monster, ally); monsters and allies use 'full'.
+// keep: don't restart a play that is still running (a monster hitting an ally mid-attack).
+// The state lives in e._anim and is never saved; reduced motion plays nothing.
+function figAnim(e, name, play, t0, keep) {
+  const d = artOf(name);
+  if (reduced || !d || d.n < 4) return;
+  const t = t0 == null ? fxT() : t0;
+  if (keep && e._anim && t - e._anim.t < 400) return;
+  e._anim = { t, s: play || ANIM.full };
+}
+// '@frame' for a figure's current play at presentation time t, or '' when standing.
+function figFrame(e, t) {
+  const a = e._anim;
   if (!a) return '';
   let q = t - a.t;
   if (q < 0) return '';
@@ -157,6 +196,9 @@ function heroFrame(t) {
     if (q < ms) return '@' + f;
     q -= ms;
   }
-  P._anim = null;
+  e._anim = null;
   return '';
+}
+function heroFrame(t) {
+  return figFrame(P, t);
 }

@@ -1,4 +1,5 @@
 function allyBite(a, tgt, mult) {
+  figAnim(a, a.src && !a.pet ? a.src : a.t || 'thrall');
   bump(a, tgt.x - a.x, tgt.y - a.y);
   slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
   tgt.awake = 1;
@@ -270,6 +271,7 @@ function hurtAlly(a, d) {
   if (a.hp <= 0) allyDies(a);
 }
 function hitAlly(m, a) {
+  figAnim(m, m.t, 0, null, 1);
   bump(m, a.x - m.x, a.y - m.y);
   a.hitT = RUN.turn;
   const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));

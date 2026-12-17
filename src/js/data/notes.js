@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '8.2',
+    t: 'New monsters',
+    l: [
+      'Eighteen monsters have new pixel art to match the heroes: rats, cave bats, goblins, skeletons, skeleton archers, bone lancers, puffcaps, goblin sappers, slimes, cave spiders, sporelings, cave trolls, orc brutes, fire imps, hellhounds, magma golems, cultists and wraiths.',
+      'Monsters now animate when they attack: a windup, the blow landing right on the hit, and a recovery. Archers, imps and cultists loose their shot on the attack frame; lancers, puffcaps and sappers throw on it.',
+      'Your pets and thralls animate when they bite or strike, if their kind has new art.',
+      'Slain monsters shatter into the pixels of their new art. Bats and wraiths hover above the floor.',
+      'Bosses and the monsters of Hell and the other biomes keep their old look for now.'
+    ]
+  },
+  {
     v: '8.1',
     t: 'New heroes',
     l: [
