@@ -408,6 +408,12 @@ function resumePending() {
     if (modal) return;
   }
   if (RUN.pendingWin) {
+    // Satan only once every hero is free; until then the King's fall ends the run and you go home.
+    if (!allFree()) {
+      RUN.pendingWin = 0;
+      endRun('win');
+      return;
+    }
     openVictory();
     return;
   }

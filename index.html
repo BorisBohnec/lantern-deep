@@ -2496,6 +2496,116 @@ button:hover:not(:disabled) {
   width: 0;
   background: linear-gradient(90deg, #ff7a5a, #b8241c);
 }
+
+/* 8.0: camp opens on the title and a gem per hero; relic cards are wider. */
+.brand {
+  text-align: center;
+  margin: 2px 0 14px;
+}
+.ldtitle,
+h1.ldtitle {
+  display: block;
+  font:
+    700 34px/1.1 'Pixelify Sans',
+    Rubik,
+    sans-serif;
+  margin: 4px 0 10px;
+  color: #ffd9a0;
+  letter-spacing: 1px;
+}
+.gems {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.gem img {
+  width: 44px;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+.gem.on img {
+  filter: drop-shadow(0 0 6px var(--gc));
+}
+.gem.arrive img {
+  animation: gemArrive 1.6s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@keyframes gemArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 24px var(--gc));
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 30px var(--gc));
+  }
+  32% {
+    transform: translateY(150px) scale(3);
+    filter: brightness(1.4) drop-shadow(0 0 14px var(--gc));
+  }
+  46% {
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 30px var(--gc));
+  }
+  85% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1.8) drop-shadow(0 0 16px var(--gc));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 6px var(--gc));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem.arrive img {
+    animation: none;
+  }
+}
+.gemline {
+  margin: 8px 0 0;
+}
+.codex {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.rc {
+  align-content: start;
+}
+.rc .tag.lockby {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  white-space: normal;
+}
+.devcode {
+  display: flex;
+  gap: 6px;
+}
+.devcode input {
+  width: 140px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: #150f1b;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .ldtitle,
+  h1.ldtitle {
+    display: block;
+    font-size: 24px;
+  }
+  .gems {
+    gap: 8px;
+  }
+  .gem img {
+    width: 34px;
+  }
+}
 </style>
 </head>
 <body>
@@ -3107,6 +3217,8 @@ Object.assign(SPR, {
   'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
 const rc = (n, map) => SPR[n].map(r => r.replace(/./g, c => map[c] || c));
+// Anvil you can use (8.0): iron with a glowing top.
+SPR.forge = ['...y..o.', '..o.y...', '.oyyyoo.', 'MMMMMMMM', '.MmmmmM.', '...MM...', '..MMMM..', '.NNNNNN.'];
 // Critical chance icon: an impact burst (7.8; the eye read as sight).
 SPR.crit = [
   '....r......',
@@ -4082,7 +4194,10 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 that lands after your next turn: 1.0x spell power, and the area burns. Hurts you and your allies too. 2 mana.',
+    d: 'A 5x5 blast within 7 that deals 1.0x your spell power ({dmg} damage) and sets enemies on fire for 3 turns. Hurts you as well. Instant. 2 mana.',
+    // The number shown for {dmg} in its text.
+    dv: () =>
+      Math.round(RUN && RUN.active && P ? spP() * (P.perks.pyromania ? 1.25 : 1) * grim() : CLASSES.pyro.sp),
     x: 'Every 3rd kill by the blast or its fire gives 1 mana back.',
     cd: 2,
     tg: 'area',
@@ -4611,7 +4726,12 @@ const essAb = k => {
 const essB = k => !!(P && P.essB && P.essB[k]);
 let ABIL0 = null;
 function applySub(sub) {
-  if (!ABIL0) ABIL0 = JSON.parse(JSON.stringify(ABIL));
+  if (!ABIL0) {
+    ABIL0 = JSON.parse(JSON.stringify(ABIL));
+    // Keep the live-number functions (dv) the copy drops.
+    for (const k in ABIL)
+      for (const f in ABIL[k]) if (typeof ABIL[k][f] === 'function') ABIL0[k][f] = ABIL[k][f];
+  }
   // A path's own text replaces the base edge cases (x), so they never leak onto it.
   for (const k in ABIL0) {
     const sa = (SUBAB[sub] || {})[k];
@@ -5963,8 +6083,6 @@ const FEATS = [
   { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
   { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
-  { id: 'deep15', n: 'Abyss walker', d: 'Reach floor 15 in the Endless Deep.', p: { k: 'deep', n: 15 } },
-  { id: 'deep20', n: 'Bottomless', d: 'Reach floor 20 in the Endless Deep.', p: { k: 'deep', n: 20 } },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },
   { id: 'heat10', n: 'Into the furnace', d: 'Win at heat 10, with every curse active.' }
 ];
@@ -6276,6 +6394,7 @@ const ISPR = {
   altar: 'altar',
   weapon: 'sword',
   armor: 'shield',
+  forge: 'forge',
   merchant: 'merchant'
 };
 const WN = ['', 'Short sword', 'Broadsword', 'War axe', 'Runed blade', 'Kingsbane'];
@@ -6372,6 +6491,7 @@ const isBlock = o =>
     o.k === 'boulder' ||
     o.k === 'tablet' ||
     o.k === 'crate' ||
+    o.k === 'forge' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
@@ -6383,12 +6503,9 @@ const bioNow = () =>
     ? 5
     : RUN && RUN.route === 'hell' && RUN.floor > 10
       ? 5 + Math.min(10, RUN.floor - 10)
-      : RUN && RUN.endless && RUN.floor === 10
-        ? 4
-        : biomeOf(RUN.floor);
+      : biomeOf(RUN.floor);
 const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? Math.min(10, RUN.floor - 10) : 0);
-const canDescend = () =>
-  RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
+const canDescend = () => RUN.mode !== 'arena' && (RUN.floor < 10 || (RUN.route === 'hell' && RUN.floor < 20));
 const occupied = (x, y) => (P.x === x && P.y === y) || !!monAt(x, y) || !!allyAt(x, y) || blockAt(x, y);
 const hasR = id => !!(RUN && RUN.relics && RUN.relics.indexOf(id) >= 0);
 // relN(id): copies of a relic you carry (relics stack up to RL[id].max).
@@ -6595,7 +6712,9 @@ const nm = m => {
   return 'the ' + (isElite(m) ? AFX[m.afx[0]].n.toLowerCase() + ' ' : '') + B.n.toLowerCase();
 };
 // Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
-const fullD = o => (o ? (o.d || '') + (o.x ? ' ' + o.x : '') : '');
+// An ability's text with its live numbers filled in ({dmg} -> dv()).
+const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
+const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
 const attr = s =>
   String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -9313,7 +9432,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.9';
+const GAMEVER = '8.0';
 function freshMeta() {
   return {
     v: 2,
@@ -9331,7 +9450,6 @@ function freshMeta() {
     heatMax: 0,
     best: {},
     bestWave: {},
-    bestEndless: 0,
     wonWith: {},
     feats: {},
     load: {},
@@ -9377,7 +9495,9 @@ function fixMeta(m) {
   m.heat = Math.max(0, Math.min(m.heatMax, m.heat | 0));
   m.best = Object.assign({}, m.best);
   m.bestWave = Object.assign({}, m.bestWave);
-  m.bestEndless = m.bestEndless | 0;
+  // 8.0: the Endless Deep is gone.
+  delete m.bestEndless;
+  if (m.modes) delete m.modes.endless;
   m.wonWith = Object.assign({}, m.wonWith);
   m.feats = Object.assign({}, m.feats);
   if (!m.m70) {
@@ -9397,7 +9517,6 @@ function fixMeta(m) {
     else if (k === 'boon') m.boons[id] = 1;
     else if (k === 'mode') m.modes[id] = 1;
   }
-  if (Object.keys(CLASSES).every(k => m.unlocked[k])) m.modes.endless = 1;
   if (!CLASSES[m.cls] || !m.unlocked[m.cls]) m.cls = 'knight';
   delete m.depth;
   delete m.maxDepth;
@@ -9764,7 +9883,7 @@ function genFloor(f) {
     P.y = 15;
     for (let k = 0; k < 16; k++) deco(ri(7, 40), ri(4, 25), pick(['bones', 'skull', 'bones', 'skull']));
     for (let y = 12; y <= 18; y++) for (let x = 21; x <= 27; x++) fstyle[I(x, y)] = 2;
-  } else if (f === 10 && !RUN.endless) {
+  } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
     carve(24, 16, 1, 5);
@@ -10007,7 +10126,7 @@ function genFloor(f) {
     tiles[I(st.x, st.y)] = 2;
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
-      : f < 10 || (f === 10 && !RUN.endless)
+      : f <= 10
         ? BOSSES[f]
         : f % 5 === 0
           ? pick(['warden', 'spore', 'tyrant'])
@@ -10129,8 +10248,15 @@ function genFloor(f) {
       put({ k, n: BELT[k].pick || 1 });
     }
     for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
-    if (R() < 0.2) put({ k: 'weapon', v: gear(f) });
-    if (R() < 0.2) put({ k: 'armor', v: armo(f) });
+    // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
+    // row and never three without one.
+    if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
+      const gap = f - (RUN.anvilF || 0);
+      if (gap >= 2 && (gap >= 3 || R() < 0.6)) {
+        put({ k: 'forge' }, 1);
+        RUN.anvilF = f;
+      }
+    }
     if (R() < 0.3) put({ k: 'chest' }, 1);
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
@@ -10230,7 +10356,7 @@ function genFloor(f) {
         fill(r, ['anvil', 'chain', 'anvil'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: R() < 0.5 ? 'weapon' : 'armor', v: gear(f + 1) });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
@@ -11718,7 +11844,6 @@ function newRun(cls, mode) {
   RUN = {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
-    endless: mode === 'endless' ? 1 : 0,
     wave: 0,
     petDown: [],
     petCorpses: [],
@@ -11769,11 +11894,7 @@ function newRun(cls, mode) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
-  else
-    log(
-      `${RUN.endless ? 'An endless descent' : 'A new descent'} begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`,
-      'info'
-    );
+  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
   saveRun();
   renderUI();
 }
@@ -11837,6 +11958,11 @@ function loadRun(r) {
       RUN.P.lvl = 2 * o - 1;
       RUN.P.xp = Math.floor(f * need(RUN.P.lvl));
     }
+  }
+  // 8.0: the Endless Deep is gone. An Endless run saved before carries on as a normal run, or ends past floor 9.
+  if (RUN.endless) {
+    delete RUN.endless;
+    if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
   RUN.v = 3;
   RUN.special = RUN.special || [];
@@ -11930,10 +12056,6 @@ function enterFloor(f) {
     );
     if (c === 9) feat('circle9');
     if (c === 5) feat('circle5');
-  } else if (RUN.endless && f >= 10) {
-    log(`Endless floor ${f}. The dark grows teeth.`, 'gold');
-    META.bestEndless = Math.max(META.bestEndless || 0, f);
-    tallySet('deep', f);
   } else if (bi !== bi0) {
     log(
       f === 10 ? 'Floor 10. Cold air spills from a throne room ahead.' : `You enter ${BIOMES[bi]}.`,
@@ -12755,7 +12877,7 @@ function satanAct(m, d) {
 
 // ==== js/world/run-end.js ====
 /* ---------- feats and unlocks ---------- */
-// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena, endless).
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena).
 const ROLE = {
   knight: 'Tank',
   rogue: 'Crits and stealth',
@@ -12776,7 +12898,7 @@ function unlockName(u) {
   }
   if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
   if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
-  if (k === 'mode') return id === 'arena' ? 'The Arena' : 'The Endless Deep';
+  if (k === 'mode') return 'The Arena';
   return u;
 }
 function hasUnl(u) {
@@ -12789,6 +12911,8 @@ function hasUnl(u) {
   return false;
 }
 // Unlock something for good. quiet: no banner (save migration).
+// Every hero freed from the Hollow King's cages: only then is Satan's way open.
+const allFree = () => Object.keys(CLASSES).every(k => META.unlocked[k]);
 function grant(u, quiet) {
   if (!u || hasUnl(u)) return false;
   const [k, id] = u.split(':');
@@ -12798,7 +12922,6 @@ function grant(u, quiet) {
   else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
   else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
   else return false;
-  if (k === 'hero' && Object.keys(CLASSES).every(c => META.unlocked[c])) grant('mode:endless', quiet);
   if (!quiet && RUN) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
     if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
@@ -12874,8 +12997,6 @@ function endRun(kind, cause) {
     META.bestWave = Object.assign({}, META.bestWave);
     META.bestWave[P.cls] = Math.max(META.bestWave[P.cls] || 0, RUN.wave);
   }
-  if (RUN.endless && !arena && RUN.route !== 'hell')
-    META.bestEndless = Math.max(META.bestEndless || 0, RUN.floor);
   if (RUN.route === 'hell' && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
   let title, line;
   if (arena) {
@@ -12888,8 +13009,9 @@ function endRun(kind, cause) {
     title = 'Satan falls';
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'win') {
+    const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = `Run abandoned on floor ${RUN.floor}.`;
@@ -12900,18 +13022,13 @@ function endRun(kind, cause) {
         ? 'Fallen in the Pit'
         : `Lost in the ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle`;
     line = `You beat the Hollow King and went down into Hell. ${cause} in ${c >= 10 ? 'the Pit' : CIRCLES[c]}. Your win still counts.`;
-  } else if (RUN.won) {
-    title = `Lost on endless floor ${RUN.floor}`;
-    line = `You beat the Hollow King, then went on into the Endless Deep. ${cause} on floor ${RUN.floor}. Your win still counts.`;
-  } else if (RUN.endless) {
-    title = `Lost on floor ${RUN.floor} of the Endless Deep`;
-    line = `${cause} after ${RUN.turn} turns. Your best: floor ${META.bestEndless}.`;
   } else {
     title = `Fallen on floor ${RUN.floor}`;
     line = `${cause} after ${RUN.turn} turns.`;
   }
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
+    gem: RUN.freedNow || null,
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
@@ -12978,18 +13095,14 @@ function spawnWave() {
     }
   }
   RUN.floor = Math.min(40, 1 + Math.floor(w * 0.4));
-  if (w > 1 && w % 2 === 0) {
-    const k = (w / 2) % 2 ? 'weapon' : 'armor',
-      v = k === 'weapon' ? gear(RUN.floor + 1) : armo(RUN.floor + 1);
+  // Every 4th wave an anvil rises at the edge of the pit (8.0; it was weapon and armour drops).
+  if (w > 1 && w % 4 === 0) {
     for (let t = 0; t < 40; t++) {
       const x = ri(19, 29),
         y = ri(12, 18);
       if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y)) {
-        RUN.items.push({ k, x, y, v });
-        log(
-          k === 'weapon' ? 'A weapon clatters down into the pit.' : 'A piece of armour drops into the pit.',
-          'gold'
-        );
+        RUN.items.push({ k: 'forge', x, y });
+        log('An anvil rises at the edge of the pit, still glowing.', 'gold');
         break;
       }
     }
@@ -15614,6 +15727,12 @@ function resumePending() {
     if (modal) return;
   }
   if (RUN.pendingWin) {
+    // Satan only once every hero is free; until then the King's fall ends the run and you go home.
+    if (!allFree()) {
+      RUN.pendingWin = 0;
+      endRun('win');
+      return;
+    }
     openVictory();
     return;
   }
@@ -15902,6 +16021,12 @@ function itemName(o) {
   if (o.k === 'gold') return `${o.v} gold.`;
   if (o.k === 'weapon') return `${WN[o.v]}, +${o.v} attack.`;
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
+  if (o.k === 'forge')
+    return o.broke
+      ? 'A cracked anvil.'
+      : o.used
+        ? 'A cold anvil: its work is done.'
+        : 'An anvil, still glowing. Strike your weapon or armour: each success adds +1 and you may strike again, but a failed strike breaks it and undoes its work.';
   if (o.k === 'relic') {
     const r = RL[o.id];
     return r ? `Relic: ${r.n}. ${r.d}` : 'A relic.';
@@ -16272,6 +16397,11 @@ function interact(o, dx, dy) {
     return;
   }
   bump(P, dx, dy);
+  if (o.k === 'forge') {
+    if (!o.broke && !o.used) openForge(o);
+    else log(o.broke ? 'The anvil is cracked.' : 'The anvil has gone cold.', 'info');
+    return;
+  }
   if (o.k === 'merchant') {
     openShop(o);
     return;
@@ -16319,7 +16449,11 @@ function interact(o, dx, dy) {
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
     if (id) gainRelic(id);
-    else take({ k: 'weapon', v: gear(RUN.floor + 2) });
+    else {
+      const b = 30 + RUN.floor * 6;
+      P.gold += b;
+      log(`No relic left for you, so ${b} more gold.`, 'gold');
+    }
     endTurn();
     return;
   }
@@ -16346,9 +16480,11 @@ function interact(o, dx, dy) {
     );
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');
-    if (r < 0.3) take({ k: 'weapon', v: gear(RUN.floor + 1) });
-    else if (r < 0.55) take({ k: 'armor', v: armo(RUN.floor + 1) });
-    else if (r < 0.97) {
+    if (r < 0.55) {
+      const b = Math.round(g * 0.75);
+      P.gold += b;
+      log(`Under it, a purse of ${b} gold.`, 'gold');
+    } else if (r < 0.97) {
       take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
     } else {
@@ -17888,7 +18024,7 @@ function cast(id, t) {
         RUN.warn.push({
           x,
           y,
-          t: RUN.turn + 1,
+          t: RUN.turn,
           d: dmg,
           src: 'your own fireball',
           poison: 0,
@@ -17900,7 +18036,7 @@ function cast(id, t) {
         n++;
       }
     addBurst(t.x, t.y, '#ff9f5a', 10);
-    log('Your fireball arcs overhead. It lands after your next move: clear the marked area!', 'good');
+    log('Your fireball bursts!', 'good');
     return true;
   }
   if (id === 'leap') {
@@ -18795,11 +18931,29 @@ function openModal(kind, html) {
   if (b) b.focus({ preventScroll: true });
 }
 const armed = () => performance.now() < armUntil;
-function closeModal() {
-  if (modal) snd('close', null, null, { now: 1 });
+// Leave camp for a run (camp itself cannot be closed while no run is under way).
+function leaveCamp() {
   modal = null;
   $('#modal').hidden = true;
   abandonArm = false;
+}
+function closeModal() {
+  // With no run under way, camp is home: it cannot be closed, only left by starting a run.
+  if (modal === 'camp' && !(RUN && RUN.active)) return;
+  if (modal === 'forge' && forgeObj && (forgeObj.n | 0) > 0 && !forgeObj.used && !forgeObj.broke) {
+    forgeStop();
+    return;
+  }
+  if (modal) snd('close', null, null, { now: 1 });
+  const was = modal;
+  modal = null;
+  $('#modal').hidden = true;
+  abandonArm = false;
+  // Anything closed with no run under way goes back to camp.
+  if (was && !(RUN && RUN.active)) {
+    openCamp();
+    return;
+  }
   resumePending();
   renderUI();
   if (!modal) tutDraw();
@@ -18860,6 +19014,7 @@ function pickFree(i) {
     k = ids[i];
   if (!k) return;
   RUN.freeOpts = null;
+  RUN.freedNow = k;
   snd('freed', null, null, { now: 1 });
   grant('hero:' + k);
   saveMeta();
@@ -18869,6 +19024,77 @@ function pickFree(i) {
     addBurst(c.x, c.y, '#ffd166', 20);
   }
   log(`The cage swings open. The ${CLASSES[k].n} is free and will wait for you at camp.`, 'gold');
+  saveRun();
+  closeModal();
+}
+// Anvil (8.0): strike your weapon or armour. Odds of the next level: +1 100%, +2 75%, +3 50%, +4 30%,
+// +5 15%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
+// strike cracks the anvil and puts the item back to the level it had when you arrived.
+const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
+const FORGE_MAX = 5;
+let forgeObj = null;
+const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
+const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : FORGE_ODDS[forgeLv(k)]);
+function openForge(o) {
+  forgeObj = o;
+  const row = (k, name, stat) => {
+    const lv = forgeLv(k),
+      locked = o.item && o.item !== k,
+      od = forgeOdds(k);
+    return `<div class="srow"><img src="${icon(k === 'weapon' ? 'sword' : 'shield')}" alt=""><div><b>${name} +${lv}</b><div class="mute">${lv >= FORGE_MAX ? 'At its best: +5.' : `Strike for +${lv + 1} ${stat}: ${Math.round(od * 100)}% chance.`}${locked ? ' This anvil is already working your ' + (o.item === 'weapon' ? 'weapon' : 'armour') + '.' : ''}</div></div><button type="button" data-forge="${k}" ${locked || lv >= FORGE_MAX ? 'disabled' : ''}>${lv >= FORGE_MAX ? 'Maxed' : `Strike (${Math.round(od * 100)}%)`}</button></div>`;
+  };
+  const n = o.n | 0;
+  openModal(
+    'forge',
+    `<h2>Anvil</h2><p class="mute">Each success adds +1 and you may strike again. A failed strike cracks the anvil and puts the item back to what it was when you got here${n ? ` (+${o.start})` : ''}.</p>${row('weapon', 'Weapon', 'attack')}${row('armor', 'Armour', 'defense')}<div class="foot">${n ? `<button type="button" class="go" data-forgestop>Stop and keep +${forgeLv(o.item)}</button>` : '<button type="button" class="ghost" data-close>Leave</button>'}</div>`
+  );
+}
+function forgeStrike(k, roll) {
+  const o = forgeObj;
+  if (!o || o.broke || o.used || (o.item && o.item !== k) || forgeLv(k) >= FORGE_MAX) return;
+  if (!o.item) {
+    o.item = k;
+    o.start = forgeLv(k);
+  }
+  const od = forgeOdds(k),
+    name = k === 'weapon' ? 'weapon' : 'armour';
+  if ((roll ?? R()) < od) {
+    if (k === 'weapon') P.weapon = forgeLv(k) + 1;
+    else P.armor = forgeLv(k) + 1;
+    o.n = (o.n | 0) + 1;
+    snd('stance', o.x, o.y, { now: 1, pitch: 1 + 0.08 * forgeLv(k) });
+    addBurst(o.x, o.y, '#ffb347', 10);
+    log(`Clang! Your ${name} is now +${forgeLv(k)}.`, 'good');
+    if (forgeLv(k) >= FORGE_MAX) {
+      o.used = 1;
+      log(`Your ${name} can get no better. The anvil goes cold.`, 'gold');
+      forgeObj = null;
+      closeModal();
+    } else openForge(o);
+  } else {
+    if (k === 'weapon') P.weapon = o.start | 0;
+    else P.armor = o.start | 0;
+    o.broke = 1;
+    snd('trap', o.x, o.y, { now: 1 });
+    shake(4);
+    addBurst(o.x, o.y, '#9aa0aa', 16);
+    log(`The strike goes wrong and the anvil cracks. Your ${name} is back to +${o.start | 0}.`, 'bad');
+    forgeObj = null;
+    closeModal();
+  }
+  saveRun();
+  renderUI();
+}
+function forgeStop() {
+  const o = forgeObj;
+  if (o && (o.n | 0) > 0) {
+    o.used = 1;
+    log(
+      `You set down the hammer. The anvil goes cold; your ${o.item === 'weapon' ? 'weapon' : 'armour'} stays +${forgeLv(o.item)}.`,
+      'good'
+    );
+  }
+  forgeObj = null;
   saveRun();
   closeModal();
 }
@@ -19237,6 +19463,20 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '8.0',
+    t: 'Six Gems',
+    l: [
+      '<b>You start in camp</b>, and come back to camp when a run ends. The game only drops you straight into the dungeon if you left in the middle of a run.',
+      '<b>Camp opens on Lantern Deep and six gems</b>, one per hero in their colour. A gem lights when you free that hero. The hero you free flashes in its gem when you get home, then flies to its place.',
+      '<b>Satan only once every hero is free.</b> Until all six gems are lit, beating the Hollow King ends the run as a win and sends you back to camp. With every hero free you can claim the win or take the Key to Hell as before.',
+      '<b>The Endless Deep is gone.</b> An Endless run in progress carries on as a normal run (one already past floor 9 ends).',
+      '<b>Anvils replace weapon and armour drops.</b> Swords, leather jerkins and the like no longer lie on the floor or in chests (chests give gold instead). About every other floor up to 9 has an anvil. Strike your weapon or your armour: +1 always works, then 75%, 50%, 30% and 15% up to +5. After a success you may strike again or stop and keep it. A failed strike cracks the anvil and puts the item back to what it was when you got there. Each anvil works one item. The Arena raises an anvil every 4th wave.',
+      '<b>Fireball is instant</b>: a 5x5 blast within 7 that deals 1.0x your spell power and sets enemies on fire for 3 turns. It hurts you as well. Its card shows the damage it will do now.',
+      'Relic cards in camp are wider, and the unlock line sits under the text instead of in a narrow column.',
+      'Settings has a box for developer and test codes.'
+    ]
+  },
   {
     v: '7.9',
     t: 'Smaller Steps',
@@ -19802,7 +20042,8 @@ function tutEv(ev) {
   else if (st.id === 'push' && ev === 'push') tutGo(META.tut + 1);
 }
 function startTutorial() {
-  closeModal();
+  if (modal === 'camp') leaveCamp();
+  else closeModal();
   if (RUN && RUN.active && RUN.mode !== 'tutorial' && RUN.mode !== 'arena') {
     try {
       LS.set('ld_stash', packRun());
@@ -19864,7 +20105,7 @@ function openHelp() {
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
-<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill, the Endless Deep when every hero is free. After a win, heat adds curses.</p>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -19919,7 +20160,7 @@ function openSettings(from) {
         ['fast', 'Fast']
       ],
       'Walk speed'
-    )}</div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -19955,6 +20196,32 @@ function setWalk(v) {
   } catch (e) {}
   openSettings(setFrom);
 }
+// Developer code UNLOCKALL: every hero, feat and unlock, all heat levels (for testing).
+function devUnlockAll() {
+  for (const k of Object.keys(CLASSES)) META.unlocked[k] = 1;
+  for (const F of FEATS) {
+    META.feats[F.id] = 1;
+    if (F.u) grant(F.u, true);
+  }
+  META.abUn = [...new Set((META.abUn || []).concat(...Object.values(CLASSES).map(c => c.flex.slice(1))))];
+  META.relicsUnlocked = [
+    ...new Set((META.relicsUnlocked || []).concat(RELICS.filter(r => !r.cursed).map(r => r.id)))
+  ];
+  META.boons = Object.assign({}, META.boons, ...BOONS.map(b => ({ [b.id]: 1 })));
+  META.modes = Object.assign({}, META.modes, { arena: 1 });
+  META.heatMax = 10;
+  saveMeta();
+}
+function applyDevCode() {
+  const v = (($('#devCode') || {}).value || '').trim().toUpperCase();
+  let msg = 'Unknown code.';
+  if (v === 'UNLOCKALL') {
+    devUnlockAll();
+    msg = 'Everything is unlocked.';
+  }
+  openSettings(setFrom);
+  $('#devMsg').textContent = msg;
+}
 function openCamp() {
   abandonArm = false;
   openModal('camp', campHTML());
@@ -19965,13 +20232,83 @@ function renderCamp() {
   fixNums(card);
   card.scrollTop = st;
 }
+// A gem per hero, in its colour, lit once the hero is free (8.0).
+const GEMC = {
+  knight: '#4f8cff',
+  rogue: '#2fd3a8',
+  pyro: '#ff4b3a',
+  berserker: '#ff9a2e',
+  necro: '#a46bff',
+  tamer: '#86d94f'
+};
+const gemCache = {};
+const shade = (hex, f) => {
+  const n = parseInt(hex.slice(1), 16),
+    c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)));
+  return `rgb(${c.join(',')})`;
+};
+function gemImg(k, lit) {
+  const key = k + (lit ? 1 : 0);
+  if (gemCache[key]) return gemCache[key];
+  const rows = ['..hhhhh..', '.hllmmmd.', 'hllmmmmdd', '.llmmmdd.', '..lmmmd..', '...lmd...', '....d....'],
+    base = lit ? GEMC[k] || '#cccccc' : '#3a3140',
+    col = {
+      h: shade(base, lit ? 0.6 : 0.15),
+      l: shade(base, lit ? 0.25 : 0.05),
+      m: shade(base, 0),
+      d: shade(base, -0.45)
+    },
+    S = 4,
+    cv = document.createElement('canvas');
+  cv.width = (rows[0].length + 2) * S;
+  cv.height = (rows.length + 2) * S;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0a0610';
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (ch === '.') return;
+      for (const [ox, oy] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+      ])
+        g.fillRect((x + 1 + ox) * S, (y + 1 + oy) * S, S, S);
+    })
+  );
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (ch === '.') return;
+      g.fillStyle = col[ch];
+      g.fillRect((x + 1) * S, (y + 1) * S, S, S);
+    })
+  );
+  return (gemCache[key] = cv.toDataURL());
+}
+function gemsHTML() {
+  const S = campSummary,
+    ks = Object.keys(CLASSES),
+    free = ks.filter(k => META.unlocked[k]).length,
+    arrive = S && S.gem && !S.gemDone ? S.gem : null;
+  if (S && S.gem) S.gemDone = 1;
+  return `<div class="brand"><h1 class="ldtitle">Lantern Deep</h1><div class="gems" role="list" aria-label="Heroes freed">${ks
+    .map(k => {
+      const on = !!META.unlocked[k];
+      return `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" role="listitem" title="${CLASSES[k].n}: ${on ? 'free' : "caged in the Hollow King's throne room"}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt="${CLASSES[k].n}${on ? '' : ', caged'}"></span>`;
+    })
+    .join(
+      ''
+    )}</div><p class="gemline mute small">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King's cages to face Satan (${free} of ${ks.length}).`}</p></div>`;
+}
 function campHTML() {
   const S = campSummary,
     active = RUN && RUN.active,
     st = META.stats;
-  const head = S
-    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
-    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
+  const head =
+    gemsHTML() +
+    (S
+      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+      : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`);
   const tabs = [
     ['heroes', 'Heroes'],
     ['unlocks', 'Unlocks'],
@@ -20039,20 +20376,20 @@ function campHTML() {
   }
   const foot = active
     ? `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
-  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
+    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
+  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function loadoutHTML() {
   const k = META.cls,
     C = CLASSES[k];
   if (!C || !META.unlocked[k]) return '';
   const cur = flexOf(k);
-  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
+  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${liveD(baseAb(C.sig), baseAb(C.sig).d)}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${liveD(baseAb(id), baseAb(id).d)}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div></div>`;
 }
@@ -20107,7 +20444,7 @@ function unlocksHTML() {
       const L = FV.filter(t);
       return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
     })
-    .join('')}<p class="mute small">The Endless Deep opens once every hero is free.</p>`;
+    .join('')}<p class="mute small">Free every hero to face Satan beyond the Hollow King.</p>`;
 }
 card.addEventListener('click', e => {
   if (armed()) {
@@ -20132,6 +20469,9 @@ card.addEventListener('click', e => {
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
   else if ('walk' in ds) setWalk(ds.walk);
+  else if ('devcode' in ds) applyDevCode();
+  else if ('forge' in ds) forgeStrike(ds.forge);
+  else if ('forgestop' in ds) forgeStop();
   else if ('settings' in ds) openSettings('camp');
   else if ('setback' in ds) {
     if (setFrom === 'camp') openCamp();
@@ -20173,11 +20513,6 @@ card.addEventListener('click', e => {
     modal = null;
     $('#modal').hidden = true;
     endRun('win');
-  } else if ('endless' in ds) {
-    if (!modeOpen('endless') || (RUN && RUN.active)) return;
-    modal = null;
-    $('#modal').hidden = true;
-    newRun(META.cls, 'endless');
   } else if ('hell' in ds) {
     RUN.pendingWin = 0;
     RUN.route = 'hell';
@@ -20467,11 +20802,7 @@ function where() {
           ? hellC() >= 10
             ? 'The Pit'
             : `Circle ${hellC()} of 9`
-          : RUN.endless && RUN.floor >= 10
-            ? `Endless floor ${RUN.floor}`
-            : RUN.endless
-              ? `Floor ${RUN.floor}, the Endless Deep`
-              : `Floor ${RUN.floor} of 10`;
+          : `Floor ${RUN.floor} of 10`;
 }
 function renderUI() {
   if (!RUN || !P) return;
@@ -20538,7 +20869,7 @@ function renderUI() {
     b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
     // Name, key and cooldown, then the one-line card text; the shade drains as the ability recharges.
     const cdt = st.short;
-    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${A.d}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
+    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${liveD(A, A.d)}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
     b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
@@ -20581,8 +20912,10 @@ function renderUI() {
       .join('');
   }
   const st = [];
-  if (P.weapon) st.push(`<span class="tag">${WN[P.weapon]} +${P.weapon}</span>`);
-  if (P.armor) st.push(`<span class="tag">${AN[P.armor]} +${P.armor}</span>`);
+  if (P.weapon)
+    st.push(`<span class="tag" title="+${P.weapon} attack, from anvils">Weapon +${P.weapon}</span>`);
+  if (P.armor)
+    st.push(`<span class="tag" title="+${P.armor} defense, from anvils">Armour +${P.armor}</span>`);
   if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
   if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
   if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);
@@ -22079,10 +22412,19 @@ window.addEventListener('keydown', e => {
         modal === 'tablet' ||
         modal === 'altar' ||
         modal === 'hero' ||
+        modal === 'forge' ||
         (modal === 'camp' && RUN && RUN.active))
     ) {
       e.preventDefault();
       closeModal();
+    } else if (
+      modal === 'settings' &&
+      key === 'Enter' &&
+      document.activeElement &&
+      document.activeElement.id === 'devCode'
+    ) {
+      e.preventDefault();
+      applyDevCode();
     } else if (modal === 'perk' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickPerk(+key - 1);
@@ -22470,9 +22812,16 @@ function boot() {
       }
     } else oldRun = true;
   }
+  let inCamp = false;
   if (!RUN || !RUN.active) {
     if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
-    else newRun(META.cls);
+    else {
+      // No run under way: start in camp, over a fresh floor that has not begun (RUN.active 0).
+      newRun(META.cls);
+      RUN.active = 0;
+      saveRun();
+      inCamp = true;
+    }
   }
   if (oldRun) log('Your old run could not carry over, but your heroes and unlocks did.', 'gold');
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
@@ -22480,7 +22829,13 @@ function boot() {
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
   renderUI();
   resumePending();
-  if (tutOn()) tutDraw(true);
+  if (inCamp) {
+    // A new version opens camp on its patch notes.
+    campTab = META.seenVer !== GAMEVER ? 'notes' : 'heroes';
+    META.seenVer = GAMEVER;
+    saveMeta();
+    openCamp();
+  } else if (tutOn()) tutDraw(true);
   else if (META.seenVer !== GAMEVER && !modal) {
     META.seenVer = GAMEVER;
     saveMeta();
@@ -22534,6 +22889,14 @@ if (TESTMODE)
     rageLookT: () => rageLook(),
     toxMaxT: () => toxMax(),
     reloadRunT: () => loadRun(LS.get('ld_run')),
+    allFreeT: () => allFree(),
+    forgeOddsT: () => FORGE_ODDS,
+    forgeObjT: () => forgeObj,
+    campSumT: () => campSummary,
+    fullDT: o => fullD(o),
+    abT: id => ABIL[id],
+    isBlockT: o => isBlock(o),
+    FEATST: () => FEATS,
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

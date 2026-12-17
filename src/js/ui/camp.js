@@ -24,7 +24,7 @@ function openHelp() {
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
-<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill, the Endless Deep when every hero is free. After a win, heat adds curses.</p>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -79,7 +79,7 @@ function openSettings(from) {
         ['fast', 'Fast']
       ],
       'Walk speed'
-    )}</div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -115,6 +115,32 @@ function setWalk(v) {
   } catch (e) {}
   openSettings(setFrom);
 }
+// Developer code UNLOCKALL: every hero, feat and unlock, all heat levels (for testing).
+function devUnlockAll() {
+  for (const k of Object.keys(CLASSES)) META.unlocked[k] = 1;
+  for (const F of FEATS) {
+    META.feats[F.id] = 1;
+    if (F.u) grant(F.u, true);
+  }
+  META.abUn = [...new Set((META.abUn || []).concat(...Object.values(CLASSES).map(c => c.flex.slice(1))))];
+  META.relicsUnlocked = [
+    ...new Set((META.relicsUnlocked || []).concat(RELICS.filter(r => !r.cursed).map(r => r.id)))
+  ];
+  META.boons = Object.assign({}, META.boons, ...BOONS.map(b => ({ [b.id]: 1 })));
+  META.modes = Object.assign({}, META.modes, { arena: 1 });
+  META.heatMax = 10;
+  saveMeta();
+}
+function applyDevCode() {
+  const v = (($('#devCode') || {}).value || '').trim().toUpperCase();
+  let msg = 'Unknown code.';
+  if (v === 'UNLOCKALL') {
+    devUnlockAll();
+    msg = 'Everything is unlocked.';
+  }
+  openSettings(setFrom);
+  $('#devMsg').textContent = msg;
+}
 function openCamp() {
   abandonArm = false;
   openModal('camp', campHTML());
@@ -125,13 +151,83 @@ function renderCamp() {
   fixNums(card);
   card.scrollTop = st;
 }
+// A gem per hero, in its colour, lit once the hero is free (8.0).
+const GEMC = {
+  knight: '#4f8cff',
+  rogue: '#2fd3a8',
+  pyro: '#ff4b3a',
+  berserker: '#ff9a2e',
+  necro: '#a46bff',
+  tamer: '#86d94f'
+};
+const gemCache = {};
+const shade = (hex, f) => {
+  const n = parseInt(hex.slice(1), 16),
+    c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)));
+  return `rgb(${c.join(',')})`;
+};
+function gemImg(k, lit) {
+  const key = k + (lit ? 1 : 0);
+  if (gemCache[key]) return gemCache[key];
+  const rows = ['..hhhhh..', '.hllmmmd.', 'hllmmmmdd', '.llmmmdd.', '..lmmmd..', '...lmd...', '....d....'],
+    base = lit ? GEMC[k] || '#cccccc' : '#3a3140',
+    col = {
+      h: shade(base, lit ? 0.6 : 0.15),
+      l: shade(base, lit ? 0.25 : 0.05),
+      m: shade(base, 0),
+      d: shade(base, -0.45)
+    },
+    S = 4,
+    cv = document.createElement('canvas');
+  cv.width = (rows[0].length + 2) * S;
+  cv.height = (rows.length + 2) * S;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0a0610';
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (ch === '.') return;
+      for (const [ox, oy] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+      ])
+        g.fillRect((x + 1 + ox) * S, (y + 1 + oy) * S, S, S);
+    })
+  );
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (ch === '.') return;
+      g.fillStyle = col[ch];
+      g.fillRect((x + 1) * S, (y + 1) * S, S, S);
+    })
+  );
+  return (gemCache[key] = cv.toDataURL());
+}
+function gemsHTML() {
+  const S = campSummary,
+    ks = Object.keys(CLASSES),
+    free = ks.filter(k => META.unlocked[k]).length,
+    arrive = S && S.gem && !S.gemDone ? S.gem : null;
+  if (S && S.gem) S.gemDone = 1;
+  return `<div class="brand"><h1 class="ldtitle">Lantern Deep</h1><div class="gems" role="list" aria-label="Heroes freed">${ks
+    .map(k => {
+      const on = !!META.unlocked[k];
+      return `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" role="listitem" title="${CLASSES[k].n}: ${on ? 'free' : "caged in the Hollow King's throne room"}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt="${CLASSES[k].n}${on ? '' : ', caged'}"></span>`;
+    })
+    .join(
+      ''
+    )}</div><p class="gemline mute small">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King's cages to face Satan (${free} of ${ks.length}).`}</p></div>`;
+}
 function campHTML() {
   const S = campSummary,
     active = RUN && RUN.active,
     st = META.stats;
-  const head = S
-    ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
-    : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`;
+  const head =
+    gemsHTML() +
+    (S
+      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+      : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`);
   const tabs = [
     ['heroes', 'Heroes'],
     ['unlocks', 'Unlocks'],
@@ -199,20 +295,20 @@ function campHTML() {
   }
   const foot = active
     ? `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}${modeOpen('endless') ? '<button type="button" class="ghost" data-endless>Endless Deep</button>' : '<button type="button" class="ghost" disabled title="Free every hero to unlock">Endless Deep: free every hero</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
-  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${META.bestEndless > 10 ? `${META.bestEndless}, in the Endless Deep` : st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
+    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
+  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
 }
 function loadoutHTML() {
   const k = META.cls,
     C = CLASSES[k];
   if (!C || !META.unlocked[k]) return '';
   const cur = flexOf(k);
-  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${baseAb(C.sig).d}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
+  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${liveD(baseAb(C.sig), baseAb(C.sig).d)}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
     .map((id, q) => {
       const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${baseAb(id).d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
+      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${liveD(baseAb(id), baseAb(id).d)}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
     })
     .join('')}</div></div>`;
 }
@@ -267,7 +363,7 @@ function unlocksHTML() {
       const L = FV.filter(t);
       return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
     })
-    .join('')}<p class="mute small">The Endless Deep opens once every hero is free.</p>`;
+    .join('')}<p class="mute small">Free every hero to face Satan beyond the Hollow King.</p>`;
 }
 card.addEventListener('click', e => {
   if (armed()) {
@@ -292,6 +388,9 @@ card.addEventListener('click', e => {
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
   else if ('walk' in ds) setWalk(ds.walk);
+  else if ('devcode' in ds) applyDevCode();
+  else if ('forge' in ds) forgeStrike(ds.forge);
+  else if ('forgestop' in ds) forgeStop();
   else if ('settings' in ds) openSettings('camp');
   else if ('setback' in ds) {
     if (setFrom === 'camp') openCamp();
@@ -333,11 +432,6 @@ card.addEventListener('click', e => {
     modal = null;
     $('#modal').hidden = true;
     endRun('win');
-  } else if ('endless' in ds) {
-    if (!modeOpen('endless') || (RUN && RUN.active)) return;
-    modal = null;
-    $('#modal').hidden = true;
-    newRun(META.cls, 'endless');
   } else if ('hell' in ds) {
     RUN.pendingWin = 0;
     RUN.route = 'hell';

@@ -472,6 +472,8 @@ Object.assign(SPR, {
   'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
 const rc = (n, map) => SPR[n].map(r => r.replace(/./g, c => map[c] || c));
+// Anvil you can use (8.0): iron with a glowing top.
+SPR.forge = ['...y..o.', '..o.y...', '.oyyyoo.', 'MMMMMMMM', '.MmmmmM.', '...MM...', '..MMMM..', '.NNNNNN.'];
 // Critical chance icon: an impact burst (7.8; the eye read as sight).
 SPR.crit = [
   '....r......',

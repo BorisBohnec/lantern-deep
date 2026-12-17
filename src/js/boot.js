@@ -13,9 +13,16 @@ function boot() {
       }
     } else oldRun = true;
   }
+  let inCamp = false;
   if (!RUN || !RUN.active) {
     if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
-    else newRun(META.cls);
+    else {
+      // No run under way: start in camp, over a fresh floor that has not begun (RUN.active 0).
+      newRun(META.cls);
+      RUN.active = 0;
+      saveRun();
+      inCamp = true;
+    }
   }
   if (oldRun) log('Your old run could not carry over, but your heroes and unlocks did.', 'gold');
   if (matchMedia('(max-width:860px) and (pointer:coarse),(max-width:600px)').matches)
@@ -23,7 +30,13 @@ function boot() {
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
   renderUI();
   resumePending();
-  if (tutOn()) tutDraw(true);
+  if (inCamp) {
+    // A new version opens camp on its patch notes.
+    campTab = META.seenVer !== GAMEVER ? 'notes' : 'heroes';
+    META.seenVer = GAMEVER;
+    saveMeta();
+    openCamp();
+  } else if (tutOn()) tutDraw(true);
   else if (META.seenVer !== GAMEVER && !modal) {
     META.seenVer = GAMEVER;
     saveMeta();
@@ -77,6 +90,14 @@ if (TESTMODE)
     rageLookT: () => rageLook(),
     toxMaxT: () => toxMax(),
     reloadRunT: () => loadRun(LS.get('ld_run')),
+    allFreeT: () => allFree(),
+    forgeOddsT: () => FORGE_ODDS,
+    forgeObjT: () => forgeObj,
+    campSumT: () => campSummary,
+    fullDT: o => fullD(o),
+    abT: id => ABIL[id],
+    isBlockT: o => isBlock(o),
+    FEATST: () => FEATS,
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

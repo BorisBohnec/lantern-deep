@@ -79,10 +79,19 @@ window.addEventListener('keydown', e => {
         modal === 'tablet' ||
         modal === 'altar' ||
         modal === 'hero' ||
+        modal === 'forge' ||
         (modal === 'camp' && RUN && RUN.active))
     ) {
       e.preventDefault();
       closeModal();
+    } else if (
+      modal === 'settings' &&
+      key === 'Enter' &&
+      document.activeElement &&
+      document.activeElement.id === 'devCode'
+    ) {
+      e.preventDefault();
+      applyDevCode();
     } else if (modal === 'perk' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickPerk(+key - 1);

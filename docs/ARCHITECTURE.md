@@ -101,7 +101,7 @@ That means:
 
 | Name | What it is | Saved as |
 | --- | --- | --- |
-| `META` | The player's profile: unlocked heroes (`unlocked`), E options (`abUn`), relics (`relicsUnlocked`), `boons`, `modes` (arena, endless), feats and their best progress (`feats`, `prog`), heat, stats | `ld_meta` in localStorage |
+| `META` | The player's profile: unlocked heroes (`unlocked`), E options (`abUn`), relics (`relicsUnlocked`), `boons`, `modes` (arena), feats and their best progress (`feats`, `prog`), heat, stats | `ld_meta` in localStorage |
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
@@ -145,6 +145,8 @@ Rules for state:
   3rd level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
   from before 7.9 have no level and count as big. Runs saved before 7.9 are migrated once (`RUN.m79`):
   level L becomes 2L-1 with its XP progress kept.
+- Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `worldTurn()` lands them in the
+  casting turn, before foes act (burn 3 is set first, so a foe takes its first burn tick that turn).
 - Berserker rage looks: `rageLook()` adds `+r1`/`+r2`/`+r3` to the hero sprite name at 5/10/15 rage
   (sprites recoloured with `rc` in `data/sprites.js`).
 - Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal
@@ -249,15 +251,46 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   "UNLOCKED" banner and records it in `RUN.newUnl` for the end-of-run screen.
 - Heroes are only freed from the Hollow King's cages (`k: 'cage'` items in the throne room; the
   King's death sets `RUN.freeOpts`; `openFree`/`pickFree` in `ui/modals.js` save META at once).
-  All six free grants `mode:endless`; then the King gives a boss relic choice instead.
-- Endless Deep is `newRun(cls, 'endless')`: `RUN.endless` from the start, floor 10 is an endless
-  floor (no throne), bosses every fifth floor.
+  With all six free the King gives a boss relic choice instead.
+- Satan gate (8.0): `allFree()` in `world/run-end.js`. `resumePending()` opens the victory choice
+  (claim or the Key to Hell) only when every hero is free; otherwise the King's fall calls
+  `endRun('win')` and the player goes home. `pickFree` sets `RUN.freedNow`; `endRun` puts it in
+  `campSummary.gem` so camp flashes that gem and flies it to its slot (once: `gemDone`).
+- The Endless Deep was removed in 8.0. `loadRun` turns an old Endless run into a normal one, or
+  ends it past floor 9; `fixMeta` drops `bestEndless` and `modes.endless`.
+- Developer code (8.0): Settings has a code box; `UNLOCKALL` runs `devUnlockAll()` in `ui/camp.js`
+  (every hero, feat and its unlock, E option, relic, boon, the Arena and heat 10).
 - `fixMeta` re-grants every finished feat's unlock on load, so new unlocks reach old saves.
+
+## Camp is home (8.0)
+
+- `boot()` loads a run only if one is under way (`ld_run` active). Otherwise it makes a fresh floor
+  with `RUN.active = 0` as the backdrop and opens camp (on the Patch notes tab after an update).
+  A first-ever player still starts in the tutorial.
+- `closeModal()` will not close camp while no run is under way, and closing any other window with
+  no run under way goes back to camp. Leaving camp for a run goes through `data-go` / `data-arena`
+  or `leaveCamp()` (tutorial).
+- Camp's header (`gemsHTML()`): the title and one pixel gem per hero (`GEMC` colours, drawn once
+  to a canvas and cached), lit when `META.unlocked[k]`.
+
+## Anvils (8.0)
+
+- Weapon and armour no longer drop (floors, chests, vaults, the Arena pit). `P.weapon` /
+  `P.armor` (0-5) only grow at anvils: items `k: 'forge'` (blocking; `SPR.forge`). Map gen places
+  one on about every other floor up to 9 (`RUN.anvilF`: never two floors in a row, never three
+  without), always in a room's interior. The Arena raises one every 4th wave.
+- `openForge` / `forgeStrike(k, roll)` / `forgeStop` in `ui/modals.js`. `FORGE_ODDS` are the
+  chances of reaching +1..+5. The first strike locks the anvil to that item and records `o.start`;
+  a success (`o.n` counts them) may be followed by another strike; a fail sets `o.broke` and puts
+  the item back to `o.start`; stopping, or closing the window after a strike, sets `o.used`.
+  `roll` is for tests only.
 
 ## Settings and text fields (7.1, 7.2)
 
 - Card text (`d`) is one short line; edge cases go in an optional `x` (`pasx` for a hero's
-  passive). `fullD(o)` joins them for tooltips and the hero sheet. A path's SUBAB entry never
+  passive). `fullD(o)` joins them for tooltips and the hero sheet. An ability may put `{dmg}` in
+  its text and give `dv()` (8.0, Fireball): `liveD(o, s)` fills in the current number on the
+  buttons, camp loadouts and tooltips. `applySub` keeps `dv` when it copies `ABIL`. A path's SUBAB entry never
   inherits the base ability's `x`.
 - Settings use their own localStorage keys, not META or the run. `ld_pad` = `right` puts
   `pad-right` on `body`; an inline script at the top of `<body>` applies it before the first

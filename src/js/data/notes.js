@@ -1,5 +1,19 @@
 const NOTES = [
   {
+    v: '8.0',
+    t: 'Six Gems',
+    l: [
+      '<b>You start in camp</b>, and come back to camp when a run ends. The game only drops you straight into the dungeon if you left in the middle of a run.',
+      '<b>Camp opens on Lantern Deep and six gems</b>, one per hero in their colour. A gem lights when you free that hero. The hero you free flashes in its gem when you get home, then flies to its place.',
+      '<b>Satan only once every hero is free.</b> Until all six gems are lit, beating the Hollow King ends the run as a win and sends you back to camp. With every hero free you can claim the win or take the Key to Hell as before.',
+      '<b>The Endless Deep is gone.</b> An Endless run in progress carries on as a normal run (one already past floor 9 ends).',
+      '<b>Anvils replace weapon and armour drops.</b> Swords, leather jerkins and the like no longer lie on the floor or in chests (chests give gold instead). About every other floor up to 9 has an anvil. Strike your weapon or your armour: +1 always works, then 75%, 50%, 30% and 15% up to +5. After a success you may strike again or stop and keep it. A failed strike cracks the anvil and puts the item back to what it was when you got there. Each anvil works one item. The Arena raises an anvil every 4th wave.',
+      '<b>Fireball is instant</b>: a 5x5 blast within 7 that deals 1.0x your spell power and sets enemies on fire for 3 turns. It hurts you as well. Its card shows the damage it will do now.',
+      'Relic cards in camp are wider, and the unlock line sits under the text instead of in a narrow column.',
+      'Settings has a box for developer and test codes.'
+    ]
+  },
+  {
     v: '7.9',
     t: 'Smaller Steps',
     l: [

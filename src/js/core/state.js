@@ -86,6 +86,7 @@ const isBlock = o =>
     o.k === 'boulder' ||
     o.k === 'tablet' ||
     o.k === 'crate' ||
+    o.k === 'forge' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
@@ -97,12 +98,9 @@ const bioNow = () =>
     ? 5
     : RUN && RUN.route === 'hell' && RUN.floor > 10
       ? 5 + Math.min(10, RUN.floor - 10)
-      : RUN && RUN.endless && RUN.floor === 10
-        ? 4
-        : biomeOf(RUN.floor);
+      : biomeOf(RUN.floor);
 const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? Math.min(10, RUN.floor - 10) : 0);
-const canDescend = () =>
-  RUN.mode !== 'arena' && (RUN.floor < 10 || !!RUN.endless || (RUN.route === 'hell' && RUN.floor < 20));
+const canDescend = () => RUN.mode !== 'arena' && (RUN.floor < 10 || (RUN.route === 'hell' && RUN.floor < 20));
 const occupied = (x, y) => (P.x === x && P.y === y) || !!monAt(x, y) || !!allyAt(x, y) || blockAt(x, y);
 const hasR = id => !!(RUN && RUN.relics && RUN.relics.indexOf(id) >= 0);
 // relN(id): copies of a relic you carry (relics stack up to RL[id].max).
@@ -309,7 +307,9 @@ const nm = m => {
   return 'the ' + (isElite(m) ? AFX[m.afx[0]].n.toLowerCase() + ' ' : '') + B.n.toLowerCase();
 };
 // Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
-const fullD = o => (o ? (o.d || '') + (o.x ? ' ' + o.x : '') : '');
+// An ability's text with its live numbers filled in ({dmg} -> dv()).
+const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
+const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
 const attr = s =>
   String(s == null ? '' : s)
     .replace(/&/g, '&amp;')

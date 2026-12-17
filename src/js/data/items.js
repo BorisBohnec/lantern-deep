@@ -304,6 +304,7 @@ const ISPR = {
   altar: 'altar',
   weapon: 'sword',
   armor: 'shield',
+  forge: 'forge',
   merchant: 'merchant'
 };
 const WN = ['', 'Short sword', 'Broadsword', 'War axe', 'Runed blade', 'Kingsbane'];

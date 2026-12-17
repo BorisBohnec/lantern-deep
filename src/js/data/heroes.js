@@ -118,7 +118,10 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 that lands after your next turn: 1.0x spell power, and the area burns. Hurts you and your allies too. 2 mana.',
+    d: 'A 5x5 blast within 7 that deals 1.0x your spell power ({dmg} damage) and sets enemies on fire for 3 turns. Hurts you as well. Instant. 2 mana.',
+    // The number shown for {dmg} in its text.
+    dv: () =>
+      Math.round(RUN && RUN.active && P ? spP() * (P.perks.pyromania ? 1.25 : 1) * grim() : CLASSES.pyro.sp),
     x: 'Every 3rd kill by the blast or its fire gives 1 mana back.',
     cd: 2,
     tg: 'area',
@@ -647,7 +650,12 @@ const essAb = k => {
 const essB = k => !!(P && P.essB && P.essB[k]);
 let ABIL0 = null;
 function applySub(sub) {
-  if (!ABIL0) ABIL0 = JSON.parse(JSON.stringify(ABIL));
+  if (!ABIL0) {
+    ABIL0 = JSON.parse(JSON.stringify(ABIL));
+    // Keep the live-number functions (dv) the copy drops.
+    for (const k in ABIL)
+      for (const f in ABIL[k]) if (typeof ABIL[k][f] === 'function') ABIL0[k][f] = ABIL[k][f];
+  }
   // A path's own text replaces the base edge cases (x), so they never leak onto it.
   for (const k in ABIL0) {
     const sa = (SUBAB[sub] || {})[k];

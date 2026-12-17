@@ -30,6 +30,12 @@ function itemName(o) {
   if (o.k === 'gold') return `${o.v} gold.`;
   if (o.k === 'weapon') return `${WN[o.v]}, +${o.v} attack.`;
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
+  if (o.k === 'forge')
+    return o.broke
+      ? 'A cracked anvil.'
+      : o.used
+        ? 'A cold anvil: its work is done.'
+        : 'An anvil, still glowing. Strike your weapon or armour: each success adds +1 and you may strike again, but a failed strike breaks it and undoes its work.';
   if (o.k === 'relic') {
     const r = RL[o.id];
     return r ? `Relic: ${r.n}. ${r.d}` : 'A relic.';
@@ -400,6 +406,11 @@ function interact(o, dx, dy) {
     return;
   }
   bump(P, dx, dy);
+  if (o.k === 'forge') {
+    if (!o.broke && !o.used) openForge(o);
+    else log(o.broke ? 'The anvil is cracked.' : 'The anvil has gone cold.', 'info');
+    return;
+  }
   if (o.k === 'merchant') {
     openShop(o);
     return;
@@ -447,7 +458,11 @@ function interact(o, dx, dy) {
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
     if (id) gainRelic(id);
-    else take({ k: 'weapon', v: gear(RUN.floor + 2) });
+    else {
+      const b = 30 + RUN.floor * 6;
+      P.gold += b;
+      log(`No relic left for you, so ${b} more gold.`, 'gold');
+    }
     endTurn();
     return;
   }
@@ -474,9 +489,11 @@ function interact(o, dx, dy) {
     );
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');
-    if (r < 0.3) take({ k: 'weapon', v: gear(RUN.floor + 1) });
-    else if (r < 0.55) take({ k: 'armor', v: armo(RUN.floor + 1) });
-    else if (r < 0.97) {
+    if (r < 0.55) {
+      const b = Math.round(g * 0.75);
+      P.gold += b;
+      log(`Under it, a purse of ${b} gold.`, 'gold');
+    } else if (r < 0.97) {
       take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
     } else {

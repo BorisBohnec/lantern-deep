@@ -1,5 +1,5 @@
 /* ---------- feats and unlocks ---------- */
-// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena, endless).
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena).
 const ROLE = {
   knight: 'Tank',
   rogue: 'Crits and stealth',
@@ -20,7 +20,7 @@ function unlockName(u) {
   }
   if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
   if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
-  if (k === 'mode') return id === 'arena' ? 'The Arena' : 'The Endless Deep';
+  if (k === 'mode') return 'The Arena';
   return u;
 }
 function hasUnl(u) {
@@ -33,6 +33,8 @@ function hasUnl(u) {
   return false;
 }
 // Unlock something for good. quiet: no banner (save migration).
+// Every hero freed from the Hollow King's cages: only then is Satan's way open.
+const allFree = () => Object.keys(CLASSES).every(k => META.unlocked[k]);
 function grant(u, quiet) {
   if (!u || hasUnl(u)) return false;
   const [k, id] = u.split(':');
@@ -42,7 +44,6 @@ function grant(u, quiet) {
   else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
   else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
   else return false;
-  if (k === 'hero' && Object.keys(CLASSES).every(c => META.unlocked[c])) grant('mode:endless', quiet);
   if (!quiet && RUN) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
     if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
@@ -118,8 +119,6 @@ function endRun(kind, cause) {
     META.bestWave = Object.assign({}, META.bestWave);
     META.bestWave[P.cls] = Math.max(META.bestWave[P.cls] || 0, RUN.wave);
   }
-  if (RUN.endless && !arena && RUN.route !== 'hell')
-    META.bestEndless = Math.max(META.bestEndless || 0, RUN.floor);
   if (RUN.route === 'hell' && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
   let title, line;
   if (arena) {
@@ -132,8 +131,9 @@ function endRun(kind, cause) {
     title = 'Satan falls';
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'win') {
+    const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = `Run abandoned on floor ${RUN.floor}.`;
@@ -144,18 +144,13 @@ function endRun(kind, cause) {
         ? 'Fallen in the Pit'
         : `Lost in the ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle`;
     line = `You beat the Hollow King and went down into Hell. ${cause} in ${c >= 10 ? 'the Pit' : CIRCLES[c]}. Your win still counts.`;
-  } else if (RUN.won) {
-    title = `Lost on endless floor ${RUN.floor}`;
-    line = `You beat the Hollow King, then went on into the Endless Deep. ${cause} on floor ${RUN.floor}. Your win still counts.`;
-  } else if (RUN.endless) {
-    title = `Lost on floor ${RUN.floor} of the Endless Deep`;
-    line = `${cause} after ${RUN.turn} turns. Your best: floor ${META.bestEndless}.`;
   } else {
     title = `Fallen on floor ${RUN.floor}`;
     line = `${cause} after ${RUN.turn} turns.`;
   }
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
+    gem: RUN.freedNow || null,
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
@@ -222,18 +217,14 @@ function spawnWave() {
     }
   }
   RUN.floor = Math.min(40, 1 + Math.floor(w * 0.4));
-  if (w > 1 && w % 2 === 0) {
-    const k = (w / 2) % 2 ? 'weapon' : 'armor',
-      v = k === 'weapon' ? gear(RUN.floor + 1) : armo(RUN.floor + 1);
+  // Every 4th wave an anvil rises at the edge of the pit (8.0; it was weapon and armour drops).
+  if (w > 1 && w % 4 === 0) {
     for (let t = 0; t < 40; t++) {
       const x = ri(19, 29),
         y = ri(12, 18);
       if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y)) {
-        RUN.items.push({ k, x, y, v });
-        log(
-          k === 'weapon' ? 'A weapon clatters down into the pit.' : 'A piece of armour drops into the pit.',
-          'gold'
-        );
+        RUN.items.push({ k: 'forge', x, y });
+        log('An anvil rises at the edge of the pit, still glowing.', 'gold');
         break;
       }
     }

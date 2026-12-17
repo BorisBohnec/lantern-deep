@@ -54,11 +54,29 @@ function openModal(kind, html) {
   if (b) b.focus({ preventScroll: true });
 }
 const armed = () => performance.now() < armUntil;
-function closeModal() {
-  if (modal) snd('close', null, null, { now: 1 });
+// Leave camp for a run (camp itself cannot be closed while no run is under way).
+function leaveCamp() {
   modal = null;
   $('#modal').hidden = true;
   abandonArm = false;
+}
+function closeModal() {
+  // With no run under way, camp is home: it cannot be closed, only left by starting a run.
+  if (modal === 'camp' && !(RUN && RUN.active)) return;
+  if (modal === 'forge' && forgeObj && (forgeObj.n | 0) > 0 && !forgeObj.used && !forgeObj.broke) {
+    forgeStop();
+    return;
+  }
+  if (modal) snd('close', null, null, { now: 1 });
+  const was = modal;
+  modal = null;
+  $('#modal').hidden = true;
+  abandonArm = false;
+  // Anything closed with no run under way goes back to camp.
+  if (was && !(RUN && RUN.active)) {
+    openCamp();
+    return;
+  }
   resumePending();
   renderUI();
   if (!modal) tutDraw();
@@ -119,6 +137,7 @@ function pickFree(i) {
     k = ids[i];
   if (!k) return;
   RUN.freeOpts = null;
+  RUN.freedNow = k;
   snd('freed', null, null, { now: 1 });
   grant('hero:' + k);
   saveMeta();
@@ -128,6 +147,77 @@ function pickFree(i) {
     addBurst(c.x, c.y, '#ffd166', 20);
   }
   log(`The cage swings open. The ${CLASSES[k].n} is free and will wait for you at camp.`, 'gold');
+  saveRun();
+  closeModal();
+}
+// Anvil (8.0): strike your weapon or armour. Odds of the next level: +1 100%, +2 75%, +3 50%, +4 30%,
+// +5 15%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
+// strike cracks the anvil and puts the item back to the level it had when you arrived.
+const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
+const FORGE_MAX = 5;
+let forgeObj = null;
+const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
+const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : FORGE_ODDS[forgeLv(k)]);
+function openForge(o) {
+  forgeObj = o;
+  const row = (k, name, stat) => {
+    const lv = forgeLv(k),
+      locked = o.item && o.item !== k,
+      od = forgeOdds(k);
+    return `<div class="srow"><img src="${icon(k === 'weapon' ? 'sword' : 'shield')}" alt=""><div><b>${name} +${lv}</b><div class="mute">${lv >= FORGE_MAX ? 'At its best: +5.' : `Strike for +${lv + 1} ${stat}: ${Math.round(od * 100)}% chance.`}${locked ? ' This anvil is already working your ' + (o.item === 'weapon' ? 'weapon' : 'armour') + '.' : ''}</div></div><button type="button" data-forge="${k}" ${locked || lv >= FORGE_MAX ? 'disabled' : ''}>${lv >= FORGE_MAX ? 'Maxed' : `Strike (${Math.round(od * 100)}%)`}</button></div>`;
+  };
+  const n = o.n | 0;
+  openModal(
+    'forge',
+    `<h2>Anvil</h2><p class="mute">Each success adds +1 and you may strike again. A failed strike cracks the anvil and puts the item back to what it was when you got here${n ? ` (+${o.start})` : ''}.</p>${row('weapon', 'Weapon', 'attack')}${row('armor', 'Armour', 'defense')}<div class="foot">${n ? `<button type="button" class="go" data-forgestop>Stop and keep +${forgeLv(o.item)}</button>` : '<button type="button" class="ghost" data-close>Leave</button>'}</div>`
+  );
+}
+function forgeStrike(k, roll) {
+  const o = forgeObj;
+  if (!o || o.broke || o.used || (o.item && o.item !== k) || forgeLv(k) >= FORGE_MAX) return;
+  if (!o.item) {
+    o.item = k;
+    o.start = forgeLv(k);
+  }
+  const od = forgeOdds(k),
+    name = k === 'weapon' ? 'weapon' : 'armour';
+  if ((roll ?? R()) < od) {
+    if (k === 'weapon') P.weapon = forgeLv(k) + 1;
+    else P.armor = forgeLv(k) + 1;
+    o.n = (o.n | 0) + 1;
+    snd('stance', o.x, o.y, { now: 1, pitch: 1 + 0.08 * forgeLv(k) });
+    addBurst(o.x, o.y, '#ffb347', 10);
+    log(`Clang! Your ${name} is now +${forgeLv(k)}.`, 'good');
+    if (forgeLv(k) >= FORGE_MAX) {
+      o.used = 1;
+      log(`Your ${name} can get no better. The anvil goes cold.`, 'gold');
+      forgeObj = null;
+      closeModal();
+    } else openForge(o);
+  } else {
+    if (k === 'weapon') P.weapon = o.start | 0;
+    else P.armor = o.start | 0;
+    o.broke = 1;
+    snd('trap', o.x, o.y, { now: 1 });
+    shake(4);
+    addBurst(o.x, o.y, '#9aa0aa', 16);
+    log(`The strike goes wrong and the anvil cracks. Your ${name} is back to +${o.start | 0}.`, 'bad');
+    forgeObj = null;
+    closeModal();
+  }
+  saveRun();
+  renderUI();
+}
+function forgeStop() {
+  const o = forgeObj;
+  if (o && (o.n | 0) > 0) {
+    o.used = 1;
+    log(
+      `You set down the hammer. The anvil goes cold; your ${o.item === 'weapon' ? 'weapon' : 'armour'} stays +${forgeLv(o.item)}.`,
+      'good'
+    );
+  }
+  forgeObj = null;
   saveRun();
   closeModal();
 }

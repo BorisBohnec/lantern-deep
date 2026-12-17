@@ -829,8 +829,6 @@ const FEATS = [
   { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
   { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
-  { id: 'deep15', n: 'Abyss walker', d: 'Reach floor 15 in the Endless Deep.', p: { k: 'deep', n: 15 } },
-  { id: 'deep20', n: 'Bottomless', d: 'Reach floor 20 in the Endless Deep.', p: { k: 'deep', n: 20 } },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },
   { id: 'heat10', n: 'Into the furnace', d: 'Win at heat 10, with every curse active.' }
 ];

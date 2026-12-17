@@ -1525,7 +1525,7 @@ function cast(id, t) {
         RUN.warn.push({
           x,
           y,
-          t: RUN.turn + 1,
+          t: RUN.turn,
           d: dmg,
           src: 'your own fireball',
           poison: 0,
@@ -1537,7 +1537,7 @@ function cast(id, t) {
         n++;
       }
     addBurst(t.x, t.y, '#ff9f5a', 10);
-    log('Your fireball arcs overhead. It lands after your next move: clear the marked area!', 'good');
+    log('Your fireball bursts!', 'good');
     return true;
   }
   if (id === 'leap') {

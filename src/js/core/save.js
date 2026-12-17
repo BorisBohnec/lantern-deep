@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.9';
+const GAMEVER = '8.0';
 function freshMeta() {
   return {
     v: 2,
@@ -36,7 +36,6 @@ function freshMeta() {
     heatMax: 0,
     best: {},
     bestWave: {},
-    bestEndless: 0,
     wonWith: {},
     feats: {},
     load: {},
@@ -82,7 +81,9 @@ function fixMeta(m) {
   m.heat = Math.max(0, Math.min(m.heatMax, m.heat | 0));
   m.best = Object.assign({}, m.best);
   m.bestWave = Object.assign({}, m.bestWave);
-  m.bestEndless = m.bestEndless | 0;
+  // 8.0: the Endless Deep is gone.
+  delete m.bestEndless;
+  if (m.modes) delete m.modes.endless;
   m.wonWith = Object.assign({}, m.wonWith);
   m.feats = Object.assign({}, m.feats);
   if (!m.m70) {
@@ -102,7 +103,6 @@ function fixMeta(m) {
     else if (k === 'boon') m.boons[id] = 1;
     else if (k === 'mode') m.modes[id] = 1;
   }
-  if (Object.keys(CLASSES).every(k => m.unlocked[k])) m.modes.endless = 1;
   if (!CLASSES[m.cls] || !m.unlocked[m.cls]) m.cls = 'knight';
   delete m.depth;
   delete m.maxDepth;

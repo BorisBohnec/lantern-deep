@@ -130,7 +130,8 @@ function tutEv(ev) {
   else if (st.id === 'push' && ev === 'push') tutGo(META.tut + 1);
 }
 function startTutorial() {
-  closeModal();
+  if (modal === 'camp') leaveCamp();
+  else closeModal();
   if (RUN && RUN.active && RUN.mode !== 'tutorial' && RUN.mode !== 'arena') {
     try {
       LS.set('ld_stash', packRun());

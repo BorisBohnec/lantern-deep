@@ -240,7 +240,7 @@ function genFloor(f) {
     P.y = 15;
     for (let k = 0; k < 16; k++) deco(ri(7, 40), ri(4, 25), pick(['bones', 'skull', 'bones', 'skull']));
     for (let y = 12; y <= 18; y++) for (let x = 21; x <= 27; x++) fstyle[I(x, y)] = 2;
-  } else if (f === 10 && !RUN.endless) {
+  } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
     carve(24, 16, 1, 5);
@@ -483,7 +483,7 @@ function genFloor(f) {
     tiles[I(st.x, st.y)] = 2;
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
-      : f < 10 || (f === 10 && !RUN.endless)
+      : f <= 10
         ? BOSSES[f]
         : f % 5 === 0
           ? pick(['warden', 'spore', 'tyrant'])
@@ -605,8 +605,15 @@ function genFloor(f) {
       put({ k, n: BELT[k].pick || 1 });
     }
     for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
-    if (R() < 0.2) put({ k: 'weapon', v: gear(f) });
-    if (R() < 0.2) put({ k: 'armor', v: armo(f) });
+    // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
+    // row and never three without one.
+    if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
+      const gap = f - (RUN.anvilF || 0);
+      if (gap >= 2 && (gap >= 3 || R() < 0.6)) {
+        put({ k: 'forge' }, 1);
+        RUN.anvilF = f;
+      }
+    }
     if (R() < 0.3) put({ k: 'chest' }, 1);
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
@@ -706,7 +713,7 @@ function genFloor(f) {
         fill(r, ['anvil', 'chain', 'anvil'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: R() < 0.5 ? 'weapon' : 'armor', v: gear(f + 1) });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();

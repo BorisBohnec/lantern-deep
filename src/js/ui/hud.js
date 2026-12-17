@@ -267,11 +267,7 @@ function where() {
           ? hellC() >= 10
             ? 'The Pit'
             : `Circle ${hellC()} of 9`
-          : RUN.endless && RUN.floor >= 10
-            ? `Endless floor ${RUN.floor}`
-            : RUN.endless
-              ? `Floor ${RUN.floor}, the Endless Deep`
-              : `Floor ${RUN.floor} of 10`;
+          : `Floor ${RUN.floor} of 10`;
 }
 function renderUI() {
   if (!RUN || !P) return;
@@ -338,7 +334,7 @@ function renderUI() {
     b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
     // Name, key and cooldown, then the one-line card text; the shade drains as the ability recharges.
     const cdt = st.short;
-    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${A.d}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
+    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${liveD(A, A.d)}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
     b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
@@ -381,8 +377,10 @@ function renderUI() {
       .join('');
   }
   const st = [];
-  if (P.weapon) st.push(`<span class="tag">${WN[P.weapon]} +${P.weapon}</span>`);
-  if (P.armor) st.push(`<span class="tag">${AN[P.armor]} +${P.armor}</span>`);
+  if (P.weapon)
+    st.push(`<span class="tag" title="+${P.weapon} attack, from anvils">Weapon +${P.weapon}</span>`);
+  if (P.armor)
+    st.push(`<span class="tag" title="+${P.armor} defense, from anvils">Armour +${P.armor}</span>`);
   if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
   if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
   if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);

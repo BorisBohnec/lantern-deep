@@ -89,7 +89,6 @@ function newRun(cls, mode) {
   RUN = {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
-    endless: mode === 'endless' ? 1 : 0,
     wave: 0,
     petDown: [],
     petCorpses: [],
@@ -140,11 +139,7 @@ function newRun(cls, mode) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
-  else
-    log(
-      `${RUN.endless ? 'An endless descent' : 'A new descent'} begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`,
-      'info'
-    );
+  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
   saveRun();
   renderUI();
 }
@@ -208,6 +203,11 @@ function loadRun(r) {
       RUN.P.lvl = 2 * o - 1;
       RUN.P.xp = Math.floor(f * need(RUN.P.lvl));
     }
+  }
+  // 8.0: the Endless Deep is gone. An Endless run saved before carries on as a normal run, or ends past floor 9.
+  if (RUN.endless) {
+    delete RUN.endless;
+    if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
   RUN.v = 3;
   RUN.special = RUN.special || [];
@@ -301,10 +301,6 @@ function enterFloor(f) {
     );
     if (c === 9) feat('circle9');
     if (c === 5) feat('circle5');
-  } else if (RUN.endless && f >= 10) {
-    log(`Endless floor ${f}. The dark grows teeth.`, 'gold');
-    META.bestEndless = Math.max(META.bestEndless || 0, f);
-    tallySet('deep', f);
   } else if (bi !== bi0) {
     log(
       f === 10 ? 'Floor 10. Cold air spills from a throne room ahead.' : `You enter ${BIOMES[bi]}.`,

@@ -2482,3 +2482,113 @@ button:hover:not(:disabled) {
   width: 0;
   background: linear-gradient(90deg, #ff7a5a, #b8241c);
 }
+
+/* 8.0: camp opens on the title and a gem per hero; relic cards are wider. */
+.brand {
+  text-align: center;
+  margin: 2px 0 14px;
+}
+.ldtitle,
+h1.ldtitle {
+  display: block;
+  font:
+    700 34px/1.1 'Pixelify Sans',
+    Rubik,
+    sans-serif;
+  margin: 4px 0 10px;
+  color: #ffd9a0;
+  letter-spacing: 1px;
+}
+.gems {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.gem img {
+  width: 44px;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+.gem.on img {
+  filter: drop-shadow(0 0 6px var(--gc));
+}
+.gem.arrive img {
+  animation: gemArrive 1.6s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@keyframes gemArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 24px var(--gc));
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 30px var(--gc));
+  }
+  32% {
+    transform: translateY(150px) scale(3);
+    filter: brightness(1.4) drop-shadow(0 0 14px var(--gc));
+  }
+  46% {
+    transform: translateY(150px) scale(3.2);
+    filter: brightness(3) drop-shadow(0 0 30px var(--gc));
+  }
+  85% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1.8) drop-shadow(0 0 16px var(--gc));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 6px var(--gc));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem.arrive img {
+    animation: none;
+  }
+}
+.gemline {
+  margin: 8px 0 0;
+}
+.codex {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.rc {
+  align-content: start;
+}
+.rc .tag.lockby {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  white-space: normal;
+}
+.devcode {
+  display: flex;
+  gap: 6px;
+}
+.devcode input {
+  width: 140px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: #150f1b;
+  color: inherit;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .ldtitle,
+  h1.ldtitle {
+    display: block;
+    font-size: 24px;
+  }
+  .gems {
+    gap: 8px;
+  }
+  .gem img {
+    width: 34px;
+  }
+}
