@@ -739,6 +739,7 @@ function afterHit(m, d) {
   }
 }
 function attackMon(m, dx, dy) {
+  heroAnim('hit');
   bump(P, dx, dy);
   beat(FXC.lunge);
   tutEv('hit');

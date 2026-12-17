@@ -14,6 +14,7 @@
     "js/audio/sfx.js",
     "js/audio/game-audio.js",
     "js/core/save.js",
+    "js/render/art.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",
     "js/world/companions.js",

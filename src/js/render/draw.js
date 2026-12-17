@@ -277,10 +277,13 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS / 2 + S / 2);
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
-  cx.drawImage(s.c, -S / 2, -S, S, S);
-  if (flash > 0) {
-    cx.globalAlpha = alpha * Math.min(1, flash);
-    cx.drawImage(s.w, -S / 2, -S, S, S);
+  if (s.art) artDraw(name, S, flash, alpha);
+  else {
+    cx.drawImage(s.c, -S / 2, -S, S, S);
+    if (flash > 0) {
+      cx.globalAlpha = alpha * Math.min(1, flash);
+      cx.drawImage(s.w, -S / 2, -S, S, S);
+    }
   }
   cx.restore();
 }
@@ -379,7 +382,7 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   spr(
-    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
+    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') + heroFrame(t) : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,

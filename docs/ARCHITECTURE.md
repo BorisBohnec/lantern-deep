@@ -56,6 +56,7 @@ src/
     audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
                          timed to the effect timeline, ability and belt sound maps, footsteps
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
+    render/art.js        image art (8.1): PNG strips packed from src/art, frames, looks, icons; hero attack plays
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
     world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
@@ -78,7 +79,10 @@ src/
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
     boot.js              starts the game; the #ldtest test hook
-tools/build.js      the build
+  art/
+    art.json        the image art groups (folder, frame size, foot row, drawn size in tiles, frame names)
+    heroes/         one PNG strip per hero id (knight, rogue, pyro, berserker, necro, tamer): 4 frames of 32x32
+tools/build.js      the build (it also packs src/art into the page)
 docs/               these notes
 ```
 
@@ -167,6 +171,7 @@ Rules for state:
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
 | Patch notes | Top of `NOTES` in `data/notes.js`, newest first | Shown once to every player after an update |
+| Image art (PNG) | A strip in a folder listed in `src/art/art.json`, named after the sprite (e.g. `heroes/knight.png`) | Used wherever that sprite name is drawn; see "Image art" below |
 
 Every description players see (`d` fields, log lines, notes) states the effect in plain words with
 the exact numbers. When a number changes, change the text in the same edit.
@@ -205,6 +210,35 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   for new ones. `fxClear()` empties everything on a new floor.
 - New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
   `trail`, `motes`, `chainFx`, `zapFx`, `spark`) and `beat()` before damage that travels.
+
+## Image art (8.1)
+
+Sprites can be PNG art instead of 8x8 text rows. `src/art/art.json` lists groups: a folder of PNG
+strips (frames side by side, all one size), the frame size, the foot row (last pixel row of the
+feet) and the drawn size in tiles. Every PNG becomes the sprite named after its file, so
+`heroes/knight.png` replaces `SPR.knight` everywhere: the map, cages, afterimages, the side panel
+and camp icons. Names without art still use `SPR`.
+
+- **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (max 255
+  colours a strip, alpha cut at 128) and one byte a pixel, and writes them into `ART_DATA` in
+  `render/art.js` (the `/* @art */ {}` marker). The game builds canvases at once, nothing loads
+  later, so icons and tests never race an image.
+- **Names.** `base+look~b@frame`: `berserker+r2~b@1` is the berserker strip with rage look 2
+  (`ART_LOOK`, colour change per palette entry), bloodied speckles (`~b`, low health) and frame 1.
+- **Drawing.** `spr()` hands art sprites to `artDraw`: the frame is drawn `size` tiles tall with
+  the feet where 8x8 sprites put theirs, from a copy scaled up by whole pixels and smoothed down,
+  so pixels stay even at any zoom. Hit flashes use a white copy. `artIcon` crops the first frame to
+  the figure for 40 px icons.
+- **Hero plays.** Hero strips have 4 frames: ready (standing), windup, action, recover.
+  `heroAnim('hit')` in `attackMon` and `heroAnim(id, castAt.t)` in `finishCast` start a play from
+  `ANIM` (`full` 1-2-3 or `chop` 1-3) chosen in `HERO_ANIM` per hero (an ability id can override,
+  as `whirl` does). The windup lasts `FXC.lunge`, so the action frame lands on the impact; hit stops
+  hold it, since plays run on the presentation clock. `heroFrame(t)` adds `@frame` to the hero's
+  sprite name in `ent()`. The state is `P._anim` (never saved); reduced motion plays nothing.
+- **Adding art.** Drop the PNG in a group's folder (or add a group to `art.json`), rebuild. A strip
+  must be exactly `frame` px tall and a whole number of frames wide; the build stops otherwise.
+  Boris's original packs (source sheets, previews, the scripts that cleaned them) are in the dev
+  repo under `art/`.
 
 ## Sound (7.7)
 

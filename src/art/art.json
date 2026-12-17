@@ -1,0 +1,10 @@
+{
+  "_": "Image art, packed into the page by tools/build.js. Each group is a folder of PNG strips (frames side by side, all the same size); every PNG becomes a sprite named after its file. frame: frame width and height in pixels. foot: the last pixel row of the feet. size: a frame's drawn height in tiles. frames: what each frame is.",
+  "heroes": {
+    "dir": "heroes",
+    "frame": 32,
+    "foot": 30,
+    "size": 1.45,
+    "frames": ["ready", "windup", "action", "recover"]
+  }
+}

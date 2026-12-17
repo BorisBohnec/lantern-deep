@@ -16,6 +16,8 @@ function bloodRows(rows) {
 }
 function sprite(name) {
   if (sprCache[name]) return sprCache[name];
+  if (artOf(name)) return (sprCache[name] = { art: 1 });
+  name = name.replace(/@\d+$/, '');
   const bl = name.endsWith('~b'),
     rows = bl ? bloodRows(SPR[name.slice(0, -2)] || SPR.relic) : SPR[name] || SPR.relic;
   const N = rows.length;
@@ -80,7 +82,8 @@ function icon(name) {
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-  x.drawImage(sprite(name).c, 0, 0, 40, 40);
+  if (artOf(name)) artIcon(name, x);
+  else x.drawImage(sprite(name).c, 0, 0, 40, 40);
   return (iconCache[name] = c.toDataURL());
 }
 

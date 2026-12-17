@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.1: New heroes
+
+- All six heroes have new, detailed pixel art: the Knight, Rogue, Mage, Berserker, Necromancer and Beast tamer.
+- Heroes now animate when they fight: a windup, the strike landing right on the hit, and a recovery. Abilities play the hero’s signature move: the Knight’s shield bash, the Rogue’s dagger flourish, the Mage’s staff blast, the Berserker’s whirlwind, the Necromancer raising the dead and the Beast tamer’s command.
+- The Berserker chops with his axe on basic hits and saves the full spin for Whirlwind; the Necromancer swings his staff and saves the green magic for his spells.
+- The Berserker still turns redder at 5, 10 and 15 rage, and wounded heroes are still bloodied.
+- Reduced motion keeps every hero standing still.
+
 ## Version 8.0: Six Gems
 
 - **You start in camp**, and come back to camp when a run ends. The game only drops you straight into the dungeon if you left in the middle of a run.

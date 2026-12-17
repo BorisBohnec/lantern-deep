@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '8.1',
+    t: 'New heroes',
+    l: [
+      'All six heroes have new, detailed pixel art: the Knight, Rogue, Mage, Berserker, Necromancer and Beast tamer.',
+      'Heroes now animate when they fight: a windup, the strike landing right on the hit, and a recovery. Abilities play the hero\u2019s signature move: the Knight\u2019s shield bash, the Rogue\u2019s dagger flourish, the Mage\u2019s staff blast, the Berserker\u2019s whirlwind, the Necromancer raising the dead and the Beast tamer\u2019s command.',
+      'The Berserker chops with his axe on basic hits and saves the full spin for Whirlwind; the Necromancer swings his staff and saves the green magic for his spells.',
+      'The Berserker still turns redder at 5, 10 and 15 rage, and wounded heroes are still bloodied.',
+      'Reduced motion keeps every hero standing still.'
+    ]
+  },
+  {
     v: '8.0',
     t: 'Six Gems',
     l: [

@@ -25,7 +25,8 @@ function fill(text, marker, value) {
 
 // ---- assemble the game page ----
 const css = cfg.css.map(f => `/* ==== ${f} ==== */\n` + read(f)).join('\n');
-const js = cfg.js.map(f => `// ==== ${f} ====\n` + read(f)).join('\n');
+const art = packArt();
+const js = fill(cfg.js.map(f => `// ==== ${f} ====\n` + read(f)).join('\n'), '/* @art */ {}', JSON.stringify(art.data));
 for (const f of fs.readdirSync(path.join(SRC, 'js'), { recursive: true }))
   if (f.endsWith('.js') && !cfg.js.includes('js/' + f.split(path.sep).join('/')))
     throw new Error(`src/js/${f} is not listed in src/build.json`);
@@ -69,7 +70,71 @@ let log = '# Lantern Deep patch notes\n\nNewest changes first. The same notes ar
 for (const n of NOTES) log += `\n## Version ${n.v}: ${md(n.t)}\n\n` + n.l.map(x => '- ' + md(x)).join('\n') + '\n';
 fs.writeFileSync(path.join(ROOT, 'CHANGELOG.md'), log);
 
-console.log(`built v${ver}: index.html ${(index.length / 1024).toFixed(0)} KB, ${cfg.js.length} scripts, sw ld-${ver}-${hash}, ${NOTES.length} notes`);
+console.log(`built v${ver}: index.html ${(index.length / 1024).toFixed(0)} KB, ${cfg.js.length} scripts, ${art.n} art sprites, sw ld-${ver}-${hash}, ${NOTES.length} notes`);
+
+// ---- image art: src/art/art.json lists folders of PNG strips; each becomes a sprite ----
+// Packed as a palette plus one byte per pixel (0 = clear), so the game builds its canvases
+// at once, without waiting for images to load.
+function packArt() {
+  const dir = path.join(SRC, 'art'), data = {};
+  if (!fs.existsSync(path.join(dir, 'art.json'))) return { data, n: 0 };
+  const groups = JSON.parse(fs.readFileSync(path.join(dir, 'art.json'), 'utf8'));
+  for (const [g, G] of Object.entries(groups)) {
+    if (g[0] === '_') continue;
+    for (const f of fs.readdirSync(path.join(dir, G.dir)).filter(f => f.endsWith('.png')).sort()) {
+      const name = f.slice(0, -4), img = readPng(path.join(dir, G.dir, f));
+      if (img.h !== G.frame || img.w % G.frame) throw new Error(`art ${G.dir}/${f}: ${img.w}x${img.h} is not a strip of ${G.frame}px frames`);
+      if (data[name]) throw new Error(`art name ${name} is used twice`);
+      const pal = new Map(), idx = Buffer.alloc(img.w * img.h);
+      for (let i = 0; i < idx.length; i++) {
+        if (img.px[i * 4 + 3] < 128) continue;
+        const k = img.px.slice(i * 4, i * 4 + 3).toString('hex');
+        if (!pal.has(k)) pal.set(k, pal.size + 1);
+        if (pal.size > 255) throw new Error(`art ${G.dir}/${f} has more than 255 colours`);
+        idx[i] = pal.get(k);
+      }
+      data[name] = { g, fw: G.frame, fh: G.frame, n: img.w / G.frame, foot: G.foot, size: G.size, pal: [...pal.keys()].join(''), px: idx.toString('base64') };
+    }
+  }
+  return { data, n: Object.keys(data).length };
+}
+// Reads an 8-bit PNG (RGBA, RGB, grey or palette; not interlaced) into RGBA pixels.
+function readPng(file) {
+  const b = fs.readFileSync(file);
+  if (b.readUInt32BE(0) !== 0x89504e47) throw new Error(file + ' is not a PNG');
+  let o = 8, w, h, depth, type, inter, plte, trns;
+  const idat = [];
+  while (o < b.length) {
+    const len = b.readUInt32BE(o), t = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + len);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; type = d[9]; inter = d[12]; }
+    else if (t === 'PLTE') plte = d;
+    else if (t === 'tRNS') trns = d;
+    else if (t === 'IDAT') idat.push(d);
+    o += 12 + len;
+  }
+  if (depth !== 8 || inter) throw new Error(file + ': only 8-bit, non-interlaced PNGs');
+  const ch = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type], raw = zlib.inflateSync(Buffer.concat(idat)), st = w * ch;
+  const out = Buffer.alloc(w * h * 4), line = Buffer.alloc(st), prev = Buffer.alloc(st);
+  for (let y = 0; y < h; y++) {
+    const ft = raw[y * (st + 1)], src = raw.subarray(y * (st + 1) + 1, (y + 1) * (st + 1));
+    for (let i = 0; i < st; i++) {
+      const a = i >= ch ? line[i - ch] : 0, up = prev[i], c = i >= ch ? prev[i - ch] : 0;
+      let v = src[i];
+      if (ft === 1) v += a; else if (ft === 2) v += up; else if (ft === 3) v += (a + up) >> 1;
+      else if (ft === 4) { const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? up : c; }
+      line[i] = v & 255;
+    }
+    for (let x = 0; x < w; x++) {
+      const q = (y * w + x) * 4, s = line.subarray(x * ch, x * ch + ch);
+      if (type === 6) s.copy(out, q);
+      else if (type === 2) { s.copy(out, q); out[q + 3] = 255; }
+      else if (type === 0 || type === 4) { out[q] = out[q + 1] = out[q + 2] = s[0]; out[q + 3] = type === 4 ? s[1] : 255; }
+      else { plte.copy(out, q, s[0] * 3, s[0] * 3 + 3); out[q + 3] = trns && s[0] < trns.length ? trns[s[0]] : 255; }
+    }
+    line.copy(prev);
+  }
+  return { w, h, px: out };
+}
 
 // minimal single-file zip (deflate)
 function zip(name, data) {
