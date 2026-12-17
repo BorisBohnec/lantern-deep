@@ -165,28 +165,40 @@ function pickKin(i) {
   saveRun();
   closeModal();
 }
+// The level the next pick belongs to; picks owed from before 7.9 have none and count as big perks.
+const pickLv = () => {
+  const q = RUN.pendQ || [];
+  return q.length >= RUN.pending && q.length ? q[0] : null;
+};
+const pickBig = () => {
+  const l = pickLv();
+  return l == null || bigLv(l);
+};
 function openPerk() {
+  const big = pickBig();
   if (!RUN.perkOpts) {
     RUN.pupOpts = null;
-    const pool = shuffle(
-      PERKS.filter(
-        p =>
-          (!p.cls || p.cls === P.cls) &&
-          (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
-          (!p.sub || p.sub === P.sub) &&
-          (P.perks[p.id] || 0) < p.max
-      )
-    );
+    const ok = p =>
+      !p.off &&
+      (!p.cls || p.cls === P.cls) &&
+      (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+      (!p.sub || p.sub === P.sub) &&
+      (P.perks[p.id] || 0) < p.max;
+    // Big perks every 3rd level, small upgrades otherwise; if one kind has run out, the other.
+    let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
+    if (!pool.length) pool = shuffle(PERKS.filter(ok));
     RUN.perkOpts = pool.slice(0, boon('insight') ? 4 : 3).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
-  if (P.cls === 'tamer' && P.sub === 'soul') {
+  // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
+  const pl = pickLv();
+  if (P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
     if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
       RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${P.lvl}</h2><p class="mute">Choose a perk. Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 3rd level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 3) * 3}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
@@ -205,6 +217,7 @@ function pickPerk(i) {
   snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
+  if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
   RUN.pending = Math.max(0, RUN.pending - 1);
   RUN.perkOpts = null;
   RUN.pupOpts = null;

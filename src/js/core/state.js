@@ -131,7 +131,7 @@ const potCap = () => (hasR('famine') ? 3 : 9);
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.1 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
+    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
   );
 const loseMhpPct = f => {
   P.hpMul = (P.hpMul || 1) * (1 - f);
@@ -258,11 +258,16 @@ const visP = () =>
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
 const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
-const need = l => 8 + l * 9;
+// 7.9: about twice as many level-ups as before (was 8 + 9l). New level 2L-1 needs the XP old level L did.
+const need = l => Math.round(5 + 2.25 * l);
+// Growth (mana, vials, companions, thralls, champions) follows the old pace: new level 19 counts as 10.
+const lvE = () => (P.lvl + 1) / 2;
+// Level-up picks: a big perk every 3rd level, a small upgrade otherwise.
+const bigLv = l => l % 3 === 0;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => ABIL[id].ch || 0;
 // Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
-const toxMax = () => 2 + Math.floor((P.lvl - 1) / 3);
+const toxMax = () => 2 + Math.floor((lvE() - 1) / 3);
 const toxLeft = () => (P.toxCh == null ? toxMax() : P.toxCh);
 const toxR = () => (P.perks.miasma ? 2 : 1);
 // Fireball kills needed for 1 mana back.
@@ -278,7 +283,7 @@ const flexOf = k => {
 const wkOn = m => m && m.wkT > (RUN ? RUN.turn : 0);
 const PYV = () => (typeof window !== 'undefined' && window.__pyroV) || 'lvl';
 const maxCh = () =>
-  (P.cls === 'pyro' && PYV() !== 'kill' ? Math.floor((P.lvl - 1) / 3) : 0) +
+  (P.cls === 'pyro' && PYV() !== 'kill' ? Math.floor((lvE() - 1) / 3) : 0) +
   4 +
   (P.sub === 'archmage' ? 2 : 0) +
   (P.perks.focus && P.cls === 'pyro' ? P.perks.focus : 0) +

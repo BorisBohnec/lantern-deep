@@ -71,8 +71,8 @@ function petStats(kind, a) {
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.9 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
-  let mhp = Math.round((14 + 4 * P.lvl) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
-    atk = Math.max(1, Math.round((2 + 0.7 * P.lvl) * B.atk * m * w)),
+  let mhp = Math.round((14 + 4 * lvE()) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
+    atk = Math.max(1, Math.round((2 + 0.7 * lvE()) * B.atk * m * w)),
     def = B.def;
   for (const q of (a && a.gear) || []) {
     if (q.k === 'blade') atk += q.v;
@@ -139,7 +139,7 @@ function sbTraits(a) {
   }
   const L = P.perks.kindred ? [4, 6, 8, 10] : [6, 10, 14, 18],
     all = SBT[a.kind] || SBT.wolf;
-  a.tr = all.filter((t, i) => P.lvl >= L[i]);
+  a.tr = all.filter((t, i) => lvE() >= L[i]);
   if (P.perks.kindred && a.kin && a.tr.indexOf(a.kin) < 0) a.tr.push(a.kin);
 }
 function kinApply() {
@@ -368,7 +368,7 @@ function petReturn() {
 }
 function makeChamp(o, b) {
   o.champ = 1;
-  o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: P.lvl };
+  o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
   o.grow = o.grow || 1;
   const B = MON[o.src];
   o.sp = B ? B.sp : 100;
@@ -379,7 +379,7 @@ function makeChamp(o, b) {
   return o;
 }
 function champGrow(a) {
-  const lv = Math.max(0, P.lvl - a.cb.lvl),
+  const lv = Math.max(0, lvE() - a.cb.lvl),
     mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv) * (a.grow || 1)),
     atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv) * (a.grow || 1))),
     g = mhp - (a.mhp || 0);
@@ -470,11 +470,11 @@ function thrallStats(c) {
   const m = P.perks.bonelord ? 1.5 : 1,
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
-    const hp = Math.round((9 + 2.4 * P.lvl) * m * b);
+    const hp = Math.round((9 + 2.4 * lvE()) * m * b);
     return { hp, atk: Math.round((1.5 + spP() * 0.4) * m), def: 1 };
   }
   return {
-    hp: Math.round((c.mhp * 0.4 + 5 + 2 * P.lvl) * m * b),
+    hp: Math.round((c.mhp * 0.4 + 5 + 2 * lvE()) * m * b),
     atk: Math.max(1, Math.round((c.atk * 0.35 + 1 + spP() * 0.3) * m)),
     def: Math.min(3, Math.round((c.def || 0) * 0.4) + (c.el ? 1 : 0))
   };

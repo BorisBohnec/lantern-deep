@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.9: Smaller Steps
+
+- **Levels come about twice as often.** Most level-ups offer a small upgrade; every 3rd level offers a big perk (class perks, Cleave, Finisher, Focus and the like). The perk screen says which, and when the next big one comes.
+- Small upgrades are the stat perks at about half their old value: Vigor +4 health (12 ranks), Strength +1 attack (5 ranks), Toughness +1 defense (2 ranks), Keen edge +5% critical, Nimble +4% dodge, Thorns 1 damage per rank, Regeneration up to 5 per floor per rank, Far sight +1 (2 ranks), Mending 8%, Alchemist 5%, Greed +25% (2 ranks).
+- **Finisher** deals 1.5x (was double). **Last stand** is no longer offered: reviving is the Phoenix feather's job. Runs that already have it keep it.
+- Growth keeps its old pace: level-ups give +1 or +2 health in turn and heal 10%; the Mage gets +1 spell power each level, +1 mana every other level and +1 max mana every sixth; the Necromancer gets spell power and a bone charge every other level; Toxic vials come at levels 7, 13 and 19; companions, thralls and champions grow as before.
+- Soulbond companion bonuses come with every other level-up.
+- A run saved before this update keeps its strength: its level doubles (level 8 becomes level 15).
+
 ## Version 7.8: Let Sleeping Foes Lie
 
 - **Sleep levels**: sleeping foes no longer always wake when you get within 2 tiles. Moving close (+2 within 2 tiles, +1 within 4) or fighting nearby (+3 within 3, +2 within 6) stirs them; at 3 they wake. Every quiet turn (waiting, resting, using an item) lets them settle by 1. Step in, wait a turn or two, and you can strike them asleep. Rogues move 1 quieter. The z over a sleeper turns yellow, then orange, with a pip per level.

@@ -37,8 +37,8 @@ const CLASSES = {
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
-    pas: 'Mana: 4, +1 every third level. +2 spell power per level.',
-    pasx: 'Out of mana, 1 comes back every 10 turns. Refills on new floors and at fountains; +1 on level-up and for each elite slain.'
+    pas: 'Mana: 4, +1 every sixth level. +1 spell power per level.',
+    pasx: 'Out of mana, 1 comes back every 10 turns. Refills on new floors and at fountains; +1 every other level-up and for each elite slain.'
   },
   berserker: {
     n: 'Berserker',
@@ -66,8 +66,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power per level.',
-    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 on level-up and per elite slain.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -281,7 +281,7 @@ const ABIL = {
   },
   tox: {
     n: 'Toxic vial',
-    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor, +1 every third level.',
+    d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor, +1 every sixth level.',
     x: 'A marked kill brews a vial back. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
@@ -401,7 +401,7 @@ const SUBS = {
       n: 'Soulbond',
       tag: 'One bond',
       d: 'One bond: a single companion that gets back up when it falls.',
-      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every perk shows its bonus, and it gets half of every flask you drink. Tame it to release it forever.',
+      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.',
       pairs: 'Sacrifice'
     }
   ]
@@ -685,10 +685,11 @@ const PERKS = [
   {
     id: 'vigor',
     n: 'Vigor',
-    d: '+8 max health and heal 8.',
-    max: 9,
+    d: '+4 max health and heal 4.',
+    sm: 1,
+    max: 12,
     ap: p => {
-      const v = gainMhp(8);
+      const v = gainMhp(4);
       p.hp = Math.min(p.mhp, p.hp + v);
     }
   },
@@ -696,7 +697,8 @@ const PERKS = [
     id: 'str',
     n: 'Strength',
     d: '+1 attack.',
-    max: 9,
+    sm: 1,
+    max: 5,
     ap: p => {
       p.atk++;
     }
@@ -705,7 +707,8 @@ const PERKS = [
     id: 'tough',
     n: 'Toughness',
     d: '+1 defense.',
-    max: 3,
+    sm: 1,
+    max: 2,
     ap: p => {
       p.def++;
     }
@@ -713,63 +716,74 @@ const PERKS = [
   {
     id: 'keen',
     n: 'Keen edge',
-    d: '+10% critical chance. Criticals deal double damage.',
+    d: '+5% critical chance. Criticals deal 2.0x damage.',
+    sm: 1,
     max: 4,
     ap: p => {
-      p.crit += 0.1;
+      p.crit += 0.05;
     }
   },
   {
     id: 'nimble',
     n: 'Nimble',
-    d: '+8% chance to dodge attacks.',
+    d: '+4% chance to dodge attacks.',
+    sm: 1,
     max: 4,
     ap: p => {
-      p.dodge += 0.08;
+      p.dodge += 0.04;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
-  { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 2 damage.', max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', sm: 1, max: 3 },
+  { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 1 damage per rank.', sm: 1, max: 3 },
   {
     id: 'regen',
     n: 'Regeneration',
-    d: 'Heal 1 every 6 turns, up to 10 per floor per rank.',
+    d: 'Heal 1 every 6 turns, up to 5 per floor per rank.',
+    sm: 1,
     max: 2,
     ap: p => {
-      p.regenLeft = (p.regenLeft || 0) + 10;
+      p.regenLeft = (p.regenLeft || 0) + 5;
     }
   },
   { id: 'cleave', n: 'Cleave', d: 'Your hits splash half damage onto other adjacent foes.', max: 1 },
   {
     id: 'sight',
     n: 'Far sight',
-    d: '+2 lantern radius.',
-    max: 1,
+    d: '+1 lantern radius.',
+    sm: 1,
+    max: 2,
     ap: p => {
-      p.vis += 2;
+      p.vis += 1;
     }
   },
-  { id: 'scav', n: 'Scavenger', d: 'Foes drop gold twice as often, and every crate holds gold.', max: 1 },
+  {
+    id: 'scav',
+    n: 'Scavenger',
+    d: 'Foes drop gold twice as often, and every crate holds gold.',
+    sm: 1,
+    max: 1
+  },
   { id: 'brawler', n: 'Brawler', d: '+2 attack while two or more foes are next to you.', max: 1 },
-  { id: 'mend', n: 'Mending', d: 'Heal 15% of your health on every new floor.', max: 2 },
+  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 2 },
   {
     id: 'opport',
     n: 'Opportunist',
     d: 'Your melee hits deal 50% more damage to stunned or frozen foes.',
     max: 1
   },
-  { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', max: 1 },
+  { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', sm: 1, max: 1 },
   {
     id: 'alch',
     n: 'Alchemist',
-    d: 'Healing flasks heal 10% more per rank. Gain a flask now.',
+    d: 'Healing flasks heal 5% more per rank. Gain a flask now.',
+    sm: 1,
     max: 4,
     ap: () => {
       RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
-  { id: 'greed', n: 'Greed', d: '+50% gold from every pile.', max: 1 },
-  { id: 'exec', n: 'Finisher', d: 'Double damage against foes under 30% health.', max: 1 },
+  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 2 },
+  { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
   {
     id: 'focus',
     n: 'Focus',
@@ -780,7 +794,8 @@ const PERKS = [
       if (p.cls === 'pyro') p.charges++;
     }
   },
-  { id: 'last', n: 'Last stand', d: 'Once this run, survive a killing blow with 1 health.', max: 1 },
+  // No longer offered (7.9): it matched the Phoenix feather legendary. Runs that have it keep it.
+  { id: 'last', n: 'Last stand', d: 'Once this run, survive a killing blow with 1 health.', max: 1, off: 1 },
   {
     id: 'wbast',
     cls: 'knight',

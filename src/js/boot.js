@@ -75,6 +75,8 @@ if (TESTMODE)
     abilsT: () => pAbs().map(id => ABIL[id]),
     walkMsT: () => [walkMs(), holdMs()],
     rageLookT: () => rageLook(),
+    toxMaxT: () => toxMax(),
+    reloadRunT: () => loadRun(LS.get('ld_run')),
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '7.9',
+    t: 'Smaller Steps',
+    l: [
+      '<b>Levels come about twice as often.</b> Most level-ups offer a small upgrade; every 3rd level offers a big perk (class perks, Cleave, Finisher, Focus and the like). The perk screen says which, and when the next big one comes.',
+      'Small upgrades are the stat perks at about half their old value: Vigor +4 health (12 ranks), Strength +1 attack (5 ranks), Toughness +1 defense (2 ranks), Keen edge +5% critical, Nimble +4% dodge, Thorns 1 damage per rank, Regeneration up to 5 per floor per rank, Far sight +1 (2 ranks), Mending 8%, Alchemist 5%, Greed +25% (2 ranks).',
+      "<b>Finisher</b> deals 1.5x (was double). <b>Last stand</b> is no longer offered: reviving is the Phoenix feather's job. Runs that already have it keep it.",
+      'Growth keeps its old pace: level-ups give +1 or +2 health in turn and heal 10%; the Mage gets +1 spell power each level, +1 mana every other level and +1 max mana every sixth; the Necromancer gets spell power and a bone charge every other level; Toxic vials come at levels 7, 13 and 19; companions, thralls and champions grow as before.',
+      'Soulbond companion bonuses come with every other level-up.',
+      'A run saved before this update keeps its strength: its level doubles (level 8 becomes level 15).'
+    ]
+  },
+  {
     v: '7.8',
     t: 'Let Sleeping Foes Lie',
     l: [

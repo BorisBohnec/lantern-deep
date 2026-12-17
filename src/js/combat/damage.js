@@ -676,29 +676,39 @@ function gainXP(n) {
   P.xp += Math.round(n * (hasR('horde') ? 1.3 : 1) * (hasR('crown') ? 1.4 : 1));
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
+    const tm0 = toxMax();
     P.lvl++;
-    gainMhp(3);
-    healP(Math.round(P.mhp * 0.2));
+    // Twice as many level-ups as before 7.9, so each gives half: health +1 / +2 by turns, 10% heal,
+    // and mana, bone charges and necro spell power only on odd levels.
+    const odd = P.lvl % 2 === 1;
+    gainMhp(odd ? 2 : 1);
+    healP(Math.round(P.mhp * 0.1));
     RUN.pending++;
+    (RUN.pendQ = RUN.pendQ || []).push(P.lvl);
     if (P.cls === 'tamer') petsGrow();
-    if (P.lvl % 3 === 1 && pAbs().indexOf('tox') >= 0) {
+    if (toxMax() > tm0 && pAbs().indexOf('tox') >= 0) {
       P.toxCh = Math.min(toxMax(), toxLeft() + 1);
       addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
     }
     if (P.cls === 'pyro') {
-      P.sp += 2;
-      P.charges = Math.min(maxCh(), P.charges + 1);
+      P.sp += 1;
+      if (odd) P.charges = Math.min(maxCh(), P.charges + 1);
     }
     if (P.cls === 'necro') {
-      P.sp += 1;
-      P.charges = Math.min(maxCh(), P.charges + 1);
+      if (odd) {
+        P.sp += 1;
+        P.charges = Math.min(maxCh(), P.charges + 1);
+      }
       for (const a of RUN.allies || []) if (a.champ && !a.dead) champGrow(a);
     }
     addFloat(P.x, P.y, 'Level up', '#5be0b1', 1.3);
     snd('levelUp');
     ring(P.x, P.y, '#5be0b1', 1.4, { gnd: 1, dur: 500 });
     motes(P.x, P.y, '#5be0b1', 14);
-    log(`You reach level ${P.lvl}. Choose a perk.`, 'good');
+    log(
+      `You reach level ${P.lvl}. ${bigLv(P.lvl) ? 'Choose a big perk.' : 'Choose a small upgrade.'}`,
+      'good'
+    );
   }
 }
 function afterHit(m, d) {
@@ -743,7 +753,7 @@ function attackMon(m, dx, dy) {
     const crit = back || R() < critP();
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
-    if (P.perks.exec && m.hp <= m.mhp * 0.3) d *= 2;
+    if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
@@ -863,7 +873,7 @@ function hitP(m) {
     P.poison = Math.max(P.poison, B.poison);
   }
   let back = 0;
-  if (P.perks.thorns) back += 2 * P.perks.thorns;
+  if (P.perks.thorns) back += P.perks.thorns;
   if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += 6;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');

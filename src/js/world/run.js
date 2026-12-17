@@ -110,6 +110,8 @@ function newRun(cls, mode) {
     tally: {},
     rerolls: boon('reroll') ? 1 : 0,
     pending: 0,
+    pendQ: [],
+    m79: 1,
     perkOpts: null,
     relicOpts: null,
     relics: [],
@@ -196,6 +198,17 @@ function loadRun(r) {
         ((RUN.relics || []).indexOf('bpact') >= 0 ? 0.75 : 1) *
         ((RUN.relics || []).indexOf('glass') >= 0 ? 0.75 : 1);
   }
+  // 7.9: levels come about twice as often. A run saved before keeps its strength: old level L becomes
+  // 2L-1 (same growth through lvE) with its XP progress kept; picks it still owes stay big perks.
+  if (!RUN.m79) {
+    RUN.m79 = 1;
+    if (RUN.P && RUN.P.lvl > 0) {
+      const o = RUN.P.lvl,
+        f = Math.min(0.99, (RUN.P.xp || 0) / (8 + 9 * o));
+      RUN.P.lvl = 2 * o - 1;
+      RUN.P.xp = Math.floor(f * need(RUN.P.lvl));
+    }
+  }
   RUN.v = 3;
   RUN.special = RUN.special || [];
   RUN.petDown = RUN.petDown || [];
@@ -254,13 +267,13 @@ function enterFloor(f) {
   RUN.relArm = null;
   RUN.floor = f;
   genFloor(f);
-  if (P.perks.regen) P.regenLeft = 10 * P.perks.regen;
+  if (P.perks.regen) P.regenLeft = 5 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
   if (hasR('sandals')) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.15 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.05 * n));

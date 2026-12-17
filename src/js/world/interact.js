@@ -103,7 +103,7 @@ function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
       o.v *
-        (P.perks.greed ? 1.5 : 1) *
+        (1 + 0.25 * (P.perks.greed | 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol'))
@@ -470,7 +470,7 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     const g = ri(6, 12) + RUN.floor * 2;
     P.gold += Math.round(
-      g * (P.perks.greed ? 1.5 : 1) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
+      g * (1 + 0.25 * (P.perks.greed | 0)) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
     );
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');

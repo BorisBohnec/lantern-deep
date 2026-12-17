@@ -138,6 +138,13 @@ Rules for state:
   `sleepTick()` in `combat/monster-ai.js` adds `sleepNoise()` to `m.slp` (beyond 2 tiles only with
   line of sight) or takes 1 off on a quiet turn; at `SLEEP_WAKE` (3) the foe wakes. Bosses and the
   arena are left out. `calmAct()` no longer wakes sleepers itself.
+- Levels (7.9): `need(l) = round(5 + 2.25 l)`, so new level 2L-1 needs the XP old level L did (old curve
+  `8 + 9l`). Everything that grows with level reads `lvE()` = (level + 1) / 2 (mana cap, vials,
+  companions, thralls, champions); level-up rewards are halved or come on odd levels only.
+  Each level-up pushes its level onto `RUN.pendQ`; `openPerk()` offers big perks on `bigLv(l)` (every
+  3rd level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
+  from before 7.9 have no level and count as big. Runs saved before 7.9 are migrated once (`RUN.m79`):
+  level L becomes 2L-1 with its XP progress kept.
 - Berserker rage looks: `rageLook()` adds `+r1`/`+r2`/`+r3` to the hero sprite name at 5/10/15 rage
   (sprites recoloured with `rc` in `data/sprites.js`).
 - Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal
