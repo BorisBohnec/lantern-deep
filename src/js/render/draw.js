@@ -127,10 +127,14 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     }
     return;
   }
-  cx.fillStyle = v
-    ? mix(pal.fl[0], pal.fl[1], L * (0.8 + n * 0.2))
-    : `rgb(${(pal.mf[0] + n * 7) | 0},${(pal.mf[1] + n * 6) | 0},${(pal.mf[2] + n * 8) | 0})`;
-  cx.fillRect(px, py, T, T);
+  const fart = floorArt(bi, n);
+  if (fart) floorDraw(fart, px, py, T, L, v, bi, pal);
+  else {
+    cx.fillStyle = v
+      ? mix(pal.fl[0], pal.fl[1], L * (0.8 + n * 0.2))
+      : `rgb(${(pal.mf[0] + n * 7) | 0},${(pal.mf[1] + n * 6) | 0},${(pal.mf[2] + n * 8) | 0})`;
+    cx.fillRect(px, py, T, T);
+  }
   const fs = fstyle[i],
     fa = v ? 1 : 0.45;
   if (fs === 1) {
@@ -205,6 +209,8 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
       cx.fillRect(px + Math.round((T * k) / 3), py, 1, T);
       cx.fillRect(px, py + Math.round((T * k) / 3), T, 1);
     }
+  } else if (fart) {
+    // textured floors carry their own detail
   } else if (bi === 1) {
     if (n > 0.55) {
       cx.fillStyle = `rgba(110,190,90,${0.35 * fa})`;
@@ -239,7 +245,7 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     cx.fillRect(px, py, T, 1);
     cx.fillRect(px, py, 1, T);
   }
-  if (n > 0.86 && !fs) {
+  if (n > 0.86 && !fs && !fart) {
     cx.fillStyle = 'rgba(0,0,0,.25)';
     cx.fillRect(
       px + Math.round(T * n * 0.6),

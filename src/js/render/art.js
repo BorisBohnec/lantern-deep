@@ -1,7 +1,8 @@
 /* ---------- image art ---------- */
 // PNG strips from src/art, packed into the page by tools/build.js (see src/art/art.json):
 // ART_DATA[name] = { fw, fh, n frames, foot row, size in tiles, lift in tiles, b bytes a pixel, pal (hex colours),
-// px (base64 palette indices, 0 = clear) }.
+// px (base64 palette indices, 0 = clear; with rle, clear runs are 0 and the run length), and for strips whose frames were drawn at different sizes
+// fs (each frame's drawing scale) and ff (each frame's feet row) }.
 // A sprite name can carry a look and a frame: 'berserker+r2~b@1' is the berserker strip, rage look 2,
 // bloodied, frame 1. Names without art fall back to the 8x8 sprites in data/sprites.js.
 const ART_DATA = /* @art */ {};
@@ -12,9 +13,17 @@ function artOf(name) {
   if (!d.idx) {
     const bin = atob(d.px),
       b = d.b || 1;
-    d.idx = new Uint16Array(bin.length / b);
-    for (let i = 0; i < d.idx.length; i++)
-      d.idx[i] = b === 2 ? bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8) : bin.charCodeAt(i);
+    d.idx = new Uint16Array(d.rle ? d.fw * d.n * d.fh : bin.length / b);
+    if (d.rle)
+      // runs of clear pixels are stored as 0 and the run length
+      for (let i = 0, o = 0; i < bin.length; i++) {
+        const v = bin.charCodeAt(i);
+        if (v) d.idx[o++] = v;
+        else o += bin.charCodeAt(++i);
+      }
+    else
+      for (let i = 0; i < d.idx.length; i++)
+        d.idx[i] = b === 2 ? bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8) : bin.charCodeAt(i);
     d.rgb = [];
     for (let i = 0; i < d.pal.length; i += 6)
       d.rgb.push([0, 2, 4].map(k => parseInt(d.pal.slice(i + k, i + k + 2), 16)));
@@ -84,10 +93,12 @@ function artFrame(name, p, white) {
 // pixels stay even at any zoom.
 function artDraw(name, S, flash, alpha) {
   const d = artOf(name),
-    H = S * d.size,
+    fm = d.fs && /@(\d+)$/.exec(name),
+    f = fm ? +fm[1] : 0,
+    H = S * d.size * (d.fs ? d.fs[f] : 1),
     Wd = (H * d.fw) / d.fh,
     p = Math.max(2, Math.ceil(H / d.fh)),
-    top = -S * (0.1 + d.lift) - (H * (d.foot + 1)) / d.fh;
+    top = -S * (0.1 + d.lift) - (H * ((d.ff ? d.ff[f] : d.foot) + 1)) / d.fh;
   cx.imageSmoothingEnabled = true;
   cx.imageSmoothingQuality = 'high';
   cx.drawImage(artFrame(name, p), -Wd / 2, top, Wd, H);
@@ -96,9 +107,8 @@ function artDraw(name, S, flash, alpha) {
     cx.drawImage(artFrame(name, p, 1), -Wd / 2, top, Wd, H);
   }
 }
-// A 40 px icon of an art sprite's first frame, cropped to the figure.
-function artIcon(name, x) {
-  const d = artOf(name);
+// The square around the figure in a sprite's first frame: [x, y, side] in art pixels.
+function artBox(d) {
   if (!d.box) {
     let x0 = d.fw,
       y0 = d.fh,
@@ -115,7 +125,11 @@ function artIcon(name, x) {
     const s = Math.max(x1 - x0, y1 - y0) + 3;
     d.box = [(x0 + x1 + 1 - s) / 2, (y0 + y1 + 1 - s) / 2, s];
   }
-  const [bx, by, s] = d.box;
+  return d.box;
+}
+// A 40 px icon of an art sprite's first frame, cropped to the figure.
+function artIcon(name, x) {
+  const [bx, by, s] = artBox(artOf(name));
   x.imageSmoothingEnabled = true;
   x.imageSmoothingQuality = 'high';
   x.drawImage(artFrame(name, 4), bx * 4, by * 4, s * 4, s * 4, 0, 0, 40, 40);
@@ -125,7 +139,7 @@ function artIcon(name, x) {
 // as squares twice the size. Same fields as the 8x8 shatter in juice.js.
 function artShatter(m, sc, hx, hy, t) {
   const d = artOf(m.t),
-    k = (d.size * sc) / d.fh,
+    k = (d.size * sc * (d.fs ? d.fs[0] : 1)) / d.fh,
     feet = m.y + 0.5 + 0.4 * sc - (d.lift + (sc > 1.2 ? 0.18 : 0)) * sc;
   for (let y = 0; y < d.fh; y += 2)
     for (let x = (y >> 1) & 1; x < d.fw; x += 2) {
@@ -145,6 +159,84 @@ function artShatter(m, sc, hx, hy, t) {
         s: k * 2.2
       });
     }
+}
+
+/* ---------- floor textures ---------- */
+// Floor tiles per biome (bioNow index): [texture, weight]. A tile's texture is picked from its noise
+// value, so a floor keeps the same look from frame to frame. Biomes without a list keep the drawn floors.
+const CRYPT_FLOOR = [
+  ['crypt_stone', 5],
+  ['crypt_cracked', 4],
+  ['crypt_brick', 2],
+  ['crypt_moss', 1.2],
+  ['crypt_bloodstone', 0.5],
+  ['crypt_skull', 0.25]
+];
+const HELL_FLOOR = [
+  ['hell_ashstone', 5],
+  ['hell_cracked_red', 3],
+  ['hell_blood_rune', 0.3]
+];
+const FLOOR_ART = {
+  0: CRYPT_FLOOR,
+  1: [
+    ['fungal_earth', 6],
+    ['fungal_spore_floor', 1.5],
+    ['fungal_mushroom_floor', 0.4],
+    ['fungal_crystal_floor', 0.25]
+  ],
+  2: [
+    ['ember_cinder', 5],
+    ['ember_lava_crack', 1]
+  ],
+  3: [
+    ['crypt_brick', 4],
+    ['crypt_stone', 3],
+    ['crypt_bloodstone', 1]
+  ],
+  4: CRYPT_FLOOR,
+  5: [
+    ['crypt_stone', 4],
+    ['crypt_cracked', 3]
+  ],
+  14: [
+    ['ice_frozen_stone', 4],
+    ['ice_snow', 3],
+    ['ice_crystal_floor', 1]
+  ]
+};
+for (let b = 6; b <= 15; b++) if (!FLOOR_ART[b]) FLOOR_ART[b] = HELL_FLOOR;
+// The textures are drawn bright; the dungeon is lit by the lantern. A floor tile is multiplied by its
+// biome's floor colour for the light it gets (PALS fl, mf), brightened by FLOOR_K, so every biome and
+// Hell circle keeps its tint. Ember floors glow, so they're kept darker than the lava that hurts;
+// the ice of Treachery is bright already.
+const FLOOR_K = 1.75,
+  FLOOR_DIM = { 2: 0.72, 14: 0.55 };
+function floorArt(bi, n) {
+  const L = FLOOR_ART[bi];
+  if (!L || !artOf(L[0][0])) return null;
+  let tot = 0;
+  for (const [, w] of L) tot += w;
+  let r = (n * 7919) % 1;
+  for (const [k, w] of L) if ((r -= w / tot) < 0) return k;
+  return L[0][0];
+}
+// Draws a floor texture over a tile; L is the light (0..1), v whether the tile is in sight.
+function floorDraw(name, px, py, T, L, v, bi, pal) {
+  const x0 = Math.round(px),
+    y0 = Math.round(py),
+    w = Math.round(px + T) - x0,
+    h = Math.round(py + T) - y0;
+  cx.imageSmoothingEnabled = true;
+  cx.imageSmoothingQuality = 'high';
+  cx.drawImage(artFrame(name, Math.max(2, Math.ceil(T / 32))), x0, y0, w, h);
+  cx.imageSmoothingEnabled = false;
+  const k = FLOOR_K * (FLOOR_DIM[bi] || 1),
+    c = v ? [0, 1, 2].map(j => pal.fl[0][j] + (pal.fl[1][j] - pal.fl[0][j]) * L) : pal.mf;
+  cx.globalCompositeOperation = 'multiply';
+  cx.fillStyle = `rgb(${Math.min(255, c[0] * k) | 0},${Math.min(255, c[1] * k) | 0},${Math.min(255, c[2] * k) | 0})`;
+  cx.fillRect(x0, y0, w, h);
+  cx.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- attack plays ---------- */

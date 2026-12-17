@@ -73,7 +73,7 @@ fs.writeFileSync(path.join(ROOT, 'CHANGELOG.md'), log);
 console.log(`built v${ver}: index.html ${(index.length / 1024).toFixed(0)} KB, ${cfg.js.length} scripts, ${art.n} art sprites, sw ld-${ver}-${hash}, ${NOTES.length} notes`);
 
 // ---- image art: src/art/art.json lists folders of PNG strips; each becomes a sprite ----
-// Packed as a palette plus one byte per pixel (0 = clear; two bytes past 255 colours), so the game builds its canvases
+// Packed as a palette plus one byte per pixel (0 = clear, as runs; two bytes past 255 colours), so the game builds its canvases
 // at once, without waiting for images to load.
 function packArt() {
   const dir = path.join(SRC, 'art'), data = {};
@@ -94,11 +94,26 @@ function packArt() {
         if (!pal.has(k)) pal.set(k, pal.size + 1);
         ix[i] = pal.get(k);
       }
-      // one byte a pixel, or two (little-endian) for strips with more than 255 colours
-      const b = pal.size > 255 ? 2 : 1, idx = Buffer.alloc(ix.length * b);
-      ix.forEach((v, i) => (b === 2 ? idx.writeUInt16LE(v, i * 2) : (idx[i] = v)));
+      // one byte a pixel, or two (little-endian) for strips with more than 255 colours; one-byte strips
+      // store runs of clear pixels as 0 then the run length (1-255), which halves most art
+      const b = pal.size > 255 ? 2 : 1;
+      let idx;
+      if (b === 2) {
+        idx = Buffer.alloc(ix.length * 2);
+        ix.forEach((v, i) => idx.writeUInt16LE(v, i * 2));
+      } else {
+        const o = [];
+        for (let i = 0; i < ix.length; ) {
+          if (ix[i]) { o.push(ix[i++]); continue; }
+          let r = 0;
+          while (i < ix.length && !ix[i] && r < 255) { i++; r++; }
+          o.push(0, r);
+        }
+        idx = Buffer.from(o);
+      }
       const E = (G.each || {})[name] || {};
-      data[name] = { g, fw: G.frame, fh: G.frame, n: img.w / G.frame, foot: E.foot ?? G.foot, size: E.size ?? G.size, lift: E.lift ?? G.lift ?? 0, b, pal: [...pal.keys()].join(''), px: idx.toString('base64') };
+      data[name] = { g, fw: G.frame, fh: G.frame, n: img.w / G.frame, foot: E.foot ?? G.foot, size: E.size ?? G.size, lift: E.lift ?? G.lift ?? 0, b, rle: b === 1 ? 1 : 0, pal: [...pal.keys()].join(''), px: idx.toString('base64') };
+      if (E.fs) Object.assign(data[name], { fs: E.fs, ff: E.ff || E.fs.map(() => data[name].foot) });
     }
   }
   return { data, n: Object.keys(data).length };

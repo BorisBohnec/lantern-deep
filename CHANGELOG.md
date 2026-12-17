@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.4: The full art pass
+
+- All seven bosses have new art: the Bone Warden, the Mother Spore, the Forge Tyrant, the Hollow King, Cerberus, the Minotaur and Satan. They wind up and strike on their big moves: slams, charges, darkness, fire, summons and Satan’s hellfire.
+- Most monsters are redrawn in the new cleaner style: goblins, sappers, puffcaps, orc brutes, cave trolls, hellhounds, magma golems, cultists, wraiths and all the monsters of Hell and the deeper biomes.
+- Every relic and most items have new icons, on the floor, on your belt, in the side panel and in shops: flasks, vials, bombs, knives, scrolls, keys, gold, the war horn and more.
+- Chests, locked chests, kegs, braziers, altars, gravestones, candles, bones, mushrooms and crystals have new art.
+- Floors are textured: crypt stone, fungal earth, ember cinders, the throne room’s bricks, the ash and blood of Hell and the ice of Treachery, still lit by your lantern.
+
 ## Version 8.3.1: Sharper rats and bats
 
 - Rats and cave bats are redrawn as clean pixel art: crisper outlines, fewer stray pixels, clearer shapes.

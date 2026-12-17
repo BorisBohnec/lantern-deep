@@ -84,6 +84,10 @@ src/
     heroes/         one PNG strip per hero id (knight, rogue, pyro, berserker, necro, tamer): 4 frames of 32x32
     monsters/       one PNG strip per monster id (rat, bat, goblin, skel, archer, ... damned, mimic, frostfang):
                     idle, windup, attack, recovery
+    bosses/         the 7 bosses (warden, spore, tyrant, king, cerberus, minotaur, satan): 4 frames of 64x64
+    icons/          item and relic icons under their sprite names (potion, gold, coin, heart2...): 64x64
+    props/          chests, keg, brazier, altar, tomb and the decor candle, bones, mushroom, crystal: 96x96
+    terrain/        floor textures (crypt_stone, fungal_earth, hell_ashstone, ice_snow...): 32x32, opaque
 tools/build.js      the build (it also packs src/art into the page)
 docs/               these notes
 ```
@@ -221,7 +225,8 @@ feet), the drawn size in tiles and `lift` (tiles above the floor, for flyers); `
 foot, size and lift per sprite. Every PNG becomes the sprite named after its file, so
 `heroes/knight.png` replaces `SPR.knight` and `monsters/orc.png` replaces `SPR.orc` everywhere:
 the map, cages, pets and thralls, afterimages, kill shatters, the side panel and camp icons. Names
-without art still use `SPR` (only the bosses, as of 8.3).
+without art still use `SPR` (as of 8.4: the merchant and peddler, wolf and thralls, crate, boulder,
+forge, fountain, net, the fire scroll, chain and books decor, traps).
 
 - **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (alpha cut
   at 128) and one byte a pixel (two past 255 colours, so quantize packs to 255 first: it halves the
@@ -247,7 +252,28 @@ without art still use `SPR` (only the bosses, as of 8.3).
   at once as before); `hitAlly` keeps a running play; `allyBite` plays for pets and thralls. Kills of
   art monsters shatter into the art's pixels (`artShatter`).
 - **Sizes.** Monster sizes came from their old 12x12 sprites (same area, 15% bigger, as the heroes),
-  so a rat stays smaller than an orc; tune them in `art.json` `each`.
+  so a rat stays smaller than an orc; bosses got another 25% so they loom. Tune them in `art.json`
+  `each`.
+- **Uneven frames (8.4).** GPT sometimes draws the frames of one strip at different sizes. `each` can
+  carry `fs` (a drawing scale per frame) and `ff` (a feet row per frame); `artDraw` uses them, so the
+  figure keeps one size through its play. The dev repo's `prep_monsters.py --fix` works them out from
+  each frame's pixel count against the strip's median.
+- **Packing.** Strips with at most 255 colours (all of them; the prep scripts quantize) store runs of
+  clear pixels as 0 and the run length (`rle`), which halves the page's art.
+- **Bosses' moves (8.4).** `figAnim` also runs on boss specials: `summon` (any summoner), `fireFan`,
+  `warnArea` with a source (Mother Spore, Forge Tyrant, Satan's burst), the Warden's shield, the
+  Minotaur's paw and charge, the Hollow King's and Cerberus's rage and the King's darkness, and
+  Satan's patterns and imps.
+- **Icons and props (8.4).** Item and relic icons (64x64) and props (96x96) are single-frame strips;
+  on the map they are drawn like any sprite (items at 0.82 scale), in the side panel, shops and camp
+  through `icon()` (`artIcon` crops to the figure, `artBox`). Decor (`decoSprite`) uses art the same
+  way, darkened unless it gives light.
+- **Floor textures (8.4).** `FLOOR_ART` in `render/art.js` gives each biome (`bioNow()`) a weighted
+  list of textures; `floorArt(bi, noise)` picks one per tile and `floorDraw` paints it, then multiplies
+  it by the biome's floor colour for the light the tile gets (`PALS[bi].fl` from dark to lit, `mf`
+  when only remembered) times `FLOOR_K`, so every biome and Hell circle keeps its tint and the lantern
+  still lights the room. `FLOOR_DIM` darkens glowing or bright sets (ember, ice). Special floor styles
+  (`fstyle`) still draw on top; walls, lava and water stay drawn in code.
 - **Adding art.** Drop the PNG in a group's folder (or add a group to `art.json`), rebuild. A strip
   must be exactly `frame` px tall and a whole number of frames wide; the build stops otherwise.
   Boris's original packs (source sheets, previews, the scripts that cleaned them) are in the dev

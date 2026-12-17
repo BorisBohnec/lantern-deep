@@ -48,6 +48,21 @@ function sprite(name) {
 const decoCache = {};
 function decoSprite(name) {
   if (decoCache[name]) return decoCache[name];
+  if (artOf(name)) {
+    // art decor: the first frame cropped to the figure, darkened like the 8x8 decor unless it gives light
+    const [bx, by, bs] = artBox(artOf(name)),
+      f = artFrame(name, 2),
+      c = document.createElement('canvas');
+    c.width = c.height = bs * 2;
+    const x = c.getContext('2d');
+    x.drawImage(f, bx * 2, by * 2, bs * 2, bs * 2, 0, 0, bs * 2, bs * 2);
+    if (name !== 'candle' && name !== 'crystal') {
+      x.globalCompositeOperation = 'source-atop';
+      x.fillStyle = 'rgba(0,0,0,.38)';
+      x.fillRect(0, 0, c.width, c.height);
+    }
+    return (decoCache[name] = c);
+  }
   const rows = SPR[name] || SPR.bones,
     N = rows.length,
     c = document.createElement('canvas');

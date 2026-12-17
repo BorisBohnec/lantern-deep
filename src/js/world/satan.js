@@ -216,6 +216,7 @@ function satanDown(m) {
   }, 1600);
 }
 function pitImps(m) {
+  figAnim(m, m.t);
   let n = 0;
   const k = m.down ? 2 : 1;
   for (let t = 0; t < 120 && n < k; t++) {
@@ -322,6 +323,7 @@ function satanAct(m, d) {
     const opts = pool.filter(k => k !== m.lastPat);
     const k = pick(opts.length ? opts : pool);
     m.lastPat = k;
+    figAnim(m, m.t);
     snd('b_satanCast', m.x, m.y);
     log(PAT[k](), 'bad');
   };
