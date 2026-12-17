@@ -82,7 +82,8 @@ src/
   art/
     art.json        the image art groups (folder, frame size, foot row, drawn size in tiles, frame names)
     heroes/         one PNG strip per hero id (knight, rogue, pyro, berserker, necro, tamer): 4 frames of 32x32
-    monsters/       one PNG strip per monster id (rat, bat, goblin, skel, archer, ...): idle, windup, attack, recovery
+    monsters/       one PNG strip per monster id (rat, bat, goblin, skel, archer, ... damned, mimic, frostfang):
+                    idle, windup, attack, recovery
 tools/build.js      the build (it also packs src/art into the page)
 docs/               these notes
 ```
@@ -220,7 +221,7 @@ feet), the drawn size in tiles and `lift` (tiles above the floor, for flyers); `
 foot, size and lift per sprite. Every PNG becomes the sprite named after its file, so
 `heroes/knight.png` replaces `SPR.knight` and `monsters/orc.png` replaces `SPR.orc` everywhere:
 the map, cages, pets and thralls, afterimages, kill shatters, the side panel and camp icons. Names
-without art still use `SPR` (bosses and the Hell and biome monsters, as of 8.2).
+without art still use `SPR` (only the bosses, as of 8.3).
 
 - **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (alpha cut
   at 128) and one byte a pixel (two past 255 colours, so quantize packs to 255 first: it halves the

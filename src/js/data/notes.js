@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '8.3',
+    t: 'Hell gets a new look',
+    l: [
+      'Fifteen more monsters have new pixel art. In Hell: damned souls, shades, gluttons, hoarders, furies, heretics, centaur archers and deceivers. In the deeper biomes: ash cats, harpies, gorgers, cinder boars, frostfangs and frozen traitors. And the mimic, which now opens into a real toothy chest.',
+      'They animate when they attack like the rest: centaur archers loose their arrows and gluttons hurl their bile on the attack frame.',
+      'Damned souls, shades and frozen traitors hover above the floor.',
+      'Only the bosses keep their old look now.'
+    ]
+  },
+  {
     v: '8.2',
     t: 'New monsters',
     l: [
