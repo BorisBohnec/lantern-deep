@@ -16,7 +16,7 @@
     "each": {
       "archer": { "size": 1.49, "foot": 22 },
       "ashcat": { "size": 1.02 },
-      "bat": { "size": 1.29, "foot": 31, "lift": 0.21 },
+      "bat": { "size": 1.04, "lift": 0.21 },
       "boar": { "size": 1.0 },
       "centaur": { "size": 1.21 },
       "cultist": { "size": 1.4 },
@@ -38,7 +38,7 @@
       "mimic": { "size": 1.38 },
       "orc": { "size": 1.29 },
       "puffcap": { "size": 1.55, "foot": 31 },
-      "rat": { "size": 1.08, "foot": 31 },
+      "rat": { "size": 1.15 },
       "sapper": { "size": 1.41 },
       "shade": { "size": 1.19, "lift": 0.12 },
       "skel": { "size": 1.55, "foot": 22 },

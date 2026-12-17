@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.3.1: Sharper rats and bats
+
+- Rats and cave bats are redrawn as clean pixel art: crisper outlines, fewer stray pixels, clearer shapes.
+- Bats still hover above the floor.
+
 ## Version 8.3: Hell gets a new look
 
 - Fifteen more monsters have new pixel art. In Hell: damned souls, shades, gluttons, hoarders, furies, heretics, centaur archers and deceivers. In the deeper biomes: ash cats, harpies, gorgers, cinder boars, frostfangs and frozen traitors. And the mimic, which now opens into a real toothy chest.

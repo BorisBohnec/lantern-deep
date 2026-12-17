@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '8.3.1',
+    t: 'Sharper rats and bats',
+    l: [
+      'Rats and cave bats are redrawn as clean pixel art: crisper outlines, fewer stray pixels, clearer shapes.',
+      'Bats still hover above the floor.'
+    ]
+  },
+  {
     v: '8.3',
     t: 'Hell gets a new look',
     l: [
