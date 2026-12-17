@@ -87,7 +87,8 @@ src/
     bosses/         the 7 bosses (warden, spore, tyrant, king, cerberus, minotaur, satan): 4 frames of 64x64
     icons/          item and relic icons under their sprite names (potion, gold, coin, heart2...): 64x64
     props/          chests, keg, brazier, altar, tomb and the decor candle, bones, mushroom, crystal: 96x96
-    terrain/        floor textures (crypt_stone, fungal_earth, hell_ashstone, ice_snow...): 32x32, opaque
+    terrain/        floor textures (crypt_stone, fungal_earth, hell_ashstone, ice_snow...) and wall_stone: 32x32
+    liquids/        lava and water: 28x28 (their dark frame cut off, so pools read as one surface)
 tools/build.js      the build (it also packs src/art into the page)
 docs/               these notes
 ```
@@ -225,8 +226,7 @@ feet), the drawn size in tiles and `lift` (tiles above the floor, for flyers); `
 foot, size and lift per sprite. Every PNG becomes the sprite named after its file, so
 `heroes/knight.png` replaces `SPR.knight` and `monsters/orc.png` replaces `SPR.orc` everywhere:
 the map, cages, pets and thralls, afterimages, kill shatters, the side panel and camp icons. Names
-without art still use `SPR` (as of 8.4: the merchant and peddler, wolf and thralls, crate, boulder,
-forge, fountain, net, the fire scroll, chain and books decor, traps).
+without art still use `SPR` (as of 8.5: the wolf and thralls, the chain and books decor, traps).
 
 - **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (alpha cut
   at 128) and one byte a pixel (two past 255 colours, so quantize packs to 255 first: it halves the
@@ -273,7 +273,13 @@ forge, fountain, net, the fire scroll, chain and books decor, traps).
   it by the biome's floor colour for the light the tile gets (`PALS[bi].fl` from dark to lit, `mf`
   when only remembered) times `FLOOR_K`, so every biome and Hell circle keeps its tint and the lantern
   still lights the room. `FLOOR_DIM` darkens glowing or bright sets (ember, ice). Special floor styles
-  (`fstyle`) still draw on top; walls, lava and water stay drawn in code.
+  (`fstyle`) still draw on top.
+- **Walls, lava and water (8.5).** `texDraw(name, px, py, T, colour, k)` paints a texture on whole
+  pixels and multiplies it by a colour; floors, walls and liquids all go through it. `wallDraw` uses
+  `wall_stone` multiplied by the biome's wall colours (`PALS[bi].wa`, `mw`, `WALL_K`) and darkens the
+  face above a floor; cracked walls still get their drawn crack. `lavaDraw` multiplies the lava by a
+  warm colour that pulses with the old sine; `waterDraw` lights the water by the lantern and keeps
+  the shimmer lines. Each falls back to the drawn tile when its art is missing.
 - **Adding art.** Drop the PNG in a group's folder (or add a group to `art.json`), rebuild. A strip
   must be exactly `frame` px tall and a whole number of frames wide; the build stops otherwise.
   Boris's original packs (source sheets, previews, the scripts that cleaned them) are in the dev

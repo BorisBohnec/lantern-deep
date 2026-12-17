@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '8.5',
+    t: 'Last of the art',
+    l: [
+      'The merchant and the peddler have new art, and so do skeletons, skeleton archers, bone lancers, slimes, cave spiders, fire imps and sporelings, redrawn to match the rest.',
+      'Crates, boulders, anvils, fountains (full and dry), the weighted net and the fire scroll have new art.',
+      'Walls are built of stone blocks tinted for each area, and lava and water have real textures: the lava still glows and pulses, the water is lit by your lantern.'
+    ]
+  },
+  {
     v: '8.4',
     t: 'The full art pass',
     l: [

@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.5: Last of the art
+
+- The merchant and the peddler have new art, and so do skeletons, skeleton archers, bone lancers, slimes, cave spiders, fire imps and sporelings, redrawn to match the rest.
+- Crates, boulders, anvils, fountains (full and dry), the weighted net and the fire scroll have new art.
+- Walls are built of stone blocks tinted for each area, and lava and water have real textures: the lava still glows and pulses, the water is lit by your lantern.
+
 ## Version 8.4: The full art pass
 
 - All seven bosses have new art: the Bone Warden, the Mother Spore, the Forge Tyrant, the Hollow King, Cerberus, the Minotaur and Satan. They wind up and strike on their big moves: slams, charges, darkness, fire, summons and Satan’s hellfire.

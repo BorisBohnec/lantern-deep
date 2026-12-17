@@ -221,22 +221,54 @@ function floorArt(bi, n) {
   for (const [k, w] of L) if ((r -= w / tot) < 0) return k;
   return L[0][0];
 }
-// Draws a floor texture over a tile; L is the light (0..1), v whether the tile is in sight.
-function floorDraw(name, px, py, T, L, v, bi, pal) {
+// Paints a texture over a tile (whole pixels, so tiles meet without seams) and multiplies it by the
+// colour c ([r, g, b], times k), which is how textures take the light and the biome's tint.
+// Returns the tile's whole-pixel box.
+function texDraw(name, px, py, T, c, k) {
   const x0 = Math.round(px),
     y0 = Math.round(py),
     w = Math.round(px + T) - x0,
     h = Math.round(py + T) - y0;
   cx.imageSmoothingEnabled = true;
   cx.imageSmoothingQuality = 'high';
-  cx.drawImage(artFrame(name, Math.max(2, Math.ceil(T / 32))), x0, y0, w, h);
+  cx.drawImage(artFrame(name, Math.max(2, Math.ceil(T / artOf(name).fh))), x0, y0, w, h);
   cx.imageSmoothingEnabled = false;
-  const k = FLOOR_K * (FLOOR_DIM[bi] || 1),
-    c = v ? [0, 1, 2].map(j => pal.fl[0][j] + (pal.fl[1][j] - pal.fl[0][j]) * L) : pal.mf;
   cx.globalCompositeOperation = 'multiply';
   cx.fillStyle = `rgb(${Math.min(255, c[0] * k) | 0},${Math.min(255, c[1] * k) | 0},${Math.min(255, c[2] * k) | 0})`;
   cx.fillRect(x0, y0, w, h);
   cx.globalCompositeOperation = 'source-over';
+  return [x0, y0, w, h];
+}
+const lerp3 = (a, b, t) => [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * t);
+// Draws a floor texture over a tile; L is the light (0..1), v whether the tile is in sight.
+function floorDraw(name, px, py, T, L, v, bi, pal) {
+  texDraw(name, px, py, T, v ? lerp3(pal.fl[0], pal.fl[1], L) : pal.mf, FLOOR_K * (FLOOR_DIM[bi] || 1));
+}
+// Walls (8.4.1): the stone wall texture lit and tinted by the biome's wall colours; the face above a
+// floor is darker, as the drawn walls had it. Returns false when there is no wall art.
+const WALL_K = 1.6;
+function wallDraw(px, py, T, L, v, n, pal, face) {
+  if (!artOf('wall_stone')) return false;
+  const [x0, y0, w, h] = texDraw('wall_stone', px, py, T, v ? lerp3(pal.wa[0], pal.wa[1], L * (0.88 + n * 0.12)) : pal.mw, WALL_K);
+  if (face) {
+    const f = Math.round(h * 0.62);
+    cx.fillStyle = 'rgba(6,4,10,.42)';
+    cx.fillRect(x0, y0 + f, w, h - f);
+    cx.fillStyle = 'rgba(0,0,0,.35)';
+    cx.fillRect(x0, y0 + f, w, Math.max(1, T >> 4));
+  }
+  return true;
+}
+// Lava and water (8.4.1): their textures, lava always glowing and pulsing, water lit by the lantern.
+function lavaDraw(px, py, T, v, w) {
+  if (!artOf('lava')) return false;
+  texDraw('lava', px, py, T, v ? lerp3([200, 120, 80], [255, 236, 200], w) : [92, 50, 36], 1);
+  return true;
+}
+function waterDraw(px, py, T, L, v, w) {
+  if (!artOf('water')) return false;
+  texDraw('water', px, py, T, v ? lerp3([60, 90, 130], [235, 250, 255], L * (0.65 + w * 0.35)) : [44, 56, 80], 1);
+  return true;
 }
 
 /* ---------- attack plays ---------- */
