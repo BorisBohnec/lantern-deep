@@ -677,6 +677,9 @@ const packMul = () => {
   return Math.min(1, w + (P.perks.packtac ? 0.1 : 0));
 };
 const rageCap = () => (P.perks.fury ? 15 : 10);
+// The berserker's sprite turns redder at 5, 10 and 15 rage.
+const rageLook = () =>
+  P.cls !== 'berserker' ? '' : P.rage >= 15 ? '+r3' : P.rage >= 10 ? '+r2' : P.rage >= 5 ? '+r1' : '';
 const noTameK = k => !!((RUN.noTame && RUN.noTame[k]) || (RUN.banned && RUN.banned[k]));
 const PERKS = [
   {

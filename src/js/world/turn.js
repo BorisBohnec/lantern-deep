@@ -165,13 +165,17 @@ function worldTurn() {
   }
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
-  // Guard holds while a foe is in sight and for 5 turns after, then drains 1 a turn.
-  // Iron stance's bonus turns (RUN.extraT) count neither this nor your cooldowns.
+  // The Riposte meter (Guard) holds while you fight or see an awake foe, and for guardIdle() turns
+  // after; then it drains 1 a turn. A full meter never drains. Iron stance's bonus turns
+  // (RUN.extraT) count neither this nor your cooldowns.
   if (!RUN.extraT) {
-    if (RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]))
+    if (
+      (P.fightT ?? -9) >= RUN.turn - 1 ||
+      RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+    )
       P.gIdle = 0;
     else P.gIdle = (P.gIdle | 0) + 1;
-    if (P.guard > 0 && P.gIdle > (TUNE('guardIdle') ?? 5))
+    if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
       P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   }
   P.cds = P.cds || [0, 0];
@@ -272,6 +276,8 @@ function worldTurn() {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
+    if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
+      sleepTick(m);
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -366,6 +372,7 @@ function worldTurn() {
     }
     m.lastD = man(m, P);
   }
+  RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
   if (RUN.active) specialTurn();
   if (RUN.active && RUN.hell) hellTurn();
@@ -427,6 +434,7 @@ function act(dx, dy) {
   const nx = P.x + dx,
     ny = P.y + dy;
   const m = monAt(nx, ny);
+  RUN.noise = m ? 'fight' : 'move';
   if (m) {
     attackMon(m, dx, dy);
     endTurn();

@@ -54,7 +54,7 @@ function showHover() {
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? ' Asleep.' : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${m.stun ? ' Stunned.' : m.sres > 0 ? ' Resisting stuns for now.' : ''}${m.burn ? ' Burning.' : ''}${m.poison ? ' Poisoned.' : ''}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${m.stun ? ' Stunned.' : m.sres > 0 ? ' Resisting stuns for now.' : ''}${m.burn ? ' Burning.' : ''}${m.poison ? ' Poisoned.' : ''}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -299,17 +299,31 @@ function renderUI() {
       cap = guardCap(),
       gb = $('#guardBar');
     $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
+    $('#guardTxt').textContent =
+      g >= cap ? `Riposte ready: next hit +${g + 5 * relN('gauntlet')}` : `Riposte ${g} / ${cap}`;
     gb.title =
       g >= cap
-        ? `Guard full: your next hit is a Riposte for +${g + 5 * relN('gauntlet')}.`
-        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.`;
+        ? `Riposte ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
+        : `Riposte meter ${g} / ${cap}. Damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
+    // Berserker: rage as its own bar.
+    const rb = $('#rageBar'),
+      bz = P.cls === 'berserker',
+      rg = P.rage | 0,
+      rcap = rageCap();
+    rb.hidden = !bz;
+    if (bz) {
+      $('#rageFill').style.width = clamp((100 * rg) / rcap, 0, 100) + '%';
+      $('#rageTxt').textContent = `Rage +${rg} attack${rg >= rcap ? ' (max)' : ''}`;
+      rb.title = `Rage ${rg} / ${rcap}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn. You turn redder at 5, 10 and 15.`;
+      rb.classList.toggle('max', rg >= rcap);
+    }
   }
   // Stats as an icon grid; the name is in the tooltip.
   const stats = [
     ['Attack', atkP(), 'sword'],
     ['Defense', defP(), 'shield'],
-    ['Critical chance', pct(critP()), 'eye'],
+    ['Critical chance', pct(critP()), 'crit'],
     ['Dodge chance', pct(dodgeP()), 'feather']
   ];
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
@@ -387,7 +401,6 @@ function renderUI() {
   if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
   if (P.howl > RUN.turn) st.push(`<span class="tag">Howl ${P.howl - RUN.turn}</span>`);
   if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) st.push(`<span class="tag warn">Stuck in mud</span>`);
-  if (P.cls === 'berserker' && P.rage > 0) st.push(`<span class="tag warn">Rage +${P.rage}</span>`);
   if (P.oil > 0) st.push(`<span class="tag">Fire oil ${P.oil}</span>`);
   if (P.poison) st.push(`<span class="tag warn">Poisoned, ${P.poison} turn${P.poison > 1 ? 's' : ''}</span>`);
   if (P.burn) st.push(`<span class="tag warn">Burning, ${P.burn} turn${P.burn > 1 ? 's' : ''}</span>`);
@@ -454,6 +467,8 @@ function renderMobile() {
   $('#mxpF').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#mgdF').style.width = clamp((100 * (P.guard || 0)) / guardCap(), 0, 100) + '%';
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
+  $('#mrage').hidden = P.cls !== 'berserker';
+  if (P.cls === 'berserker') $('#mrageF').style.width = clamp((100 * (P.rage | 0)) / rageCap(), 0, 100) + '%';
   const l = [
     `<span>Level <b>${P.lvl}</b></span>`,
     `<span>Attack <b>${atkP()}</b></span>`,

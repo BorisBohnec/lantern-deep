@@ -472,6 +472,28 @@ Object.assign(SPR, {
   'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
 const rc = (n, map) => SPR[n].map(r => r.replace(/./g, c => map[c] || c));
+// Critical chance icon: an impact burst (7.8; the eye read as sight).
+SPR.crit = [
+  '....r......',
+  '....rr...r.',
+  '.r..rqr.rr.',
+  '..rrqoqrr..',
+  '...qoyyoq..',
+  'rrqoywwyoqr',
+  '..qoyyyyq..',
+  '.rrqooqqrr.',
+  '.r..rq.rr..',
+  '....r...r..',
+  '...........'
+];
+// Berserker rage looks: at 5 rage flushed skin, at 10 red skin, hair and eyes, at 15 bright red hair,
+// glowing eyes and a brighter tunic.
+Object.assign(PAL, { F: '#ec8a6c', H: '#d4533e', Q: '#ff3b24' });
+Object.assign(SPR, {
+  'berserker+r1': rc('berserker', { s: 'F' }),
+  'berserker+r2': rc('berserker', { s: 'H', o: 'r', k: 'r' }),
+  'berserker+r3': rc('berserker', { s: 'H', o: 'Q', k: 'y', R: 'r' })
+});
 Object.assign(SPR, {
   'lancer': [
     '..........x.',

@@ -379,7 +379,7 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   spr(
-    isP ? P.cls + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
+    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
@@ -468,9 +468,23 @@ function ent(e, t) {
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
     cx.fillRect(bx, by, w * Math.max(0, e.hp / e.mhp), h);
   }
-  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep'))
-    txt('z', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 420 + e.x) * 2), '#c9bcc4', fs);
-  else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
+  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
+    const sl = e.slp | 0;
+    txt(
+      'z',
+      px + TS * 0.86,
+      py + TS * 0.12 + (reduced || sl ? 0 : Math.sin(t / 420 + e.x) * 2),
+      sl >= 2 ? '#ff8a3d' : sl ? '#ffd166' : '#c9bcc4',
+      fs
+    );
+    // Stirring: one pip per sleep level (it wakes at 3).
+    for (let k = 0; k < sl; k++) {
+      cx.fillStyle = '#0a0610';
+      cx.fillRect(px + TS * (0.06 + k * 0.13) - 1, py + TS * 0.04 - 1, TS * 0.1 + 2, TS * 0.1 + 2);
+      cx.fillStyle = sl >= 2 ? '#ff8a3d' : '#ffd166';
+      cx.fillRect(px + TS * (0.06 + k * 0.13), py + TS * 0.04, TS * 0.1, TS * 0.1);
+    }
+  } else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
   if (e.foc && P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet)) {
     const cxm = px + TS / 2,
       cym = py + TS / 2,

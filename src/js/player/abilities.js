@@ -195,6 +195,8 @@ function finishCast(slot, id) {
     renderUI();
     return;
   }
+  // An ability that takes a turn is loud; free ones (Shadowstep, Snare...) are not.
+  RUN.noise = 'fight';
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
 }

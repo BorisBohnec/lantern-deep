@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '7.8',
+    t: 'Let Sleeping Foes Lie',
+    l: [
+      '<b>Sleep levels</b>: sleeping foes no longer always wake when you get within 2 tiles. Moving close (+2 within 2 tiles, +1 within 4) or fighting nearby (+3 within 3, +2 within 6) stirs them; at 3 they wake. Every quiet turn (waiting, resting, using an item) lets them settle by 1. Step in, wait a turn or two, and you can strike them asleep. Rogues move 1 quieter. The z over a sleeper turns yellow, then orange, with a pip per level.',
+      '<b>Riposte meter</b>: now a labelled bar (Riposte 12 / 20, gold when ready). A full meter never drains. Otherwise it holds for 10 turns after the last fight with no enemy in sight, then drains 1 a turn. Any hit you take, dodge or deal counts as fighting, so archers shooting from the dark no longer drain it.',
+      '<b>Berserker</b>: rage has its own red bar under the Riposte bar, and the berserker turns redder at 5, 10 and 15 rage.',
+      'The critical chance stat has a new icon (an impact burst) so it no longer looks like sight.',
+      'A powder keg pushed over a flame vent no longer jams it; the vent keeps working and lights the keg if it fires. Crates still jam vents.'
+    ]
+  },
+  {
     v: '7.7.2',
     t: 'Heavier sounds',
     l: [

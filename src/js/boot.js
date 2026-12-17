@@ -74,6 +74,7 @@ if (TESTMODE)
     RELICST: () => RELICS,
     abilsT: () => pAbs().map(id => ABIL[id]),
     walkMsT: () => [walkMs(), holdMs()],
+    rageLookT: () => rageLook(),
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

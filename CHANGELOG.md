@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 7.8: Let Sleeping Foes Lie
+
+- **Sleep levels**: sleeping foes no longer always wake when you get within 2 tiles. Moving close (+2 within 2 tiles, +1 within 4) or fighting nearby (+3 within 3, +2 within 6) stirs them; at 3 they wake. Every quiet turn (waiting, resting, using an item) lets them settle by 1. Step in, wait a turn or two, and you can strike them asleep. Rogues move 1 quieter. The z over a sleeper turns yellow, then orange, with a pip per level.
+- **Riposte meter**: now a labelled bar (Riposte 12 / 20, gold when ready). A full meter never drains. Otherwise it holds for 10 turns after the last fight with no enemy in sight, then drains 1 a turn. Any hit you take, dodge or deal counts as fighting, so archers shooting from the dark no longer drain it.
+- **Berserker**: rage has its own red bar under the Riposte bar, and the berserker turns redder at 5, 10 and 15 rage.
+- The critical chance stat has a new icon (an impact burst) so it no longer looks like sight.
+- A powder keg pushed over a flame vent no longer jams it; the vent keeps working and lights the keg if it fires. Crates still jam vents.
+
 ## Version 7.7.2: Heavier sounds
 
 - Iron stance rings like struck iron: a heavy clang with a deep, long ring under it.

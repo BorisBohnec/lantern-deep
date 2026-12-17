@@ -2457,6 +2457,45 @@ button:hover:not(:disabled) {
   position: relative;
   z-index: 1;
 }
+
+/* 7.8: the Riposte meter is a labelled bar again; the berserker gets a rage bar under it. */
+.bar.guard,
+.bar.rage {
+  height: 18px;
+  margin-top: 0;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+}
+.bar.guard b,
+.bar.rage b {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+.bar.guard.full {
+  border-color: #ffd166;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.6);
+}
+.bar.rage span {
+  background: linear-gradient(#ff7a5a, #b8241c);
+}
+.bar.rage.max {
+  border-color: #ff5a3a;
+  box-shadow: 0 0 8px rgba(255, 90, 58, 0.55);
+}
+.mrage {
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: #2a1f2f;
+  overflow: hidden;
+}
+.mrage span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ff7a5a, #b8241c);
+}
 </style>
 </head>
 <body>
@@ -2471,7 +2510,7 @@ button:hover:not(:disabled) {
 <button id="helpBtn" type="button">Help</button>
 <button id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.3-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 </header>
-<div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Guard: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
+<div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
 <div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
 <div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
 <div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
@@ -2492,7 +2531,8 @@ button:hover:not(:disabled) {
 </div>
 <div class="hero"><img id="portrait" alt=""><div class="hn"><div class="px" id="heroName">Knight</div><div class="mute" id="heroLvl">Level 1</div></div><span id="abP" class="psvi" tabindex="0" role="img" aria-label="Passive"></span></div>
 <div class="bar hp"><span id="hpFill"></span><b id="hpTxt"></b></div>
-<div class="bar guard" id="guardBar"><span id="guardFill"></span></div>
+<div class="bar guard" id="guardBar"><span id="guardFill"></span><b id="guardTxt"></b></div>
+<div class="bar rage" id="rageBar" hidden><span id="rageFill"></span><b id="rageTxt"></b></div>
 <div class="bar xp"><span id="xpFill"></span><b id="xpTxt"></b></div>
 <dl class="stats" id="stats"></dl>
 <div class="abils"><button id="ab0" class="abil" type="button"></button><button id="ab1" class="abil" type="button"></button></div>
@@ -3067,6 +3107,28 @@ Object.assign(SPR, {
   'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
 const rc = (n, map) => SPR[n].map(r => r.replace(/./g, c => map[c] || c));
+// Critical chance icon: an impact burst (7.8; the eye read as sight).
+SPR.crit = [
+  '....r......',
+  '....rr...r.',
+  '.r..rqr.rr.',
+  '..rrqoqrr..',
+  '...qoyyoq..',
+  'rrqoywwyoqr',
+  '..qoyyyyq..',
+  '.rrqooqqrr.',
+  '.r..rq.rr..',
+  '....r...r..',
+  '...........'
+];
+// Berserker rage looks: at 5 rage flushed skin, at 10 red skin, hair and eyes, at 15 bright red hair,
+// glowing eyes and a brighter tunic.
+Object.assign(PAL, { F: '#ec8a6c', H: '#d4533e', Q: '#ff3b24' });
+Object.assign(SPR, {
+  'berserker+r1': rc('berserker', { s: 'F' }),
+  'berserker+r2': rc('berserker', { s: 'H', o: 'r', k: 'r' }),
+  'berserker+r3': rc('berserker', { s: 'H', o: 'Q', k: 'y', R: 'r' })
+});
 Object.assign(SPR, {
   'lancer': [
     '..........x.',
@@ -4579,6 +4641,9 @@ const packMul = () => {
   return Math.min(1, w + (P.perks.packtac ? 0.1 : 0));
 };
 const rageCap = () => (P.perks.fury ? 15 : 10);
+// The berserker's sprite turns redder at 5, 10 and 15 rage.
+const rageLook = () =>
+  P.cls !== 'berserker' ? '' : P.rage >= 15 ? '+r3' : P.rage >= 10 ? '+r2' : P.rage >= 5 ? '+r1' : '';
 const noTameK = k => !!((RUN.noTame && RUN.noTame[k]) || (RUN.banned && RUN.banned[k]));
 const PERKS = [
   {
@@ -9228,7 +9293,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '7.7.2';
+const GAMEVER = '7.8';
 function freshMeta() {
   return {
     v: 2,
@@ -13310,6 +13375,7 @@ function bump(e, dx, dy) {
 const guardCap = () => TUNE('guardCap') ?? 20;
 function addGuard(n) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
+  P.fightT = RUN.turn;
   const cap = guardCap(),
     was = P.guard || 0;
   if (was >= cap) return;
@@ -13348,6 +13414,8 @@ function causeOf(src) {
   return `Slain by ${nm(src)}`;
 }
 // Being hurt this turn: +1 rage (once a turn).
+// Turns the Riposte meter waits, out of a fight, before it drains.
+const guardIdle = () => TUNE('guardIdle') ?? 10;
 function rageHurt() {
   P.rageAct = RUN.turn;
   if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
@@ -13360,6 +13428,7 @@ function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
+  if (real) P.fightT = RUN.turn;
   if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
     snd('block');
     addFloat(P.x, P.y, 'block!', '#c9ccd6');
@@ -13549,6 +13618,7 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  P.fightT = RUN.turn;
   if (m.inv) {
     m._flash = fxT();
     addFloat(m.x, m.y, 'sealed', '#c08cff');
@@ -14425,6 +14495,31 @@ function noticeP(m) {
       if (vis[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
     }
 }
+// Sleep level (7.8): noise near a sleeper raises it, a quiet turn lowers it by 1; at SLEEP_WAKE it wakes.
+// Moving: +2 within 2 tiles, +1 within 4 (rogues 1 less). Fighting (any hit you deal or take, or an
+// ability or thrown item that takes a turn): +3 within 3, +2 within 6. Beyond 2 tiles it must have
+// line of sight to hear you. Waiting a turn or two lets you sneak up and strike it asleep.
+const SLEEP_WAKE = 3;
+function sleepNoise(m) {
+  const d = cheb(m, P);
+  if (d > 2 && !los(m.x, m.y, P.x, P.y)) return 0;
+  if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
+  if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
+  return 0;
+}
+function sleepTick(m) {
+  const n = sleepNoise(m);
+  if (n > 0) {
+    m.slp = (m.slp | 0) + n;
+    if (m.slp >= SLEEP_WAKE) {
+      m.slp = 0;
+      m.st = 'guard';
+      noticeP(m);
+      return;
+    }
+    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+  } else if (m.slp > 0) m.slp--;
+}
 function giveUp(m) {
   m.awake = 0;
   m.ai = 'return';
@@ -14438,13 +14533,8 @@ function giveUp(m) {
 function calmAct(m, B, d) {
   const st = m.st || 'sleep';
   if (st === 'statue') return;
-  if (st === 'sleep') {
-    if (d <= 2 || (d <= 6 && seesP(m, d) && R() < (P.cls === 'rogue' ? 0.12 : 0.25))) {
-      m.st = 'guard';
-      noticeP(m);
-    }
-    return;
-  }
+  // Sleepers wake through their sleep level (sleepTick), not here.
+  if (st === 'sleep') return;
   if (seesP(m, d) && d <= sightR()) {
     noticeP(m);
     return;
@@ -15238,13 +15328,17 @@ function worldTurn() {
   }
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
-  // Guard holds while a foe is in sight and for 5 turns after, then drains 1 a turn.
-  // Iron stance's bonus turns (RUN.extraT) count neither this nor your cooldowns.
+  // The Riposte meter (Guard) holds while you fight or see an awake foe, and for guardIdle() turns
+  // after; then it drains 1 a turn. A full meter never drains. Iron stance's bonus turns
+  // (RUN.extraT) count neither this nor your cooldowns.
   if (!RUN.extraT) {
-    if (RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]))
+    if (
+      (P.fightT ?? -9) >= RUN.turn - 1 ||
+      RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+    )
       P.gIdle = 0;
     else P.gIdle = (P.gIdle | 0) + 1;
-    if (P.guard > 0 && P.gIdle > (TUNE('guardIdle') ?? 5))
+    if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
       P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   }
   P.cds = P.cds || [0, 0];
@@ -15345,6 +15439,8 @@ function worldTurn() {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
+    if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
+      sleepTick(m);
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -15439,6 +15535,7 @@ function worldTurn() {
     }
     m.lastD = man(m, P);
   }
+  RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
   if (RUN.active) specialTurn();
   if (RUN.active && RUN.hell) hellTurn();
@@ -15500,6 +15597,7 @@ function act(dx, dy) {
   const nx = P.x + dx,
     ny = P.y + dy;
   const m = monAt(nx, ny);
+  RUN.noise = m ? 'fight' : 'move';
   if (m) {
     attackMon(m, dx, dy);
     endTurn();
@@ -16042,11 +16140,14 @@ function pushObj(o, dx, dy) {
       smashObj(o, true);
       log('The crate crushes the spike trap flat.', 'good');
     } else {
-      const vs = (RUN.special || []).find(q => q.k === 'vent' && q.vents.indexOf(I(bx, by)) >= 0);
+      // Only a crate jams a flame vent; a keg rolls over it and the vent keeps working (and lights the
+      // keg if it fires while the keg sits there).
+      const vs =
+        o.k === 'crate' && (RUN.special || []).find(q => q.k === 'vent' && q.vents.indexOf(I(bx, by)) >= 0);
       if (vs) {
         vs.vents.splice(vs.vents.indexOf(I(bx, by)), 1);
         fstyle[I(bx, by)] = 0;
-        log(`The ${o.k === 'keg' ? 'keg' : 'crate'} jams the vent shut.`, 'good');
+        log('The crate jams the vent shut.', 'good');
       } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info');
     }
   }
@@ -16414,6 +16515,8 @@ function finishCast(slot, id) {
     renderUI();
     return;
   }
+  // An ability that takes a turn is loud; free ones (Shadowstep, Snare...) are not.
+  RUN.noise = 'fight';
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
 }
@@ -18367,6 +18470,7 @@ function usePack(k) {
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
   fxStart();
+  RUN.noise = 'fight';
   if (k === 'bomb') snd('fireball', null, null, { now: 1, vol: 0.6, pitch: 1.3 });
   else snd('miss', null, null, { now: 1, pitch: k === 'net' ? 0.8 : 1.2 });
   tutEv('belt');
@@ -19078,6 +19182,17 @@ function acceptAltar() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '7.8',
+    t: 'Let Sleeping Foes Lie',
+    l: [
+      '<b>Sleep levels</b>: sleeping foes no longer always wake when you get within 2 tiles. Moving close (+2 within 2 tiles, +1 within 4) or fighting nearby (+3 within 3, +2 within 6) stirs them; at 3 they wake. Every quiet turn (waiting, resting, using an item) lets them settle by 1. Step in, wait a turn or two, and you can strike them asleep. Rogues move 1 quieter. The z over a sleeper turns yellow, then orange, with a pip per level.',
+      '<b>Riposte meter</b>: now a labelled bar (Riposte 12 / 20, gold when ready). A full meter never drains. Otherwise it holds for 10 turns after the last fight with no enemy in sight, then drains 1 a turn. Any hit you take, dodge or deal counts as fighting, so archers shooting from the dark no longer drain it.',
+      '<b>Berserker</b>: rage has its own red bar under the Riposte bar, and the berserker turns redder at 5, 10 and 15 rage.',
+      'The critical chance stat has a new icon (an impact burst) so it no longer looks like sight.',
+      'A powder keg pushed over a flame vent no longer jams it; the vent keeps working and lights the keg if it fires. Crates still jam vents.'
+    ]
+  },
+  {
     v: '7.7.2',
     t: 'Heavier sounds',
     l: [
@@ -19673,9 +19788,9 @@ function openHelp() {
 <p>Ten floors to the Hollow King. A guardian seals the stairs at the end of each region: beat it for a relic. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
 <h3>Monsters</h3>
-<p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
+<p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
-<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you avoid from enemy attacks fills the blue Guard bar; at 20 your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.</p>
+<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -20071,7 +20186,7 @@ function showHover() {
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? ' Asleep.' : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${m.stun ? ' Stunned.' : m.sres > 0 ? ' Resisting stuns for now.' : ''}${m.burn ? ' Burning.' : ''}${m.poison ? ' Poisoned.' : ''}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${m.stun ? ' Stunned.' : m.sres > 0 ? ' Resisting stuns for now.' : ''}${m.burn ? ' Burning.' : ''}${m.poison ? ' Poisoned.' : ''}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -20316,17 +20431,31 @@ function renderUI() {
       cap = guardCap(),
       gb = $('#guardBar');
     $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
+    $('#guardTxt').textContent =
+      g >= cap ? `Riposte ready: next hit +${g + 5 * relN('gauntlet')}` : `Riposte ${g} / ${cap}`;
     gb.title =
       g >= cap
-        ? `Guard full: your next hit is a Riposte for +${g + 5 * relN('gauntlet')}.`
-        : `Guard ${g} / ${cap}. Damage you avoid from enemy attacks fills it; full, your next hit adds it as a Riposte. Out of combat it holds 5 turns, then drains 1 a turn.`;
+        ? `Riposte ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
+        : `Riposte meter ${g} / ${cap}. Damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
+    // Berserker: rage as its own bar.
+    const rb = $('#rageBar'),
+      bz = P.cls === 'berserker',
+      rg = P.rage | 0,
+      rcap = rageCap();
+    rb.hidden = !bz;
+    if (bz) {
+      $('#rageFill').style.width = clamp((100 * rg) / rcap, 0, 100) + '%';
+      $('#rageTxt').textContent = `Rage +${rg} attack${rg >= rcap ? ' (max)' : ''}`;
+      rb.title = `Rage ${rg} / ${rcap}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn. You turn redder at 5, 10 and 15.`;
+      rb.classList.toggle('max', rg >= rcap);
+    }
   }
   // Stats as an icon grid; the name is in the tooltip.
   const stats = [
     ['Attack', atkP(), 'sword'],
     ['Defense', defP(), 'shield'],
-    ['Critical chance', pct(critP()), 'eye'],
+    ['Critical chance', pct(critP()), 'crit'],
     ['Dodge chance', pct(dodgeP()), 'feather']
   ];
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
@@ -20404,7 +20533,6 @@ function renderUI() {
   if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
   if (P.howl > RUN.turn) st.push(`<span class="tag">Howl ${P.howl - RUN.turn}</span>`);
   if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) st.push(`<span class="tag warn">Stuck in mud</span>`);
-  if (P.cls === 'berserker' && P.rage > 0) st.push(`<span class="tag warn">Rage +${P.rage}</span>`);
   if (P.oil > 0) st.push(`<span class="tag">Fire oil ${P.oil}</span>`);
   if (P.poison) st.push(`<span class="tag warn">Poisoned, ${P.poison} turn${P.poison > 1 ? 's' : ''}</span>`);
   if (P.burn) st.push(`<span class="tag warn">Burning, ${P.burn} turn${P.burn > 1 ? 's' : ''}</span>`);
@@ -20471,6 +20599,8 @@ function renderMobile() {
   $('#mxpF').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#mgdF').style.width = clamp((100 * (P.guard || 0)) / guardCap(), 0, 100) + '%';
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
+  $('#mrage').hidden = P.cls !== 'berserker';
+  if (P.cls === 'berserker') $('#mrageF').style.width = clamp((100 * (P.rage | 0)) / rageCap(), 0, 100) + '%';
   const l = [
     `<span>Level <b>${P.lvl}</b></span>`,
     `<span>Attack <b>${atkP()}</b></span>`,
@@ -20930,7 +21060,7 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   spr(
-    isP ? P.cls + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
+    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
@@ -21019,9 +21149,23 @@ function ent(e, t) {
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
     cx.fillRect(bx, by, w * Math.max(0, e.hp / e.mhp), h);
   }
-  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep'))
-    txt('z', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 420 + e.x) * 2), '#c9bcc4', fs);
-  else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
+  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
+    const sl = e.slp | 0;
+    txt(
+      'z',
+      px + TS * 0.86,
+      py + TS * 0.12 + (reduced || sl ? 0 : Math.sin(t / 420 + e.x) * 2),
+      sl >= 2 ? '#ff8a3d' : sl ? '#ffd166' : '#c9bcc4',
+      fs
+    );
+    // Stirring: one pip per sleep level (it wakes at 3).
+    for (let k = 0; k < sl; k++) {
+      cx.fillStyle = '#0a0610';
+      cx.fillRect(px + TS * (0.06 + k * 0.13) - 1, py + TS * 0.04 - 1, TS * 0.1 + 2, TS * 0.1 + 2);
+      cx.fillStyle = sl >= 2 ? '#ff8a3d' : '#ffd166';
+      cx.fillRect(px + TS * (0.06 + k * 0.13), py + TS * 0.04, TS * 0.1, TS * 0.1);
+    }
+  } else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
   if (e.foc && P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet)) {
     const cxm = px + TS / 2,
       cym = py + TS / 2,
@@ -22319,6 +22463,7 @@ if (TESTMODE)
     RELICST: () => RELICS,
     abilsT: () => pAbs().map(id => ABIL[id]),
     walkMsT: () => [walkMs(), holdMs()],
+    rageLookT: () => rageLook(),
     relNT: relN,
     guardCapT: () => guardCap(),
     statT: () => ({

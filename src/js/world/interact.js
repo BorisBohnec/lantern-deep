@@ -311,11 +311,14 @@ function pushObj(o, dx, dy) {
       smashObj(o, true);
       log('The crate crushes the spike trap flat.', 'good');
     } else {
-      const vs = (RUN.special || []).find(q => q.k === 'vent' && q.vents.indexOf(I(bx, by)) >= 0);
+      // Only a crate jams a flame vent; a keg rolls over it and the vent keeps working (and lights the
+      // keg if it fires while the keg sits there).
+      const vs =
+        o.k === 'crate' && (RUN.special || []).find(q => q.k === 'vent' && q.vents.indexOf(I(bx, by)) >= 0);
       if (vs) {
         vs.vents.splice(vs.vents.indexOf(I(bx, by)), 1);
         fstyle[I(bx, by)] = 0;
-        log(`The ${o.k === 'keg' ? 'keg' : 'crate'} jams the vent shut.`, 'good');
+        log('The crate jams the vent shut.', 'good');
       } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info');
     }
   }

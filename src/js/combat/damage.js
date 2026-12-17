@@ -31,6 +31,7 @@ function bump(e, dx, dy) {
 const guardCap = () => TUNE('guardCap') ?? 20;
 function addGuard(n) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
+  P.fightT = RUN.turn;
   const cap = guardCap(),
     was = P.guard || 0;
   if (was >= cap) return;
@@ -69,6 +70,8 @@ function causeOf(src) {
   return `Slain by ${nm(src)}`;
 }
 // Being hurt this turn: +1 rage (once a turn).
+// Turns the Riposte meter waits, out of a fight, before it drains.
+const guardIdle = () => TUNE('guardIdle') ?? 10;
 function rageHurt() {
   P.rageAct = RUN.turn;
   if (P.rageGain !== RUN.turn && (P.rage | 0) < rageCap()) {
@@ -81,6 +84,7 @@ function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
+  if (real) P.fightT = RUN.turn;
   if (kind !== 'dot' && P.perks.sblock && typeof src === 'object' && src && R() < 0.2) {
     snd('block');
     addFloat(P.x, P.y, 'block!', '#c9ccd6');
@@ -270,6 +274,7 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  P.fightT = RUN.turn;
   if (m.inv) {
     m._flash = fxT();
     addFloat(m.x, m.y, 'sealed', '#c08cff');

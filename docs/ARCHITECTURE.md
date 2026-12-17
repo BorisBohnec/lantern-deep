@@ -130,8 +130,16 @@ Rules for state:
 - Iron stance (7.5): `endTurn()` runs `worldTurn()` twice while `P.stance` is on. The second run
   sets `RUN.extraT`; on it player cooldowns, stun countdowns and the Guard idle count hold, so all
   three still count in the player's own turns.
-- Guard (7.5): `P.gIdle` counts turns with no awake foe in sight; past 5 it drains 1 a turn
-  (TUNE `guardIdle`, `guardDecay`). It is kept across floors.
+- Guard / Riposte meter (7.8): `P.gIdle` counts turns with no fight (`P.fightT`, set by `hurtP` from a
+  real foe, `addGuard` and `damageMon`) and no awake foe in sight; past `guardIdle()` (10, TUNE
+  `guardIdle`) it drains 1 a turn (TUNE `guardDecay`). A full meter never drains. Kept across floors.
+- Sleep levels (7.8): `RUN.noise` is the player's action this turn (`act()` sets 'move' or 'fight', a
+  turn-taking ability or thrown item 'fight'; anything else is quiet), cleared after the monster loop.
+  `sleepTick()` in `combat/monster-ai.js` adds `sleepNoise()` to `m.slp` (beyond 2 tiles only with
+  line of sight) or takes 1 off on a quiet turn; at `SLEEP_WAKE` (3) the foe wakes. Bosses and the
+  arena are left out. `calmAct()` no longer wakes sleepers itself.
+- Berserker rage looks: `rageLook()` adds `+r1`/`+r2`/`+r3` to the hero sprite name at 5/10/15 rage
+  (sprites recoloured with `rc` in `data/sprites.js`).
 - Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal
   (`1.5x`, `2.0x`); `x` only for edge cases. Boris keeps the master copy in the Sheet
   "Lantern Deep ability text".
@@ -268,8 +276,8 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   pass `noPurse`.
 - **Guard meter** (`P.guard`, `addGuard`, `riposte` in `combat/damage.js`): damage avoided from real
   enemy attacks fills it (`msOk(src)`, the Mana shield rule: hazards never count). Full at
-  `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. Out of combat it holds
-  5 turns, then drains 1 a turn; it carries over between floors.
+  `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. A full meter never drains;
+  otherwise it holds 10 turns out of a fight, then drains 1 a turn; it carries over between floors.
 
 ## Testing hook
 

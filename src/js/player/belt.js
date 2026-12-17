@@ -254,6 +254,7 @@ function usePack(k) {
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
   fxStart();
+  RUN.noise = 'fight';
   if (k === 'bomb') snd('fireball', null, null, { now: 1, vol: 0.6, pitch: 1.3 });
   else snd('miss', null, null, { now: 1, pitch: k === 'net' ? 0.8 : 1.2 });
   tutEv('belt');

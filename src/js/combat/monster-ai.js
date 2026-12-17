@@ -154,6 +154,31 @@ function noticeP(m) {
       if (vis[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
     }
 }
+// Sleep level (7.8): noise near a sleeper raises it, a quiet turn lowers it by 1; at SLEEP_WAKE it wakes.
+// Moving: +2 within 2 tiles, +1 within 4 (rogues 1 less). Fighting (any hit you deal or take, or an
+// ability or thrown item that takes a turn): +3 within 3, +2 within 6. Beyond 2 tiles it must have
+// line of sight to hear you. Waiting a turn or two lets you sneak up and strike it asleep.
+const SLEEP_WAKE = 3;
+function sleepNoise(m) {
+  const d = cheb(m, P);
+  if (d > 2 && !los(m.x, m.y, P.x, P.y)) return 0;
+  if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
+  if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
+  return 0;
+}
+function sleepTick(m) {
+  const n = sleepNoise(m);
+  if (n > 0) {
+    m.slp = (m.slp | 0) + n;
+    if (m.slp >= SLEEP_WAKE) {
+      m.slp = 0;
+      m.st = 'guard';
+      noticeP(m);
+      return;
+    }
+    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+  } else if (m.slp > 0) m.slp--;
+}
 function giveUp(m) {
   m.awake = 0;
   m.ai = 'return';
@@ -167,13 +192,8 @@ function giveUp(m) {
 function calmAct(m, B, d) {
   const st = m.st || 'sleep';
   if (st === 'statue') return;
-  if (st === 'sleep') {
-    if (d <= 2 || (d <= 6 && seesP(m, d) && R() < (P.cls === 'rogue' ? 0.12 : 0.25))) {
-      m.st = 'guard';
-      noticeP(m);
-    }
-    return;
-  }
+  // Sleepers wake through their sleep level (sleepTick), not here.
+  if (st === 'sleep') return;
   if (seesP(m, d) && d <= sightR()) {
     noticeP(m);
     return;
