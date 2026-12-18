@@ -29,10 +29,8 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     u = Math.max(1, T >> 4);
   if (tt === 3) {
     const w = 0.5 + 0.5 * Math.sin(t / 380 + n * 9);
-    if (!lavaDraw(px, py, T, v, w)) {
-      cx.fillStyle = v ? mix([200, 66, 22], [255, 170, 62], w) : mix([92, 34, 18], [124, 54, 24], w);
-      cx.fillRect(px, py, T, T);
-    }
+    cx.fillStyle = v ? mix([200, 66, 22], [255, 170, 62], w) : mix([92, 34, 18], [124, 54, 24], w);
+    cx.fillRect(px, py, T, T);
     if (v) {
       cx.fillStyle = 'rgba(255,232,150,.55)';
       const s = Math.max(1, T >> 3);
@@ -42,12 +40,10 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
   }
   if (tt === 4) {
     const w = 0.5 + 0.5 * Math.sin(t / 520 + n * 7 + x * 0.7);
-    if (!waterDraw(px, py, T, L, v, w)) {
-      cx.fillStyle = v
-        ? mix([22, 64, 104], [70, 150, 196], L * (0.65 + w * 0.35))
-        : mix([18, 32, 52], [24, 42, 64], w);
-      cx.fillRect(px, py, T, T);
-    }
+    cx.fillStyle = v
+      ? mix([22, 64, 104], [70, 150, 196], L * (0.65 + w * 0.35))
+      : mix([18, 32, 52], [24, 42, 64], w);
+    cx.fillRect(px, py, T, T);
     if (v) {
       cx.fillStyle = `rgba(200,236,255,${0.16 + 0.14 * w})`;
       cx.fillRect(px + T * 0.12, py + T * (0.28 + 0.18 * w), T * 0.5, u);
@@ -70,20 +66,15 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     return;
   }
   if (tt === 0 || tt === 5) {
-    const face = y + 1 < MH && !solid(I(x, y + 1)),
-      wart = wallDraw(px, py, T, L, v, n, pal, face);
-    if (!wart) {
-      cx.fillStyle = v ? mix(pal.wa[0], pal.wa[1], L * (0.88 + n * 0.12)) : mix(pal.mw, pal.mw, 0);
-      cx.fillRect(px, py, T, T);
-      if (face) {
-        cx.fillStyle = v ? mix(pal.fa[0], pal.fa[1], L) : mix(pal.mfa, pal.mfa, 0);
-        cx.fillRect(px, py + Math.round(T * 0.62), T, T - Math.round(T * 0.62));
-      }
+    cx.fillStyle = v ? mix(pal.wa[0], pal.wa[1], L * (0.88 + n * 0.12)) : mix(pal.mw, pal.mw, 0);
+    cx.fillRect(px, py, T, T);
+    const face = y + 1 < MH && !solid(I(x, y + 1));
+    if (face) {
+      cx.fillStyle = v ? mix(pal.fa[0], pal.fa[1], L) : mix(pal.mfa, pal.mfa, 0);
+      cx.fillRect(px, py + Math.round(T * 0.62), T, T - Math.round(T * 0.62));
     }
     cx.fillStyle = 'rgba(0,0,0,.22)';
-    if (wart) {
-      // the texture has its own stones
-    } else if (bi === 1) {
+    if (bi === 1) {
       cx.fillStyle = 'rgba(0,0,0,.2)';
       cx.fillRect(px + T * (0.1 + n * 0.4), py + T * (0.12 + n * 0.2), T * 0.32, T * 0.18);
       cx.fillRect(px + T * (0.5 - n * 0.3), py + T * (0.4 + n * 0.1), T * 0.26, T * 0.14);
@@ -136,14 +127,10 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     }
     return;
   }
-  const fart = floorArt(bi, n);
-  if (fart) floorDraw(fart, px, py, T, L, v, bi, pal);
-  else {
-    cx.fillStyle = v
-      ? mix(pal.fl[0], pal.fl[1], L * (0.8 + n * 0.2))
-      : `rgb(${(pal.mf[0] + n * 7) | 0},${(pal.mf[1] + n * 6) | 0},${(pal.mf[2] + n * 8) | 0})`;
-    cx.fillRect(px, py, T, T);
-  }
+  cx.fillStyle = v
+    ? mix(pal.fl[0], pal.fl[1], L * (0.8 + n * 0.2))
+    : `rgb(${(pal.mf[0] + n * 7) | 0},${(pal.mf[1] + n * 6) | 0},${(pal.mf[2] + n * 8) | 0})`;
+  cx.fillRect(px, py, T, T);
   const fs = fstyle[i],
     fa = v ? 1 : 0.45;
   if (fs === 1) {
@@ -218,8 +205,6 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
       cx.fillRect(px + Math.round((T * k) / 3), py, 1, T);
       cx.fillRect(px, py + Math.round((T * k) / 3), T, 1);
     }
-  } else if (fart) {
-    // textured floors carry their own detail
   } else if (bi === 1) {
     if (n > 0.55) {
       cx.fillStyle = `rgba(110,190,90,${0.35 * fa})`;
@@ -254,7 +239,7 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
     cx.fillRect(px, py, T, 1);
     cx.fillRect(px, py, 1, T);
   }
-  if (n > 0.86 && !fs && !fart) {
+  if (n > 0.86 && !fs) {
     cx.fillStyle = 'rgba(0,0,0,.25)';
     cx.fillRect(
       px + Math.round(T * n * 0.6),
@@ -292,13 +277,10 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS / 2 + S / 2);
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
-  if (s.art) artDraw(name, S, flash, alpha);
-  else {
-    cx.drawImage(s.c, -S / 2, -S, S, S);
-    if (flash > 0) {
-      cx.globalAlpha = alpha * Math.min(1, flash);
-      cx.drawImage(s.w, -S / 2, -S, S, S);
-    }
+  cx.drawImage(s.c, -S / 2, -S, S, S);
+  if (flash > 0) {
+    cx.globalAlpha = alpha * Math.min(1, flash);
+    cx.drawImage(s.w, -S / 2, -S, S, S);
   }
   cx.restore();
 }
@@ -397,7 +379,7 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   spr(
-    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') + heroFrame(t) : e.t + figFrame(e, t),
+    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
@@ -566,10 +548,10 @@ function entAlly(a, t) {
   cx.ellipse(px + TS / 2, py + TS * 0.86, TS * 0.36, TS * 0.12, 0, 0, 6.3);
   cx.stroke();
   const ssc = shr ? 0.72 : 1;
-  if (a.src && !a.pet) spr(a.src + figFrame(a, t), px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
+  if (a.src && !a.pet) spr(a.src, px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
   else
     spr(
-      (a.t || 'thrall') + figFrame(a, t),
+      a.t || 'thrall',
       px,
       py - (a.big && !shr ? TS * 0.15 : 0),
       a.face < 0,

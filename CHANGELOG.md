@@ -2,48 +2,6 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
-## Version 8.5: Last of the art
-
-- The merchant and the peddler have new art, and so do skeletons, skeleton archers, bone lancers, slimes, cave spiders, fire imps and sporelings, redrawn to match the rest.
-- Crates, boulders, anvils, fountains (full and dry), the weighted net and the fire scroll have new art.
-- Walls are built of stone blocks tinted for each area, and lava and water have real textures: the lava still glows and pulses, the water is lit by your lantern.
-
-## Version 8.4: The full art pass
-
-- All seven bosses have new art: the Bone Warden, the Mother Spore, the Forge Tyrant, the Hollow King, Cerberus, the Minotaur and Satan. They wind up and strike on their big moves: slams, charges, darkness, fire, summons and Satan’s hellfire.
-- Most monsters are redrawn in the new cleaner style: goblins, sappers, puffcaps, orc brutes, cave trolls, hellhounds, magma golems, cultists, wraiths and all the monsters of Hell and the deeper biomes.
-- Every relic and most items have new icons, on the floor, on your belt, in the side panel and in shops: flasks, vials, bombs, knives, scrolls, keys, gold, the war horn and more.
-- Chests, locked chests, kegs, braziers, altars, gravestones, candles, bones, mushrooms and crystals have new art.
-- Floors are textured: crypt stone, fungal earth, ember cinders, the throne room’s bricks, the ash and blood of Hell and the ice of Treachery, still lit by your lantern.
-
-## Version 8.3.1: Sharper rats and bats
-
-- Rats and cave bats are redrawn as clean pixel art: crisper outlines, fewer stray pixels, clearer shapes.
-- Bats still hover above the floor.
-
-## Version 8.3: Hell gets a new look
-
-- Fifteen more monsters have new pixel art. In Hell: damned souls, shades, gluttons, hoarders, furies, heretics, centaur archers and deceivers. In the deeper biomes: ash cats, harpies, gorgers, cinder boars, frostfangs and frozen traitors. And the mimic, which now opens into a real toothy chest.
-- They animate when they attack like the rest: centaur archers loose their arrows and gluttons hurl their bile on the attack frame.
-- Damned souls, shades and frozen traitors hover above the floor.
-- Only the bosses keep their old look now.
-
-## Version 8.2: New monsters
-
-- Eighteen monsters have new pixel art to match the heroes: rats, cave bats, goblins, skeletons, skeleton archers, bone lancers, puffcaps, goblin sappers, slimes, cave spiders, sporelings, cave trolls, orc brutes, fire imps, hellhounds, magma golems, cultists and wraiths.
-- Monsters now animate when they attack: a windup, the blow landing right on the hit, and a recovery. Archers, imps and cultists loose their shot on the attack frame; lancers, puffcaps and sappers throw on it.
-- Your pets and thralls animate when they bite or strike, if their kind has new art.
-- Slain monsters shatter into the pixels of their new art. Bats and wraiths hover above the floor.
-- Bosses and the monsters of Hell and the other biomes keep their old look for now.
-
-## Version 8.1: New heroes
-
-- All six heroes have new, detailed pixel art: the Knight, Rogue, Mage, Berserker, Necromancer and Beast tamer.
-- Heroes now animate when they fight: a windup, the strike landing right on the hit, and a recovery. Abilities play the hero’s signature move: the Knight’s shield bash, the Rogue’s dagger flourish, the Mage’s staff blast, the Berserker’s whirlwind, the Necromancer raising the dead and the Beast tamer’s command.
-- The Berserker chops with his axe on basic hits and saves the full spin for Whirlwind; the Necromancer swings his staff and saves the green magic for his spells.
-- The Berserker still turns redder at 5, 10 and 15 rage, and wounded heroes are still bloodied.
-- Reduced motion keeps every hero standing still.
-
 ## Version 8.0: Six Gems
 
 - **You start in camp**, and come back to camp when a run ends. The game only drops you straight into the dungeon if you left in the middle of a run.

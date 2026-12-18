@@ -56,7 +56,6 @@ src/
     audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
                          timed to the effect timeline, ability and belt sound maps, footsteps
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
-    render/art.js        image art (8.1): PNG strips packed from src/art, frames, looks, icons; hero attack plays
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
     world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
@@ -79,17 +78,7 @@ src/
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
     boot.js              starts the game; the #ldtest test hook
-  art/
-    art.json        the image art groups (folder, frame size, foot row, drawn size in tiles, frame names)
-    heroes/         one PNG strip per hero id (knight, rogue, pyro, berserker, necro, tamer): 4 frames of 32x32
-    monsters/       one PNG strip per monster id (rat, bat, goblin, skel, archer, ... damned, mimic, frostfang):
-                    idle, windup, attack, recovery
-    bosses/         the 7 bosses (warden, spore, tyrant, king, cerberus, minotaur, satan): 4 frames of 64x64
-    icons/          item and relic icons under their sprite names (potion, gold, coin, heart2...): 64x64
-    props/          chests, keg, brazier, altar, tomb and the decor candle, bones, mushroom, crystal: 96x96
-    terrain/        floor textures (crypt_stone, fungal_earth, hell_ashstone, ice_snow...) and wall_stone: 32x32
-    liquids/        lava and water: 28x28 (their dark frame cut off, so pools read as one surface)
-tools/build.js      the build (it also packs src/art into the page)
+tools/build.js      the build
 docs/               these notes
 ```
 
@@ -178,7 +167,6 @@ Rules for state:
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
 | Patch notes | Top of `NOTES` in `data/notes.js`, newest first | Shown once to every player after an update |
-| Image art (PNG) | A strip in a folder listed in `src/art/art.json`, named after the sprite (e.g. `heroes/knight.png`) | Used wherever that sprite name is drawn; see "Image art" below |
 
 Every description players see (`d` fields, log lines, notes) states the effect in plain words with
 the exact numbers. When a number changes, change the text in the same edit.
@@ -217,73 +205,6 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   for new ones. `fxClear()` empties everything on a new floor.
 - New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
   `trail`, `motes`, `chainFx`, `zapFx`, `spark`) and `beat()` before damage that travels.
-
-## Image art (8.1)
-
-Sprites can be PNG art instead of 8x8 text rows. `src/art/art.json` lists groups: a folder of PNG
-strips (frames side by side, all one size), the frame size, the foot row (last pixel row of the
-feet), the drawn size in tiles and `lift` (tiles above the floor, for flyers); `each` overrides
-foot, size and lift per sprite. Every PNG becomes the sprite named after its file, so
-`heroes/knight.png` replaces `SPR.knight` and `monsters/orc.png` replaces `SPR.orc` everywhere:
-the map, cages, pets and thralls, afterimages, kill shatters, the side panel and camp icons. Names
-without art still use `SPR` (as of 8.5: the wolf and thralls, the chain and books decor, traps).
-
-- **Build.** `tools/build.js` decodes each PNG (8-bit, no npm packages), keeps a palette (alpha cut
-  at 128) and one byte a pixel (two past 255 colours, so quantize packs to 255 first: it halves the
-  size), and writes them into `ART_DATA` in
-  `render/art.js` (the `/* @art */ {}` marker). The game builds canvases at once, nothing loads
-  later, so icons and tests never race an image.
-- **Names.** `base+look~b@frame`: `berserker+r2~b@1` is the berserker strip with rage look 2
-  (`ART_LOOK`, colour change per palette entry), bloodied speckles (`~b`, low health) and frame 1.
-- **Drawing.** `spr()` hands art sprites to `artDraw`: the frame is drawn `size` tiles tall with
-  the feet where 8x8 sprites put theirs, from a copy scaled up by whole pixels and smoothed down,
-  so pixels stay even at any zoom. Hit flashes use a white copy. `artIcon` crops the first frame to
-  the figure for 40 px icons.
-- **Hero plays.** Hero strips have 4 frames: ready (standing), windup, action, recover.
-  `heroAnim('hit')` in `attackMon` and `heroAnim(id, castAt.t)` in `finishCast` start a play from
-  `ANIM` (`full` 1-2-3 or `chop` 1-3) chosen in `HERO_ANIM` per hero (an ability id can override,
-  as `whirl` does). The windup lasts `FXC.lunge`, so the action frame lands on the impact; hit stops
-  hold it, since plays run on the presentation clock. `heroFrame(t)` adds `@frame` to the hero's
-  sprite name in `ent()`. The state is `P._anim` (never saved); reduced motion plays nothing.
-- **Monster and ally plays (8.2).** `figAnim(e, name, play)` / `figFrame(e, t)` are the general
-  form (the hero calls go through them); monsters and allies use `ANIM.full`. `hitP` starts it after
-  the reply step, so the attack frame lands on the impact; `shootP` and `lobAt` give art monsters a
-  `FXC.lunge` windup before the shot or throw leaves (monsters without art, or reduced motion, shoot
-  at once as before); `hitAlly` keeps a running play; `allyBite` plays for pets and thralls. Kills of
-  art monsters shatter into the art's pixels (`artShatter`).
-- **Sizes.** Monster sizes came from their old 12x12 sprites (same area, 15% bigger, as the heroes),
-  so a rat stays smaller than an orc; bosses got another 25% so they loom. Tune them in `art.json`
-  `each`.
-- **Uneven frames (8.4).** GPT sometimes draws the frames of one strip at different sizes. `each` can
-  carry `fs` (a drawing scale per frame) and `ff` (a feet row per frame); `artDraw` uses them, so the
-  figure keeps one size through its play. The dev repo's `prep_monsters.py --fix` works them out from
-  each frame's pixel count against the strip's median.
-- **Packing.** Strips with at most 255 colours (all of them; the prep scripts quantize) store runs of
-  clear pixels as 0 and the run length (`rle`), which halves the page's art.
-- **Bosses' moves (8.4).** `figAnim` also runs on boss specials: `summon` (any summoner), `fireFan`,
-  `warnArea` with a source (Mother Spore, Forge Tyrant, Satan's burst), the Warden's shield, the
-  Minotaur's paw and charge, the Hollow King's and Cerberus's rage and the King's darkness, and
-  Satan's patterns and imps.
-- **Icons and props (8.4).** Item and relic icons (64x64) and props (96x96) are single-frame strips;
-  on the map they are drawn like any sprite (items at 0.82 scale), in the side panel, shops and camp
-  through `icon()` (`artIcon` crops to the figure, `artBox`). Decor (`decoSprite`) uses art the same
-  way, darkened unless it gives light.
-- **Floor textures (8.4).** `FLOOR_ART` in `render/art.js` gives each biome (`bioNow()`) a weighted
-  list of textures; `floorArt(bi, noise)` picks one per tile and `floorDraw` paints it, then multiplies
-  it by the biome's floor colour for the light the tile gets (`PALS[bi].fl` from dark to lit, `mf`
-  when only remembered) times `FLOOR_K`, so every biome and Hell circle keeps its tint and the lantern
-  still lights the room. `FLOOR_DIM` darkens glowing or bright sets (ember, ice). Special floor styles
-  (`fstyle`) still draw on top.
-- **Walls, lava and water (8.5).** `texDraw(name, px, py, T, colour, k)` paints a texture on whole
-  pixels and multiplies it by a colour; floors, walls and liquids all go through it. `wallDraw` uses
-  `wall_stone` multiplied by the biome's wall colours (`PALS[bi].wa`, `mw`, `WALL_K`) and darkens the
-  face above a floor; cracked walls still get their drawn crack. `lavaDraw` multiplies the lava by a
-  warm colour that pulses with the old sine; `waterDraw` lights the water by the lantern and keeps
-  the shimmer lines. Each falls back to the drawn tile when its art is missing.
-- **Adding art.** Drop the PNG in a group's folder (or add a group to `art.json`), rebuild. A strip
-  must be exactly `frame` px tall and a whole number of frames wide; the build stops otherwise.
-  Boris's original packs (source sheets, previews, the scripts that cleaned them) are in the dev
-  repo under `art/`.
 
 ## Sound (7.7)
 

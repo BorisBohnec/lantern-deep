@@ -170,7 +170,6 @@ function finishCast(slot, id) {
   tutEv('abil');
   castGlyph(castAt);
   abilitySnd(id);
-  heroAnim(id, castAt.t);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
   if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));

@@ -158,13 +158,12 @@ function shatter(m) {
     lift: sc > 1.2 ? 0.18 : 0
   });
   if (reduced) return;
-  const rows = SPR[m.t],
-    src = fxFrom || P,
-    hx = src ? Math.sign(m.x - src.x) : 0,
-    hy = src ? Math.sign(m.y - src.y) : 0;
-  if (artOf(m.t)) return artShatter(m, sc, hx, hy, t);
+  const rows = SPR[m.t];
   if (!rows) return;
   const N = rows.length,
+    src = fxFrom || P,
+    hx = src ? Math.sign(m.x - src.x) : 0,
+    hy = src ? Math.sign(m.y - src.y) : 0,
     keep = N > 8 ? 0.45 : 1,
     sz = (sc / (N + 2)) * 1.1;
   for (let j = 0; j < N; j++)
