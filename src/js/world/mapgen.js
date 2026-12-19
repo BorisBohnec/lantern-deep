@@ -1100,24 +1100,48 @@ function genFloor(f) {
           const v = vaultCorner(r);
           if (!v) return false;
           const no = new Set([I(v.cx, v.cy), ...v.bars]);
-          const runes = [],
-            base0 = reachN(new Set(no));
-          for (let t = 0; t < 200 && runes.length < 4; t++) {
-            const x = ri(r.x + 1, r.x + r.w - 2),
-              y = ri(r.y + 1, r.y + r.h - 2),
-              i = I(x, y);
-            if (
-              tiles[i] !== 1 ||
-              no.has(i) ||
-              itemAt(x, y) ||
-              nearDoor(r, x, y) ||
-              runes.some(q => cheb(q, { x, y }) < 2) ||
-              (x === P.x && y === P.y)
-            )
-              continue;
-            if (base0 - reachN(new Set([...no, i, ...runes.map(q => I(q.x, q.y))])) !== runes.length + 1)
-              continue;
-            runes.push({ x, y, g: runes.length });
+          // 8.6: every spot whose 8 neighbours are open floor inside the room (no wall, water, bars,
+          // blocking object or trap), so you can always walk around a rune instead of over it. All
+          // such spots are tried, in a few shuffled orders, so small rooms still fit four runes.
+          const spots = [];
+          for (let y = r.y + 1; y <= r.y + r.h - 2; y++)
+            for (let x = r.x + 1; x <= r.x + r.w - 2; x++) {
+              const i = I(x, y);
+              if (
+                tiles[i] !== 1 ||
+                no.has(i) ||
+                itemAt(x, y) ||
+                nearDoor(r, x, y) ||
+                (x === P.x && y === P.y)
+              )
+                continue;
+              let open = true;
+              for (let dy = -1; dy <= 1 && open; dy++)
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx,
+                    ny = y + dy,
+                    j = I(nx, ny);
+                  if (!inRm(r, nx, ny) || tiles[j] !== 1 || no.has(j) || blockAt(nx, ny) || trapAt(nx, ny)) {
+                    open = false;
+                    break;
+                  }
+                }
+              if (open) spots.push({ x, y });
+            }
+          const base0 = reachN(new Set(no));
+          let runes = [];
+          for (let t = 0; t < 6 && runes.length < 4 && spots.length >= 4; t++) {
+            runes = [];
+            for (const q of shuffle(spots.slice())) {
+              if (runes.length >= 4) break;
+              if (runes.some(o => cheb(o, q) < 2)) continue;
+              if (
+                base0 - reachN(new Set([...no, I(q.x, q.y), ...runes.map(o => I(o.x, o.y))])) !==
+                runes.length + 1
+              )
+                continue;
+              runes.push({ x: q.x, y: q.y, g: runes.length });
+            }
           }
           if (runes.length < 4) return false;
           if (reachN(new Set()) - reachN(new Set(v.bars)) !== v.bars.length + 1) return false;
@@ -1151,7 +1175,7 @@ function genFloor(f) {
               if (
                 tiles[i] !== 1 ||
                 itemAt(x, y) ||
-                runes.some(q => q.x === x && q.y === y) ||
+                runes.some(q => cheb(q, { x, y }) < 2) ||
                 nearDoor(r, x, y) ||
                 (x === P.x && y === P.y)
               )

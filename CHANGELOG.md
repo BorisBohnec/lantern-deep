@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.6: Marked for Death
+
+- **Necromancer**: you heal only half from flasks, fountains and every other source of healing. Max health you gain is not halved.
+- **Death mark** is reworked. Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it (was 1.3x). It costs 8% of your max health as before. A marked foe no longer rises as your thrall, and bosses can be marked now. **Reaper** raises the bonus to 1.5x (it used to make the mark last 12 turns and the thrall rise stronger).
+- **Rune chambers**: a rune you have already lit is safe to cross again. It no longer stings you or resets the order. Every rune now has open floor on all 8 sides, so you can always walk around it.
+- **Executioner's coin** stacks with the Knight's **Execute**: Execute kills foes left under 55% (65% with Headsman).
+- **Bloodthirst** is a big perk now (every 3rd level), not a small upgrade.
+- Path choices no longer say what each path pairs with. Find out for yourself.
+
 ## Version 8.0: Six Gems
 
 - **You start in camp**, and come back to camp when a run ends. The game only drops you straight into the dungeon if you left in the middle of a run.

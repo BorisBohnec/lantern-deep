@@ -461,7 +461,7 @@ const RELICS = [
     n: "Executioner's coin",
     ic: 'coin2',
     d: 'Foes at 25% health or less die to any hit of yours.',
-    x: 'Bosses take double damage instead.',
+    x: "Bosses take double damage instead. Stacks with the Knight's Execute: it kills foes left under 55% (65% with Headsman).",
     tier: 'l',
     max: 1,
     start: 1

@@ -147,6 +147,15 @@ Rules for state:
   level L becomes 2L-1 with its XP progress kept.
 - Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `worldTurn()` lands them in the
   casting turn, before foes act (burn 3 is set first, so a foe takes its first burn tick that turn).
+- Necromancer healing (8.6): `healP(n, full)` halves every heal on a Necromancer and carries the half
+  point in `P.hfr`; pass `full` for max health gained (shop Heart crystal, Hearty stew), which is not a
+  heal. Every heal goes through `healP`; don't write `P.hp` up directly.
+- Death mark (8.6): `m.dmark` (turn it ends) and `m.foc`. Undead deal `dmarkMul(m)` (1.2x, Reaper 1.5x) in
+  `allyBite` and `champShoot`; in `allyAct` a thrall heading for a marked focus foe takes a second step
+  (no second attack). A marked foe no longer rises; bosses can be marked.
+- Rune chambers (8.6): each rune's 8 neighbours are open floor in the room (no wall, water, bars,
+  blocking object or trap; the tablet keeps off them too), and a rune already lit in this attempt
+  (`sp.lit`) does nothing when crossed again.
 - Berserker rage looks: `rageLook()` adds `+r1`/`+r2`/`+r3` to the hero sprite name at 5/10/15 rage
   (sprites recoloured with `rc` in `data/sprites.js`).
 - Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal

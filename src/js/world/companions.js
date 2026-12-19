@@ -453,7 +453,10 @@ function champShoot(a, tgt, bd) {
   });
   tgt.awake = 1;
   const hit = (m, k) => {
-    const d = Math.max(1, Math.round(roll(a.atk) * k) - (B.caster ? Math.floor(m.def / 2) : m.def));
+    const d = Math.max(
+      1,
+      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+    );
     damageMon(m, d, false, 'ally');
     if (!m.dead) {
       if (B.fire) m.burn = Math.max(m.burn || 0, 2);

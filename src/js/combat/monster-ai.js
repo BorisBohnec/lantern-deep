@@ -469,6 +469,8 @@ function specialTurn() {
       if (idx === sp.lastOn) continue;
       sp.lastOn = idx;
       const g = sp.runes[idx].g;
+      // A rune already lit in this attempt is safe to cross again (8.6): no sting, no reset.
+      if (sp.lit.indexOf(g) >= 0) continue;
       if (g === sp.order[sp.step]) {
         sp.step++;
         sp.lit.push(g);

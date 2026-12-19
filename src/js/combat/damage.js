@@ -45,14 +45,23 @@ function addGuard(n) {
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
 }
-function healP(n) {
-  if (!P || P.dead) return;
+// The Necromancer heals only half from every source (8.6); the leftover half point is carried
+// (P.hfr) so small heals still add up. `full` skips the halving: max health gained (Heart crystal,
+// Hearty stew) is not a heal.
+function healP(n, full) {
+  if (!P || P.dead) return 0;
+  if (P.cls === 'necro' && !full && n > 0) {
+    const v = n * 0.5 + (P.hfr || 0);
+    n = Math.floor(v);
+    P.hfr = Math.round((v - n) * 100) / 100;
+  }
   const b = P.hp;
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
   if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1', g >= P.mhp * 0.2 ? 1.2 : 1);
   if (g >= Math.max(3, P.mhp * 0.1) && !healQuiet) snd('heal');
   if (g >= Math.max(3, P.mhp * 0.1)) motes(P.x, P.y, '#5be0b1', Math.min(14, 4 + g));
+  return g;
 }
 function causeOf(src) {
   if (typeof src === 'string')
@@ -597,7 +606,6 @@ function killMon(m) {
       el: isElite(m) ? 1 : 0
     });
     if (RUN.corpses.length > 12) RUN.corpses.shift();
-    if (m.dmark >= RUN.turn && !m.sum && P.cls === 'necro') deathRise(RUN.corpses[RUN.corpses.length - 1]);
   }
   if (B.boss) {
     bossDown(m);

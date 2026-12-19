@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '8.6',
+    t: 'Marked for Death',
+    l: [
+      '<b>Necromancer</b>: you heal only half from flasks, fountains and every other source of healing. Max health you gain is not halved.',
+      '<b>Death mark</b> is reworked. Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it (was 1.3x). It costs 8% of your max health as before. A marked foe no longer rises as your thrall, and bosses can be marked now. <b>Reaper</b> raises the bonus to 1.5x (it used to make the mark last 12 turns and the thrall rise stronger).',
+      '<b>Rune chambers</b>: a rune you have already lit is safe to cross again. It no longer stings you or resets the order. Every rune now has open floor on all 8 sides, so you can always walk around it.',
+      "<b>Executioner's coin</b> stacks with the Knight's <b>Execute</b>: Execute kills foes left under 55% (65% with Headsman).",
+      '<b>Bloodthirst</b> is a big perk now (every 3rd level), not a small upgrade.',
+      'Path choices no longer say what each path pairs with. Find out for yourself.'
+    ]
+  },
+  {
     v: '8.0',
     t: 'Six Gems',
     l: [

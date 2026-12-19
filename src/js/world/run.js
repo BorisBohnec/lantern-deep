@@ -347,7 +347,7 @@ function openSub() {
     `<h2>Choose your path</h2><p class="mute">Before you go deeper, your ${sig.n} takes one of two forms for the rest of this run. This choice is for good. Keys 1 and 2 pick too.</p><div class="subs">${ss
       .map((q, i) => {
         const pk = PERKS.find(x => x.id === SUBPERK[q.id]);
-        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span><span class="sp">Pairs with ${q.pairs}.</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
+        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
       })
       .join('')}</div>`
   );

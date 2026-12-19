@@ -1087,10 +1087,6 @@ body.aiming #coach {
   font-size: 16px;
   line-height: 1.45;
 }
-.subc .sp {
-  font-size: 14px;
-  color: var(--mute);
-}
 .subc .spk {
   font-size: 14px;
   color: #d9c7ff;

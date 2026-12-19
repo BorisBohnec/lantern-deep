@@ -1,3 +1,8 @@
+// Death mark (8.6): undead deal 1.2x damage to the marked foe (1.5x with Reaper) and rush it at
+// double speed (allyAct). Companions are not undead.
+function dmarkMul(m) {
+  return m && m.dmark >= RUN.turn ? (P.perks.reaper ? 1.5 : 1.2) : 1;
+}
 function allyBite(a, tgt, mult) {
   bump(a, tgt.x - a.x, tgt.y - a.y);
   slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
@@ -6,7 +11,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (!a.pet && tgt.dmark >= RUN.turn ? 1.3 : 1);
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -226,7 +231,11 @@ function allyAct(a) {
   const home = rally || P,
     lead = man(a, home) > (rally ? 1 : a.pet ? 2 : 3);
   if (tgt && (focus || !(lead && man(a, home) > (rally ? 7 : 6)))) {
-    if (allyGo(a, tgt, true)) return;
+    if (allyGo(a, tgt, true)) {
+      // Death mark: thralls close in on the marked foe at double speed (a second step, no attack).
+      if (thrall && focus && tgt.dmark >= RUN.turn && man(a, tgt) > 1) allyGo(a, tgt, true);
+      return;
+    }
   }
   if (lead) allyGo(a, home, false);
 }

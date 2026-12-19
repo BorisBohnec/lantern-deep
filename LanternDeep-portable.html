@@ -1096,10 +1096,6 @@ body.aiming #coach {
   font-size: 16px;
   line-height: 1.45;
 }
-.subc .sp {
-  font-size: 14px;
-  color: var(--mute);
-}
 .subc .spk {
   font-size: 14px;
   color: #d9c7ff;
@@ -4137,8 +4133,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
-    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level. You heal only half from flasks and every other source.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3 (halved too). Charges refill at fountains, +1 every other level-up and per elite slain. Max health you gain is not halved.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -4331,8 +4327,7 @@ const ABIL = {
   },
   dmark: {
     n: 'Death mark',
-    d: 'Curse a foe within 6 for 6 turns: undead deal 1.3x damage to it, and it rises as your thrall if it dies. Costs 8% max health.',
-    x: 'The thrall costs no bone charge. Not on bosses.',
+    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it. Costs 8% max health.',
     cd: 8,
     tg: 'foe',
     r: 6
@@ -4377,16 +4372,14 @@ const SUBS = {
       id: 'warden',
       n: 'Warden',
       tag: 'Control',
-      d: 'Shield bash hits all around you and stuns for 2 turns.',
-      pairs: 'Iron stance'
+      d: 'Shield bash hits all around you and stuns for 2 turns.'
     },
     {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
       d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
-      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.',
-      pairs: 'Chain hook: pull a wounded foe in, then execute it'
+      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.'
     }
   ],
   rogue: [
@@ -4395,16 +4388,14 @@ const SUBS = {
       n: 'Assassin',
       tag: 'Single target',
       d: 'Marked foes take double damage, and a marked kill hides you.',
-      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.',
-      pairs: 'Venom blades and Coin shot'
+      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
       d: 'Marked foes take 1.3x damage; when one dies, the mark and the extra damage jump on.',
-      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability.",
-      pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
+      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability."
     }
   ],
   pyro: [
@@ -4413,16 +4404,14 @@ const SUBS = {
       n: 'Spellblade',
       tag: 'Melee mage',
       d: 'Magic missile becomes Spellstrike: 2 tiles, powers your next 3 hits.',
-      x: 'Each charged melee hit adds your spell power.',
-      pairs: 'Mana shield and Weakening curse'
+      x: 'Each charged melee hit adds your spell power.'
     },
     {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
       d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
-      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.',
-      pairs: 'Fireball'
+      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.'
     }
   ],
   berserker: [
@@ -4431,16 +4420,14 @@ const SUBS = {
       n: "Death's door",
       tag: 'Gambler',
       d: 'Whirlwind costs 5 health but hits 1.5x to 4x near death.',
-      x: 'The cost can kill you.',
-      pairs: 'Bloodlust and your Rage'
+      x: 'The cost can kill you.'
     },
     {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
       d: 'Whirlwind becomes a 3-turn spin with no health cost.',
-      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
-      pairs: 'Leap and Battle cry'
+      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.'
     }
   ],
   necro: [
@@ -4449,16 +4436,14 @@ const SUBS = {
       n: 'Horde',
       tag: 'Swarm',
       d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
-      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.',
-      pairs: 'Detonate and Bone merge'
+      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.'
     },
     {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One giant',
       d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.',
-      pairs: 'Bone merge (as Feed)'
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.'
     }
   ],
   tamer: [
@@ -4467,16 +4452,14 @@ const SUBS = {
       n: 'Packmaster',
       tag: 'Pack',
       d: 'Lead up to 3 companions; the bigger the pack, the weaker each.',
-      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all.",
-      pairs: "Sic 'em"
+      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all."
     },
     {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
       d: 'One bond: a single companion that gets back up when it falls.',
-      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.',
-      pairs: 'Sacrifice'
+      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -4812,7 +4795,7 @@ const PERKS = [
       p.dodge += 0.04;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', sm: 1, max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 1 damage per rank.', sm: 1, max: 3 },
   {
     id: 'regen',
@@ -5233,7 +5216,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'dmark',
     n: 'Reaper',
-    d: 'Death mark lasts 12 turns, and its thrall rises 30% stronger.',
+    d: 'Undead deal 1.5x damage to a death-marked foe instead of 1.2x.',
     max: 1
   },
   {
@@ -5710,7 +5693,7 @@ const RELICS = [
     n: "Executioner's coin",
     ic: 'coin2',
     d: 'Foes at 25% health or less die to any hit of yours.',
-    x: 'Bosses take double damage instead.',
+    x: "Bosses take double damage instead. Stacks with the Knight's Execute: it kills foes left under 55% (65% with Headsman).",
     tier: 'l',
     max: 1,
     start: 1
@@ -9427,7 +9410,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.0';
+const GAMEVER = '8.6';
 function freshMeta() {
   return {
     v: 2,
@@ -10738,24 +10721,48 @@ function genFloor(f) {
           const v = vaultCorner(r);
           if (!v) return false;
           const no = new Set([I(v.cx, v.cy), ...v.bars]);
-          const runes = [],
-            base0 = reachN(new Set(no));
-          for (let t = 0; t < 200 && runes.length < 4; t++) {
-            const x = ri(r.x + 1, r.x + r.w - 2),
-              y = ri(r.y + 1, r.y + r.h - 2),
-              i = I(x, y);
-            if (
-              tiles[i] !== 1 ||
-              no.has(i) ||
-              itemAt(x, y) ||
-              nearDoor(r, x, y) ||
-              runes.some(q => cheb(q, { x, y }) < 2) ||
-              (x === P.x && y === P.y)
-            )
-              continue;
-            if (base0 - reachN(new Set([...no, i, ...runes.map(q => I(q.x, q.y))])) !== runes.length + 1)
-              continue;
-            runes.push({ x, y, g: runes.length });
+          // 8.6: every spot whose 8 neighbours are open floor inside the room (no wall, water, bars,
+          // blocking object or trap), so you can always walk around a rune instead of over it. All
+          // such spots are tried, in a few shuffled orders, so small rooms still fit four runes.
+          const spots = [];
+          for (let y = r.y + 1; y <= r.y + r.h - 2; y++)
+            for (let x = r.x + 1; x <= r.x + r.w - 2; x++) {
+              const i = I(x, y);
+              if (
+                tiles[i] !== 1 ||
+                no.has(i) ||
+                itemAt(x, y) ||
+                nearDoor(r, x, y) ||
+                (x === P.x && y === P.y)
+              )
+                continue;
+              let open = true;
+              for (let dy = -1; dy <= 1 && open; dy++)
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = x + dx,
+                    ny = y + dy,
+                    j = I(nx, ny);
+                  if (!inRm(r, nx, ny) || tiles[j] !== 1 || no.has(j) || blockAt(nx, ny) || trapAt(nx, ny)) {
+                    open = false;
+                    break;
+                  }
+                }
+              if (open) spots.push({ x, y });
+            }
+          const base0 = reachN(new Set(no));
+          let runes = [];
+          for (let t = 0; t < 6 && runes.length < 4 && spots.length >= 4; t++) {
+            runes = [];
+            for (const q of shuffle(spots.slice())) {
+              if (runes.length >= 4) break;
+              if (runes.some(o => cheb(o, q) < 2)) continue;
+              if (
+                base0 - reachN(new Set([...no, I(q.x, q.y), ...runes.map(o => I(o.x, o.y))])) !==
+                runes.length + 1
+              )
+                continue;
+              runes.push({ x: q.x, y: q.y, g: runes.length });
+            }
           }
           if (runes.length < 4) return false;
           if (reachN(new Set()) - reachN(new Set(v.bars)) !== v.bars.length + 1) return false;
@@ -10789,7 +10796,7 @@ function genFloor(f) {
               if (
                 tiles[i] !== 1 ||
                 itemAt(x, y) ||
-                runes.some(q => q.x === x && q.y === y) ||
+                runes.some(q => cheb(q, { x, y }) < 2) ||
                 nearDoor(r, x, y) ||
                 (x === P.x && y === P.y)
               )
@@ -11692,7 +11699,10 @@ function champShoot(a, tgt, bd) {
   });
   tgt.awake = 1;
   const hit = (m, k) => {
-    const d = Math.max(1, Math.round(roll(a.atk) * k) - (B.caster ? Math.floor(m.def / 2) : m.def));
+    const d = Math.max(
+      1,
+      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+    );
     damageMon(m, d, false, 'ally');
     if (!m.dead) {
       if (B.fire) m.burn = Math.max(m.burn || 0, 2);
@@ -12097,7 +12107,7 @@ function openSub() {
     `<h2>Choose your path</h2><p class="mute">Before you go deeper, your ${sig.n} takes one of two forms for the rest of this run. This choice is for good. Keys 1 and 2 pick too.</p><div class="subs">${ss
       .map((q, i) => {
         const pk = PERKS.find(x => x.id === SUBPERK[q.id]);
-        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span><span class="sp">Pairs with ${q.pairs}.</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
+        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
       })
       .join('')}</div>`
   );
@@ -13147,6 +13157,11 @@ function spawnWave() {
 }
 
 // ==== js/combat/allies.js ====
+// Death mark (8.6): undead deal 1.2x damage to the marked foe (1.5x with Reaper) and rush it at
+// double speed (allyAct). Companions are not undead.
+function dmarkMul(m) {
+  return m && m.dmark >= RUN.turn ? (P.perks.reaper ? 1.5 : 1.2) : 1;
+}
 function allyBite(a, tgt, mult) {
   bump(a, tgt.x - a.x, tgt.y - a.y);
   slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
@@ -13155,7 +13170,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (!a.pet && tgt.dmark >= RUN.turn ? 1.3 : 1);
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -13375,7 +13390,11 @@ function allyAct(a) {
   const home = rally || P,
     lead = man(a, home) > (rally ? 1 : a.pet ? 2 : 3);
   if (tgt && (focus || !(lead && man(a, home) > (rally ? 7 : 6)))) {
-    if (allyGo(a, tgt, true)) return;
+    if (allyGo(a, tgt, true)) {
+      // Death mark: thralls close in on the marked foe at double speed (a second step, no attack).
+      if (thrall && focus && tgt.dmark >= RUN.turn && man(a, tgt) > 1) allyGo(a, tgt, true);
+      return;
+    }
   }
   if (lead) allyGo(a, home, false);
 }
@@ -13530,14 +13549,23 @@ function addGuard(n) {
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
 }
-function healP(n) {
-  if (!P || P.dead) return;
+// The Necromancer heals only half from every source (8.6); the leftover half point is carried
+// (P.hfr) so small heals still add up. `full` skips the halving: max health gained (Heart crystal,
+// Hearty stew) is not a heal.
+function healP(n, full) {
+  if (!P || P.dead) return 0;
+  if (P.cls === 'necro' && !full && n > 0) {
+    const v = n * 0.5 + (P.hfr || 0);
+    n = Math.floor(v);
+    P.hfr = Math.round((v - n) * 100) / 100;
+  }
   const b = P.hp;
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
   if (g > 0) addFloat(P.x, P.y, '+' + g, '#5be0b1', g >= P.mhp * 0.2 ? 1.2 : 1);
   if (g >= Math.max(3, P.mhp * 0.1) && !healQuiet) snd('heal');
   if (g >= Math.max(3, P.mhp * 0.1)) motes(P.x, P.y, '#5be0b1', Math.min(14, 4 + g));
+  return g;
 }
 function causeOf(src) {
   if (typeof src === 'string')
@@ -14082,7 +14110,6 @@ function killMon(m) {
       el: isElite(m) ? 1 : 0
     });
     if (RUN.corpses.length > 12) RUN.corpses.shift();
-    if (m.dmark >= RUN.turn && !m.sum && P.cls === 'necro') deathRise(RUN.corpses[RUN.corpses.length - 1]);
   }
   if (B.boss) {
     bossDown(m);
@@ -14961,6 +14988,8 @@ function specialTurn() {
       if (idx === sp.lastOn) continue;
       sp.lastOn = idx;
       const g = sp.runes[idx].g;
+      // A rune already lit in this attempt is safe to cross again (8.6): no sting, no reset.
+      if (sp.lit.indexOf(g) >= 0) continue;
       if (g === sp.order[sp.step]) {
         sp.step++;
         sp.lit.push(g);
@@ -16423,7 +16452,9 @@ function interact(o, dx, dy) {
     log(
       P.cls === 'pyro'
         ? 'You drink deep. Fully healed, fire rekindled.'
-        : 'You drink deep from the fountain. Fully healed.',
+        : P.cls === 'necro'
+          ? 'You drink deep from the fountain. Your dead flesh takes only half of it.'
+          : 'You drink deep from the fountain. Fully healed.',
       'good'
     );
     endTurn();
@@ -17040,33 +17071,6 @@ function baitAct(m) {
   }
   return true;
 }
-function deathRise(c) {
-  if (!c) return;
-  if (P.sub === 'champion') {
-    const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
-    if (ch) {
-      RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-      feedChamp(ch, P.perks.colossus ? 0.2 : 0.1);
-      log('Death delivers the fallen to your champion. It grows.', 'good');
-      return;
-    }
-  }
-  const capN = thrallCap(),
-    live = (RUN.allies || []).filter(a => !a.dead && !a.pet);
-  if (live.length >= capN) {
-    const old = live.filter(a => !a.big)[0] || live[0];
-    old.dead = 1;
-    addBurst(old.x, old.y, '#a8e070', 8);
-  }
-  RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-  RUN.allies = RUN.allies.filter(a => !a.dead);
-  riseThrall(c, P.perks.reaper ? 1.3 : 1);
-  addBurst(c.x, c.y, '#a8e070', 20);
-  log(
-    `Death claims its due: the ${MON[c.t] ? MON[c.t].n.toLowerCase() : 'foe'} rises at once to serve you.`,
-    'good'
-  );
-}
 function leapSpot(m) {
   let best = null,
     bd = 99;
@@ -17383,7 +17387,8 @@ function cast(id, t) {
     ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
     if (sb === 'exec') {
       let ex = 0;
-      const th = P.perks.headsman ? 0.4 : TUNE('execT') || 0.3;
+      // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
+      const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
@@ -17926,10 +17931,6 @@ function cast(id, t) {
   if (id === 'dmark') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    if (MON[m.t].boss) {
-      say('Bosses cannot be claimed by death.');
-      return false;
-    }
     const hc = Math.max(2, Math.round(P.mhp * 0.08));
     if (P.hp <= hc) {
       say(`Death mark costs ${hc} health, and you only have ${P.hp}.`);
@@ -17940,12 +17941,12 @@ function cast(id, t) {
     for (const o of RUN.mons) o.foc = 0;
     m.foc = 1;
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) allyTgt.set(a, m);
-    m.dmark = RUN.turn + (P.perks.reaper ? 12 : 6);
+    m.dmark = RUN.turn + 6;
     addFloat(m.x, m.y, 'doomed', '#a8e070');
     addBurst(m.x, m.y, '#a8e070', 10);
     ringIn(m.x, m.y, '#a8e070', 1.4, { w: 0.12, dur: 340 });
     zapFx(P.x, P.y, m.x, m.y, 'rgba(168,224,112,.6)', 180);
-    log(`Death marks ${nm(m)}. If it dies soon, it is yours.`, 'good');
+    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good');
     return true;
   }
   if (id === 'sac' && P.ess && ESS[P.ess]) return essCast(P.ess, t, g);
@@ -19343,9 +19344,9 @@ function buy(i, want) {
   else if (s.k === 'whet') P.atk += n;
   else if (s.k === 'plate') P.def += n;
   else if (s.k === 'heart') {
-    healP(gainMhp(10 * n));
+    healP(gainMhp(10 * n), 1);
   } else {
-    healP(gainMhp(6 * n));
+    healP(gainMhp(6 * n), 1);
   }
   log(
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
@@ -19458,6 +19459,18 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '8.6',
+    t: 'Marked for Death',
+    l: [
+      '<b>Necromancer</b>: you heal only half from flasks, fountains and every other source of healing. Max health you gain is not halved.',
+      '<b>Death mark</b> is reworked. Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it (was 1.3x). It costs 8% of your max health as before. A marked foe no longer rises as your thrall, and bosses can be marked now. <b>Reaper</b> raises the bonus to 1.5x (it used to make the mark last 12 turns and the thrall rise stronger).',
+      '<b>Rune chambers</b>: a rune you have already lit is safe to cross again. It no longer stings you or resets the order. Every rune now has open floor on all 8 sides, so you can always walk around it.',
+      "<b>Executioner's coin</b> stacks with the Knight's <b>Execute</b>: Execute kills foes left under 55% (65% with Headsman).",
+      '<b>Bloodthirst</b> is a big perk now (every 3rd level), not a small upgrade.',
+      'Path choices no longer say what each path pairs with. Find out for yourself.'
+    ]
+  },
   {
     v: '8.0',
     t: 'Six Gems',

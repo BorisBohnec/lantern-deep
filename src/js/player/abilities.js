@@ -546,33 +546,6 @@ function baitAct(m) {
   }
   return true;
 }
-function deathRise(c) {
-  if (!c) return;
-  if (P.sub === 'champion') {
-    const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
-    if (ch) {
-      RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-      feedChamp(ch, P.perks.colossus ? 0.2 : 0.1);
-      log('Death delivers the fallen to your champion. It grows.', 'good');
-      return;
-    }
-  }
-  const capN = thrallCap(),
-    live = (RUN.allies || []).filter(a => !a.dead && !a.pet);
-  if (live.length >= capN) {
-    const old = live.filter(a => !a.big)[0] || live[0];
-    old.dead = 1;
-    addBurst(old.x, old.y, '#a8e070', 8);
-  }
-  RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-  RUN.allies = RUN.allies.filter(a => !a.dead);
-  riseThrall(c, P.perks.reaper ? 1.3 : 1);
-  addBurst(c.x, c.y, '#a8e070', 20);
-  log(
-    `Death claims its due: the ${MON[c.t] ? MON[c.t].n.toLowerCase() : 'foe'} rises at once to serve you.`,
-    'good'
-  );
-}
 function leapSpot(m) {
   let best = null,
     bd = 99;
@@ -889,7 +862,8 @@ function cast(id, t) {
     ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
     if (sb === 'exec') {
       let ex = 0;
-      const th = P.perks.headsman ? 0.4 : TUNE('execT') || 0.3;
+      // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
+      const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
@@ -1432,10 +1406,6 @@ function cast(id, t) {
   if (id === 'dmark') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    if (MON[m.t].boss) {
-      say('Bosses cannot be claimed by death.');
-      return false;
-    }
     const hc = Math.max(2, Math.round(P.mhp * 0.08));
     if (P.hp <= hc) {
       say(`Death mark costs ${hc} health, and you only have ${P.hp}.`);
@@ -1446,12 +1416,12 @@ function cast(id, t) {
     for (const o of RUN.mons) o.foc = 0;
     m.foc = 1;
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) allyTgt.set(a, m);
-    m.dmark = RUN.turn + (P.perks.reaper ? 12 : 6);
+    m.dmark = RUN.turn + 6;
     addFloat(m.x, m.y, 'doomed', '#a8e070');
     addBurst(m.x, m.y, '#a8e070', 10);
     ringIn(m.x, m.y, '#a8e070', 1.4, { w: 0.12, dur: 340 });
     zapFx(P.x, P.y, m.x, m.y, 'rgba(168,224,112,.6)', 180);
-    log(`Death marks ${nm(m)}. If it dies soon, it is yours.`, 'good');
+    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good');
     return true;
   }
   if (id === 'sac' && P.ess && ESS[P.ess]) return essCast(P.ess, t, g);

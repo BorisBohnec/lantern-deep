@@ -66,8 +66,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
-    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level. You heal only half from flasks and every other source.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3 (halved too). Charges refill at fountains, +1 every other level-up and per elite slain. Max health you gain is not halved.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -260,8 +260,7 @@ const ABIL = {
   },
   dmark: {
     n: 'Death mark',
-    d: 'Curse a foe within 6 for 6 turns: undead deal 1.3x damage to it, and it rises as your thrall if it dies. Costs 8% max health.',
-    x: 'The thrall costs no bone charge. Not on bosses.',
+    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it. Costs 8% max health.',
     cd: 8,
     tg: 'foe',
     r: 6
@@ -306,16 +305,14 @@ const SUBS = {
       id: 'warden',
       n: 'Warden',
       tag: 'Control',
-      d: 'Shield bash hits all around you and stuns for 2 turns.',
-      pairs: 'Iron stance'
+      d: 'Shield bash hits all around you and stuns for 2 turns.'
     },
     {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
       d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
-      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.',
-      pairs: 'Chain hook: pull a wounded foe in, then execute it'
+      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.'
     }
   ],
   rogue: [
@@ -324,16 +321,14 @@ const SUBS = {
       n: 'Assassin',
       tag: 'Single target',
       d: 'Marked foes take double damage, and a marked kill hides you.',
-      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.',
-      pairs: 'Venom blades and Coin shot'
+      x: 'Stacks with criticals. Hidden for 2 more turns: foes lose you, your hits are backstabs. A marked kill does not ready your other ability. Hits on unmarked foes deal 15% less.'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
       d: 'Marked foes take 1.3x damage; when one dies, the mark and the extra damage jump on.',
-      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability.",
-      pairs: 'Toxic vial, and Shadowstep with Ghost (Bounty hunter only)'
+      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability."
     }
   ],
   pyro: [
@@ -342,16 +337,14 @@ const SUBS = {
       n: 'Spellblade',
       tag: 'Melee mage',
       d: 'Magic missile becomes Spellstrike: 2 tiles, powers your next 3 hits.',
-      x: 'Each charged melee hit adds your spell power.',
-      pairs: 'Mana shield and Weakening curse'
+      x: 'Each charged melee hit adds your spell power.'
     },
     {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
       d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
-      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.',
-      pairs: 'Fireball'
+      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.'
     }
   ],
   berserker: [
@@ -360,16 +353,14 @@ const SUBS = {
       n: "Death's door",
       tag: 'Gambler',
       d: 'Whirlwind costs 5 health but hits 1.5x to 4x near death.',
-      x: 'The cost can kill you.',
-      pairs: 'Bloodlust and your Rage'
+      x: 'The cost can kill you.'
     },
     {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
       d: 'Whirlwind becomes a 3-turn spin with no health cost.',
-      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.',
-      pairs: 'Leap and Battle cry'
+      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning.'
     }
   ],
   necro: [
@@ -378,16 +369,14 @@ const SUBS = {
       n: 'Horde',
       tag: 'Swarm',
       d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
-      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.',
-      pairs: 'Detonate and Bone merge'
+      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.'
     },
     {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One giant',
       d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.',
-      pairs: 'Bone merge (as Feed)'
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.'
     }
   ],
   tamer: [
@@ -396,16 +385,14 @@ const SUBS = {
       n: 'Packmaster',
       tag: 'Pack',
       d: 'Lead up to 3 companions; the bigger the pack, the weaker each.',
-      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all.",
-      pairs: "Sic 'em"
+      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all."
     },
     {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
       d: 'One bond: a single companion that gets back up when it falls.',
-      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.',
-      pairs: 'Sacrifice'
+      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -741,7 +728,7 @@ const PERKS = [
       p.dodge += 0.04;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', sm: 1, max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 1 damage per rank.', sm: 1, max: 3 },
   {
     id: 'regen',
@@ -1162,7 +1149,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'dmark',
     n: 'Reaper',
-    d: 'Death mark lasts 12 turns, and its thrall rises 30% stronger.',
+    d: 'Undead deal 1.5x damage to a death-marked foe instead of 1.2x.',
     max: 1
   },
   {
