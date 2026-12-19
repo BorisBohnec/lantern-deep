@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '9.0',
+    t: 'Open Guard',
+    l: [
+      '<b>Weak spots are easy to see</b>: the tile to strike a miniboss or the Hollow King from glows gold with an arrow, and the whole glowing side has a faint gold wash for ranged hits. Minibosses get a health bar at the top too.',
+      '<b>Exposed</b>: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.',
+      '<b>Stagger</b>: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.',
+      "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free."
+    ]
+  },
+  {
     v: '8.9',
     t: 'The King Rises',
     l: [

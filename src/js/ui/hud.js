@@ -446,7 +446,9 @@ function renderUI() {
             m =>
               !m.dead &&
               MON[m.t] &&
-              (m.t === 'satan' || (m.t === 'king' && (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
+              (m.t === 'satan' ||
+                ((m.t === 'king' || (MON[m.t].mini && m.awake)) &&
+                  (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
           )
         : null,
       bb = $('#bossbar');
@@ -457,6 +459,17 @@ function renderUI() {
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
         : `${Math.max(0, bm.hp)} / ${bm.mhp}`;
+      // 9.0: the stagger bar under a miniboss's or the King's health.
+      const st = $('#bbSt'),
+        mini = bm.ws != null && MON[bm.t].mini;
+      st.hidden = !mini;
+      if (mini) {
+        const open = bm.stun > 0 || isExposed(bm);
+        st.classList.toggle('open', open);
+        $('#bbSF').style.width =
+          (open && bm.stun > 0 ? 100 : clamp((100 * (bm.stag || 0)) / stagMax(bm), 0, 100)) + '%';
+        $('#bbX').textContent = bm.stun > 0 ? 'staggered!' : isExposed(bm) ? 'exposed!' : '';
+      }
     }
   }
   renderLog();

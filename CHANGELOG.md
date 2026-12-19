@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.0: Open Guard
+
+- **Weak spots are easy to see**: the tile to strike a miniboss or the Hollow King from glows gold with an arrow, and the whole glowing side has a faint gold wash for ranged hits. Minibosses get a health bar at the top too.
+- **Exposed**: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.
+- **Stagger**: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.
+- **Leap** lands you on a miniboss's glowing side when there is room. **Thralls and companions** go round to the glowing side when it is close and free.
+
 ## Version 8.9: The King Rises
 
 - **The Hollow King** fights like the minibosses now: royal decrees in a great cross, a wall of shadow that sweeps the hall with a gap near you, and hands grasping out of the floor. At half health he rages: a crown of thorns, shadow rain, faster patterns and full speed. He takes half damage except from the side that glows, and calls only two guards and two hounds.

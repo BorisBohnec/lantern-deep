@@ -100,11 +100,20 @@ function allyGo(a, g, isMon) {
       }
     };
   if (isMon) {
+    // 9.0: undead and beasts go for a miniboss's glowing side when they can reach it.
+    const ws = isMini(g) && g.ws != null && !isExposed(g);
     for (const [dx, dy] of DIRS) {
       const x = g.x + dx,
         y = g.y + dy;
+      if (ws && !onWeak(g, { x, y })) continue;
       if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
     }
+    if (ws && !q.length)
+      for (const [dx, dy] of DIRS) {
+        const x = g.x + dx,
+          y = g.y + dy;
+        if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
+      }
   } else {
     if (!(g.x === P.x && g.y === P.y) && allyPass(a, g.x, g.y)) add(g.x, g.y);
     for (const [dx, dy] of DIRS) {
@@ -168,6 +177,13 @@ function allyGo(a, g, isMon) {
   }
   return true;
 }
+// Is the glowing side of miniboss m free and within 3 steps of ally a?
+function weakNear(a, m) {
+  const [wx, wy] = SIDES[m.ws | 0],
+    x = m.x + wx,
+    y = m.y + wy;
+  return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
+}
 function allyAct(a) {
   const thrall = !a.pet;
   let tgt = null,
@@ -229,6 +245,13 @@ function allyAct(a) {
     }
   }
   if (tgt && bd === 1) {
+    // Next to a miniboss on a guarded side: step round to the glowing side if it is close and free.
+    if (isMini(tgt) && tgt.ws != null && !isExposed(tgt) && !onWeak(tgt, a) && weakNear(a, tgt)) {
+      const ox = a.x,
+        oy = a.y;
+      allyGo(a, tgt, true);
+      if (a.x !== ox || a.y !== oy) return;
+    }
     allyBite(a, tgt);
     return;
   }

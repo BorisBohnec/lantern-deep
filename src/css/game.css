@@ -624,6 +624,31 @@ img.t-x,
   color: #f3d6db;
   white-space: nowrap;
 }
+#bossbar .bbst {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #f3e2a8;
+}
+#bossbar .bbst[hidden] {
+  display: none;
+}
+#bossbar .bbst em {
+  font-style: normal;
+  white-space: nowrap;
+}
+#bossbar .bbst .bbt {
+  height: 7px;
+}
+#bossbar #bbSF {
+  background: linear-gradient(90deg, #b88a1a, #ffe27a);
+}
+#bossbar .bbst.open #bbSF {
+  background: #fff1a8;
+}
 #banner {
   position: absolute;
   left: 0;

@@ -556,7 +556,9 @@ function leapSpot(m) {
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || allyAt(x, y) || blockAt(x, y)) continue;
-    const v = Math.abs(x - P.x) + Math.abs(y - P.y);
+    // 9.0: against a miniboss you come down on its glowing side when there is room.
+    const v =
+      Math.abs(x - P.x) + Math.abs(y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -1510,7 +1512,9 @@ function cast(id, t) {
     const m = monAt(t.x, t.y);
     if (!m) return false;
     const lm = 1.5 + 1.5 * Math.max(0, 1 - P.hp / P.mhp);
-    const land = man(m, P) === 1 ? { x: P.x, y: P.y } : leapSpot(m);
+    const ls = leapSpot(m),
+      side = isMini(m) && m.ws != null && !isExposed(m) && ls && onWeak(m, ls) && !onWeak(m, P),
+      land = man(m, P) === 1 && !side ? { x: P.x, y: P.y } : ls;
     if (!land) return false;
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);

@@ -10,6 +10,21 @@ const SIDES = [
   [-1, 0]
 ];
 const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
+// 9.0 weak spot tuning. Boris sets the numbers; window.__tune overrides them for testing.
+const WSK = {
+  // Exposed: after every 2nd pattern the boss is open from every side for this many of your turns.
+  exposeT: () => TUNE('exposeT') ?? 2,
+  // Stagger bar size, as a share of the boss's max health.
+  stagCap: () => TUNE('stagCap') ?? 0.3,
+  // Each break makes the next bar this much bigger (0.5 = +50%).
+  stagGrow: () => TUNE('stagGrow') ?? 0.5,
+  // Stagger fill per point of damage: weak spot (or exposed) hits, and guarded hits (already halved).
+  stagWeak: () => TUNE('stagWeak') ?? 1.5,
+  stagGuard: () => TUNE('stagGuard') ?? 1,
+  // Turns a broken boss stays stunned (and exposed).
+  stagStun: () => TUNE('stagStun') ?? 2
+};
+const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
   const dx = q.x - m.x,
@@ -22,19 +37,58 @@ function onWeak(m, q) {
 }
 // Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
 let dmgFrom = null;
-// Half damage unless the hit comes from the glowing side. Burning and poison always do half.
+// Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
+// poison always do half. Every other hit fills the stagger bar, weak spot hits faster.
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
-  const src = (kind === 'ally' && dmgFrom) || fxFrom || P;
-  if (kind !== 'burn' && kind !== 'poison' && onWeak(m, src)) {
-    if (MARKK[kind] || kind === 'ally') addFloat(m.x, m.y - 0.45, 'weak spot', '#fff1a8');
+  const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
+    dot = kind === 'burn' || kind === 'poison';
+  if (!dot && (isExposed(m) || onWeak(m, src))) {
+    if (MARKK[kind] || kind === 'ally')
+      addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
+    miniStagger(m, d * WSK.stagWeak());
     return d;
   }
-  if ((m.gTold | 0) < 3 && kind !== 'burn' && kind !== 'poison') {
+  if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
     addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
   }
-  return Math.max(1, Math.round(d / 2));
+  const h = Math.max(1, Math.round(d / 2));
+  if (!dot) miniStagger(m, h * WSK.stagGuard());
+  return h;
+}
+const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
+// Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
+// Riposte meter fills, so your next blow lands as a Riposte.
+function miniStagger(m, n) {
+  if (!(n > 0) || m.dead || m.stun > 0) return;
+  m.stag = (m.stag || 0) + n;
+  if (m.stag < stagMax(m)) return;
+  const t = WSK.stagStun();
+  m.stag = 0;
+  m.brk = (m.brk | 0) + 1;
+  m.stun = Math.max(m.stun || 0, t);
+  m.stunN = 1;
+  // Set during your turn, so one more: the countdown ticks before your next move.
+  m.exp = Math.max(m.exp | 0, t + 1);
+  m.cool = Math.max(m.cool | 0, 1);
+  shake(8);
+  hitStop(120);
+  ring(m.x, m.y, '#fff1a8', 1.8, { w: 0.2, dur: 420 });
+  addBurst(m.x, m.y, '#fff1a8', 16);
+  addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
+  snd('stun', m.x, m.y);
+  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
+  // Your Riposte fills once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
+  m.brkG = 1;
+}
+// Called once a world turn for each miniboss, before it acts: exposure counts down.
+function miniTick(m) {
+  if (m.exp > 0 && !RUN.extraT) m.exp--;
+  if (m.brkG) {
+    m.brkG = 0;
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());
+  }
 }
 function miniInit(m) {
   // A King from a save made before 8.8 gets his throne hall as his arena.
@@ -47,7 +101,7 @@ function miniInit(m) {
   if (!RUN.miniTold) {
     RUN.miniTold = 1;
     log(
-      `${cap(nm(m))} guards every side but one. Strike it from the side that glows: anywhere else your blows do half.`,
+      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Every blow fills its stagger bar; full, it breaks.`,
       'info'
     );
   }
@@ -57,6 +111,20 @@ function miniShift(m) {
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+}
+// After its big pair of patterns the boss is spent: open from every side for a few turns.
+function miniExpose(m) {
+  const t = WSK.exposeT();
+  if (!(t > 0)) return;
+  m.exp = Math.max(m.exp | 0, t);
+  if (vis[I(m.x, m.y)]) {
+    addFloat(m.x, m.y - 0.9, 'exposed!', '#fff1a8', 1.15);
+    ring(m.x, m.y, '#fff1a8', 1.4, { w: 0.14, dur: 360 });
+  }
+  if (!RUN.expTold) {
+    RUN.expTold = 1;
+    log(`${cap(nm(m))} is spent and exposed: for ${t} turns every side counts as its weak spot.`, 'info');
+  }
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -340,7 +408,10 @@ function miniAct(m, d) {
     if (m.t === 'tyrant' && d > 4) k = 'quake';
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
-    if (m.pc % 2 === 0) miniShift(m);
+    if (m.pc % 2 === 0) {
+      miniShift(m);
+      miniExpose(m);
+    }
     return;
   }
   if (d === 1) return hitP(m);

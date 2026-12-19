@@ -638,6 +638,31 @@ img.t-x,
   color: #f3d6db;
   white-space: nowrap;
 }
+#bossbar .bbst {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #f3e2a8;
+}
+#bossbar .bbst[hidden] {
+  display: none;
+}
+#bossbar .bbst em {
+  font-style: normal;
+  white-space: nowrap;
+}
+#bossbar .bbst .bbt {
+  height: 7px;
+}
+#bossbar #bbSF {
+  background: linear-gradient(90deg, #b88a1a, #ffe27a);
+}
+#bossbar .bbst.open #bbSF {
+  background: #fff1a8;
+}
 #banner {
   position: absolute;
   left: 0;
@@ -2618,7 +2643,7 @@ h1.ldtitle {
 </header>
 <div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
 <div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
-<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
 <div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
 <ol id="mlog" aria-hidden="true"></ol>
 <div id="mctl">
@@ -9450,7 +9475,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.9';
+const GAMEVER = '9.0';
 function freshMeta() {
   return {
     v: 2,
@@ -13480,11 +13505,20 @@ function allyGo(a, g, isMon) {
       }
     };
   if (isMon) {
+    // 9.0: undead and beasts go for a miniboss's glowing side when they can reach it.
+    const ws = isMini(g) && g.ws != null && !isExposed(g);
     for (const [dx, dy] of DIRS) {
       const x = g.x + dx,
         y = g.y + dy;
+      if (ws && !onWeak(g, { x, y })) continue;
       if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
     }
+    if (ws && !q.length)
+      for (const [dx, dy] of DIRS) {
+        const x = g.x + dx,
+          y = g.y + dy;
+        if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
+      }
   } else {
     if (!(g.x === P.x && g.y === P.y) && allyPass(a, g.x, g.y)) add(g.x, g.y);
     for (const [dx, dy] of DIRS) {
@@ -13548,6 +13582,13 @@ function allyGo(a, g, isMon) {
   }
   return true;
 }
+// Is the glowing side of miniboss m free and within 3 steps of ally a?
+function weakNear(a, m) {
+  const [wx, wy] = SIDES[m.ws | 0],
+    x = m.x + wx,
+    y = m.y + wy;
+  return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
+}
 function allyAct(a) {
   const thrall = !a.pet;
   let tgt = null,
@@ -13609,6 +13650,13 @@ function allyAct(a) {
     }
   }
   if (tgt && bd === 1) {
+    // Next to a miniboss on a guarded side: step round to the glowing side if it is close and free.
+    if (isMini(tgt) && tgt.ws != null && !isExposed(tgt) && !onWeak(tgt, a) && weakNear(a, tgt)) {
+      const ox = a.x,
+        oy = a.y;
+      allyGo(a, tgt, true);
+      if (a.x !== ox || a.y !== oy) return;
+    }
     allyBite(a, tgt);
     return;
   }
@@ -15519,6 +15567,21 @@ const SIDES = [
   [-1, 0]
 ];
 const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
+// 9.0 weak spot tuning. Boris sets the numbers; window.__tune overrides them for testing.
+const WSK = {
+  // Exposed: after every 2nd pattern the boss is open from every side for this many of your turns.
+  exposeT: () => TUNE('exposeT') ?? 2,
+  // Stagger bar size, as a share of the boss's max health.
+  stagCap: () => TUNE('stagCap') ?? 0.3,
+  // Each break makes the next bar this much bigger (0.5 = +50%).
+  stagGrow: () => TUNE('stagGrow') ?? 0.5,
+  // Stagger fill per point of damage: weak spot (or exposed) hits, and guarded hits (already halved).
+  stagWeak: () => TUNE('stagWeak') ?? 1.5,
+  stagGuard: () => TUNE('stagGuard') ?? 1,
+  // Turns a broken boss stays stunned (and exposed).
+  stagStun: () => TUNE('stagStun') ?? 2
+};
+const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
   const dx = q.x - m.x,
@@ -15531,19 +15594,58 @@ function onWeak(m, q) {
 }
 // Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
 let dmgFrom = null;
-// Half damage unless the hit comes from the glowing side. Burning and poison always do half.
+// Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
+// poison always do half. Every other hit fills the stagger bar, weak spot hits faster.
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
-  const src = (kind === 'ally' && dmgFrom) || fxFrom || P;
-  if (kind !== 'burn' && kind !== 'poison' && onWeak(m, src)) {
-    if (MARKK[kind] || kind === 'ally') addFloat(m.x, m.y - 0.45, 'weak spot', '#fff1a8');
+  const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
+    dot = kind === 'burn' || kind === 'poison';
+  if (!dot && (isExposed(m) || onWeak(m, src))) {
+    if (MARKK[kind] || kind === 'ally')
+      addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
+    miniStagger(m, d * WSK.stagWeak());
     return d;
   }
-  if ((m.gTold | 0) < 3 && kind !== 'burn' && kind !== 'poison') {
+  if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
     addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
   }
-  return Math.max(1, Math.round(d / 2));
+  const h = Math.max(1, Math.round(d / 2));
+  if (!dot) miniStagger(m, h * WSK.stagGuard());
+  return h;
+}
+const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
+// Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
+// Riposte meter fills, so your next blow lands as a Riposte.
+function miniStagger(m, n) {
+  if (!(n > 0) || m.dead || m.stun > 0) return;
+  m.stag = (m.stag || 0) + n;
+  if (m.stag < stagMax(m)) return;
+  const t = WSK.stagStun();
+  m.stag = 0;
+  m.brk = (m.brk | 0) + 1;
+  m.stun = Math.max(m.stun || 0, t);
+  m.stunN = 1;
+  // Set during your turn, so one more: the countdown ticks before your next move.
+  m.exp = Math.max(m.exp | 0, t + 1);
+  m.cool = Math.max(m.cool | 0, 1);
+  shake(8);
+  hitStop(120);
+  ring(m.x, m.y, '#fff1a8', 1.8, { w: 0.2, dur: 420 });
+  addBurst(m.x, m.y, '#fff1a8', 16);
+  addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
+  snd('stun', m.x, m.y);
+  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
+  // Your Riposte fills once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
+  m.brkG = 1;
+}
+// Called once a world turn for each miniboss, before it acts: exposure counts down.
+function miniTick(m) {
+  if (m.exp > 0 && !RUN.extraT) m.exp--;
+  if (m.brkG) {
+    m.brkG = 0;
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());
+  }
 }
 function miniInit(m) {
   // A King from a save made before 8.8 gets his throne hall as his arena.
@@ -15556,7 +15658,7 @@ function miniInit(m) {
   if (!RUN.miniTold) {
     RUN.miniTold = 1;
     log(
-      `${cap(nm(m))} guards every side but one. Strike it from the side that glows: anywhere else your blows do half.`,
+      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Every blow fills its stagger bar; full, it breaks.`,
       'info'
     );
   }
@@ -15566,6 +15668,20 @@ function miniShift(m) {
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+}
+// After its big pair of patterns the boss is spent: open from every side for a few turns.
+function miniExpose(m) {
+  const t = WSK.exposeT();
+  if (!(t > 0)) return;
+  m.exp = Math.max(m.exp | 0, t);
+  if (vis[I(m.x, m.y)]) {
+    addFloat(m.x, m.y - 0.9, 'exposed!', '#fff1a8', 1.15);
+    ring(m.x, m.y, '#fff1a8', 1.4, { w: 0.14, dur: 360 });
+  }
+  if (!RUN.expTold) {
+    RUN.expTold = 1;
+    log(`${cap(nm(m))} is spent and exposed: for ${t} turns every side counts as its weak spot.`, 'info');
+  }
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -15849,7 +15965,10 @@ function miniAct(m, d) {
     if (m.t === 'tyrant' && d > 4) k = 'quake';
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
-    if (m.pc % 2 === 0) miniShift(m);
+    if (m.pc % 2 === 0) {
+      miniShift(m);
+      miniExpose(m);
+    }
     return;
   }
   if (d === 1) return hitP(m);
@@ -16208,6 +16327,7 @@ function worldTurn() {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
+    if (isMini(m)) miniTick(m);
     if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
       sleepTick(m);
     if (m.subdued) {
@@ -17700,7 +17820,9 @@ function leapSpot(m) {
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || allyAt(x, y) || blockAt(x, y)) continue;
-    const v = Math.abs(x - P.x) + Math.abs(y - P.y);
+    // 9.0: against a miniboss you come down on its glowing side when there is room.
+    const v =
+      Math.abs(x - P.x) + Math.abs(y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -18654,7 +18776,9 @@ function cast(id, t) {
     const m = monAt(t.x, t.y);
     if (!m) return false;
     const lm = 1.5 + 1.5 * Math.max(0, 1 - P.hp / P.mhp);
-    const land = man(m, P) === 1 ? { x: P.x, y: P.y } : leapSpot(m);
+    const ls = leapSpot(m),
+      side = isMini(m) && m.ws != null && !isExposed(m) && ls && onWeak(m, ls) && !onWeak(m, P),
+      land = man(m, P) === 1 && !side ? { x: P.x, y: P.y } : ls;
     if (!land) return false;
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);
@@ -20152,6 +20276,16 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.0',
+    t: 'Open Guard',
+    l: [
+      '<b>Weak spots are easy to see</b>: the tile to strike a miniboss or the Hollow King from glows gold with an arrow, and the whole glowing side has a faint gold wash for ranged hits. Minibosses get a health bar at the top too.',
+      '<b>Exposed</b>: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.',
+      '<b>Stagger</b>: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.',
+      "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free."
+    ]
+  },
   {
     v: '8.9',
     t: 'The King Rises',
@@ -21715,7 +21849,9 @@ function renderUI() {
             m =>
               !m.dead &&
               MON[m.t] &&
-              (m.t === 'satan' || (m.t === 'king' && (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
+              (m.t === 'satan' ||
+                ((m.t === 'king' || (MON[m.t].mini && m.awake)) &&
+                  (m.bseen || (m.bseen = vis[I(m.x, m.y)] ? 1 : 0))))
           )
         : null,
       bb = $('#bossbar');
@@ -21726,6 +21862,17 @@ function renderUI() {
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
         : `${Math.max(0, bm.hp)} / ${bm.mhp}`;
+      // 9.0: the stagger bar under a miniboss's or the King's health.
+      const st = $('#bbSt'),
+        mini = bm.ws != null && MON[bm.t].mini;
+      st.hidden = !mini;
+      if (mini) {
+        const open = bm.stun > 0 || isExposed(bm);
+        st.classList.toggle('open', open);
+        $('#bbSF').style.width =
+          (open && bm.stun > 0 ? 100 : clamp((100 * (bm.stag || 0)) / stagMax(bm), 0, 100)) + '%';
+        $('#bbX').textContent = bm.stun > 0 ? 'staggered!' : isExposed(bm) ? 'exposed!' : '';
+      }
     }
   }
   renderLog();
@@ -22231,23 +22378,35 @@ function ent(e, t) {
       Math.max(2, TS * 0.08)
     );
   }
-  // A miniboss's weak side (8.8): a bright bar on that edge of its tile and light spilling past it.
+  // A miniboss's weak side (8.8, brighter in 9.0): a thick bar on that edge of its tile and light
+  // spilling past it. Exposed, a gold ring all round instead.
   if (!isP && B.mini && e.awake && e.ws != null) {
-    const [wx, wy] = SIDES[e.ws],
-      pz = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(t / 170),
-      yo = sc > 1.2 ? TS * 0.18 : 0,
-      ex = px + TS / 2 + wx * TS * 0.62,
-      ey = py + TS / 2 - yo + wy * TS * 0.62,
-      g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 0.95);
-    g2.addColorStop(0, `rgba(255,236,150,${0.5 * pz})`);
-    g2.addColorStop(1, 'rgba(255,236,150,0)');
-    cx.fillStyle = g2;
-    cx.fillRect(ex - TS, ey - TS, TS * 2, TS * 2);
-    const lw = Math.max(3, TS * 0.12),
-      len = TS * 0.95;
-    cx.fillStyle = `rgba(255,246,200,${pz})`;
-    if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
-    else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+    const pz = reduced ? 0.9 : 0.7 + 0.3 * Math.sin(t / 170),
+      yo = sc > 1.2 ? TS * 0.18 : 0;
+    if (isExposed(e)) {
+      cx.strokeStyle = `rgba(255,236,150,${pz})`;
+      cx.lineWidth = Math.max(3, TS * 0.12);
+      cx.beginPath();
+      cx.arc(px + TS / 2, py + TS / 2 - yo, TS * 0.62 * sc, 0, 6.3);
+      cx.stroke();
+    } else {
+      const [wx, wy] = SIDES[e.ws],
+        ex = px + TS / 2 + wx * TS * 0.68 * sc,
+        ey = py + TS / 2 - yo + wy * TS * 0.68 * sc,
+        g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 1.1);
+      g2.addColorStop(0, `rgba(255,236,150,${0.7 * pz})`);
+      g2.addColorStop(1, 'rgba(255,236,150,0)');
+      cx.fillStyle = g2;
+      cx.fillRect(ex - TS * 1.1, ey - TS * 1.1, TS * 2.2, TS * 2.2);
+      const lw = Math.max(4, TS * 0.18),
+        len = TS * 1.1 * sc;
+      cx.fillStyle = 'rgba(60,40,10,.6)';
+      if (wx) cx.fillRect(ex - lw / 2 - 1, ey - len / 2 - 1, lw + 2, len + 2);
+      else cx.fillRect(ex - len / 2 - 1, ey - lw / 2 - 1, len + 2, lw + 2);
+      cx.fillStyle = `rgba(255,246,200,${pz})`;
+      if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
+      else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+    }
   }
   if (!isP && e.shield > 0) {
     cx.strokeStyle = 'rgba(90,160,255,.85)';
@@ -22666,6 +22825,48 @@ function draw(t, dt) {
           Math.max(12, Math.round(TS * 0.42)),
           0.9
         );
+    }
+  }
+  // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
+  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
+  for (const m of RUN.mons) {
+    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
+    const ex = isExposed(m),
+      pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
+    if (!ex)
+      for (let y = m.y - 5; y <= m.y + 5; y++)
+        for (let x = m.x - 5; x <= m.x + 5; x++) {
+          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+            continue;
+          cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
+          cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
+        }
+    const sides = ex ? [0, 1, 2, 3] : [m.ws | 0];
+    for (const k of sides) {
+      const [wx, wy] = SIDES[k],
+        x = m.x + wx,
+        y = m.y + wy;
+      if (!inb(x, y) || solid(I(x, y))) continue;
+      const px = ox + x * TS,
+        py = oy + y * TS;
+      cx.fillStyle = `rgba(255,214,90,${0.4 + 0.2 * pz})`;
+      cx.fillRect(px, py, TS, TS);
+      cx.strokeStyle = `rgba(255,246,200,${0.6 + 0.4 * pz})`;
+      cx.lineWidth = Math.max(3, TS * 0.1);
+      cx.strokeRect(px + 2, py + 2, TS - 4, TS - 4);
+      // Arrow pointing at the boss.
+      const cxp = px + TS / 2,
+        cyp = py + TS / 2,
+        a = TS * 0.26,
+        bx = -wx,
+        by = -wy;
+      cx.fillStyle = 'rgba(90,60,10,.9)';
+      cx.beginPath();
+      cx.moveTo(cxp + bx * a * 1.3, cyp + by * a * 1.3);
+      cx.lineTo(cxp - bx * a * 0.5 + by * a, cyp - by * a * 0.5 + bx * a);
+      cx.lineTo(cxp - bx * a * 0.5 - by * a, cyp - by * a * 0.5 - bx * a);
+      cx.closePath();
+      cx.fill();
     }
   }
   // Loot first, so a crate or keg pushed onto it is drawn on top.

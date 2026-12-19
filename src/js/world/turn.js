@@ -286,6 +286,7 @@ function worldTurn() {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
+    if (isMini(m)) miniTick(m);
     if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
       sleepTick(m);
     if (m.subdued) {

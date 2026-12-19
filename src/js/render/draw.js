@@ -407,23 +407,35 @@ function ent(e, t) {
       Math.max(2, TS * 0.08)
     );
   }
-  // A miniboss's weak side (8.8): a bright bar on that edge of its tile and light spilling past it.
+  // A miniboss's weak side (8.8, brighter in 9.0): a thick bar on that edge of its tile and light
+  // spilling past it. Exposed, a gold ring all round instead.
   if (!isP && B.mini && e.awake && e.ws != null) {
-    const [wx, wy] = SIDES[e.ws],
-      pz = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(t / 170),
-      yo = sc > 1.2 ? TS * 0.18 : 0,
-      ex = px + TS / 2 + wx * TS * 0.62,
-      ey = py + TS / 2 - yo + wy * TS * 0.62,
-      g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 0.95);
-    g2.addColorStop(0, `rgba(255,236,150,${0.5 * pz})`);
-    g2.addColorStop(1, 'rgba(255,236,150,0)');
-    cx.fillStyle = g2;
-    cx.fillRect(ex - TS, ey - TS, TS * 2, TS * 2);
-    const lw = Math.max(3, TS * 0.12),
-      len = TS * 0.95;
-    cx.fillStyle = `rgba(255,246,200,${pz})`;
-    if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
-    else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+    const pz = reduced ? 0.9 : 0.7 + 0.3 * Math.sin(t / 170),
+      yo = sc > 1.2 ? TS * 0.18 : 0;
+    if (isExposed(e)) {
+      cx.strokeStyle = `rgba(255,236,150,${pz})`;
+      cx.lineWidth = Math.max(3, TS * 0.12);
+      cx.beginPath();
+      cx.arc(px + TS / 2, py + TS / 2 - yo, TS * 0.62 * sc, 0, 6.3);
+      cx.stroke();
+    } else {
+      const [wx, wy] = SIDES[e.ws],
+        ex = px + TS / 2 + wx * TS * 0.68 * sc,
+        ey = py + TS / 2 - yo + wy * TS * 0.68 * sc,
+        g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 1.1);
+      g2.addColorStop(0, `rgba(255,236,150,${0.7 * pz})`);
+      g2.addColorStop(1, 'rgba(255,236,150,0)');
+      cx.fillStyle = g2;
+      cx.fillRect(ex - TS * 1.1, ey - TS * 1.1, TS * 2.2, TS * 2.2);
+      const lw = Math.max(4, TS * 0.18),
+        len = TS * 1.1 * sc;
+      cx.fillStyle = 'rgba(60,40,10,.6)';
+      if (wx) cx.fillRect(ex - lw / 2 - 1, ey - len / 2 - 1, lw + 2, len + 2);
+      else cx.fillRect(ex - len / 2 - 1, ey - lw / 2 - 1, len + 2, lw + 2);
+      cx.fillStyle = `rgba(255,246,200,${pz})`;
+      if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
+      else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+    }
   }
   if (!isP && e.shield > 0) {
     cx.strokeStyle = 'rgba(90,160,255,.85)';
@@ -842,6 +854,48 @@ function draw(t, dt) {
           Math.max(12, Math.round(TS * 0.42)),
           0.9
         );
+    }
+  }
+  // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
+  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
+  for (const m of RUN.mons) {
+    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
+    const ex = isExposed(m),
+      pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
+    if (!ex)
+      for (let y = m.y - 5; y <= m.y + 5; y++)
+        for (let x = m.x - 5; x <= m.x + 5; x++) {
+          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+            continue;
+          cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
+          cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
+        }
+    const sides = ex ? [0, 1, 2, 3] : [m.ws | 0];
+    for (const k of sides) {
+      const [wx, wy] = SIDES[k],
+        x = m.x + wx,
+        y = m.y + wy;
+      if (!inb(x, y) || solid(I(x, y))) continue;
+      const px = ox + x * TS,
+        py = oy + y * TS;
+      cx.fillStyle = `rgba(255,214,90,${0.4 + 0.2 * pz})`;
+      cx.fillRect(px, py, TS, TS);
+      cx.strokeStyle = `rgba(255,246,200,${0.6 + 0.4 * pz})`;
+      cx.lineWidth = Math.max(3, TS * 0.1);
+      cx.strokeRect(px + 2, py + 2, TS - 4, TS - 4);
+      // Arrow pointing at the boss.
+      const cxp = px + TS / 2,
+        cyp = py + TS / 2,
+        a = TS * 0.26,
+        bx = -wx,
+        by = -wy;
+      cx.fillStyle = 'rgba(90,60,10,.9)';
+      cx.beginPath();
+      cx.moveTo(cxp + bx * a * 1.3, cyp + by * a * 1.3);
+      cx.lineTo(cxp - bx * a * 0.5 + by * a, cyp - by * a * 0.5 + bx * a);
+      cx.lineTo(cxp - bx * a * 0.5 - by * a, cyp - by * a * 0.5 - bx * a);
+      cx.closePath();
+      cx.fill();
     }
   }
   // Loot first, so a crate or keg pushed onto it is drawn on top.
