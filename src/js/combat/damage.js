@@ -125,7 +125,7 @@ function hurtP(d, src, kind) {
     d = w;
     P.ms--;
     P.msB = (P.msB | 0) + 1;
-    if (P.cls === 'pyro' && (P.perks.award || P.msB % 2 === 0) && P.charges < maxCh()) {
+    if (P.cls === 'pyro' && P.msB % 2 === 0 && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y - 0.8, '+1 mana', '#9fc4ff');
     }
@@ -295,6 +295,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (isMini(m)) d = miniGuard(m, d, kind);
   m._lk = kind;
   if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
@@ -615,7 +616,7 @@ function killMon(m) {
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
-  if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
+  if (sumK && P.perks.bloodrage) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
@@ -745,7 +746,8 @@ function attackMon(m, dx, dy) {
   const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
   if (P.smoke) P.smoke = 0;
   const unaware = !m.awake,
-    dazed = m.stun > 0;
+    // Opportunist (8.8): sleeping foes count too.
+    dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
@@ -805,12 +807,13 @@ function attackMon(m, dx, dy) {
       addFloat(P.x, P.y, '-1', '#ff9f5a');
     }
   }
+  // Cleave (8.8): a fourth of the hit per rank.
   if (P.perks.cleave && RUN.active)
     RUN.mons
       .filter(o => o !== m && !o.dead && man(o, P) === 1)
       .forEach(o => {
         o.awake = 1;
-        damageMon(o, Math.ceil(last / 2), false, 'melee');
+        damageMon(o, Math.max(1, Math.ceil(last * 0.25 * P.perks.cleave)), false, 'melee');
       });
 }
 function hitP(m) {

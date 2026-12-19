@@ -682,7 +682,7 @@ const PERKS = [
     n: 'Vigor',
     d: '+4 max health and heal 4.',
     sm: 1,
-    max: 12,
+    max: 8,
     ap: p => {
       const v = gainMhp(4);
       p.hp = Math.min(p.mhp, p.hp + v);
@@ -693,7 +693,7 @@ const PERKS = [
     n: 'Strength',
     d: '+1 attack.',
     sm: 1,
-    max: 5,
+    max: 8,
     ap: p => {
       p.atk++;
     }
@@ -703,7 +703,7 @@ const PERKS = [
     n: 'Toughness',
     d: '+1 defense.',
     sm: 1,
-    max: 2,
+    max: 8,
     ap: p => {
       p.def++;
     }
@@ -711,7 +711,7 @@ const PERKS = [
   {
     id: 'keen',
     n: 'Keen edge',
-    d: '+5% critical chance. Criticals deal 2.0x damage.',
+    d: '+5% critical chance.',
     sm: 1,
     max: 4,
     ap: p => {
@@ -728,25 +728,31 @@ const PERKS = [
       p.dodge += 0.04;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 2 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 1 damage per rank.', sm: 1, max: 3 },
   {
     id: 'regen',
     n: 'Regeneration',
     d: 'Heal 1 every 6 turns, up to 5 per floor per rank.',
     sm: 1,
-    max: 2,
+    max: 4,
     ap: p => {
       p.regenLeft = (p.regenLeft || 0) + 5;
     }
   },
-  { id: 'cleave', n: 'Cleave', d: 'Your hits splash half damage onto other adjacent foes.', max: 1 },
+  {
+    id: 'cleave',
+    n: 'Cleave',
+    d: 'Your hits splash a fourth of their damage onto other adjacent foes. Each rank adds a fourth.',
+    sm: 1,
+    max: 2
+  },
   {
     id: 'sight',
     n: 'Far sight',
     d: '+1 lantern radius.',
     sm: 1,
-    max: 2,
+    max: 3,
     ap: p => {
       p.vis += 1;
     }
@@ -754,16 +760,15 @@ const PERKS = [
   {
     id: 'scav',
     n: 'Scavenger',
-    d: 'Foes drop gold twice as often, and every crate holds gold.',
-    sm: 1,
+    d: 'Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
   { id: 'brawler', n: 'Brawler', d: '+2 attack while two or more foes are next to you.', max: 1 },
-  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 2 },
+  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
     n: 'Opportunist',
-    d: 'Your melee hits deal 50% more damage to stunned or frozen foes.',
+    d: 'Your melee hits deal 50% more damage to stunned, frozen or sleeping foes.',
     max: 1
   },
   { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', sm: 1, max: 1 },
@@ -772,12 +777,14 @@ const PERKS = [
     n: 'Alchemist',
     d: 'Healing flasks heal 5% more per rank. Gain a flask now.',
     sm: 1,
-    max: 4,
+    max: 5,
     ap: () => {
       RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
-  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 2 },
+  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
+  // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
+  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask (you carry 5 without it).', sm: 1, max: 3 },
   { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
   {
     id: 'focus',
@@ -828,7 +835,7 @@ const PERKS = [
     cls: 'pyro',
     n: 'Kindling',
     d: '+3 spell power.',
-    max: 2,
+    max: 3,
     ap: p => {
       p.sp += 3;
     }
@@ -859,7 +866,7 @@ const PERKS = [
     sub: 'bounty',
     ab: 'step',
     n: 'Ghost',
-    d: 'Shadowstep recharges 3 turns faster.',
+    d: 'Shadowstep recharges 2 turns faster.',
     max: 1
   },
   {
@@ -896,7 +903,13 @@ const PERKS = [
     }
   },
   { id: 'unstop', cls: 'berserker', n: 'Unstoppable', d: '+3 defense while below half health.', max: 1 },
-  { id: 'bloodrage', cls: 'berserker', n: 'Bloodrage', d: 'Heal 1 on every kill per rank.', max: 3 },
+  {
+    id: 'bloodrage',
+    cls: 'berserker',
+    n: 'Bloodrage',
+    d: 'Heal 1 on every kill per rank; elites heal 2 per rank.',
+    max: 3
+  },
   {
     id: 'alpha',
     cls: 'tamer',
@@ -918,7 +931,7 @@ const PERKS = [
     cls: 'tamer',
     n: 'Pack gear',
     d: 'Each beast you tame or revive gets two pieces of your kit.',
-    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
     max: 1
   },
   {
@@ -926,7 +939,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'pack',
     n: 'Pack tactics',
-    d: 'A bigger pack costs your companions 10% less strength.',
+    d: 'Your pack is less weakened by its size: 0.9x strength with two companions, 0.8x with three.',
+    x: 'Without it, two companions fight at 0.8x and three at 0.7x. It gives no extra companions.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -1037,7 +1051,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage; a marked kill hides you 3 turns.',
+    d: 'Marked foes take 3.0x damage; a marked kill hides you 3 turns.',
     max: 1
   },
   {
@@ -1109,7 +1123,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Arcane ward',
-    d: 'Mana shield lasts 6 hits; every block gives back 1 mana.',
+    d: 'Mana shield lasts 6 hits; every other block gives you 1 mana back.',
     max: 1
   },
   {

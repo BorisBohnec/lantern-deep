@@ -216,7 +216,8 @@ function usePack(k) {
       addBurst(P.x, P.y, '#4f8fe0', 16);
       let n = 0;
       for (const m of hunt) {
-        if (MON[m.t].boss) continue;
+        // 8.8: bosses lose you too, all but Satan (and nothing does in the Arena).
+        if (MON[m.t].boss && (m.t === 'satan' || RUN.mode === 'arena')) continue;
         m.ai = 'search';
         m.lkp = { x: ox2, y: oy2 };
         m.reached = 0;
@@ -233,13 +234,7 @@ function usePack(k) {
       );
     }
   } else {
-    revealMap();
-    for (const t of RUN.traps) t.seen = 1;
-    for (let i = 0; i < tiles.length; i++)
-      if (tiles[i] === 5 || tiles[i] === 2) {
-        seen[i] = 1;
-      }
-    const hid = tiles.filter(v => v === 5).length;
+    const hid = revealFloor();
     log(
       `The floor unfolds in your mind: stairs, ${RUN.traps.length} trap${RUN.traps.length === 1 ? '' : 's'}${hid ? ` and ${hid} hidden room${hid > 1 ? 's' : ''}` : ''}.`,
       'good'
@@ -322,4 +317,19 @@ function useAimedItem(k, t) {
   beltClean();
   endTurn();
   return true;
+}
+// The scroll of mapping and the merchant's floor map: the floor, the stairs, traps and hidden rooms.
+function revealFloor() {
+  revealMap();
+  for (const t of RUN.traps) t.seen = 1;
+  for (let i = 0; i < tiles.length; i++) if (tiles[i] === 5 || tiles[i] === 2) seen[i] = 1;
+  return tiles.filter(v => v === 5).length;
+}
+// The merchant's floor map (8.8). It also shows how a hidden room's cracked wall can be pushed in by
+// hand on this floor (RUN.mapF); the card says no more than "A map of this floor."
+function floorMap() {
+  revealFloor();
+  RUN.mapF = RUN.floor;
+  computeFOV();
+  log('You unfold the map. The whole floor lies before you.', 'good');
 }

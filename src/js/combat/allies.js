@@ -18,7 +18,9 @@ function allyBite(a, tgt, mult) {
   }
   a.lastT = tgt;
   const d = Math.max(1, Math.round(roll(a.atk) * mm) - tgt.def);
+  dmgFrom = a;
   damageMon(tgt, d, false, 'ally');
+  dmgFrom = null;
   if (tgt.dead && a.big && P.perks.colossus && a.hp < a.mhp) {
     a.hp = Math.min(a.mhp, a.hp + 3);
     addFloat(a.x, a.y, '+3', '#5be0b1');
@@ -44,7 +46,9 @@ function allyBite(a, tgt, mult) {
     }
   }
   if ((bk === 'ashcat' || has('twin')) && !tgt.dead && R() < 0.33) {
+    dmgFrom = a;
     damageMon(tgt, Math.max(1, Math.round(roll(a.atk) * (mult || 1)) - tgt.def), false, 'ally');
+    dmgFrom = null;
     addFloat(a.x, a.y - 0.4, 'twice!', '#a8e070');
   }
   if (bk === 'gorger' && tgt.dead && a.hp < a.mhp) {

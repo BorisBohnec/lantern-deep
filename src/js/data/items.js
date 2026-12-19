@@ -66,16 +66,16 @@ const SHOP = [
     c: 24,
     spr: 'net'
   },
-  { k: 'whet', n: 'Whetstone', d: '+1 attack for the rest of this run.', c: 45, spr: 'sword' },
-  { k: 'plate', n: 'Plate rivets', d: '+1 defense for the rest of this run.', c: 45, spr: 'shield' },
-  { k: 'feast', n: 'Hearty stew', d: '+6 max health and heal 6.', c: 40, spr: 'stew' },
+  // 8.8: merchants sell no more stat upgrades; these three turn up some of the time instead.
+  { k: 'fmap', n: 'Floor map', d: 'A map of this floor.', c: 30, spr: 'scrollM' },
   {
-    k: 'heart',
-    n: 'Heart crystal',
-    d: '+10 max health for the rest of this run, and heal 10.',
-    c: 100,
-    spr: 'heart'
-  }
+    k: 'akit',
+    n: 'Anvil repair kit',
+    d: 'Walk into a cracked or cold anvil to make it usable again.',
+    c: 50,
+    spr: 'forge'
+  },
+  { k: 'token', n: 'Reroll token', d: 'Reroll the choices of one level-up reward.', c: 45, spr: 'coin' }
 ];
 const PACK = [
   {
@@ -302,6 +302,7 @@ const ISPR = {
   lockchest: 'lockchest',
   key: 'key',
   altar: 'altar',
+  shrine: 'shrine',
   weapon: 'sword',
   armor: 'shield',
   forge: 'forge',

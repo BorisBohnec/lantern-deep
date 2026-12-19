@@ -109,15 +109,16 @@ const MON = {
   },
   warden: {
     n: 'The Bone Warden',
-    hp: 65,
-    atk: 5,
+    hp: 70,
+    atk: 6,
     def: 2,
     xp: 30,
     sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.45,
     glow: '210,220,255',
-    note: 'Calls skeletons and raises a bone shield when hurt'
+    note: 'Slow. Raises spears, cages and rows of graves: step off the marked tiles. Half damage except from the side that glows'
   },
   spore: {
     n: 'The Mother Spore',
@@ -127,10 +128,11 @@ const MON = {
     xp: 40,
     sp: 100,
     boss: 1,
+    mini: 1,
     rooted: 1,
     sc: 1.45,
     glow: '120,230,140',
-    note: 'Rooted. Every few turns it bursts spores around itself: step off the marked tiles'
+    note: 'Rooted. Sends out rings, lances and blooms of spores and buds sporelings. Half damage except from the side that glows'
   },
   tyrant: {
     n: 'The Forge Tyrant',
@@ -138,11 +140,12 @@ const MON = {
     atk: 11,
     def: 4,
     xp: 50,
-    sp: 80,
+    sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.5,
     glow: '255,140,60',
-    note: 'Slow. Its slam hits everything near it: leave the marked tiles'
+    note: 'Slow and heavy. Molten rain, hammer quakes and fire cracks: leave the marked tiles. Half damage except from the side that glows'
   },
   king: {
     n: 'The Hollow King',

@@ -555,45 +555,8 @@ function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
   const name = nm(m);
-  if (m.t === 'warden') {
-    if (!m.boned && m.hp < m.mhp / 2) {
-      m.boned = 1;
-      m.shield = 3;
-      addBurst(m.x, m.y, '#e8eeff', 16);
-      snd('b_wardShield', m.x, m.y);
-      log('The Bone Warden raises a bone shield: it blocks the next 3 hits.', 'bad');
-      return;
-    }
-    if (m.tick % 8 === 0 && canSummon(4) && summon(m, 'skel', 1)) {
-      log('The Bone Warden calls up the dead.', 'bad');
-      return;
-    }
-  } else if (m.t === 'spore') {
-    if (m.tick % 4 === 0) {
-      warnArea(m.x, m.y, 1, 8, name, 3, m, 1);
-      snd('b_sporeSwell', m.x, m.y);
-      if (!m.warned) {
-        m.warned = 1;
-        log('The Mother Spore swells. Step off the marked ground!', 'bad');
-      }
-      return;
-    }
-    if (m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
-      log('Sporelings bud from the Mother Spore.', 'bad');
-      return;
-    }
-    if (d === 1) return hitP(m);
-    return;
-  } else if (m.t === 'tyrant') {
-    if (m.slamCd > 0) m.slamCd--;
-    if (cheb(m, P) <= 2 && !m.slamCd) {
-      warnArea(m.x, m.y, 2, 15, name, 0, m);
-      m.slamCd = 4;
-      snd('b_raise', m.x, m.y);
-      log('The Forge Tyrant raises its fists. Get clear!', 'bad');
-      return;
-    }
-  } else if (m.t === 'satan') {
+  if (isMini(m)) return miniAct(m, d);
+  if (m.t === 'satan') {
     return satanAct(m, d);
   } else if (m.t === 'cerberus') {
     if (!m.enraged && m.hp < m.mhp / 2) {
@@ -720,7 +683,10 @@ function monAct(m) {
     }
     return calmAct(m, B, d);
   }
-  if (B.boss) return bossAct(m, d, seenM);
+  if (B.boss) {
+    if (!bossSees(m, d)) return;
+    return bossAct(m, d, seenM);
+  }
   if (hidP() && RUN.mode !== 'arena') {
     if (m.ai !== 'search') {
       m.ai = 'search';

@@ -2,6 +2,16 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.8: Weak Spots
+
+- **Minibosses reworked**: the Bone Warden, the Mother Spore and the Forge Tyrant are slower than you and hit hard with marked patterns: spears, rows of graves, a bone cage, spreading spore rings, spore lances and blooms, molten rain, hammer quakes and fire cracks. Every pattern can be dodged if you move right. Each takes **half damage except from the side that glows**, and that side moves after every 2 patterns. The Warden calls only two guards and the Tyrant none; the Mother Spore still buds sporelings. Each fights in a bigger arena of its own: a crypt, a spore grove and a forge.
+- Bosses can lose you now: run out of sight or read a scroll of vanishing and they search, then go back to their post. Satan never loses you.
+- **Merchants** sell one relic (Restock no longer changes it), flasks and 2 or 3 belt items. No more attack, defense or health upgrades. Some also sell a **floor map**, an **anvil repair kit** (walk into a cracked or cold anvil to use it again) or a **reroll token** for one level-up reward, and some offer to **try your luck**: stake half your gold to double it or lose it.
+- New room: the **altar of fortune**. Offer gold for luck, which gives better anvil odds, better odds on a merchant's bet and rarer relics.
+- You carry at most **5 flasks** (was 9). New small upgrade **Flask belt**: carry 1 more, up to 3 times.
+- Big perks come every **4th level** (was 3rd), and each big pick offers at least one perk of your hero while any are left.
+- Perk changes: Vigor, Strength and Toughness go to 8 ranks; Regeneration 4; Far sight, Mending, Greed and Kindling 3; Alchemist 5; Bloodthirst 2. **Cleave** is a small upgrade with 2 ranks, a fourth of the hit per rank. **Scavenger** is a big perk and every crate holds a reward. **Opportunist** works on sleeping foes too. **Ghost** takes 2 turns off Shadowstep (was 3). **Arcane ward** gives mana on every other block. **Bloodrage**: elites heal 2 per rank. **Pack tactics** explains itself better.
+
 ## Version 8.7: Second Thoughts
 
 - **Necromancer** heals in full again. The half-healing rule from 8.6 is gone.

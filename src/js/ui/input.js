@@ -78,6 +78,7 @@ window.addEventListener('keydown', e => {
         modal === 'notes' ||
         modal === 'tablet' ||
         modal === 'altar' ||
+        modal === 'shrine' ||
         modal === 'hero' ||
         modal === 'forge' ||
         (modal === 'camp' && RUN && RUN.active))

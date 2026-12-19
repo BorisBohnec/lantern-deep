@@ -9,10 +9,9 @@ const INC = {
   frost: 0.15,
   bark: 0.15,
   oil: 0.15,
-  whet: 0.3,
-  plate: 0.3,
-  feast: 0.25,
-  heart: 0.4
+  fmap: 0.3,
+  akit: 0.3,
+  token: 0.4
 };
 const price = (s, extra) =>
   Math.max(
@@ -23,6 +22,8 @@ const price = (s, extra) =>
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
+// 8.8: flasks, 2 or 3 belt items (one more with the Wider wares boon), and now and then a floor map,
+// an anvil repair kit or a reroll token. The relic is one copy and Restock leaves it alone.
 function mkStock() {
   const st = { potion: 99 };
   for (const k of shuffle([
@@ -37,19 +38,18 @@ function mkStock() {
     'caltrops',
     'horn',
     'ether',
-    'net',
-    'whet',
-    'plate',
-    'feast'
-  ]).slice(0, boon('wares') ? 4 : 3))
-    st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
+    'net'
+  ]).slice(0, ri(2, 3) + (boon('wares') ? 1 : 0)))
+    st[k] = ri(2, 4);
+  if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
+  if (R() < 0.3) st.akit = 1;
+  if (R() < 0.3) st.token = 1;
   return st;
 }
-// A merchant's relic and its stock: 1 or 2 copies (legendaries 1), like the wares.
 function mkRelics() {
   const relics = offerRelics(1, null, { noPurse: 1 }),
     rstock = {};
-  for (const id of relics) rstock[id] = RL[id] && RL[id].tier === 'l' ? 1 : ri(1, 2);
+  for (const id of relics) rstock[id] = 1;
   return { relics, rstock };
 }
 const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
@@ -66,13 +66,34 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
-  Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
       : 'The merchant digs out fresh wares, on the house.',
     'gold'
   );
+  saveRun();
+  renderShop();
+  renderUI();
+}
+// Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
+// comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
+const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
+const gambleOdds = () => Math.min(0.75, 0.45 + 0.03 * luckN());
+function gamble(roll) {
+  if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
+  const st = gambleStake();
+  shopObj.gamble = 2;
+  if ((roll ?? R()) < gambleOdds()) {
+    P.gold += st;
+    snd('relic', null, null, { now: 1 });
+    log(`The merchant flips a coin... and you win! +${st} gold.`, 'gold');
+  } else {
+    P.gold -= st;
+    tallyAdd('spend', st);
+    snd('denied', null, null, { now: 1 });
+    log(`The merchant flips a coin... and pockets your ${st} gold.`, 'bad');
+  }
   saveRun();
   renderShop();
   renderUI();
@@ -86,6 +107,9 @@ const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
 function openShop(o) {
   shopObj = o;
+  // Merchants from before 8.8 may hold two relics; keep the first.
+  if (o.relics && o.relics.length > 1) o.relics = o.relics.slice(0, 1);
+  if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
 }
@@ -103,12 +127,11 @@ function renderShop() {
       left = st[s.k] | 0;
     if (!(s.k in st)) return '';
     const c = price(s),
-      m = canBuy(i),
-      full = PK[s.k] && RUN.pack[s.k] >= 9;
-    return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of 9` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
+      m = canBuy(i);
+    return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and relics; it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button><button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares (the relic stays); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];
@@ -147,13 +170,9 @@ function buy(i, want) {
   stockOf()[s.k] = Math.max(0, (stockOf()[s.k] | 0) - n);
   c = Math.round(c / n);
   if (PK[s.k]) beltAdd(s.k, n * ((BELT[s.k] && BELT[s.k].pick) || 1));
-  else if (s.k === 'whet') P.atk += n;
-  else if (s.k === 'plate') P.def += n;
-  else if (s.k === 'heart') {
-    healP(gainMhp(10 * n));
-  } else {
-    healP(gainMhp(6 * n));
-  }
+  else if (s.k === 'fmap') floorMap();
+  else if (s.k === 'akit') RUN.akit = (RUN.akit | 0) + n;
+  else if (s.k === 'token') RUN.rerolls = (RUN.rerolls | 0) + n;
   log(
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
     'gold'
@@ -261,4 +280,37 @@ function acceptAltar() {
   gainRelic(o.relic);
   saveRun();
   closeModal();
+}
+// Fortune altar (8.8): a quiet room with one altar by the wall. Each offering buys 1 luck; the price
+// rises by half each time, 3 offerings per altar, 10 luck at most.
+let shrineObj = null;
+const SHRINE_MAX = 3;
+const shrineCost = o => Math.round((25 + 5 * RUN.floor) * (1 + 0.5 * ((o && o.n) | 0)) * disc());
+function openShrine(o) {
+  shrineObj = o;
+  const n = o.n | 0,
+    c = shrineCost(o),
+    full = luckN() >= LUCK_MAX,
+    done = n >= SHRINE_MAX;
+  openModal(
+    'shrine',
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet and the rarity of relics go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+  );
+}
+function offerShrine() {
+  const o = shrineObj;
+  if (!o || (o.n | 0) >= SHRINE_MAX || luckN() >= LUCK_MAX) return;
+  const c = shrineCost(o);
+  if (P.gold < c) return snd('denied', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  o.n = (o.n | 0) + 1;
+  if (o.n >= SHRINE_MAX) o.used = 1;
+  RUN.luck = luckN() + 1;
+  snd('relic', null, null, { now: 1 });
+  addBurst(o.x, o.y, '#6cc04a', 14);
+  log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');
+  saveRun();
+  openShrine(o);
+  renderUI();
 }

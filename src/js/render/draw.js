@@ -407,6 +407,24 @@ function ent(e, t) {
       Math.max(2, TS * 0.08)
     );
   }
+  // A miniboss's weak side (8.8): a bright bar on that edge of its tile and light spilling past it.
+  if (!isP && B.mini && e.awake && e.ws != null) {
+    const [wx, wy] = SIDES[e.ws],
+      pz = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(t / 170),
+      yo = sc > 1.2 ? TS * 0.18 : 0,
+      ex = px + TS / 2 + wx * TS * 0.62,
+      ey = py + TS / 2 - yo + wy * TS * 0.62,
+      g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 0.95);
+    g2.addColorStop(0, `rgba(255,236,150,${0.5 * pz})`);
+    g2.addColorStop(1, 'rgba(255,236,150,0)');
+    cx.fillStyle = g2;
+    cx.fillRect(ex - TS, ey - TS, TS * 2, TS * 2);
+    const lw = Math.max(3, TS * 0.12),
+      len = TS * 0.95;
+    cx.fillStyle = `rgba(255,246,200,${pz})`;
+    if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
+    else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+  }
   if (!isP && e.shield > 0) {
     cx.strokeStyle = 'rgba(90,160,255,.85)';
     cx.lineWidth = Math.max(1.5, TS * 0.06);
@@ -869,7 +887,7 @@ function draw(t, dt) {
       bob = !reduced && v && small ? Math.sin(t / 320 + o.x * 1.7) * TS * 0.05 : 0,
       px = ox + o.x * TS,
       py = oy + o.y * TS;
-    if (v && (o.k === 'relic' || o.k === 'lockchest' || (o.k === 'altar' && !o.used))) {
+    if (v && (o.k === 'relic' || o.k === 'lockchest' || ((o.k === 'altar' || o.k === 'shrine') && !o.used))) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.9);
       g.addColorStop(0, 'rgba(245,208,74,.35)');
       g.addColorStop(1, 'rgba(245,208,74,0)');
@@ -900,7 +918,7 @@ function draw(t, dt) {
       px,
       py + bob,
       o.k === 'merchant' && P.x < o.x,
-      v ? (o.k === 'altar' && o.used ? 0.5 : 1) : 0.42,
+      v ? ((o.k === 'altar' || o.k === 'shrine') && o.used ? 0.5 : 1) : 0.42,
       0,
       small ? 0.82 : 1
     );

@@ -2794,6 +2794,7 @@ const SPR = {
   lockchest: ['........', '........', '.yyyyyy.', 'yooooooy', 'yyykkyyy', 'yooyyooy', 'yyyyyyyy', '........'],
   key: ['........', '..yyy...', '.y...y..', '.y...y..', '..yyy...', '...y....', '...yy...', '...yyy..'],
   altar: ['........', '...yy...', '..yrry..', '...yy...', '.mmmmmm.', '..mMMm..', '..mMMm..', '.mmmmmm.'],
+  shrine: ['....g...', '...ggg..', '..gcgcg.', '...ggg..', '.mmmmmm.', '..mMyM..', '..mMMm..', '.mmmmmm.'],
   sword: ['.......w', '......wm', '.....wm.', '....wm..', '.y.wm...', '..yy....', '.n.y....', 'n.......'],
   shield: ['........', '.mmmmmm.', '.mbbbbm.', '.mbyybm.', '.mbyybm.', '..mbbm..', '...mm...', '........'],
   fountain: ['...cc...', '..c..c..', '.c.cc.c.', '.mmmmmm.', '.mccccm.', '..mmmm..', '...mm...', '.mmmmmm.'],
@@ -3538,15 +3539,16 @@ const MON = {
   },
   warden: {
     n: 'The Bone Warden',
-    hp: 65,
-    atk: 5,
+    hp: 70,
+    atk: 6,
     def: 2,
     xp: 30,
     sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.45,
     glow: '210,220,255',
-    note: 'Calls skeletons and raises a bone shield when hurt'
+    note: 'Slow. Raises spears, cages and rows of graves: step off the marked tiles. Half damage except from the side that glows'
   },
   spore: {
     n: 'The Mother Spore',
@@ -3556,10 +3558,11 @@ const MON = {
     xp: 40,
     sp: 100,
     boss: 1,
+    mini: 1,
     rooted: 1,
     sc: 1.45,
     glow: '120,230,140',
-    note: 'Rooted. Every few turns it bursts spores around itself: step off the marked tiles'
+    note: 'Rooted. Sends out rings, lances and blooms of spores and buds sporelings. Half damage except from the side that glows'
   },
   tyrant: {
     n: 'The Forge Tyrant',
@@ -3567,11 +3570,12 @@ const MON = {
     atk: 11,
     def: 4,
     xp: 50,
-    sp: 80,
+    sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.5,
     glow: '255,140,60',
-    note: 'Slow. Its slam hits everything near it: leave the marked tiles'
+    note: 'Slow and heavy. Molten rain, hammer quakes and fire cracks: leave the marked tiles. Half damage except from the side that glows'
   },
   king: {
     n: 'The Hollow King',
@@ -4754,7 +4758,7 @@ const PERKS = [
     n: 'Vigor',
     d: '+4 max health and heal 4.',
     sm: 1,
-    max: 12,
+    max: 8,
     ap: p => {
       const v = gainMhp(4);
       p.hp = Math.min(p.mhp, p.hp + v);
@@ -4765,7 +4769,7 @@ const PERKS = [
     n: 'Strength',
     d: '+1 attack.',
     sm: 1,
-    max: 5,
+    max: 8,
     ap: p => {
       p.atk++;
     }
@@ -4775,7 +4779,7 @@ const PERKS = [
     n: 'Toughness',
     d: '+1 defense.',
     sm: 1,
-    max: 2,
+    max: 8,
     ap: p => {
       p.def++;
     }
@@ -4783,7 +4787,7 @@ const PERKS = [
   {
     id: 'keen',
     n: 'Keen edge',
-    d: '+5% critical chance. Criticals deal 2.0x damage.',
+    d: '+5% critical chance.',
     sm: 1,
     max: 4,
     ap: p => {
@@ -4800,25 +4804,31 @@ const PERKS = [
       p.dodge += 0.04;
     }
   },
-  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 3 },
+  { id: 'blood', n: 'Bloodthirst', d: 'Heal 1 whenever you slay a foe. Each rank adds 1.', max: 2 },
   { id: 'thorns', n: 'Thorns', d: 'Foes that hit you in melee take 1 damage per rank.', sm: 1, max: 3 },
   {
     id: 'regen',
     n: 'Regeneration',
     d: 'Heal 1 every 6 turns, up to 5 per floor per rank.',
     sm: 1,
-    max: 2,
+    max: 4,
     ap: p => {
       p.regenLeft = (p.regenLeft || 0) + 5;
     }
   },
-  { id: 'cleave', n: 'Cleave', d: 'Your hits splash half damage onto other adjacent foes.', max: 1 },
+  {
+    id: 'cleave',
+    n: 'Cleave',
+    d: 'Your hits splash a fourth of their damage onto other adjacent foes. Each rank adds a fourth.',
+    sm: 1,
+    max: 2
+  },
   {
     id: 'sight',
     n: 'Far sight',
     d: '+1 lantern radius.',
     sm: 1,
-    max: 2,
+    max: 3,
     ap: p => {
       p.vis += 1;
     }
@@ -4826,16 +4836,15 @@ const PERKS = [
   {
     id: 'scav',
     n: 'Scavenger',
-    d: 'Foes drop gold twice as often, and every crate holds gold.',
-    sm: 1,
+    d: 'Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
   { id: 'brawler', n: 'Brawler', d: '+2 attack while two or more foes are next to you.', max: 1 },
-  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 2 },
+  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
     n: 'Opportunist',
-    d: 'Your melee hits deal 50% more damage to stunned or frozen foes.',
+    d: 'Your melee hits deal 50% more damage to stunned, frozen or sleeping foes.',
     max: 1
   },
   { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', sm: 1, max: 1 },
@@ -4844,12 +4853,14 @@ const PERKS = [
     n: 'Alchemist',
     d: 'Healing flasks heal 5% more per rank. Gain a flask now.',
     sm: 1,
-    max: 4,
+    max: 5,
     ap: () => {
       RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
-  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 2 },
+  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
+  // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
+  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask (you carry 5 without it).', sm: 1, max: 3 },
   { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
   {
     id: 'focus',
@@ -4900,7 +4911,7 @@ const PERKS = [
     cls: 'pyro',
     n: 'Kindling',
     d: '+3 spell power.',
-    max: 2,
+    max: 3,
     ap: p => {
       p.sp += 3;
     }
@@ -4931,7 +4942,7 @@ const PERKS = [
     sub: 'bounty',
     ab: 'step',
     n: 'Ghost',
-    d: 'Shadowstep recharges 3 turns faster.',
+    d: 'Shadowstep recharges 2 turns faster.',
     max: 1
   },
   {
@@ -4968,7 +4979,13 @@ const PERKS = [
     }
   },
   { id: 'unstop', cls: 'berserker', n: 'Unstoppable', d: '+3 defense while below half health.', max: 1 },
-  { id: 'bloodrage', cls: 'berserker', n: 'Bloodrage', d: 'Heal 1 on every kill per rank.', max: 3 },
+  {
+    id: 'bloodrage',
+    cls: 'berserker',
+    n: 'Bloodrage',
+    d: 'Heal 1 on every kill per rank; elites heal 2 per rank.',
+    max: 3
+  },
   {
     id: 'alpha',
     cls: 'tamer',
@@ -4990,7 +5007,7 @@ const PERKS = [
     cls: 'tamer',
     n: 'Pack gear',
     d: 'Each beast you tame or revive gets two pieces of your kit.',
-    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effects.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
     max: 1
   },
   {
@@ -4998,7 +5015,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'pack',
     n: 'Pack tactics',
-    d: 'A bigger pack costs your companions 10% less strength.',
+    d: 'Your pack is less weakened by its size: 0.9x strength with two companions, 0.8x with three.',
+    x: 'Without it, two companions fight at 0.8x and three at 0.7x. It gives no extra companions.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -5109,7 +5127,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Marked foes take triple damage; a marked kill hides you 3 turns.',
+    d: 'Marked foes take 3.0x damage; a marked kill hides you 3 turns.',
     max: 1
   },
   {
@@ -5181,7 +5199,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Arcane ward',
-    d: 'Mana shield lasts 6 hits; every block gives back 1 mana.',
+    d: 'Mana shield lasts 6 hits; every other block gives you 1 mana back.',
     max: 1
   },
   {
@@ -6139,16 +6157,16 @@ const SHOP = [
     c: 24,
     spr: 'net'
   },
-  { k: 'whet', n: 'Whetstone', d: '+1 attack for the rest of this run.', c: 45, spr: 'sword' },
-  { k: 'plate', n: 'Plate rivets', d: '+1 defense for the rest of this run.', c: 45, spr: 'shield' },
-  { k: 'feast', n: 'Hearty stew', d: '+6 max health and heal 6.', c: 40, spr: 'stew' },
+  // 8.8: merchants sell no more stat upgrades; these three turn up some of the time instead.
+  { k: 'fmap', n: 'Floor map', d: 'A map of this floor.', c: 30, spr: 'scrollM' },
   {
-    k: 'heart',
-    n: 'Heart crystal',
-    d: '+10 max health for the rest of this run, and heal 10.',
-    c: 100,
-    spr: 'heart'
-  }
+    k: 'akit',
+    n: 'Anvil repair kit',
+    d: 'Walk into a cracked or cold anvil to make it usable again.',
+    c: 50,
+    spr: 'forge'
+  },
+  { k: 'token', n: 'Reroll token', d: 'Reroll the choices of one level-up reward.', c: 45, spr: 'coin' }
 ];
 const PACK = [
   {
@@ -6375,6 +6393,7 @@ const ISPR = {
   lockchest: 'lockchest',
   key: 'key',
   altar: 'altar',
+  shrine: 'shrine',
   weapon: 'sword',
   armor: 'shield',
   forge: 'forge',
@@ -6475,6 +6494,7 @@ const isBlock = o =>
     o.k === 'tablet' ||
     o.k === 'crate' ||
     o.k === 'forge' ||
+    o.k === 'shrine' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
@@ -6512,7 +6532,8 @@ const loseMhp = n => {
   P.hp = Math.min(P.hp, P.mhp);
   return n;
 };
-const potCap = () => (hasR('famine') ? 3 : 9);
+// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank; Famine caps it at 3.
+const potCap = () => (hasR('famine') ? 3 : 5 + ((P && P.perks.slots) | 0));
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
@@ -6648,8 +6669,8 @@ const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => Math.round(5 + 2.25 * l);
 // Growth (mana, vials, companions, thralls, champions) follows the old pace: new level 19 counts as 10.
 const lvE = () => (P.lvl + 1) / 2;
-// Level-up picks: a big perk every 3rd level, a small upgrade otherwise.
-const bigLv = l => l % 3 === 0;
+// Level-up picks: a big perk every 4th level (8.8, was 3rd), a small upgrade otherwise.
+const bigLv = l => l % 4 === 0;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => ABIL[id].ch || 0;
 // Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
@@ -6683,7 +6704,7 @@ const abilCd = a => {
     A.cd -
     (P.perks.focus || 0) -
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
-    (P.perks.ghost && a === 'step' ? 3 : 0) -
+    (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0);
   if (a === 'stance') return 1;
   if (hasR('hourglass')) c = Math.ceil(c / 2);
@@ -6717,11 +6738,15 @@ const relicPool = t =>
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
+// Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
+// tiers (+0.5% legendary, +2% rare) per point. 10 at most.
+const LUCK_MAX = 10;
+const luckN = () => Math.min(LUCK_MAX, (RUN && RUN.luck) | 0);
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)),
-    r = o && o.boss ? 0.45 : 0.25;
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + 0.005 * luckN(),
+    r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>
@@ -9415,7 +9440,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.7';
+const GAMEVER = '8.8';
 function freshMeta() {
   return {
     v: 2,
@@ -9918,14 +9943,98 @@ function genFloor(f) {
     ])
       deco(x, y, 'skull');
   } else {
+    // The three miniboss arenas (8.8): a crypt with four pillars, a round fungal grove, a forge.
+    const carveArena = r => {
+      const b = r.arena;
+      r.shape = 'arena';
+      if (b === 'spore') {
+        const cxr = r.x + (r.w - 1) / 2,
+          cyr = r.y + (r.h - 1) / 2;
+        for (let j = r.y; j < r.y + r.h; j++)
+          for (let i = r.x; i < r.x + r.w; i++) {
+            const a2 = (i - cxr) / (r.w / 2),
+              b2 = (j - cyr) / (r.h / 2);
+            if (a2 * a2 + b2 * b2 <= 1.1) {
+              tiles[I(i, j)] = 1;
+              fstyle[I(i, j)] = 3;
+            }
+          }
+        for (let k = 0; k < 16; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
+        return;
+      }
+      carve(r.x, r.y, r.w, r.h);
+      for (let a2 = 0; a2 < 2; a2++)
+        for (let b2 = 0; b2 < 2 - a2; b2++) {
+          tiles[I(r.x + a2, r.y + b2)] = 0;
+          tiles[I(r.x + r.w - 1 - a2, r.y + b2)] = 0;
+          tiles[I(r.x + a2, r.y + r.h - 1 - b2)] = 0;
+          tiles[I(r.x + r.w - 1 - a2, r.y + r.h - 1 - b2)] = 0;
+        }
+      for (let j = r.y; j < r.y + r.h; j++)
+        for (let i = r.x; i < r.x + r.w; i++)
+          if (tiles[I(i, j)] === 1) fstyle[I(i, j)] = b === 'warden' ? 2 : 8;
+      if (b === 'warden') {
+        for (const [x, y] of [
+          [r.x + 3, r.y + 2],
+          [r.x + r.w - 4, r.y + 2],
+          [r.x + 3, r.y + r.h - 3],
+          [r.x + r.w - 4, r.y + r.h - 3]
+        ]) {
+          tiles[I(x, y)] = 0;
+          for (const [dx, dy] of DIRS) if (R() < 0.5) deco(x + dx, y + dy, 'candle');
+        }
+        for (let k = 0; k < 10; k++)
+          deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
+      } else {
+        for (let k = 0; k < 8; k++)
+          deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['anvil', 'chain']));
+        r.braz = [
+          [r.x + 2, r.y + 2],
+          [r.x + r.w - 3, r.y + 2],
+          [r.x + 2, r.y + r.h - 3],
+          [r.x + r.w - 3, r.y + r.h - 3]
+        ];
+      }
+    };
     const rooms = [];
+    // 8.8: a miniboss floor (3, 6, 9) gets a big themed arena for the boss and the stairs, at one end
+    // of the map; the start is the room furthest from it. No other monsters, traps or loot in it.
+    const mb =
+      !RUN.hell && RUN.mode !== 'custom' && f <= 9 && BOSSES[f] && MON[BOSSES[f]].mini ? BOSSES[f] : null;
+    let arena = null;
+    if (mb) {
+      const w = 15,
+        h = 11;
+      arena = { x: R() < 0.5 ? ri(1, 3) : MW - w - ri(1, 3), y: ri(1, MH - h - 1), w, h, arena: mb };
+    }
     for (let t = 0; t < 400 && rooms.length < 13; t++) {
       const w = ri(4, 10),
         h = ri(4, 7),
         x = ri(1, MW - w - 1),
         y = ri(1, MH - h - 1);
       if (rooms.some(r => x <= r.x + r.w && x + w >= r.x && y <= r.y + r.h && y + h >= r.y)) continue;
+      if (
+        arena &&
+        x <= arena.x + arena.w + 1 &&
+        x + w >= arena.x - 1 &&
+        y <= arena.y + arena.h + 1 &&
+        y + h >= arena.y - 1
+      )
+        continue;
       rooms.push({ x, y, w, h });
+    }
+    if (arena) {
+      const ac = { x: arena.x + 7, y: arena.y + 5 };
+      let fi = 0;
+      rooms.forEach((r, i) => {
+        if (
+          man({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) }, ac) >
+          man({ x: rooms[fi].x + (rooms[fi].w >> 1), y: rooms[fi].y + (rooms[fi].h >> 1) }, ac)
+        )
+          fi = i;
+      });
+      if (fi) [rooms[0], rooms[fi]] = [rooms[fi], rooms[0]];
+      rooms.push(arena);
     }
     const shapes =
       bi >= 6
@@ -9939,6 +10048,7 @@ function genFloor(f) {
           ][bi] || ['rect'];
     const C = r => ({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) });
     rooms.forEach(r => {
+      if (r.arena) return carveArena(r);
       r.shape = pick(shapes);
       if (r.shape === 'ellipse') {
         const cxr = r.x + (r.w - 1) / 2,
@@ -9978,7 +10088,7 @@ function genFloor(f) {
           ? ['pool', 'pool', 'pool', 'pillars', 'den', 'traps']
           : ['pillars', 'den', 'ossuary', 'traps', 'shrine', 'library']
         : THEME_POOL[bi] || [];
-    shuffle(rooms.slice(1))
+    shuffle(rooms.slice(1).filter(r => !r.arena))
       .slice(0, ri(3, 5))
       .forEach(r => {
         const ok = tpool
@@ -10008,6 +10118,7 @@ function genFloor(f) {
       } else if (
         (bi === 2 || RUN.hell === 6 || RUN.hell === 7) &&
         !r.theme &&
+        !r.arena &&
         r !== rooms[0] &&
         r.w >= 5 &&
         r.h >= 5 &&
@@ -10096,7 +10207,8 @@ function genFloor(f) {
     P.y = sc.y;
     const d = bfs(P.x, P.y);
     let far = rooms[rooms.length - 1],
-      fd = -1;
+      fd = arena ? 1e9 : -1;
+    if (arena) far = arena;
     for (const r of rooms) {
       const c = C(r),
         v = d[I(c.x, c.y)];
@@ -10107,6 +10219,19 @@ function genFloor(f) {
     }
     const st = C(far);
     tiles[I(st.x, st.y)] = 2;
+    if (arena) {
+      RUN.rooms.push({
+        x: arena.x,
+        y: arena.y,
+        w: arena.w,
+        h: arena.h,
+        n: { warden: "the Warden's crypt", spore: 'the spore grove', tyrant: "the Tyrant's forge" }[
+          arena.arena
+        ],
+        seen: 0
+      });
+      for (const [x, y] of arena.braz || []) if (tiles[I(x, y)] === 1) RUN.items.push({ k: 'brazier', x, y });
+    }
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
       : f <= 10
@@ -10124,7 +10249,8 @@ function genFloor(f) {
             if (inb(x, y) && tiles[I(x, y)] === 1 && !(x === P.x && y === P.y)) bp = { x, y };
           }
       if (bp) {
-        addMon(bossT, bp.x, bp.y);
+        const bm = addMon(bossT, bp.x, bp.y);
+        if (arena) bm.ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
         RUN.bossAlive = 1;
       }
     }
@@ -10151,7 +10277,7 @@ function genFloor(f) {
       }
       return null;
     };
-    const spot = (minD, inner) => spotIn(rooms, minD, inner);
+    const spot = (minD, inner) => spotIn(arena ? rooms.filter(r => !r.arena) : rooms, minD, inner);
     const pool =
         bi >= 6
           ? HPOOL[RUN.hell]
@@ -10960,8 +11086,84 @@ function genFloor(f) {
         }
       }
     }
+    // Fortune altar room (8.8): an empty room with one altar in the middle of a wall, where gold buys
+    // luck. Floors 2 to 9, about 40% of them.
+    if (RUN.mode !== 'arena' && RUN.mode !== 'tutorial' && !RUN.hell && f >= 2 && f <= 9 && R() < 0.4) {
+      const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+      const cands = shuffle(
+        rooms.filter(r => {
+          if (r === rooms[0] || r.theme || r.arena || r.w < 5 || r.h < 5) return false;
+          for (let j = r.y; j < r.y + r.h; j++)
+            for (let i = r.x; i < r.x + r.w; i++) if (tiles[I(i, j)] === 2) return false;
+          return (
+            !RUN.items.some(o => inR(r, o.x, o.y)) &&
+            !RUN.mons.some(m => MON[m.t].boss && cheb(m, C(r)) <= Math.max(r.w, r.h))
+          );
+        })
+      );
+      for (const r of cands) {
+        const c = C(r),
+          sides = shuffle([
+            [c.x, r.y, 0, -1],
+            [c.x, r.y + r.h - 1, 0, 1],
+            [r.x, c.y, -1, 0],
+            [r.x + r.w - 1, c.y, 1, 0]
+          ]);
+        const sd = sides.find(
+          ([x, y, dx, dy]) =>
+            tiles[I(x, y)] === 1 &&
+            inb(x + dx, y + dy) &&
+            tiles[I(x + dx, y + dy)] === 0 &&
+            DIRS.every(([ex, ey]) => {
+              const nx = x + ex,
+                ny = y + ey;
+              return inR(r, nx, ny) || !inb(nx, ny) || tiles[I(nx, ny)] === 0;
+            })
+        );
+        if (!sd) continue;
+        // The altar must not cut anything off: everything reachable without it stays reachable.
+        const reachN2 = blk => {
+          const seenR = new Uint8Array(MW * MH),
+            q = [I(P.x, P.y)];
+          seenR[q[0]] = 1;
+          for (let h = 0; h < q.length; h++) {
+            const i = q[h],
+              x = i % MW,
+              y = (i - x) / MW;
+            for (const [dx, dy] of DIRS) {
+              const nx = x + dx,
+                ny = y + dy,
+                j = I(nx, ny);
+              if (!inb(nx, ny) || seenR[j] || solid(j) || tiles[j] === 3 || j === blk || blockAt(nx, ny))
+                continue;
+              seenR[j] = 1;
+              q.push(j);
+            }
+          }
+          return q.length;
+        };
+        if (reachN2(-1) - reachN2(I(sd[0], sd[1])) > 1) continue;
+        RUN.mons = RUN.mons.filter(m => !inR(r, m.x, m.y));
+        RUN.traps = RUN.traps.filter(t => !inR(r, t.x, t.y));
+        RUN.decor = RUN.decor.filter(d => !inR(r, d.x, d.y));
+        RUN.items.push({ k: 'shrine', x: sd[0], y: sd[1], n: 0, fixed: 1 });
+        for (const k of [-1, 1]) deco(sd[0] + (sd[3] ? k : 0), sd[1] + (sd[2] ? k : 0), 'candle');
+        r.theme = 'special';
+        RUN.rooms.push({
+          x: r.x,
+          y: r.y,
+          w: r.w,
+          h: r.h,
+          n: 'a quiet shrine. An altar of fortune waits by the wall',
+          seen: 0
+        });
+        break;
+      }
+    }
     {
-      const plain = rooms.filter(r => r !== rooms[0] && r.theme !== 'special' && r.theme !== 'shop');
+      const plain = rooms.filter(
+        r => r !== rooms[0] && !r.arena && r.theme !== 'special' && r.theme !== 'shop'
+      );
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
@@ -11111,6 +11313,7 @@ function genFloor(f) {
           o.k !== 'boulder' &&
           o.k !== 'tablet' &&
           !o.sp &&
+          !o.fixed &&
           !(o.k === 'chest' && (RUN.special || []).some(sp => sp.cx === o.x && sp.cy === o.y))
       );
       for (const o of movable.concat(movable.filter(lostAdj))) {
@@ -11231,7 +11434,8 @@ function secretRoom(rooms) {
       ry = dy - ri(0, h - 1);
     }
     if (rx < 1 || ry < 1 || rx + w > MW - 1 || ry + h > MH - 1) continue;
-    if (tiles[I(inside.x, inside.y)] !== 1 || tiles[I(door.x, door.y)] !== 0) continue;
+    if (tiles[I(inside.x, inside.y)] !== 1 || tiles[I(door.x, door.y)] !== 0 || blockAt(inside.x, inside.y))
+      continue;
     let ok = true;
     for (let j = ry - 1; j <= ry + h && ok; j++)
       for (let i = rx - 1; i <= rx + w; i++) {
@@ -11708,7 +11912,9 @@ function champShoot(a, tgt, bd) {
       1,
       Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
+    dmgFrom = a;
     damageMon(m, d, false, 'ally');
+    dmgFrom = null;
     if (!m.dead) {
       if (B.fire) m.burn = Math.max(m.burn || 0, 2);
       if (B.lob && (a.src === 'puffcap' || a.src === 'glutton')) m.poison = Math.max(m.poison || 0, 3);
@@ -13182,7 +13388,9 @@ function allyBite(a, tgt, mult) {
   }
   a.lastT = tgt;
   const d = Math.max(1, Math.round(roll(a.atk) * mm) - tgt.def);
+  dmgFrom = a;
   damageMon(tgt, d, false, 'ally');
+  dmgFrom = null;
   if (tgt.dead && a.big && P.perks.colossus && a.hp < a.mhp) {
     a.hp = Math.min(a.mhp, a.hp + 3);
     addFloat(a.x, a.y, '+3', '#5be0b1');
@@ -13208,7 +13416,9 @@ function allyBite(a, tgt, mult) {
     }
   }
   if ((bk === 'ashcat' || has('twin')) && !tgt.dead && R() < 0.33) {
+    dmgFrom = a;
     damageMon(tgt, Math.max(1, Math.round(roll(a.atk) * (mult || 1)) - tgt.def), false, 'ally');
+    dmgFrom = null;
     addFloat(a.x, a.y - 0.4, 'twice!', '#a8e070');
   }
   if (bk === 'gorger' && tgt.dead && a.hp < a.mhp) {
@@ -13634,7 +13844,7 @@ function hurtP(d, src, kind) {
     d = w;
     P.ms--;
     P.msB = (P.msB | 0) + 1;
-    if (P.cls === 'pyro' && (P.perks.award || P.msB % 2 === 0) && P.charges < maxCh()) {
+    if (P.cls === 'pyro' && P.msB % 2 === 0 && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y - 0.8, '+1 mana', '#9fc4ff');
     }
@@ -13804,6 +14014,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (isMini(m)) d = miniGuard(m, d, kind);
   m._lk = kind;
   if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
@@ -14124,7 +14335,7 @@ function killMon(m) {
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
-  if (sumK && P.perks.bloodrage) healP(P.perks.bloodrage | 0);
+  if (sumK && P.perks.bloodrage) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
@@ -14254,7 +14465,8 @@ function attackMon(m, dx, dy) {
   const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
   if (P.smoke) P.smoke = 0;
   const unaware = !m.awake,
-    dazed = m.stun > 0;
+    // Opportunist (8.8): sleeping foes count too.
+    dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
@@ -14314,12 +14526,13 @@ function attackMon(m, dx, dy) {
       addFloat(P.x, P.y, '-1', '#ff9f5a');
     }
   }
+  // Cleave (8.8): a fourth of the hit per rank.
   if (P.perks.cleave && RUN.active)
     RUN.mons
       .filter(o => o !== m && !o.dead && man(o, P) === 1)
       .forEach(o => {
         o.awake = 1;
-        damageMon(o, Math.ceil(last / 2), false, 'melee');
+        damageMon(o, Math.max(1, Math.ceil(last * 0.25 * P.perks.cleave)), false, 'melee');
       });
 }
 function hitP(m) {
@@ -15071,45 +15284,8 @@ function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
   const name = nm(m);
-  if (m.t === 'warden') {
-    if (!m.boned && m.hp < m.mhp / 2) {
-      m.boned = 1;
-      m.shield = 3;
-      addBurst(m.x, m.y, '#e8eeff', 16);
-      snd('b_wardShield', m.x, m.y);
-      log('The Bone Warden raises a bone shield: it blocks the next 3 hits.', 'bad');
-      return;
-    }
-    if (m.tick % 8 === 0 && canSummon(4) && summon(m, 'skel', 1)) {
-      log('The Bone Warden calls up the dead.', 'bad');
-      return;
-    }
-  } else if (m.t === 'spore') {
-    if (m.tick % 4 === 0) {
-      warnArea(m.x, m.y, 1, 8, name, 3, m, 1);
-      snd('b_sporeSwell', m.x, m.y);
-      if (!m.warned) {
-        m.warned = 1;
-        log('The Mother Spore swells. Step off the marked ground!', 'bad');
-      }
-      return;
-    }
-    if (m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
-      log('Sporelings bud from the Mother Spore.', 'bad');
-      return;
-    }
-    if (d === 1) return hitP(m);
-    return;
-  } else if (m.t === 'tyrant') {
-    if (m.slamCd > 0) m.slamCd--;
-    if (cheb(m, P) <= 2 && !m.slamCd) {
-      warnArea(m.x, m.y, 2, 15, name, 0, m);
-      m.slamCd = 4;
-      snd('b_raise', m.x, m.y);
-      log('The Forge Tyrant raises its fists. Get clear!', 'bad');
-      return;
-    }
-  } else if (m.t === 'satan') {
+  if (isMini(m)) return miniAct(m, d);
+  if (m.t === 'satan') {
     return satanAct(m, d);
   } else if (m.t === 'cerberus') {
     if (!m.enraged && m.hp < m.mhp / 2) {
@@ -15236,7 +15412,10 @@ function monAct(m) {
     }
     return calmAct(m, B, d);
   }
-  if (B.boss) return bossAct(m, d, seenM);
+  if (B.boss) {
+    if (!bossSees(m, d)) return;
+    return bossAct(m, d, seenM);
+  }
   if (hidP() && RUN.mode !== 'arena') {
     if (m.ai !== 'search') {
       m.ai = 'search';
@@ -15335,6 +15514,320 @@ function monAct(m) {
   if (d === 1) return hitP(m);
   if (B.phase) return phaseStep(m);
   stepToward(m);
+}
+
+// ==== js/combat/miniboss.js ====
+// Minibosses (8.8): the Bone Warden (floor 3), the Mother Spore (6) and the Forge Tyrant (9).
+// They are slower than you and hit hard with patterns of marked tiles (rows, spears, rings,
+// checkerboards, bands) that a perfect player can always step out of in the turns they give.
+// Each takes half damage except from the side that glows (m.ws: 0 north, 1 east, 2 south, 3 west);
+// that side moves after every 2 patterns. Few or no adds, except the Mother Spore's sporelings.
+const SIDES = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0]
+];
+const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
+// Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
+function onWeak(m, q) {
+  const dx = q.x - m.x,
+    dy = q.y - m.y;
+  if (!dx && !dy) return false;
+  const [wx, wy] = SIDES[m.ws | 0];
+  return wx
+    ? Math.sign(dx) === wx && Math.abs(dx) >= Math.abs(dy)
+    : Math.sign(dy) === wy && Math.abs(dy) >= Math.abs(dx);
+}
+// Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
+let dmgFrom = null;
+// Half damage unless the hit comes from the glowing side. Burning and poison always do half.
+function miniGuard(m, d, kind) {
+  if (m.ws == null || d <= 0) return d;
+  const src = (kind === 'ally' && dmgFrom) || fxFrom || P;
+  if (kind !== 'burn' && kind !== 'poison' && onWeak(m, src)) {
+    if (MARKK[kind] || kind === 'ally') addFloat(m.x, m.y - 0.45, 'weak spot', '#fff1a8');
+    return d;
+  }
+  if ((m.gTold | 0) < 3 && kind !== 'burn' && kind !== 'poison') {
+    m.gTold = (m.gTold | 0) + 1;
+    addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
+  }
+  return Math.max(1, Math.round(d / 2));
+}
+function miniInit(m) {
+  m.ws = ri(0, 3);
+  m.pc = 0;
+  m.cool = 2;
+  m.mvT = 0;
+  if (!RUN.miniTold) {
+    RUN.miniTold = 1;
+    log(
+      `${cap(nm(m))} guards every side but one. Strike it from the side that glows: anywhere else your blows do half.`,
+      'info'
+    );
+  }
+}
+function miniShift(m) {
+  const opts = [0, 1, 2, 3].filter(k => k !== m.ws);
+  m.ws = pick(opts);
+  addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
+  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+}
+// A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
+const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
+// Marks tiles for one pattern. delay 0: it lands after your next move; 1: after two; and so on.
+function mwarn(m, pts, delay, k, o) {
+  const dmg = Math.round(m.atk * k),
+    t = RUN.turn + delay;
+  for (const q of pts) {
+    if (!inb(q.x, q.y) || solid(I(q.x, q.y)) || (q.x === m.x && q.y === m.y) || !inAr(m, q.x, q.y)) continue;
+    if (RUN.warn.some(w => w.x === q.x && w.y === q.y && w.t === t)) continue;
+    RUN.warn.push(
+      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1 }, o || {})
+    );
+  }
+}
+// Tiles in a straight line from m, stopping at the first wall.
+function lineP(m, dx, dy, len, from) {
+  const out = [];
+  for (let k = from || 1; k <= len; k++) {
+    const x = m.x + dx * k,
+      y = m.y + dy * k;
+    if (!inb(x, y) || solid(I(x, y))) break;
+    out.push({ x, y });
+  }
+  return out;
+}
+const ringP = (c, r) => {
+  const out = [];
+  for (let y = c.y - r; y <= c.y + r; y++)
+    for (let x = c.x - r; x <= c.x + r; x++)
+      if (Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) === r) out.push({ x, y });
+  return out;
+};
+const DIAG = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1]
+];
+// Each pattern marks its tiles and returns how many turns the boss rests before the next one.
+const MINI_PAT = {
+  // Bone spears: four lines straight out of the Warden. One step sideways clears them.
+  spears(m) {
+    const pts = [];
+    for (const [dx, dy] of SIDES) pts.push(...lineP(m, dx, dy, 8));
+    mwarn(m, pts, 0, 2, { snd: 'slam' });
+    snd('b_raise', m.x, m.y);
+    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad');
+    return 3;
+  },
+  // Grave rows: every other row (or column) around the Warden, then the rows between them a turn
+  // later. Step across, then back.
+  rows(m) {
+    const hz = R() < 0.5,
+      a = [],
+      b = [];
+    for (let v = -4; v <= 4; v++)
+      for (let u = -5; u <= 5; u++) {
+        const q = hz ? { x: m.x + u, y: m.y + v } : { x: m.x + v, y: m.y + u };
+        (Math.abs(v) % 2 === 0 ? a : b).push(q);
+      }
+    mwarn(m, a, 0, 1.8, { snd: 'slam' });
+    mwarn(m, b, 1, 1.8, { snd: 'slam' });
+    snd('b_warden', m.x, m.y);
+    log(
+      `Graves split open in ${hz ? 'rows' : 'columns'}, then the ones between them. Step across, then back!`,
+      'bad'
+    );
+    return 4;
+  },
+  // Bone cage: the ring around the Warden and four diagonal spears. Step straight away from it.
+  cage(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 6, 2));
+    mwarn(m, pts, 0, 2, { snd: 'slam' });
+    snd('b_wardShield', m.x, m.y);
+    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad');
+    return 3;
+  },
+  // Spore pulse: rings that spread out one tile a turn. Let the inner ring burst, then step inside it.
+  pulse(m) {
+    for (let r = 1; r <= 5; r++) mwarn(m, ringP(m, r), r - 1, 1.4, { poison: 3, snd: 'sporeBurst' });
+    snd('b_sporeSwell', m.x, m.y);
+    log(
+      'The Mother Spore pulses: rings of spores spread outward. Slip inside a ring once it has burst!',
+      'bad'
+    );
+    return 6;
+  },
+  // Spore lances: an X of spores through the Mother Spore. Step off the diagonal.
+  lances(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 8, 2));
+    mwarn(m, pts, 0, 1.6, { poison: 3, snd: 'sporeBurst' });
+    snd('b_spore', m.x, m.y);
+    log('Spore lances shoot out on the diagonals!', 'bad');
+    return 3;
+  },
+  // Blooms: crosses of spores, one on you and others nearby. Two steps get you clear.
+  blooms(m) {
+    const cs = [{ x: P.x, y: P.y }];
+    for (let t = 0; t < 30 && cs.length < 5; t++) {
+      const q = { x: P.x + ri(-5, 5), y: P.y + ri(-5, 5) };
+      if (inb(q.x, q.y) && !solid(I(q.x, q.y)) && cs.every(c => man(c, q) >= 4) && cheb(q, m) >= 2)
+        cs.push(q);
+    }
+    const pts = [];
+    for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
+    mwarn(m, pts, 1, 1.5, { poison: 4, snd: 'sporeBurst' });
+    snd('b_sporeSwell', m.x, m.y);
+    log('Spore blooms swell up around you!', 'bad');
+    return 4;
+  },
+  // Molten rain: a checkerboard around the Tyrant, then the other colour a turn later.
+  rain(m) {
+    const a = [],
+      b = [];
+    for (let y = m.y - 4; y <= m.y + 4; y++)
+      for (let x = m.x - 4; x <= m.x + 4; x++) ((x + y + m.x + m.y) % 2 === 0 ? a : b).push({ x, y });
+    mwarn(m, a, 0, 1.8, { fire: 1, snd: 'hellfire' });
+    mwarn(m, b, 1, 1.8, { fire: 1, snd: 'hellfire' });
+    snd('b_tyrant', m.x, m.y);
+    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad');
+    return 4;
+  },
+  // Hammer quake: a band three tiles wide from the Tyrant toward you. Two steps sideways clear it.
+  quake(m) {
+    const dir =
+        Math.abs(P.x - m.x) >= Math.abs(P.y - m.y)
+          ? [Math.sign(P.x - m.x) || 1, 0]
+          : [0, Math.sign(P.y - m.y) || 1],
+      perp = [dir[1], dir[0]],
+      pts = [];
+    for (const w of [-1, 0, 1]) {
+      const o = { x: m.x + perp[0] * w, y: m.y + perp[1] * w };
+      for (let k = w ? 0 : 1; k <= 10; k++) {
+        const x = o.x + dir[0] * k,
+          y = o.y + dir[1] * k;
+        if (!inb(x, y) || solid(I(x, y))) break;
+        pts.push({ x, y });
+      }
+    }
+    mwarn(m, pts, 1, 2.2, { snd: 'slam' });
+    snd('b_raise', m.x, m.y);
+    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad');
+    return 4;
+  },
+  // Forge star: the ring around the Tyrant and eight lines out of it. Two steps reach a gap.
+  star(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of SIDES.concat(DIAG)) pts.push(...lineP(m, dx, dy, 7, 2));
+    mwarn(m, pts, 1, 2.2, { fire: 1, snd: 'hellfire' });
+    snd('b_tyrant', m.x, m.y);
+    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad');
+    return 4;
+  }
+};
+const MINI_CYCLE = {
+  warden: ['spears', 'rows', 'cage'],
+  spore: ['pulse', 'lances', 'blooms'],
+  tyrant: ['rain', 'quake', 'star']
+};
+function miniAct(m, d) {
+  if (m.ws == null) miniInit(m);
+  const B = MON[m.t];
+  // The Warden calls one skeleton at 60% health and one at 30%; the Mother Spore buds sporelings.
+  if (m.t === 'warden') {
+    const th = [0.6, 0.3][m.calls | 0];
+    if (th && m.hp < m.mhp * th) {
+      m.calls = (m.calls | 0) + 1;
+      if (canSummon(2) && summon(m, 'skel', 1)) {
+        log('The Bone Warden calls up a guard.', 'bad');
+        return;
+      }
+    }
+  } else if (m.t === 'spore' && m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
+    log('Sporelings bud from the Mother Spore.', 'bad');
+    return;
+  }
+  if (m.cool > 0) m.cool--;
+  if (m.cool <= 0 && d <= 9) {
+    const cyc = MINI_CYCLE[m.t] || ['spears'];
+    let k = cyc[(m.pc | 0) % cyc.length];
+    // The Tyrant answers a far-off foe with the quake, which reaches furthest.
+    if (m.t === 'tyrant' && d > 4) k = 'quake';
+    m.cool = MINI_PAT[k](m);
+    m.pc = (m.pc | 0) + 1;
+    if (m.pc % 2 === 0) miniShift(m);
+    return;
+  }
+  if (d === 1) return hitP(m);
+  if (B.rooted) return;
+  // Slower than you: a step every other turn, never out of its arena.
+  m.mvT = (m.mvT | 0) + 1;
+  if (m.mvT % 2 === 0) miniStep(m);
+}
+function miniStep(m) {
+  const cur = dist[I(m.x, m.y)];
+  let best = null,
+    bd = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
+    const nx = m.x + dx,
+      ny = m.y + dy;
+    if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
+    const v = dist[I(nx, ny)];
+    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
+    bd = v;
+    best = [dx, dy];
+  }
+  if (best) moveMon(m, best[0], best[1]);
+}
+// Bosses can lose you (8.8): once you are out of sight or hidden they search where they last saw you,
+// then go back to their post. Satan never loses you, and nothing does in the Arena.
+function bossSees(m, d) {
+  if (m.t === 'satan' || RUN.mode === 'arena') return true;
+  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(m.x, m.y, P.x, P.y)));
+  if (sees) {
+    if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    m.ai = 'hunt';
+    m.lkp = { x: P.x, y: P.y };
+    m.lost = 0;
+    return true;
+  }
+  if (m.ai !== 'search' && m.ai !== 'return') {
+    m.ai = 'search';
+    m.reached = 0;
+    m.lost = 0;
+    m.lkp = m.lkp || { x: P.x, y: P.y };
+    if (vis[I(m.x, m.y)]) {
+      addFloat(m.x, m.y, '?', '#ffd166');
+      log(`${cap(nm(m))} loses sight of you.`, 'info');
+    }
+  }
+  if (MON[m.t].rooted) return false;
+  if (isMini(m) && (m.mvT = (m.mvT | 0) + 1) % 2) return false;
+  // A miniboss does not leave its arena to look for you: it goes back to its post.
+  if (m.ai === 'search' && m.ar && !(m.lkp && inAr(m, m.lkp.x, m.lkp.y))) m.srch = m.reached = 1;
+  if (m.ai === 'search') {
+    m.lost++;
+    if (!m.reached && m.lkp && m.lost < 25 && stepTo(m, m.lkp.x, m.lkp.y)) return false;
+    if (!m.reached) {
+      m.reached = 1;
+      m.srch = 6;
+    }
+    if (--m.srch > 0) {
+      const q = pickNear((m.lkp || m).x, (m.lkp || m).y, 3);
+      if (q) stepTo(m, q.x, q.y);
+      return false;
+    }
+    m.ai = 'return';
+    m.lkp = null;
+    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+  }
+  if (m.ai === 'return' && m.hx != null) stepTo(m, m.hx, m.hy);
+  return false;
 }
 
 // ==== js/world/turn.js ====
@@ -15827,11 +16320,16 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor)) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     shake(6);
-    log('You smash the cracked wall with your bare fists.', 'good');
+    log(
+      essB('troll')
+        ? 'You smash the cracked wall with your bare fists.'
+        : 'The map marked a weak spot here. You shoulder the cracked wall and it gives way.',
+      'good'
+    );
     endTurn();
     return true;
   }
@@ -16044,9 +16542,9 @@ function itemName(o) {
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
   if (o.k === 'forge')
     return o.broke
-      ? 'A cracked anvil.'
+      ? `A cracked anvil.${RUN.akit ? ' Your repair kit can mend it.' : ''}`
       : o.used
-        ? 'A cold anvil: its work is done.'
+        ? `A cold anvil: its work is done.${RUN.akit ? ' Your repair kit can mend it.' : ''}`
         : 'An anvil, still glowing. Strike your weapon or armour: each success adds +1 and you may strike again, but a failed strike breaks it and undoes its work.';
   if (o.k === 'relic') {
     const r = RL[o.id];
@@ -16058,6 +16556,10 @@ function itemName(o) {
   if (o.k === 'altar') return o.used ? 'A cold altar.' : 'An altar. Walk into it to see what it asks.';
   if (o.k === 'fountain') return o.dry ? 'A dry fountain.' : 'A healing fountain. Walk into it to drink.';
   if (o.k === 'merchant') return 'A wandering merchant. Walk into her to trade.';
+  if (o.k === 'shrine')
+    return o.used
+      ? 'An altar of fortune. Its bowl is full.'
+      : 'An altar of fortune. Walk into it to make an offering for luck.';
   return '';
 }
 // Gold given in place of a relic: a purse, or a relic you can no longer take another copy of.
@@ -16209,7 +16711,10 @@ function smashObj(o, noLoot) {
   snd('hit', o.x, o.y, { pitch: 0.75, vol: 0.8 });
   addBurst(o.x, o.y, '#b07a4a', 12);
   if (o.sp || (noLoot && !o.loot)) return;
-  const l = o.loot || (R() < (P.perks.scav ? 1 : 0.3) ? 'gold' : null);
+  // Scavenger (8.8): every crate holds a reward: gold, a flask or a belt item.
+  const l =
+    o.loot ||
+    (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
   if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
@@ -16419,12 +16924,32 @@ function interact(o, dx, dy) {
   }
   bump(P, dx, dy);
   if (o.k === 'forge') {
+    // Anvil repair kit (8.8): a cracked or cold anvil works again, from scratch.
+    if ((o.broke || o.used) && RUN.akit > 0) {
+      RUN.akit--;
+      o.broke = 0;
+      o.used = 0;
+      o.n = 0;
+      o.item = null;
+      o.start = null;
+      snd('stance', o.x, o.y, { now: 1 });
+      addBurst(o.x, o.y, '#ffb347', 14);
+      log(
+        `You mend the anvil with your repair kit. It glows again.${RUN.akit ? ` (${RUN.akit} kit${RUN.akit > 1 ? 's' : ''} left)` : ''}`,
+        'good'
+      );
+      saveRun();
+    }
     if (!o.broke && !o.used) openForge(o);
     else log(o.broke ? 'The anvil is cracked.' : 'The anvil has gone cold.', 'info');
     return;
   }
   if (o.k === 'merchant') {
     openShop(o);
+    return;
+  }
+  if (o.k === 'shrine') {
+    openShrine(o);
     return;
   }
   if (o.k === 'altar') {
@@ -18595,7 +19120,8 @@ function usePack(k) {
       addBurst(P.x, P.y, '#4f8fe0', 16);
       let n = 0;
       for (const m of hunt) {
-        if (MON[m.t].boss) continue;
+        // 8.8: bosses lose you too, all but Satan (and nothing does in the Arena).
+        if (MON[m.t].boss && (m.t === 'satan' || RUN.mode === 'arena')) continue;
         m.ai = 'search';
         m.lkp = { x: ox2, y: oy2 };
         m.reached = 0;
@@ -18612,13 +19138,7 @@ function usePack(k) {
       );
     }
   } else {
-    revealMap();
-    for (const t of RUN.traps) t.seen = 1;
-    for (let i = 0; i < tiles.length; i++)
-      if (tiles[i] === 5 || tiles[i] === 2) {
-        seen[i] = 1;
-      }
-    const hid = tiles.filter(v => v === 5).length;
+    const hid = revealFloor();
     log(
       `The floor unfolds in your mind: stairs, ${RUN.traps.length} trap${RUN.traps.length === 1 ? '' : 's'}${hid ? ` and ${hid} hidden room${hid > 1 ? 's' : ''}` : ''}.`,
       'good'
@@ -18701,6 +19221,21 @@ function useAimedItem(k, t) {
   beltClean();
   endTurn();
   return true;
+}
+// The scroll of mapping and the merchant's floor map: the floor, the stairs, traps and hidden rooms.
+function revealFloor() {
+  revealMap();
+  for (const t of RUN.traps) t.seen = 1;
+  for (let i = 0; i < tiles.length; i++) if (tiles[i] === 5 || tiles[i] === 2) seen[i] = 1;
+  return tiles.filter(v => v === 5).length;
+}
+// The merchant's floor map (8.8). It also shows how a hidden room's cracked wall can be pushed in by
+// hand on this floor (RUN.mapF); the card says no more than "A map of this floor."
+function floorMap() {
+  revealFloor();
+  RUN.mapF = RUN.floor;
+  computeFOV();
+  log('You unfold the map. The whole floor lies before you.', 'good');
 }
 
 // ==== js/player/walk.js ====
@@ -19018,7 +19553,7 @@ const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
-const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : FORGE_ODDS[forgeLv(k)]);
+const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {
@@ -19135,10 +19670,16 @@ function openPerk() {
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
       (P.perks[p.id] || 0) < p.max;
-    // Big perks every 3rd level, small upgrades otherwise; if one kind has run out, the other.
+    // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
     if (!pool.length) pool = shuffle(PERKS.filter(ok));
-    RUN.perkOpts = pool.slice(0, boon('insight') ? 4 : 3).map(p => p.id);
+    const nOpt = boon('insight') ? 4 : 3;
+    // 8.8: a big pick always offers at least one perk of your hero, while any are left.
+    if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
+      const ci = pool.findIndex(p => p.cls);
+      if (ci >= nOpt) pool.splice(ri(0, Math.min(nOpt, pool.length) - 1), 0, pool.splice(ci, 1)[0]);
+    }
+    RUN.perkOpts = pool.slice(0, nOpt).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
@@ -19149,7 +19690,7 @@ function openPerk() {
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 3rd level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 3) * 3}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
@@ -19191,10 +19732,9 @@ const INC = {
   frost: 0.15,
   bark: 0.15,
   oil: 0.15,
-  whet: 0.3,
-  plate: 0.3,
-  feast: 0.25,
-  heart: 0.4
+  fmap: 0.3,
+  akit: 0.3,
+  token: 0.4
 };
 const price = (s, extra) =>
   Math.max(
@@ -19205,6 +19745,8 @@ const price = (s, extra) =>
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
+// 8.8: flasks, 2 or 3 belt items (one more with the Wider wares boon), and now and then a floor map,
+// an anvil repair kit or a reroll token. The relic is one copy and Restock leaves it alone.
 function mkStock() {
   const st = { potion: 99 };
   for (const k of shuffle([
@@ -19219,19 +19761,18 @@ function mkStock() {
     'caltrops',
     'horn',
     'ether',
-    'net',
-    'whet',
-    'plate',
-    'feast'
-  ]).slice(0, boon('wares') ? 4 : 3))
-    st[k] = k === 'heart' ? 1 : k === 'whet' || k === 'plate' || k === 'feast' ? ri(1, 3) : ri(2, 4);
+    'net'
+  ]).slice(0, ri(2, 3) + (boon('wares') ? 1 : 0)))
+    st[k] = ri(2, 4);
+  if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
+  if (R() < 0.3) st.akit = 1;
+  if (R() < 0.3) st.token = 1;
   return st;
 }
-// A merchant's relic and its stock: 1 or 2 copies (legendaries 1), like the wares.
 function mkRelics() {
   const relics = offerRelics(1, null, { noPurse: 1 }),
     rstock = {};
-  for (const id of relics) rstock[id] = RL[id] && RL[id].tier === 'l' ? 1 : ri(1, 2);
+  for (const id of relics) rstock[id] = 1;
   return { relics, rstock };
 }
 const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
@@ -19248,13 +19789,34 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
-  Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
       : 'The merchant digs out fresh wares, on the house.',
     'gold'
   );
+  saveRun();
+  renderShop();
+  renderUI();
+}
+// Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
+// comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
+const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
+const gambleOdds = () => Math.min(0.75, 0.45 + 0.03 * luckN());
+function gamble(roll) {
+  if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
+  const st = gambleStake();
+  shopObj.gamble = 2;
+  if ((roll ?? R()) < gambleOdds()) {
+    P.gold += st;
+    snd('relic', null, null, { now: 1 });
+    log(`The merchant flips a coin... and you win! +${st} gold.`, 'gold');
+  } else {
+    P.gold -= st;
+    tallyAdd('spend', st);
+    snd('denied', null, null, { now: 1 });
+    log(`The merchant flips a coin... and pockets your ${st} gold.`, 'bad');
+  }
   saveRun();
   renderShop();
   renderUI();
@@ -19268,6 +19830,9 @@ const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
 function openShop(o) {
   shopObj = o;
+  // Merchants from before 8.8 may hold two relics; keep the first.
+  if (o.relics && o.relics.length > 1) o.relics = o.relics.slice(0, 1);
+  if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
 }
@@ -19285,12 +19850,11 @@ function renderShop() {
       left = st[s.k] | 0;
     if (!(s.k in st)) return '';
     const c = price(s),
-      m = canBuy(i),
-      full = PK[s.k] && RUN.pack[s.k] >= 9;
-    return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of 9` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
+      m = canBuy(i);
+    return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and relics; it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button><button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares (the relic stays); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];
@@ -19329,13 +19893,9 @@ function buy(i, want) {
   stockOf()[s.k] = Math.max(0, (stockOf()[s.k] | 0) - n);
   c = Math.round(c / n);
   if (PK[s.k]) beltAdd(s.k, n * ((BELT[s.k] && BELT[s.k].pick) || 1));
-  else if (s.k === 'whet') P.atk += n;
-  else if (s.k === 'plate') P.def += n;
-  else if (s.k === 'heart') {
-    healP(gainMhp(10 * n));
-  } else {
-    healP(gainMhp(6 * n));
-  }
+  else if (s.k === 'fmap') floorMap();
+  else if (s.k === 'akit') RUN.akit = (RUN.akit | 0) + n;
+  else if (s.k === 'token') RUN.rerolls = (RUN.rerolls | 0) + n;
   log(
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
     'gold'
@@ -19444,9 +20004,55 @@ function acceptAltar() {
   saveRun();
   closeModal();
 }
+// Fortune altar (8.8): a quiet room with one altar by the wall. Each offering buys 1 luck; the price
+// rises by half each time, 3 offerings per altar, 10 luck at most.
+let shrineObj = null;
+const SHRINE_MAX = 3;
+const shrineCost = o => Math.round((25 + 5 * RUN.floor) * (1 + 0.5 * ((o && o.n) | 0)) * disc());
+function openShrine(o) {
+  shrineObj = o;
+  const n = o.n | 0,
+    c = shrineCost(o),
+    full = luckN() >= LUCK_MAX,
+    done = n >= SHRINE_MAX;
+  openModal(
+    'shrine',
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet and the rarity of relics go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+  );
+}
+function offerShrine() {
+  const o = shrineObj;
+  if (!o || (o.n | 0) >= SHRINE_MAX || luckN() >= LUCK_MAX) return;
+  const c = shrineCost(o);
+  if (P.gold < c) return snd('denied', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  o.n = (o.n | 0) + 1;
+  if (o.n >= SHRINE_MAX) o.used = 1;
+  RUN.luck = luckN() + 1;
+  snd('relic', null, null, { now: 1 });
+  addBurst(o.x, o.y, '#6cc04a', 14);
+  log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');
+  saveRun();
+  openShrine(o);
+  renderUI();
+}
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '8.8',
+    t: 'Weak Spots',
+    l: [
+      '<b>Minibosses reworked</b>: the Bone Warden, the Mother Spore and the Forge Tyrant are slower than you and hit hard with marked patterns: spears, rows of graves, a bone cage, spreading spore rings, spore lances and blooms, molten rain, hammer quakes and fire cracks. Every pattern can be dodged if you move right. Each takes <b>half damage except from the side that glows</b>, and that side moves after every 2 patterns. The Warden calls only two guards and the Tyrant none; the Mother Spore still buds sporelings. Each fights in a bigger arena of its own: a crypt, a spore grove and a forge.',
+      'Bosses can lose you now: run out of sight or read a scroll of vanishing and they search, then go back to their post. Satan never loses you.',
+      '<b>Merchants</b> sell one relic (Restock no longer changes it), flasks and 2 or 3 belt items. No more attack, defense or health upgrades. Some also sell a <b>floor map</b>, an <b>anvil repair kit</b> (walk into a cracked or cold anvil to use it again) or a <b>reroll token</b> for one level-up reward, and some offer to <b>try your luck</b>: stake half your gold to double it or lose it.',
+      "New room: the <b>altar of fortune</b>. Offer gold for luck, which gives better anvil odds, better odds on a merchant's bet and rarer relics.",
+      'You carry at most <b>5 flasks</b> (was 9). New small upgrade <b>Flask belt</b>: carry 1 more, up to 3 times.',
+      'Big perks come every <b>4th level</b> (was 3rd), and each big pick offers at least one perk of your hero while any are left.',
+      'Perk changes: Vigor, Strength and Toughness go to 8 ranks; Regeneration 4; Far sight, Mending, Greed and Kindling 3; Alchemist 5; Bloodthirst 2. <b>Cleave</b> is a small upgrade with 2 ranks, a fourth of the hit per rank. <b>Scavenger</b> is a big perk and every crate holds a reward. <b>Opportunist</b> works on sleeping foes too. <b>Ghost</b> takes 2 turns off Shadowstep (was 3). <b>Arcane ward</b> gives mana on every other block. <b>Bloodrage</b>: elites heal 2 per rank. <b>Pack tactics</b> explains itself better.'
+    ]
+  },
   {
     v: '8.7',
     t: 'Second Thoughts',
@@ -20489,6 +21095,8 @@ card.addEventListener('click', e => {
   } else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('restock' in ds) restock();
+  else if ('gamble' in ds) gamble();
+  else if ('shrine' in ds) offerShrine();
   else if ('curse' in ds) buyCursed(ds.curse);
   else if ('cursehp' in ds) buyCursed(ds.cursehp, 1);
   else if ('altar' in ds) acceptAltar();
@@ -20863,6 +21471,7 @@ function renderUI() {
   ];
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
   stats.push(['Gold', P.gold, 'coin']);
+  if (luckN()) stats.push(['Luck: better anvil odds, bets and relics', luckN(), 'shrine']);
   $('#stats').innerHTML = stats
     .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
     .join('');
@@ -21493,6 +22102,24 @@ function ent(e, t) {
       Math.max(2, TS * 0.08)
     );
   }
+  // A miniboss's weak side (8.8): a bright bar on that edge of its tile and light spilling past it.
+  if (!isP && B.mini && e.awake && e.ws != null) {
+    const [wx, wy] = SIDES[e.ws],
+      pz = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(t / 170),
+      yo = sc > 1.2 ? TS * 0.18 : 0,
+      ex = px + TS / 2 + wx * TS * 0.62,
+      ey = py + TS / 2 - yo + wy * TS * 0.62,
+      g2 = cx.createRadialGradient(ex, ey, 0, ex, ey, TS * 0.95);
+    g2.addColorStop(0, `rgba(255,236,150,${0.5 * pz})`);
+    g2.addColorStop(1, 'rgba(255,236,150,0)');
+    cx.fillStyle = g2;
+    cx.fillRect(ex - TS, ey - TS, TS * 2, TS * 2);
+    const lw = Math.max(3, TS * 0.12),
+      len = TS * 0.95;
+    cx.fillStyle = `rgba(255,246,200,${pz})`;
+    if (wx) cx.fillRect(ex - lw / 2, ey - len / 2, lw, len);
+    else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
+  }
   if (!isP && e.shield > 0) {
     cx.strokeStyle = 'rgba(90,160,255,.85)';
     cx.lineWidth = Math.max(1.5, TS * 0.06);
@@ -21955,7 +22582,7 @@ function draw(t, dt) {
       bob = !reduced && v && small ? Math.sin(t / 320 + o.x * 1.7) * TS * 0.05 : 0,
       px = ox + o.x * TS,
       py = oy + o.y * TS;
-    if (v && (o.k === 'relic' || o.k === 'lockchest' || (o.k === 'altar' && !o.used))) {
+    if (v && (o.k === 'relic' || o.k === 'lockchest' || ((o.k === 'altar' || o.k === 'shrine') && !o.used))) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.9);
       g.addColorStop(0, 'rgba(245,208,74,.35)');
       g.addColorStop(1, 'rgba(245,208,74,0)');
@@ -21986,7 +22613,7 @@ function draw(t, dt) {
       px,
       py + bob,
       o.k === 'merchant' && P.x < o.x,
-      v ? (o.k === 'altar' && o.used ? 0.5 : 1) : 0.42,
+      v ? ((o.k === 'altar' || o.k === 'shrine') && o.used ? 0.5 : 1) : 0.42,
       0,
       small ? 0.82 : 1
     );
@@ -22415,6 +23042,7 @@ window.addEventListener('keydown', e => {
         modal === 'notes' ||
         modal === 'tablet' ||
         modal === 'altar' ||
+        modal === 'shrine' ||
         modal === 'hero' ||
         modal === 'forge' ||
         (modal === 'camp' && RUN && RUN.active))
@@ -22895,6 +23523,14 @@ if (TESTMODE)
     reloadRunT: () => loadRun(LS.get('ld_run')),
     allFreeT: () => allFree(),
     forgeOddsT: () => FORGE_ODDS,
+    miniPatT: () => MINI_PAT,
+    forgeOddsK: k => forgeOdds(k),
+    miniCycT: () => MINI_CYCLE,
+    monT: () => MON,
+    luckT: () => luckN(),
+    potCapT: () => potCap(),
+    bigLvT: l => bigLv(l),
+    gambleOddsT: () => gambleOdds(),
     forgeObjT: () => forgeObj,
     campSumT: () => campSummary,
     fullDT: o => fullD(o),

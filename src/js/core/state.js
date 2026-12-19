@@ -87,6 +87,7 @@ const isBlock = o =>
     o.k === 'tablet' ||
     o.k === 'crate' ||
     o.k === 'forge' ||
+    o.k === 'shrine' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
@@ -124,7 +125,8 @@ const loseMhp = n => {
   P.hp = Math.min(P.hp, P.mhp);
   return n;
 };
-const potCap = () => (hasR('famine') ? 3 : 9);
+// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank; Famine caps it at 3.
+const potCap = () => (hasR('famine') ? 3 : 5 + ((P && P.perks.slots) | 0));
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
@@ -260,8 +262,8 @@ const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 const need = l => Math.round(5 + 2.25 * l);
 // Growth (mana, vials, companions, thralls, champions) follows the old pace: new level 19 counts as 10.
 const lvE = () => (P.lvl + 1) / 2;
-// Level-up picks: a big perk every 3rd level, a small upgrade otherwise.
-const bigLv = l => l % 3 === 0;
+// Level-up picks: a big perk every 4th level (8.8, was 3rd), a small upgrade otherwise.
+const bigLv = l => l % 4 === 0;
 const usesCh = () => P.cls === 'pyro' || P.cls === 'necro';
 const costOf = id => ABIL[id].ch || 0;
 // Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
@@ -295,7 +297,7 @@ const abilCd = a => {
     A.cd -
     (P.perks.focus || 0) -
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
-    (P.perks.ghost && a === 'step' ? 3 : 0) -
+    (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0);
   if (a === 'stance') return 1;
   if (hasR('hourglass')) c = Math.ceil(c / 2);
@@ -329,11 +331,15 @@ const relicPool = t =>
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
+// Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
+// tiers (+0.5% legendary, +2% rare) per point. 10 at most.
+const LUCK_MAX = 10;
+const luckN = () => Math.min(LUCK_MAX, (RUN && RUN.luck) | 0);
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)),
-    r = o && o.boss ? 0.45 : 0.25;
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + 0.005 * luckN(),
+    r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>

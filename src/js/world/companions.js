@@ -457,7 +457,9 @@ function champShoot(a, tgt, bd) {
       1,
       Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
+    dmgFrom = a;
     damageMon(m, d, false, 'ally');
+    dmgFrom = null;
     if (!m.dead) {
       if (B.fire) m.burn = Math.max(m.burn || 0, 2);
       if (B.lob && (a.src === 'puffcap' || a.src === 'glutton')) m.poison = Math.max(m.poison || 0, 3);

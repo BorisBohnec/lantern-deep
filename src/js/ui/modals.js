@@ -157,7 +157,7 @@ const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
-const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : FORGE_ODDS[forgeLv(k)]);
+const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {
@@ -274,10 +274,16 @@ function openPerk() {
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
       (P.perks[p.id] || 0) < p.max;
-    // Big perks every 3rd level, small upgrades otherwise; if one kind has run out, the other.
+    // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
     if (!pool.length) pool = shuffle(PERKS.filter(ok));
-    RUN.perkOpts = pool.slice(0, boon('insight') ? 4 : 3).map(p => p.id);
+    const nOpt = boon('insight') ? 4 : 3;
+    // 8.8: a big pick always offers at least one perk of your hero, while any are left.
+    if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
+      const ci = pool.findIndex(p => p.cls);
+      if (ci >= nOpt) pool.splice(ri(0, Math.min(nOpt, pool.length) - 1), 0, pool.splice(ci, 1)[0]);
+    }
+    RUN.perkOpts = pool.slice(0, nOpt).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
@@ -288,7 +294,7 @@ function openPerk() {
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 3rd level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 3) * 3}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;

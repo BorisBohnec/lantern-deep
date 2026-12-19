@@ -32,9 +32,9 @@ function itemName(o) {
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
   if (o.k === 'forge')
     return o.broke
-      ? 'A cracked anvil.'
+      ? `A cracked anvil.${RUN.akit ? ' Your repair kit can mend it.' : ''}`
       : o.used
-        ? 'A cold anvil: its work is done.'
+        ? `A cold anvil: its work is done.${RUN.akit ? ' Your repair kit can mend it.' : ''}`
         : 'An anvil, still glowing. Strike your weapon or armour: each success adds +1 and you may strike again, but a failed strike breaks it and undoes its work.';
   if (o.k === 'relic') {
     const r = RL[o.id];
@@ -46,6 +46,10 @@ function itemName(o) {
   if (o.k === 'altar') return o.used ? 'A cold altar.' : 'An altar. Walk into it to see what it asks.';
   if (o.k === 'fountain') return o.dry ? 'A dry fountain.' : 'A healing fountain. Walk into it to drink.';
   if (o.k === 'merchant') return 'A wandering merchant. Walk into her to trade.';
+  if (o.k === 'shrine')
+    return o.used
+      ? 'An altar of fortune. Its bowl is full.'
+      : 'An altar of fortune. Walk into it to make an offering for luck.';
   return '';
 }
 // Gold given in place of a relic: a purse, or a relic you can no longer take another copy of.
@@ -197,7 +201,10 @@ function smashObj(o, noLoot) {
   snd('hit', o.x, o.y, { pitch: 0.75, vol: 0.8 });
   addBurst(o.x, o.y, '#b07a4a', 12);
   if (o.sp || (noLoot && !o.loot)) return;
-  const l = o.loot || (R() < (P.perks.scav ? 1 : 0.3) ? 'gold' : null);
+  // Scavenger (8.8): every crate holds a reward: gold, a flask or a belt item.
+  const l =
+    o.loot ||
+    (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
   if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
@@ -407,12 +414,32 @@ function interact(o, dx, dy) {
   }
   bump(P, dx, dy);
   if (o.k === 'forge') {
+    // Anvil repair kit (8.8): a cracked or cold anvil works again, from scratch.
+    if ((o.broke || o.used) && RUN.akit > 0) {
+      RUN.akit--;
+      o.broke = 0;
+      o.used = 0;
+      o.n = 0;
+      o.item = null;
+      o.start = null;
+      snd('stance', o.x, o.y, { now: 1 });
+      addBurst(o.x, o.y, '#ffb347', 14);
+      log(
+        `You mend the anvil with your repair kit. It glows again.${RUN.akit ? ` (${RUN.akit} kit${RUN.akit > 1 ? 's' : ''} left)` : ''}`,
+        'good'
+      );
+      saveRun();
+    }
     if (!o.broke && !o.used) openForge(o);
     else log(o.broke ? 'The anvil is cracked.' : 'The anvil has gone cold.', 'info');
     return;
   }
   if (o.k === 'merchant') {
     openShop(o);
+    return;
+  }
+  if (o.k === 'shrine') {
+    openShrine(o);
     return;
   }
   if (o.k === 'altar') {

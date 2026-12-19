@@ -292,14 +292,98 @@ function genFloor(f) {
     ])
       deco(x, y, 'skull');
   } else {
+    // The three miniboss arenas (8.8): a crypt with four pillars, a round fungal grove, a forge.
+    const carveArena = r => {
+      const b = r.arena;
+      r.shape = 'arena';
+      if (b === 'spore') {
+        const cxr = r.x + (r.w - 1) / 2,
+          cyr = r.y + (r.h - 1) / 2;
+        for (let j = r.y; j < r.y + r.h; j++)
+          for (let i = r.x; i < r.x + r.w; i++) {
+            const a2 = (i - cxr) / (r.w / 2),
+              b2 = (j - cyr) / (r.h / 2);
+            if (a2 * a2 + b2 * b2 <= 1.1) {
+              tiles[I(i, j)] = 1;
+              fstyle[I(i, j)] = 3;
+            }
+          }
+        for (let k = 0; k < 16; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
+        return;
+      }
+      carve(r.x, r.y, r.w, r.h);
+      for (let a2 = 0; a2 < 2; a2++)
+        for (let b2 = 0; b2 < 2 - a2; b2++) {
+          tiles[I(r.x + a2, r.y + b2)] = 0;
+          tiles[I(r.x + r.w - 1 - a2, r.y + b2)] = 0;
+          tiles[I(r.x + a2, r.y + r.h - 1 - b2)] = 0;
+          tiles[I(r.x + r.w - 1 - a2, r.y + r.h - 1 - b2)] = 0;
+        }
+      for (let j = r.y; j < r.y + r.h; j++)
+        for (let i = r.x; i < r.x + r.w; i++)
+          if (tiles[I(i, j)] === 1) fstyle[I(i, j)] = b === 'warden' ? 2 : 8;
+      if (b === 'warden') {
+        for (const [x, y] of [
+          [r.x + 3, r.y + 2],
+          [r.x + r.w - 4, r.y + 2],
+          [r.x + 3, r.y + r.h - 3],
+          [r.x + r.w - 4, r.y + r.h - 3]
+        ]) {
+          tiles[I(x, y)] = 0;
+          for (const [dx, dy] of DIRS) if (R() < 0.5) deco(x + dx, y + dy, 'candle');
+        }
+        for (let k = 0; k < 10; k++)
+          deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
+      } else {
+        for (let k = 0; k < 8; k++)
+          deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['anvil', 'chain']));
+        r.braz = [
+          [r.x + 2, r.y + 2],
+          [r.x + r.w - 3, r.y + 2],
+          [r.x + 2, r.y + r.h - 3],
+          [r.x + r.w - 3, r.y + r.h - 3]
+        ];
+      }
+    };
     const rooms = [];
+    // 8.8: a miniboss floor (3, 6, 9) gets a big themed arena for the boss and the stairs, at one end
+    // of the map; the start is the room furthest from it. No other monsters, traps or loot in it.
+    const mb =
+      !RUN.hell && RUN.mode !== 'custom' && f <= 9 && BOSSES[f] && MON[BOSSES[f]].mini ? BOSSES[f] : null;
+    let arena = null;
+    if (mb) {
+      const w = 15,
+        h = 11;
+      arena = { x: R() < 0.5 ? ri(1, 3) : MW - w - ri(1, 3), y: ri(1, MH - h - 1), w, h, arena: mb };
+    }
     for (let t = 0; t < 400 && rooms.length < 13; t++) {
       const w = ri(4, 10),
         h = ri(4, 7),
         x = ri(1, MW - w - 1),
         y = ri(1, MH - h - 1);
       if (rooms.some(r => x <= r.x + r.w && x + w >= r.x && y <= r.y + r.h && y + h >= r.y)) continue;
+      if (
+        arena &&
+        x <= arena.x + arena.w + 1 &&
+        x + w >= arena.x - 1 &&
+        y <= arena.y + arena.h + 1 &&
+        y + h >= arena.y - 1
+      )
+        continue;
       rooms.push({ x, y, w, h });
+    }
+    if (arena) {
+      const ac = { x: arena.x + 7, y: arena.y + 5 };
+      let fi = 0;
+      rooms.forEach((r, i) => {
+        if (
+          man({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) }, ac) >
+          man({ x: rooms[fi].x + (rooms[fi].w >> 1), y: rooms[fi].y + (rooms[fi].h >> 1) }, ac)
+        )
+          fi = i;
+      });
+      if (fi) [rooms[0], rooms[fi]] = [rooms[fi], rooms[0]];
+      rooms.push(arena);
     }
     const shapes =
       bi >= 6
@@ -313,6 +397,7 @@ function genFloor(f) {
           ][bi] || ['rect'];
     const C = r => ({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) });
     rooms.forEach(r => {
+      if (r.arena) return carveArena(r);
       r.shape = pick(shapes);
       if (r.shape === 'ellipse') {
         const cxr = r.x + (r.w - 1) / 2,
@@ -352,7 +437,7 @@ function genFloor(f) {
           ? ['pool', 'pool', 'pool', 'pillars', 'den', 'traps']
           : ['pillars', 'den', 'ossuary', 'traps', 'shrine', 'library']
         : THEME_POOL[bi] || [];
-    shuffle(rooms.slice(1))
+    shuffle(rooms.slice(1).filter(r => !r.arena))
       .slice(0, ri(3, 5))
       .forEach(r => {
         const ok = tpool
@@ -382,6 +467,7 @@ function genFloor(f) {
       } else if (
         (bi === 2 || RUN.hell === 6 || RUN.hell === 7) &&
         !r.theme &&
+        !r.arena &&
         r !== rooms[0] &&
         r.w >= 5 &&
         r.h >= 5 &&
@@ -470,7 +556,8 @@ function genFloor(f) {
     P.y = sc.y;
     const d = bfs(P.x, P.y);
     let far = rooms[rooms.length - 1],
-      fd = -1;
+      fd = arena ? 1e9 : -1;
+    if (arena) far = arena;
     for (const r of rooms) {
       const c = C(r),
         v = d[I(c.x, c.y)];
@@ -481,6 +568,19 @@ function genFloor(f) {
     }
     const st = C(far);
     tiles[I(st.x, st.y)] = 2;
+    if (arena) {
+      RUN.rooms.push({
+        x: arena.x,
+        y: arena.y,
+        w: arena.w,
+        h: arena.h,
+        n: { warden: "the Warden's crypt", spore: 'the spore grove', tyrant: "the Tyrant's forge" }[
+          arena.arena
+        ],
+        seen: 0
+      });
+      for (const [x, y] of arena.braz || []) if (tiles[I(x, y)] === 1) RUN.items.push({ k: 'brazier', x, y });
+    }
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
       : f <= 10
@@ -498,7 +598,8 @@ function genFloor(f) {
             if (inb(x, y) && tiles[I(x, y)] === 1 && !(x === P.x && y === P.y)) bp = { x, y };
           }
       if (bp) {
-        addMon(bossT, bp.x, bp.y);
+        const bm = addMon(bossT, bp.x, bp.y);
+        if (arena) bm.ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
         RUN.bossAlive = 1;
       }
     }
@@ -525,7 +626,7 @@ function genFloor(f) {
       }
       return null;
     };
-    const spot = (minD, inner) => spotIn(rooms, minD, inner);
+    const spot = (minD, inner) => spotIn(arena ? rooms.filter(r => !r.arena) : rooms, minD, inner);
     const pool =
         bi >= 6
           ? HPOOL[RUN.hell]
@@ -1334,8 +1435,84 @@ function genFloor(f) {
         }
       }
     }
+    // Fortune altar room (8.8): an empty room with one altar in the middle of a wall, where gold buys
+    // luck. Floors 2 to 9, about 40% of them.
+    if (RUN.mode !== 'arena' && RUN.mode !== 'tutorial' && !RUN.hell && f >= 2 && f <= 9 && R() < 0.4) {
+      const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+      const cands = shuffle(
+        rooms.filter(r => {
+          if (r === rooms[0] || r.theme || r.arena || r.w < 5 || r.h < 5) return false;
+          for (let j = r.y; j < r.y + r.h; j++)
+            for (let i = r.x; i < r.x + r.w; i++) if (tiles[I(i, j)] === 2) return false;
+          return (
+            !RUN.items.some(o => inR(r, o.x, o.y)) &&
+            !RUN.mons.some(m => MON[m.t].boss && cheb(m, C(r)) <= Math.max(r.w, r.h))
+          );
+        })
+      );
+      for (const r of cands) {
+        const c = C(r),
+          sides = shuffle([
+            [c.x, r.y, 0, -1],
+            [c.x, r.y + r.h - 1, 0, 1],
+            [r.x, c.y, -1, 0],
+            [r.x + r.w - 1, c.y, 1, 0]
+          ]);
+        const sd = sides.find(
+          ([x, y, dx, dy]) =>
+            tiles[I(x, y)] === 1 &&
+            inb(x + dx, y + dy) &&
+            tiles[I(x + dx, y + dy)] === 0 &&
+            DIRS.every(([ex, ey]) => {
+              const nx = x + ex,
+                ny = y + ey;
+              return inR(r, nx, ny) || !inb(nx, ny) || tiles[I(nx, ny)] === 0;
+            })
+        );
+        if (!sd) continue;
+        // The altar must not cut anything off: everything reachable without it stays reachable.
+        const reachN2 = blk => {
+          const seenR = new Uint8Array(MW * MH),
+            q = [I(P.x, P.y)];
+          seenR[q[0]] = 1;
+          for (let h = 0; h < q.length; h++) {
+            const i = q[h],
+              x = i % MW,
+              y = (i - x) / MW;
+            for (const [dx, dy] of DIRS) {
+              const nx = x + dx,
+                ny = y + dy,
+                j = I(nx, ny);
+              if (!inb(nx, ny) || seenR[j] || solid(j) || tiles[j] === 3 || j === blk || blockAt(nx, ny))
+                continue;
+              seenR[j] = 1;
+              q.push(j);
+            }
+          }
+          return q.length;
+        };
+        if (reachN2(-1) - reachN2(I(sd[0], sd[1])) > 1) continue;
+        RUN.mons = RUN.mons.filter(m => !inR(r, m.x, m.y));
+        RUN.traps = RUN.traps.filter(t => !inR(r, t.x, t.y));
+        RUN.decor = RUN.decor.filter(d => !inR(r, d.x, d.y));
+        RUN.items.push({ k: 'shrine', x: sd[0], y: sd[1], n: 0, fixed: 1 });
+        for (const k of [-1, 1]) deco(sd[0] + (sd[3] ? k : 0), sd[1] + (sd[2] ? k : 0), 'candle');
+        r.theme = 'special';
+        RUN.rooms.push({
+          x: r.x,
+          y: r.y,
+          w: r.w,
+          h: r.h,
+          n: 'a quiet shrine. An altar of fortune waits by the wall',
+          seen: 0
+        });
+        break;
+      }
+    }
     {
-      const plain = rooms.filter(r => r !== rooms[0] && r.theme !== 'special' && r.theme !== 'shop');
+      const plain = rooms.filter(
+        r => r !== rooms[0] && !r.arena && r.theme !== 'special' && r.theme !== 'shop'
+      );
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
@@ -1485,6 +1662,7 @@ function genFloor(f) {
           o.k !== 'boulder' &&
           o.k !== 'tablet' &&
           !o.sp &&
+          !o.fixed &&
           !(o.k === 'chest' && (RUN.special || []).some(sp => sp.cx === o.x && sp.cy === o.y))
       );
       for (const o of movable.concat(movable.filter(lostAdj))) {
@@ -1605,7 +1783,8 @@ function secretRoom(rooms) {
       ry = dy - ri(0, h - 1);
     }
     if (rx < 1 || ry < 1 || rx + w > MW - 1 || ry + h > MH - 1) continue;
-    if (tiles[I(inside.x, inside.y)] !== 1 || tiles[I(door.x, door.y)] !== 0) continue;
+    if (tiles[I(inside.x, inside.y)] !== 1 || tiles[I(door.x, door.y)] !== 0 || blockAt(inside.x, inside.y))
+      continue;
     let ok = true;
     for (let j = ry - 1; j <= ry + h && ok; j++)
       for (let i = rx - 1; i <= rx + w; i++) {

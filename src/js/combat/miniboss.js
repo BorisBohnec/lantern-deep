@@ -1,0 +1,312 @@
+// Minibosses (8.8): the Bone Warden (floor 3), the Mother Spore (6) and the Forge Tyrant (9).
+// They are slower than you and hit hard with patterns of marked tiles (rows, spears, rings,
+// checkerboards, bands) that a perfect player can always step out of in the turns they give.
+// Each takes half damage except from the side that glows (m.ws: 0 north, 1 east, 2 south, 3 west);
+// that side moves after every 2 patterns. Few or no adds, except the Mother Spore's sporelings.
+const SIDES = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0]
+];
+const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
+// Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
+function onWeak(m, q) {
+  const dx = q.x - m.x,
+    dy = q.y - m.y;
+  if (!dx && !dy) return false;
+  const [wx, wy] = SIDES[m.ws | 0];
+  return wx
+    ? Math.sign(dx) === wx && Math.abs(dx) >= Math.abs(dy)
+    : Math.sign(dy) === wy && Math.abs(dy) >= Math.abs(dx);
+}
+// Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
+let dmgFrom = null;
+// Half damage unless the hit comes from the glowing side. Burning and poison always do half.
+function miniGuard(m, d, kind) {
+  if (m.ws == null || d <= 0) return d;
+  const src = (kind === 'ally' && dmgFrom) || fxFrom || P;
+  if (kind !== 'burn' && kind !== 'poison' && onWeak(m, src)) {
+    if (MARKK[kind] || kind === 'ally') addFloat(m.x, m.y - 0.45, 'weak spot', '#fff1a8');
+    return d;
+  }
+  if ((m.gTold | 0) < 3 && kind !== 'burn' && kind !== 'poison') {
+    m.gTold = (m.gTold | 0) + 1;
+    addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
+  }
+  return Math.max(1, Math.round(d / 2));
+}
+function miniInit(m) {
+  m.ws = ri(0, 3);
+  m.pc = 0;
+  m.cool = 2;
+  m.mvT = 0;
+  if (!RUN.miniTold) {
+    RUN.miniTold = 1;
+    log(
+      `${cap(nm(m))} guards every side but one. Strike it from the side that glows: anywhere else your blows do half.`,
+      'info'
+    );
+  }
+}
+function miniShift(m) {
+  const opts = [0, 1, 2, 3].filter(k => k !== m.ws);
+  m.ws = pick(opts);
+  addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
+  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+}
+// A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
+const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
+// Marks tiles for one pattern. delay 0: it lands after your next move; 1: after two; and so on.
+function mwarn(m, pts, delay, k, o) {
+  const dmg = Math.round(m.atk * k),
+    t = RUN.turn + delay;
+  for (const q of pts) {
+    if (!inb(q.x, q.y) || solid(I(q.x, q.y)) || (q.x === m.x && q.y === m.y) || !inAr(m, q.x, q.y)) continue;
+    if (RUN.warn.some(w => w.x === q.x && w.y === q.y && w.t === t)) continue;
+    RUN.warn.push(
+      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1 }, o || {})
+    );
+  }
+}
+// Tiles in a straight line from m, stopping at the first wall.
+function lineP(m, dx, dy, len, from) {
+  const out = [];
+  for (let k = from || 1; k <= len; k++) {
+    const x = m.x + dx * k,
+      y = m.y + dy * k;
+    if (!inb(x, y) || solid(I(x, y))) break;
+    out.push({ x, y });
+  }
+  return out;
+}
+const ringP = (c, r) => {
+  const out = [];
+  for (let y = c.y - r; y <= c.y + r; y++)
+    for (let x = c.x - r; x <= c.x + r; x++)
+      if (Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) === r) out.push({ x, y });
+  return out;
+};
+const DIAG = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1]
+];
+// Each pattern marks its tiles and returns how many turns the boss rests before the next one.
+const MINI_PAT = {
+  // Bone spears: four lines straight out of the Warden. One step sideways clears them.
+  spears(m) {
+    const pts = [];
+    for (const [dx, dy] of SIDES) pts.push(...lineP(m, dx, dy, 8));
+    mwarn(m, pts, 0, 2, { snd: 'slam' });
+    snd('b_raise', m.x, m.y);
+    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad');
+    return 3;
+  },
+  // Grave rows: every other row (or column) around the Warden, then the rows between them a turn
+  // later. Step across, then back.
+  rows(m) {
+    const hz = R() < 0.5,
+      a = [],
+      b = [];
+    for (let v = -4; v <= 4; v++)
+      for (let u = -5; u <= 5; u++) {
+        const q = hz ? { x: m.x + u, y: m.y + v } : { x: m.x + v, y: m.y + u };
+        (Math.abs(v) % 2 === 0 ? a : b).push(q);
+      }
+    mwarn(m, a, 0, 1.8, { snd: 'slam' });
+    mwarn(m, b, 1, 1.8, { snd: 'slam' });
+    snd('b_warden', m.x, m.y);
+    log(
+      `Graves split open in ${hz ? 'rows' : 'columns'}, then the ones between them. Step across, then back!`,
+      'bad'
+    );
+    return 4;
+  },
+  // Bone cage: the ring around the Warden and four diagonal spears. Step straight away from it.
+  cage(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 6, 2));
+    mwarn(m, pts, 0, 2, { snd: 'slam' });
+    snd('b_wardShield', m.x, m.y);
+    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad');
+    return 3;
+  },
+  // Spore pulse: rings that spread out one tile a turn. Let the inner ring burst, then step inside it.
+  pulse(m) {
+    for (let r = 1; r <= 5; r++) mwarn(m, ringP(m, r), r - 1, 1.4, { poison: 3, snd: 'sporeBurst' });
+    snd('b_sporeSwell', m.x, m.y);
+    log(
+      'The Mother Spore pulses: rings of spores spread outward. Slip inside a ring once it has burst!',
+      'bad'
+    );
+    return 6;
+  },
+  // Spore lances: an X of spores through the Mother Spore. Step off the diagonal.
+  lances(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 8, 2));
+    mwarn(m, pts, 0, 1.6, { poison: 3, snd: 'sporeBurst' });
+    snd('b_spore', m.x, m.y);
+    log('Spore lances shoot out on the diagonals!', 'bad');
+    return 3;
+  },
+  // Blooms: crosses of spores, one on you and others nearby. Two steps get you clear.
+  blooms(m) {
+    const cs = [{ x: P.x, y: P.y }];
+    for (let t = 0; t < 30 && cs.length < 5; t++) {
+      const q = { x: P.x + ri(-5, 5), y: P.y + ri(-5, 5) };
+      if (inb(q.x, q.y) && !solid(I(q.x, q.y)) && cs.every(c => man(c, q) >= 4) && cheb(q, m) >= 2)
+        cs.push(q);
+    }
+    const pts = [];
+    for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
+    mwarn(m, pts, 1, 1.5, { poison: 4, snd: 'sporeBurst' });
+    snd('b_sporeSwell', m.x, m.y);
+    log('Spore blooms swell up around you!', 'bad');
+    return 4;
+  },
+  // Molten rain: a checkerboard around the Tyrant, then the other colour a turn later.
+  rain(m) {
+    const a = [],
+      b = [];
+    for (let y = m.y - 4; y <= m.y + 4; y++)
+      for (let x = m.x - 4; x <= m.x + 4; x++) ((x + y + m.x + m.y) % 2 === 0 ? a : b).push({ x, y });
+    mwarn(m, a, 0, 1.8, { fire: 1, snd: 'hellfire' });
+    mwarn(m, b, 1, 1.8, { fire: 1, snd: 'hellfire' });
+    snd('b_tyrant', m.x, m.y);
+    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad');
+    return 4;
+  },
+  // Hammer quake: a band three tiles wide from the Tyrant toward you. Two steps sideways clear it.
+  quake(m) {
+    const dir =
+        Math.abs(P.x - m.x) >= Math.abs(P.y - m.y)
+          ? [Math.sign(P.x - m.x) || 1, 0]
+          : [0, Math.sign(P.y - m.y) || 1],
+      perp = [dir[1], dir[0]],
+      pts = [];
+    for (const w of [-1, 0, 1]) {
+      const o = { x: m.x + perp[0] * w, y: m.y + perp[1] * w };
+      for (let k = w ? 0 : 1; k <= 10; k++) {
+        const x = o.x + dir[0] * k,
+          y = o.y + dir[1] * k;
+        if (!inb(x, y) || solid(I(x, y))) break;
+        pts.push({ x, y });
+      }
+    }
+    mwarn(m, pts, 1, 2.2, { snd: 'slam' });
+    snd('b_raise', m.x, m.y);
+    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad');
+    return 4;
+  },
+  // Forge star: the ring around the Tyrant and eight lines out of it. Two steps reach a gap.
+  star(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of SIDES.concat(DIAG)) pts.push(...lineP(m, dx, dy, 7, 2));
+    mwarn(m, pts, 1, 2.2, { fire: 1, snd: 'hellfire' });
+    snd('b_tyrant', m.x, m.y);
+    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad');
+    return 4;
+  }
+};
+const MINI_CYCLE = {
+  warden: ['spears', 'rows', 'cage'],
+  spore: ['pulse', 'lances', 'blooms'],
+  tyrant: ['rain', 'quake', 'star']
+};
+function miniAct(m, d) {
+  if (m.ws == null) miniInit(m);
+  const B = MON[m.t];
+  // The Warden calls one skeleton at 60% health and one at 30%; the Mother Spore buds sporelings.
+  if (m.t === 'warden') {
+    const th = [0.6, 0.3][m.calls | 0];
+    if (th && m.hp < m.mhp * th) {
+      m.calls = (m.calls | 0) + 1;
+      if (canSummon(2) && summon(m, 'skel', 1)) {
+        log('The Bone Warden calls up a guard.', 'bad');
+        return;
+      }
+    }
+  } else if (m.t === 'spore' && m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
+    log('Sporelings bud from the Mother Spore.', 'bad');
+    return;
+  }
+  if (m.cool > 0) m.cool--;
+  if (m.cool <= 0 && d <= 9) {
+    const cyc = MINI_CYCLE[m.t] || ['spears'];
+    let k = cyc[(m.pc | 0) % cyc.length];
+    // The Tyrant answers a far-off foe with the quake, which reaches furthest.
+    if (m.t === 'tyrant' && d > 4) k = 'quake';
+    m.cool = MINI_PAT[k](m);
+    m.pc = (m.pc | 0) + 1;
+    if (m.pc % 2 === 0) miniShift(m);
+    return;
+  }
+  if (d === 1) return hitP(m);
+  if (B.rooted) return;
+  // Slower than you: a step every other turn, never out of its arena.
+  m.mvT = (m.mvT | 0) + 1;
+  if (m.mvT % 2 === 0) miniStep(m);
+}
+function miniStep(m) {
+  const cur = dist[I(m.x, m.y)];
+  let best = null,
+    bd = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
+    const nx = m.x + dx,
+      ny = m.y + dy;
+    if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
+    const v = dist[I(nx, ny)];
+    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
+    bd = v;
+    best = [dx, dy];
+  }
+  if (best) moveMon(m, best[0], best[1]);
+}
+// Bosses can lose you (8.8): once you are out of sight or hidden they search where they last saw you,
+// then go back to their post. Satan never loses you, and nothing does in the Arena.
+function bossSees(m, d) {
+  if (m.t === 'satan' || RUN.mode === 'arena') return true;
+  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(m.x, m.y, P.x, P.y)));
+  if (sees) {
+    if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    m.ai = 'hunt';
+    m.lkp = { x: P.x, y: P.y };
+    m.lost = 0;
+    return true;
+  }
+  if (m.ai !== 'search' && m.ai !== 'return') {
+    m.ai = 'search';
+    m.reached = 0;
+    m.lost = 0;
+    m.lkp = m.lkp || { x: P.x, y: P.y };
+    if (vis[I(m.x, m.y)]) {
+      addFloat(m.x, m.y, '?', '#ffd166');
+      log(`${cap(nm(m))} loses sight of you.`, 'info');
+    }
+  }
+  if (MON[m.t].rooted) return false;
+  if (isMini(m) && (m.mvT = (m.mvT | 0) + 1) % 2) return false;
+  // A miniboss does not leave its arena to look for you: it goes back to its post.
+  if (m.ai === 'search' && m.ar && !(m.lkp && inAr(m, m.lkp.x, m.lkp.y))) m.srch = m.reached = 1;
+  if (m.ai === 'search') {
+    m.lost++;
+    if (!m.reached && m.lkp && m.lost < 25 && stepTo(m, m.lkp.x, m.lkp.y)) return false;
+    if (!m.reached) {
+      m.reached = 1;
+      m.srch = 6;
+    }
+    if (--m.srch > 0) {
+      const q = pickNear((m.lkp || m).x, (m.lkp || m).y, 3);
+      if (q) stepTo(m, q.x, q.y);
+      return false;
+    }
+    m.ai = 'return';
+    m.lkp = null;
+    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+  }
+  if (m.ai === 'return' && m.hx != null) stepTo(m, m.hx, m.hy);
+  return false;
+}

@@ -150,6 +150,27 @@ Rules for state:
 - Death mark (8.6, no health cost since 8.7): `m.dmark` (turn it ends) and `m.foc`. Undead deal `dmarkMul(m)` (1.2x, Reaper 1.5x) in
   `allyBite` and `champShoot`; in `allyAct` a thrall heading for a marked focus foe takes a second step
   (no second attack). A marked foe no longer rises; bosses can be marked.
+- Minibosses (8.8, `combat/miniboss.js`): MON flag `mini` (warden, spore, tyrant). `miniAct` runs a
+  cycle of patterns from `MINI_PAT` (`MINI_CYCLE` per boss); each pattern marks tiles with `mwarn`
+  (delay 0 lands after your next move, 1 after two) and returns the rest before the next. Every
+  pattern must leave a dodge for perfect play: `m88`'s solver checks every start tile within 6.
+  `m.ws` is the glowing side (0 N, 1 E, 2 S, 3 W); `miniGuard` (called from `damageMon`) halves damage
+  not from that side (source: `dmgFrom` for allies, `fxFrom` for blasts, else you; burn and poison
+  always half); `miniShift` moves it after every 2 patterns; `draw.js` paints the bar. They step every
+  other turn (`miniStep`) and keep to their arena (`m.ar`): patterns are clipped to it. The arena is a
+  15x11 room made in `genFloor` (`carveArena`: crypt with pillars, spore grove, forge with braziers),
+  holding the boss and the stairs, with no other monsters, traps or loot.
+- Bosses lose you (8.8): `bossSees` (miniboss.js) runs before `bossAct` for every boss but Satan
+  (and none in the Arena): out of sight (range sight + 2, line of sight) or hidden, they search, then
+  return to their post. The scroll of vanishing now works on them.
+- Merchants (8.8): `mkStock` = flasks + 2-3 belt items (+1 Wider wares) and, by chance, `fmap`
+  (floor map: `floorMap()` reveals the floor and sets `RUN.mapF`, so a cracked wall opens when you
+  walk into it this floor; the card doesn't say so, Boris's call), `akit` (`RUN.akit`, mends a cracked
+  or cold anvil you walk into) and `token` (+1 `RUN.rerolls`). One relic, one copy; Restock leaves it.
+  `o.gamble` (40% of merchants): one "Try your luck?" bet of half your gold.
+- Luck (8.8): `RUN.luck` / `luckN()` (max 10) from fortune altars (`k: 'shrine'`, `ui/shop.js`
+  `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it): +3% anvil odds
+  (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`).
 - Rune chambers (8.6): each rune's 8 neighbours are open floor in the room (no wall, water, bars,
   blocking object or trap; the tablet keeps off them too), and a rune already lit in this attempt
   (`sp.lit`) does nothing when crossed again.

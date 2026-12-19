@@ -53,6 +53,7 @@ const SPR = {
   lockchest: ['........', '........', '.yyyyyy.', 'yooooooy', 'yyykkyyy', 'yooyyooy', 'yyyyyyyy', '........'],
   key: ['........', '..yyy...', '.y...y..', '.y...y..', '..yyy...', '...y....', '...yy...', '...yyy..'],
   altar: ['........', '...yy...', '..yrry..', '...yy...', '.mmmmmm.', '..mMMm..', '..mMMm..', '.mmmmmm.'],
+  shrine: ['....g...', '...ggg..', '..gcgcg.', '...ggg..', '.mmmmmm.', '..mMyM..', '..mMMm..', '.mmmmmm.'],
   sword: ['.......w', '......wm', '.....wm.', '....wm..', '.y.wm...', '..yy....', '.n.y....', 'n.......'],
   shield: ['........', '.mmmmmm.', '.mbbbbm.', '.mbyybm.', '.mbyybm.', '..mbbm..', '...mm...', '........'],
   fountain: ['...cc...', '..c..c..', '.c.cc.c.', '.mmmmmm.', '.mccccm.', '..mmmm..', '...mm...', '.mmmmmm.'],

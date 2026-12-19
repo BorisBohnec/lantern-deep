@@ -404,6 +404,8 @@ card.addEventListener('click', e => {
   } else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('restock' in ds) restock();
+  else if ('gamble' in ds) gamble();
+  else if ('shrine' in ds) offerShrine();
   else if ('curse' in ds) buyCursed(ds.curse);
   else if ('cursehp' in ds) buyCursed(ds.cursehp, 1);
   else if ('altar' in ds) acceptAltar();

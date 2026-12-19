@@ -487,11 +487,16 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && essB('troll')) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor)) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     shake(6);
-    log('You smash the cracked wall with your bare fists.', 'good');
+    log(
+      essB('troll')
+        ? 'You smash the cracked wall with your bare fists.'
+        : 'The map marked a weak spot here. You shoulder the cracked wall and it gives way.',
+      'good'
+    );
     endTurn();
     return true;
   }

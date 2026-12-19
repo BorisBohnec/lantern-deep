@@ -324,6 +324,7 @@ function renderUI() {
   ];
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
   stats.push(['Gold', P.gold, 'coin']);
+  if (luckN()) stats.push(['Luck: better anvil odds, bets and relics', luckN(), 'shrine']);
   $('#stats').innerHTML = stats
     .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
     .join('');
