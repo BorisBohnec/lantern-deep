@@ -579,7 +579,30 @@ function genFloor(f) {
         ],
         seen: 0
       });
-      for (const [x, y] of arena.braz || []) if (tiles[I(x, y)] === 1) RUN.items.push({ k: 'brazier', x, y });
+      // 9.0: the Tyrant's forge has fire spewers in its corners: flame vents in a small plus that flare
+      // every third turn. (They used to be braziers, which belong to Satan's Seal of Wrath.)
+      if (arena.braz) {
+        const vents = [];
+        for (const [x, y] of arena.braz)
+          for (const [dx, dy] of [[0, 0], ...DIRS]) {
+            const i = I(x + dx, y + dy);
+            if (inb(x + dx, y + dy) && tiles[i] === 1 && vents.indexOf(i) < 0 && !itemAt(x + dx, y + dy)) {
+              vents.push(i);
+              fstyle[i] = 5;
+            }
+          }
+        if (vents.length)
+          RUN.special.push({
+            k: 'vent',
+            id: 'forge',
+            x: arena.x,
+            y: arena.y,
+            w: arena.w,
+            h: arena.h,
+            vents,
+            ph: ri(0, 2)
+          });
+      }
     }
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
@@ -644,7 +667,7 @@ function genFloor(f) {
     };
     let n = (RUN.hell ? 15 : Math.min(5 + Math.floor(f * 1.4), f > 10 ? 22 : 18)) - (bossT ? 2 : 0);
     if (curse('swarm')) n = Math.round(n * 1.4);
-    for (let i = 0; i < n;) {
+    for (let i = 0; i < n; ) {
       const p = spot(7);
       if (!p) break;
       const t = wp();
