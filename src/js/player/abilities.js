@@ -1406,13 +1406,6 @@ function cast(id, t) {
   if (id === 'dmark') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const hc = Math.max(2, Math.round(P.mhp * 0.08));
-    if (P.hp <= hc) {
-      say(`Death mark costs ${hc} health, and you only have ${P.hp}.`);
-      return false;
-    }
-    P.hp -= hc;
-    addFloat(P.x, P.y, '-' + hc, '#ff6b6b');
     for (const o of RUN.mons) o.foc = 0;
     m.foc = 1;
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) allyTgt.set(a, m);

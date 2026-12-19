@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '8.7',
+    t: 'Second Thoughts',
+    l: [
+      '<b>Necromancer</b> heals in full again. The half-healing rule from 8.6 is gone.',
+      '<b>Death mark</b> no longer costs health. It is an ordinary ability now: cooldown 8, takes a turn.'
+    ]
+  },
+  {
     v: '8.6',
     t: 'Marked for Death',
     l: [

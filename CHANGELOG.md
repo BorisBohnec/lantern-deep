@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 8.7: Second Thoughts
+
+- **Necromancer** heals in full again. The half-healing rule from 8.6 is gone.
+- **Death mark** no longer costs health. It is an ordinary ability now: cooldown 8, takes a turn.
+
 ## Version 8.6: Marked for Death
 
 - **Necromancer**: you heal only half from flasks, fountains and every other source of healing. Max health you gain is not halved.

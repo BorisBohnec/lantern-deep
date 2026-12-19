@@ -150,9 +150,9 @@ function buy(i, want) {
   else if (s.k === 'whet') P.atk += n;
   else if (s.k === 'plate') P.def += n;
   else if (s.k === 'heart') {
-    healP(gainMhp(10 * n), 1);
+    healP(gainMhp(10 * n));
   } else {
-    healP(gainMhp(6 * n), 1);
+    healP(gainMhp(6 * n));
   }
   log(
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,

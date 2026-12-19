@@ -45,16 +45,8 @@ function addGuard(n) {
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
 }
-// The Necromancer heals only half from every source (8.6); the leftover half point is carried
-// (P.hfr) so small heals still add up. `full` skips the halving: max health gained (Heart crystal,
-// Hearty stew) is not a heal.
-function healP(n, full) {
+function healP(n) {
   if (!P || P.dead) return 0;
-  if (P.cls === 'necro' && !full && n > 0) {
-    const v = n * 0.5 + (P.hfr || 0);
-    n = Math.floor(v);
-    P.hfr = Math.round((v - n) * 100) / 100;
-  }
   const b = P.hp;
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;

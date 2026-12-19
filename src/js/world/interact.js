@@ -437,9 +437,7 @@ function interact(o, dx, dy) {
     log(
       P.cls === 'pyro'
         ? 'You drink deep. Fully healed, fire rekindled.'
-        : P.cls === 'necro'
-          ? 'You drink deep from the fountain. Your dead flesh takes only half of it.'
-          : 'You drink deep from the fountain. Fully healed.',
+        : 'You drink deep from the fountain. Fully healed.',
       'good'
     );
     endTurn();

@@ -66,8 +66,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level. You heal only half from flasks and every other source.',
-    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3 (halved too). Charges refill at fountains, +1 every other level-up and per elite slain. Max health you gain is not halved.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -260,7 +260,7 @@ const ABIL = {
   },
   dmark: {
     n: 'Death mark',
-    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it. Costs 8% max health.',
+    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it.',
     cd: 8,
     tg: 'foe',
     r: 6

@@ -4138,8 +4138,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['merge', 'deton', 'dmark'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level. You heal only half from flasks and every other source.',
-    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3 (halved too). Charges refill at fountains, +1 every other level-up and per elite slain. Max health you gain is not halved.'
+    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
+    pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -4332,7 +4332,7 @@ const ABIL = {
   },
   dmark: {
     n: 'Death mark',
-    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it. Costs 8% max health.',
+    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it.',
     cd: 8,
     tg: 'foe',
     r: 6
@@ -9415,7 +9415,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.6';
+const GAMEVER = '8.7';
 function freshMeta() {
   return {
     v: 2,
@@ -13554,16 +13554,8 @@ function addGuard(n) {
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
 }
-// The Necromancer heals only half from every source (8.6); the leftover half point is carried
-// (P.hfr) so small heals still add up. `full` skips the halving: max health gained (Heart crystal,
-// Hearty stew) is not a heal.
-function healP(n, full) {
+function healP(n) {
   if (!P || P.dead) return 0;
-  if (P.cls === 'necro' && !full && n > 0) {
-    const v = n * 0.5 + (P.hfr || 0);
-    n = Math.floor(v);
-    P.hfr = Math.round((v - n) * 100) / 100;
-  }
   const b = P.hp;
   P.hp = Math.min(P.mhp, P.hp + n);
   const g = P.hp - b;
@@ -16457,9 +16449,7 @@ function interact(o, dx, dy) {
     log(
       P.cls === 'pyro'
         ? 'You drink deep. Fully healed, fire rekindled.'
-        : P.cls === 'necro'
-          ? 'You drink deep from the fountain. Your dead flesh takes only half of it.'
-          : 'You drink deep from the fountain. Fully healed.',
+        : 'You drink deep from the fountain. Fully healed.',
       'good'
     );
     endTurn();
@@ -17936,13 +17926,6 @@ function cast(id, t) {
   if (id === 'dmark') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const hc = Math.max(2, Math.round(P.mhp * 0.08));
-    if (P.hp <= hc) {
-      say(`Death mark costs ${hc} health, and you only have ${P.hp}.`);
-      return false;
-    }
-    P.hp -= hc;
-    addFloat(P.x, P.y, '-' + hc, '#ff6b6b');
     for (const o of RUN.mons) o.foc = 0;
     m.foc = 1;
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) allyTgt.set(a, m);
@@ -19349,9 +19332,9 @@ function buy(i, want) {
   else if (s.k === 'whet') P.atk += n;
   else if (s.k === 'plate') P.def += n;
   else if (s.k === 'heart') {
-    healP(gainMhp(10 * n), 1);
+    healP(gainMhp(10 * n));
   } else {
-    healP(gainMhp(6 * n), 1);
+    healP(gainMhp(6 * n));
   }
   log(
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
@@ -19464,6 +19447,14 @@ function acceptAltar() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '8.7',
+    t: 'Second Thoughts',
+    l: [
+      '<b>Necromancer</b> heals in full again. The half-healing rule from 8.6 is gone.',
+      '<b>Death mark</b> no longer costs health. It is an ordinary ability now: cooldown 8, takes a turn.'
+    ]
+  },
   {
     v: '8.6',
     t: 'Marked for Death',
