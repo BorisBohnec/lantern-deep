@@ -9,7 +9,10 @@ const NOTES = [
       "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free.",
       "<b>Knight</b>: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.",
       '<b>Camp boons are gone</b> (Insight, Second thoughts, Wider wares, Lorekeeper). The feats that gave them are bragging rights now.',
-      'The <b>Unlocks</b> tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.'
+      'The <b>Unlocks</b> tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.',
+      '<b>Altars of fortune</b> cost more: 40 gold + 10 per floor, then 75% more for each offering at the same altar.',
+      "<b>Luck</b> adds 1% critical chance per point. New relics: <b>Four-leaf clover</b> (common, +1 luck per copy, up to 3) and <b>Rabbit's foot</b> (rare, +3 luck). New cursed relic <b>Black cat</b>: -4 luck, +10% dodge. Luck can drop below zero now, and bad luck makes everything it touches worse.",
+      '<b>Chain hook</b> works at any distance in its reach, a foe next to you included: no more refusing a foe 1 or 2 tiles away. It hits for 0.75x (was 0.5x). New Knight upgrade <b>Barbed hook</b>: Chain hook hits for 1.25x.'
     ]
   },
   {

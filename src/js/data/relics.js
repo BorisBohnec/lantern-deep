@@ -39,6 +39,26 @@ const RELICS = [
     start: 1
   },
   {
+    id: 'clover',
+    n: 'Four-leaf clover',
+    ic: 'clover',
+    d: '+1 luck per copy.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'rabbit',
+    n: "Rabbit's foot",
+    ic: 'rabbit',
+    d: '+3 luck.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
+  {
     id: 'cat',
     n: "Cat's eye",
     ic: 'eye',
@@ -501,6 +521,16 @@ const RELICS = [
     n: 'Gilded chains',
     ic: 'coin',
     d: 'Cursed. +75% gold from piles and chests; you take 25% more damage.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'blackcat',
+    n: 'Black cat',
+    ic: 'blackcat',
+    d: 'Cursed. -4 luck; +10% dodge chance.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1

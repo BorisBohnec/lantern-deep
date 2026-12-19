@@ -589,11 +589,7 @@ function targets(id) {
         continue;
       if (
         id === 'hook' &&
-        (MON[m.t].boss ||
-          MON[m.t].rooted ||
-          m.st === 'statue' ||
-          man(m, P) > (P.perks.longchain ? 6 : 4) ||
-          !hookSpot(m))
+        (MON[m.t].boss || MON[m.t].rooted || m.st === 'statue' || man(m, P) > (P.perks.longchain ? 6 : 4))
       )
         continue;
       if (id === 'sic' && !pets().some(a => sicSpot(a, m))) continue;
@@ -1206,26 +1202,34 @@ function cast(id, t) {
   if (id === 'hook') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
+    // 9.0: a foe already as close as it can come (or with no room to land) is hooked where it stands.
     const sp = hookSpot(m);
-    if (!sp) return false;
     // The chain flies out, bites, and reels the foe in; the hit lands as it arrives.
-    chainFx(P.x, P.y, m.x, m.y, 380);
-    beat(190);
+    chainFx(P.x, P.y, m.x, m.y, sp ? 380 : 200);
+    beat(sp ? 190 : 100);
     spark(m.x, m.y, '#e9ecf2', 0);
-    m._hold = fxT();
-    m.x = sp.x;
-    m.y = sp.y;
-    beat(150);
+    if (sp) {
+      m._hold = fxT();
+      m.x = sp.x;
+      m.y = sp.y;
+      beat(150);
+    }
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
-    damageMon(m, Math.max(1, Math.round(roll(atkP() * 0.5) * dmgMul(m) * g) - m.def), false, 'ability');
+    const hk = P.perks.barbhook ? (TUNE('hookBarb') ?? 1.25) : (TUNE('hookMul') ?? 0.75);
+    damageMon(m, Math.max(1, Math.round(roll(atkP() * hk) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead && P.perks.longchain) stunMon(m, 1);
     const tr2 = trapAt(m.x, m.y);
     if (tr2 && !m.dead) {
       tr2.seen = 1;
       damageMon(m, 3 + Math.floor(RUN.floor * 0.8), false, 'blast');
     }
-    log(`Your chain hooks ${nm(m)} and drags it ${isElite(m) ? 'closer' : 'to you'}.`, 'good');
+    log(
+      sp
+        ? `Your chain hooks ${nm(m)} and drags it ${isElite(m) ? 'closer' : 'to you'}.`
+        : `Your chain bites into ${nm(m)}.`,
+      'good'
+    );
     flow();
     return true;
   }

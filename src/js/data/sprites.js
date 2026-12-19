@@ -625,7 +625,10 @@ Object.assign(SPR, {
   medal: ['.r....b.', '..r..b..', '...rb...', '..yyyy..', '.yyooyy.', '.yoyyoy.', '.yyooyy.', '..yyyy..'],
   pickaxe: ['.mmmmm..', 'm.....m.', '...n....', '...n....', '...n....', '...n....', '...n....', '...N....'],
   tooth: ['........', '.wwwww..', 'wwwwwww.', 'wwwwwww.', '.wyyyw..', '.yy.yy..', '.y...y..', '........'],
-  sigil: ['.r....r.', '..r..r..', '...rr...', '..rRRr..', '.rRkRRr.', '..rRRr..', '...rr...', '........']
+  sigil: ['.r....r.', '..r..r..', '...rr...', '..rRRr..', '.rRkRRr.', '..rRRr..', '...rr...', '........'],
+  clover: ['.gg..gg.', 'gGgggGg.', 'ggGggGgg', '.ggGGgg.', '.ggGGgg.', 'ggGggGgg', 'gGg.gGg.', '...nn...'],
+  rabbit: ['....ww..', '...www..', '..wwww..', '..wwww..', '.wwwww..', '.wwwwm..', '..yyy...', '..y.y...'],
+  blackcat: ['k.....k.', 'kk...kk.', 'kkkkkkk.', 'kgkkkgk.', 'kkkkkkk.', '.kkrkk..', '..kkk...', '........']
 });
 Object.assign(SPR, {
   owlf: rc('feather', { o: 'n', y: 'e' }),

@@ -89,7 +89,7 @@ function restock() {
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
 // comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.min(0.75, 0.45 + 0.03 * luckN());
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + 0.03 * luckN()));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
@@ -295,7 +295,13 @@ function acceptAltar() {
 // rises by half each time, 3 offerings per altar, 10 luck at most.
 let shrineObj = null;
 const SHRINE_MAX = 3;
-const shrineCost = o => Math.round((25 + 5 * RUN.floor) * (1 + 0.5 * ((o && o.n) | 0)) * disc());
+// 9.0: dearer. (40 + 10 per floor), then +75% for each offering at the same altar.
+const shrineCost = o =>
+  Math.round(
+    ((TUNE('shrineBase') ?? 40) + (TUNE('shrineFloor') ?? 10) * RUN.floor) *
+      (1 + (TUNE('shrineStep') ?? 0.75) * ((o && o.n) | 0)) *
+      disc()
+  );
 function openShrine(o) {
   shrineObj = o;
   const n = o.n | 0,
@@ -304,7 +310,7 @@ function openShrine(o) {
     done = n >= SHRINE_MAX;
   openModal(
     'shrine',
-    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet and the rarity of relics go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics and your critical hits go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
   );
 }
 function offerShrine() {
@@ -316,7 +322,7 @@ function offerShrine() {
   tallyAdd('spend', c);
   o.n = (o.n | 0) + 1;
   if (o.n >= SHRINE_MAX) o.used = 1;
-  RUN.luck = luckN() + 1;
+  RUN.luck = altarLuck() + 1;
   snd('relic', null, null, { now: 1 });
   addBurst(o.x, o.y, '#6cc04a', 14);
   log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');

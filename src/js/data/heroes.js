@@ -231,8 +231,8 @@ const ABIL = {
   },
   hook: {
     n: 'Chain hook',
-    d: 'Drag a foe within 4 next to you and hit it for 0.5x damage. (does not take a turn)',
-    x: 'Elites come 1 tile less. Bosses are too heavy.',
+    d: 'Drag a foe within 4 next to you and hit it for 0.75x damage. (does not take a turn)',
+    x: 'Works on a foe already next to you too. Elites come 1 tile less. Bosses are too heavy.',
     cd: 6,
     tg: 'foe',
     r: 4
@@ -1036,6 +1036,15 @@ const PERKS = [
     ab: 'stance',
     n: 'Iron will',
     d: 'Iron stance blocks 80% and throws all of it back.',
+    max: 1
+  },
+  {
+    id: 'barbhook',
+    cls: 'knight',
+    ab: 'hook',
+    n: 'Barbed hook',
+    d: 'Chain hook hits for 1.25x damage (was 0.75x).',
+    sm: 1,
     max: 1
   },
   {

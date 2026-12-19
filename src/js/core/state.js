@@ -236,6 +236,7 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
+  (TUNE('luckCrit') ?? 0.01) * luckN() +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
@@ -243,7 +244,11 @@ const critP = () =>
 const dodgeP = () =>
   Math.min(
     0.6,
-    P.dodge + 0.05 * relN('lucky') + (hasR('veil') ? 0.2 : 0) + (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
+    P.dodge +
+      0.05 * relN('lucky') +
+      0.1 * relN('blackcat') +
+      (hasR('veil') ? 0.2 : 0) +
+      (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
@@ -333,8 +338,17 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-const LUCK_MAX = 10;
-const luckN = () => Math.min(LUCK_MAX, (RUN && RUN.luck) | 0);
+// 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
+// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance.
+const LUCK_MAX = 10,
+  LUCK_MIN = -5;
+const luckRel = () =>
+  (TUNE('luckClover') ?? 1) * relN('clover') +
+  (TUNE('luckFoot') ?? 3) * relN('rabbit') -
+  (TUNE('luckCat') ?? 4) * relN('blackcat');
+const luckN = () => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + luckRel()) | 0)) : 0);
+// The fortune altar only counts luck it gave you toward its cap.
+const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),

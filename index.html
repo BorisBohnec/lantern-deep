@@ -3512,7 +3512,10 @@ Object.assign(SPR, {
   medal: ['.r....b.', '..r..b..', '...rb...', '..yyyy..', '.yyooyy.', '.yoyyoy.', '.yyooyy.', '..yyyy..'],
   pickaxe: ['.mmmmm..', 'm.....m.', '...n....', '...n....', '...n....', '...n....', '...n....', '...N....'],
   tooth: ['........', '.wwwww..', 'wwwwwww.', 'wwwwwww.', '.wyyyw..', '.yy.yy..', '.y...y..', '........'],
-  sigil: ['.r....r.', '..r..r..', '...rr...', '..rRRr..', '.rRkRRr.', '..rRRr..', '...rr...', '........']
+  sigil: ['.r....r.', '..r..r..', '...rr...', '..rRRr..', '.rRkRRr.', '..rRRr..', '...rr...', '........'],
+  clover: ['.gg..gg.', 'gGgggGg.', 'ggGggGgg', '.ggGGgg.', '.ggGGgg.', 'ggGggGgg', 'gGg.gGg.', '...nn...'],
+  rabbit: ['....ww..', '...www..', '..wwww..', '..wwww..', '.wwwww..', '.wwwwm..', '..yyy...', '..y.y...'],
+  blackcat: ['k.....k.', 'kk...kk.', 'kkkkkkk.', 'kgkkkgk.', 'kkkkkkk.', '.kkrkk..', '..kkk...', '........']
 });
 Object.assign(SPR, {
   owlf: rc('feather', { o: 'n', y: 'e' }),
@@ -4454,8 +4457,8 @@ const ABIL = {
   },
   hook: {
     n: 'Chain hook',
-    d: 'Drag a foe within 4 next to you and hit it for 0.5x damage. (does not take a turn)',
-    x: 'Elites come 1 tile less. Bosses are too heavy.',
+    d: 'Drag a foe within 4 next to you and hit it for 0.75x damage. (does not take a turn)',
+    x: 'Works on a foe already next to you too. Elites come 1 tile less. Bosses are too heavy.',
     cd: 6,
     tg: 'foe',
     r: 4
@@ -5262,6 +5265,15 @@ const PERKS = [
     max: 1
   },
   {
+    id: 'barbhook',
+    cls: 'knight',
+    ab: 'hook',
+    n: 'Barbed hook',
+    d: 'Chain hook hits for 1.25x damage (was 0.75x).',
+    sm: 1,
+    max: 1
+  },
+  {
     id: 'longchain',
     cls: 'knight',
     ab: 'hook',
@@ -5438,6 +5450,26 @@ const RELICS = [
     d: '+5% critical chance and +5% dodge chance per copy.',
     tier: 'c',
     max: 4,
+    start: 1
+  },
+  {
+    id: 'clover',
+    n: 'Four-leaf clover',
+    ic: 'clover',
+    d: '+1 luck per copy.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    tier: 'c',
+    max: 3,
+    start: 1
+  },
+  {
+    id: 'rabbit',
+    n: "Rabbit's foot",
+    ic: 'rabbit',
+    d: '+3 luck.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    tier: 'r',
+    max: 1,
     start: 1
   },
   {
@@ -5903,6 +5935,16 @@ const RELICS = [
     n: 'Gilded chains',
     ic: 'coin',
     d: 'Cursed. +75% gold from piles and chests; you take 25% more damage.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'blackcat',
+    n: 'Black cat',
+    ic: 'blackcat',
+    d: 'Cursed. -4 luck; +10% dodge chance.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -6792,6 +6834,7 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
+  (TUNE('luckCrit') ?? 0.01) * luckN() +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
@@ -6799,7 +6842,11 @@ const critP = () =>
 const dodgeP = () =>
   Math.min(
     0.6,
-    P.dodge + 0.05 * relN('lucky') + (hasR('veil') ? 0.2 : 0) + (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
+    P.dodge +
+      0.05 * relN('lucky') +
+      0.1 * relN('blackcat') +
+      (hasR('veil') ? 0.2 : 0) +
+      (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
@@ -6889,8 +6936,17 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-const LUCK_MAX = 10;
-const luckN = () => Math.min(LUCK_MAX, (RUN && RUN.luck) | 0);
+// 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
+// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance.
+const LUCK_MAX = 10,
+  LUCK_MIN = -5;
+const luckRel = () =>
+  (TUNE('luckClover') ?? 1) * relN('clover') +
+  (TUNE('luckFoot') ?? 3) * relN('rabbit') -
+  (TUNE('luckCat') ?? 4) * relN('blackcat');
+const luckN = () => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + luckRel()) | 0)) : 0);
+// The fortune altar only counts luck it gave you toward its cap.
+const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
@@ -17983,11 +18039,7 @@ function targets(id) {
         continue;
       if (
         id === 'hook' &&
-        (MON[m.t].boss ||
-          MON[m.t].rooted ||
-          m.st === 'statue' ||
-          man(m, P) > (P.perks.longchain ? 6 : 4) ||
-          !hookSpot(m))
+        (MON[m.t].boss || MON[m.t].rooted || m.st === 'statue' || man(m, P) > (P.perks.longchain ? 6 : 4))
       )
         continue;
       if (id === 'sic' && !pets().some(a => sicSpot(a, m))) continue;
@@ -18600,26 +18652,34 @@ function cast(id, t) {
   if (id === 'hook') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
+    // 9.0: a foe already as close as it can come (or with no room to land) is hooked where it stands.
     const sp = hookSpot(m);
-    if (!sp) return false;
     // The chain flies out, bites, and reels the foe in; the hit lands as it arrives.
-    chainFx(P.x, P.y, m.x, m.y, 380);
-    beat(190);
+    chainFx(P.x, P.y, m.x, m.y, sp ? 380 : 200);
+    beat(sp ? 190 : 100);
     spark(m.x, m.y, '#e9ecf2', 0);
-    m._hold = fxT();
-    m.x = sp.x;
-    m.y = sp.y;
-    beat(150);
+    if (sp) {
+      m._hold = fxT();
+      m.x = sp.x;
+      m.y = sp.y;
+      beat(150);
+    }
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
-    damageMon(m, Math.max(1, Math.round(roll(atkP() * 0.5) * dmgMul(m) * g) - m.def), false, 'ability');
+    const hk = P.perks.barbhook ? (TUNE('hookBarb') ?? 1.25) : (TUNE('hookMul') ?? 0.75);
+    damageMon(m, Math.max(1, Math.round(roll(atkP() * hk) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead && P.perks.longchain) stunMon(m, 1);
     const tr2 = trapAt(m.x, m.y);
     if (tr2 && !m.dead) {
       tr2.seen = 1;
       damageMon(m, 3 + Math.floor(RUN.floor * 0.8), false, 'blast');
     }
-    log(`Your chain hooks ${nm(m)} and drags it ${isElite(m) ? 'closer' : 'to you'}.`, 'good');
+    log(
+      sp
+        ? `Your chain hooks ${nm(m)} and drags it ${isElite(m) ? 'closer' : 'to you'}.`
+        : `Your chain bites into ${nm(m)}.`,
+      'good'
+    );
     flow();
     return true;
   }
@@ -19911,7 +19971,8 @@ const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
-const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
+const forgeOdds = k =>
+  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {
@@ -20170,7 +20231,7 @@ function restock() {
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
 // comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.min(0.75, 0.45 + 0.03 * luckN());
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + 0.03 * luckN()));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
@@ -20376,7 +20437,13 @@ function acceptAltar() {
 // rises by half each time, 3 offerings per altar, 10 luck at most.
 let shrineObj = null;
 const SHRINE_MAX = 3;
-const shrineCost = o => Math.round((25 + 5 * RUN.floor) * (1 + 0.5 * ((o && o.n) | 0)) * disc());
+// 9.0: dearer. (40 + 10 per floor), then +75% for each offering at the same altar.
+const shrineCost = o =>
+  Math.round(
+    ((TUNE('shrineBase') ?? 40) + (TUNE('shrineFloor') ?? 10) * RUN.floor) *
+      (1 + (TUNE('shrineStep') ?? 0.75) * ((o && o.n) | 0)) *
+      disc()
+  );
 function openShrine(o) {
   shrineObj = o;
   const n = o.n | 0,
@@ -20385,7 +20452,7 @@ function openShrine(o) {
     done = n >= SHRINE_MAX;
   openModal(
     'shrine',
-    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet and the rarity of relics go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics and your critical hits go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
   );
 }
 function offerShrine() {
@@ -20397,7 +20464,7 @@ function offerShrine() {
   tallyAdd('spend', c);
   o.n = (o.n | 0) + 1;
   if (o.n >= SHRINE_MAX) o.used = 1;
-  RUN.luck = luckN() + 1;
+  RUN.luck = altarLuck() + 1;
   snd('relic', null, null, { now: 1 });
   addBurst(o.x, o.y, '#6cc04a', 14);
   log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');
@@ -20418,7 +20485,10 @@ const NOTES = [
       "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free.",
       "<b>Knight</b>: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.",
       '<b>Camp boons are gone</b> (Insight, Second thoughts, Wider wares, Lorekeeper). The feats that gave them are bragging rights now.',
-      'The <b>Unlocks</b> tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.'
+      'The <b>Unlocks</b> tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.',
+      '<b>Altars of fortune</b> cost more: 40 gold + 10 per floor, then 75% more for each offering at the same altar.',
+      "<b>Luck</b> adds 1% critical chance per point. New relics: <b>Four-leaf clover</b> (common, +1 luck per copy, up to 3) and <b>Rabbit's foot</b> (rare, +3 luck). New cursed relic <b>Black cat</b>: -4 luck, +10% dodge. Luck can drop below zero now, and bad luck makes everything it touches worse.",
+      '<b>Chain hook</b> works at any distance in its reach, a foe next to you included: no more refusing a foe 1 or 2 tiles away. It hits for 0.75x (was 0.5x). New Knight upgrade <b>Barbed hook</b>: Chain hook hits for 1.25x.'
     ]
   },
   {
@@ -21899,7 +21969,8 @@ function renderUI() {
   ];
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
   stats.push(['Gold', P.gold, 'coin']);
-  if (luckN()) stats.push(['Luck: better anvil odds, bets and relics', luckN(), 'shrine']);
+  if (luckN())
+    stats.push(['Luck: anvil odds, bets, relic rarity and +1% critical per point', luckN(), 'shrine']);
   $('#stats').innerHTML = stats
     .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
     .join('');

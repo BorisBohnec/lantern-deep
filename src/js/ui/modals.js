@@ -157,7 +157,8 @@ const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
-const forgeOdds = k => (forgeLv(k) >= FORGE_MAX ? 0 : Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
+const forgeOdds = k =>
+  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {

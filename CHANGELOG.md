@@ -11,6 +11,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Knight**: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.
 - **Camp boons are gone** (Insight, Second thoughts, Wider wares, Lorekeeper). The feats that gave them are bragging rights now.
 - The **Unlocks** tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.
+- **Altars of fortune** cost more: 40 gold + 10 per floor, then 75% more for each offering at the same altar.
+- **Luck** adds 1% critical chance per point. New relics: **Four-leaf clover** (common, +1 luck per copy, up to 3) and **Rabbit's foot** (rare, +3 luck). New cursed relic **Black cat**: -4 luck, +10% dodge. Luck can drop below zero now, and bad luck makes everything it touches worse.
+- **Chain hook** works at any distance in its reach, a foe next to you included: no more refusing a foe 1 or 2 tiles away. It hits for 0.75x (was 0.5x). New Knight upgrade **Barbed hook**: Chain hook hits for 1.25x.
 
 ## Version 8.9: The King Rises
 
