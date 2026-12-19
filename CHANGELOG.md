@@ -8,6 +8,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Exposed**: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.
 - **Stagger**: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.
 - **Leap** lands you on a miniboss's glowing side when there is room. **Thralls and companions** go round to the glowing side when it is close and free.
+- **Knight**: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.
 
 ## Version 8.9: The King Rises
 

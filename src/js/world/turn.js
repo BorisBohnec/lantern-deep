@@ -55,6 +55,10 @@ function worldTurn() {
         }
         const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
         if (msOk(hit.src)) addGuard(hit.d - hd);
+        if (hit.mini) {
+          const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
+          if (bm) knightBlock(bm, hit.d - hd);
+        }
         hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {

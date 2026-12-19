@@ -905,6 +905,8 @@ function cast(id, t) {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
+    // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
+    for (const m of adj) if (!m.dead && isMini(m)) miniOpen(m, WSK.bashT());
     return true;
   }
   if (id === 'smoke') {

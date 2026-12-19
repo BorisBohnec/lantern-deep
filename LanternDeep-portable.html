@@ -14609,12 +14609,14 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
+  knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   if (P.stance && d > 0) {
     const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
     d = Math.max(0, d - bl);
     addGuard(bl);
+    knightBlock(m, bl);
     if (!m.dead) {
       slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
       addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
@@ -15574,7 +15576,10 @@ const WSK = {
   stagWeak: () => TUNE('stagWeak') ?? 1.5,
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
-  stagStun: () => TUNE('stagStun') ?? 2
+  stagStun: () => TUNE('stagStun') ?? 2,
+  // Knight: turns Shield bash leaves a miniboss exposed, and stagger per point of damage blocked.
+  bashT: () => TUNE('bashT') ?? 1,
+  stagBlock: () => TUNE('stagBlock') ?? 1
 };
 const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
@@ -15633,6 +15638,17 @@ function miniStagger(m, n) {
   log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
   // Your Riposte fills once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
+}
+// Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
+function miniOpen(m, n) {
+  if (!(n > 0) || m.ws == null) return;
+  m.exp = Math.max(m.exp | 0, n + 1);
+  addFloat(m.x, m.y - 0.9, 'guard open!', '#fff1a8', 1.15);
+}
+// Knight (9.0): damage you block from a miniboss fills its stagger bar.
+function knightBlock(m, n) {
+  if (P.cls !== 'knight' || !isMini(m) || m.ws == null || !(n > 0)) return;
+  miniStagger(m, n * WSK.stagBlock());
 }
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {
@@ -16091,6 +16107,10 @@ function worldTurn() {
         }
         const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
         if (msOk(hit.src)) addGuard(hit.d - hd);
+        if (hit.mini) {
+          const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
+          if (bm) knightBlock(bm, hit.d - hd);
+        }
         hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
@@ -18164,6 +18184,8 @@ function cast(id, t) {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
+    // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
+    for (const m of adj) if (!m.dead && isMini(m)) miniOpen(m, WSK.bashT());
     return true;
   }
   if (id === 'smoke') {
@@ -20278,7 +20300,8 @@ const NOTES = [
       '<b>Weak spots are easy to see</b>: the tile to strike a miniboss or the Hollow King from glows gold with an arrow, and the whole glowing side has a faint gold wash for ranged hits. Minibosses get a health bar at the top too.',
       '<b>Exposed</b>: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.',
       '<b>Stagger</b>: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.',
-      "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free."
+      "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free.",
+      "<b>Knight</b>: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar."
     ]
   },
   {
