@@ -877,18 +877,21 @@ function cast(id, t) {
         }
       });
       // Any kill (by the hit itself or an execution) refunds Execute, but only once in a row:
-      // a refunded Execute always goes on cooldown, whatever it kills.
+      // a refunded Execute always goes on cooldown, whatever it kills. The refund is held for 6
+      // turns (8.8, P.exHold); unused by then, Execute goes on its normal cooldown.
       const kills = adj.filter(m => m.dead).length;
       if (ex) shake(10);
+      P.exHold = 0;
       if (kills && !P.exRe) {
         castRefund = true;
         P.exRe = 1;
+        P.exHold = RUN.turn + 6;
         log(
           ex > 1
-            ? `${ex} executions! Execute is ready again.`
+            ? `${ex} executions! Execute is ready again for 6 turns.`
             : ex
-              ? 'Execution! Execute is ready again.'
-              : 'A kill! Execute is ready again.',
+              ? 'Execution! Execute is ready again for 6 turns.'
+              : 'A kill! Execute is ready again for 6 turns.',
           'good'
         );
       } else {

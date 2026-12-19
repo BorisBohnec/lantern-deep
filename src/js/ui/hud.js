@@ -186,6 +186,13 @@ function abState(slot) {
       fill: 100,
       ready: true
     };
+  if (id === 'bash' && P.sub === 'exec' && P.exHold && !cd && P.exHold >= T)
+    return {
+      txt: `Ready again for ${P.exHold - T + 1} more turn${P.exHold - T ? 's' : ''}, then it goes on cooldown`,
+      short: `${P.exHold - T + 1} left`,
+      fill: 100,
+      ready: true
+    };
   if (id === 'mshield' && P.ms > 0 && T <= (P.msT || 0))
     return {
       txt: `Active: soaks ${P.ms} more hit${P.ms > 1 ? 's' : ''}`,

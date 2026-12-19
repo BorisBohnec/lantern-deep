@@ -641,26 +641,6 @@ function bossAct(m, d, seenM) {
         return;
       }
     }
-  } else if (m.t === 'king') {
-    if (!m.enraged && m.hp < m.mhp / 2) {
-      m.enraged = 1;
-      m.sp = Math.round((m.sp || MON.king.sp) * 1.35);
-      bossSnd(m, { now: 1, force: 1 });
-      log('The Hollow King roars and quickens, and his guards answer.', 'bad');
-      shake(10);
-      if (canSummon(6)) summon(m, 'skel', 2);
-      return;
-    }
-    if (m.tick % 7 === 0 && canSummon(6) && summon(m, pick(['skel', 'hound']), 2)) {
-      log('The Hollow King calls his guards.', 'bad');
-      return;
-    }
-    if (seenM && m.tick % (m.enraged ? 4 : 5) === 0) {
-      warnArea(P.x, P.y, 1, 13, name);
-      snd('b_dark', P.x, P.y);
-      log('Darkness gathers around you. Move!', 'bad');
-      return;
-    }
   }
   if (d === 1) return hitP(m);
   stepToward(m);

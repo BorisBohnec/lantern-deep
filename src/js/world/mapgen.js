@@ -259,7 +259,7 @@ function genFloor(f) {
     for (let x = 24; x <= 24; x++) for (let y = 16; y < 27; y++) fstyle[I(x, y)] = 1;
     P.x = 24;
     P.y = 24;
-    addMon('king', 24, 5);
+    addMon('king', 24, 5).ar = { x: 8, y: 2, w: 32, h: 14 };
     RUN.bossAlive = 1;
     // A hanging cage for every hero still locked. Killing the King frees one of them.
     const cs = [

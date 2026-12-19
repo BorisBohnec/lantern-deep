@@ -3585,9 +3585,10 @@ const MON = {
     xp: 0,
     sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.5,
     glow: '170,110,255',
-    note: 'Calls guards, casts darkness on you and quickens when hurt. Carries the Key to Hell'
+    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. Half damage except from the side that glows. Carries the Key to Hell'
   },
   damned: {
     n: 'Damned soul',
@@ -4388,7 +4389,7 @@ const SUBS = {
       n: 'Executioner',
       tag: 'Aggression',
       d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
-      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.'
+      x: 'No stun. A kill readies it once more, for 6 turns; the refunded use always goes on cooldown. Bosses cannot be executed.'
     }
   ],
   rogue: [
@@ -4487,7 +4488,7 @@ const SUBAB = {
     bash: {
       n: 'Execute',
       d: 'No longer stuns. Instead: 2.5x damage, and foes left under 30% die. A kill resets it (once).',
-      x: "Bosses can't be executed. A refunded Execute always goes on cooldown."
+      x: "Bosses can't be executed. The reset lasts 6 turns. A refunded Execute always goes on cooldown."
     }
   },
   assassin: {
@@ -5375,6 +5376,17 @@ const RELICS = [
     max: 4,
     start: 1
   },
+  // 8.8: the only free restock in the game now (the Friendly haggler boon is gone).
+  {
+    id: 'haggler',
+    n: "Haggler's coin",
+    ic: 'coin',
+    d: 'Merchants: your first restock is free, restocks cost 25% less and their goods 5% less.',
+    x: 'Only wandering merchants, not the hooded peddler.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
   {
     id: 'piggy',
     n: 'Piggy bank',
@@ -5928,8 +5940,7 @@ const CURSES = [
 const BOONS = [
   { id: 'insight', n: 'Insight', d: 'Level-ups offer 4 perks instead of 3.' },
   { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run.' },
-  { id: 'wares', n: 'Wider wares', d: 'Merchants carry one more kind of goods.' },
-  { id: 'haggle', n: 'Friendly haggler', d: 'The first restock at every merchant is free.' },
+  { id: 'wares', n: 'Wider wares', d: 'Merchants always carry 3 kinds of goods.' },
   { id: 'lore', n: 'Lorekeeper', d: 'Bosses offer 4 relics instead of 3.' }
 ];
 // Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'boon:id', 'mode:id'), or none.
@@ -6078,7 +6089,6 @@ const FEATS = [
     id: 'arena20',
     n: 'Champion of the pit',
     d: 'Reach wave 20 in the Arena.',
-    u: 'boon:haggle',
     p: { k: 'wave', n: 20 }
   },
   { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
@@ -9440,7 +9450,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.8';
+const GAMEVER = '8.9';
 function freshMeta() {
   return {
     v: 2,
@@ -9513,7 +9523,7 @@ function fixMeta(m) {
     // anyone who has played it or won. Embers and stat upgrades are dropped (old fields are ignored).
     m.m70 = 1;
     const up = m.up || {};
-    for (const b of ['insight', 'reroll', 'lore', 'wares', 'haggle']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
+    for (const b of ['insight', 'reroll', 'lore', 'wares']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
     if (Object.keys(m.bestWave).length || m.stats.wins > 0) m.modes.arena = 1;
   }
   // Every feat done grants its unlock (idempotent, so later-added unlocks reach old saves too).
@@ -9910,7 +9920,7 @@ function genFloor(f) {
     for (let x = 24; x <= 24; x++) for (let y = 16; y < 27; y++) fstyle[I(x, y)] = 1;
     P.x = 24;
     P.y = 24;
-    addMon('king', 24, 5);
+    addMon('king', 24, 5).ar = { x: 8, y: 2, w: 32, h: 14 };
     RUN.bossAlive = 1;
     // A hanging cage for every hero still locked. Killing the King frees one of them.
     const cs = [
@@ -15370,26 +15380,6 @@ function bossAct(m, d, seenM) {
         return;
       }
     }
-  } else if (m.t === 'king') {
-    if (!m.enraged && m.hp < m.mhp / 2) {
-      m.enraged = 1;
-      m.sp = Math.round((m.sp || MON.king.sp) * 1.35);
-      bossSnd(m, { now: 1, force: 1 });
-      log('The Hollow King roars and quickens, and his guards answer.', 'bad');
-      shake(10);
-      if (canSummon(6)) summon(m, 'skel', 2);
-      return;
-    }
-    if (m.tick % 7 === 0 && canSummon(6) && summon(m, pick(['skel', 'hound']), 2)) {
-      log('The Hollow King calls his guards.', 'bad');
-      return;
-    }
-    if (seenM && m.tick % (m.enraged ? 4 : 5) === 0) {
-      warnArea(P.x, P.y, 1, 13, name);
-      snd('b_dark', P.x, P.y);
-      log('Darkness gathers around you. Move!', 'bad');
-      return;
-    }
   }
   if (d === 1) return hitP(m);
   stepToward(m);
@@ -15556,6 +15546,9 @@ function miniGuard(m, d, kind) {
   return Math.max(1, Math.round(d / 2));
 }
 function miniInit(m) {
+  // A King from a save made before 8.8 gets his throne hall as his arena.
+  if (m.t === 'king' && !m.ar && RUN.floor === 10 && RUN.mode !== 'arena')
+    m.ar = { x: 8, y: 2, w: 32, h: 14 };
   m.ws = ri(0, 3);
   m.pc = 0;
   m.cool = 2;
@@ -15730,7 +15723,84 @@ const MINI_PAT = {
     return 4;
   }
 };
+// The Hollow King (8.8) fights the same way in his throne hall, in two phases.
+Object.assign(MINI_PAT, {
+  // Royal decree: bands three tiles wide in four directions through the King. Three moves to get clear.
+  decree(m) {
+    const pts = [];
+    for (const [dx, dy] of SIDES)
+      for (const w of [-1, 0, 1])
+        for (let k = w ? 0 : 1; k <= 15; k++) {
+          const x = m.x + dy * w + dx * k,
+            y = m.y + dx * w + dy * k;
+          if (!inb(x, y) || solid(I(x, y))) break;
+          pts.push({ x, y });
+        }
+    mwarn(m, pts, 2, 1.6, { snd: 'slam' });
+    snd('b_king', m.x, m.y);
+    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad');
+    return 5;
+  },
+  // Shadow sweep: a wall of darkness crosses the hall from the far end, three columns a turn, with a
+  // gap two rows wide near you. Be in the gap when it reaches you.
+  sweep(m) {
+    const ar = m.ar || { x: 1, y: 1, w: MW - 2, h: MH - 2 },
+      x0 = ar.x,
+      x1 = ar.x + ar.w - 1,
+      fromLeft = P.x - x0 > x1 - P.x,
+      gy = clamp(P.y + ri(-3, 3), ar.y + 1, ar.y + ar.h - 3);
+    let last = 0;
+    for (let k = 0; k <= x1 - x0; k++) {
+      const x = fromLeft ? x0 + k : x1 - k,
+        pts = [];
+      for (let y = ar.y; y < ar.y + ar.h; y++) if (y !== gy && y !== gy + 1) pts.push({ x, y });
+      last = Math.floor(k / 3);
+      mwarn(m, pts, last, 1.8, { snd: 'b_dark' });
+    }
+    snd('b_dark', m.x, m.y);
+    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad');
+    return last + 2;
+  },
+  // Shadow hands: crosses grasping at you and nearby. Two steps get you clear.
+  hands(m) {
+    const cs = [{ x: P.x, y: P.y }];
+    for (let t = 0; t < 30 && cs.length < 3; t++) {
+      const q = { x: P.x + ri(-5, 5), y: P.y + ri(-5, 5) };
+      if (inb(q.x, q.y) && !solid(I(q.x, q.y)) && cs.every(c => man(c, q) >= 4) && cheb(q, m) >= 2)
+        cs.push(q);
+    }
+    const pts = [];
+    for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
+    mwarn(m, pts, 1, 1.6, { snd: 'b_dark' });
+    snd('b_dark', P.x, P.y);
+    log('Shadowy hands claw up out of the floor around you!', 'bad');
+    return 3;
+  },
+  // Crown of thorns: the ring around the King and long diagonal spikes. One step clears it.
+  crown(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 15, 2));
+    mwarn(m, pts, 0, 1.8, { snd: 'slam' });
+    snd('b_king', m.x, m.y);
+    log('A crown of thorns bursts out of the Hollow King!', 'bad');
+    return 3;
+  },
+  // Shadow rain: a checkerboard around you, then the other colour a turn later.
+  shade(m) {
+    const a = [],
+      b = [];
+    for (let y = P.y - 4; y <= P.y + 4; y++)
+      for (let x = P.x - 4; x <= P.x + 4; x++) ((x + y + P.x + P.y) % 2 === 0 ? a : b).push({ x, y });
+    mwarn(m, a, 0, 1.5, { snd: 'b_dark' });
+    mwarn(m, b, 1, 1.5, { snd: 'b_dark' });
+    snd('b_dark', P.x, P.y);
+    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad');
+    return 4;
+  }
+});
 const MINI_CYCLE = {
+  king: ['decree', 'sweep', 'hands'],
+  king2: ['crown', 'shade', 'sweep', 'hands', 'decree'],
   warden: ['spears', 'rows', 'cage'],
   spore: ['pulse', 'lances', 'blooms'],
   tyrant: ['rain', 'quake', 'star']
@@ -15752,22 +15822,41 @@ function miniAct(m, d) {
     log('Sporelings bud from the Mother Spore.', 'bad');
     return;
   }
+  // The King calls two guards at 75% health; at half he rages: two hounds, faster patterns, full speed.
+  if (m.t === 'king') {
+    if (!m.called && m.hp < m.mhp * 0.75) {
+      m.called = 1;
+      if (canSummon(4) && summon(m, 'skel', 2)) {
+        log('The Hollow King calls his guards.', 'bad');
+        return;
+      }
+    }
+    if (!m.enraged && m.hp < m.mhp / 2) {
+      m.enraged = 1;
+      m.pc = 0;
+      bossSnd(m, { now: 1, force: 1 });
+      shake(10);
+      log('The Hollow King roars. His crown blazes and his hounds answer.', 'bad');
+      if (canSummon(4)) summon(m, 'hound', 2);
+      return;
+    }
+  }
   if (m.cool > 0) m.cool--;
   if (m.cool <= 0 && d <= 9) {
-    const cyc = MINI_CYCLE[m.t] || ['spears'];
+    const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
     if (m.t === 'tyrant' && d > 4) k = 'quake';
-    m.cool = MINI_PAT[k](m);
+    m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
     return;
   }
   if (d === 1) return hitP(m);
   if (B.rooted) return;
-  // Slower than you: a step every other turn, never out of its arena.
+  // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged) miniStep(m);
 }
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
@@ -16012,6 +16101,16 @@ function worldTurn() {
       P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   }
   P.cds = P.cds || [0, 0];
+  // Execute's refund (8.8) is held for 6 turns; unused, Execute goes on its normal cooldown.
+  if (P.exHold && RUN.turn > P.exHold) {
+    P.exHold = 0;
+    const k = pAbs().indexOf('bash');
+    if (P.exRe && k >= 0 && !P.cds[k]) {
+      P.cds[k] = abilCd('bash');
+      P.exRe = 0;
+      log("Execute's second wind passes. It goes on cooldown.", 'info');
+    }
+  }
   if (!RUN.extraT) {
     for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
     if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
@@ -17922,18 +18021,21 @@ function cast(id, t) {
         }
       });
       // Any kill (by the hit itself or an execution) refunds Execute, but only once in a row:
-      // a refunded Execute always goes on cooldown, whatever it kills.
+      // a refunded Execute always goes on cooldown, whatever it kills. The refund is held for 6
+      // turns (8.8, P.exHold); unused by then, Execute goes on its normal cooldown.
       const kills = adj.filter(m => m.dead).length;
       if (ex) shake(10);
+      P.exHold = 0;
       if (kills && !P.exRe) {
         castRefund = true;
         P.exRe = 1;
+        P.exHold = RUN.turn + 6;
         log(
           ex > 1
-            ? `${ex} executions! Execute is ready again.`
+            ? `${ex} executions! Execute is ready again for 6 turns.`
             : ex
-              ? 'Execution! Execute is ready again.'
-              : 'A kill! Execute is ready again.',
+              ? 'Execution! Execute is ready again for 6 turns.'
+              : 'A kill! Execute is ready again for 6 turns.',
           'good'
         );
       } else {
@@ -19736,17 +19838,19 @@ const INC = {
   akit: 0.3,
   token: 0.4
 };
+// Haggler's coin (8.8): merchant goods 5% less, restocks 25% less and the first one free.
+const mdisc = () => disc() * (hasR('haggler') ? 0.95 : 1);
 const price = (s, extra) =>
   Math.max(
     1,
     Math.round(
       (s.c + Math.max(0, RUN.floor - 2) * 5) *
-        disc() *
+        mdisc() *
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
-// 8.8: flasks, 2 or 3 belt items (one more with the Wider wares boon), and now and then a floor map,
-// an anvil repair kit or a reroll token. The relic is one copy and Restock leaves it alone.
+// 8.8: flasks, 2 or 3 belt items (always 3 with the Wider wares boon), and now and then a floor map,
+// an anvil repair kit or a reroll token. One relic, one copy: Restock rerolls it until you buy it.
 function mkStock() {
   const st = { potion: 99 };
   for (const k of shuffle([
@@ -19762,7 +19866,7 @@ function mkStock() {
     'horn',
     'ether',
     'net'
-  ]).slice(0, ri(2, 3) + (boon('wares') ? 1 : 0)))
+  ]).slice(0, boon('wares') ? 3 : ri(2, 3)))
     st[k] = ri(2, 4);
   if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
   if (R() < 0.3) st.akit = 1;
@@ -19777,9 +19881,14 @@ function mkRelics() {
 }
 const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
 const restockCost = () =>
-  shopObj && !shopObj.rr && boon('haggle')
+  shopObj && !shopObj.rr && hasR('haggler')
     ? 0
-    : Math.round((20 + 6 * RUN.floor) * (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) * disc());
+    : Math.round(
+        (20 + 6 * RUN.floor) *
+          (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) *
+          disc() *
+          (hasR('haggler') ? 0.75 : 1)
+      );
 function restock() {
   if (!shopObj) return;
   const c = restockCost();
@@ -19789,6 +19898,9 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
+  // The relic rerolls too, until you have bought it; once bought, nothing takes its place.
+  if (!(shopObj.relics || []).some(id => shopObj.rstock && shopObj.rstock[id] === 0))
+    Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
@@ -19827,7 +19939,7 @@ function stockOf() {
   return shopObj.stock;
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
-const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
+const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -19854,7 +19966,7 @@ function renderShop() {
     return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares (the relic stays); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];
@@ -20040,6 +20152,16 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '8.9',
+    t: 'The King Rises',
+    l: [
+      '<b>The Hollow King</b> fights like the minibosses now: royal decrees in a great cross, a wall of shadow that sweeps the hall with a gap near you, and hands grasping out of the floor. At half health he rages: a crown of thorns, shadow rain, faster patterns and full speed. He takes half damage except from the side that glows, and calls only two guards and two hounds.',
+      '<b>Merchants</b>: at most 3 belt items (the Wider wares boon makes it always 3). Restock rerolls the relic too until you buy it; once bought, nothing takes its place.',
+      "New rare relic <b>Haggler's coin</b>: at merchants your first restock is free, restocks cost 25% less and goods 5% less. The Friendly haggler boon is gone; this relic is the only free restock now.",
+      '<b>Execute</b>: the reset from a kill lasts 6 turns. Unused by then, Execute goes on its normal cooldown.'
+    ]
+  },
   {
     v: '8.8',
     t: 'Weak Spots',
@@ -21330,6 +21452,13 @@ function abState(slot) {
     return {
       txt: 'Active. Use it again to drop it (no time taken).',
       short: 'Active',
+      fill: 100,
+      ready: true
+    };
+  if (id === 'bash' && P.sub === 'exec' && P.exHold && !cd && P.exHold >= T)
+    return {
+      txt: `Ready again for ${P.exHold - T + 1} more turn${P.exHold - T ? 's' : ''}, then it goes on cooldown`,
+      short: `${P.exHold - T + 1} left`,
       fill: 100,
       ready: true
     };
@@ -23524,6 +23653,11 @@ if (TESTMODE)
     allFreeT: () => allFree(),
     forgeOddsT: () => FORGE_ODDS,
     miniPatT: () => MINI_PAT,
+    restockCostT: () => restockCost(),
+    cursedPriceT: () => cursedPrice(),
+    relicPriceT: id => relicPrice(id),
+    BOONST: () => BOONS,
+    abilCdT: a => abilCd(a),
     forgeOddsK: k => forgeOdds(k),
     miniCycT: () => MINI_CYCLE,
     monT: () => MON,

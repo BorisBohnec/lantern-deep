@@ -179,6 +179,16 @@ function worldTurn() {
       P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   }
   P.cds = P.cds || [0, 0];
+  // Execute's refund (8.8) is held for 6 turns; unused, Execute goes on its normal cooldown.
+  if (P.exHold && RUN.turn > P.exHold) {
+    P.exHold = 0;
+    const k = pAbs().indexOf('bash');
+    if (P.exRe && k >= 0 && !P.cds[k]) {
+      P.cds[k] = abilCd('bash');
+      P.exRe = 0;
+      log("Execute's second wind passes. It goes on cooldown.", 'info');
+    }
+  }
   if (!RUN.extraT) {
     for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
     if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;

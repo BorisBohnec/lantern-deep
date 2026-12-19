@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '8.8';
+const GAMEVER = '8.9';
 function freshMeta() {
   return {
     v: 2,
@@ -91,7 +91,7 @@ function fixMeta(m) {
     // anyone who has played it or won. Embers and stat upgrades are dropped (old fields are ignored).
     m.m70 = 1;
     const up = m.up || {};
-    for (const b of ['insight', 'reroll', 'lore', 'wares', 'haggle']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
+    for (const b of ['insight', 'reroll', 'lore', 'wares']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
     if (Object.keys(m.bestWave).length || m.stats.wins > 0) m.modes.arena = 1;
   }
   // Every feat done grants its unlock (idempotent, so later-added unlocks reach old saves too).

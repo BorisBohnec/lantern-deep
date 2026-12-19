@@ -120,6 +120,17 @@ const RELICS = [
     max: 4,
     start: 1
   },
+  // 8.8: the only free restock in the game now (the Friendly haggler boon is gone).
+  {
+    id: 'haggler',
+    n: "Haggler's coin",
+    ic: 'coin',
+    d: 'Merchants: your first restock is free, restocks cost 25% less and their goods 5% less.',
+    x: 'Only wandering merchants, not the hooded peddler.',
+    tier: 'r',
+    max: 1,
+    start: 1
+  },
   {
     id: 'piggy',
     n: 'Piggy bank',
@@ -673,8 +684,7 @@ const CURSES = [
 const BOONS = [
   { id: 'insight', n: 'Insight', d: 'Level-ups offer 4 perks instead of 3.' },
   { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run.' },
-  { id: 'wares', n: 'Wider wares', d: 'Merchants carry one more kind of goods.' },
-  { id: 'haggle', n: 'Friendly haggler', d: 'The first restock at every merchant is free.' },
+  { id: 'wares', n: 'Wider wares', d: 'Merchants always carry 3 kinds of goods.' },
   { id: 'lore', n: 'Lorekeeper', d: 'Bosses offer 4 relics instead of 3.' }
 ];
 // Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'boon:id', 'mode:id'), or none.
@@ -823,7 +833,6 @@ const FEATS = [
     id: 'arena20',
     n: 'Champion of the pit',
     d: 'Reach wave 20 in the Arena.',
-    u: 'boon:haggle',
     p: { k: 'wave', n: 20 }
   },
   { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },

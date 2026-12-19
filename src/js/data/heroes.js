@@ -312,7 +312,7 @@ const SUBS = {
       n: 'Executioner',
       tag: 'Aggression',
       d: 'Shield bash becomes Execute: 2.5x damage, kills foes under 30%.',
-      x: 'No stun. A kill readies it once more; the refunded use always goes on cooldown. Bosses cannot be executed.'
+      x: 'No stun. A kill readies it once more, for 6 turns; the refunded use always goes on cooldown. Bosses cannot be executed.'
     }
   ],
   rogue: [
@@ -411,7 +411,7 @@ const SUBAB = {
     bash: {
       n: 'Execute',
       d: 'No longer stuns. Instead: 2.5x damage, and foes left under 30% die. A kill resets it (once).',
-      x: "Bosses can't be executed. A refunded Execute always goes on cooldown."
+      x: "Bosses can't be executed. The reset lasts 6 turns. A refunded Execute always goes on cooldown."
     }
   },
   assassin: {

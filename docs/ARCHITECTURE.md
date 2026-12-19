@@ -160,6 +160,12 @@ Rules for state:
   other turn (`miniStep`) and keep to their arena (`m.ar`): patterns are clipped to it. The arena is a
   15x11 room made in `genFloor` (`carveArena`: crypt with pillars, spore grove, forge with braziers),
   holding the boss and the stairs, with no other monsters, traps or loot.
+- The Hollow King (8.9) is a pattern boss too (`mini: 1`, arena = his hall `{8, 2, 32, 14}`): cycle
+  `king` (decree, sweep, hands), then at half health `king2` (crown, shade, sweep, hands, decree) with
+  full speed and one turn less rest. Guards: 2 skeletons at 75%, 2 hounds at half. The sweep is a wall
+  of marks crossing the hall from the far end, 3 columns a turn, with a 2-row gap within 3 rows of you.
+- Execute (8.9): a kill's refund is held for 6 turns (`P.exHold`); unused, `worldTurn` puts Execute on
+  its normal cooldown.
 - Bosses lose you (8.8): `bossSees` (miniboss.js) runs before `bossAct` for every boss but Satan
   (and none in the Arena): out of sight (range sight + 2, line of sight) or hidden, they search, then
   return to their post. The scroll of vanishing now works on them.
@@ -168,6 +174,10 @@ Rules for state:
   walk into it this floor; the card doesn't say so, Boris's call), `akit` (`RUN.akit`, mends a cracked
   or cold anvil you walk into) and `token` (+1 `RUN.rerolls`). One relic, one copy; Restock leaves it.
   `o.gamble` (40% of merchants): one "Try your luck?" bet of half your gold.
+- Haggler's coin (8.9, rare relic `haggler`): first restock free, restocks x0.75, merchant goods and
+  the merchant's relic x0.95 (`mdisc()`); not the peddler or altars. It replaced the Friendly haggler
+  boon (the Arena wave-20 feat now unlocks nothing). Merchants carry at most 3 belt items (Wider
+  wares: always 3); Restock rerolls the relic until it is bought.
 - Luck (8.8): `RUN.luck` / `luckN()` (max 10) from fortune altars (`k: 'shrine'`, `ui/shop.js`
   `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it): +3% anvil odds
   (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`).

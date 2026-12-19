@@ -13,17 +13,19 @@ const INC = {
   akit: 0.3,
   token: 0.4
 };
+// Haggler's coin (8.8): merchant goods 5% less, restocks 25% less and the first one free.
+const mdisc = () => disc() * (hasR('haggler') ? 0.95 : 1);
 const price = (s, extra) =>
   Math.max(
     1,
     Math.round(
       (s.c + Math.max(0, RUN.floor - 2) * 5) *
-        disc() *
+        mdisc() *
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
-// 8.8: flasks, 2 or 3 belt items (one more with the Wider wares boon), and now and then a floor map,
-// an anvil repair kit or a reroll token. The relic is one copy and Restock leaves it alone.
+// 8.8: flasks, 2 or 3 belt items (always 3 with the Wider wares boon), and now and then a floor map,
+// an anvil repair kit or a reroll token. One relic, one copy: Restock rerolls it until you buy it.
 function mkStock() {
   const st = { potion: 99 };
   for (const k of shuffle([
@@ -39,7 +41,7 @@ function mkStock() {
     'horn',
     'ether',
     'net'
-  ]).slice(0, ri(2, 3) + (boon('wares') ? 1 : 0)))
+  ]).slice(0, boon('wares') ? 3 : ri(2, 3)))
     st[k] = ri(2, 4);
   if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
   if (R() < 0.3) st.akit = 1;
@@ -54,9 +56,14 @@ function mkRelics() {
 }
 const relLeft = id => (shopObj && shopObj.rstock ? shopObj.rstock[id] | 0 : 1);
 const restockCost = () =>
-  shopObj && !shopObj.rr && boon('haggle')
+  shopObj && !shopObj.rr && hasR('haggler')
     ? 0
-    : Math.round((20 + 6 * RUN.floor) * (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) * disc());
+    : Math.round(
+        (20 + 6 * RUN.floor) *
+          (1 + 0.75 * ((shopObj && shopObj.rr) || 0)) *
+          disc() *
+          (hasR('haggler') ? 0.75 : 1)
+      );
 function restock() {
   if (!shopObj) return;
   const c = restockCost();
@@ -66,6 +73,9 @@ function restock() {
   tallyAdd('spend', c);
   shopObj.rr = (shopObj.rr || 0) + 1;
   shopObj.stock = mkStock();
+  // The relic rerolls too, until you have bought it; once bought, nothing takes its place.
+  if (!(shopObj.relics || []).some(id => shopObj.rstock && shopObj.rstock[id] === 0))
+    Object.assign(shopObj, mkRelics());
   log(
     c
       ? `You pay ${c} gold and the merchant digs out fresh wares.`
@@ -104,7 +114,7 @@ function stockOf() {
   return shopObj.stock;
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
-const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * disc());
+const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -131,7 +141,7 @@ function renderShop() {
     return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares (the relic stays); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];

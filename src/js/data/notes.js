@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '8.9',
+    t: 'The King Rises',
+    l: [
+      '<b>The Hollow King</b> fights like the minibosses now: royal decrees in a great cross, a wall of shadow that sweeps the hall with a gap near you, and hands grasping out of the floor. At half health he rages: a crown of thorns, shadow rain, faster patterns and full speed. He takes half damage except from the side that glows, and calls only two guards and two hounds.',
+      '<b>Merchants</b>: at most 3 belt items (the Wider wares boon makes it always 3). Restock rerolls the relic too until you buy it; once bought, nothing takes its place.',
+      "New rare relic <b>Haggler's coin</b>: at merchants your first restock is free, restocks cost 25% less and goods 5% less. The Friendly haggler boon is gone; this relic is the only free restock now.",
+      '<b>Execute</b>: the reset from a kill lasts 6 turns. Unused by then, Execute goes on its normal cooldown.'
+    ]
+  },
+  {
     v: '8.8',
     t: 'Weak Spots',
     l: [

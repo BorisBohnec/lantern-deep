@@ -155,9 +155,10 @@ const MON = {
     xp: 0,
     sp: 100,
     boss: 1,
+    mini: 1,
     sc: 1.5,
     glow: '170,110,255',
-    note: 'Calls guards, casts darkness on you and quickens when hurt. Carries the Key to Hell'
+    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. Half damage except from the side that glows. Carries the Key to Hell'
   },
   damned: {
     n: 'Damned soul',

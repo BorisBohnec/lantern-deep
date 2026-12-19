@@ -37,6 +37,9 @@ function miniGuard(m, d, kind) {
   return Math.max(1, Math.round(d / 2));
 }
 function miniInit(m) {
+  // A King from a save made before 8.8 gets his throne hall as his arena.
+  if (m.t === 'king' && !m.ar && RUN.floor === 10 && RUN.mode !== 'arena')
+    m.ar = { x: 8, y: 2, w: 32, h: 14 };
   m.ws = ri(0, 3);
   m.pc = 0;
   m.cool = 2;
@@ -211,7 +214,84 @@ const MINI_PAT = {
     return 4;
   }
 };
+// The Hollow King (8.8) fights the same way in his throne hall, in two phases.
+Object.assign(MINI_PAT, {
+  // Royal decree: bands three tiles wide in four directions through the King. Three moves to get clear.
+  decree(m) {
+    const pts = [];
+    for (const [dx, dy] of SIDES)
+      for (const w of [-1, 0, 1])
+        for (let k = w ? 0 : 1; k <= 15; k++) {
+          const x = m.x + dy * w + dx * k,
+            y = m.y + dx * w + dy * k;
+          if (!inb(x, y) || solid(I(x, y))) break;
+          pts.push({ x, y });
+        }
+    mwarn(m, pts, 2, 1.6, { snd: 'slam' });
+    snd('b_king', m.x, m.y);
+    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad');
+    return 5;
+  },
+  // Shadow sweep: a wall of darkness crosses the hall from the far end, three columns a turn, with a
+  // gap two rows wide near you. Be in the gap when it reaches you.
+  sweep(m) {
+    const ar = m.ar || { x: 1, y: 1, w: MW - 2, h: MH - 2 },
+      x0 = ar.x,
+      x1 = ar.x + ar.w - 1,
+      fromLeft = P.x - x0 > x1 - P.x,
+      gy = clamp(P.y + ri(-3, 3), ar.y + 1, ar.y + ar.h - 3);
+    let last = 0;
+    for (let k = 0; k <= x1 - x0; k++) {
+      const x = fromLeft ? x0 + k : x1 - k,
+        pts = [];
+      for (let y = ar.y; y < ar.y + ar.h; y++) if (y !== gy && y !== gy + 1) pts.push({ x, y });
+      last = Math.floor(k / 3);
+      mwarn(m, pts, last, 1.8, { snd: 'b_dark' });
+    }
+    snd('b_dark', m.x, m.y);
+    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad');
+    return last + 2;
+  },
+  // Shadow hands: crosses grasping at you and nearby. Two steps get you clear.
+  hands(m) {
+    const cs = [{ x: P.x, y: P.y }];
+    for (let t = 0; t < 30 && cs.length < 3; t++) {
+      const q = { x: P.x + ri(-5, 5), y: P.y + ri(-5, 5) };
+      if (inb(q.x, q.y) && !solid(I(q.x, q.y)) && cs.every(c => man(c, q) >= 4) && cheb(q, m) >= 2)
+        cs.push(q);
+    }
+    const pts = [];
+    for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
+    mwarn(m, pts, 1, 1.6, { snd: 'b_dark' });
+    snd('b_dark', P.x, P.y);
+    log('Shadowy hands claw up out of the floor around you!', 'bad');
+    return 3;
+  },
+  // Crown of thorns: the ring around the King and long diagonal spikes. One step clears it.
+  crown(m) {
+    const pts = ringP(m, 1);
+    for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 15, 2));
+    mwarn(m, pts, 0, 1.8, { snd: 'slam' });
+    snd('b_king', m.x, m.y);
+    log('A crown of thorns bursts out of the Hollow King!', 'bad');
+    return 3;
+  },
+  // Shadow rain: a checkerboard around you, then the other colour a turn later.
+  shade(m) {
+    const a = [],
+      b = [];
+    for (let y = P.y - 4; y <= P.y + 4; y++)
+      for (let x = P.x - 4; x <= P.x + 4; x++) ((x + y + P.x + P.y) % 2 === 0 ? a : b).push({ x, y });
+    mwarn(m, a, 0, 1.5, { snd: 'b_dark' });
+    mwarn(m, b, 1, 1.5, { snd: 'b_dark' });
+    snd('b_dark', P.x, P.y);
+    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad');
+    return 4;
+  }
+});
 const MINI_CYCLE = {
+  king: ['decree', 'sweep', 'hands'],
+  king2: ['crown', 'shade', 'sweep', 'hands', 'decree'],
   warden: ['spears', 'rows', 'cage'],
   spore: ['pulse', 'lances', 'blooms'],
   tyrant: ['rain', 'quake', 'star']
@@ -233,22 +313,41 @@ function miniAct(m, d) {
     log('Sporelings bud from the Mother Spore.', 'bad');
     return;
   }
+  // The King calls two guards at 75% health; at half he rages: two hounds, faster patterns, full speed.
+  if (m.t === 'king') {
+    if (!m.called && m.hp < m.mhp * 0.75) {
+      m.called = 1;
+      if (canSummon(4) && summon(m, 'skel', 2)) {
+        log('The Hollow King calls his guards.', 'bad');
+        return;
+      }
+    }
+    if (!m.enraged && m.hp < m.mhp / 2) {
+      m.enraged = 1;
+      m.pc = 0;
+      bossSnd(m, { now: 1, force: 1 });
+      shake(10);
+      log('The Hollow King roars. His crown blazes and his hounds answer.', 'bad');
+      if (canSummon(4)) summon(m, 'hound', 2);
+      return;
+    }
+  }
   if (m.cool > 0) m.cool--;
   if (m.cool <= 0 && d <= 9) {
-    const cyc = MINI_CYCLE[m.t] || ['spears'];
+    const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
     if (m.t === 'tyrant' && d > 4) k = 'quake';
-    m.cool = MINI_PAT[k](m);
+    m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
     return;
   }
   if (d === 1) return hitP(m);
   if (B.rooted) return;
-  // Slower than you: a step every other turn, never out of its arena.
+  // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged) miniStep(m);
 }
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
