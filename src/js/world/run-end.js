@@ -1,5 +1,5 @@
 /* ---------- feats and unlocks ---------- */
-// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena).
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id' or 'mode:id' (arena).
 const ROLE = {
   knight: 'Tank',
   rogue: 'Crits and stealth',
@@ -8,7 +8,6 @@ const ROLE = {
   necro: 'Undead army',
   tamer: 'Beasts'
 };
-const boon = id => !!(META.boons && META.boons[id]);
 const modeOpen = id => !!(META.modes && META.modes[id]);
 const featFor = u => FEATS.find(f => f.u === u);
 function unlockName(u) {
@@ -19,7 +18,6 @@ function unlockName(u) {
     return `${baseAb(id).n}${c ? ` (${CLASSES[c].n})` : ''}`;
   }
   if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
-  if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
   if (k === 'mode') return 'The Arena';
   return u;
 }
@@ -28,7 +26,6 @@ function hasUnl(u) {
   if (k === 'hero') return !!META.unlocked[id];
   if (k === 'ab') return (META.abUn || []).indexOf(id) >= 0;
   if (k === 'relic') return (META.relicsUnlocked || []).indexOf(id) >= 0;
-  if (k === 'boon') return boon(id);
   if (k === 'mode') return modeOpen(id);
   return false;
 }
@@ -41,7 +38,6 @@ function grant(u, quiet) {
   if (k === 'hero') META.unlocked[id] = 1;
   else if (k === 'ab') META.abUn = (META.abUn || []).concat(id);
   else if (k === 'relic') META.relicsUnlocked = (META.relicsUnlocked || []).concat(id);
-  else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
   else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
   else return false;
   if (!quiet && RUN) {
@@ -196,7 +192,7 @@ function spawnWave() {
   RUN.waveT = 0;
   if (w > 1) {
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');

@@ -680,14 +680,9 @@ const CURSES = [
   { id: 'volatile', n: 'Unstable', d: 'Every monster explodes when slain.', h: 1 },
   { id: 'tyrant', n: 'Tyrants', d: 'Bosses have 50% more health and act faster.', h: 1 }
 ];
-// Camp boons: permanent once their feat is done, always on.
-const BOONS = [
-  { id: 'insight', n: 'Insight', d: 'Level-ups offer 4 perks instead of 3.' },
-  { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run.' },
-  { id: 'wares', n: 'Wider wares', d: 'Merchants always carry 3 kinds of goods.' },
-  { id: 'lore', n: 'Lorekeeper', d: 'Bosses offer 4 relics instead of 3.' }
-];
-// Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'boon:id', 'mode:id'), or none.
+// Camp boons were removed in 9.0. Old saves may still list them in META.boons; nothing reads it.
+const BOONS = [];
+// Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'mode:id'), or none.
 // p: a counted goal { k: tally key, n: target, cls: only as this hero, life: counts across runs };
 // progress is checked in one place (tallySet in world/run-end.js) and the best value is kept in META.prog.
 const FEATS = [
@@ -814,19 +809,17 @@ const FEATS = [
     u: 'relic:wind',
     p: { k: 'wins', n: 3, life: 1 }
   },
-  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.', u: 'boon:insight' },
+  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.' },
   {
     id: 'arena10',
     n: 'Pit fighter',
     d: 'Reach wave 10 in the Arena.',
-    u: 'boon:reroll',
     p: { k: 'wave', n: 10 }
   },
   {
     id: 'spend400',
     n: 'Big spender',
     d: 'Spend 400 gold at merchants in one run.',
-    u: 'boon:wares',
     p: { k: 'spend', n: 400 }
   },
   {
@@ -835,7 +828,7 @@ const FEATS = [
     d: 'Reach wave 20 in the Arena.',
     p: { k: 'wave', n: 20 }
   },
-  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
+  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.' },
   { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },

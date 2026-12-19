@@ -24,7 +24,7 @@ const price = (s, extra) =>
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
-// 8.8: flasks, 2 or 3 belt items (always 3 with the Wider wares boon), and now and then a floor map,
+// 8.8: flasks, 2 or 3 belt items , and now and then a floor map,
 // an anvil repair kit or a reroll token. One relic, one copy: Restock rerolls it until you buy it.
 function mkStock() {
   const st = { potion: 99 };
@@ -41,7 +41,7 @@ function mkStock() {
     'horn',
     'ether',
     'net'
-  ]).slice(0, boon('wares') ? 3 : ri(2, 3)))
+  ]).slice(0, ri(2, 3)))
     st[k] = ri(2, 4);
   if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
   if (R() < 0.3) st.akit = 1;

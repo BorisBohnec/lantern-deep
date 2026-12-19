@@ -277,7 +277,7 @@ function openPerk() {
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
     if (!pool.length) pool = shuffle(PERKS.filter(ok));
-    const nOpt = boon('insight') ? 4 : 3;
+    const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
       const ci = pool.findIndex(p => p.cls);

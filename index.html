@@ -1410,34 +1410,155 @@ body.aiming #coach {
   color: var(--em);
 }
 .feats {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
 }
 .feat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: 1px solid #2c2133;
   border-radius: 10px;
-  background: #20172a;
-  align-items: center;
+  background: #1c1424;
+  align-items: flex-start;
 }
-.feat .mute {
-  font-size: 14px;
+.feat .fic {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #120d18;
+  display: grid;
+  place-items: center;
+}
+.feat .fic img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  filter: grayscale(1) brightness(0.55);
+}
+.feat .fg {
+  font-size: 20px;
+  color: #6c6078;
+}
+.feat .fck {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--xp);
+  color: #10231b;
+  font:
+    700 12px/18px Rubik,
+    sans-serif;
+  text-align: center;
+}
+.feat .fb {
+  min-width: 0;
+  flex: 1;
+}
+.feat .fb b {
+  display: block;
+  color: #cfc4d8;
+  font-size: 15px;
+}
+.feat .fs {
+  display: block;
+  font-size: 12px;
+  color: #8a7e96;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.feat .fd {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #a99db4;
+  line-height: 1.35;
+}
+.feat .fn {
+  color: #d8cde0;
+  font-weight: 600;
+}
+.feat .fnum {
+  font-size: 12px;
+  color: #a99db4;
+  margin-left: 6px;
+}
+.fbar {
+  display: inline-block;
+  vertical-align: middle;
+  width: calc(100% - 56px);
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: #0d0911;
+  overflow: hidden;
+}
+.fbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b88a1a, #ffd166);
+}
+.fbar.big {
+  flex: 1;
+  width: auto;
+  height: 8px;
+  margin: 0;
+}
+.fsum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  margin: 4px 0 2px;
 }
 .feat.done {
-  border-color: #2f5a49;
-  background: #1c2a25;
+  border-color: #3c6b55;
+  background: #19261f;
 }
-.feat .r {
-  font-size: 14px;
-  text-align: right;
-  max-width: 45%;
+.feat.done .fic {
+  background: #22352c;
 }
-.feat .r .ok {
-  color: var(--xp);
+.feat.done .fic img {
+  filter: none;
+}
+.feat.done .fg {
+  color: #ffd166;
+}
+.feat.done .fb b {
+  color: #fff;
+}
+.hchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid #3c6b55;
+  border-radius: 999px;
+  background: #19261f;
+  font-size: 13px;
+}
+.hchip img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+.hchip.caged {
+  border-color: #2c2133;
+  background: #1c1424;
+  color: #7d7190;
+}
+.hchip.caged img {
+  filter: grayscale(1) brightness(0.5);
 }
 .bank {
   display: flex;
@@ -5961,14 +6082,9 @@ const CURSES = [
   { id: 'volatile', n: 'Unstable', d: 'Every monster explodes when slain.', h: 1 },
   { id: 'tyrant', n: 'Tyrants', d: 'Bosses have 50% more health and act faster.', h: 1 }
 ];
-// Camp boons: permanent once their feat is done, always on.
-const BOONS = [
-  { id: 'insight', n: 'Insight', d: 'Level-ups offer 4 perks instead of 3.' },
-  { id: 'reroll', n: 'Second thoughts', d: 'One perk reroll per run.' },
-  { id: 'wares', n: 'Wider wares', d: 'Merchants always carry 3 kinds of goods.' },
-  { id: 'lore', n: 'Lorekeeper', d: 'Bosses offer 4 relics instead of 3.' }
-];
-// Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'boon:id', 'mode:id'), or none.
+// Camp boons were removed in 9.0. Old saves may still list them in META.boons; nothing reads it.
+const BOONS = [];
+// Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'mode:id'), or none.
 // p: a counted goal { k: tally key, n: target, cls: only as this hero, life: counts across runs };
 // progress is checked in one place (tallySet in world/run-end.js) and the best value is kept in META.prog.
 const FEATS = [
@@ -6095,19 +6211,17 @@ const FEATS = [
     u: 'relic:wind',
     p: { k: 'wins', n: 3, life: 1 }
   },
-  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.', u: 'boon:insight' },
+  { id: 'heat16', n: 'Warming up', d: 'Win at heat 3 or more.' },
   {
     id: 'arena10',
     n: 'Pit fighter',
     d: 'Reach wave 10 in the Arena.',
-    u: 'boon:reroll',
     p: { k: 'wave', n: 10 }
   },
   {
     id: 'spend400',
     n: 'Big spender',
     d: 'Spend 400 gold at merchants in one run.',
-    u: 'boon:wares',
     p: { k: 'spend', n: 400 }
   },
   {
@@ -6116,7 +6230,7 @@ const FEATS = [
     d: 'Reach wave 20 in the Arena.',
     p: { k: 'wave', n: 20 }
   },
-  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.', u: 'boon:lore' },
+  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.' },
   { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },
@@ -12113,7 +12227,7 @@ function newRun(cls, mode) {
     kills: 0,
     elites: 0,
     tally: {},
-    rerolls: boon('reroll') ? 1 : 0,
+    rerolls: 0,
     pending: 0,
     pendQ: [],
     m79: 1,
@@ -13128,7 +13242,7 @@ function satanAct(m, d) {
 
 // ==== js/world/run-end.js ====
 /* ---------- feats and unlocks ---------- */
-// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id', 'boon:id' or 'mode:id' (arena).
+// An unlock is 'hero:id', 'ab:id' (an E option), 'relic:id' or 'mode:id' (arena).
 const ROLE = {
   knight: 'Tank',
   rogue: 'Crits and stealth',
@@ -13137,7 +13251,6 @@ const ROLE = {
   necro: 'Undead army',
   tamer: 'Beasts'
 };
-const boon = id => !!(META.boons && META.boons[id]);
 const modeOpen = id => !!(META.modes && META.modes[id]);
 const featFor = u => FEATS.find(f => f.u === u);
 function unlockName(u) {
@@ -13148,7 +13261,6 @@ function unlockName(u) {
     return `${baseAb(id).n}${c ? ` (${CLASSES[c].n})` : ''}`;
   }
   if (k === 'relic') return RL[id] ? `${RL[id].n} (relic)` : id;
-  if (k === 'boon') return `${(BOONS.find(b => b.id === id) || { n: id }).n} (camp boon)`;
   if (k === 'mode') return 'The Arena';
   return u;
 }
@@ -13157,7 +13269,6 @@ function hasUnl(u) {
   if (k === 'hero') return !!META.unlocked[id];
   if (k === 'ab') return (META.abUn || []).indexOf(id) >= 0;
   if (k === 'relic') return (META.relicsUnlocked || []).indexOf(id) >= 0;
-  if (k === 'boon') return boon(id);
   if (k === 'mode') return modeOpen(id);
   return false;
 }
@@ -13170,7 +13281,6 @@ function grant(u, quiet) {
   if (k === 'hero') META.unlocked[id] = 1;
   else if (k === 'ab') META.abUn = (META.abUn || []).concat(id);
   else if (k === 'relic') META.relicsUnlocked = (META.relicsUnlocked || []).concat(id);
-  else if (k === 'boon') META.boons = Object.assign({}, META.boons, { [id]: 1 });
   else if (k === 'mode') META.modes = Object.assign({}, META.modes, { [id]: 1 });
   else return false;
   if (!quiet && RUN) {
@@ -13325,7 +13435,7 @@ function spawnWave() {
   RUN.waveT = 0;
   if (w > 1) {
     if ((w - 1) % 5 === 0) {
-      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
       healP(Math.round(P.mhp * 0.3));
       log(`Wave ${w - 1} cleared. Choose a relic.`, 'gold');
@@ -14430,7 +14540,7 @@ function bossDown(m) {
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;
     else {
-      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
     }
     return;
@@ -14443,7 +14553,7 @@ function bossDown(m) {
   feat(m.t);
   if (m.t === 'tyrant') feat('tyr_' + P.cls);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+  const ids = offerRelics(3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
@@ -19921,7 +20031,7 @@ function openPerk() {
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
     if (!pool.length) pool = shuffle(PERKS.filter(ok));
-    const nOpt = boon('insight') ? 4 : 3;
+    const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
       const ci = pool.findIndex(p => p.cls);
@@ -19995,7 +20105,7 @@ const price = (s, extra) =>
         (1 + (INC[s.k] || 0.15) * (((RUN.buys || {})[s.k] || 0) + (extra || 0)))
     )
   );
-// 8.8: flasks, 2 or 3 belt items (always 3 with the Wider wares boon), and now and then a floor map,
+// 8.8: flasks, 2 or 3 belt items , and now and then a floor map,
 // an anvil repair kit or a reroll token. One relic, one copy: Restock rerolls it until you buy it.
 function mkStock() {
   const st = { potion: 99 };
@@ -20012,7 +20122,7 @@ function mkStock() {
     'horn',
     'ether',
     'net'
-  ]).slice(0, boon('wares') ? 3 : ri(2, 3)))
+  ]).slice(0, ri(2, 3)))
     st[k] = ri(2, 4);
   if (R() < 0.35 && RUN.mapF !== RUN.floor) st.fmap = 1;
   if (R() < 0.3) st.akit = 1;
@@ -20306,7 +20416,9 @@ const NOTES = [
       '<b>Exposed</b>: after every second pattern the boss is spent and open from every side for 2 turns. Any hit counts as a weak spot hit, wherever you stand.',
       '<b>Stagger</b>: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.',
       "<b>Leap</b> lands you on a miniboss's glowing side when there is room. <b>Thralls and companions</b> go round to the glowing side when it is close and free.",
-      "<b>Knight</b>: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar."
+      "<b>Knight</b>: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.",
+      '<b>Camp boons are gone</b> (Insight, Second thoughts, Wider wares, Lorekeeper). The feats that gave them are bragging rights now.',
+      'The <b>Unlocks</b> tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.'
     ]
   },
   {
@@ -20994,7 +21106,7 @@ function openHelp() {
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
-<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -21096,7 +21208,6 @@ function devUnlockAll() {
   META.relicsUnlocked = [
     ...new Set((META.relicsUnlocked || []).concat(RELICS.filter(r => !r.cursed).map(r => r.id)))
   ];
-  META.boons = Object.assign({}, META.boons, ...BOONS.map(b => ({ [b.id]: 1 })));
   META.modes = Object.assign({}, META.modes, { arena: 1 });
   META.heatMax = 10;
   saveMeta();
@@ -21302,38 +21413,69 @@ function chooseClass(k) {
   saveMeta();
   renderCamp();
 }
-// Progress on a counted feat, " (7/12)", from the best run so far.
+// Progress on a counted feat, from the best run so far (or across runs for life goals).
+function progVal(f) {
+  if (!f || !f.p || META.feats[f.id]) return 0;
+  return (
+    (f.p.life
+      ? f.p.k === 'secrets'
+        ? META.stats.secrets | 0
+        : Object.keys(META.wonWith || {}).length
+      : META.prog && META.prog[f.id]) || 0
+  );
+}
+// " (7/12)", used where a short line of text is wanted.
 function progTxt(f) {
-  if (!f || !f.p || META.feats[f.id]) return '';
-  const v = f.p.life
-    ? f.p.k === 'secrets'
-      ? META.stats.secrets | 0
-      : Object.keys(META.wonWith || {}).length
-    : META.prog && META.prog[f.id];
+  const v = progVal(f);
   return v ? ` (${Math.min(v, f.p.n)}/${f.p.n})` : '';
 }
-// Camp tab: every feat with what it unlocks, plus the heroes still caged.
+// The picture and short name for what a feat unlocks (9.0 Unlocks tab).
+function unlockArt(u) {
+  const [k, id] = String(u || '').split(':');
+  if (k === 'ab') {
+    const c = Object.keys(CLASSES).find(c => CLASSES[c].flex.indexOf(id) >= 0);
+    return { img: c && icon(c), n: baseAb(id).n, s: c ? CLASSES[c].n : 'Ability' };
+  }
+  if (k === 'relic' && RL[id]) return { img: icon(RL[id].ic), n: RL[id].n, s: 'Relic' };
+  if (k === 'mode') return { g: '⚔', n: 'The Arena', s: 'Mode' };
+  return { g: '★', n: 'Bragging rights', s: '' };
+}
+// Camp tab: every feat as a card with what it unlocks, plus the heroes still caged.
 function unlocksHTML() {
   const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
     done = FV.filter(f => META.feats[f.id]).length,
     caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]);
-  const row = f => {
-    const d = !!META.feats[f.id];
-    return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}${progTxt(f)}</div></div><span class="r">${f.u ? unlockName(f.u) : 'Bragging rights'}${d ? '<br><span class="ok">Unlocked</span>' : ''}</span></div>`;
+  const card = f => {
+    const d = !!META.feats[f.id],
+      A = unlockArt(f.u),
+      v = progVal(f),
+      pr =
+        !d && f.p
+          ? `<span class="fbar"><i style="width:${Math.round((100 * Math.min(v, f.p.n)) / f.p.n)}%"></i></span><span class="fnum">${Math.min(v, f.p.n)} / ${f.p.n}</span>`
+          : '';
+    return `<div class="feat${d ? ' done' : ''}"><span class="fic">${A.img ? `<img src="${A.img}" alt="">` : `<span class="fg">${A.g}</span>`}${d ? '<span class="fck">✓</span>' : ''}</span><div class="fb"><b>${A.n}</b>${A.s ? `<span class="fs">${A.s}</span>` : ''}<div class="fd"><span class="fn">${f.n}:</span> ${f.d}</div>${pr}</div></div>`;
   };
   const grp = [
     ['Abilities', f => f.u && f.u.startsWith('ab:')],
     ['Relics', f => f.u && f.u.startsWith('relic:')],
-    ['Camp boons', f => f.u && f.u.startsWith('boon:')],
     ['Modes', f => f.u && f.u.startsWith('mode:')],
     ['Bragging rights', f => !f.u]
   ];
-  return `<p class="mute small">${done} of ${FV.length} feats done. Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+  const heroes = Object.keys(CLASSES)
+    .map(
+      k =>
+        `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
+    )
+    .join('');
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? 'Defeat the Hollow King to free a caged hero. Free them all to face Satan.' : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
     .map(([n, t]) => {
-      const L = FV.filter(t);
-      return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
+      const L = FV.filter(t),
+        dn = L.filter(f => META.feats[f.id]).length;
+      return L.length
+        ? `<h3>${n} <span class="mute small">${dn} / ${L.length}</span></h3><div class="feats">${L.map(card).join('')}</div>`
+        : '';
     })
-    .join('')}<p class="mute small">Free every hero to face Satan beyond the Hollow King.</p>`;
+    .join('')}`;
 }
 card.addEventListener('click', e => {
   if (armed()) {

@@ -653,7 +653,7 @@ function bossDown(m) {
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;
     else {
-      const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+      const ids = offerRelics(3, null, { boss: 1 });
       if (ids.length) RUN.relicOpts = ids;
     }
     return;
@@ -666,7 +666,7 @@ function bossDown(m) {
   feat(m.t);
   if (m.t === 'tyrant') feat('tyr_' + P.cls);
   log(`${cap(nm(m))} falls. The seal on the stairs breaks.`, 'good');
-  const ids = offerRelics(boon('lore') ? 4 : 3, null, { boss: 1 });
+  const ids = offerRelics(3, null, { boss: 1 });
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;

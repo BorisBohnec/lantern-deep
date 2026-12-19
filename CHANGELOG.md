@@ -9,6 +9,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Stagger**: every blow fills a stagger bar under the boss health, weak spot hits faster. Full, the boss breaks: stunned and exposed for 2 turns, and your Riposte meter fills. Each break makes the next bar bigger.
 - **Leap** lands you on a miniboss's glowing side when there is room. **Thralls and companions** go round to the glowing side when it is close and free.
 - **Knight**: Shield bash knocks a miniboss's guard open, so your next blow counts from any side. Damage you block from a miniboss, with defense or Iron stance, fills its stagger bar.
+- **Camp boons are gone** (Insight, Second thoughts, Wider wares, Lorekeeper). The feats that gave them are bragging rights now.
+- The **Unlocks** tab at camp is tidier: a card per feat with a picture of what it unlocks, a progress bar for counted feats, and your heroes at the top.
 
 ## Version 8.9: The King Rises
 

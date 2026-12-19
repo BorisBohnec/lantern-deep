@@ -107,7 +107,7 @@ function newRun(cls, mode) {
     kills: 0,
     elites: 0,
     tally: {},
-    rerolls: boon('reroll') ? 1 : 0,
+    rerolls: 0,
     pending: 0,
     pendQ: [],
     m79: 1,

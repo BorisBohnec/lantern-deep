@@ -24,7 +24,7 @@ function openHelp() {
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
-<p>Your hero never grows stronger between runs; feats unlock abilities, relics, boons and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -126,7 +126,6 @@ function devUnlockAll() {
   META.relicsUnlocked = [
     ...new Set((META.relicsUnlocked || []).concat(RELICS.filter(r => !r.cursed).map(r => r.id)))
   ];
-  META.boons = Object.assign({}, META.boons, ...BOONS.map(b => ({ [b.id]: 1 })));
   META.modes = Object.assign({}, META.modes, { arena: 1 });
   META.heatMax = 10;
   saveMeta();
@@ -332,38 +331,69 @@ function chooseClass(k) {
   saveMeta();
   renderCamp();
 }
-// Progress on a counted feat, " (7/12)", from the best run so far.
+// Progress on a counted feat, from the best run so far (or across runs for life goals).
+function progVal(f) {
+  if (!f || !f.p || META.feats[f.id]) return 0;
+  return (
+    (f.p.life
+      ? f.p.k === 'secrets'
+        ? META.stats.secrets | 0
+        : Object.keys(META.wonWith || {}).length
+      : META.prog && META.prog[f.id]) || 0
+  );
+}
+// " (7/12)", used where a short line of text is wanted.
 function progTxt(f) {
-  if (!f || !f.p || META.feats[f.id]) return '';
-  const v = f.p.life
-    ? f.p.k === 'secrets'
-      ? META.stats.secrets | 0
-      : Object.keys(META.wonWith || {}).length
-    : META.prog && META.prog[f.id];
+  const v = progVal(f);
   return v ? ` (${Math.min(v, f.p.n)}/${f.p.n})` : '';
 }
-// Camp tab: every feat with what it unlocks, plus the heroes still caged.
+// The picture and short name for what a feat unlocks (9.0 Unlocks tab).
+function unlockArt(u) {
+  const [k, id] = String(u || '').split(':');
+  if (k === 'ab') {
+    const c = Object.keys(CLASSES).find(c => CLASSES[c].flex.indexOf(id) >= 0);
+    return { img: c && icon(c), n: baseAb(id).n, s: c ? CLASSES[c].n : 'Ability' };
+  }
+  if (k === 'relic' && RL[id]) return { img: icon(RL[id].ic), n: RL[id].n, s: 'Relic' };
+  if (k === 'mode') return { g: '⚔', n: 'The Arena', s: 'Mode' };
+  return { g: '★', n: 'Bragging rights', s: '' };
+}
+// Camp tab: every feat as a card with what it unlocks, plus the heroes still caged.
 function unlocksHTML() {
   const FV = FEATS.filter(f => !f.hid || META.feats[f.id]),
     done = FV.filter(f => META.feats[f.id]).length,
     caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]);
-  const row = f => {
-    const d = !!META.feats[f.id];
-    return `<div class="feat${d ? ' done' : ''}"><div><b>${f.n}</b><div class="mute">${f.d}${progTxt(f)}</div></div><span class="r">${f.u ? unlockName(f.u) : 'Bragging rights'}${d ? '<br><span class="ok">Unlocked</span>' : ''}</span></div>`;
+  const card = f => {
+    const d = !!META.feats[f.id],
+      A = unlockArt(f.u),
+      v = progVal(f),
+      pr =
+        !d && f.p
+          ? `<span class="fbar"><i style="width:${Math.round((100 * Math.min(v, f.p.n)) / f.p.n)}%"></i></span><span class="fnum">${Math.min(v, f.p.n)} / ${f.p.n}</span>`
+          : '';
+    return `<div class="feat${d ? ' done' : ''}"><span class="fic">${A.img ? `<img src="${A.img}" alt="">` : `<span class="fg">${A.g}</span>`}${d ? '<span class="fck">✓</span>' : ''}</span><div class="fb"><b>${A.n}</b>${A.s ? `<span class="fs">${A.s}</span>` : ''}<div class="fd"><span class="fn">${f.n}:</span> ${f.d}</div>${pr}</div></div>`;
   };
   const grp = [
     ['Abilities', f => f.u && f.u.startsWith('ab:')],
     ['Relics', f => f.u && f.u.startsWith('relic:')],
-    ['Camp boons', f => f.u && f.u.startsWith('boon:')],
     ['Modes', f => f.u && f.u.startsWith('mode:')],
     ['Bragging rights', f => !f.u]
   ];
-  return `<p class="mute small">${done} of ${FV.length} feats done. Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><p class="mute small">${caged.length ? `${caged.length} hero${caged.length > 1 ? 'es' : ''} still caged in the Hollow King's throne room: ${caged.map(k => CLASSES[k].n).join(', ')}. Each time you defeat the King, free one.` : 'Every hero is free.'}</p>${grp
+  const heroes = Object.keys(CLASSES)
+    .map(
+      k =>
+        `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
+    )
+    .join('');
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? 'Defeat the Hollow King to free a caged hero. Free them all to face Satan.' : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
     .map(([n, t]) => {
-      const L = FV.filter(t);
-      return L.length ? `<h3>${n}</h3><div class="feats">${L.map(row).join('')}</div>` : '';
+      const L = FV.filter(t),
+        dn = L.filter(f => META.feats[f.id]).length;
+      return L.length
+        ? `<h3>${n} <span class="mute small">${dn} / ${L.length}</span></h3><div class="feats">${L.map(card).join('')}</div>`
+        : '';
     })
-    .join('')}<p class="mute small">Free every hero to face Satan beyond the Hollow King.</p>`;
+    .join('')}`;
 }
 card.addEventListener('click', e => {
   if (armed()) {
