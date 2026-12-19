@@ -13,7 +13,7 @@ const NOTES = [
       '<b>Altars of fortune</b> cost more: 40 gold + 10 per floor, then 75% more for each offering at the same altar.',
       "<b>Luck</b> adds 1% critical chance per point. New relics: <b>Four-leaf clover</b> (common, +1 luck per copy, up to 3) and <b>Rabbit's foot</b> (rare, +3 luck). New cursed relic <b>Black cat</b>: -4 luck, +10% dodge. Luck can drop below zero now, and bad luck makes everything it touches worse.",
       '<b>Chain hook</b> works at any distance in its reach, a foe next to you included: no more refusing a foe 1 or 2 tiles away. It hits for 0.75x (was 0.5x). New Knight upgrade <b>Barbed hook</b>: Chain hook hits for 1.25x.',
-      "<b>The Forge Tyrant's arena</b> has fire spewers in its corners instead of braziers: flame vents in a small cross that flare every third turn. Breaking a brazier there no longer said Satan was weakened."
+      "<b>The Forge Tyrant's arena</b> has fire spewers in its corners instead of braziers: flame vents in a small cross that flare every third turn. Breaking a brazier there used up the Seal of Wrath for good, so Satan stayed sealed with 1 left. Fixed, and a run stuck like that counts the seal on Satan's next turn."
     ]
   },
   {

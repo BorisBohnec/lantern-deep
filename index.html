@@ -13085,6 +13085,8 @@ function genPit(carve, deco) {
   sa.st = 'guard';
   RUN.bossAlive = 1;
   RUN.seals = 0;
+  // 9.0: seals broken on earlier floors (the Forge Tyrant's old braziers) no longer count here.
+  RUN.sealsDone = {};
   for (const [x, y, t] of [
     [10, 15, 'damned'],
     [37, 15, 'damned']
@@ -13106,7 +13108,22 @@ function breakBrazier(o) {
   o.broken = 1;
   RUN.items.splice(RUN.items.indexOf(o), 1);
   addBurst(o.x, o.y, '#ff6a3a', 30);
-  breakSeal('wrath', 'The brazier shatters and its fire goes out.');
+  // Only the Seal of Wrath's brazier (sp 3, in Satan's pit) is a seal. Before 9.0 the Forge Tyrant's
+  // arena had braziers too, and breaking one there used up the seal for good.
+  if (o.sp === 3) breakSeal('wrath', 'The brazier shatters and its fire goes out.');
+  else log('The brazier shatters.', 'info');
+}
+// 9.0 repair: a run that broke a Tyrant brazier before reaching Satan has the Seal of Wrath marked as
+// broken but never counted, so Satan stays sealed. If the pit's brazier is gone, count it now.
+function sealRepair() {
+  if (!RUN.sealsDone || !RUN.sealsDone.wrath || (RUN.seals | 0) >= 3) return;
+  if (RUN.items.some(o => o.k === 'brazier' && o.sp === 3)) {
+    RUN.sealsDone.wrath = 0;
+    return;
+  }
+  if ((RUN.seals | 0) >= Object.keys(RUN.sealsDone).filter(k => RUN.sealsDone[k]).length) return;
+  RUN.sealsDone.wrath = 0;
+  breakSeal('wrath', 'The last embers of the brazier gutter out.');
 }
 function breakSeal(id, msg) {
   RUN.sealsDone = RUN.sealsDone || {};
@@ -13193,6 +13210,7 @@ function pitImps(m) {
   return n;
 }
 function satanAct(m, d) {
+  if (m.inv) sealRepair();
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
   const T = RUN.turn,
@@ -20512,7 +20530,7 @@ const NOTES = [
       '<b>Altars of fortune</b> cost more: 40 gold + 10 per floor, then 75% more for each offering at the same altar.',
       "<b>Luck</b> adds 1% critical chance per point. New relics: <b>Four-leaf clover</b> (common, +1 luck per copy, up to 3) and <b>Rabbit's foot</b> (rare, +3 luck). New cursed relic <b>Black cat</b>: -4 luck, +10% dodge. Luck can drop below zero now, and bad luck makes everything it touches worse.",
       '<b>Chain hook</b> works at any distance in its reach, a foe next to you included: no more refusing a foe 1 or 2 tiles away. It hits for 0.75x (was 0.5x). New Knight upgrade <b>Barbed hook</b>: Chain hook hits for 1.25x.',
-      "<b>The Forge Tyrant's arena</b> has fire spewers in its corners instead of braziers: flame vents in a small cross that flare every third turn. Breaking a brazier there no longer said Satan was weakened."
+      "<b>The Forge Tyrant's arena</b> has fire spewers in its corners instead of braziers: flame vents in a small cross that flare every third turn. Breaking a brazier there used up the Seal of Wrath for good, so Satan stayed sealed with 1 left. Fixed, and a run stuck like that counts the seal on Satan's next turn."
     ]
   },
   {
