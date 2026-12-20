@@ -3571,6 +3571,22 @@ Object.assign(SPR, {
   tome3: rc('tome', { P: 'G' })
 });
 
+// ==== js/data/hero-art.js ====
+/* ---------- hand-drawn hero art (9.1) ---------- */
+// Drawn in the Lantern Deep art studio. One PNG strip per hero: frame 0 is the ready pose, then
+// three frames (windup, action, recover) for each animation. fw is the frame size in pixels,
+// size the figure's height in tiles, lift how far its feet sit above the usual spot (tiles).
+// A hero without art here keeps its old 12x12 sprite.
+const HART = {
+  knight: {
+    fw: 32,
+    size: 1.01,
+    lift: 0,
+    anims: { attack: 1, bash: 4, charge: 7, stance: 10, hook: 13 },
+    src: 'data:image/png;base64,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'
+  }
+};
+
 // ==== js/data/monsters.js ====
 /* ---------- rules ---------- */
 const MON = {
@@ -9640,7 +9656,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.0';
+const GAMEVER = '9.1';
 function freshMeta() {
   return {
     v: 2,
@@ -9829,15 +9845,49 @@ function decoSprite(name) {
   });
   return (decoCache[name] = c);
 }
+// Hand-drawn hero art (HART): the strip is loaded once, with a white copy for hit flashes.
+const artCache = {};
+function heroArt(cls) {
+  const A = HART[cls];
+  if (!A) return null;
+  let c = artCache[cls];
+  if (!c) {
+    c = artCache[cls] = { ok: false };
+    const img = new Image();
+    img.onload = () => {
+      const w = document.createElement('canvas');
+      w.width = img.width;
+      w.height = img.height;
+      const x = w.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, w.width, w.height);
+      c.img = img;
+      c.w = w;
+      c.ok = true;
+    };
+    img.src = A.src;
+  }
+  return c.ok ? c : null;
+}
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
   const c = document.createElement('canvas');
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-  x.drawImage(sprite(name).c, 0, 0, 40, 40);
+  // A hero with hand-drawn art shows its ready pose (until the art has loaded, the old sprite, not cached).
+  const art = HART[name] && heroArt(name);
+  if (HART[name] && !art) {
+    x.drawImage(sprite(name).c, 0, 0, 40, 40);
+    return c.toDataURL();
+  }
+  if (art) x.drawImage(art.img, 0, 0, HART[name].fw, HART[name].fw, 0, 0, 40, 40);
+  else x.drawImage(sprite(name).c, 0, 0, 40, 40);
   return (iconCache[name] = c.toDataURL());
 }
+for (const k in HART) heroArt(k);
 
 /* ---------- map ---------- */
 function genNoise() {
@@ -14720,6 +14770,7 @@ function afterHit(m, d) {
 }
 function attackMon(m, dx, dy) {
   bump(P, dx, dy);
+  artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
   const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
@@ -17654,6 +17705,7 @@ let freeCast = false,
 function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
+  artAnim(id);
   castGlyph(castAt);
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
@@ -20512,6 +20564,14 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '9.1',
+    t: 'Hand-Drawn Knight',
+    l: [
+      "<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.",
+      'The Knight portrait at camp and in the side panel uses the new art too.'
+    ]
+  },
+  {
     v: '9.0',
     t: 'Open Guard',
     l: [
@@ -22528,6 +22588,40 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   }
   cx.restore();
 }
+// Which frame to show: the ready pose, or windup / action / recover just after an attack or ability.
+const ART_T = [90, 230, 380];
+function artFrame(e, t) {
+  const A = HART[e.cls],
+    a = e._art;
+  if (!a || !A || A.anims[a.id] == null) return 0;
+  const q = t - a.t;
+  if (q < 0 || q >= ART_T[2]) {
+    e._art = null;
+    return 0;
+  }
+  return A.anims[a.id] + (q < ART_T[0] ? 0 : q < ART_T[1] ? 1 : 2);
+}
+function artAnim(id) {
+  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
+}
+// Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
+// the tile's bottom edge (as the art studio previews it).
+function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
+  const A = HART[cls],
+    H = TS * A.size * (scale || 1),
+    fw = A.fw;
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
+  if (rot) cx.rotate(rot);
+  cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  if (flash > 0) {
+    cx.globalAlpha = alpha * Math.min(1, flash);
+    cx.drawImage(c.w, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  }
+  cx.restore();
+}
 function shadow(px, py, sc) {
   cx.fillStyle = 'rgba(0,0,0,.35)';
   cx.beginPath();
@@ -22622,8 +22716,8 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
-  spr(
-    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
+  const art = isP && !rageLook() ? heroArt(P.cls) : null;
+  (art ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a) : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,

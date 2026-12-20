@@ -284,6 +284,40 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   }
   cx.restore();
 }
+// Which frame to show: the ready pose, or windup / action / recover just after an attack or ability.
+const ART_T = [90, 230, 380];
+function artFrame(e, t) {
+  const A = HART[e.cls],
+    a = e._art;
+  if (!a || !A || A.anims[a.id] == null) return 0;
+  const q = t - a.t;
+  if (q < 0 || q >= ART_T[2]) {
+    e._art = null;
+    return 0;
+  }
+  return A.anims[a.id] + (q < ART_T[0] ? 0 : q < ART_T[1] ? 1 : 2);
+}
+function artAnim(id) {
+  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
+}
+// Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
+// the tile's bottom edge (as the art studio previews it).
+function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
+  const A = HART[cls],
+    H = TS * A.size * (scale || 1),
+    fw = A.fw;
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
+  if (rot) cx.rotate(rot);
+  cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  if (flash > 0) {
+    cx.globalAlpha = alpha * Math.min(1, flash);
+    cx.drawImage(c.w, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  }
+  cx.restore();
+}
 function shadow(px, py, sc) {
   cx.fillStyle = 'rgba(0,0,0,.35)';
   cx.beginPath();
@@ -378,8 +412,8 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
-  spr(
-    isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t,
+  const art = isP && !rageLook() ? heroArt(P.cls) : null;
+  (art ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a) : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,

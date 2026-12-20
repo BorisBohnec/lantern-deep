@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.1: Hand-Drawn Knight
+
+- **The Knight has new hand-drawn art**: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.
+- The Knight portrait at camp and in the side panel uses the new art too.
+
 ## Version 9.0: Open Guard
 
 - **Weak spots are easy to see**: the tile to strike a miniboss or the Hollow King from glows gold with an arrow, and the whole glowing side has a faint gold wash for ranged hits. Minibosses get a health bar at the top too.

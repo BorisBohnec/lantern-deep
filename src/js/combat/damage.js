@@ -741,6 +741,7 @@ function afterHit(m, d) {
 }
 function attackMon(m, dx, dy) {
   bump(P, dx, dy);
+  artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
   const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());

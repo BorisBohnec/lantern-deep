@@ -3,6 +3,7 @@
   "js": [
     "js/core/util.js",
     "js/data/sprites.js",
+    "js/data/hero-art.js",
     "js/data/monsters.js",
     "js/data/heroes.js",
     "js/data/relics.js",

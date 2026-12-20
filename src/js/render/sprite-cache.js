@@ -74,15 +74,49 @@ function decoSprite(name) {
   });
   return (decoCache[name] = c);
 }
+// Hand-drawn hero art (HART): the strip is loaded once, with a white copy for hit flashes.
+const artCache = {};
+function heroArt(cls) {
+  const A = HART[cls];
+  if (!A) return null;
+  let c = artCache[cls];
+  if (!c) {
+    c = artCache[cls] = { ok: false };
+    const img = new Image();
+    img.onload = () => {
+      const w = document.createElement('canvas');
+      w.width = img.width;
+      w.height = img.height;
+      const x = w.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, w.width, w.height);
+      c.img = img;
+      c.w = w;
+      c.ok = true;
+    };
+    img.src = A.src;
+  }
+  return c.ok ? c : null;
+}
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
   const c = document.createElement('canvas');
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-  x.drawImage(sprite(name).c, 0, 0, 40, 40);
+  // A hero with hand-drawn art shows its ready pose (until the art has loaded, the old sprite, not cached).
+  const art = HART[name] && heroArt(name);
+  if (HART[name] && !art) {
+    x.drawImage(sprite(name).c, 0, 0, 40, 40);
+    return c.toDataURL();
+  }
+  if (art) x.drawImage(art.img, 0, 0, HART[name].fw, HART[name].fw, 0, 0, 40, 40);
+  else x.drawImage(sprite(name).c, 0, 0, 40, 40);
   return (iconCache[name] = c.toDataURL());
 }
+for (const k in HART) heroArt(k);
 
 /* ---------- map ---------- */
 function genNoise() {

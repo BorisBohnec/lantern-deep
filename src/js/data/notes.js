@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '9.1',
+    t: 'Hand-Drawn Knight',
+    l: [
+      "<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.",
+      'The Knight portrait at camp and in the side panel uses the new art too.'
+    ]
+  },
+  {
     v: '9.0',
     t: 'Open Guard',
     l: [

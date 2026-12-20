@@ -168,6 +168,7 @@ let freeCast = false,
 function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
+  artAnim(id);
   castGlyph(castAt);
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
