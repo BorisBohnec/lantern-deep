@@ -19,7 +19,8 @@ const NOTES = [
       '<b>Sacrifice collects trophies</b>: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.',
       '<b>Trolls can no longer be tamed.</b> Puffcaps can: they poison whole groups.',
       '<b>Snare</b>: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.',
-      '<b>Luck helps you dodge</b>: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.'
+      '<b>Luck helps you dodge</b>: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.',
+      '<b>The Knight is back to his old look</b> for now. New art returns once every hero is drawn and animated.'
     ]
   },
   {

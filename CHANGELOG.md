@@ -21,6 +21,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Trolls can no longer be tamed.** Puffcaps can: they poison whole groups.
 - **Snare**: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.
 - **Luck helps you dodge**: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.
+- **The Knight is back to his old look** for now. New art returns once every hero is drawn and animated.
 
 ## Version 9.1: Hand-Drawn Knight
 
