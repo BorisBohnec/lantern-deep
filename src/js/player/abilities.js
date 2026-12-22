@@ -1309,8 +1309,10 @@ function cast(id, t) {
       c: '#f5d04a',
       big: 1
     });
-    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
+    // The gold spent floats up after the flick, or it would cover the coin.
+    if (!cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     beat(wait + (cf ? 90 : 170));
+    if (cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
     const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(th * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
