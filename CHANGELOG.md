@@ -6,6 +6,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Minibosses have their own rooms**: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.
 - **Bosses no longer expose themselves** after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.
+- Only **damage** fills a boss stagger bar now. Damage the Knight blocks no longer does.
 
 ## Version 9.1: Hand-Drawn Knight
 

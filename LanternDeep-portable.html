@@ -14881,14 +14881,12 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   if (P.stance && d > 0) {
     const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
     d = Math.max(0, d - bl);
     addGuard(bl);
-    knightBlock(m, bl);
     if (!m.dead) {
       slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
       addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
@@ -15847,9 +15845,8 @@ const WSK = {
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
-  // Knight: turns Shield bash leaves a miniboss exposed, and stagger per point of damage blocked.
-  bashT: () => TUNE('bashT') ?? 1,
-  stagBlock: () => TUNE('stagBlock') ?? 1
+  // Knight: turns Shield bash leaves a miniboss exposed.
+  bashT: () => TUNE('bashT') ?? 1
 };
 // Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
 const isExposed = m => (m.exp | 0) > 0;
@@ -15915,11 +15912,6 @@ function miniOpen(m, n) {
   if (!(n > 0) || m.ws == null) return;
   m.exp = Math.max(m.exp | 0, n + 1);
   addFloat(m.x, m.y - 0.9, 'guard open!', '#fff1a8', 1.15);
-}
-// Knight (9.0): damage you block from a miniboss fills its stagger bar.
-function knightBlock(m, n) {
-  if (P.cls !== 'knight' || !isMini(m) || m.ws == null || !(n > 0)) return;
-  miniStagger(m, n * WSK.stagBlock());
 }
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {
@@ -16361,10 +16353,6 @@ function worldTurn() {
         }
         const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
         if (msOk(hit.src)) addGuard(hit.d - hd);
-        if (hit.mini) {
-          const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
-          if (bm) knightBlock(bm, hit.d - hd);
-        }
         hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
@@ -20566,7 +20554,8 @@ const NOTES = [
     t: 'Guardians Below',
     l: [
       '<b>Minibosses have their own rooms</b>: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.',
-      '<b>Bosses no longer expose themselves</b> after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.'
+      '<b>Bosses no longer expose themselves</b> after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.',
+      'Only <b>damage</b> fills a boss stagger bar now. Damage the Knight blocks no longer does.'
     ]
   },
   {

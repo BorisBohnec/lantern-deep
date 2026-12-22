@@ -838,14 +838,12 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   if (P.stance && d > 0) {
     const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
     d = Math.max(0, d - bl);
     addGuard(bl);
-    knightBlock(m, bl);
     if (!m.dead) {
       slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
       addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');

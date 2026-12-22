@@ -21,9 +21,8 @@ const WSK = {
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
-  // Knight: turns Shield bash leaves a miniboss exposed, and stagger per point of damage blocked.
-  bashT: () => TUNE('bashT') ?? 1,
-  stagBlock: () => TUNE('stagBlock') ?? 1
+  // Knight: turns Shield bash leaves a miniboss exposed.
+  bashT: () => TUNE('bashT') ?? 1
 };
 // Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
 const isExposed = m => (m.exp | 0) > 0;
@@ -89,11 +88,6 @@ function miniOpen(m, n) {
   if (!(n > 0) || m.ws == null) return;
   m.exp = Math.max(m.exp | 0, n + 1);
   addFloat(m.x, m.y - 0.9, 'guard open!', '#fff1a8', 1.15);
-}
-// Knight (9.0): damage you block from a miniboss fills its stagger bar.
-function knightBlock(m, n) {
-  if (P.cls !== 'knight' || !isMini(m) || m.ws == null || !(n > 0)) return;
-  miniStagger(m, n * WSK.stagBlock());
 }
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {

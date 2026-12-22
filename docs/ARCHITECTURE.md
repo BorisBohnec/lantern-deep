@@ -161,7 +161,7 @@ Rules for state:
   15x11 room (`carveArena` in `genFloor`: crypt with pillars, spore grove, forge with fire vents),
   holding the boss and the stairs, with no other monsters, traps or loot. A boss is exposed (`m.exp`)
   only through the player: a full stagger bar or Shield bash (the free opening after every second
-  pattern went in 9.2).
+  pattern went in 9.2). Only damage dealt to it fills the bar, not damage the Knight blocks.
 - Miniboss rooms (9.2): floors 3, 6 and 9 are normal floors with `RUN.lair` = the boss's MON id. Their
   stairs call `enterLair()` (run.js), which sets `RUN.inLair` and runs `genFloor` again on the same floor
   number for the arena alone. It is still the same floor: no healing, recharges, interest or returning
