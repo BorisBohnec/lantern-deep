@@ -34,6 +34,8 @@ function flushStep() {
   go.held = [];
   goSoon();
 }
+const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge settings log camp'.split(' ');
+const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -90,22 +92,17 @@ window.addEventListener('keydown', e => {
       if (key !== 'Tab') e.preventDefault();
       return;
     }
+    const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+    // Esc or C closes any window that is not a choice you owe; ? also closes Help. Holding the key that
+    // opened a window must not close it again.
     if (
-      key === 'Escape' &&
-      (modal === 'swap' ||
-        modal === 'peddler' ||
-        modal === 'shop' ||
-        modal === 'help' ||
-        modal === 'notes' ||
-        modal === 'tablet' ||
-        modal === 'altar' ||
-        modal === 'shrine' ||
-        modal === 'hero' ||
-        modal === 'forge' ||
-        (modal === 'camp' && RUN && RUN.active))
+      key === 'Escape' ||
+      (!typing && (key === 'c' || (modal === 'help' && (key === '?' || key === '/'))))
     ) {
       e.preventDefault();
-      closeModal();
+      if (e.repeat) return;
+      if (canClose()) shutModal();
+      else if (key === 'Escape' && modal === 'camp') setFull(false);
     } else if (
       modal === 'settings' &&
       key === 'Enter' &&
@@ -164,6 +161,12 @@ window.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(key)) {
     e.preventDefault();
     useSlot(+key - 1);
+    return;
+  }
+  // In fullscreen the game gets Esc where the browser allows it (setFull): with nothing open, it leaves.
+  if (key === 'Escape' && isFull()) {
+    e.preventDefault();
+    setFull(false);
     return;
   }
   if (key === '?' || key === '/') {

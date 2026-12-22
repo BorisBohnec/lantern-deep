@@ -1,8 +1,9 @@
 const NOTES = [
   {
     v: '9.8',
-    t: 'Split Ends',
+    t: 'Clear Signs',
     l: [
+      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.',
       '<b>Slimes split properly</b>: a slime you hit stretches toward the free tile, tears in two, and the new half drops off and lands. The halves are smaller each time. Before, the new slime just popped out.'
     ]
   },
