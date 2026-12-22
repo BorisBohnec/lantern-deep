@@ -144,22 +144,31 @@ function nearTile(tx, ty) {
 
    go is the walk under way:
      fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
-     held    directions held down, newest first; against a wall the one before it takes over, and the
-             walled one takes over again as soon as its way opens.
+     held    directions held down, newest first. Two at right angles take turns, which walks a
+             diagonal; one that is against a wall lets the other run and joins in when its way opens.
+     prev    the direction of the last step.
      t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
      foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
    Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
    known trap, lava or thorns. watchOut() ends the walk when something happens that you should see.
-   cancelWalk() ends any walk, and what is held stays dead until it is pressed again. */
+   cancelWalk() ends any walk, and what is held stays dead until it is pressed again.
+
+   Diagonals: a turn is still one tile up, down, left or right, for you and for monsters. On a diagonal
+   the steps alternate at DIAG_MS each, so you cross the screen about as fast as in a straight line, and
+   the picture glides straight through the middle of the stairs (stepDiag, moveFig in render/juice.js).
+   Two keys pressed within CHORD_MS of each other count as one press: a tap is one diagonal tile. */
 const STEP_MS = 100,
   FIRST_MS = 160,
   STRIKE_MS = 150,
-  WAIT_MS = 180;
+  WAIT_MS = 180,
+  DIAG_MS = 75,
+  CHORD_MS = 70;
 let go = null,
   goT = 0,
   paceAt = 0,
   againAt = 0,
   stepGap = STEP_MS,
+  stepDiag = 0,
   mouse = null,
   shy = null,
   // Counts the walks that were cut short, so the mouse knows not to pick one up again.
@@ -177,7 +186,7 @@ function cancelWalk() {
 function newGo(o) {
   mouse = null;
   endGo();
-  go = Object.assign({ held: [], walled: new Set(), known: new Map(), near: new Set() }, o);
+  go = Object.assign({ held: [], known: new Map(), near: new Set() }, o);
   for (const m of foesSeen()) {
     go.known.set(m, !!m.awake);
     if (man(m, P) === 1) go.near.add(m);
@@ -185,6 +194,7 @@ function newGo(o) {
   return go;
 }
 const foesSeen = () => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]);
+const across = (a, b) => !!a && !!b && !!(a[0] ? b[1] : a[1] && b[0]);
 const canWalk = () => !!(RUN && RUN.active && !modal && !P.dead && !aim);
 function goSoon() {
   clearTimeout(goT);
@@ -204,6 +214,10 @@ function pressDir(d) {
   if (!canWalk()) return;
   if (!go || go.t) newGo({});
   go.held = [d, ...go.held.filter(h => h !== d)];
+  if (go.last && go.prev === go.last && across(d, go.prev) && performance.now() - go.at < CHORD_MS) {
+    go.chord = 1;
+    paceAt = 0;
+  }
   go.fresh = d;
   goSoon();
 }
@@ -264,23 +278,18 @@ function goNext() {
   const g = go;
   if (g.fresh) return g.fresh;
   if (!g.t) {
-    // A held direction that ran into a wall stays live: it takes over the moment its way opens.
-    const open = g.held.find(h => g.walled.has(h) && stepOk(h[0], h[1]) > 0);
-    if (open) g.held = [open, ...g.held.filter(h => h !== open)];
-    let d = null;
-    g.stay = 1;
-    for (const h of g.held) {
+    // Of two directions at right angles, the one the last step did not take goes next.
+    const a = g.held[0],
+      b = g.held.find(h => across(h, a)),
+      order = b && across(b, g.prev) ? [b, ...g.held.filter(h => h !== b)] : g.held;
+    g.stay = 0;
+    for (const h of order) {
       const ok = stepOk(h[0], h[1]);
-      if (!ok) g.walled.add(h);
-      else {
-        g.walled.delete(h);
-        if (!d && g.stay) {
-          if (ok > 0) d = h;
-          else g.stay = 0;
-        }
-      }
+      if (ok) return ok > 0 ? h : null;
     }
-    return d;
+    // Walls all round. The keys stay live.
+    g.stay = 1;
+    return null;
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
@@ -305,10 +314,37 @@ function goNext() {
   // The way there closed and the new one is a long detour: ask again instead of marching off.
   if (g.len != null && p.length > g.len + 8) return null;
   g.len = p.length;
-  const d = [p[0][0], p[0][1]];
+  const d = g.first ? [p[0][0], p[0][1]] : zigzag(p, g);
   if (g.first) return monAt(P.x + d[0], P.y + d[1]) ? null : d;
   if (g.follow && g.foe && !g.foe.dead && monAt(P.x + d[0], P.y + d[1]) === g.foe) return d;
   return stepOk(d[0], d[1]) > 0 ? d : null;
+}
+// The first step of path p, taking turns between its two directions where the floor is open, so a click
+// walks a diagonal too. The way stays as short as it was.
+const plain = (x, y) => {
+  const i = I(x, y),
+    tr = trapAt(x, y);
+  return (
+    inb(x, y) &&
+    seen[i] &&
+    tiles[i] === 1 &&
+    [5, 9, 10, 11].indexOf(fstyle[i]) < 0 &&
+    !blockAt(x, y) &&
+    !(tr && tr.seen) &&
+    !(vis[i] && monAt(x, y)) &&
+    !RUN.warn.some(w => w.x === x && w.y === y)
+  );
+};
+function zigzag(p, g) {
+  const d = [p[0][0], p[0][1]],
+    k = p.findIndex(q => across(q, d));
+  g.zig = 0;
+  if (k < 0) return d;
+  const o = [p[k][0], p[k][1]];
+  for (let i = 0; i < k; i++) if (!plain(P.x + o[0] + i * d[0], P.y + o[1] + i * d[1])) return d;
+  if (!plain(P.x + d[0], P.y + d[1])) return d;
+  g.zig = 1;
+  return across(o, g.prev) ? o : d;
 }
 function goStep() {
   const g = go;
@@ -330,7 +366,10 @@ function goStep() {
   g.fresh = null;
   g.idle = 0;
   g.first = 0;
-  g.last = fresh ? d : null;
+  const chord = g.chord,
+    pair = !g.t && !chord && g.held.some(h => across(h, d));
+  g.chord = 0;
+  g.last = fresh && !pair ? d : null;
   const x0 = P.x,
     y0 = P.y,
     t0 = RUN.turn,
@@ -339,14 +378,24 @@ function goStep() {
     now0 = performance.now(),
     // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
     beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0;
-  stepGap = fresh && g.held[0] === d ? FIRST_MS : STEP_MS;
+  stepDiag = across(d, g.prev) && !chord && (g.t ? g.zig && !fresh : pair) ? 1 : 0;
+  stepGap = stepDiag ? DIAG_MS : g.last && g.held[0] === d ? FIRST_MS : STEP_MS;
+  g.at = now0;
   g.fight = m && g.t;
   RUN.pulled = 0;
   if (wait) waitOrDescend();
   else act(d[0], d[1]);
   // A slide or a long push takes its picture longer to play.
   const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
-    ms = m ? STRIKE_MS : wait && !fresh ? WAIT_MS : far > 1 ? Math.min(220, 70 + 30 * far) : STEP_MS;
+    ms = m
+      ? STRIKE_MS
+      : wait && !fresh
+        ? WAIT_MS
+        : far > 1
+          ? Math.min(220, 70 + 30 * far)
+          : stepDiag
+            ? DIAG_MS
+            : STEP_MS;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
@@ -357,6 +406,7 @@ function goStep() {
       if (go === g) cancelWalk();
     } else if (go === g) paceAt = beat0 + 230;
   }
+  g.prev = far && !m ? d : null;
   if (go !== g) return;
   if (!canWalk()) {
     cancelWalk();

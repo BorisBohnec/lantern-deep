@@ -12,7 +12,7 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 
 ## Controls
 
-- Arrow keys or WASD to move, hold to keep walking; walk into a monster to attack
+- Arrow keys or WASD to move, hold to keep walking, hold two for a diagonal; walk into a monster to attack
 - **Space** waits a turn (or takes the stairs). Nothing moves until you do, so let monsters walk into your reach and strike first
 - Mouse wheel or + / − to zoom
 - Click a tile to walk there, or hold the mouse button to keep walking toward the cursor. Any walk stops by itself when a new monster appears or you are hit

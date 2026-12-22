@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '9.7',
+    t: 'Straight Lines',
+    l: [
+      '<b>Walk diagonally</b>: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.'
+    ]
+  },
+  {
     v: '9.6',
     t: 'Sure Steps',
     l: [
