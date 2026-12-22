@@ -297,14 +297,21 @@ function artFrame(e, t) {
   const A = HART[e.cls],
     a = e._art,
     f = a && A && A.anims[a.id];
-  if (!f) return 0;
+  if (!f) return A ? artLoop(A, e, t) : 0;
   const q = t - a.t,
     k = q < 0 ? -1 : ART_T[f.length].findIndex(end => q < end);
   if (k < 0) {
     e._art = null;
-    return 0;
+    return artLoop(A, e, t);
   }
   return f[k];
+}
+// No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
+function artLoop(A, e, t) {
+  const m = e._mv;
+  if (reduced) return 0;
+  if (A.walk && m && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.dur / 2 ? 0 : 1)];
+  return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
 function artAnim(id) {
   if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
@@ -321,6 +328,12 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
   cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  const rl = c.r ? rageLook() : '';
+  if (rl) {
+    cx.globalAlpha = alpha * 0.12 * +rl.slice(2);
+    cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+    cx.globalAlpha = alpha;
+  }
   if (flash > 0) {
     cx.globalAlpha = alpha * Math.min(1, flash);
     cx.drawImage(c.w, k * fw, 0, fw, fw, -H / 2, -H, H, H);
@@ -421,7 +434,7 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
-  const art = isP && !rageLook() ? heroArt(P.cls) : null;
+  const art = isP ? heroArt(P.cls) : null;
   (art
     ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
     : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
