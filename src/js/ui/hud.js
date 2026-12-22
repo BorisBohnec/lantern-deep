@@ -91,7 +91,7 @@ function showHover() {
     if (a)
       s = a.pet
         ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
-        : `${a.big ? 'Your bone giant' : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.${a.big ? ' Giants cannot merge again.' : ''}`;
+        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.`;
   }
   if (!s && x === P.x && y === P.y)
     s = `You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i] === 2 && canDescend() ? (RUN.bossAlive ? ' The stairs are sealed.' : ' Press Space to descend.') : ''}`;
@@ -289,7 +289,7 @@ function renderUI() {
   $('#heroName').textContent = C.n;
   $('#heroLvl').textContent = `Level ${P.lvl}${RUN.active ? '' : ', run over'}`;
   $('#hpFill').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
-  $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health`;
+  $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health${P.mail ? ` +${P.mail.hp} bone` : ''}`;
   $('#xpFill').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#xpTxt').textContent = `${P.xp} / ${need(P.lvl)} XP`;
   {
@@ -398,6 +398,8 @@ function renderUI() {
     );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
+  if (P.mail)
+    st.push(`<span class="tag gold">Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack</span>`);
   if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);
@@ -424,12 +426,8 @@ function renderUI() {
     for (const c of RUN.petCorpses || [])
       st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
   } else if (RUN.allies && RUN.allies.length) {
-    const g = RUN.allies.filter(a => a.big).length,
-      n = RUN.allies.length - g;
-    for (const a of RUN.allies)
-      if (a.champ && a.fury > RUN.turn) st.push(`<span class="tag">Bone fury ${a.fury - RUN.turn}</span>`);
+    const n = RUN.allies.length;
     if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
-    if (g) st.push(`<span class="tag">${g} bone giant${g > 1 ? 's' : ''}</span>`);
   }
   if (P.perks.regen)
     st.push(
@@ -482,7 +480,7 @@ function renderMobile() {
     src = icon(P.cls);
   if (mp.getAttribute('src') !== src) mp.src = src;
   $('#mhpF').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
-  $('#mhpT').textContent = `${Math.max(0, P.hp)} / ${P.mhp}`;
+  $('#mhpT').textContent = `${Math.max(0, P.hp)} / ${P.mhp}${P.mail ? ` +${P.mail.hp}` : ''}`;
   $('#mxpF').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#mgdF').style.width = clamp((100 * (P.guard || 0)) / guardCap(), 0, 100) + '%';
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());

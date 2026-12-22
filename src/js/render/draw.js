@@ -421,6 +421,9 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
+  // Bone armour: the undead you wear looms pale around you.
+  if (isP && P.mail)
+    spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
   const art = isP && !rageLook() ? heroArt(P.cls) : null;
   (art
     ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
@@ -624,16 +627,7 @@ function entAlly(a, t) {
   cx.stroke();
   const ssc = shr ? 0.72 : 1;
   if (a.src && !a.pet) spr(a.src, px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
-  else
-    spr(
-      a.t || 'thrall',
-      px,
-      py - (a.big && !shr ? TS * 0.15 : 0),
-      a.face < 0,
-      1,
-      a.big ? Math.max(0.2, fl * 0.85) : fl * 0.85,
-      (a.big ? 1.35 : a.kind === 'troll' ? 1.1 : 1) * ssc
-    );
+  else spr(a.t || 'thrall', px, py, a.face < 0, 1, fl * 0.85, (a.kind === 'troll' ? 1.1 : 1) * ssc);
   if (a.hp < a.mhp) {
     const w = TS * 0.8,
       h = Math.max(2, Math.round(TS * 0.09)),

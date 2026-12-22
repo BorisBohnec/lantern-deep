@@ -760,7 +760,7 @@ const FEATS = [
     u: 'ab:deton',
     p: { k: 'undead', n: 6, cls: 'necro' }
   },
-  { id: 'tyr_necro', n: 'Ashes to ashes', d: 'Defeat the Forge Tyrant as the Necromancer.', u: 'ab:dmark' },
+  { id: 'tyr_necro', n: 'Ashes to ashes', d: 'Defeat the Forge Tyrant as the Necromancer.', u: 'ab:bonearm' },
   {
     id: 'tame3',
     n: 'Menagerie',

@@ -152,6 +152,9 @@ Rules for state:
 - Death mark (8.6, no health cost since 8.7): `m.dmark` (turn it ends) and `m.foc`. Undead deal `dmarkMul(m)` (1.2x, Reaper 1.5x) in
   `allyBite` and `champShoot`; in `allyAct` a thrall heading for a marked focus foe takes a second step
   (no second attack). A marked foe no longer rises; bosses can be marked.
+- Bone armour (9.5, id `bonearm`): `P.mail` = { hp, mhp, atk, src }, sized by `mailOf` in `world/companions.js`. `hurtP` takes
+  hits from it first (not 'dot' damage), `atkP` adds its attack. It is not health: nothing may heal it, and wearing a
+  thrall must not count as its death (`allyDies` heals 3).
 - Minibosses (8.8, `combat/miniboss.js`): MON flag `mini` (warden, spore, tyrant). `miniAct` runs a
   cycle of patterns from `MINI_PAT` (`MINI_CYCLE` per boss); each pattern marks tiles with `mwarn`
   (delay 0 lands after your next move, 1 after two) and returns the rest before the next. Every

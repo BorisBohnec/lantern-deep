@@ -166,6 +166,7 @@ function defP() {
 }
 function atkP() {
   let a = P.atk + P.weapon;
+  if (P.mail) a += P.mail.atk;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
   if (hasR('dragon')) a += 5;

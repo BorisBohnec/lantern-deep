@@ -11,7 +11,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt)) * furyDmg(a);
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -21,10 +21,6 @@ function allyBite(a, tgt, mult) {
   dmgFrom = a;
   damageMon(tgt, d, false, 'ally');
   dmgFrom = null;
-  if (tgt.dead && a.big && P.perks.colossus && a.hp < a.mhp) {
-    a.hp = Math.min(a.mhp, a.hp + 3);
-    addFloat(a.x, a.y, '+3', '#5be0b1');
-  }
   if (tgt.dead && MB.thief) {
     const gg = 5 + RUN.floor;
     P.gold += gg;
@@ -282,15 +278,6 @@ function allyTurn() {
   }
   for (const a of RUN.allies || []) {
     if (a.dead || !RUN.active) continue;
-    if (a.exp && !a.pet && RUN.turn >= a.exp) {
-      a.dead = 1;
-      addBurst(a.x, a.y, '#d8e4ff', 8);
-      if (!RUN.crumbleTold) {
-        RUN.crumbleTold = 1;
-        log('Your oldest thralls crumble to dust. A horde does not last.', 'info');
-      }
-      continue;
-    }
     a.en = (a.en || 0) + (a.sp || 100);
     let n = 0;
     while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
@@ -304,7 +291,7 @@ function allyTurn() {
 function hurtAlly(a, d) {
   if (a.dead) return;
   a.hitT = RUN.turn;
-  d = furyTake(a, Math.max(1, Math.round(d)));
+  d = Math.max(1, Math.round(d));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -313,7 +300,7 @@ function hurtAlly(a, d) {
 function hitAlly(m, a) {
   bump(m, a.x - m.x, a.y - m.y);
   a.hitT = RUN.turn;
-  const d = furyTake(a, Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0)));
+  const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
