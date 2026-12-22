@@ -9,6 +9,8 @@ function endTurn() {
   monPhase = true;
   // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
   if (fxCur > now()) beat(FXC.reply);
+  // A slime comes apart before anyone answers.
+  if (fxSplit > fxT()) beat(fxSplit - fxT());
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {

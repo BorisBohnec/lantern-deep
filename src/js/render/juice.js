@@ -12,6 +12,8 @@
    afterimages, shatters). Walking, lunges and the camera are the same for everyone. */
 const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700, quick: 260 };
 let fxCur = 0,
+  // When the last slime to split has come apart: the foes' replies wait for it (endTurn).
+  fxSplit = 0,
   fxFrom = null;
 function fxT() {
   const n = now();
@@ -29,6 +31,7 @@ let fxQuick = 0,
   fxLastR = 0;
 function fxStart() {
   fxCur = now();
+  fxSplit = 0;
   vStops.length = 0;
   vFast = 1;
   const r = performance.now();
@@ -51,7 +54,7 @@ function fxClear() {
     FX[k] = [];
   FX.kick = null;
   vStops.length = 0;
-  fxCur = 0;
+  fxCur = fxSplit = 0;
   fxFrom = null;
   camX = camY = null;
   if (P) P._dx = P._mv = undefined;
@@ -158,16 +161,17 @@ function shatter(m) {
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT(),
     t0 = now();
-  const art = HART[m.t] && heroArt(m.t),
+  const fig = artName(m),
+    art = HART[fig] && heroArt(fig),
     k = art ? artFrame(m, t0) : 0;
   FX.dead.push({
     e: m,
-    n: m.t,
+    n: fig,
     k,
     x: m.x,
     y: m.y,
     f: m.face < 0 ? 1 : 0,
-    sc: figSc(m.t, sc),
+    sc: figSc(fig, sc),
     t0,
     t,
     lift: sc > 1.2 && !art ? 0.18 : 0
@@ -188,11 +192,11 @@ function shatter(m) {
       life: 420 + RC() * 420,
       s
     });
-  const px = art && artPixels(m.t, k);
+  const px = art && artPixels(fig, k);
   if (px) {
     // Every other pixel each way is a piece two pixels wide, thinned out to about 70 (160 for a boss).
-    const n = HART[m.t].fw,
-      one = (HART[m.t].size * figSc(m.t, sc)) / n,
+    const n = HART[fig].fw,
+      one = (HART[fig].size * figSc(fig, sc)) / n,
       at = [];
     for (let j = 0; j < n; j += 2)
       for (let i = 0; i < n; i += 2) if (px[(j * n + i) * 4 + 3]) at.push([i, j]);

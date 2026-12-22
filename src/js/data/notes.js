@@ -12,7 +12,8 @@ const NOTES = [
       'The <b>Beast tamer has a new look</b>: a bearded houndmaster with a fur collar, a green cloak and leather armour. The spear stays.',
       '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.',
       '<b>You can see what a monster suffers from</b>: flames, poison bubbles, a block of ice, a net or web, the jaws of your snare, stars when stunned, violet wisps when cursed, drifting Zs when asleep. When several apply at once, small icons above its health bar list them. Fire and poison show on your hero too.',
-      '<b>Marks, Death mark, enraged, eating, cowering and searching</b> each have their own icon above the monster, and hovering over it names everything that affects it.'
+      '<b>Marks, Death mark, enraged, eating, cowering and searching</b> each have their own icon above the monster, and hovering over it names everything that affects it.',
+      '<b>Slimes split properly</b>: a slime you hit stretches toward the free tile, tears in two, and the new half drops off and lands. The halves are smaller each time. Before, the new slime just popped out.'
     ]
   },
   {
