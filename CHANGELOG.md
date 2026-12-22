@@ -6,6 +6,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Altars show the relic they offer**, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.
 - **Corpses the Necromancer can raise** glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.
+- **Critical hits have their own attack** for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.
 - **C closes what C opened**: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.
 
 ## Version 9.7: Straight Lines
