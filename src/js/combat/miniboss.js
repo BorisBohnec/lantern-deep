@@ -21,6 +21,8 @@ const WSK = {
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
+  // Share of the Riposte bar a break fills (9.4, was all of it).
+  stagRip: () => TUNE('stagRip') ?? 0.5,
   // Knight: turns Shield bash leaves a miniboss exposed.
   bashT: () => TUNE('bashT') ?? 1
 };
@@ -60,7 +62,7 @@ function miniGuard(m, d, kind) {
 }
 const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
 // Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
-// Riposte meter fills, so your next blow lands as a Riposte.
+// Riposte meter fills by half (stagRip).
 function miniStagger(m, n) {
   if (!(n > 0) || m.dead || m.stun > 0) return;
   m.stag = (m.stag || 0) + n;
@@ -80,7 +82,7 @@ function miniStagger(m, n) {
   addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
   snd('stun', m.x, m.y);
   log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
-  // Your Riposte fills once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
+  // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
 }
 // Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
@@ -94,7 +96,7 @@ function miniTick(m) {
   if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
-    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip(), 1);
   }
 }
 function miniInit(m) {

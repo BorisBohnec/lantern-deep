@@ -302,7 +302,7 @@ function renderUI() {
     gb.title =
       g >= cap
         ? `Riposte ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
-        : `Riposte meter ${g} / ${cap}. Damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
+        : `Riposte meter ${g} / ${cap}. Half the damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
     // Berserker: rage as its own bar.
     const rb = $('#rageBar'),

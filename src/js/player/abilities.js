@@ -1182,7 +1182,8 @@ function cast(id, t) {
     );
     return true;
   }
-  // Frost step (9.2, id 'mshield').
+  // Frost step (9.2, id 'mshield'). 9.4: the full freeze works once on each foe (m.frz), then 1 turn,
+  // so one foe cannot be kited forever.
   if (id === 'mshield') {
     if (!t || occupied(t.x, t.y)) return false;
     const from = { x: P.x, y: P.y },
@@ -1203,11 +1204,12 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, n)
+        stunMon(m, m.frz ? 1 : n)
       ) {
         k++;
         m.awake = 1;
-        addFloat(m.x, m.y, 'frozen', '#a8f0ff');
+        addFloat(m.x, m.y, m.frz ? 'chilled' : 'frozen', '#a8f0ff');
+        m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
     pickup();

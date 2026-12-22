@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '9.4',
+    t: 'Thin Ice',
+    l: [
+      '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.',
+      '<b>The Riposte bar fills half as fast</b>: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.',
+      '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.'
+    ]
+  },
+  {
     v: '9.3',
     t: 'Fair Sight',
     l: [

@@ -219,7 +219,7 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Bosses freeze for 1 turn.',
+    x: 'A foe you have frozen before freezes for 1 turn only. So do bosses.',
     cd: 10,
     tg: 'tile',
     r: 3
@@ -1146,6 +1146,7 @@ const PERKS = [
     ab: 'mshield',
     n: 'Deep freeze',
     d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
+    x: 'A foe you have frozen before still freezes for 1 turn only.',
     max: 1
   },
   {
