@@ -9,6 +9,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Critical hits have their own attack** for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.
 - The **Beast tamer has a new look**: a bearded houndmaster with a fur collar, a green cloak and leather armour. The spear stays.
 - **C closes what C opened**: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.
+- **You can see what a monster suffers from**: flames, poison bubbles, a block of ice, a net or web, the jaws of your snare, stars when stunned, violet wisps when cursed, drifting Zs when asleep. When several apply at once, small icons above its health bar list them. Fire and poison show on your hero too.
+- **Marks, Death mark, enraged, eating, cowering and searching** each have their own icon above the monster, and hovering over it names everything that affects it.
 
 ## Version 9.7: Straight Lines
 
