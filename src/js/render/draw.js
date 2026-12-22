@@ -297,6 +297,8 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot, k) {
 // ART_T holds when each frame ends (ms), by how many frames the animation has. With 4, the action frame
 // starts just as the lunge lands (FXC.lunge).
 const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280, 370, 460] };
+// A crit's blow is held longer. It lands at the same moment as any other.
+const CRIT_T = [60, 240, 380, 540];
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
 const artName = e => (e === P ? P.cls : e.src && !e.pet ? e.src : e.t || 'thrall');
 function artFrame(e, t) {

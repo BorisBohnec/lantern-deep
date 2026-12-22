@@ -829,6 +829,7 @@ function attackMon(m, dx, dy) {
     const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
     if (ven) m.psn = 1;
     const crit = back || ven || R() < critP();
+    if (crit) artAnim('crit', CRIT_T);
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);

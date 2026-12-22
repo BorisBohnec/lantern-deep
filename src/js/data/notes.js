@@ -3,7 +3,8 @@ const NOTES = [
     v: '9.8',
     t: 'Clear Signs',
     l: [
-      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.'
+      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.',
+      '<b>Critical hits have their own attack</b> for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.'
     ]
   },
   {
