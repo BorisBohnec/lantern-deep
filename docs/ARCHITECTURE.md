@@ -273,6 +273,8 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
   `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
   `blinkTo` moves a blinking figure when the timeline gets there.
+- **The hero's dodge (9.9).** `dodgeAnim(m)` plays `dodge` as m's blow lands, turned to m (`_art.face`, looks only).
+  Several can wait in one turn, chained by `prev`; `artOn(e, t)` finds the one playing now.
 - **Splitting slimes (9.8).** `splitFx(m, c)` plays the tear after the rules have made the new slime `c`. `c` stays
   hidden (`budding`) until it comes loose; `slimeArt` picks the smaller strips `slime1` and `slime2` by `gen`.
 - **Status effects (9.8, `render/status.js`).** `statusOf(e, t)` reads what a figure suffers from; `statusBack` and

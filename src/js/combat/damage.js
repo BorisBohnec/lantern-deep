@@ -443,11 +443,8 @@ function damageMon(m, d, crit, kind) {
           ? '#bcd6ff'
           : '#f2e7d4';
   addFloat(m.x, m.y, crit ? d + '!' : String(d), col, crit ? 1.5 : d >= m.mhp * 0.3 ? 1.2 : 1);
-  // A melee crit's number stands higher, clear of the blow.
-  if (crit && kind === 'melee') {
-    const f = FX.float[FX.float.length - 1];
-    if (f && f.x === m.x && f.y0 === m.y) f.y -= 0.65;
-  }
+  // A melee crit's number stands clear of the blow.
+  if (crit && kind === 'melee') liftFloat(m.x, m.y, 0.65);
   impactFx(m, d, crit, kind, col);
   if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(2 * relN('bloodgem'));
   if (m.hp <= 0) {
@@ -900,6 +897,15 @@ function attackMon(m, dx, dy) {
         damageMon(o, Math.max(1, Math.ceil(last * 0.25 * P.perks.cleave)), false, 'melee');
       });
 }
+// Raises the word or number just put over a tile, clear of a move that shows there.
+function liftFloat(x, y, up) {
+  const f = FX.float[FX.float.length - 1];
+  if (f && f.x === x && f.y0 === y) f.y -= up;
+}
+function dodgeFloat() {
+  addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+  liftFloat(P.x, P.y, 0.6);
+}
 function hitP(m) {
   const B = MON[m.t],
     af = m.afx || [];
@@ -910,8 +916,9 @@ function hitP(m) {
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
     hitStopsWalk();
+    dodgeAnim(m);
     snd('dodge', m.x, m.y);
-    addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    dodgeFloat();
     addGuard(raw);
     return;
   }
@@ -1056,8 +1063,9 @@ function shootP(m, kind) {
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
     hitStopsWalk();
+    dodgeAnim(m);
     snd('dodge');
-    addFloat(P.x, P.y, 'dodge', '#c9bcc4');
+    dodgeFloat();
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
     addGuard(raw);
     return;

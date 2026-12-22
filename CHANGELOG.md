@@ -8,6 +8,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Thorn crown** costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.
 - **Cursed crown** gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.
 - **Starving sigil**: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.
+- **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
 
 ## Version 9.8: Clear Signs
 
