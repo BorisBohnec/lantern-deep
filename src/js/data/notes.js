@@ -5,7 +5,18 @@ const NOTES = [
     l: [
       '<b>Minibosses have their own rooms</b>: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.',
       '<b>Bosses no longer expose themselves</b> after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.',
-      'Only <b>damage</b> fills a boss stagger bar now. Damage the Knight blocks no longer does.'
+      'Only <b>damage</b> fills a boss stagger bar now. Damage the Knight blocks no longer does.',
+      '<b>Battle cry</b> no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.',
+      '<b>Bloodlust</b> now also ends after 8 turns, used up or not.',
+      '<b>Feed is gone.</b> With the Bone champion path, Bone merge becomes <b>Bone fury</b>: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.',
+      '<b>Corpses no longer replace each other</b>: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.',
+      '<b>Iron stance is now Brace</b>: block 75% of all enemy damage for a turn, and your next attack deals that much more. You glow gold while the damage is stored.',
+      '<b>Mana shield is now Frost step</b>: blink 3 tiles and freeze every foe that was next to you.',
+      "<b>Poison sets up a stab</b>: the Rogue's first melee hit on a poisoned foe always crits.",
+      '<b>Sacrifice collects trophies</b>: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.',
+      '<b>Trolls can no longer be tamed.</b> Puffcaps can: they poison whole groups.',
+      '<b>Snare</b>: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.',
+      '<b>Luck helps you dodge</b>: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.'
     ]
   },
   {

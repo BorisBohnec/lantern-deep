@@ -75,15 +75,6 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
-  if (id === 'stance' && P.stance) {
-    P.stance = 0;
-    P.cds[slot] = 3;
-    log('You drop your iron stance.', 'info');
-    addFloat(P.x, P.y, 'stance off', '#c9bcc4');
-    saveRun();
-    renderUI();
-    return;
-  }
   if (id === 'coin' && P.gold < 1) {
     say('You have no gold to throw.');
     return;
@@ -177,7 +168,7 @@ function finishCast(slot, id) {
   freeCast = false;
   const rf = castRefund;
   castRefund = false;
-  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.15 * relN('echo');
+  const echo = !rf && hasR('echo') && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
     log(`The echo stone hums: ${A.n} is ready again.`, 'good');
@@ -186,7 +177,6 @@ function finishCast(slot, id) {
     id === 'step' ||
     id === 'hook' ||
     id === 'snare' ||
-    id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -201,14 +191,14 @@ function finishCast(slot, id) {
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
 }
+// A trophy is the same for every beast, plus its kind's gift: it never scales with the beast's stats.
 function sacGain(a) {
   const e = ESS[a.kind] || ESS.wolf,
-    pw = (a.tr || []).length + upsN(a) + (a.gear || []).length,
-    pc = Math.min(0.35, 0.1 + 0.02 * pw) * (P.perks.bond ? 2 : 1);
+    k = P.perks.bond ? 2 : 1;
   return {
-    hp: Math.max(2, Math.round(a.mhp * pc)) + (e.st.hp || 0),
-    atk: Math.round(a.atk * pc) + (e.st.atk || 0),
-    def: Math.floor((a.def || 0) / 3) + (e.st.def || 0),
+    hp: TROPHY.hp * k + (e.st.hp || 0),
+    atk: TROPHY.atk * k + (e.st.atk || 0),
+    def: e.st.def || 0,
     crit: e.st.crit || 0,
     dodge: e.st.dodge || 0
   };
@@ -254,14 +244,14 @@ function sacrifice(a) {
   ringIn(P.x, P.y, '#e5414f', 1.6, { w: 0.14, dur: 340 });
   ring(P.x, P.y, '#e5414f', 1.4, { gnd: 1, dur: 500 });
   motes(P.x, P.y, '#ff6b6b', 14);
-  addFloat(P.x, P.y, 'essence', '#e5414f', 1.3);
+  addFloat(P.x, P.y, 'trophy', '#e5414f', 1.3);
   banner(
-    'ESSENCE: ' + e.n.toUpperCase(),
+    'TROPHY: ' + e.n.toUpperCase(),
     `Your ${petN(a)} is part of you now: ${gainTxt(G)}, and ${e.gift}.`,
     '#e5414f'
   );
   log(
-    `You absorb your ${petN(a)}: ${gainTxt(G)}, and ${e.gift}. Your second ability is now ${e.n}${old && ESS[old] ? ` (replacing ${ESS[old].n})` : ''}. No ${petN(a)} will follow you again this run.`,
+    `You take your ${petN(a)}'s heart as a trophy: ${gainTxt(G)}, and ${e.gift}. Your second ability is now ${e.n}${old && ESS[old] ? ` (replacing ${ESS[old].n})` : ''}. No ${petN(a)} will follow you again this run.`,
     'good'
   );
   P.cds = P.cds || [0, 0];
@@ -329,6 +319,21 @@ function essCast(k, t, g) {
     P.acid = 6;
     addBurst(P.x, P.y, '#a8e070', 12);
     log('Acid coats your weapon for 6 turns.', 'good');
+    return true;
+  }
+  if (k === 'puffcap') {
+    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) <= 2 && o.st !== 'statue');
+    if (!adj.length) {
+      say('No foe within 2 tiles to poison.');
+      return false;
+    }
+    for (const o of adj) {
+      o.poison = Math.max(o.poison || 0, 4);
+      o.awake = 1;
+      addBurst(o.x, o.y, '#7ee06a', 8);
+    }
+    ring(P.x, P.y, '#7ee06a', 2.4, { w: 0.16, dur: 420 });
+    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
     return true;
   }
   if (k === 'troll') {
@@ -483,11 +488,13 @@ function hookSpot(m) {
     }
   return best;
 }
+// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
+const SNARE_T = 10;
 function snareCheck(m) {
   const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
   if (i < 0) return;
   RUN.snares.splice(i, 1);
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 3.5 : 2.5)) * dmgMul(m)));
+  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1 : 0.5)) * dmgMul(m)));
   addBurst(m.x, m.y, '#c9bcc4', 12);
   if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
   damageMon(m, d, false, 'ability');
@@ -772,6 +779,11 @@ function defaultTarget(id, vt) {
       }
     }
     return best;
+  }
+  // Frost step is an escape: aim away from the foes.
+  if (id === 'mshield') {
+    const gap = i => Math.min(...foes.map(m => man(xy(i), m)));
+    return vt.reduce((a, b) => (gap(b) > gap(a) ? b : a));
   }
   if (A.tg === 'tile') {
     let best = vt[0],
@@ -1170,26 +1182,48 @@ function cast(id, t) {
     );
     return true;
   }
+  // Frost step (9.2, id 'mshield').
   if (id === 'mshield') {
-    const cost = Math.max(1, Math.round(P.mhp * 0.1));
-    if (P.hp <= cost) {
-      say(`Mana shield costs ${cost} health, and you only have ${P.hp}.`);
-      return false;
-    }
-    P.hp -= cost;
-    addFloat(P.x, P.y, '-' + cost, '#ff6b6b');
-    P.ms = P.perks.award ? 6 : 4;
-    P.msB = 0;
-    P.msT = RUN.turn + 12;
-    addBurst(P.x, P.y, '#9fc4ff', 18);
-    ringIn(P.x, P.y, '#9fc4ff', 1.4, { w: 0.12, dur: 320 });
-    ring(P.x, P.y, '#9fc4ff', 0.9, { r0: 0.55, w: 0.06, dur: 520, delay: 240 });
-    motes(P.x, P.y, '#bcd6ff', 10);
-    log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
+    if (!t || occupied(t.x, t.y)) return false;
+    const from = { x: P.x, y: P.y },
+      n = P.perks.award ? 3 : 2;
+    addBurst(P.x, P.y, '#a8f0ff', 20);
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
+    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    P.x = t.x;
+    P.y = t.y;
+    P._dx = P.x;
+    P._dy = P.y;
+    beat(70);
+    ring(from.x, from.y, '#a8f0ff', 1.8, { w: 0.16, dur: 420 });
+    ring(P.x, P.y, '#a8f0ff', 0.9, { gnd: 1 });
+    let k = 0;
+    for (const m of RUN.mons)
+      if (
+        !m.dead &&
+        m.st !== 'statue' &&
+        (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
+        stunMon(m, n)
+      ) {
+        k++;
+        m.awake = 1;
+        addFloat(m.x, m.y, 'frozen', '#a8f0ff');
+        addBurst(m.x, m.y, '#a8f0ff', 8);
+      }
+    pickup();
+    const tr = trapAt(P.x, P.y);
+    if (tr) springTrap(tr);
+    log(
+      k ? `You step away and freeze ${k} foe${k > 1 ? 's' : ''}.` : 'You step away in a swirl of frost.',
+      'good'
+    );
     return true;
   }
+  // Brace (9.2, id 'stance'): covers the foes' next turn; hurtP stores what it blocks in P.brp and
+  // damageMon spends it on your next hit. Bracing again starts from zero.
   if (id === 'stance') {
-    P.stance = 1;
+    P.brT = RUN.turn + 1;
+    P.brp = 0;
     addBurst(P.x, P.y, '#c9bcc4', 14);
     bump(P, 0, 1);
     beat(FXC.lunge);
@@ -1197,7 +1231,7 @@ function cast(id, t) {
     hitStop(60);
     ring(P.x, P.y, '#c9ccd6', 1.5, { gnd: 1, w: 0.14, dur: 380 });
     ringIn(P.x, P.y, '#c9ccd6', 1.2);
-    log('You plant your feet and raise your shield: iron stance. Use it again to drop it.', 'good');
+    log('You brace behind your shield.', 'good');
     return true;
   }
   if (id === 'hook') {
@@ -1299,14 +1333,11 @@ function cast(id, t) {
   }
   if (id === 'snare') {
     RUN.snares = RUN.snares || [];
-    if (RUN.snares.length >= 3) {
-      RUN.snares.shift();
-      log('Your oldest snare comes loose.', 'info');
-    }
-    RUN.snares.push({ x: t.x, y: t.y });
+    if (RUN.snares.length) log('Your old snare comes loose.', 'info');
+    RUN.snares = [{ x: t.x, y: t.y, t: RUN.turn + SNARE_T }];
     addBurst(t.x, t.y, '#c9bcc4', 6);
     ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log('You hide a snare. The first foe to step on it is caught.', 'good');
+    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
     return true;
   }
   if (id === 'cry') {
@@ -1337,9 +1368,12 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     P.cry = RUN.turn + 9;
-    P.rage = rageCap();
+    P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
-    healP(Math.round(P.mhp * 0.05));
+    // Health is never farmable: each foe heals you once in its life, and summoned foes never do.
+    const fresh = tg.filter(m => !m.cried && !m.sum);
+    for (const m of fresh) m.cried = 1;
+    if (fresh.length) healP(Math.round(P.mhp * 0.03 * fresh.length));
     shake(8);
     for (let k = 0; k < 20; k++) {
       const a2 = (k / 20) * 6.28;
@@ -1355,21 +1389,23 @@ function cast(id, t) {
       });
     }
     log(
-      tg.length
-        ? `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!`
-        : 'Your battle cry echoes off empty walls.',
+      `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!${fresh.length ? '' : ' They have heard it before: no healing.'}`,
       'good'
     );
     return true;
   }
   if (id === 'blust') {
     P.blust = P.perks.redthirst ? 9 : 6;
+    P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
     addBurst(P.x, P.y, '#e5414f', 18);
     ringIn(P.x, P.y, '#e5414f', 1.5, { w: 0.14, dur: 320 });
     ring(P.x, P.y, '#e5414f', 1.1, { gnd: 1, dur: 420 });
     motes(P.x, P.y, '#ff6b6b', 12);
     hitStop(60);
-    log(`Bloodlust! Your next ${P.blust} hits heal you. No resting until it is done.`, 'good');
+    log(
+      `Bloodlust! For ${P.blustT - RUN.turn} turns your next ${P.blust} hits heal you. No resting until it is done.`,
+      'good'
+    );
     return true;
   }
   if (id === 'deton') {
@@ -1619,36 +1655,19 @@ function cast(id, t) {
     );
     return true;
   }
+  // 9.2: replaces Feed, which grew the champion for good.
   if (id === 'merge' && P.sub === 'champion') {
     const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
     if (!ch) {
-      say('You have no champion to feed. Raise one first.');
+      say('You have no champion. Raise one first.');
       return false;
     }
-    const cs = (RUN.corpses || []).filter(c => cheb(c, ch) <= 3),
-      step = P.perks.colossus ? 2 : 1;
-    if (cs.length) {
-      for (const c of cs) {
-        RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-        FX.proj.push({ x0: c.x, y0: c.y, x1: ch.x, y1: ch.y, t: fxT(), dur: 240, c: '#d8e4ff' });
-      }
-      beat(240);
-      ring(ch.x, ch.y, '#d8e4ff', 1.3, { w: 0.14 });
-      motes(ch.x, ch.y, '#d8e4ff', 10);
-      feedChamp(ch, cs.length * 0.1 * step);
-      log(
-        `Your champion devours ${cs.length} corpse${cs.length > 1 ? 's' : ''} and grows: ${ch.mhp} health, attack ${ch.atk}.`,
-        'good'
-      );
-    } else {
-      if ((P.charges || 0) < 1) {
-        say('No corpse within 3 tiles of your champion, and no bone charge to feed it.');
-        return false;
-      }
-      P.charges--;
-      feedChamp(ch, 0.05 * step);
-      log('Your champion gnaws on a bone charge and grows a little.', 'good');
-    }
+    ch.fury = RUN.turn + FURY_T;
+    zapFx(P.x, P.y, ch.x, ch.y, 'rgba(168,224,112,.5)', 160);
+    ring(ch.x, ch.y, '#a8e070', 1.3, { w: 0.14 });
+    motes(ch.x, ch.y, '#a8e070', 10);
+    addFloat(ch.x, ch.y, 'fury', '#a8e070');
+    log(`Your champion rages: +50% damage for ${FURY_T} turns.`, 'good');
     return true;
   }
   if (id === 'merge') {
@@ -1843,7 +1862,7 @@ function cast(id, t) {
       `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear ? ` It carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`,
       'good'
     );
-    if (m.t === 'troll') feat('bigfriend');
+    if (m.t === 'puffcap') feat('bigfriend');
     RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
     tallySet('tame', RUN.tamed.length);
     return true;

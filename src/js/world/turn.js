@@ -1,26 +1,5 @@
-// One turn of the world after your action. In Iron stance foes get a bonus turn after every turn
-// you take; on it your cooldowns, stuns and Guard countdown hold, so they still last in your turns.
+// One turn of the world after your action.
 function endTurn() {
-  const st = RUN.active && P.stance && !RUN.extraT;
-  worldTurn();
-  if (!st || !P.stance || !RUN.active || P.dead) return;
-  for (const w of RUN.warn) w.t++;
-  for (const m of RUN.mons)
-    if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
-      addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
-  addBurst(P.x, P.y, '#8a8494', 6);
-  if (!RUN.stanceTold) {
-    RUN.stanceTold = 1;
-    log('In iron stance, foes get 2 turns for every turn you take.', 'info');
-  }
-  RUN.extraT = 1;
-  try {
-    worldTurn();
-  } finally {
-    RUN.extraT = 0;
-  }
-}
-function worldTurn() {
   hideTip();
   if (!RUN.active) {
     renderUI();
@@ -166,18 +145,15 @@ function worldTurn() {
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
   // The Riposte meter (Guard) holds while you fight or see an awake foe, and for guardIdle() turns
-  // after; then it drains 1 a turn. A full meter never drains. Iron stance's bonus turns
-  // (RUN.extraT) count neither this nor your cooldowns.
-  if (!RUN.extraT) {
-    if (
-      (P.fightT ?? -9) >= RUN.turn - 1 ||
-      RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
-    )
-      P.gIdle = 0;
-    else P.gIdle = (P.gIdle | 0) + 1;
-    if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
-      P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
-  }
+  // after; then it drains 1 a turn. A full meter never drains.
+  if (
+    (P.fightT ?? -9) >= RUN.turn - 1 ||
+    RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+  )
+    P.gIdle = 0;
+  else P.gIdle = (P.gIdle | 0) + 1;
+  if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
+    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   P.cds = P.cds || [0, 0];
   // Execute's refund (8.8) is held for 6 turns; unused, Execute goes on its normal cooldown.
   if (P.exHold && RUN.turn > P.exHold) {
@@ -189,20 +165,17 @@ function worldTurn() {
       log("Execute's second wind passes. It goes on cooldown.", 'info');
     }
   }
-  if (!RUN.extraT) {
-    for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
-    if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
-  }
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
   }
-  if (P.ms > 0 && RUN.turn > (P.msT || 0)) {
-    P.ms = 0;
-    log('Your mana shield fades.', 'info');
-  }
   if (P.cry && RUN.turn === P.cry) {
     log('Your battle cry fades.', 'info');
+  }
+  if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
+    P.blust = 0;
+    log('Your bloodlust ebbs.', 'info');
   }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
@@ -282,13 +255,12 @@ function worldTurn() {
     if (m.dead) continue;
     // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
     // turns and stays stunned through your next n turns.
-    if (m.stun > 0 && !RUN.extraT) {
+    if (m.stun > 0) {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
     if (isMini(m)) miniTick(m);
-    if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
-      sleepTick(m);
+    if (!m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena') sleepTick(m);
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -317,6 +289,7 @@ function worldTurn() {
     }
     if (m.poison > 0) {
       m.poison--;
+      if (!m.poison) m.psn = 0;
       damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
       if (m.dead || !RUN.active) continue;
     }
@@ -382,6 +355,10 @@ function worldTurn() {
       if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
+  }
+  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
+    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
+    log('Your snare falls apart.', 'info');
   }
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
@@ -653,10 +630,12 @@ function monTrap(m) {
   }
   damageMon(m, d, false, 'blast');
 }
+const blustLeft = () => Math.max(1, (P.blustT | 0) - RUN.turn + 1);
 function waitOrDescend() {
   if (!RUN || !RUN.active || P.dead || modal || aim) return;
   if (P.blust > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`Bloodlust will not let you rest: ${P.blust} more hit${P.blust > 1 ? 's' : ''} first.`);
+    const n = blustLeft();
+    say(`Bloodlust will not let you rest for ${n} more turn${n > 1 ? 's' : ''}.`);
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {

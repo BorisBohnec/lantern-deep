@@ -181,12 +181,12 @@ function abState(slot) {
     A = ABIL[id],
     cd = (P.cds || [0, 0])[slot] || 0,
     T = RUN.turn;
-  if (id === 'stance' && P.stance)
+  if (id === 'stance' && P.brp > 0)
     return {
-      txt: 'Active. Use it again to drop it (no time taken).',
-      short: 'Active',
-      fill: 100,
-      ready: true
+      txt: `Stored: your next attack deals +${bracePow()}${cd ? `. Ready in ${cd}` : ''}`,
+      short: `+${bracePow()}`,
+      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : 100,
+      ready: !cd
     };
   if (id === 'bash' && P.sub === 'exec' && P.exHold && !cd && P.exHold >= T)
     return {
@@ -195,17 +195,10 @@ function abState(slot) {
       fill: 100,
       ready: true
     };
-  if (id === 'mshield' && P.ms > 0 && T <= (P.msT || 0))
-    return {
-      txt: `Active: soaks ${P.ms} more hit${P.ms > 1 ? 's' : ''}`,
-      short: `${P.ms} hits`,
-      fill: 100,
-      ready: false
-    };
   if (id === 'blust' && P.blust > 0)
     return {
-      txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you`,
-      short: `${P.blust} hits`,
+      txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you, ${blustLeft()} turn${blustLeft() > 1 ? 's' : ''} left`,
+      short: `${blustLeft()} turn${blustLeft() > 1 ? 's' : ''}`,
       fill: 100,
       ready: false
     };
@@ -334,7 +327,11 @@ function renderUI() {
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
   stats.push(['Gold', P.gold, 'coin']);
   if (luckN())
-    stats.push(['Luck: anvil odds, bets, relic rarity and +1% critical per point', luckN(), 'shrine']);
+    stats.push([
+      'Luck: anvil odds, bets, relic rarity and +1% critical and dodge per point',
+      luckN(),
+      'shrine'
+    ]);
   $('#stats').innerHTML = stats
     .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
     .join('');
@@ -401,10 +398,7 @@ function renderUI() {
     );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
-  if (P.stance)
-    st.push(
-      `<span class="tag" title="Foes get 2 turns for every turn you take">Iron stance: foes act twice</span>`
-    );
+  if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);
   if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
@@ -423,6 +417,7 @@ function renderUI() {
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
+    for (const q of RUN.snares || []) st.push(`<span class="tag">Snare ${q.t - RUN.turn}</span>`);
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
     for (const q of RUN.petDown || [])
       st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
@@ -431,6 +426,8 @@ function renderUI() {
   } else if (RUN.allies && RUN.allies.length) {
     const g = RUN.allies.filter(a => a.big).length,
       n = RUN.allies.length - g;
+    for (const a of RUN.allies)
+      if (a.champ && a.fury > RUN.turn) st.push(`<span class="tag">Bone fury ${a.fury - RUN.turn}</span>`);
     if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
     if (g) st.push(`<span class="tag">${g} bone giant${g > 1 ? 's' : ''}</span>`);
   }
@@ -557,7 +554,7 @@ function openHero() {
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
-        ? `<h3>Essences</h3>${Object.keys(P.essB)
+        ? `<h3>Trophies</h3>${Object.keys(P.essB)
             .map(k => {
               const g = P.essB[k];
               return `<p class="small"><b>${cap((BEAST[k] || { n: k }).n)}</b>: ${(ESS[k] || ESS.wolf).gift}${P.ess === k ? `; ability ${ESS[k].n}` : ''}${g && typeof g === 'object' ? ` (${gainTxt(g)})` : ''}.</p>`;

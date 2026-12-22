@@ -1130,17 +1130,18 @@ function draw(t, dt) {
   {
     const c0 = ox + (P._dx + 0.5) * TS,
       c1 = oy + (P._dy + 0.5) * TS;
-    if (P.stance) {
-      cx.strokeStyle = 'rgba(201,204,214,.75)';
-      cx.lineWidth = Math.max(2, TS * 0.08);
-      cx.strokeRect(c0 - TS * 0.52, c1 - TS * 0.52, TS * 1.04, TS * 1.04);
-    }
-    if (P.ms > 0 && RUN.turn <= (P.msT || 0)) {
-      cx.strokeStyle = `rgba(159,196,255,${reduced ? 0.7 : 0.5 + 0.3 * Math.sin(t / 200)})`;
-      cx.lineWidth = Math.max(2, TS * 0.07);
-      cx.beginPath();
-      cx.arc(c0, c1, TS * 0.58, 0, 6.3);
-      cx.stroke();
+    // Brace: a gold glow, stronger the more damage your next attack has stored.
+    if (P.brp > 0) {
+      const k = Math.min(1, 0.25 + (0.75 * bracePow()) / Math.max(1, 1.5 * atkP())),
+        r = TS * (0.6 + 0.35 * k),
+        g = cx.createRadialGradient(c0, c1, TS * 0.15, c0, c1, r);
+      g.addColorStop(
+        0,
+        `rgba(255,209,102,${(0.2 + 0.45 * k) * (reduced ? 1 : 0.85 + 0.15 * Math.sin(t / 220))})`
+      );
+      g.addColorStop(1, 'rgba(255,209,102,0)');
+      cx.fillStyle = g;
+      cx.fillRect(c0 - r, c1 - r, 2 * r, 2 * r);
     }
     if (P.blust > 0) {
       cx.strokeStyle = 'rgba(229,65,79,.7)';

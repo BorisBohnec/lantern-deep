@@ -7,6 +7,17 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Minibosses have their own rooms**: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.
 - **Bosses no longer expose themselves** after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.
 - Only **damage** fills a boss stagger bar now. Damage the Knight blocks no longer does.
+- **Battle cry** no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.
+- **Bloodlust** now also ends after 8 turns, used up or not.
+- **Feed is gone.** With the Bone champion path, Bone merge becomes **Bone fury**: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.
+- **Corpses no longer replace each other**: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.
+- **Iron stance is now Brace**: block 75% of all enemy damage for a turn, and your next attack deals that much more. You glow gold while the damage is stored.
+- **Mana shield is now Frost step**: blink 3 tiles and freeze every foe that was next to you.
+- **Poison sets up a stab**: the Rogue's first melee hit on a poisoned foe always crits.
+- **Sacrifice collects trophies**: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.
+- **Trolls can no longer be tamed.** Puffcaps can: they poison whole groups.
+- **Snare**: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.
+- **Luck helps you dodge**: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.
 
 ## Version 9.1: Hand-Drawn Knight
 
