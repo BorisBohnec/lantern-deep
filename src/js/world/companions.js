@@ -488,7 +488,8 @@ function thrallStats(c) {
   };
 }
 function placeAllies() {
-  if (RUN.petDown && RUN.petDown.length) {
+  // A fallen companion is back at once on a new floor, but not in the same floor's miniboss room.
+  if (!RUN.inLair && RUN.petDown && RUN.petDown.length) {
     for (const q of RUN.petDown) q.t = Math.min(q.t, RUN.turn);
   }
   if (!RUN.allies || !RUN.allies.length) return;

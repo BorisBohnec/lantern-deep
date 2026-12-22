@@ -101,7 +101,9 @@ function showHover() {
     else if (tiles[i] === 2)
       s = RUN.bossAlive
         ? 'Stairs down, sealed until the guardian falls.'
-        : 'Stairs down. Stand on them and press Space.';
+        : RUN.lair
+          ? `Stairs down to ${nm({ t: RUN.lair })}. Stand on them and press Space.`
+          : 'Stairs down. Stand on them and press Space.';
     else if (tiles[i] === 4) s = 'Shallow water. It puts out flames.';
     else if (tiles[i] === 6) s = 'Iron bars. They lift once the chamber is clear.';
     else if ((RUN.special || []).some(sp => sp.k === 'lock' && sp.s === 0 && sp.doors.indexOf(i) >= 0))

@@ -34,13 +34,7 @@ function endTurn() {
         }
         const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
         if (msOk(hit.src)) addGuard(hit.d - hd);
-        if (hit.mini) {
-          const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
-          if (bm) knightBlock(bm, hit.d - hd);
-          const br = P.brp | 0;
-          hurtP(hd, hit.src);
-          if (bm) knightBlock(bm, (P.brp | 0) - br);
-        } else hurtP(hd, hit.src);
+        hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
@@ -577,7 +571,9 @@ function act(dx, dy) {
       log(
         RUN.bossAlive
           ? 'The stairs are sealed while their guardian lives.'
-          : 'Stairs lead down. Press Space to descend.',
+          : RUN.lair
+            ? `These stairs lead to ${nm({ t: RUN.lair })}, with no way back up. Press Space when you are ready.`
+            : 'Stairs lead down. Press Space to descend.',
         'info'
       );
   }

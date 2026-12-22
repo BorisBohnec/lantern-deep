@@ -1,8 +1,11 @@
 const NOTES = [
   {
     v: '9.2',
-    t: 'Reined In',
+    t: 'Guardians Below',
     l: [
+      '<b>Minibosses have their own rooms</b>: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.',
+      '<b>Bosses no longer expose themselves</b> after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.',
+      'Only <b>damage</b> fills a boss stagger bar now. Damage the Knight blocks no longer does.',
       '<b>Battle cry</b> no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.',
       '<b>Bloodlust</b> now also ends after 8 turns, used up or not.',
       '<b>Feed is gone.</b> With the Bone champion path, Bone merge becomes <b>Bone fury</b>: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.',
@@ -23,7 +26,7 @@ const NOTES = [
     v: '9.1',
     t: 'Hand-Drawn Knight',
     l: [
-      "<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.",
+      '<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.',
       'The Knight portrait at camp and in the side panel uses the new art too.'
     ]
   },
