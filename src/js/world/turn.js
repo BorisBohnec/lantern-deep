@@ -295,6 +295,7 @@ function endTurn() {
     }
     if (m.poison > 0) {
       m.poison--;
+      m.psT = RUN.turn;
       if (!m.poison) m.psn = 0;
       damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
       if (m.dead || !RUN.active) continue;

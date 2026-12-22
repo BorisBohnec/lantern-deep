@@ -479,9 +479,11 @@ function thrallStats(c) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);
     return { hp, atk: Math.round((1.5 + spP() * 0.4) * m), def: 1 };
   }
+  // Raised trolls are 20% weaker (9.2).
+  const w = c.t === 'troll' ? 0.8 : 1;
   return {
-    hp: Math.round((c.mhp * 0.4 + 5 + 2 * lvE()) * m * b),
-    atk: Math.max(1, Math.round((c.atk * 0.35 + 1 + spP() * 0.3) * m)),
+    hp: Math.round((c.mhp * 0.4 + 5 + 2 * lvE()) * m * b * w),
+    atk: Math.max(1, Math.round((c.atk * 0.35 + 1 + spP() * 0.3) * m * w)),
     def: Math.min(3, Math.round((c.def || 0) * 0.4) + (c.el ? 1 : 0))
   };
 }

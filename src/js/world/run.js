@@ -382,20 +382,22 @@ function subSetup() {
   if (sb === 'horde')
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) a.exp = RUN.turn + (P.perks.legion ? 80 : 50);
   if (sb === 'champion') {
+    // A bone giant is already several thralls in one, so it gets 1.25x instead of 2.5x (9.2).
     const now = a => (a.c && !a.big ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
-      th = (RUN.allies || [])
-        .filter(a => !a.dead && !a.pet)
-        .sort((x, y) => now(y).hp + now(y).atk * 4 - (now(x).hp + now(x).atk * 4));
+      mul = a => (a.big ? 1.25 : 2.5),
+      worth = a => (now(a).hp + now(a).atk * 4) * mul(a),
+      th = (RUN.allies || []).filter(a => !a.dead && !a.pet).sort((x, y) => worth(y) - worth(x));
     th.slice(1).forEach(a => {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 8);
     });
     if (th[0]) {
-      const n0 = now(th[0]);
+      const n0 = now(th[0]),
+        k0 = mul(th[0]);
       th[0].mhp = 0;
       makeChamp(th[0], {
-        mhp: Math.round(n0.hp * 2.5),
-        atk: Math.round(n0.atk * 2.5),
+        mhp: Math.round(n0.hp * k0),
+        atk: Math.round(n0.atk * k0),
         def: (n0.def || 0) + 1
       });
       log('Your strongest thrall becomes your champion. The rest fall to dust.', 'good');

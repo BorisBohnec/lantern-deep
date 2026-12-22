@@ -9,11 +9,16 @@ function canStep(x, y) {
     !blockAt(x, y)
   );
 }
+const poisonStep = () => Math.max(1, Math.round(2 + atkP() * 0.3));
 function moveMon(m, dx, dy) {
   m.x += dx;
   m.y += dy;
   if (dx) m.face = dx < 0 ? -1 : 1;
   if (RUN.traps && RUN.traps.length) monTrap(m);
+  // Rogue (9.2): every step hurts a poisoned foe. psT is the turn its poison last ticked, so the turn
+  // the poison runs out on still counts.
+  if (!m.dead && P.cls === 'rogue' && (m.poison > 0 || m.psT === RUN.turn))
+    damageMon(m, poisonStep(), false, 'poison');
 }
 function stepToward(m) {
   const cur = dist[I(m.x, m.y)];

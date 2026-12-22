@@ -10,7 +10,10 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Corpses no longer replace each other**: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.
 - **Iron stance is now Brace**: block 75% of all enemy damage for a turn, and your next attack deals that much more. You glow gold while the damage is stored.
 - **Mana shield is now Frost step**: blink 3 tiles and freeze every foe that was next to you.
-- **Poison sets up a stab**: the Rogue's first melee hit on a poisoned foe always crits.
+- **Poison sets up a stab**: the Rogue's first melee hit on a poisoned foe always crits, and poisoned foes take damage for every step they walk. Stab, back off, and let them chase you.
+- **Coin shot** gold is gone once thrown. The Heavy purse perk now has 2 ranks, each returning 25%.
+- **Toxic vial**: marked kills no longer brew a vial back, but poison hurts marked foes 1.5x.
+- **Raised trolls are 20% weaker**, and a bone giant that becomes your champion gets 1.25x strength instead of 2.5x.
 - **Sacrifice collects trophies**: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.
 - **Trolls can no longer be tamed.** Puffcaps can: they poison whole groups.
 - **Snare**: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.
