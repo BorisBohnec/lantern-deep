@@ -222,6 +222,7 @@ function beltRoom(k) {
 }
 function beltAdd(k, n) {
   if (k === 'potion') {
+    if (leechFlask(n)) return n;
     const a = Math.max(0, Math.min(n, potCap() - (RUN.pack.potion | 0)));
     RUN.pack.potion = (RUN.pack.potion | 0) + a;
     return a;

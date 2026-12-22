@@ -89,15 +89,25 @@ function useAbility(slot) {
   }
   const cowerOk =
     id === 'tame' && P.cls === 'tamer' && RUN.mons.some(m => m.subdued && !m.dead && man(m, P) === 1);
-  if (P.cds[slot] > 0 && !cowerOk) {
+  // Blood ink pays for an ability that recharges or lacks mana; finishCast takes the health.
+  const cool = P.cds[slot] > 0 && !cowerOk,
+    dry = !!A.ch && (P.charges || 0) < costOf(id),
+    orders = id === 'raise' && (RUN.allies || []).some(a => !a.dead && !a.pet);
+  inkPay = 0;
+  if (hasR('ink') && (cool || dry)) {
+    if (P.hp > inkCost()) {
+      inkPay = inkCost();
+      inkCool = cool;
+    } else if (cool || !orders) {
+      say(`Blood ink wants ${inkCost()} health for ${A.n}, and it never takes your last.`);
+      return;
+    }
+  }
+  if (cool && !inkPay) {
     say(`${A.n} recharges in ${P.cds[slot]} turn${P.cds[slot] > 1 ? 's' : ''}.`);
     return;
   }
-  if (
-    A.ch &&
-    (P.charges || 0) < costOf(id) &&
-    !(id === 'raise' && (RUN.allies || []).some(a => !a.dead && !a.pet))
-  ) {
+  if (dry && !inkPay && !orders) {
     say(
       P.cls === 'necro'
         ? 'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.'
@@ -156,6 +166,8 @@ function useAbility(slot) {
 }
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
 let castArt = null;
+let inkPay = 0,
+  inkCool = false;
 let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
@@ -166,6 +178,14 @@ function finishCast(slot, id) {
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
   if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
+  if (inkPay && (inkCool || !freeCast) && RUN.active && !P.dead) {
+    const h = Math.min(inkPay, P.hp - 1);
+    P.hp -= h;
+    addFloat(P.x, P.y, '-' + h, '#c08cff');
+    addBurst(P.x, P.y, '#b40a3a', 10);
+    log(`You write ${A.n} in blood: ${h} health.`, 'bad');
+  }
+  inkPay = 0;
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
   freeCast = false;
   const rf = castRefund;
@@ -1683,7 +1703,7 @@ function cast(id, t) {
       return true;
     }
     if (occupied(c.x, c.y)) return false;
-    if ((P.charges || 0) < 1) {
+    if ((P.charges || 0) < 1 && !inkPay) {
       say('You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.');
       return false;
     }

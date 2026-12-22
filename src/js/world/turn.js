@@ -223,6 +223,14 @@ function endTurn() {
     for (const m of RUN.mons.slice())
       if (!m.dead && man(m, P) === 1 && m.st !== 'statue' && !m.subdued)
         damageMon(m, (1 + Math.floor(RUN.floor / 6)) * relN('censer'), false, 'burn');
+  if (hasR('candle')) {
+    const c = CANDLE - (RUN.turn - (RUN.fT | 0));
+    if (c === 20) log('Your last candle burns low: 20 turns of light left.', 'bad');
+    if (c === 0) {
+      banner('THE CANDLE IS OUT', '25% less damage and almost no light until the next floor.', '#c08cff');
+      log('Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.', 'bad');
+    }
+  }
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
     P.hp--;
     addFloat(P.x, P.y, '-1', '#c08cff');
@@ -646,6 +654,10 @@ function waitOrDescend() {
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
     say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving.`);
+    return;
+  }
+  if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {
+    say("The jester's bell will not let you stand still.");
     return;
   }
   if (tiles[I(P.x, P.y)] === 2 && canDescend()) {

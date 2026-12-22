@@ -153,7 +153,7 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y, '0', '#c9bcc4');
     return;
   }
-  if (hasR('gchain') && kind !== 'greedy') d = Math.max(d, Math.round(d * 1.25));
+  if (kind !== 'greedy') d = Math.max(d, Math.round(d * hurtMul()));
   if (P.bark > 0) {
     const h = Math.max(1, Math.ceil(d / 2));
     if (real) addGuard(d - h);
@@ -188,6 +188,21 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
+  // Golden skin: gold takes the hit, 5 a point. What it cannot pay for hurts 50% more.
+  if (hasR('gskin') && kind !== 'dot' && d > 0 && RUN.mode !== 'tutorial') {
+    const pay = Math.min(d, Math.floor(P.gold / 5));
+    if (pay) {
+      P.gold -= pay * 5;
+      addFloat(P.x, P.y - 0.4, `-${pay * 5} gold`, '#f5d04a');
+      addBurst(P.x, P.y, '#f5d04a', 8);
+      snd('gold', null, null, { pitch: 0.75 });
+    }
+    d = Math.round((d - pay) * 1.5);
+    if (d <= 0) {
+      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
+      return;
+    }
+  }
   if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
     P.veng = 1;
@@ -360,7 +375,13 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.6);
   if (isMini(m)) d = miniGuard(m, d, kind);
+  if (MARKK[kind] && d > 0 && hasR('fblood')) {
+    if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
+    d = Math.max(1, Math.round(d * (m.bled ? 0.6 : 2.5)));
+    m.bled = 1;
+  }
   m._lk = kind;
   if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
@@ -469,6 +490,7 @@ function damageMon(m, d, crit, kind) {
       c.atk = m.atk;
       c.gen = m.gen;
       c.split = 1;
+      if (m.bled) c.bled = 1;
       m.split = 1;
       splitFx(m, c);
       snd('split', m.x, m.y);
@@ -694,7 +716,7 @@ function killMon(m) {
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
-    if (R() < 0.12) {
+    if (R() < (hasR('horde') ? 0.36 : 0.12)) {
       const id = offerRelics(1)[0];
       if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
       else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
@@ -748,7 +770,7 @@ function bossDown(m) {
   }
 }
 function gainXP(n) {
-  P.xp += Math.round(n * (hasR('horde') ? 1.3 : 1) * (hasR('crown') ? 1.4 : 1));
+  P.xp += Math.round(n * (hasR('crown') ? 1.4 : 1));
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
     const tm0 = toxMax();
@@ -840,6 +862,7 @@ function attackMon(m, dx, dy) {
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
+    if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
     let oiled = false;
     if (P.oil > 0) {
@@ -919,7 +942,7 @@ function hitP(m) {
     dodgeAnim(m);
     snd('dodge', m.x, m.y);
     dodgeFloat();
-    addGuard(raw);
+    addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
@@ -929,7 +952,7 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
@@ -952,8 +975,8 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += P.perks.thorns;
-  if (hasR('spikes')) back += Math.floor(Math.max(0, defP()) * 0.5 * relN('spikes'));
-  if (hasR('thornc')) back += 6;
+  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
+  if (hasR('thornc')) back += raw * 2;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
     log('Counter!', 'good');
@@ -1067,7 +1090,7 @@ function shootP(m, kind) {
     snd('dodge');
     dodgeFloat();
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
-    addGuard(raw);
+    addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
   {
@@ -1077,7 +1100,7 @@ function shootP(m, kind) {
   const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
   let d = Math.max(1, raw - df);
   addGuard(raw - d);
-  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');

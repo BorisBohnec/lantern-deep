@@ -207,6 +207,7 @@ function spawnWave() {
   const w = ++RUN.wave;
   RUN.gap = 0;
   RUN.waveT = 0;
+  RUN.fT = RUN.turn;
   if (w > 1) {
     if ((w - 1) % 5 === 0) {
       const ids = offerRelics(3, null, { boss: 1 });

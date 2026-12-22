@@ -788,7 +788,7 @@ const PERKS = [
     sm: 1,
     max: 5,
     ap: () => {
-      RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
+      if (!leechFlask(1)) RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },

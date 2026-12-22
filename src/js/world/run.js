@@ -295,7 +295,13 @@ function enterFloor(f) {
   RUN.relArm = null;
   RUN.floor = f;
   RUN.inLair = 0;
+  RUN.fT = RUN.turn;
+  if (hasR('famine')) RUN.fast = (RUN.fast | 0) + 1;
   genFloor(f);
+  if (hasR('horde')) {
+    for (const m of RUN.mons) hordeHunt(m);
+    log('The horde banner snaps in the wind. Everything on this floor is coming for you.', 'bad');
+  }
   if (P.perks.regen) P.regenLeft = 5 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
   if (hasR('sandals')) {
@@ -368,6 +374,7 @@ function enterLair() {
   RUN.mud = -1;
   RUN.clouds = [];
   RUN.inLair = 1;
+  RUN.fT = RUN.turn;
   genFloor(RUN.floor);
   const n = MON[BOSSES[RUN.floor]].n;
   banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');

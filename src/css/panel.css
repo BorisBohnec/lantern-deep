@@ -643,3 +643,8 @@
     justify-content: flex-start;
   }
 }
+
+.hab .s .bl {
+  font-style: normal;
+  color: #ff6b8a;
+}

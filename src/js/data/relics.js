@@ -559,7 +559,8 @@ const RELICS = [
     id: 'veil',
     n: 'Shadow veil',
     ic: 'feather',
-    d: 'Cursed. +20% dodge, but your lantern radius is 2 smaller.',
+    d: 'Cursed. Foes only notice you from 2 tiles away; you take 25% more damage.',
+    x: 'A foe that has noticed you still warns others close to it. Hitting a foe always wakes it. Bosses are not fooled.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -577,7 +578,8 @@ const RELICS = [
     id: 'leech',
     n: 'Leech crown',
     ic: 'crown2',
-    d: 'Cursed. +20 max health, but healing flasks heal half as much.',
+    d: "Cursed. Each flask you find gives +3 max health instead; you can't drink or buy flasks.",
+    x: 'Flasks you already carry are turned into max health too. It never heals you.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -595,7 +597,8 @@ const RELICS = [
     id: 'famine',
     n: 'Starving sigil',
     ic: 'sigil',
-    d: 'Cursed. +2 attack and +2 defense; you carry only 3 flasks.',
+    d: 'Cursed. +2 attack per floor since your last flask, up to +8.',
+    x: 'Drinking one sets it back to 0.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -604,7 +607,8 @@ const RELICS = [
     id: 'horde',
     n: 'Horde banner',
     ic: 'hbanner',
-    d: 'Cursed. +30% experience, but foes have 15% more health.',
+    d: 'Cursed. Elites drop relics 3x as often; every foe hunts you from the start.',
+    x: 'They always know where you are, unless you are unseen. Bosses and stone guards stay put.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -632,8 +636,8 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
-    x: 'It can go below 0: hits then hurt you that much more.',
+    d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
+    x: 'Counts the blow before your defense. Abilities keep their full damage.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -651,7 +655,76 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants, altars and the peddler charge 40% less; you lose 15% of your gold each floor.',
+    d: 'Cursed. Everything costs 40% less; you lose 15% of your gold each floor.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'candle',
+    n: 'Last candle',
+    ic: 'vial3',
+    d: 'Cursed. +50% damage for 120 turns a floor; then 25% less and almost no light.',
+    x: "A guardian's lair counts as a new floor.",
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'ink',
+    n: 'Blood ink',
+    ic: 'vial2',
+    d: 'Cursed. Use abilities on cooldown or without mana for 10% of your health.',
+    x: '10% of your max health, at least 4, and never your last. Vials and tames still run out.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'gskin',
+    n: 'Golden skin',
+    ic: 'coin2',
+    d: 'Cursed. Hits cost 5 gold per damage, not health; with no gold you take 50% more.',
+    x: 'Without gold left, hits cost 50% more health. Poison, burning, lava and thorns always cost health.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'bell',
+    n: "Jester's bell",
+    ic: 'ring3',
+    d: 'Cursed. +20% dodge, and dodges fill Riposte twice as fast; you can never wait a turn.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'fblood',
+    n: 'First blood',
+    ic: 'fang',
+    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 40% less.',
+    x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'tether',
+    n: 'Soul tether',
+    ic: 'amulet2',
+    d: 'Cursed. Companions and undead deal 60% more; each one that falls costs you 10% health.',
+    x: '10% of your max health, at least 4. It cannot kill you. Ones you use up yourself cost nothing.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'magpie',
+    n: 'Magpie skull',
+    ic: 'feather',
+    d: "Cursed. Take two of a boss's three relics; none from merchants or altars.",
+    x: 'The hooded peddler still trades with you, and the altar of fortune still works.',
     cursed: 1,
     tier: 'x',
     max: 1
