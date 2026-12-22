@@ -44,6 +44,7 @@ function boot() {
   }
   requestAnimationFrame(frame);
 }
+boot = rpDeeply(boot);
 
 // Test hook, only with #ldtest in the address: the dev repo's bot and mechanics tests drive the game through this.
 if (TESTMODE)

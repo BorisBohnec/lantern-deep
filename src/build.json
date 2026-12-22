@@ -36,6 +36,7 @@
     "js/ui/hud.js",
     "js/render/draw.js",
     "js/ui/input.js",
+    "js/core/replay.js",
     "js/boot.js"
   ]
 }

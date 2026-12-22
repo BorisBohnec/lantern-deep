@@ -2460,6 +2460,9 @@ button:hover:not(:disabled) {
   display: flex;
   flex: none;
 }
+.setrow > button {
+  flex: none;
+}
 .setrow input[type='range'] {
   flex: none;
   width: min(216px, 46vw);
@@ -2809,7 +2812,19 @@ const MW = 48,
     [0, 1],
     [-1, 0]
   ];
-const R = Math.random,
+// RC is for looks only. R is for the rules: while a player action resolves it draws from the run's own
+// seeded sequence (core/replay.js), so a recorded run plays out the same again.
+let rpDeep = 0;
+const RC = Math.random;
+const R = () => {
+    const r = rpDeep && RUN && RUN.rp;
+    if (!r) return RC();
+    r.s = (r.s + 0x6d2b79f5) >>> 0;
+    let t = r.s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  },
   ri = (a, b) => a + Math.floor(R() * (b - a + 1)),
   pick = a => a[Math.floor(R() * a.length)];
 const shuffle = a => {
@@ -3674,8 +3689,9 @@ const MON = {
     xp: 8,
     sp: 125,
     ranged: 5,
+    rest: 2,
     fire: 1,
-    note: 'Fast, throws fire that sets you burning'
+    note: 'Fast, throws fire that sets you burning, then needs 2 turns before the next throw'
   },
   hound: { n: 'Hellhound', hp: 10, atk: 5, def: 0, xp: 7, sp: 130, note: 'Fast, hunts in packs' },
   golem: { n: 'Magma golem', hp: 28, atk: 8, def: 4, xp: 16, sp: 60, note: 'Very slow, heavily armoured' },
@@ -7103,7 +7119,7 @@ function onScreen(x, y) {
 }
 function spark(x, y, c, big) {
   if (reduced || !onScreen(x, y)) return;
-  FX.spark.push({ x, y, c, big: big ? 1 : 0, t: fxT(), a: R() < 0.5 ? 0 : 0.785 });
+  FX.spark.push({ x, y, c, big: big ? 1 : 0, t: fxT(), a: RC() < 0.5 ? 0 : 0.785 });
 }
 // A ring at tile (x, y): r0 to r1 tiles over dur ms. o.gnd draws it flat on the floor under figures.
 function ring(x, y, c, r1, o) {
@@ -7144,13 +7160,13 @@ function motes(x, y, c, n, spread) {
     s = spread || 0.7;
   for (let i = 0; i < n; i++)
     FX.parts.push({
-      x: x + 0.5 + (R() - 0.5) * s,
-      y: y + 0.6 + (R() - 0.5) * 0.4,
-      vx: (R() - 0.5) * 0.5,
-      vy: -1.2 - R() * 1.6,
+      x: x + 0.5 + (RC() - 0.5) * s,
+      y: y + 0.6 + (RC() - 0.5) * 0.4,
+      vx: (RC() - 0.5) * 0.5,
+      vy: -1.2 - RC() * 1.6,
       c,
-      t: t + R() * 160,
-      life: 450 + R() * 350,
+      t: t + RC() * 160,
+      life: 450 + RC() * 350,
       g: 0
     });
 }
@@ -7160,7 +7176,7 @@ function chainFx(x0, y0, x1, y1, dur) {
 }
 function zapFx(x0, y0, x1, y1, c, dur) {
   if (reduced) return;
-  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 200, c, seed: (R() * 1e6) | 0 });
+  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 200, c, seed: (RC() * 1e6) | 0 });
 }
 // How a figure reacts to a hit: pushed back from fxFrom (or the hero) and squashed for a moment.
 function hitReact(e, from, p) {
@@ -7196,17 +7212,17 @@ function shatter(m) {
   for (let j = 0; j < N; j++)
     for (let i = 0; i < rows[j].length; i++) {
       const ch = rows[j][i];
-      if (ch === '.' || R() > keep) continue;
+      if (ch === '.' || RC() > keep) continue;
       const u = (i + 1.5) / (N + 2) - 0.5,
         v = (j + 1.5) / (N + 2) - 0.5;
       FX.parts.push({
         x: m.x + 0.5 + u * sc,
         y: m.y + 0.5 + v * sc - (sc > 1.2 ? 0.18 : 0),
-        vx: u * 5 + hx * (1.2 + R() * 1.6) + (R() - 0.5) * 1.2,
-        vy: v * 3 - 2.2 - R() * 1.8 + hy * 1.2,
+        vx: u * 5 + hx * (1.2 + RC() * 1.6) + (RC() - 0.5) * 1.2,
+        vy: v * 3 - 2.2 - RC() * 1.8 + hy * 1.2,
         c: PAL[ch] || '#fff',
         t: t + 70,
-        life: 420 + R() * 420,
+        life: 420 + RC() * 420,
         s: sz
       });
     }
@@ -7572,13 +7588,13 @@ function dust(x, y) {
   const t = fxT();
   for (let i = 0; i < 2; i++)
     FX.parts.push({
-      x: x + 0.5 + (R() - 0.5) * 0.3,
+      x: x + 0.5 + (RC() - 0.5) * 0.3,
       y: y + 0.9,
-      vx: (R() - 0.5) * 0.8,
-      vy: -0.3 - R() * 0.3,
+      vx: (RC() - 0.5) * 0.8,
+      vy: -0.3 - RC() * 0.3,
       c: 'rgba(196,182,158,.55)',
       t,
-      life: 260 + R() * 120,
+      life: 260 + RC() * 120,
       g: 0,
       s: 0.07
     });
@@ -9685,7 +9701,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.2';
+const GAMEVER = '9.3';
 function freshMeta() {
   return {
     v: 2,
@@ -12282,6 +12298,15 @@ function los(x0, y0, x1, y1) {
   }
   return true;
 }
+// Can the player see this tile from where they stand right now? Same rule as computeFOV, but always
+// current: vis is only refreshed at the end of a turn, after the monsters have acted.
+// los() can differ between A to B and B to A, so sight checks always run from the player.
+function playerSees(x, y) {
+  const r = visP(),
+    dx = x - P.x,
+    dy = y - P.y;
+  return dx * dx + dy * dy <= r * r + r && los(P.x, P.y, x, y);
+}
 function computeFOV() {
   vis.fill(0);
   const r = visP(),
@@ -12309,7 +12334,7 @@ function computeFOV() {
 }
 
 /* ---------- run flow ---------- */
-function newRun(cls, mode) {
+function newRun(cls, mode, seed) {
   const C = CLASSES[cls] || CLASSES.knight;
   cancelWalk();
   P = {
@@ -12382,6 +12407,7 @@ function newRun(cls, mode) {
     log: [],
     savedAt: Date.now()
   };
+  if (RUN.mode !== 'tutorial') RUN.rp = rpNew(seed);
   campSummary = null;
   RUN.belt = [null, null, null];
   beltAdd('bomb', 1);
@@ -12422,6 +12448,7 @@ function loadRun(r) {
   delete r.fstyle;
   RUN = r;
   P = r.P;
+  rpLoad();
   tiles = Uint8Array.from(t, c => +c);
   seen = Uint8Array.from(s, c => +c);
   fstyle =
@@ -13586,6 +13613,7 @@ function endRun(kind, cause) {
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
     gem: RUN.freedNow || null,
+    rp: !!(RUN.rp && RUN.turn),
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
@@ -13609,6 +13637,7 @@ function endRun(kind, cause) {
   );
   saveMeta();
   saveRun();
+  if (RUN.rp && RUN.turn) LS.set('ld_replay', rpDoc({ kind, cause }));
   renderUI();
   setTimeout(
     () => {
@@ -13624,6 +13653,21 @@ function openVictory() {
     'victory',
     `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
+}
+function claimWin() {
+  RUN.pendingWin = 0;
+  modal = null;
+  $('#modal').hidden = true;
+  endRun('win');
+}
+function enterHell() {
+  RUN.pendingWin = 0;
+  RUN.route = 'hell';
+  closeModal();
+  shake(10);
+  banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
+  log('The Key to Hell turns. The stair below glows red.', 'gold');
+  saveRun();
 }
 function spawnWave() {
   const w = ++RUN.wave;
@@ -15248,7 +15292,7 @@ function pickNear(cx0, cy0, r) {
 const sightR = () => 7 + (curse('hunters') ? 3 : 0);
 function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
-  return d <= sightR() && los(m.x, m.y, P.x, P.y);
+  return d <= sightR() && los(P.x, P.y, m.x, m.y);
 }
 function alertMon(m) {
   m.awake = 1;
@@ -15285,7 +15329,7 @@ function noticeP(m) {
 const SLEEP_WAKE = 3;
 function sleepNoise(m) {
   const d = cheb(m, P);
-  if (d > 2 && !los(m.x, m.y, P.x, P.y)) return 0;
+  if (d > 2 && !los(P.x, P.y, m.x, m.y)) return 0;
   if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
   if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
   return 0;
@@ -15776,7 +15820,7 @@ function monAct(m) {
   if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   const d = man(m, P),
-    seenM = vis[I(m.x, m.y)];
+    seenM = playerSees(m.x, m.y);
   if (!m.awake) {
     if (B.boss) {
       if ((seenM && d <= 7) || d <= 2) {
@@ -15819,13 +15863,14 @@ function monAct(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  // A monster you cannot see cannot shoot, throw or hex you: it has to come closer first.
   if (B.lob) {
     if (m.cd > 0) m.cd--;
     if (d === 1) {
       m.backs = 0;
       return hitP(m);
     }
-    if (d <= B.lr && m.cd <= 0 && lobAt(m)) {
+    if (seenM && d <= B.lr && m.cd <= 0 && lobAt(m)) {
       m.backs = 0;
       return;
     }
@@ -15837,7 +15882,7 @@ function monAct(m) {
       m.backs = 0;
       return stepToward(m);
     }
-    if (d > B.lr) return stepToward(m);
+    if (d > B.lr || !seenM) return stepToward(m);
     if (R() < 0.3) return stepToward(m);
     return;
   }
@@ -15871,11 +15916,15 @@ function monAct(m) {
       if (R() < 0.5 && stepAway(m)) return;
       return hitP(m);
     }
-    if (d <= B.ranged) return shootP(m, B.fire ? 'fire' : 'arrow');
+    // rest: full turns a shooter waits between shots, in your turns, however fast it acts.
+    if (seenM && d <= B.ranged && RUN.turn >= (m.shotT | 0)) {
+      if (B.rest) m.shotT = RUN.turn + B.rest + 1;
+      return shootP(m, B.fire ? 'fire' : 'arrow');
+    }
   }
   if (B.caster) {
     if (m.cd > 0) m.cd--;
-    if (d > 1 && d <= 6 && m.cd <= 0) {
+    if (seenM && d > 1 && d <= 6 && m.cd <= 0) {
       m.cd = 3;
       return shootP(m, 'hex');
     }
@@ -16323,7 +16372,7 @@ function miniStep(m) {
 // then go back to their post. Satan never loses you, and nothing does in the Arena.
 function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
-  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(m.x, m.y, P.x, P.y)));
+  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
     if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
@@ -20263,6 +20312,12 @@ function openPerk() {
       )}</div>${RUN.rerolls > 0 ? `<div class="foot"><button type="button" data-reroll>Reroll the choices (${RUN.rerolls} left)</button></div>` : ''}`
   );
 }
+function rerollPerks() {
+  if (!(RUN.rerolls > 0)) return;
+  RUN.rerolls--;
+  RUN.perkOpts = null;
+  openPerk();
+}
 function pickPerk(i) {
   const id = RUN.perkOpts && RUN.perkOpts[i];
   if (!id) return;
@@ -20618,6 +20673,15 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.3',
+    t: 'Fair Sight',
+    l: [
+      '<b>If you cannot see it, it cannot shoot you</b>: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.',
+      '<b>Fire imps wait 2 turns between shots</b>. They are as fast as before, but you now have time to run or strike back.',
+      '<b>Export your run</b>: every run now has a seed and remembers each move. Save it as a file from the end-of-run screen or from Settings, and it can be played back exactly as you played it.'
+    ]
+  },
   {
     v: '9.2',
     t: 'Guardians Below',
@@ -21293,6 +21357,7 @@ function startTutorial() {
   else closeModal();
   if (RUN && RUN.active && RUN.mode !== 'tutorial' && RUN.mode !== 'arena') {
     try {
+      saveRun();
       LS.set('ld_stash', packRun());
     } catch (e) {}
   }
@@ -21316,6 +21381,7 @@ function endTutorial(done) {
       loadRun(st);
       saveRun();
       renderUI();
+      resumePending();
       banner(done ? 'Tutorial done' : 'Back to your run', done ? 'Back to your run' : '', '#ffd166');
       return;
     } catch (e) {}
@@ -21359,6 +21425,12 @@ function openHelp() {
 // Settings live in their own localStorage keys (applied before the first frame), not in the run.
 let setFrom = null;
 const padSide = () => (document.body.classList.contains('pad-right') ? 'right' : 'left');
+function exportRow() {
+  const d = rpGet();
+  if (!d) return '';
+  const at = d.mode === 'arena' ? `wave ${d.end.wave}` : `floor ${d.end.floor}`;
+  return `<div class="setrow"><div><b>Export run</b><div class="mute small">Every move, as a file. ${rpOn() ? 'This run' : 'Last run'}: ${CLASSES[d.cls].n}, ${at}, seed ${d.seed}.</div></div><button type="button" data-export>Export</button></div>`;
+}
 function openSettings(from) {
   setFrom = from || null;
   const p = padSide(),
@@ -21407,7 +21479,7 @@ function openSettings(from) {
         ['fast', 'Fast']
       ],
       'Walk speed'
-    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -21553,7 +21625,7 @@ function campHTML() {
   const head =
     gemsHTML() +
     (S
-      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>${S.rp ? '<div class="foot"><button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button></div>' : ''}`
       : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`);
   const tabs = [
     ['heroes', 'Heroes'],
@@ -21753,13 +21825,9 @@ card.addEventListener('click', e => {
   else if ('setback' in ds) {
     if (setFrom === 'camp') openCamp();
     else closeModal();
-  } else if ('reroll' in ds) {
-    if (RUN.rerolls > 0) {
-      RUN.rerolls--;
-      RUN.perkOpts = null;
-      openPerk();
-    }
-  } else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
+  } else if ('reroll' in ds) rerollPerks();
+  else if ('export' in ds) rpExport();
+  else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
@@ -21787,20 +21855,9 @@ card.addEventListener('click', e => {
     modal = null;
     $('#modal').hidden = true;
     newRun(META.cls, 'arena');
-  } else if ('claim' in ds) {
-    RUN.pendingWin = 0;
-    modal = null;
-    $('#modal').hidden = true;
-    endRun('win');
-  } else if ('hell' in ds) {
-    RUN.pendingWin = 0;
-    RUN.route = 'hell';
-    closeModal();
-    shake(10);
-    banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-    log('The Key to Hell turns. The stair below glows red.', 'gold');
-    saveRun();
-  } else if ('abandon' in ds) {
+  } else if ('claim' in ds) claimWin();
+  else if ('hell' in ds) enterHell();
+  else if ('abandon' in ds) {
     if (abandonArm) {
       abandonArm = false;
       endRun('abandon');
@@ -22872,20 +22929,20 @@ function ent(e, t) {
     cx.stroke();
   }
   if (isP) {
-    if (ghost && !reduced && R() < 0.12)
+    if (ghost && !reduced && RC() < 0.12)
       FX.parts.push({
-        x: P._dx + 0.2 + R() * 0.6,
-        y: P._dy + 0.55 + R() * 0.35,
-        vx: (R() - 0.5) * 0.3,
+        x: P._dx + 0.2 + RC() * 0.6,
+        y: P._dy + 0.55 + RC() * 0.35,
+        vx: (RC() - 0.5) * 0.3,
         vy: -0.5,
-        c: R() < 0.5 ? '#b9b0c4' : '#7d7390',
+        c: RC() < 0.5 ? '#b9b0c4' : '#7d7390',
         t: now(),
         life: 700,
         g: 0
       });
-    if (P.poison && !reduced && R() < 0.08)
+    if (P.poison && !reduced && RC() < 0.08)
       FX.parts.push({
-        x: P._dx + 0.3 + R() * 0.4,
+        x: P._dx + 0.3 + RC() * 0.4,
         y: P._dy + 0.7,
         vx: 0,
         vy: -0.8,
@@ -22894,13 +22951,13 @@ function ent(e, t) {
         life: 600,
         g: 0
       });
-    if (P.burn && !reduced && R() < 0.2)
+    if (P.burn && !reduced && RC() < 0.2)
       FX.parts.push({
-        x: P._dx + 0.25 + R() * 0.5,
+        x: P._dx + 0.25 + RC() * 0.5,
         y: P._dy + 0.6,
-        vx: (R() - 0.5) * 0.4,
+        vx: (RC() - 0.5) * 0.4,
         vy: -1.6,
-        c: R() < 0.5 ? '#ff9f5a' : '#f5d04a',
+        c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
         t: now(),
         life: 450,
         g: 0
@@ -22958,20 +23015,20 @@ function ent(e, t) {
   else if (e.awake && e.ai === 'search')
     txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
   else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  if (e.burn && !reduced && R() < 0.2)
+  if (e.burn && !reduced && RC() < 0.2)
     FX.parts.push({
-      x: e._dx + 0.25 + R() * 0.5,
+      x: e._dx + 0.25 + RC() * 0.5,
       y: e._dy + 0.6,
-      vx: (R() - 0.5) * 0.4,
+      vx: (RC() - 0.5) * 0.4,
       vy: -1.6,
-      c: R() < 0.5 ? '#ff9f5a' : '#f5d04a',
+      c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
       t: now(),
       life: 450,
       g: 0
     });
-  if (e.poison && !reduced && R() < 0.1)
+  if (e.poison && !reduced && RC() < 0.1)
     FX.parts.push({
-      x: e._dx + 0.3 + R() * 0.4,
+      x: e._dx + 0.3 + RC() * 0.4,
       y: e._dy + 0.7,
       vx: 0,
       vy: -0.8,
@@ -23059,8 +23116,8 @@ function draw(t, dt) {
   oy += kv[1];
   if (FX.shake > 0) {
     if (!reduced) {
-      ox += Math.round((R() - 0.5) * FX.shake);
-      oy += Math.round((R() - 0.5) * FX.shake);
+      ox += Math.round((RC() - 0.5) * FX.shake);
+      oy += Math.round((RC() - 0.5) * FX.shake);
     }
     FX.shake = Math.max(0, FX.shake - dt * 30);
   }
@@ -23381,13 +23438,13 @@ function draw(t, dt) {
       cx.beginPath();
       cx.arc(px + TS / 2, py + TS / 2, TS * 0.55, 0, 6.3);
       cx.fill();
-      if (!reduced && R() < 0.5)
+      if (!reduced && RC() < 0.5)
         FX.parts.push({
-          x: o.x + 0.5 + (R() - 0.5) * 0.3,
+          x: o.x + 0.5 + (RC() - 0.5) * 0.3,
           y: o.y + 0.15,
-          vx: (R() - 0.5) * 1.5,
-          vy: -1.5 - R(),
-          c: R() < 0.5 ? '#ffd166' : '#ff8a3d',
+          vx: (RC() - 0.5) * 1.5,
+          vy: -1.5 - RC(),
+          c: RC() < 0.5 ? '#ffd166' : '#ff8a3d',
           t: now(),
           life: 300,
           g: 0
@@ -23643,15 +23700,15 @@ function draw(t, dt) {
       cx.beginPath();
       cx.arc(x, y, Math.max(1.5, TS * 0.07), 0, 6.3);
       cx.fill();
-      if (!reduced && R() < 0.7)
+      if (!reduced && RC() < 0.7)
         FX.parts.push({
-          x: (x - ox) / TS + (R() - 0.5) * 0.15,
-          y: (y - oy) / TS + (R() - 0.5) * 0.15,
-          vx: (R() - 0.5) * 0.6,
-          vy: (R() - 0.5) * 0.6,
+          x: (x - ox) / TS + (RC() - 0.5) * 0.15,
+          y: (y - oy) / TS + (RC() - 0.5) * 0.15,
+          vx: (RC() - 0.5) * 0.6,
+          vy: (RC() - 0.5) * 0.6,
           c: p.c,
           t,
-          life: 220 + R() * 120,
+          life: 220 + RC() * 120,
           g: 0
         });
     }
@@ -24215,6 +24272,124 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// ==== js/core/replay.js ====
+/* ---------- run recording ---------- */
+// Every run has a seed and records what the player does, so an exported run can be played again move
+// by move (tools/replay.js). How it works:
+// - RUN.rp holds the seed, the random state (s), the profile the run began with (meta) and the moves
+//   (o). It is saved with the run, so a run continued later still exports whole.
+// - rpDeep is above 0 while a player action resolves, and only then does R() draw from the run's own
+//   sequence. Anything that is only looks, or that runs outside an action, uses RC().
+// - The functions listed at the bottom are the player's actions. The outermost call is written down;
+//   calls they make to each other are not. A new action or window button that changes the run must be
+//   a function in that list, or replays drift from the run.
+const BUILDID = 'd023ea8c86';
+const RP_CHK = 20;
+function rpNew(seed) {
+  const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
+  return { v: 1, ver: GAMEVER, b: BUILDID, seed: s, s, n: 0, o: '', meta: JSON.parse(JSON.stringify(META)) };
+}
+const rpOn = () => !!(RUN && RUN.active && RUN.rp);
+const RP_DIR = { '0,-1': 'U', '1,0': 'R', '0,1': 'D', '-1,0': 'L' };
+// One move: U R D L to step or strike, '.' to wait, <name:arg,arg> for the rest.
+function rpAdd(name, args) {
+  const r = RUN.rp;
+  // A checkpoint now and then, so a replay that drifts says where.
+  if (r.n++ % RP_CHK === 0) r.o += `<chk:${RUN.turn},${P.hp},${r.s}>`;
+  if (name === 'act') r.o += RP_DIR[args.join()] || '';
+  else if (name === 'waitOrDescend') r.o += '.';
+  else {
+    if (aim && /^use/.test(name)) r.o += `<aim:${aim.cur}>`;
+    r.o += `<${name}${args.length ? ':' + args.join() : ''}>`;
+  }
+}
+// The game went back to the last save (page reloaded, or back from the tutorial).
+const rpLoad = () => rpOn() && (RUN.rp.o += `<load:${BUILDID}>`);
+function rpDeeply(f) {
+  return function (...a) {
+    rpDeep++;
+    try {
+      return f.apply(this, a);
+    } finally {
+      rpDeep--;
+    }
+  };
+}
+function rpAction(name, f) {
+  const g = rpDeeply(f);
+  return function (...a) {
+    if (!rpDeep && rpOn()) rpAdd(name, a);
+    return g.apply(this, a);
+  };
+}
+function rpDoc(end) {
+  const r = RUN.rp;
+  return {
+    game: 'lantern-deep-run',
+    v: r.v,
+    ver: r.ver,
+    build: r.b,
+    seed: r.seed,
+    cls: P.cls,
+    mode: RUN.mode,
+    heat: RUN.heat,
+    end: Object.assign(
+      { floor: RUN.floor, wave: RUN.wave, turn: RUN.turn, hp: P.hp, lvl: P.lvl, kills: RUN.kills, s: r.s },
+      end
+    ),
+    meta: r.meta,
+    moves: r.o
+  };
+}
+// The run to export: the one under way, else the last one that ended.
+const rpGet = () => (rpOn() ? rpDoc({ kind: 'playing' }) : LS.get('ld_replay'));
+function rpExport() {
+  const d = rpGet();
+  if (!d) return;
+  const a = document.createElement('a'),
+    url = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' }));
+  a.href = url;
+  a.download = `lantern-deep-${d.cls}-${d.mode === 'arena' ? 'wave' + d.end.wave : 'floor' + d.end.floor}-${d.seed}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+act = rpAction('act', act);
+waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
+useSlot = rpAction('useSlot', useSlot);
+usePack = rpAction('usePack', usePack);
+useAbility = rpAction('useAbility', useAbility);
+confirmAim = rpAction('confirmAim', confirmAim);
+cancelAim = rpAction('cancelAim', cancelAim);
+closeModal = rpAction('closeModal', closeModal);
+pickRelic = rpAction('pickRelic', pickRelic);
+pickFree = rpAction('pickFree', pickFree);
+pickKin = rpAction('pickKin', pickKin);
+pickPerk = rpAction('pickPerk', pickPerk);
+rerollPerks = rpAction('rerollPerks', rerollPerks);
+pickSub = rpAction('pickSub', pickSub);
+forgeStrike = rpAction('forgeStrike', forgeStrike);
+forgeStop = rpAction('forgeStop', forgeStop);
+buy = rpAction('buy', buy);
+buyRelic = rpAction('buyRelic', buyRelic);
+buyCursed = rpAction('buyCursed', buyCursed);
+restock = rpAction('restock', restock);
+gamble = rpAction('gamble', gamble);
+offerShrine = rpAction('offerShrine', offerShrine);
+acceptAltar = rpAction('acceptAltar', acceptAltar);
+doSwap = rpAction('doSwap', doSwap);
+claimWin = rpAction('claimWin', claimWin);
+enterHell = rpAction('enterHell', enterHell);
+endRun = rpAction('endRun', endRun);
+devUnlockAll = rpAction('devUnlockAll', devUnlockAll);
+// What a reload goes back to depends on when the run was last saved.
+saveRun = rpAction('saveRun', saveRun);
+// Not moves of the run, but they roll its dice.
+newRun = rpDeeply(newRun);
+endTutorial = rpDeeply(endTutorial);
+
 // ==== js/boot.js ====
 /* ---------- boot ---------- */
 function boot() {
@@ -24262,6 +24437,7 @@ function boot() {
   }
   requestAnimationFrame(frame);
 }
+boot = rpDeeply(boot);
 
 // Test hook, only with #ldtest in the address: the dev repo's bot and mechanics tests drive the game through this.
 if (TESTMODE)

@@ -76,7 +76,7 @@ function onScreen(x, y) {
 }
 function spark(x, y, c, big) {
   if (reduced || !onScreen(x, y)) return;
-  FX.spark.push({ x, y, c, big: big ? 1 : 0, t: fxT(), a: R() < 0.5 ? 0 : 0.785 });
+  FX.spark.push({ x, y, c, big: big ? 1 : 0, t: fxT(), a: RC() < 0.5 ? 0 : 0.785 });
 }
 // A ring at tile (x, y): r0 to r1 tiles over dur ms. o.gnd draws it flat on the floor under figures.
 function ring(x, y, c, r1, o) {
@@ -117,13 +117,13 @@ function motes(x, y, c, n, spread) {
     s = spread || 0.7;
   for (let i = 0; i < n; i++)
     FX.parts.push({
-      x: x + 0.5 + (R() - 0.5) * s,
-      y: y + 0.6 + (R() - 0.5) * 0.4,
-      vx: (R() - 0.5) * 0.5,
-      vy: -1.2 - R() * 1.6,
+      x: x + 0.5 + (RC() - 0.5) * s,
+      y: y + 0.6 + (RC() - 0.5) * 0.4,
+      vx: (RC() - 0.5) * 0.5,
+      vy: -1.2 - RC() * 1.6,
       c,
-      t: t + R() * 160,
-      life: 450 + R() * 350,
+      t: t + RC() * 160,
+      life: 450 + RC() * 350,
       g: 0
     });
 }
@@ -133,7 +133,7 @@ function chainFx(x0, y0, x1, y1, dur) {
 }
 function zapFx(x0, y0, x1, y1, c, dur) {
   if (reduced) return;
-  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 200, c, seed: (R() * 1e6) | 0 });
+  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 200, c, seed: (RC() * 1e6) | 0 });
 }
 // How a figure reacts to a hit: pushed back from fxFrom (or the hero) and squashed for a moment.
 function hitReact(e, from, p) {
@@ -169,17 +169,17 @@ function shatter(m) {
   for (let j = 0; j < N; j++)
     for (let i = 0; i < rows[j].length; i++) {
       const ch = rows[j][i];
-      if (ch === '.' || R() > keep) continue;
+      if (ch === '.' || RC() > keep) continue;
       const u = (i + 1.5) / (N + 2) - 0.5,
         v = (j + 1.5) / (N + 2) - 0.5;
       FX.parts.push({
         x: m.x + 0.5 + u * sc,
         y: m.y + 0.5 + v * sc - (sc > 1.2 ? 0.18 : 0),
-        vx: u * 5 + hx * (1.2 + R() * 1.6) + (R() - 0.5) * 1.2,
-        vy: v * 3 - 2.2 - R() * 1.8 + hy * 1.2,
+        vx: u * 5 + hx * (1.2 + RC() * 1.6) + (RC() - 0.5) * 1.2,
+        vy: v * 3 - 2.2 - RC() * 1.8 + hy * 1.2,
         c: PAL[ch] || '#fff',
         t: t + 70,
-        life: 420 + R() * 420,
+        life: 420 + RC() * 420,
         s: sz
       });
     }
@@ -545,13 +545,13 @@ function dust(x, y) {
   const t = fxT();
   for (let i = 0; i < 2; i++)
     FX.parts.push({
-      x: x + 0.5 + (R() - 0.5) * 0.3,
+      x: x + 0.5 + (RC() - 0.5) * 0.3,
       y: y + 0.9,
-      vx: (R() - 0.5) * 0.8,
-      vy: -0.3 - R() * 0.3,
+      vx: (RC() - 0.5) * 0.8,
+      vy: -0.3 - RC() * 0.3,
       c: 'rgba(196,182,158,.55)',
       t,
-      life: 260 + R() * 120,
+      life: 260 + RC() * 120,
       g: 0,
       s: 0.07
     });

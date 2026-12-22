@@ -429,7 +429,7 @@ function miniStep(m) {
 // then go back to their post. Satan never loses you, and nothing does in the Arena.
 function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
-  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(m.x, m.y, P.x, P.y)));
+  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
     if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';

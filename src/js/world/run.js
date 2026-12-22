@@ -23,6 +23,15 @@ function los(x0, y0, x1, y1) {
   }
   return true;
 }
+// Can the player see this tile from where they stand right now? Same rule as computeFOV, but always
+// current: vis is only refreshed at the end of a turn, after the monsters have acted.
+// los() can differ between A to B and B to A, so sight checks always run from the player.
+function playerSees(x, y) {
+  const r = visP(),
+    dx = x - P.x,
+    dy = y - P.y;
+  return dx * dx + dy * dy <= r * r + r && los(P.x, P.y, x, y);
+}
 function computeFOV() {
   vis.fill(0);
   const r = visP(),
@@ -50,7 +59,7 @@ function computeFOV() {
 }
 
 /* ---------- run flow ---------- */
-function newRun(cls, mode) {
+function newRun(cls, mode, seed) {
   const C = CLASSES[cls] || CLASSES.knight;
   cancelWalk();
   P = {
@@ -123,6 +132,7 @@ function newRun(cls, mode) {
     log: [],
     savedAt: Date.now()
   };
+  if (RUN.mode !== 'tutorial') RUN.rp = rpNew(seed);
   campSummary = null;
   RUN.belt = [null, null, null];
   beltAdd('bomb', 1);
@@ -163,6 +173,7 @@ function loadRun(r) {
   delete r.fstyle;
   RUN = r;
   P = r.P;
+  rpLoad();
   tiles = Uint8Array.from(t, c => +c);
   seen = Uint8Array.from(s, c => +c);
   fstyle =

@@ -306,6 +306,12 @@ function openPerk() {
       )}</div>${RUN.rerolls > 0 ? `<div class="foot"><button type="button" data-reroll>Reroll the choices (${RUN.rerolls} left)</button></div>` : ''}`
   );
 }
+function rerollPerks() {
+  if (!(RUN.rerolls > 0)) return;
+  RUN.rerolls--;
+  RUN.perkOpts = null;
+  openPerk();
+}
 function pickPerk(i) {
   const id = RUN.perkOpts && RUN.perkOpts[i];
   if (!id) return;

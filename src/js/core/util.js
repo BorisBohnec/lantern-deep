@@ -9,7 +9,19 @@ const MW = 48,
     [0, 1],
     [-1, 0]
   ];
-const R = Math.random,
+// RC is for looks only. R is for the rules: while a player action resolves it draws from the run's own
+// seeded sequence (core/replay.js), so a recorded run plays out the same again.
+let rpDeep = 0;
+const RC = Math.random;
+const R = () => {
+    const r = rpDeep && RUN && RUN.rp;
+    if (!r) return RC();
+    r.s = (r.s + 0x6d2b79f5) >>> 0;
+    let t = r.s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  },
   ri = (a, b) => a + Math.floor(R() * (b - a + 1)),
   pick = a => a[Math.floor(R() * a.length)];
 const shuffle = a => {
