@@ -70,6 +70,7 @@ function miniStagger(m, n) {
   const t = WSK.stagStun();
   m.stag = 0;
   m.brk = (m.brk | 0) + 1;
+  stunLook(m);
   m.stun = Math.max(m.stun || 0, t);
   m.stunN = 1;
   // Set during your turn, so one more: the countdown ticks before your next move.

@@ -285,13 +285,15 @@ function smokePuff() {
   }
 }
 const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
-function stunMon(m, n) {
+// kind: how it is held, for the picture (stunLook, render/status.js).
+function stunMon(m, n, kind) {
   if (m.dead || MON[m.t].rooted) return false;
   if (m.sres > 0) {
     addFloat(m.x, m.y, 'resists', '#c9bcc4');
     return false;
   }
   if (MON[m.t].boss) n = 1;
+  stunLook(m, kind);
   m.stun = Math.max(m.stun || 0, n);
   m.stunN = 1;
   m.sres = MON[m.t].boss ? 8 : 4;
@@ -795,7 +797,7 @@ function afterHit(m, d) {
   if (!m.dead) {
     if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1))
+    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1, 'ice'))
       addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');

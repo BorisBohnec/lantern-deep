@@ -39,6 +39,7 @@
     "js/ui/camp.js",
     "js/ui/hud.js",
     "js/render/tiles.js",
+    "js/render/status.js",
     "js/render/draw.js",
     "js/ui/input.js",
     "js/core/replay.js",
