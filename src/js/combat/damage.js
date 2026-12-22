@@ -24,6 +24,8 @@ function addBurst(x, y, c, n) {
 }
 function bump(e, dx, dy) {
   startBump(e, dx, dy);
+  // The hero's own moves are started where they are used (artAnim).
+  if (e !== P) monAnim(e, 'attack');
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
@@ -983,7 +985,7 @@ function lobAt(m) {
   if (onYou) pts.unshift({ x: P.x, y: P.y });
   m.cd = B.lcd;
   if (ddx) m.face = ddx > 0 ? -1 : 1;
-  bump(m, -Math.sign(ddx), -Math.sign(ddy));
+  monAnim(m, 'throw');
   const dmg = Math.max(2, Math.round(m.atk * 1.3)),
     src = nm(m),
     pois = B.lob === 'wall' ? 3 : 0;
@@ -1002,12 +1004,13 @@ function lobAt(m) {
         snd: B.lob === 'pair' ? 'explosion' : B.lob === 'line' ? 'slam' : 'sporeBurst'
       });
   const mid = pts[Math.floor(pts.length / 2)];
+  // It leaves the hand once the arm comes round.
   FX.proj.push({
     x0: m.x,
     y0: m.y,
     x1: mid.x,
     y1: mid.y,
-    t: fxT(),
+    t: fxT() + FXC.lunge,
     dur: 240,
     c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6'
   });
@@ -1024,6 +1027,8 @@ function lobAt(m) {
 }
 function shootP(m, kind) {
   if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+  monAnim(m, { arrow: 'shoot', hex: 'cast', fire: 'fire' }[kind]);
+  beat(FXC.lunge);
   FX.proj.push({
     x0: m.x,
     y0: m.y,

@@ -8,6 +8,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Chain hook drags its foe to you** along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.
 - **Nothing arrives before its animation**: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.
 - The **Minotaur's charge** runs down its line instead of blinking to the end of it.
+- **Every monster and boss has a new, animated sprite**: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.
+- **Your undead and companions** use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.
 - **Bone champion** has 1.75x strength instead of 2x.
 - **All raised undead are 25% weaker**: thralls and champions have less health and attack.
 - **Fixed choppy movement** after switching to another tab or window and back.
