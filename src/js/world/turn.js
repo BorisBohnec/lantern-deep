@@ -13,6 +13,11 @@ function endTurn() {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
       RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
+      const mt = RUN.mons.find(m => m.chg && !m.dead && !(m.stun > 0));
+      if (mt) {
+        mt._chg = { n: RUN.turn, t: fxT(), dur: chargeMs(mt.chg) };
+        beat(mt._chg.dur);
+      }
       due.forEach(w => {
         if (seen[I(w.x, w.y)])
           FX.parts.push({

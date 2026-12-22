@@ -300,7 +300,7 @@ function artFrame(e, t) {
     f = a && A && A.anims[a.id];
   if (!f) return A ? artLoop(A, e, t) : 0;
   const q = t - a.t,
-    k = q < 0 ? -1 : ART_T[f.length].findIndex(end => q < end);
+    k = q < 0 ? -1 : (a.T && a.T.length === f.length ? a.T : ART_T[f.length]).findIndex(end => q < end);
   if (k < 0) {
     e._art = null;
     return artLoop(A, e, t);
@@ -316,8 +316,9 @@ function artLoop(A, e, t) {
   if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.h0 < m.hopT / 2 ? 0 : 1)];
   return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
-function artAnim(id) {
-  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
+// T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
+function artAnim(id, T) {
+  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now(), T };
 }
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
 // the tile's bottom edge (as the art studio previews it).
@@ -391,7 +392,7 @@ function ent(e, t) {
   if (e._jump) {
     const j = e._jump,
       q = (t - j.t) / j.dur;
-    if (q >= 1 || reduced) e._jump = null;
+    if (q >= 1) e._jump = null;
     else {
       const k = Math.max(0, q);
       px = OX + (j.x0 + (e.x - j.x0) * k) * TS;
@@ -556,7 +557,9 @@ function ent(e, t) {
     return;
   }
   const fs = Math.max(15, Math.round(TS * 0.52));
-  if (e.hp < e.mhp) {
+  // The health bar drops when the blow lands, not when it is thrown (_hpT, set in damageMon).
+  const hp = e._hpT > t ? e._hp0 : e.hp;
+  if (hp < e.mhp) {
     const w = TS * 0.8 * Math.min(1.6, sc),
       h = Math.max(2, Math.round(TS * 0.09)),
       bx = px + TS / 2 - w / 2,
@@ -564,7 +567,7 @@ function ent(e, t) {
     cx.fillStyle = 'rgba(0,0,0,.75)';
     cx.fillRect(bx - 1, by - 1, w + 2, h + 2);
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
-    cx.fillRect(bx, by, w * Math.max(0, e.hp / e.mhp), h);
+    cx.fillRect(bx, by, w * Math.max(0, hp / e.mhp), h);
   }
   if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
     const sl = e.slp | 0;
@@ -595,7 +598,7 @@ function ent(e, t) {
       cx.lineTo(cxm + dx * r0 * 0.7, cym + dy * r0 * 0.7);
       cx.stroke();
     }
-  } else if (e.stun) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
+  } else if (e.stun && !e._slide) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
   else if (e.awake && e.ai === 'search')
     txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
   else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
@@ -692,7 +695,8 @@ function draw(t, dt) {
     bi = bioNow(),
     pal = PALS[bi];
   // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
-  for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) moveFig(e, t);
+  // Foes killed by a blow that has yet to land still finish their move.
+  for (const e of new Set([P, ...RUN.mons, ...(RUN.allies || []), ...FX.dead.map(d => d.e)])) moveFig(e, t);
   camFollow(dt);
   // The floor moves in whole screen pixels. The hero is placed from the exact view instead, or they
   // would tremble by a pixel while the camera runs along.

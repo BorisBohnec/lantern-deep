@@ -3,8 +3,12 @@
 function dmarkMul(m) {
   return m && m.dmark >= RUN.turn ? (P.perks.reaper ? 1.5 : 1.2) : 1;
 }
-function allyBite(a, tgt, mult) {
+// An ally strikes: the hurt lands at the peak of its lunge. Allies strike side by side, not in turn.
+function allyBite(a, tgt) {
   bump(a, tgt.x - a.x, tgt.y - a.y);
+  aside(FXC.lunge, () => biteHit(a, tgt));
+}
+function biteHit(a, tgt, mult) {
   slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
   tgt.awake = 1;
   const tr = a.tr || [],
@@ -297,8 +301,13 @@ function hurtAlly(a, d) {
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
-function hitAlly(m, a) {
+// landed: the blow or shot at the hero has already played, and hits this ally instead.
+function hitAlly(m, a, landed) {
+  if (landed) return allyHurt(m, a);
   bump(m, a.x - m.x, a.y - m.y);
+  aside(FXC.lunge, () => allyHurt(m, a));
+}
+function allyHurt(m, a) {
   a.hitT = RUN.turn;
   const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;

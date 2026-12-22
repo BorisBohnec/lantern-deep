@@ -253,7 +253,13 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   and kick), `killMon` calls `shatter` (the foe holds its pose until the blow lands, flashes, then
   bursts into its pixels), `hurtP` reacts the hero and kicks the view away from the attacker.
   `fxFrom` sets where a blast comes from (knockback and shatter direction); reset it after.
-- **Pulls and pushes** set `_hold` on the moved figure so it stays put until the impact time.
+- **Pulls, charges and pounces (9.7)** call `slideTo(e, x0, y0, t, dur)` after moving the figure: the picture
+  leaves the old tile at `t` and arrives `dur` ms later. `beat(dur)` with it so the blow lands on arrival.
+  `chainFx` ties Chain hook's chain to the dragged foe. A new player action hurries slides to an end.
+  Knockbacks set `_hold` instead: stay put until the impact time, then glide.
+- `aside(ms, f)` plays `f`'s effects `ms` later without holding up what follows (ally bites and shots).
+- Foes killed by a blow that has not landed yet stay in `FX.dead` and keep moving until it does; health bars
+  use `_hp0` until `_hpT` for the same reason.
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.
