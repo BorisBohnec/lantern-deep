@@ -110,8 +110,8 @@ function pathTo(tx, ty, risk, flat) {
   }
   return out.reverse();
 }
-// The tile you can walk to that lies nearest to (tx, ty), for clicks into the dark or on a wall. Only
-// tiles you have seen count, and it must be nearer than where you stand. null if there is none.
+// The tile you can walk to that lies nearest to (tx, ty), for clicks on a wall. Only tiles you have
+// seen count, and it must be nearer than where you stand. null if there is none.
 function nearTile(tx, ty) {
   const away = (x, y) => (x - tx) * (x - tx) + (y - ty) * (y - ty),
     done = new Set([I(P.x, P.y)]),
@@ -147,7 +147,7 @@ function nearTile(tx, ty) {
      held    directions held down, newest first. Two at right angles take turns, which walks a
              diagonal; one that is against a wall lets the other run and joins in when its way opens.
      prev    the direction of the last step.
-     t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
+     t       the tile a click walks to (goal: the nearest one in reach, if that is a wall); follow: the mouse is still down.
      foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
    Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
    known trap, lava or thorns. watchOut() ends the walk when something happens that you should see.
@@ -237,7 +237,8 @@ function tapDir(d) {
 }
 // Walk to a tile (a click or tap on the map).
 function walkTo(x, y) {
-  if (!canWalk() || !inb(x, y)) return;
+  // Only to tiles you have seen: a click into the fog does nothing and gives nothing away.
+  if (!canWalk() || !inb(x, y) || !seen[I(x, y)]) return;
   newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
   if (man({ x, y }, P) === 1) {
     const i = I(x, y);
@@ -245,7 +246,7 @@ function walkTo(x, y) {
       cancelWalk();
       return;
     }
-    if (seen[i]) go.fresh = [x - P.x, y - P.y];
+    go.fresh = [x - P.x, y - P.y];
   }
   goSoon();
 }
@@ -301,13 +302,11 @@ function goNext() {
   }
   const { x, y } = g.t;
   if (x === P.x && y === P.y) return null;
-  let p = inb(x, y) && seen[I(x, y)] && !solid(I(x, y)) ? pathTo(x, y) : null;
-  if (p) g.goal = null;
+  if (!inb(x, y) || !seen[I(x, y)]) return null;
+  let p = null;
+  if (!solid(I(x, y))) p = pathTo(x, y);
   else {
-    if (!g.goal || (g.goal.x === P.x && g.goal.y === P.y)) {
-      g.goal = nearTile(x, y);
-      g.len = null;
-    }
+    if (!g.goal) g.goal = nearTile(x, y);
     p = g.goal && pathTo(g.goal.x, g.goal.y);
   }
   if (!p || !p.length) return null;
