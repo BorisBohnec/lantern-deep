@@ -330,7 +330,7 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
   const rl = c.r ? rageLook() : '';
   if (rl) {
-    cx.globalAlpha = alpha * 0.12 * +rl.slice(2);
+    cx.globalAlpha = alpha * 0.08 * +rl.slice(2);
     cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
     cx.globalAlpha = alpha;
   }
