@@ -21,6 +21,14 @@ const BEAST = {
   hound: { n: 'hellhound', hp: 1.1, atk: 1.1, def: 1, sp: 130, tr: 'Fast. Its bites set foes alight.' },
   slime: { n: 'slime', hp: 1.5, atk: 0.75, def: 0, sp: 90, tr: 'Its acid strips 1 armour per bite.' },
   troll: { n: 'troll', hp: 1.9, atk: 1.15, def: 2, sp: 85, tr: 'Slow, huge and hard to hurt.' },
+  puffcap: {
+    n: 'puffcap',
+    hp: 1.2,
+    atk: 0.75,
+    def: 0,
+    sp: 85,
+    tr: 'Slow. Its spores poison what it bites and every foe beside that.'
+  },
   ashcat: {
     n: 'ash cat',
     hp: 0.8,
@@ -96,6 +104,7 @@ const SBT = {
   hound: ['burn', 'swift', 'maul', 'pounce'],
   slime: ['shred', 'tough', 'hide', 'guard'],
   troll: ['hide', 'tough', 'guard', 'maul'],
+  puffcap: ['tough', 'guard', 'hide', 'shred'],
   ashcat: ['pounce', 'twin', 'swift', 'maul'],
   harpy: ['pounce', 'swift', 'shred', 'twin'],
   gorger: ['leech', 'tough', 'guard', 'maul'],
@@ -318,13 +327,14 @@ function sicSpot(a, m) {
   }
   return best;
 }
+// No trolls since 9.2 (their size beat every later beast); BEAST.troll stays for older saves.
 const TAMEABLE = {
   rat: 1,
   bat: 1,
   spider: 1,
   hound: 1,
   slime: 1,
-  troll: 1,
+  puffcap: 1,
   ashcat: 1,
   harpy: 1,
   gorger: 1,

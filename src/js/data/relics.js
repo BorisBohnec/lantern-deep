@@ -786,7 +786,7 @@ const FEATS = [
   },
   { id: 'nopot', n: 'Teetotaller', d: 'Win without drinking a healing flask.', u: 'relic:aegis' },
   { id: 'speed', n: 'Swift descent', d: 'Win in under 1500 turns.', u: 'relic:twin' },
-  { id: 'bigfriend', n: 'Big friend', d: 'Tame a troll.', u: 'relic:kinship' },
+  { id: 'bigfriend', n: 'Mushroom friend', d: 'Tame a puffcap.', u: 'relic:kinship' },
   { id: 'circle9', n: 'Down to the ice', d: 'Reach the ninth circle of Hell.', u: 'relic:hourglass' },
   {
     id: 'crit25',

@@ -98,7 +98,7 @@ function knightBlock(m, n) {
 }
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {
-  if (m.exp > 0 && !RUN.extraT) m.exp--;
+  if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
     if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());

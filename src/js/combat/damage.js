@@ -27,7 +27,7 @@ function bump(e, dx, dy) {
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
-// Mana shield, stance and the like) fills it. Full, your next hit adds the meter as a Riposte.
+// Brace and the like) fills it. Full, your next hit adds the meter as a Riposte.
 const guardCap = () => TUNE('guardCap') ?? 20;
 function addGuard(n) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
@@ -155,21 +155,16 @@ function hurtP(d, src, kind) {
     d = h;
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
-  if (kind !== 'dot' && P.ms > 0 && RUN.turn <= (P.msT || 0) && d > 0 && msOk(src)) {
-    const w = Math.max(0, Math.round(d * 0.25));
-    addGuard(d - w);
-    d = w;
-    P.ms--;
-    P.msB = (P.msB | 0) + 1;
-    if (P.cls === 'pyro' && P.msB % 2 === 0 && P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y - 0.8, '+1 mana', '#9fc4ff');
-    }
-    addFloat(P.x, P.y - 0.4, 'warded', '#9fc4ff');
-    if (!P.ms) log('Your mana shield is spent.', 'info');
+  if (kind !== 'dot' && P.brT === RUN.turn && monPhase && d > 0 && msOk(src)) {
+    const bl = Math.min(d, Math.max(1, Math.round(d * (P.perks.ironwill ? 0.9 : 0.75))));
+    d -= bl;
+    P.brp = (P.brp | 0) + bl;
+    addGuard(bl);
+    if (typeof src === 'object') knightBlock(src, bl);
+    addBurst(P.x, P.y, '#ffd166', 6);
+    addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
     if (d <= 0) {
       snd('block');
-      addFloat(P.x, P.y, '0', '#9fc4ff');
       return;
     }
   }
@@ -258,6 +253,7 @@ function smokePuff() {
     });
   }
 }
+const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
 function stunMon(m, n) {
   if (m.dead || MON[m.t].rooted) return false;
   if (m.sres > 0) {
@@ -349,6 +345,14 @@ function damageMon(m, d, crit, kind) {
     }
   }
   if (MARKK[kind] && d > 0) {
+    // Brace: the damage it blocked lands with your next hit (not with a counter on the foes' turn).
+    if (P.brp > 0 && !monPhase) {
+      const b = bracePow();
+      d += b;
+      P.brp = 0;
+      addFloat(m.x, m.y - 0.8, `braced +${b}`, '#ffd166', 1.2);
+      ring(m.x, m.y, '#ffd166', 1.3, { w: 0.14 });
+    }
     if (P.veng) {
       d = Math.round(d * (1 + 0.5 * relN('vengeance')));
       P.veng = 0;
@@ -786,7 +790,10 @@ function attackMon(m, dx, dy) {
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
-    const crit = back || R() < critP();
+    // Rogue (9.2): the first melee hit on a poisoned foe always crits, once per poisoning.
+    const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
+    if (ven) m.psn = 1;
+    const crit = back || ven || R() < critP();
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
@@ -874,24 +881,6 @@ function hitP(m) {
   knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  if (P.stance && d > 0) {
-    const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
-    d = Math.max(0, d - bl);
-    addGuard(bl);
-    knightBlock(m, bl);
-    if (!m.dead) {
-      slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
-      addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
-      damageMon(m, bl, false, 'thorn');
-      log(`Your stance throws ${bl} back at ${nm(m)}.`, 'good');
-    }
-  }
-  if (d <= 0) {
-    snd('block');
-    log(`${cap(nm(m))} hits your raised shield. You take nothing.`, 'good');
-    addFloat(P.x, P.y, '0', '#c9ccd6');
-    return;
-  }
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;

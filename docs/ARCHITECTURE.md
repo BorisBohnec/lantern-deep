@@ -127,9 +127,9 @@ Rules for state:
   holds once, so the foe is still stunned during the player's next turn. Apply stuns with
   `stunMon()`, or set `m.stunN = 1` beside a direct `m.stun` write.
 - Ability rules are checked one by one in the dev repo's `tests/m73.py`; run it after changing any.
-- Iron stance (7.5): `endTurn()` runs `worldTurn()` twice while `P.stance` is on. The second run
-  sets `RUN.extraT`; on it player cooldowns, stun countdowns and the Guard idle count hold, so all
-  three still count in the player's own turns.
+- Brace (9.2, ability id `stance`): `P.brT` is the turn it covers; `hurtP` blocks there and stores the
+  amount in `P.brp`, `damageMon` spends it. Frost step has the id `mshield`. Both ids are the old
+  abilities', so unlocks and saves carry over.
 - Guard / Riposte meter (7.8): `P.gIdle` counts turns with no fight (`P.fightT`, set by `hurtP` from a
   real foe, `addGuard` and `damageMon`) and no awake foe in sight; past `guardIdle()` (10, TUNE
   `guardIdle`) it drains 1 a turn (TUNE `guardDecay`). A full meter never drains. Kept across floors.
@@ -145,7 +145,7 @@ Rules for state:
   3rd level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
   from before 7.9 have no level and count as big. Runs saved before 7.9 are migrated once (`RUN.m79`):
   level L becomes 2L-1 with its XP progress kept.
-- Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `worldTurn()` lands them in the
+- Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `endTurn()` lands them in the
   casting turn, before foes act (burn 3 is set first, so a foe takes its first burn tick that turn).
 - Death mark (8.6, no health cost since 8.7): `m.dmark` (turn it ends) and `m.foc`. Undead deal `dmarkMul(m)` (1.2x, Reaper 1.5x) in
   `allyBite` and `champShoot`; in `allyAct` a thrall heading for a marked focus foe takes a second step
@@ -164,7 +164,7 @@ Rules for state:
   `king` (decree, sweep, hands), then at half health `king2` (crown, shade, sweep, hands, decree) with
   full speed and one turn less rest. Guards: 2 skeletons at 75%, 2 hounds at half. The sweep is a wall
   of marks crossing the hall from the far end, 3 columns a turn, with a 2-row gap within 3 rows of you.
-- Execute (8.9): a kill's refund is held for 6 turns (`P.exHold`); unused, `worldTurn` puts Execute on
+- Execute (8.9): a kill's refund is held for 6 turns (`P.exHold`); unused, `endTurn` puts Execute on
   its normal cooldown.
 - Bosses lose you (8.8): `bossSees` (miniboss.js) runs before `bossAct` for every boss but Satan
   (and none in the Arena): out of sight (range sight + 2, line of sight) or hidden, they search, then
@@ -353,7 +353,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   legendary odds); when that tier has nothing left the offer is a `purse` (gold). Merchants and altars
   pass `noPurse`.
 - **Guard meter** (`P.guard`, `addGuard`, `riposte` in `combat/damage.js`): damage avoided from real
-  enemy attacks fills it (`msOk(src)`, the Mana shield rule: hazards never count). Full at
+  enemy attacks fills it (`msOk(src)`, the Brace rule: hazards never count). Full at
   `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. A full meter never drains;
   otherwise it holds 10 turns out of a fight, then drains 1 a turn; it carries over between floors.
 

@@ -51,6 +51,11 @@ function allyBite(a, tgt, mult) {
     dmgFrom = null;
     addFloat(a.x, a.y - 0.4, 'twice!', '#a8e070');
   }
+  if (a.pet && bk === 'puffcap') {
+    for (const o of RUN.mons)
+      if (!o.dead && cheb(o, tgt) <= 1 && o.st !== 'statue') o.poison = Math.max(o.poison || 0, 3);
+    addBurst(tgt.x, tgt.y, '#7ee06a', 8);
+  }
   if (bk === 'gorger' && tgt.dead && a.hp < a.mhp) {
     const h = Math.min(a.mhp - a.hp, Math.round(a.mhp * 0.3));
     a.hp += h;
