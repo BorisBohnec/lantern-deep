@@ -447,12 +447,13 @@ function champShoot(a, tgt, bd) {
   }
   if (B.caster || B.lob) a.scd = 2;
   if (tgt.x !== a.x) a.face = tgt.x < a.x ? -1 : 1;
+  monAnim(a, shotAnim(B));
   FX.proj.push({
     x0: a.x,
     y0: a.y,
     x1: tgt.x,
     y1: tgt.y,
-    t: fxT(),
+    t: fxT() + FXC.lunge,
     dur: 200,
     c: B.fire ? '#ff9f5a' : B.caster ? '#c08cff' : B.lob ? '#a8e070' : '#d8e4ff',
     big: B.lob ? 1 : 0
@@ -472,7 +473,7 @@ function champShoot(a, tgt, bd) {
     }
   };
   // The shot has to get there first.
-  aside(200, () => {
+  aside(FXC.lunge + 200, () => {
     if (B.lob) {
       for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
       addBurst(tgt.x, tgt.y, '#a8e070', 8);
@@ -481,7 +482,8 @@ function champShoot(a, tgt, bd) {
   return true;
 }
 function thrallStats(c) {
-  const m = P.perks.bonelord ? 1.5 : 1,
+  // All raised undead are 25% weaker (9.7): the Necromancer won far more than any other hero.
+  const m = 0.75 * (P.perks.bonelord ? 1.5 : 1),
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);

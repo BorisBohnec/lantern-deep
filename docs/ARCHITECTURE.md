@@ -260,6 +260,11 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - `aside(ms, f)` plays `f`'s effects `ms` later without holding up what follows (ally bites and shots).
 - Foes killed by a blow that has not landed yet stay in `FX.dead` and keep moving until it does; health bars
   use `_hp0` until `_hpT` for the same reason.
+- **Monster moves (9.7).** `HART` holds the strips of heroes, monsters and allies by sprite name (`artName(e)`).
+  `monAnim(e, id, T)` starts a move at `fxT()`: call it before the `beat` its blow waits for. `bump()` plays
+  `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
+  `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
+  `blinkTo` moves a blinking figure when the timeline gets there.
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.

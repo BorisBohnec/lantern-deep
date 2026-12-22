@@ -359,6 +359,16 @@ const MINI_CYCLE = {
   spore: ['pulse', 'lances', 'blooms'],
   tyrant: ['rain', 'quake', 'star']
 };
+// The move a miniboss plays for each pattern; any other is its spell.
+const PAT_ANIM = {
+  cage: 'cage',
+  lances: 'lances',
+  quake: 'quake',
+  star: 'quake',
+  sweep: 'dark',
+  hands: 'dark',
+  shade: 'dark'
+};
 function miniAct(m, d) {
   if (m.ws == null) miniInit(m);
   const B = MON[m.t];
@@ -401,6 +411,8 @@ function miniAct(m, d) {
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
     if (m.t === 'tyrant' && d > 4) k = 'quake';
+    if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+    monAnim(m, PAT_ANIM[k] || 'spell', BOSS_T);
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
