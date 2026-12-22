@@ -949,7 +949,11 @@ const itemProp = o =>
       ? o.k + 'Used'
       : o.k === 'altar' && o.kind === 'blood'
         ? 'altarBlood'
-        : o.k;
+        : o.k === 'forge' && (o.broke || o.used)
+          ? o.broke
+            ? 'forgeBroke'
+            : 'forgeCold'
+          : o.k;
 // The relic an altar offers floats above it. An offer you can no longer take is changed when you walk in
 // (openAltar), so it is not shown.
 function altarRelic(o, px, py, t, v) {

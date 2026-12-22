@@ -7,7 +7,10 @@ const NOTES = [
       '<b>Thorn crown</b> costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.',
       '<b>Cursed crown</b> gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.',
       '<b>Starving sigil</b>: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.',
-      '<b>Dodging has its own animation</b> for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.'
+      '<b>Dodging has its own animation</b> for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.',
+      '<b>The anvil is an anvil again</b>: iron on a wooden block, with fire on top while you can use it. It turns dark once its work is done, and shows a crack when it breaks.',
+      '<b>Nothing else looks like an anvil</b>: the small grey ones lying around the Forge looked like something the orcs had dropped. They are heaps of burnt coal now.',
+      '<b>The altar of fortune holds a big four-leaf clover</b> in a golden bowl. The clover turns to stone when you cannot offer any more there.'
     ]
   },
   {
