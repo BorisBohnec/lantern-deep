@@ -4,6 +4,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 9.3: Fair Sight
 
+- **If you cannot see it, it cannot shoot you**: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.
+- **Fire imps wait 2 turns between shots**. They are as fast as before, but you now have time to run or strike back.
 - **Export your run**: every run now has a seed and remembers each move. Save it as a file from the end-of-run screen or from Settings, and it can be played back exactly as you played it.
 
 ## Version 9.2: Guardians Below
