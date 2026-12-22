@@ -43,7 +43,14 @@ function itemName(o) {
   if (o.k === 'key') return 'An iron key. It opens the locked chest on this floor.';
   if (o.k === 'chest') return 'A chest. Walk into it to open it.';
   if (o.k === 'lockchest') return 'A locked chest. It holds a relic. Find the key on this floor.';
-  if (o.k === 'altar') return o.used ? 'A cold altar.' : 'An altar. Walk into it to see what it asks.';
+  if (o.k === 'altar') {
+    if (o.used) return 'A cold altar.';
+    const r = canGain(o.relic) && RL[o.relic],
+      n = o.kind === 'blood' ? 'A blood altar' : 'A golden altar';
+    return r && !r.purse
+      ? `${n}. It offers ${r.n}: ${r.d} Walk into it to see the price.`
+      : `${n}. Walk into it to see what it offers.`;
+  }
   if (o.k === 'fountain') return o.dry ? 'A dry fountain.' : 'A healing fountain. Walk into it to drink.';
   if (o.k === 'merchant') return 'A wandering merchant. Walk into her to trade.';
   if (o.k === 'shrine')

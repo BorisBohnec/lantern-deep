@@ -388,7 +388,9 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   (`reduced`) turns off shake, flashes, particles and hit stops, never walking, lunges or the camera, and
   must never change game speed or timing.
 - Fullscreen (9.6): `setFull()` in `ui/camp.js`, from the top bar's button and Settings. Hidden where the
-  browser has none (`canFull()`).
+  browser has none (`canFull()`). `lockEsc()` asks for the Esc key (Keyboard Lock, Chromium only).
+- Esc and C close any window in `CLOSES` (`ui/input.js`); choices the player owes stay open. Add new
+  windows that may be closed to that list.
 - Touch: a long press on anything with a `title` shows it in `#ltip` instead of pressing it
   (`ui/input.js`).
 

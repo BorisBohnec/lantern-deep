@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '9.8',
+    t: 'Clear Signs',
+    l: [
+      '<b>Altars show the relic they offer</b>, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.',
+      '<b>Corpses the Necromancer can raise</b> glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.',
+      '<b>Critical hits have their own attack</b> for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.',
+      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.'
+    ]
+  },
+  {
     v: '9.7',
     t: 'Straight Lines',
     l: [
