@@ -82,7 +82,7 @@ function heroStats() {
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
   st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', 'Better anvil odds, bets and relics, and +1% critical and dodge per point.']);
+  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical${hasR('blackcat') ? '' : ' and dodge'} per point.`]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
