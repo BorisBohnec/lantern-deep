@@ -274,6 +274,10 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   start one, `cancelWalk()` ends any; what is held stays dead until pressed again. Steps you did not
   press for are careful (`stepOk`), and `watchOut()` stops the walk when something new happens. Every
   step still calls `act()` or `waitOrDescend()`, so runs replay as before.
+- **Diagonals (9.7).** Two held directions at right angles alternate single steps at `DIAG_MS` (75); there
+  is no diagonal move in the rules. `stepDiag` makes `moveFig` aim the hero at the middle between the last
+  two tiles, and those points form a straight line. Two such steps are one stride (`h0`, `hopT`, `foot`).
+  `zigzag()` does the same for clicked paths.
 - **Spamming.** `fxStart()` drops pending stops and sets `vFast`: the clock runs 2.5x until it is
   back on real time (1.25x on its own once no stop is pending), so nothing jumps. An action within
   `FXC.quick` (260 ms) of the last has its hit stops halved. `startBump` blends a new lunge from

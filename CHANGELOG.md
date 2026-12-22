@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.7: Straight Lines
+
+- **Walk diagonally**: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.
+
 ## Version 9.6: Sure Steps
 
 - **All six heroes have new, animated sprites**: they breathe, walk, attack and have their own animation for every ability.

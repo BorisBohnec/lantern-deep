@@ -313,7 +313,7 @@ function artFrame(e, t) {
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
 function artLoop(A, e, t) {
   const m = e._mv;
-  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.hopT / 2 ? 0 : 1)];
+  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.h0 < m.hopT / 2 ? 0 : 1)];
   return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).

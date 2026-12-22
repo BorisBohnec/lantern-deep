@@ -571,7 +571,13 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      dur = walk ? stepGap + (stepGap > STEP_MS ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
+      // On a diagonal the hero heads for the middle between the last tile and this one: those points lie
+      // on one straight line. Only if no step follows does the glide go on to the tile (dur).
+      diag = e === P && walk && m && stepDiag,
+      mid = walk ? stepGap + (stepGap > STEP_MS ? MOVE.lone : MOVE.over) : 0,
+      dur = walk ? mid + (diag ? stepGap : 0) : Math.min(220, 70 + 30 * dist),
+      // Two steps of a diagonal are one stride.
+      half = diag && m.half === 0 && chained ? 1 : diag ? 0 : null;
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -579,28 +585,44 @@ function moveFig(e, t) {
       fx = at.x + ((e._dx - at.x) * MOVE.lag) / dist;
       fy = at.y + ((e._dy - at.y) * MOVE.lag) / dist;
     }
-    const foot = m ? 1 - (m.foot || 0) : 0;
+    const foot = m ? (half ? m.foot : 1 - (m.foot || 0)) : 0,
+      old = m,
+      t0 = chained ? Math.max(t - 40, Math.min(t, e._mt)) : t;
     e._mv = m = {
       fx,
       fy,
       tx: at.x,
       ty: at.y,
       // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
-      t0: chained ? Math.max(t - 40, Math.min(t, e._mt)) : t,
+      t0,
       dur,
-      hopT: walk ? stepGap : dur,
+      mid: diag ? mid : 0,
+      mx: diag ? (old.tx + at.x) / 2 : 0,
+      my: diag ? (old.ty + at.y) / 2 : 0,
+      half,
+      // When this stride began and how long it lasts, for the hop and the walk frames.
+      h0: half ? old.h0 : t0,
+      hopT: walk ? stepGap * (diag ? 2 : 1) : dur,
       hop: walk ? 1 : 0,
       foot,
       amp: chained ? 0.6 : 1
     };
-    if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
     q = m.hop ? p : 1 - (1 - p) * (1 - p);
-  e._dx = m.fx + (m.tx - m.fx) * q;
-  e._dy = m.fy + (m.ty - m.fy) * q;
+  if (m.mid) {
+    const w = t - m.t0,
+      two = w >= m.mid,
+      k = two ? Math.min(1, (w - m.mid) / (m.dur - m.mid)) : Math.max(0, w / m.mid);
+    e._dx = two ? m.mx + (m.tx - m.mx) * k : m.fx + (m.mx - m.fx) * k;
+    e._dy = two ? m.my + (m.ty - m.my) * k : m.fy + (m.my - m.fy) * k;
+  } else {
+    e._dx = m.fx + (m.tx - m.fx) * q;
+    e._dy = m.fy + (m.ty - m.fy) * q;
+  }
   if (p >= 1) {
     m.done = 1;
     m.land = t;
@@ -611,7 +633,7 @@ function stepPose(e, t) {
   const m = e._mv;
   if (!m || !m.hop) return null;
   if (!m.done) {
-    const p = Math.min(1, Math.max(0, (t - m.t0) / m.hopT)),
+    const p = Math.min(1, Math.max(0, (t - m.h0) / m.hopT)),
       s = Math.sin(p * Math.PI);
     return { h: s * MOVE.hop * m.amp, sq: -0.05 * s * m.amp, rot: (m.foot ? 1 : -1) * MOVE.lean * s * m.amp };
   }
