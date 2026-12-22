@@ -15970,6 +15970,8 @@ const WSK = {
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
+  // Share of the Riposte bar a break fills (9.4, was all of it).
+  stagRip: () => TUNE('stagRip') ?? 0.5,
   // Knight: turns Shield bash leaves a miniboss exposed.
   bashT: () => TUNE('bashT') ?? 1
 };
@@ -16009,7 +16011,7 @@ function miniGuard(m, d, kind) {
 }
 const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
 // Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
-// Riposte meter fills, so your next blow lands as a Riposte.
+// Riposte meter fills by half (stagRip).
 function miniStagger(m, n) {
   if (!(n > 0) || m.dead || m.stun > 0) return;
   m.stag = (m.stag || 0) + n;
@@ -16029,7 +16031,7 @@ function miniStagger(m, n) {
   addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
   snd('stun', m.x, m.y);
   log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
-  // Your Riposte fills once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
+  // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
 }
 // Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
@@ -16043,7 +16045,7 @@ function miniTick(m) {
   if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
-    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip());
   }
 }
 function miniInit(m) {
@@ -20685,7 +20687,8 @@ const NOTES = [
     v: '9.4',
     t: 'Thin Ice',
     l: [
-      '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.'
+      '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.',
+      '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.'
     ]
   },
   {
@@ -24298,7 +24301,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '0f96b0667d';
+const BUILDID = '429425a4e8';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
