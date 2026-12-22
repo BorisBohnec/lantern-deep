@@ -6,6 +6,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Walk diagonally**: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.
 - **Bone champion** has 1.75x strength instead of 2x.
+- **Fixed choppy movement** after switching to another tab or window and back.
 
 ## Version 9.6: Sure Steps
 
