@@ -234,6 +234,7 @@ function loadRun(r) {
   RUN.allies = RUN.allies || [];
   RUN.corpses = RUN.corpses || [];
   RUN.decor = RUN.decor || [];
+  for (const d of RUN.decor) if (d.k === 'anvil') d.k = 'coal'; // saves from before 9.9
   RUN.traps = RUN.traps || [];
   RUN.rooms = RUN.rooms || [];
   if (!Array.isArray(P.cds)) P.cds = [P.cd || 0, 0];
