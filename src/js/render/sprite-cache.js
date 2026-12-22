@@ -14,8 +14,27 @@ function bloodRows(rows) {
       .join('')
   );
 }
+// Relic pictures ('relic:id') are drawn as they are: their outline is part of the drawing.
+function relicSprite(name) {
+  const rows = RELIC_ART[name.slice(6)],
+    mk = col => {
+      const c = document.createElement('canvas');
+      c.width = c.height = rows.length;
+      const x = c.getContext('2d');
+      rows.forEach((r, j) => {
+        for (let i = 0; i < r.length; i++)
+          if (r[i] !== '.') {
+            x.fillStyle = col || RELIC_PAL[r[i]];
+            x.fillRect(i, j, 1, 1);
+          }
+      });
+      return c;
+    };
+  return (sprCache[name] = { c: mk(), w: mk('#ffffff') });
+}
 function sprite(name) {
   if (sprCache[name]) return sprCache[name];
+  if (name.startsWith('relic:')) return relicSprite(name);
   const bl = name.endsWith('~b'),
     rows = bl ? bloodRows(SPR[name.slice(0, -2)] || SPR.relic) : SPR[name] || SPR.relic;
   const N = rows.length;
@@ -115,8 +134,10 @@ function heroArt(cls) {
 }
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
-  const c = document.createElement('canvas');
-  c.width = c.height = 40;
+  // Relics are 22 pixels wide, so 44 (and 22 in the relic bar) keeps every pixel the same size.
+  const S = name.startsWith('relic:') ? 44 : 40,
+    c = document.createElement('canvas');
+  c.width = c.height = S;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
   // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
@@ -129,7 +150,7 @@ function icon(name) {
     const [ix, iy, iw] = HART[name].icon || [0, 0, HART[name].fw];
     x.drawImage(art.img, ix, iy, iw, iw, 0, 0, 40, 40);
   }
-  else x.drawImage(sprite(name).c, 0, 0, 40, 40);
+  else x.drawImage(sprite(name).c, 0, 0, S, S);
   return (iconCache[name] = c.toDataURL());
 }
 for (const k in HART) heroArt(k);

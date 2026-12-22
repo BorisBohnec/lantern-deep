@@ -1052,7 +1052,7 @@ function draw(t, dt) {
       o.k === 'merchant' && P.x < o.x,
       v ? ((o.k === 'altar' || o.k === 'shrine') && o.used ? 0.5 : 1) : 0.42,
       0,
-      small ? 0.82 : 1
+      o.k === 'relic' ? 22 / 32 : small ? 0.82 : 1 // relics: the same pixel size as the heroes
     );
   }
   for (const c of RUN.petCorpses || []) {
