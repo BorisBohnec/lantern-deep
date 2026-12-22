@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.8: Clear Signs
+
+- **Altars show the relic they offer**, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.
+- **Corpses the Necromancer can raise** glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.
+
 ## Version 9.7: Straight Lines
 
 - **Walk diagonally**: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.

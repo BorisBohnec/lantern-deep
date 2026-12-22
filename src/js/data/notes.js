@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '9.8',
+    t: 'Clear Signs',
+    l: [
+      '<b>Altars show the relic they offer</b>, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.',
+      '<b>Corpses the Necromancer can raise</b> glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.'
+    ]
+  },
+  {
     v: '9.7',
     t: 'Straight Lines',
     l: [
