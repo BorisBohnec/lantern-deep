@@ -24,13 +24,14 @@ $('#hudin').outerHTML = `
 <div class="hu-ab"><button type="button" id="ab0"></button><button type="button" id="ab1"></button></div>
 <div class="hu-belt" id="pack">${beltHTML}</div>
 </div>
-<div class="hu-rel"><div class="hu-rg" id="relics"></div><button type="button" class="hu-more" data-hero></button></div>`;
+<div class="hu-rel"><div class="hu-rg" id="relics"></div><div class="hu-rg" id="perks"></div></div>`;
 // The picture of the ability in a slot: a path's own version, an essence's beast, or the ability itself.
 function abIcon(id) {
   if (id === 'sac' && P.ess && ESS[P.ess]) return icon(P.ess);
   const k = ABIL_ART[id + '_' + P.sub] ? id + '_' + P.sub : id;
   return icon(ABIL_ART[k] ? 'ab:' + k : 'tome');
 }
+const perkIcon = id => (ABIL_ART['p_' + id] ? 'ab:p_' + id : 'tome');
 const bar = (k, ic, v, max, txt, n, t, cls) =>
   `<div class="hb ${k}${cls ? ' ' + cls : ''}" ${tip(n, t)}>${ic ? `<img src="${icon(ic)}" alt="">` : ''}<div class="tr"><i style="width:${clamp((100 * v) / max, 0, 100)}%"></i><b>${txt}</b></div></div>`;
 // What is acting on the hero right now: picture, number, name, text, kind (bad, gold or none).
@@ -95,6 +96,40 @@ function relicTile(id) {
     off = wait || (id === 'phoenix' && P.phoenixUsed);
   return `<span class="hr t-${r.tier}${off ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : ''}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
+// Perks, the big ones first, then small upgrades, then the Beast tamer's trophies.
+function perkTiles() {
+  const own = Object.keys(P.perks)
+      .map(id => PERKS.find(p => p.id === id))
+      .filter(p => p && P.perks[p.id]),
+    tile = (cls, ic, n, t, r) =>
+      `<span class="hr ${cls}" tabindex="0" ${tip(n, t)}><img src="${icon(ic)}" alt="${attr(n)}">${r > 1 ? `<b>${r}</b>` : ''}</span>`;
+  return (
+    [...own.filter(p => !p.sm), ...own.filter(p => p.sm)]
+      .map(p => tile(p.sm ? 'pk' : 'pk big', perkIcon(p.id), p.n + (P.perks[p.id] > 1 ? ' ' + ROMAN[P.perks[p.id]] : ''), perkFull(p), P.perks[p.id]))
+      .join('') +
+    Object.keys(P.essB || {})
+      .map(k => tile('pk', k, `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`, 1))
+      .join('')
+  );
+}
+// Relics and perks use the largest pictures that fit without scrolling. Only a new tile or another window
+// size changes them; a status coming and going does not (its row counts as if it were always there).
+const FITS = 6;
+let fitKey = '';
+function fitPanel() {
+  const H = $('#hud'),
+    k = [$('#relics').childElementCount, $('#perks').childElementCount, P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
+  if (k === fitKey || !H.clientHeight) return;
+  fitKey = k;
+  const spare = heroFx().length ? 0 : 34,
+    end = parseFloat(getComputedStyle(H).paddingBottom);
+  for (let i = 0; i < FITS; i++) {
+    H.dataset.fit = i;
+    const need = H.lastElementChild.getBoundingClientRect().bottom - H.getBoundingClientRect().top + H.scrollTop + end + spare;
+    if (need <= H.clientHeight || getComputedStyle(H).overflowY === 'visible') break;
+  }
+}
+addEventListener('resize', () => RUN && P && fitPanel());
 // The number on an ability picture besides its cooldown: charges, a stored hit or turns left.
 function abSmall(s, cd) {
   const t = s.short.replace(/, \d+$/, '').replace(/ (mana|charge)$/, '');
@@ -165,10 +200,9 @@ function renderPanel() {
       b.dataset.t = k > 0 ? b.title.slice(k + 2) : 'Bombs, knives, vials, draughts and scrolls you find go here.';
       b.removeAttribute('title');
     });
-  const pk = Object.values(P.perks).length,
-    es = Object.keys(P.essB || {}).length;
   setH($('#relics'), RUN.relics.length ? relicIds().map(relicTile).join('') : '<span class="none">No relics yet</span>');
-  setH(q('.hu-more'), `${pk} perk${pk === 1 ? '' : 's'}${es ? `, ${es} troph${es === 1 ? 'y' : 'ies'}` : ''}<i>Hero page</i>`);
+  setH($('#perks'), perkTiles());
+  fitPanel();
 }
 $('#hud').addEventListener('click', e => {
   const b = e.target.closest('button');

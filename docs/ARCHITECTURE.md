@@ -78,7 +78,7 @@ src/
     ui/shop.js           merchant, peddler, altars
     ui/tutorial.js       the practice floor
     ui/camp.js           Help, camp screen, loadouts, unlocks
-    ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, tooltips
+    ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, perks (perkTiles), tooltips
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
     ui/hud.js            message log, ability state, mobile HUD, hero screen
     render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects

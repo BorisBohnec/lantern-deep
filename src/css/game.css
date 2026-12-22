@@ -894,6 +894,23 @@ body.aiming #coach {
     sans-serif;
   color: var(--hi);
 }
+.choice .pi {
+  width: 66px;
+  height: 66px;
+  image-rendering: pixelated;
+}
+@media (max-width: 600px) {
+  .choice {
+    position: relative;
+  }
+  .choice .pi {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    width: 44px;
+    height: 44px;
+  }
+}
 .choice .k {
   font-size: 14px;
   color: var(--mute);

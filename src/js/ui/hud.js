@@ -425,7 +425,7 @@ function openHero() {
       .map(([id, r]) => {
         const p = PERKS.find(q => q.id === id);
         return p
-          ? `<div class="hrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkFull(p)}</div></div></div>`
+          ? `<div class="hrow"><img src="${icon(perkIcon(id))}" alt=""><div><b>${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</b><div class="mute">${perkFull(p)}</div></div></div>`
           : '';
       })
       .join('') || '<p class="mute small">None yet. Each level-up offers a choice.</p>';
