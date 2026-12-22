@@ -23,7 +23,7 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Hits on stunned or unaware foes always crit. Keen eyes: you always spot traps next to you.'
+    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.'
   },
   pyro: {
     n: 'Mage',
@@ -194,8 +194,8 @@ const ABIL = {
   },
   snare: {
     n: 'Snare',
-    d: 'Hide a snare within 4: the first foe to step on it takes 2.5x damage and is stunned 3 turns. (does not take a turn)',
-    x: 'Three snares at most.',
+    d: 'Hide a snare within 4: the first foe to step on it takes 0.5x damage and is stunned 3 turns. (does not take a turn)',
+    x: 'One snare at a time. It falls apart after 10 turns.',
     cd: 5,
     tg: 'tile',
     r: 4
@@ -216,17 +216,18 @@ const ABIL = {
     tg: 'none'
   },
   mshield: {
-    n: 'Mana shield',
-    d: 'For 12 turns, block 75% of the next 4 enemy attacks. Costs 10% of your max health, no mana.',
-    x: 'Every 2nd block gives 1 mana back. Traps, lava and hazards are not blocked.',
-    cd: 16,
-    tg: 'none'
+    n: 'Frost step',
+    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
+    x: 'Bosses freeze for 1 turn.',
+    cd: 10,
+    tg: 'tile',
+    r: 3
   },
   stance: {
-    n: 'Iron stance',
-    d: "Toggle: block 60% of melee hits and throw it back. Enemies get 2 turns while it's active.",
-    x: 'Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
-    cd: 1,
+    n: 'Brace',
+    d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
+    x: 'Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
+    cd: 6,
     tg: 'none'
   },
   hook: {
@@ -239,14 +240,15 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Gain full rage, heal 5%, and +3 defense per adjacent foe for 8 turns.',
+    d: 'Foes within 5 rush you. Each gives 2 rage and heals 3%. +3 defense per adjacent foe for 8 turns.',
+    x: 'Each foe can heal you only once. Summoned foes never do.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: "Your next 6 hits heal a third of their damage. Until then you can't wait.",
-    x: 'Space only takes the stairs until the hits are used.',
+    d: "For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
   },
@@ -267,8 +269,8 @@ const ABIL = {
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Sacrifice an adjacent companion for good: gain part of its health and attack, its gift, and its essence ability.',
-    x: "You can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
+    d: 'Sacrifice an adjacent companion for good and keep a trophy: +4 max health, +1 attack, its gift, and its essence ability.',
+    x: "Trophies add up, one per kind of beast: you can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
     cd: 4,
     tg: 'pet',
     r: 1
@@ -376,7 +378,7 @@ const SUBS = {
       n: 'Bone champion',
       tag: 'One giant',
       d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.'
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Bone fury: a short burst of damage.'
     }
   ],
   tamer: [
@@ -469,10 +471,10 @@ const SUBAB = {
       x: 'A new champion replaces the old one.'
     },
     merge: {
-      n: 'Feed',
-      d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
-      x: 'Up to double, for good. With no corpse near, it eats a bone charge for +5%.',
-      cd: 4
+      n: 'Bone fury',
+      d: 'Your champion deals 1.5x damage for 3 turns.',
+      x: 'Works at any distance.',
+      cd: 8
     }
   },
   pack: {
@@ -502,6 +504,8 @@ const SUBPERK = {
   pack: 'packtac',
   soul: 'kindred'
 };
+// What every sacrificed beast gives, on top of its kind's gift (st).
+const TROPHY = { hp: 4, atk: 1 };
 const ESS = {
   rat: {
     n: 'Scurry',
@@ -557,6 +561,14 @@ const ESS = {
     tg: 'none',
     free: 1,
     gift: 'you can smash cracked walls with your fists',
+    st: { hp: 4 }
+  },
+  puffcap: {
+    n: 'Spore cloud',
+    d: 'Poison every foe within 2 for 4 turns.',
+    cd: 8,
+    tg: 'none',
+    gift: '+4 max health',
     st: { hp: 4 }
   },
   ashcat: {
@@ -1016,7 +1028,7 @@ const PERKS = [
     n: 'Colossus',
     d: 'Bone giants get +30% health and attack and mend 3 per kill.',
     dsub: {
-      champion: 'Feeding gives double growth, up to 2.5x size.'
+      champion: 'Bone fury also makes your champion take 30% less damage.'
     },
     max: 1
   },
@@ -1035,7 +1047,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Iron stance blocks 80% and throws all of it back.',
+    d: 'Brace blocks 90%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {
@@ -1100,7 +1112,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'snare',
     n: 'Barbed snares',
-    d: 'Snares hit for 3.5x your attack and stun for 4 turns.',
+    d: 'Snares hit for 1.0x your attack and stun for 4 turns.',
     max: 1
   },
   {
@@ -1131,8 +1143,8 @@ const PERKS = [
     id: 'award',
     cls: 'pyro',
     ab: 'mshield',
-    n: 'Arcane ward',
-    d: 'Mana shield lasts 6 hits; every other block gives you 1 mana back.',
+    n: 'Deep freeze',
+    d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
     max: 1
   },
   {
@@ -1156,7 +1168,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'blust',
     n: 'Red thirst',
-    d: 'Bloodlust lasts for 9 hits and heals for half the damage.',
+    d: 'Bloodlust lasts for 9 hits or 10 turns and heals for half the damage.',
     max: 1
   },
   {
@@ -1180,7 +1192,17 @@ const PERKS = [
     cls: 'tamer',
     ab: 'sac',
     n: 'Blood bond',
-    d: "Sacrifice absorbs twice as much of your companion's health and attack.",
-    max: 1
+    d: 'Each trophy, old and new, gives +8 max health and +2 attack instead of +4 and +1.',
+    max: 1,
+    ap: p => {
+      for (const k in p.essB || {}) {
+        p.mhp += TROPHY.hp;
+        p.atk += TROPHY.atk;
+        if (typeof p.essB[k] === 'object') {
+          p.essB[k].hp += TROPHY.hp;
+          p.essB[k].atk += TROPHY.atk;
+        }
+      }
+    }
   }
 ];

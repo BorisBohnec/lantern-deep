@@ -2793,7 +2793,7 @@ h1.ldtitle {
 <div class="relgrid" id="relics"></div>
 <p class="lbl">Perks</p>
 <div class="tags" id="perks"></div>
-<p class="lbl" id="essL" hidden>Essences</p>
+<p class="lbl" id="essL" hidden>Trophies</p>
 <div class="esslist" id="essList" hidden></div>
 <div class="tags" id="status"></div>
 </aside>
@@ -4265,7 +4265,7 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Hits on stunned or unaware foes always crit. Keen eyes: you always spot traps next to you.'
+    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.'
   },
   pyro: {
     n: 'Mage',
@@ -4436,8 +4436,8 @@ const ABIL = {
   },
   snare: {
     n: 'Snare',
-    d: 'Hide a snare within 4: the first foe to step on it takes 2.5x damage and is stunned 3 turns. (does not take a turn)',
-    x: 'Three snares at most.',
+    d: 'Hide a snare within 4: the first foe to step on it takes 0.5x damage and is stunned 3 turns. (does not take a turn)',
+    x: 'One snare at a time. It falls apart after 10 turns.',
     cd: 5,
     tg: 'tile',
     r: 4
@@ -4458,17 +4458,18 @@ const ABIL = {
     tg: 'none'
   },
   mshield: {
-    n: 'Mana shield',
-    d: 'For 12 turns, block 75% of the next 4 enemy attacks. Costs 10% of your max health, no mana.',
-    x: 'Every 2nd block gives 1 mana back. Traps, lava and hazards are not blocked.',
-    cd: 16,
-    tg: 'none'
+    n: 'Frost step',
+    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
+    x: 'Bosses freeze for 1 turn.',
+    cd: 10,
+    tg: 'tile',
+    r: 3
   },
   stance: {
-    n: 'Iron stance',
-    d: "Toggle: block 60% of melee hits and throw it back. Enemies get 2 turns while it's active.",
-    x: 'Shield bash (Execute) recharges twice as fast. Use it again to drop the stance.',
-    cd: 1,
+    n: 'Brace',
+    d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
+    x: 'Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
+    cd: 6,
     tg: 'none'
   },
   hook: {
@@ -4481,14 +4482,15 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Gain full rage, heal 5%, and +3 defense per adjacent foe for 8 turns.',
+    d: 'Foes within 5 rush you. Each gives 2 rage and heals 3%. +3 defense per adjacent foe for 8 turns.',
+    x: 'Each foe can heal you only once. Summoned foes never do.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: "Your next 6 hits heal a third of their damage. Until then you can't wait.",
-    x: 'Space only takes the stairs until the hits are used.',
+    d: "For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
   },
@@ -4509,8 +4511,8 @@ const ABIL = {
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Sacrifice an adjacent companion for good: gain part of its health and attack, its gift, and its essence ability.',
-    x: "You can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
+    d: 'Sacrifice an adjacent companion for good and keep a trophy: +4 max health, +1 attack, its gift, and its essence ability.',
+    x: "Trophies add up, one per kind of beast: you can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
     cd: 4,
     tg: 'pet',
     r: 1
@@ -4618,7 +4620,7 @@ const SUBS = {
       n: 'Bone champion',
       tag: 'One giant',
       d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.'
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Bone fury: a short burst of damage.'
     }
   ],
   tamer: [
@@ -4711,10 +4713,10 @@ const SUBAB = {
       x: 'A new champion replaces the old one.'
     },
     merge: {
-      n: 'Feed',
-      d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
-      x: 'Up to double, for good. With no corpse near, it eats a bone charge for +5%.',
-      cd: 4
+      n: 'Bone fury',
+      d: 'Your champion deals 1.5x damage for 3 turns.',
+      x: 'Works at any distance.',
+      cd: 8
     }
   },
   pack: {
@@ -4744,6 +4746,8 @@ const SUBPERK = {
   pack: 'packtac',
   soul: 'kindred'
 };
+// What every sacrificed beast gives, on top of its kind's gift (st).
+const TROPHY = { hp: 4, atk: 1 };
 const ESS = {
   rat: {
     n: 'Scurry',
@@ -4799,6 +4803,14 @@ const ESS = {
     tg: 'none',
     free: 1,
     gift: 'you can smash cracked walls with your fists',
+    st: { hp: 4 }
+  },
+  puffcap: {
+    n: 'Spore cloud',
+    d: 'Poison every foe within 2 for 4 turns.',
+    cd: 8,
+    tg: 'none',
+    gift: '+4 max health',
     st: { hp: 4 }
   },
   ashcat: {
@@ -5258,7 +5270,7 @@ const PERKS = [
     n: 'Colossus',
     d: 'Bone giants get +30% health and attack and mend 3 per kill.',
     dsub: {
-      champion: 'Feeding gives double growth, up to 2.5x size.'
+      champion: 'Bone fury also makes your champion take 30% less damage.'
     },
     max: 1
   },
@@ -5277,7 +5289,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Iron stance blocks 80% and throws all of it back.',
+    d: 'Brace blocks 90%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {
@@ -5342,7 +5354,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'snare',
     n: 'Barbed snares',
-    d: 'Snares hit for 3.5x your attack and stun for 4 turns.',
+    d: 'Snares hit for 1.0x your attack and stun for 4 turns.',
     max: 1
   },
   {
@@ -5373,8 +5385,8 @@ const PERKS = [
     id: 'award',
     cls: 'pyro',
     ab: 'mshield',
-    n: 'Arcane ward',
-    d: 'Mana shield lasts 6 hits; every other block gives you 1 mana back.',
+    n: 'Deep freeze',
+    d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
     max: 1
   },
   {
@@ -5398,7 +5410,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'blust',
     n: 'Red thirst',
-    d: 'Bloodlust lasts for 9 hits and heals for half the damage.',
+    d: 'Bloodlust lasts for 9 hits or 10 turns and heals for half the damage.',
     max: 1
   },
   {
@@ -5422,8 +5434,18 @@ const PERKS = [
     cls: 'tamer',
     ab: 'sac',
     n: 'Blood bond',
-    d: "Sacrifice absorbs twice as much of your companion's health and attack.",
-    max: 1
+    d: 'Each trophy, old and new, gives +8 max health and +2 attack instead of +4 and +1.',
+    max: 1,
+    ap: p => {
+      for (const k in p.essB || {}) {
+        p.mhp += TROPHY.hp;
+        p.atk += TROPHY.atk;
+        if (typeof p.essB[k] === 'object') {
+          p.essB[k].hp += TROPHY.hp;
+          p.essB[k].atk += TROPHY.atk;
+        }
+      }
+    }
   }
 ];
 
@@ -5473,7 +5495,7 @@ const RELICS = [
     n: 'Four-leaf clover',
     ic: 'clover',
     d: '+1 luck per copy.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
     tier: 'c',
     max: 3,
     start: 1
@@ -5483,7 +5505,7 @@ const RELICS = [
     n: "Rabbit's foot",
     ic: 'rabbit',
     d: '+3 luck.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
     tier: 'r',
     max: 1,
     start: 1
@@ -5960,7 +5982,7 @@ const RELICS = [
     n: 'Black cat',
     ic: 'blackcat',
     d: 'Cursed. -4 luck; +10% dodge chance.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical and dodge chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -6216,7 +6238,7 @@ const FEATS = [
   },
   { id: 'nopot', n: 'Teetotaller', d: 'Win without drinking a healing flask.', u: 'relic:aegis' },
   { id: 'speed', n: 'Swift descent', d: 'Win in under 1500 turns.', u: 'relic:twin' },
-  { id: 'bigfriend', n: 'Big friend', d: 'Tame a troll.', u: 'relic:kinship' },
+  { id: 'bigfriend', n: 'Mushroom friend', d: 'Tame a puffcap.', u: 'relic:kinship' },
   { id: 'circle9', n: 'Down to the ice', d: 'Reach the ninth circle of Hell.', u: 'relic:hourglass' },
   {
     id: 'crit25',
@@ -6855,10 +6877,13 @@ const critP = () =>
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
   (hasR('die') ? 0.25 : 0);
+// Dodge counts in full up to 30%. Past that each point adds less and less, closing in on 60% without
+// ever reaching it (9.2; it was a flat 60% cap).
+const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - d) / 0.3));
 const dodgeP = () =>
-  Math.min(
-    0.6,
+  softDodge(
     P.dodge +
+      (TUNE('luckDodge') ?? 0.01) * luckN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
       (hasR('veil') ? 0.2 : 0) +
@@ -6918,7 +6943,6 @@ const abilCd = a => {
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
     (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0);
-  if (a === 'stance') return 1;
   if (hasR('hourglass')) c = Math.ceil(c / 2);
   return Math.max(2, c);
 };
@@ -6953,7 +6977,8 @@ const relicPool = t =>
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
 // 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
-// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance.
+// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance
+// and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
 const luckRel = () =>
@@ -9661,7 +9686,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.1';
+const GAMEVER = '9.2';
 function freshMeta() {
   return {
     v: 2,
@@ -11754,6 +11779,14 @@ const BEAST = {
   hound: { n: 'hellhound', hp: 1.1, atk: 1.1, def: 1, sp: 130, tr: 'Fast. Its bites set foes alight.' },
   slime: { n: 'slime', hp: 1.5, atk: 0.75, def: 0, sp: 90, tr: 'Its acid strips 1 armour per bite.' },
   troll: { n: 'troll', hp: 1.9, atk: 1.15, def: 2, sp: 85, tr: 'Slow, huge and hard to hurt.' },
+  puffcap: {
+    n: 'puffcap',
+    hp: 1.2,
+    atk: 0.75,
+    def: 0,
+    sp: 85,
+    tr: 'Slow. Its spores poison what it bites and every foe beside that.'
+  },
   ashcat: {
     n: 'ash cat',
     hp: 0.8,
@@ -11829,6 +11862,7 @@ const SBT = {
   hound: ['burn', 'swift', 'maul', 'pounce'],
   slime: ['shred', 'tough', 'hide', 'guard'],
   troll: ['hide', 'tough', 'guard', 'maul'],
+  puffcap: ['tough', 'guard', 'hide', 'shred'],
   ashcat: ['pounce', 'twin', 'swift', 'maul'],
   harpy: ['pounce', 'swift', 'shred', 'twin'],
   gorger: ['leech', 'tough', 'guard', 'maul'],
@@ -12051,13 +12085,14 @@ function sicSpot(a, m) {
   }
   return best;
 }
+// No trolls since 9.2 (their size beat every later beast); BEAST.troll stays for older saves.
 const TAMEABLE = {
   rat: 1,
   bat: 1,
   spider: 1,
   hound: 1,
   slime: 1,
-  troll: 1,
+  puffcap: 1,
   ashcat: 1,
   harpy: 1,
   gorger: 1,
@@ -12102,7 +12137,6 @@ function petReturn() {
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
-  o.grow = o.grow || 1;
   const B = MON[o.src];
   o.sp = B ? B.sp : 100;
   o.hp = 0;
@@ -12113,27 +12147,19 @@ function makeChamp(o, b) {
 }
 function champGrow(a) {
   const lv = Math.max(0, lvE() - a.cb.lvl),
-    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv) * (a.grow || 1)),
-    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv) * (a.grow || 1))),
+    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv)),
+    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv))),
     g = mhp - (a.mhp || 0);
   a.mhp = mhp;
   a.atk = atk;
-  a.def = Math.min(6, a.cb.def + Math.floor(((a.grow || 1) - 1) * 4));
+  a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-const champCap = () => (P.perks.colossus ? 2.5 : 2);
-function feedChamp(a, g) {
-  if ((a.grow || 1) >= champCap()) {
-    a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * 0.15));
-    addFloat(a.x, a.y, 'full', '#a8e070');
-    return;
-  }
-  a.grow = Math.min(champCap(), Math.round(((a.grow || 1) + g) * 100) / 100);
-  champGrow(a);
-  a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * Math.min(0.5, g * 2.5)));
-  addBurst(a.x, a.y, '#a8e070', 16);
-  addFloat(a.x, a.y, `+${Math.round(g * 100)}%`, '#a8e070');
-}
+// Bone fury (9.2): +50% champion damage for 3 turns; Colossus also cuts the damage it takes by 30%.
+const FURY_T = 3;
+const furyOn = a => !!(a.champ && a.fury >= RUN.turn);
+const furyDmg = a => (furyOn(a) ? 1.5 : 1);
+const furyTake = (a, d) => (furyOn(a) && P.perks.colossus ? Math.max(1, Math.round(d * 0.7)) : d);
 const hordeLife = () => (P.perks.legion ? 250 : TUNE('hordeT') || 150);
 function riseThrall(c, k) {
   const st = thrallStats(c);
@@ -12188,7 +12214,7 @@ function champShoot(a, tgt, bd) {
   const hit = (m, k) => {
     const d = Math.max(
       1,
-      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+      Math.round(roll(a.atk) * k * dmarkMul(m) * furyDmg(a)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
     dmgFrom = a;
     damageMon(m, d, false, 'ally');
@@ -12493,6 +12519,12 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
+  // Champions grown by Feed (removed in 9.2) go back to their normal size.
+  for (const a of RUN.allies)
+    if (a.champ && a.grow) {
+      delete a.grow;
+      champGrow(a);
+    }
   if (needSub(RUN.floor)) RUN.subPend = 'now';
   genNoise();
   computeFOV();
@@ -13673,7 +13705,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt)) * furyDmg(a);
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -13712,6 +13744,11 @@ function allyBite(a, tgt, mult) {
     damageMon(tgt, Math.max(1, Math.round(roll(a.atk) * (mult || 1)) - tgt.def), false, 'ally');
     dmgFrom = null;
     addFloat(a.x, a.y - 0.4, 'twice!', '#a8e070');
+  }
+  if (a.pet && bk === 'puffcap') {
+    for (const o of RUN.mons)
+      if (!o.dead && cheb(o, tgt) <= 1 && o.st !== 'statue') o.poison = Math.max(o.poison || 0, 3);
+    addBurst(tgt.x, tgt.y, '#7ee06a', 8);
   }
   if (bk === 'gorger' && tgt.dead && a.hp < a.mhp) {
     const h = Math.min(a.mhp - a.hp, Math.round(a.mhp * 0.3));
@@ -13961,7 +13998,7 @@ function allyTurn() {
 function hurtAlly(a, d) {
   if (a.dead) return;
   a.hitT = RUN.turn;
-  d = Math.max(1, Math.round(d));
+  d = furyTake(a, Math.max(1, Math.round(d)));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -13970,7 +14007,7 @@ function hurtAlly(a, d) {
 function hitAlly(m, a) {
   bump(m, a.x - m.x, a.y - m.y);
   a.hitT = RUN.turn;
-  const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
+  const d = furyTake(a, Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0)));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -14027,7 +14064,7 @@ function allyDies(a) {
     addBurst(a.x, a.y, '#d8e4ff', 12);
     log(a.champ ? 'Your champion falls apart into bone.' : 'Your thrall crumbles to bone dust.', 'bad');
     if (P.cls === 'necro') healP(3);
-    RUN.corpses.push({ x: a.x, y: a.y });
+    dropCorpse({ x: a.x, y: a.y });
   }
 }
 
@@ -14061,7 +14098,7 @@ function bump(e, dx, dy) {
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
-// Mana shield, stance and the like) fills it. Full, your next hit adds the meter as a Riposte.
+// Brace and the like) fills it. Full, your next hit adds the meter as a Riposte.
 const guardCap = () => TUNE('guardCap') ?? 20;
 function addGuard(n) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
@@ -14078,6 +14115,42 @@ function addGuard(n) {
     addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
+}
+// Leaves a corpse. Two never share a tile: the stronger keeps it and the weaker slides to the nearest
+// free tile in sight (lost if there is none). Past 12 on a floor, the weakest goes.
+const corpseV = c => {
+  const s = thrallStats(c);
+  return s.hp + s.atk * 4;
+};
+function dropCorpse(c) {
+  const L = (RUN.corpses = RUN.corpses || []),
+    k = L.findIndex(q => q.x === c.x && q.y === c.y);
+  if (k < 0) L.push(c);
+  else {
+    let low = c;
+    if (corpseV(c) >= corpseV(L[k])) {
+      low = L[k];
+      L[k] = c;
+    }
+    const spot = [];
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const x = c.x + dx,
+          y = c.y + dy;
+        if (
+          inb(x, y) &&
+          tiles[I(x, y)] === 1 &&
+          !L.some(q => q.x === x && q.y === y) &&
+          !occupied(x, y) &&
+          !isBlock(itemAt(x, y)) &&
+          los(c.x, c.y, x, y)
+        )
+          spot.push({ x, y });
+      }
+    spot.sort((a, b) => man(a, c) - man(b, c));
+    if (spot.length) L.push(Object.assign({}, low, spot[0]));
+  }
+  if (L.length > 12) L.splice(L.indexOf(L.reduce((a, b) => (corpseV(b) < corpseV(a) ? b : a))), 1);
 }
 function healP(n) {
   if (!P || P.dead) return 0;
@@ -14153,21 +14226,16 @@ function hurtP(d, src, kind) {
     d = h;
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
-  if (kind !== 'dot' && P.ms > 0 && RUN.turn <= (P.msT || 0) && d > 0 && msOk(src)) {
-    const w = Math.max(0, Math.round(d * 0.25));
-    addGuard(d - w);
-    d = w;
-    P.ms--;
-    P.msB = (P.msB | 0) + 1;
-    if (P.cls === 'pyro' && P.msB % 2 === 0 && P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y - 0.8, '+1 mana', '#9fc4ff');
-    }
-    addFloat(P.x, P.y - 0.4, 'warded', '#9fc4ff');
-    if (!P.ms) log('Your mana shield is spent.', 'info');
+  if (kind !== 'dot' && P.brT === RUN.turn && monPhase && d > 0 && msOk(src)) {
+    const bl = Math.min(d, Math.max(1, Math.round(d * (P.perks.ironwill ? 0.9 : 0.75))));
+    d -= bl;
+    P.brp = (P.brp | 0) + bl;
+    addGuard(bl);
+    if (typeof src === 'object') knightBlock(src, bl);
+    addBurst(P.x, P.y, '#ffd166', 6);
+    addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
     if (d <= 0) {
       snd('block');
-      addFloat(P.x, P.y, '0', '#9fc4ff');
       return;
     }
   }
@@ -14256,6 +14324,7 @@ function smokePuff() {
     });
   }
 }
+const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
 function stunMon(m, n) {
   if (m.dead || MON[m.t].rooted) return false;
   if (m.sres > 0) {
@@ -14347,6 +14416,14 @@ function damageMon(m, d, crit, kind) {
     }
   }
   if (MARKK[kind] && d > 0) {
+    // Brace: the damage it blocked lands with your next hit (not with a counter on the foes' turn).
+    if (P.brp > 0 && !monPhase) {
+      const b = bracePow();
+      d += b;
+      P.brp = 0;
+      addFloat(m.x, m.y - 0.8, `braced +${b}`, '#ffd166', 1.2);
+      ring(m.x, m.y, '#ffd166', 1.3, { w: 0.14 });
+    }
     if (P.veng) {
       d = Math.round(d * (1 + 0.5 * relN('vengeance')));
       P.veng = 0;
@@ -14621,9 +14698,7 @@ function killMon(m) {
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
   if (!B.boss && tiles[I(m.x, m.y)] === 1) {
-    RUN.corpses = RUN.corpses || [];
-    RUN.corpses = RUN.corpses.filter(c => c.x !== m.x || c.y !== m.y);
-    RUN.corpses.push({
+    dropCorpse({
       x: m.x,
       y: m.y,
       t: m.t,
@@ -14632,7 +14707,6 @@ function killMon(m) {
       def: m.def || 0,
       el: isElite(m) ? 1 : 0
     });
-    if (RUN.corpses.length > 12) RUN.corpses.shift();
   }
   if (B.boss) {
     bossDown(m);
@@ -14787,7 +14861,10 @@ function attackMon(m, dx, dy) {
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
-    const crit = back || R() < critP();
+    // Rogue (9.2): the first melee hit on a poisoned foe always crits, once per poisoning.
+    const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
+    if (ven) m.psn = 1;
+    const crit = back || ven || R() < critP();
     slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
@@ -14875,24 +14952,6 @@ function hitP(m) {
   knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  if (P.stance && d > 0) {
-    const bl = Math.max(1, Math.round(d * (P.perks.ironwill ? 0.8 : 0.6)));
-    d = Math.max(0, d - bl);
-    addGuard(bl);
-    knightBlock(m, bl);
-    if (!m.dead) {
-      slash(m.x, m.y, m.x - P.x, m.y - P.y, '#c9ccd6');
-      addFloat(P.x, P.y - 0.4, 'stance', '#c9bcc4');
-      damageMon(m, bl, false, 'thorn');
-      log(`Your stance throws ${bl} back at ${nm(m)}.`, 'good');
-    }
-  }
-  if (d <= 0) {
-    snd('block');
-    log(`${cap(nm(m))} hits your raised shield. You take nothing.`, 'good');
-    addFloat(P.x, P.y, '0', '#c9ccd6');
-    return;
-  }
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;
@@ -15915,7 +15974,7 @@ function knightBlock(m, n) {
 }
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {
-  if (m.exp > 0 && !RUN.extraT) m.exp--;
+  if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
     if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap());
@@ -16313,29 +16372,8 @@ function bossSees(m, d) {
 }
 
 // ==== js/world/turn.js ====
-// One turn of the world after your action. In Iron stance foes get a bonus turn after every turn
-// you take; on it your cooldowns, stuns and Guard countdown hold, so they still last in your turns.
+// One turn of the world after your action.
 function endTurn() {
-  const st = RUN.active && P.stance && !RUN.extraT;
-  worldTurn();
-  if (!st || !P.stance || !RUN.active || P.dead) return;
-  for (const w of RUN.warn) w.t++;
-  for (const m of RUN.mons)
-    if (!m.dead && m.awake && vis[I(m.x, m.y)] === 1 && cheb(m, P) <= 8)
-      addFloat(m.x, m.y - 0.3, '2 turns', '#c9bcc4');
-  addBurst(P.x, P.y, '#8a8494', 6);
-  if (!RUN.stanceTold) {
-    RUN.stanceTold = 1;
-    log('In iron stance, foes get 2 turns for every turn you take.', 'info');
-  }
-  RUN.extraT = 1;
-  try {
-    worldTurn();
-  } finally {
-    RUN.extraT = 0;
-  }
-}
-function worldTurn() {
   hideTip();
   if (!RUN.active) {
     renderUI();
@@ -16373,8 +16411,10 @@ function worldTurn() {
         if (hit.mini) {
           const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
           if (bm) knightBlock(bm, hit.d - hd);
-        }
-        hurtP(hd, hit.src);
+          const br = P.brp | 0;
+          hurtP(hd, hit.src);
+          if (bm) knightBlock(bm, (P.brp | 0) - br);
+        } else hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
@@ -16485,18 +16525,15 @@ function worldTurn() {
   tallySet('def', defP());
   if (P.cls === 'necro') tallySet('undead', RUN.allies.filter(a => !a.dead && !a.pet).length);
   // The Riposte meter (Guard) holds while you fight or see an awake foe, and for guardIdle() turns
-  // after; then it drains 1 a turn. A full meter never drains. Iron stance's bonus turns
-  // (RUN.extraT) count neither this nor your cooldowns.
-  if (!RUN.extraT) {
-    if (
-      (P.fightT ?? -9) >= RUN.turn - 1 ||
-      RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
-    )
-      P.gIdle = 0;
-    else P.gIdle = (P.gIdle | 0) + 1;
-    if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
-      P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
-  }
+  // after; then it drains 1 a turn. A full meter never drains.
+  if (
+    (P.fightT ?? -9) >= RUN.turn - 1 ||
+    RUN.mons.some(m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)])
+  )
+    P.gIdle = 0;
+  else P.gIdle = (P.gIdle | 0) + 1;
+  if (P.guard > 0 && P.guard < guardCap() && P.gIdle > guardIdle())
+    P.guard = Math.max(0, P.guard - (TUNE('guardDecay') ?? 1));
   P.cds = P.cds || [0, 0];
   // Execute's refund (8.8) is held for 6 turns; unused, Execute goes on its normal cooldown.
   if (P.exHold && RUN.turn > P.exHold) {
@@ -16508,20 +16545,17 @@ function worldTurn() {
       log("Execute's second wind passes. It goes on cooldown.", 'info');
     }
   }
-  if (!RUN.extraT) {
-    for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
-    if (P.stance && pAbs()[0] === 'bash' && P.cds[0] > 0) P.cds[0]--;
-  }
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
   }
-  if (P.ms > 0 && RUN.turn > (P.msT || 0)) {
-    P.ms = 0;
-    log('Your mana shield fades.', 'info');
-  }
   if (P.cry && RUN.turn === P.cry) {
     log('Your battle cry fades.', 'info');
+  }
+  if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
+    P.blust = 0;
+    log('Your bloodlust ebbs.', 'info');
   }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
@@ -16601,13 +16635,12 @@ function worldTurn() {
     if (m.dead) continue;
     // A stun from this turn holds; an older one counts down. A foe stunned for n turns loses n
     // turns and stays stunned through your next n turns.
-    if (m.stun > 0 && !RUN.extraT) {
+    if (m.stun > 0) {
       if (m.stunN) m.stunN = 0;
       else m.stun--;
     }
     if (isMini(m)) miniTick(m);
-    if (!RUN.extraT && !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena')
-      sleepTick(m);
+    if (!m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena') sleepTick(m);
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -16636,6 +16669,7 @@ function worldTurn() {
     }
     if (m.poison > 0) {
       m.poison--;
+      if (!m.poison) m.psn = 0;
       damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
       if (m.dead || !RUN.active) continue;
     }
@@ -16701,6 +16735,10 @@ function worldTurn() {
       if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
+  }
+  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
+    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
+    log('Your snare falls apart.', 'info');
   }
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
@@ -16970,10 +17008,12 @@ function monTrap(m) {
   }
   damageMon(m, d, false, 'blast');
 }
+const blustLeft = () => Math.max(1, (P.blustT | 0) - RUN.turn + 1);
 function waitOrDescend() {
   if (!RUN || !RUN.active || P.dead || modal || aim) return;
   if (P.blust > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`Bloodlust will not let you rest: ${P.blust} more hit${P.blust > 1 ? 's' : ''} first.`);
+    const n = blustLeft();
+    say(`Bloodlust will not let you rest for ${n} more turn${n > 1 ? 's' : ''}.`);
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
@@ -17617,15 +17657,6 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
-  if (id === 'stance' && P.stance) {
-    P.stance = 0;
-    P.cds[slot] = 3;
-    log('You drop your iron stance.', 'info');
-    addFloat(P.x, P.y, 'stance off', '#c9bcc4');
-    saveRun();
-    renderUI();
-    return;
-  }
   if (id === 'coin' && P.gold < 1) {
     say('You have no gold to throw.');
     return;
@@ -17719,7 +17750,7 @@ function finishCast(slot, id) {
   freeCast = false;
   const rf = castRefund;
   castRefund = false;
-  const echo = !rf && hasR('echo') && id !== 'stance' && R() < 0.15 * relN('echo');
+  const echo = !rf && hasR('echo') && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
     log(`The echo stone hums: ${A.n} is ready again.`, 'good');
@@ -17728,7 +17759,6 @@ function finishCast(slot, id) {
     id === 'step' ||
     id === 'hook' ||
     id === 'snare' ||
-    id === 'stance' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -17743,14 +17773,14 @@ function finishCast(slot, id) {
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
 }
+// A trophy is the same for every beast, plus its kind's gift: it never scales with the beast's stats.
 function sacGain(a) {
   const e = ESS[a.kind] || ESS.wolf,
-    pw = (a.tr || []).length + upsN(a) + (a.gear || []).length,
-    pc = Math.min(0.35, 0.1 + 0.02 * pw) * (P.perks.bond ? 2 : 1);
+    k = P.perks.bond ? 2 : 1;
   return {
-    hp: Math.max(2, Math.round(a.mhp * pc)) + (e.st.hp || 0),
-    atk: Math.round(a.atk * pc) + (e.st.atk || 0),
-    def: Math.floor((a.def || 0) / 3) + (e.st.def || 0),
+    hp: TROPHY.hp * k + (e.st.hp || 0),
+    atk: TROPHY.atk * k + (e.st.atk || 0),
+    def: e.st.def || 0,
     crit: e.st.crit || 0,
     dodge: e.st.dodge || 0
   };
@@ -17796,14 +17826,14 @@ function sacrifice(a) {
   ringIn(P.x, P.y, '#e5414f', 1.6, { w: 0.14, dur: 340 });
   ring(P.x, P.y, '#e5414f', 1.4, { gnd: 1, dur: 500 });
   motes(P.x, P.y, '#ff6b6b', 14);
-  addFloat(P.x, P.y, 'essence', '#e5414f', 1.3);
+  addFloat(P.x, P.y, 'trophy', '#e5414f', 1.3);
   banner(
-    'ESSENCE: ' + e.n.toUpperCase(),
+    'TROPHY: ' + e.n.toUpperCase(),
     `Your ${petN(a)} is part of you now: ${gainTxt(G)}, and ${e.gift}.`,
     '#e5414f'
   );
   log(
-    `You absorb your ${petN(a)}: ${gainTxt(G)}, and ${e.gift}. Your second ability is now ${e.n}${old && ESS[old] ? ` (replacing ${ESS[old].n})` : ''}. No ${petN(a)} will follow you again this run.`,
+    `You take your ${petN(a)}'s heart as a trophy: ${gainTxt(G)}, and ${e.gift}. Your second ability is now ${e.n}${old && ESS[old] ? ` (replacing ${ESS[old].n})` : ''}. No ${petN(a)} will follow you again this run.`,
     'good'
   );
   P.cds = P.cds || [0, 0];
@@ -17871,6 +17901,21 @@ function essCast(k, t, g) {
     P.acid = 6;
     addBurst(P.x, P.y, '#a8e070', 12);
     log('Acid coats your weapon for 6 turns.', 'good');
+    return true;
+  }
+  if (k === 'puffcap') {
+    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) <= 2 && o.st !== 'statue');
+    if (!adj.length) {
+      say('No foe within 2 tiles to poison.');
+      return false;
+    }
+    for (const o of adj) {
+      o.poison = Math.max(o.poison || 0, 4);
+      o.awake = 1;
+      addBurst(o.x, o.y, '#7ee06a', 8);
+    }
+    ring(P.x, P.y, '#7ee06a', 2.4, { w: 0.16, dur: 420 });
+    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
     return true;
   }
   if (k === 'troll') {
@@ -18025,11 +18070,13 @@ function hookSpot(m) {
     }
   return best;
 }
+// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
+const SNARE_T = 10;
 function snareCheck(m) {
   const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
   if (i < 0) return;
   RUN.snares.splice(i, 1);
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 3.5 : 2.5)) * dmgMul(m)));
+  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1 : 0.5)) * dmgMul(m)));
   addBurst(m.x, m.y, '#c9bcc4', 12);
   if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
   damageMon(m, d, false, 'ability');
@@ -18314,6 +18361,11 @@ function defaultTarget(id, vt) {
       }
     }
     return best;
+  }
+  // Frost step is an escape: aim away from the foes.
+  if (id === 'mshield') {
+    const gap = i => Math.min(...foes.map(m => man(xy(i), m)));
+    return vt.reduce((a, b) => (gap(b) > gap(a) ? b : a));
   }
   if (A.tg === 'tile') {
     let best = vt[0],
@@ -18712,26 +18764,48 @@ function cast(id, t) {
     );
     return true;
   }
+  // Frost step (9.2, id 'mshield').
   if (id === 'mshield') {
-    const cost = Math.max(1, Math.round(P.mhp * 0.1));
-    if (P.hp <= cost) {
-      say(`Mana shield costs ${cost} health, and you only have ${P.hp}.`);
-      return false;
-    }
-    P.hp -= cost;
-    addFloat(P.x, P.y, '-' + cost, '#ff6b6b');
-    P.ms = P.perks.award ? 6 : 4;
-    P.msB = 0;
-    P.msT = RUN.turn + 12;
-    addBurst(P.x, P.y, '#9fc4ff', 18);
-    ringIn(P.x, P.y, '#9fc4ff', 1.4, { w: 0.12, dur: 320 });
-    ring(P.x, P.y, '#9fc4ff', 0.9, { r0: 0.55, w: 0.06, dur: 520, delay: 240 });
-    motes(P.x, P.y, '#bcd6ff', 10);
-    log(`A ward for ${cost} health: it blocks 75% of the next ${P.ms} attacks.`, 'good');
+    if (!t || occupied(t.x, t.y)) return false;
+    const from = { x: P.x, y: P.y },
+      n = P.perks.award ? 3 : 2;
+    addBurst(P.x, P.y, '#a8f0ff', 20);
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
+    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    P.x = t.x;
+    P.y = t.y;
+    P._dx = P.x;
+    P._dy = P.y;
+    beat(70);
+    ring(from.x, from.y, '#a8f0ff', 1.8, { w: 0.16, dur: 420 });
+    ring(P.x, P.y, '#a8f0ff', 0.9, { gnd: 1 });
+    let k = 0;
+    for (const m of RUN.mons)
+      if (
+        !m.dead &&
+        m.st !== 'statue' &&
+        (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
+        stunMon(m, n)
+      ) {
+        k++;
+        m.awake = 1;
+        addFloat(m.x, m.y, 'frozen', '#a8f0ff');
+        addBurst(m.x, m.y, '#a8f0ff', 8);
+      }
+    pickup();
+    const tr = trapAt(P.x, P.y);
+    if (tr) springTrap(tr);
+    log(
+      k ? `You step away and freeze ${k} foe${k > 1 ? 's' : ''}.` : 'You step away in a swirl of frost.',
+      'good'
+    );
     return true;
   }
+  // Brace (9.2, id 'stance'): covers the foes' next turn; hurtP stores what it blocks in P.brp and
+  // damageMon spends it on your next hit. Bracing again starts from zero.
   if (id === 'stance') {
-    P.stance = 1;
+    P.brT = RUN.turn + 1;
+    P.brp = 0;
     addBurst(P.x, P.y, '#c9bcc4', 14);
     bump(P, 0, 1);
     beat(FXC.lunge);
@@ -18739,7 +18813,7 @@ function cast(id, t) {
     hitStop(60);
     ring(P.x, P.y, '#c9ccd6', 1.5, { gnd: 1, w: 0.14, dur: 380 });
     ringIn(P.x, P.y, '#c9ccd6', 1.2);
-    log('You plant your feet and raise your shield: iron stance. Use it again to drop it.', 'good');
+    log('You brace behind your shield.', 'good');
     return true;
   }
   if (id === 'hook') {
@@ -18841,14 +18915,11 @@ function cast(id, t) {
   }
   if (id === 'snare') {
     RUN.snares = RUN.snares || [];
-    if (RUN.snares.length >= 3) {
-      RUN.snares.shift();
-      log('Your oldest snare comes loose.', 'info');
-    }
-    RUN.snares.push({ x: t.x, y: t.y });
+    if (RUN.snares.length) log('Your old snare comes loose.', 'info');
+    RUN.snares = [{ x: t.x, y: t.y, t: RUN.turn + SNARE_T }];
     addBurst(t.x, t.y, '#c9bcc4', 6);
     ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log('You hide a snare. The first foe to step on it is caught.', 'good');
+    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
     return true;
   }
   if (id === 'cry') {
@@ -18879,9 +18950,12 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     P.cry = RUN.turn + 9;
-    P.rage = rageCap();
+    P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
-    healP(Math.round(P.mhp * 0.05));
+    // Health is never farmable: each foe heals you once in its life, and summoned foes never do.
+    const fresh = tg.filter(m => !m.cried && !m.sum);
+    for (const m of fresh) m.cried = 1;
+    if (fresh.length) healP(Math.round(P.mhp * 0.03 * fresh.length));
     shake(8);
     for (let k = 0; k < 20; k++) {
       const a2 = (k / 20) * 6.28;
@@ -18897,21 +18971,23 @@ function cast(id, t) {
       });
     }
     log(
-      tg.length
-        ? `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!`
-        : 'Your battle cry echoes off empty walls.',
+      `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!${fresh.length ? '' : ' They have heard it before: no healing.'}`,
       'good'
     );
     return true;
   }
   if (id === 'blust') {
     P.blust = P.perks.redthirst ? 9 : 6;
+    P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
     addBurst(P.x, P.y, '#e5414f', 18);
     ringIn(P.x, P.y, '#e5414f', 1.5, { w: 0.14, dur: 320 });
     ring(P.x, P.y, '#e5414f', 1.1, { gnd: 1, dur: 420 });
     motes(P.x, P.y, '#ff6b6b', 12);
     hitStop(60);
-    log(`Bloodlust! Your next ${P.blust} hits heal you. No resting until it is done.`, 'good');
+    log(
+      `Bloodlust! For ${P.blustT - RUN.turn} turns your next ${P.blust} hits heal you. No resting until it is done.`,
+      'good'
+    );
     return true;
   }
   if (id === 'deton') {
@@ -19161,36 +19237,19 @@ function cast(id, t) {
     );
     return true;
   }
+  // 9.2: replaces Feed, which grew the champion for good.
   if (id === 'merge' && P.sub === 'champion') {
     const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
     if (!ch) {
-      say('You have no champion to feed. Raise one first.');
+      say('You have no champion. Raise one first.');
       return false;
     }
-    const cs = (RUN.corpses || []).filter(c => cheb(c, ch) <= 3),
-      step = P.perks.colossus ? 2 : 1;
-    if (cs.length) {
-      for (const c of cs) {
-        RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-        FX.proj.push({ x0: c.x, y0: c.y, x1: ch.x, y1: ch.y, t: fxT(), dur: 240, c: '#d8e4ff' });
-      }
-      beat(240);
-      ring(ch.x, ch.y, '#d8e4ff', 1.3, { w: 0.14 });
-      motes(ch.x, ch.y, '#d8e4ff', 10);
-      feedChamp(ch, cs.length * 0.1 * step);
-      log(
-        `Your champion devours ${cs.length} corpse${cs.length > 1 ? 's' : ''} and grows: ${ch.mhp} health, attack ${ch.atk}.`,
-        'good'
-      );
-    } else {
-      if ((P.charges || 0) < 1) {
-        say('No corpse within 3 tiles of your champion, and no bone charge to feed it.');
-        return false;
-      }
-      P.charges--;
-      feedChamp(ch, 0.05 * step);
-      log('Your champion gnaws on a bone charge and grows a little.', 'good');
-    }
+    ch.fury = RUN.turn + FURY_T;
+    zapFx(P.x, P.y, ch.x, ch.y, 'rgba(168,224,112,.5)', 160);
+    ring(ch.x, ch.y, '#a8e070', 1.3, { w: 0.14 });
+    motes(ch.x, ch.y, '#a8e070', 10);
+    addFloat(ch.x, ch.y, 'fury', '#a8e070');
+    log(`Your champion rages: +50% damage for ${FURY_T} turns.`, 'good');
     return true;
   }
   if (id === 'merge') {
@@ -19385,7 +19444,7 @@ function cast(id, t) {
       `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear ? ` It carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`,
       'good'
     );
-    if (m.t === 'troll') feat('bigfriend');
+    if (m.t === 'puffcap') feat('bigfriend');
     RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
     tallySet('tame', RUN.tamed.length);
     return true;
@@ -20545,7 +20604,7 @@ function openShrine(o) {
     done = n >= SHRINE_MAX;
   openModal(
     'shrine',
-    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics and your critical hits go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics, your critical hits and your dodges go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
   );
 }
 function offerShrine() {
@@ -20568,6 +20627,23 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.2',
+    t: 'Reined In',
+    l: [
+      '<b>Battle cry</b> no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.',
+      '<b>Bloodlust</b> now also ends after 8 turns, used up or not.',
+      '<b>Feed is gone.</b> With the Bone champion path, Bone merge becomes <b>Bone fury</b>: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.',
+      '<b>Corpses no longer replace each other</b>: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.',
+      '<b>Iron stance is now Brace</b>: block 75% of all enemy damage for a turn, and your next attack deals that much more. You glow gold while the damage is stored.',
+      '<b>Mana shield is now Frost step</b>: blink 3 tiles and freeze every foe that was next to you.',
+      "<b>Poison sets up a stab</b>: the Rogue's first melee hit on a poisoned foe always crits.",
+      '<b>Sacrifice collects trophies</b>: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.',
+      '<b>Trolls can no longer be tamed.</b> Puffcaps can: they poison whole groups.',
+      '<b>Snare</b>: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.',
+      '<b>Luck helps you dodge</b>: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.'
+    ]
+  },
   {
     v: '9.1',
     t: 'Hand-Drawn Knight',
@@ -21919,12 +21995,12 @@ function abState(slot) {
     A = ABIL[id],
     cd = (P.cds || [0, 0])[slot] || 0,
     T = RUN.turn;
-  if (id === 'stance' && P.stance)
+  if (id === 'stance' && P.brp > 0)
     return {
-      txt: 'Active. Use it again to drop it (no time taken).',
-      short: 'Active',
-      fill: 100,
-      ready: true
+      txt: `Stored: your next attack deals +${bracePow()}${cd ? `. Ready in ${cd}` : ''}`,
+      short: `+${bracePow()}`,
+      fill: cd ? 100 * (1 - cd / (abilCd(id) + 1)) : 100,
+      ready: !cd
     };
   if (id === 'bash' && P.sub === 'exec' && P.exHold && !cd && P.exHold >= T)
     return {
@@ -21933,17 +22009,10 @@ function abState(slot) {
       fill: 100,
       ready: true
     };
-  if (id === 'mshield' && P.ms > 0 && T <= (P.msT || 0))
-    return {
-      txt: `Active: soaks ${P.ms} more hit${P.ms > 1 ? 's' : ''}`,
-      short: `${P.ms} hits`,
-      fill: 100,
-      ready: false
-    };
   if (id === 'blust' && P.blust > 0)
     return {
-      txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you`,
-      short: `${P.blust} hits`,
+      txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you, ${blustLeft()} turn${blustLeft() > 1 ? 's' : ''} left`,
+      short: `${blustLeft()} turn${blustLeft() > 1 ? 's' : ''}`,
       fill: 100,
       ready: false
     };
@@ -22072,7 +22141,11 @@ function renderUI() {
   if (P.sp) stats.push(['Spell power', spP(), 'tome']);
   stats.push(['Gold', P.gold, 'coin']);
   if (luckN())
-    stats.push(['Luck: anvil odds, bets, relic rarity and +1% critical per point', luckN(), 'shrine']);
+    stats.push([
+      'Luck: anvil odds, bets, relic rarity and +1% critical and dodge per point',
+      luckN(),
+      'shrine'
+    ]);
   $('#stats').innerHTML = stats
     .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
     .join('');
@@ -22139,10 +22212,7 @@ function renderUI() {
     );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
-  if (P.stance)
-    st.push(
-      `<span class="tag" title="Foes get 2 turns for every turn you take">Iron stance: foes act twice</span>`
-    );
+  if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);
   if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
@@ -22161,6 +22231,7 @@ function renderUI() {
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
+    for (const q of RUN.snares || []) st.push(`<span class="tag">Snare ${q.t - RUN.turn}</span>`);
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
     for (const q of RUN.petDown || [])
       st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
@@ -22169,6 +22240,8 @@ function renderUI() {
   } else if (RUN.allies && RUN.allies.length) {
     const g = RUN.allies.filter(a => a.big).length,
       n = RUN.allies.length - g;
+    for (const a of RUN.allies)
+      if (a.champ && a.fury > RUN.turn) st.push(`<span class="tag">Bone fury ${a.fury - RUN.turn}</span>`);
     if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
     if (g) st.push(`<span class="tag">${g} bone giant${g > 1 ? 's' : ''}</span>`);
   }
@@ -22295,7 +22368,7 @@ function openHero() {
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
-        ? `<h3>Essences</h3>${Object.keys(P.essB)
+        ? `<h3>Trophies</h3>${Object.keys(P.essB)
             .map(k => {
               const g = P.essB[k];
               return `<p class="small"><b>${cap((BEAST[k] || { n: k }).n)}</b>: ${(ESS[k] || ESS.wolf).gift}${P.ess === k ? `; ability ${ESS[k].n}` : ''}${g && typeof g === 'object' ? ` (${gainTxt(g)})` : ''}.</p>`;
@@ -22725,7 +22798,9 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   const art = isP && !rageLook() ? heroArt(P.cls) : null;
-  (art ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a) : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
+  (art
+    ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
+    : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,
@@ -23431,17 +23506,18 @@ function draw(t, dt) {
   {
     const c0 = ox + (P._dx + 0.5) * TS,
       c1 = oy + (P._dy + 0.5) * TS;
-    if (P.stance) {
-      cx.strokeStyle = 'rgba(201,204,214,.75)';
-      cx.lineWidth = Math.max(2, TS * 0.08);
-      cx.strokeRect(c0 - TS * 0.52, c1 - TS * 0.52, TS * 1.04, TS * 1.04);
-    }
-    if (P.ms > 0 && RUN.turn <= (P.msT || 0)) {
-      cx.strokeStyle = `rgba(159,196,255,${reduced ? 0.7 : 0.5 + 0.3 * Math.sin(t / 200)})`;
-      cx.lineWidth = Math.max(2, TS * 0.07);
-      cx.beginPath();
-      cx.arc(c0, c1, TS * 0.58, 0, 6.3);
-      cx.stroke();
+    // Brace: a gold glow, stronger the more damage your next attack has stored.
+    if (P.brp > 0) {
+      const k = Math.min(1, 0.25 + (0.75 * bracePow()) / Math.max(1, 1.5 * atkP())),
+        r = TS * (0.6 + 0.35 * k),
+        g = cx.createRadialGradient(c0, c1, TS * 0.15, c0, c1, r);
+      g.addColorStop(
+        0,
+        `rgba(255,209,102,${(0.2 + 0.45 * k) * (reduced ? 1 : 0.85 + 0.15 * Math.sin(t / 220))})`
+      );
+      g.addColorStop(1, 'rgba(255,209,102,0)');
+      cx.fillStyle = g;
+      cx.fillRect(c0 - r, c1 - r, 2 * r, 2 * r);
     }
     if (P.blust > 0) {
       cx.strokeStyle = 'rgba(229,65,79,.7)';

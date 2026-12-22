@@ -21,6 +21,14 @@ const BEAST = {
   hound: { n: 'hellhound', hp: 1.1, atk: 1.1, def: 1, sp: 130, tr: 'Fast. Its bites set foes alight.' },
   slime: { n: 'slime', hp: 1.5, atk: 0.75, def: 0, sp: 90, tr: 'Its acid strips 1 armour per bite.' },
   troll: { n: 'troll', hp: 1.9, atk: 1.15, def: 2, sp: 85, tr: 'Slow, huge and hard to hurt.' },
+  puffcap: {
+    n: 'puffcap',
+    hp: 1.2,
+    atk: 0.75,
+    def: 0,
+    sp: 85,
+    tr: 'Slow. Its spores poison what it bites and every foe beside that.'
+  },
   ashcat: {
     n: 'ash cat',
     hp: 0.8,
@@ -96,6 +104,7 @@ const SBT = {
   hound: ['burn', 'swift', 'maul', 'pounce'],
   slime: ['shred', 'tough', 'hide', 'guard'],
   troll: ['hide', 'tough', 'guard', 'maul'],
+  puffcap: ['tough', 'guard', 'hide', 'shred'],
   ashcat: ['pounce', 'twin', 'swift', 'maul'],
   harpy: ['pounce', 'swift', 'shred', 'twin'],
   gorger: ['leech', 'tough', 'guard', 'maul'],
@@ -318,13 +327,14 @@ function sicSpot(a, m) {
   }
   return best;
 }
+// No trolls since 9.2 (their size beat every later beast); BEAST.troll stays for older saves.
 const TAMEABLE = {
   rat: 1,
   bat: 1,
   spider: 1,
   hound: 1,
   slime: 1,
-  troll: 1,
+  puffcap: 1,
   ashcat: 1,
   harpy: 1,
   gorger: 1,
@@ -369,7 +379,6 @@ function petReturn() {
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
-  o.grow = o.grow || 1;
   const B = MON[o.src];
   o.sp = B ? B.sp : 100;
   o.hp = 0;
@@ -380,27 +389,19 @@ function makeChamp(o, b) {
 }
 function champGrow(a) {
   const lv = Math.max(0, lvE() - a.cb.lvl),
-    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv) * (a.grow || 1)),
-    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv) * (a.grow || 1))),
+    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv)),
+    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv))),
     g = mhp - (a.mhp || 0);
   a.mhp = mhp;
   a.atk = atk;
-  a.def = Math.min(6, a.cb.def + Math.floor(((a.grow || 1) - 1) * 4));
+  a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-const champCap = () => (P.perks.colossus ? 2.5 : 2);
-function feedChamp(a, g) {
-  if ((a.grow || 1) >= champCap()) {
-    a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * 0.15));
-    addFloat(a.x, a.y, 'full', '#a8e070');
-    return;
-  }
-  a.grow = Math.min(champCap(), Math.round(((a.grow || 1) + g) * 100) / 100);
-  champGrow(a);
-  a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * Math.min(0.5, g * 2.5)));
-  addBurst(a.x, a.y, '#a8e070', 16);
-  addFloat(a.x, a.y, `+${Math.round(g * 100)}%`, '#a8e070');
-}
+// Bone fury (9.2): +50% champion damage for 3 turns; Colossus also cuts the damage it takes by 30%.
+const FURY_T = 3;
+const furyOn = a => !!(a.champ && a.fury >= RUN.turn);
+const furyDmg = a => (furyOn(a) ? 1.5 : 1);
+const furyTake = (a, d) => (furyOn(a) && P.perks.colossus ? Math.max(1, Math.round(d * 0.7)) : d);
 const hordeLife = () => (P.perks.legion ? 250 : TUNE('hordeT') || 150);
 function riseThrall(c, k) {
   const st = thrallStats(c);
@@ -455,7 +456,7 @@ function champShoot(a, tgt, bd) {
   const hit = (m, k) => {
     const d = Math.max(
       1,
-      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+      Math.round(roll(a.atk) * k * dmarkMul(m) * furyDmg(a)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
     dmgFrom = a;
     damageMon(m, d, false, 'ally');
