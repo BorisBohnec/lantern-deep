@@ -376,8 +376,8 @@ function petReturn() {
     log(`Your ${petN(a)} limps back to your side.`, 'good');
   }
 }
-// Champion strength against an ordinary thrall (2.5 before 9.5). Its growth per level was halved then too.
-const CHAMP = 2;
+// Champion strength against an ordinary thrall (2.5 before 9.5, 2 before 9.7). Its growth per level was halved in 9.5.
+const CHAMP = 1.75;
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };

@@ -4737,7 +4737,7 @@ const SUBS = {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One leader',
-      d: 'Your strongest thrall becomes a champion at 2x strength, with 2 thralls beside it.',
+      d: 'Your strongest thrall becomes a champion at 1.75x strength, with 2 thralls beside it.',
       x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. It grows as you level. When it falls, the next corpse you raise becomes your champion.'
     }
   ],
@@ -4827,7 +4827,7 @@ const SUBAB = {
   champion: {
     raise: {
       n: 'Raise champion',
-      d: "Raise a champion at 2x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
+      d: "Raise a champion at 1.75x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
       x: 'To replace your champion, aim at it to release it, then raise another corpse. Aim at an empty tile to send your undead to guard it, or at yourself to call them back.'
     }
   },
@@ -12257,8 +12257,8 @@ function petReturn() {
     log(`Your ${petN(a)} limps back to your side.`, 'good');
   }
 }
-// Champion strength against an ordinary thrall (2.5 before 9.5). Its growth per level was halved then too.
-const CHAMP = 2;
+// Champion strength against an ordinary thrall (2.5 before 9.5, 2 before 9.7). Its growth per level was halved in 9.5.
+const CHAMP = 1.75;
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
@@ -21113,7 +21113,8 @@ const NOTES = [
     v: '9.7',
     t: 'Straight Lines',
     l: [
-      '<b>Walk diagonally</b>: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.'
+      '<b>Walk diagonally</b>: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.',
+      '<b>Bone champion</b> has 1.75x strength instead of 2x.'
     ]
   },
   {
@@ -24772,7 +24773,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'd803c9aefc';
+const BUILDID = 'f64bf4ee08';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
