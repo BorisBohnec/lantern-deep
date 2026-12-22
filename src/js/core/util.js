@@ -45,15 +45,19 @@ const cap = s => s[0].toUpperCase() + s.slice(1),
 // for a few ms. Only pictures read it: game rules, turns and input never wait on it.
 // vFast (7.6.1): after a new action cuts a hit stop short, the clock runs 2.5x until it has caught
 // up with real time, so pictures speed through what is left instead of jumping.
+// While no frames are drawn (another tab or window, the computer asleep) the clock pauses. That time
+// is written off (vGone), not caught up on, or every step would play too fast after coming back.
 let vR = performance.now(),
   vT = vR,
+  vGone = 0,
   vFast = 0;
 const vStops = [];
 function now() {
   const r = performance.now();
   let d = Math.min(200, r - vR);
+  vGone += r - vR - d;
   vR = r;
-  const lag = r - vT;
+  const lag = r - vGone - vT;
   if (vFast && lag <= d) vFast = 0;
   // Catching up: 2.5x after a new action cut a stop short; otherwise a gentle 1.25x once no stop is
   // pending, so the clock is back on real time by the next keypress.

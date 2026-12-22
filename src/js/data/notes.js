@@ -4,7 +4,8 @@ const NOTES = [
     t: 'Straight Lines',
     l: [
       '<b>Walk diagonally</b>: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.',
-      '<b>Bone champion</b> has 1.75x strength instead of 2x.'
+      '<b>Bone champion</b> has 1.75x strength instead of 2x.',
+      '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
   },
   {
