@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '9.9',
+    t: 'Dark Bargains',
+    l: [
+      "<b>Black cat</b> really gives +10% dodge now: the luck it takes no longer lowers your dodge, so it isn't eating its own bonus.",
+      '<b>Thorn crown</b> costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.',
+      '<b>Cursed crown</b> gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.',
+      '<b>Starving sigil</b>: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.',
+      '<b>Dodging has its own animation</b> for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.'
+    ]
+  },
+  {
     v: '9.8',
     t: 'Clear Signs',
     l: [

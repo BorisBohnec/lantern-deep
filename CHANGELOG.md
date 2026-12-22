@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.9: Dark Bargains
+
+- **Black cat** really gives +10% dodge now: the luck it takes no longer lowers your dodge, so it isn't eating its own bonus.
+- **Thorn crown** costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.
+- **Cursed crown** gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.
+- **Starving sigil**: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.
+- **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
+
 ## Version 9.8: Clear Signs
 
 - **New hero panel** on the right: bigger health, a picture for every ability and stat, the cooldown as a big number on the ability, and stone frames in the same pixel art as the dungeon. It grows in fullscreen. Hover over anything for details.

@@ -517,14 +517,19 @@ function interact(o, dx, dy) {
     snd('chest', null, null, { now: 1 });
     sfxLast.pickup = sfxLast.gold = performance.now();
     addBurst(o.x, o.y, '#f0c548', 14);
-    const g = ri(6, 12) + RUN.floor * 2;
-    P.gold += Math.round(
-      g * (1 + 0.25 * (P.perks.greed | 0)) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
-    );
+    // Gold bonuses count for everything in the chest (9.9).
+    const mul =
+        (1 + 0.25 * (P.perks.greed | 0)) *
+        (hasR('gchain') ? 1.75 : 1) *
+        (hasR('crown') ? 1.4 : 1) *
+        (1 + 0.25 * relN('idol')),
+      g0 = ri(6, 12) + RUN.floor * 2,
+      g = Math.round(g0 * mul);
+    P.gold += g;
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');
     if (r < 0.55) {
-      const b = Math.round(g * 0.75);
+      const b = Math.round(g0 * 0.75 * mul);
       P.gold += b;
       log(`Under it, a purse of ${b} gold.`, 'gold');
     } else if (r < 0.97) {
