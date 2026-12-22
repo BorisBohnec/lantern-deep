@@ -69,7 +69,7 @@ function showHover() {
           crystal: 'A cluster of glowing crystals.',
           crate: 'A broken crate. Nothing inside.',
           barrel: 'An empty barrel.',
-          anvil: 'A cold anvil.',
+          coal: 'Burnt-out coal. Just scenery.',
           chain: 'A rusted chain.',
           books: 'Mouldering books on a fallen shelf.'
         }[d.k] || '';
