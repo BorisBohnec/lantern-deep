@@ -778,14 +778,15 @@ function draw(t, dt) {
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
   if (TILE_ART) drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr);
-  else for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const i = I(x, y);
-      if (!seen[i]) continue;
-      let L = 0;
-      if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
-      tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
-    }
+  else
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = I(x, y);
+        if (!seen[i]) continue;
+        let L = 0;
+        if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
+        tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
+      }
   for (const d of RUN.decor || []) {
     if (d.x < x0 - 1 || d.x > x1 + 1 || d.y < y0 - 1 || d.y > y1 + 1) continue;
     const i = I(d.x, d.y);
@@ -868,7 +869,17 @@ function draw(t, dt) {
           cx.fillStyle = g3;
           cx.fillRect(px - TS * 0.7, py - TS * 0.7, TS * 1.4, TS * 1.4);
         }
-        if (TILE_ART && prop('rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''), px - TS / 2, py - TS / 2, t, false, vis[i] ? 1 : 0.4)) {
+        if (
+          TILE_ART &&
+          prop(
+            'rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''),
+            px - TS / 2,
+            py - TS / 2,
+            t,
+            false,
+            vis[i] ? 1 : 0.4
+          )
+        ) {
           cx.globalAlpha = 1;
           continue;
         }
@@ -936,7 +947,8 @@ function draw(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
-    if (TILE_ART && prop('trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45)) continue;
+    if (TILE_ART && prop('trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45))
+      continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (P.cls === 'necro')
@@ -1177,7 +1189,17 @@ function draw(t, dt) {
   if (
     RUN.bait &&
     seen[I(RUN.bait.x, RUN.bait.y)] &&
-    !(TILE_ART && prop('meat', ox + RUN.bait.x * TS, oy + RUN.bait.y * TS, t, false, vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45))
+    !(
+      TILE_ART &&
+      prop(
+        'meat',
+        ox + RUN.bait.x * TS,
+        oy + RUN.bait.y * TS,
+        t,
+        false,
+        vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
+      )
+    )
   )
     spr(
       'meat',

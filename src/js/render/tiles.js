@@ -107,29 +107,68 @@ function texNew(seed) {
 const hexc = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const TC = {};
 for (const [k, h] of Object.entries({
-  moss: '#5f8f4a', mossD: '#3f6b3c', mossL: '#86b45e', ember: '#d9622a', emberL: '#ffb04a', emberD: '#8a3a1e', gold: '#d8ab45', goldL: '#f7dc86',
-  goldD: '#8a6426', slime: '#8a9a3e', slimeL: '#b3c35c', bone: '#c9bda6', boneD: '#8d8272', iron: '#5b5766', ironL: '#8f8b9c',
-  ironD: '#2f2c38', black: '#120d16', red: '#7d2434', redL: '#983246', redD: '#5f1a29', thorn: '#4d7a34', thornD: '#2c4a22',
-  thornR: '#e0453c', ice: '#a9d6ee', iceL: '#e8f8ff', iceD: '#7cb0d2', mud: '#5b4022', mudL: '#7d5b33', mudD: '#40290f',
-  crust: '#37221f', crustL: '#54342c', star: '#cfc6ff'
-})) TC[k] = hexc(h);
+  moss: '#5f8f4a',
+  mossD: '#3f6b3c',
+  mossL: '#86b45e',
+  ember: '#d9622a',
+  emberL: '#ffb04a',
+  emberD: '#8a3a1e',
+  gold: '#d8ab45',
+  goldL: '#f7dc86',
+  goldD: '#8a6426',
+  slime: '#8a9a3e',
+  slimeL: '#b3c35c',
+  bone: '#c9bda6',
+  boneD: '#8d8272',
+  iron: '#5b5766',
+  ironL: '#8f8b9c',
+  ironD: '#2f2c38',
+  black: '#120d16',
+  red: '#7d2434',
+  redL: '#983246',
+  redD: '#5f1a29',
+  thorn: '#4d7a34',
+  thornD: '#2c4a22',
+  thornR: '#e0453c',
+  ice: '#a9d6ee',
+  iceL: '#e8f8ff',
+  iceD: '#7cb0d2',
+  mud: '#5b4022',
+  mudL: '#7d5b33',
+  mudD: '#40290f',
+  crust: '#37221f',
+  crustL: '#54342c',
+  star: '#cfc6ff'
+}))
+  TC[k] = hexc(h);
 function texAccent(G, a, y0) {
   const { ri, col, r } = G;
   if (a === 'moss' || a === 'slime')
     for (let k = ri(1, 3); k > 0; k--) {
-      const x = ri(3, 26), y = ri(y0 + 3, 27);
+      const x = ri(3, 26),
+        y = ri(y0 + 3, 27);
       for (let i = 0; i < 7; i++) {
-        const p = x + ri(-2, 3), q = y + ri(-1, 2);
+        const p = x + ri(-2, 3),
+          q = y + ri(-1, 2);
         col(p, q, TC[a === 'moss' ? 'mossD' : 'slime']);
         if (r() < 0.4) col(p, q - 1, TC[a === 'moss' ? 'moss' : 'slimeL']);
       }
     }
   else if (a === 'gold') {
-    const x = ri(5, 25), y = ri(y0 + 5, 26);
-    for (const [i, j, k] of [[0, 0, 'goldL'], [1, 0, 'gold'], [0, 1, 'gold'], [1, 1, 'goldD']]) col(x + i, y + j, TC[k]);
+    const x = ri(5, 25),
+      y = ri(y0 + 5, 26);
+    for (const [i, j, k] of [
+      [0, 0, 'goldL'],
+      [1, 0, 'gold'],
+      [0, 1, 'gold'],
+      [1, 1, 'goldD']
+    ])
+      col(x + i, y + j, TC[k]);
   } else if (a === 'ember') {
-    let x = ri(8, 23), y = ri(y0 + 4, y0 ? 17 : 9);
-    const n = y0 ? 11 : ri(14, 19), s = r() < 0.5 ? 1 : -1;
+    let x = ri(8, 23),
+      y = ri(y0 + 4, y0 ? 17 : 9);
+    const n = y0 ? 11 : ri(14, 19),
+      s = r() < 0.5 ? 1 : -1;
     for (let i = 0; i < n; i++) {
       col(x, y, TC[i > 2 && i < n - 3 ? 'ember' : 'emberD']);
       if (i > 4 && i < n - 5) col(x + 1, y, TC.emberL);
@@ -167,13 +206,25 @@ const FLOORS = {
     G.blobs(3, 0.55, 2, 6);
     G.specks(16, -0.7);
     for (let k = v % 4 === 1 ? 5 : 2; k > 0; k--) {
-      const x = G.ri(3, 27), y = G.ri(3, 27);
+      const x = G.ri(3, 27),
+        y = G.ri(3, 27);
       G.rect(x, y, 3, 2, 1.3);
       G.rect(x, y + 2, 3, 1, -1.9);
       G.set(x + 2, y + 1, 0.2);
     }
     // the tile's corners stay marked, so distances can be counted
-    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [31, 0], [30, 0], [0, 31], [0, 30]]) G.set(x, y, -1.9);
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [0, 2],
+      [31, 0],
+      [30, 0],
+      [0, 31],
+      [0, 30]
+    ])
+      G.set(x, y, -1.9);
   },
   plate(G, v) {
     G.stone(0, 0, 32, 32, G.r() * 0.7 - 0.35, -2.6, 0.7);
@@ -206,7 +257,13 @@ const FLOORS = {
         if (d && m > 7 && m < 9) G.set(x, y, -1.2);
         if (d && m <= 7) G.add(x, y, 0.75);
       }
-    for (const [x, y] of [[3, 3], [28, 3], [3, 28], [28, 28]]) G.set(x, y, 1.3);
+    for (const [x, y] of [
+      [3, 3],
+      [28, 3],
+      [3, 28],
+      [28, 28]
+    ])
+      G.set(x, y, 1.3);
   },
   petal(G, v) {
     G.stone(0, 0, 32, 32, 0, -2, 0.5);
@@ -230,11 +287,23 @@ const FLOORS = {
     G.specks(22, -0.6);
     G.specks(10, 0.6);
     if (v > 4) {
-      const x = G.ri(6, 22), y = G.ri(6, 22);
+      const x = G.ri(6, 22),
+        y = G.ri(6, 22);
       G.rect(x, y, 4, 2, 1.2);
       G.rect(x, y + 2, 4, 1, -1.9);
     }
-    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [31, 0], [30, 0], [0, 31], [0, 30]]) G.set(x, y, -1.9);
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [0, 2],
+      [31, 0],
+      [30, 0],
+      [0, 31],
+      [0, 30]
+    ])
+      G.set(x, y, -1.9);
   },
   crag(G, v) {
     // Broken rock: each pixel belongs to its nearest point, dark where two meet.
@@ -242,7 +311,9 @@ const FLOORS = {
     for (let k = 0; k < 5; k++) P0.push([G.ri(3, 28), G.ri(3, 28), G.r() * 1.2 - 0.6]);
     for (let y = 0; y < 32; y++)
       for (let x = 0; x < 32; x++) {
-        let a = 99, b = 99, s = 0;
+        let a = 99,
+          b = 99,
+          s = 0;
         for (const [i, j, k] of P0) {
           const d = Math.hypot(x - i, (y - j) * 1.15);
           if (d < a) {
@@ -272,7 +343,9 @@ const FLOORS = {
   ice(G, v) {
     G.stone(0, 0, 32, 32, 0, -1.8, 0.8);
     for (let k = 0; k < 2 + (v & 1); k++) {
-      const x = G.ri(6, 26), y = G.ri(4, 18), n = G.ri(4, 9);
+      const x = G.ri(6, 26),
+        y = G.ri(4, 18),
+        n = G.ri(4, 9);
       for (let i = 0; i < n; i++) {
         G.set(x - i, y + i, 1.5);
         if (i > 1) G.set(x - i + 2, y + i, 0.8);
@@ -304,7 +377,10 @@ const WALLS = {
     for (let k = 0; k < 7; k++) P0.push([G.ri(0, 31), G.ri(y0, 31), G.r() * 1.6 - 0.8]);
     for (let y = y0; y < 32; y++)
       for (let x = 0; x < 32; x++) {
-        let a = 99, b = 99, s = 0, jy = 0;
+        let a = 99,
+          b = 99,
+          s = 0,
+          jy = 0;
         for (const [i, j, k] of P0) {
           const d = Math.hypot(x - i, (y - j) * 1.3);
           if (d < a) {
@@ -320,7 +396,16 @@ const WALLS = {
   panel(G, y0, v) {
     G.rect(0, y0, 32, 32 - y0, 0);
     for (let y = y0; y < 32; y++) {
-      for (const [x, k] of [[0, -2.4], [1, 1.3], [2, 0.9], [3, 0.5], [4, 0], [5, -0.6], [6, -2]]) G.set(x, y, k);
+      for (const [x, k] of [
+        [0, -2.4],
+        [1, 1.3],
+        [2, 0.9],
+        [3, 0.5],
+        [4, 0],
+        [5, -0.6],
+        [6, -2]
+      ])
+        G.set(x, y, k);
       for (const x of [7, 31]) G.set(x, y, -0.5);
     }
     if (32 - y0 < 25) {
@@ -399,14 +484,16 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
   } else if (fs === 3) {
     FLOORS.dirt(G, v);
     for (let k = 0; k < 9; k++) {
-      const x = G.ri(1, 29), y = G.ri(3, 29);
+      const x = G.ri(1, 29),
+        y = G.ri(3, 29);
       for (let i = 0; i < 6; i++) G.col(x + G.ri(-2, 2), y + G.ri(-1, 1), TC.mossD);
       G.col(x, y - 1, TC.moss);
       G.col(x + 1, y - 2, TC.mossL);
       G.col(x - 1, y - 1, TC.moss);
     }
   } else if (fs === 4) {
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) G.stone(x * 16, y * 16, 16, 16, G.r() - 0.5, -2.2, 0.6);
+    for (let y = 0; y < 2; y++)
+      for (let x = 0; x < 2; x++) G.stone(x * 16, y * 16, 16, 16, G.r() - 0.5, -2.2, 0.6);
   } else if (fs === 5) {
     FLOORS.flag(G, 0);
     G.crect(4, 4, 24, 24, TC.ironD);
@@ -426,19 +513,33 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
   } else if (fs === 9) {
     for (let y = 0; y < 32; y++)
       for (let x = 0; x < 32; x++) {
-        const w = Math.sin((x / 32) * 6.283 + 1.4 * Math.sin((y / 32) * 6.283)) + Math.sin((y / 16) * 6.283 + v);
+        const w =
+          Math.sin((x / 32) * 6.283 + 1.4 * Math.sin((y / 32) * 6.283)) + Math.sin((y / 16) * 6.283 + v);
         G.col(x, y, w > 0.9 ? TC.mudL : w < -0.9 ? TC.mudD : TC.mud);
       }
     for (let k = 0; k < 2; k++) {
-      const x = G.ri(5, 24), y = G.ri(5, 25);
-      for (const [i, j] of [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]]) G.col(x + i, y + j, TC.mudD);
+      const x = G.ri(5, 24),
+        y = G.ri(5, 25);
+      for (const [i, j] of [
+        [1, 0],
+        [2, 0],
+        [0, 1],
+        [3, 1],
+        [0, 2],
+        [3, 2],
+        [1, 3],
+        [2, 3]
+      ])
+        G.col(x + i, y + j, TC.mudD);
       G.col(x + 1, y + 1, TC.bone);
     }
     side(0, (x, y) => G.col(x, y, TC.mudD));
   } else if (fs === 10) {
     G.crect(0, 0, 32, 32, TC.ice);
     for (let k = 0; k < 3; k++) {
-      const x = G.ri(8, 30), y = G.ri(1, 20), n = G.ri(5, 10);
+      const x = G.ri(8, 30),
+        y = G.ri(1, 20),
+        n = G.ri(5, 10);
       for (let i = 0; i < n; i++) {
         G.col(x - i, y + i, TC.iceL);
         G.col(x - i + 1, y + i, TC.iceL);
@@ -467,7 +568,10 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
       }
   }
   // Shade at the foot of a wall.
-  const dark = (x, y) => (sh & 1 ? [0.5, 0.56, 0.64, 0.74, 0.85, 0.93][y] || 1 : 1) * (sh & 2 ? [0.68, 0.8, 0.92][x] || 1 : 1) * (sh & 4 ? [0.78, 0.9][31 - x] || 1 : 1);
+  const dark = (x, y) =>
+    (sh & 1 ? [0.5, 0.56, 0.64, 0.74, 0.85, 0.93][y] || 1 : 1) *
+    (sh & 2 ? [0.68, 0.8, 0.92][x] || 1 : 1) *
+    (sh & 4 ? [0.78, 0.9][31 - x] || 1 : 1);
   const mem = pal.mf,
     b0 = bi === 12 ? 0.6 : 0.74; // the reddest floor is darker, so red warnings show on it
   return (texCache[key] = texCanvas(G, (t, c, x, y) => {
@@ -501,7 +605,8 @@ function wallTex(bi, v, m, cr, lit) {
         const n = (Math.sin(x * 0.9 + v * 2) * 2 + Math.sin(x * 0.37 + v) * 2 + 1) | 0;
         for (let j = 0; j < n; j++) G.col(x, y0 + j, j === n - 1 ? TC.mossD : TC.moss);
       }
-    if (S.w === 'panel') for (let x = 0; x < 32; x++) G.col(x, y0 + 2, bi === 3 || bi === 13 ? TC.gold : null);
+    if (S.w === 'panel')
+      for (let x = 0; x < 32; x++) G.col(x, y0 + 2, bi === 3 || bi === 13 ? TC.gold : null);
     if (bi === 9) for (let x = 0; x < 32; x++) G.col(x, y0 + 1, x & 3 ? TC.gold : TC.goldL);
     if (bi === 2 && !(v & 3))
       for (const x of [3, 27]) {
@@ -528,9 +633,23 @@ function wallTex(bi, v, m, cr, lit) {
     if (face) (lip(i, y0 - 1, 2), lip(i, y0 - 2, 2));
   }
   if (cr) {
-    const pts = [[11, 1], [15, 9], [12, 16], [18, 24], [15, 31]],
-      br = [[15, 9], [23, 12], [27, 9]],
-      b2 = [[12, 16], [6, 21], [4, 27]];
+    const pts = [
+        [11, 1],
+        [15, 9],
+        [12, 16],
+        [18, 24],
+        [15, 31]
+      ],
+      br = [
+        [15, 9],
+        [23, 12],
+        [27, 9]
+      ],
+      b2 = [
+        [12, 16],
+        [6, 21],
+        [4, 27]
+      ];
     for (const L of [pts, br, b2])
       for (let k = 1; k < L.length; k++)
         for (let q = 0; q <= 12; q++) {
@@ -539,7 +658,8 @@ function wallTex(bi, v, m, cr, lit) {
           G.col(x, y, TC.black);
           G.col(x + 1, y, TC.black);
           if (L === pts) G.col(x - 1, y, TC.black);
-          if (G.on(x + 2, y) && !G.c[y * 32 + x + 2]) G.col(x + 2, y, lerp3(pal.wa[1], [255, 226, 180], 0.45));
+          if (G.on(x + 2, y) && !G.c[y * 32 + x + 2])
+            G.col(x + 2, y, lerp3(pal.wa[1], [255, 226, 180], 0.45));
         }
   }
   return (texCache[key] = texCanvas(G, (t, c, x, y) => {
@@ -576,7 +696,9 @@ function poolTex(bi, lava, par, m, k, lit) {
       if (lava) {
         // bright veins between slow dark swells
         const q = Math.abs(
-          Math.sin(X * 2 + 1.7 * Math.sin(Y * 3 + ph)) + Math.sin(Y * 4 + 1.9 * Math.sin(X * 2 - ph) + 1) + 0.6 * Math.sin(X * 5 - Y * 3 + 2)
+          Math.sin(X * 2 + 1.7 * Math.sin(Y * 3 + ph)) +
+            Math.sin(Y * 4 + 1.9 * Math.sin(X * 2 - ph) + 1) +
+            0.6 * Math.sin(X * 5 - Y * 3 + 2)
         );
         n = q < 0.1 ? 4 : q < 0.32 ? 3 : q < 0.95 ? 2 : q < 1.7 ? 1 : 0;
       } else {
@@ -595,7 +717,8 @@ function poolTex(bi, lava, par, m, k, lit) {
     if (m & b)
       for (let i = 0; i < 32; i++) {
         const d = b === 1 ? 5 : 2;
-        for (let j = 0; j < d; j++) G.col(...f(i, j), b === 1 ? pal.fa[0].map(q => q * (1.3 - j * 0.12)) : pal.fa[0]);
+        for (let j = 0; j < d; j++)
+          G.col(...f(i, j), b === 1 ? pal.fa[0].map(q => q * (1.3 - j * 0.12)) : pal.fa[0]);
         const o = (i * 7 + par * 5) % 11 < 4 ? 1 : 0;
         for (let j = d; j <= d + o; j++) G.col(...f(i, j), lava ? LAVA[4] : WATER[4]);
       }
@@ -614,11 +737,27 @@ function stairTex(bi, lit) {
   for (let k = 0; k < 5; k++) {
     const q = 1.15 - k * 0.21,
       y = 23 - k * 4;
-    G.crect(5 + k, y, 22 - 2 * k, 3, lerp3(pal.wa[0], pal.wa[1], q).map(z => z * (1 - k * 0.12)));
-    G.crect(5 + k, y, 22 - 2 * k, 1, lerp3(pal.wa[0], pal.wa[1], q + 0.35).map(z => Math.min(255, z * (1 - k * 0.12))));
+    G.crect(
+      5 + k,
+      y,
+      22 - 2 * k,
+      3,
+      lerp3(pal.wa[0], pal.wa[1], q).map(z => z * (1 - k * 0.12))
+    );
+    G.crect(
+      5 + k,
+      y,
+      22 - 2 * k,
+      1,
+      lerp3(pal.wa[0], pal.wa[1], q + 0.35).map(z => Math.min(255, z * (1 - k * 0.12)))
+    );
   }
   return (texCache[key] = texCanvas(G, (t, c) =>
-    lit ? c || lerp3(pal.fl[0], pal.fl[1], 0.74 + t * 0.085) : c ? lerp3(pal.mf, c, 0.42) : pal.mf.map(q => q * (1.02 + t * 0.1))
+    lit
+      ? c || lerp3(pal.fl[0], pal.fl[1], 0.74 + t * 0.085)
+      : c
+        ? lerp3(pal.mf, c, 0.42)
+        : pal.mf.map(q => q * (1.02 + t * 0.1))
   ));
 }
 function barsTex(bi, v, sh, lit) {
@@ -652,15 +791,23 @@ function tileTex(x, y, bi, t, lit) {
     tt = tiles[i],
     v = (noise[i] * 8) | 0;
   if (tt === 0 || tt === 5) {
-    const m = isKnownOpen(x, y - 1) | (isKnownOpen(x + 1, y) << 1) | (isKnownOpen(x, y + 1) << 2) | (isKnownOpen(x - 1, y) << 3);
-    return wallTex(bi, v & 3 | (v & 4), m, tt === 5 && lit, lit);
+    const m =
+      isKnownOpen(x, y - 1) |
+      (isKnownOpen(x + 1, y) << 1) |
+      (isKnownOpen(x, y + 1) << 2) |
+      (isKnownOpen(x - 1, y) << 3);
+    return wallTex(bi, (v & 3) | (v & 4), m, tt === 5 && lit, lit);
   }
   const wl = (a, b) => (inb(a, b) ? tiles[I(a, b)] === 0 || tiles[I(a, b)] === 5 : true),
     df = f => +f(x, y - 1) | (+f(x + 1, y) << 1) | (+f(x, y + 1) << 2) | (+f(x - 1, y) << 3);
   if (tt === 3 || tt === 4)
     return poolTex(
-      bi, tt === 3, (x & 1) | ((y & 1) << 1), df((a, b) => !inb(a, b) || tiles[I(a, b)] !== tt),
-      reduced || !lit ? 0 : ((t / (tt === 3 ? 320 : 420)) | 0) % 4, lit
+      bi,
+      tt === 3,
+      (x & 1) | ((y & 1) << 1),
+      df((a, b) => !inb(a, b) || tiles[I(a, b)] !== tt),
+      reduced || !lit ? 0 : ((t / (tt === 3 ? 320 : 420)) | 0) % 4,
+      lit
     );
   const sh = +wl(x, y - 1) | (+wl(x - 1, y) << 1) | (+wl(x + 1, y) << 2);
   if (tt === 2) return stairTex(bi, lit);
@@ -708,8 +855,9 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
       put(x, y, true);
       if (fstyle[i] === 5 && tiles[i] === 1) {
         // A flame vent breathes.
-        cx.fillStyle = `rgba(255,${110 + (reduced ? 0 : 40 * Math.sin(t / 260 + x + y)) | 0},40,${reduced ? 0.4 : 0.38 + 0.14 * Math.sin(t / 260 + x + y)})`;
-        for (let k = 0; k < 4; k++) cx.fillRect(ox + x * TS + (TS * 8) / 32, oy + y * TS + (TS * (11 + k * 4)) / 32, TS / 2, TS / 16);
+        cx.fillStyle = `rgba(255,${(110 + (reduced ? 0 : 40 * Math.sin(t / 260 + x + y))) | 0},40,${reduced ? 0.4 : 0.38 + 0.14 * Math.sin(t / 260 + x + y)})`;
+        for (let k = 0; k < 4; k++)
+          cx.fillRect(ox + x * TS + (TS * 8) / 32, oy + y * TS + (TS * (11 + k * 4)) / 32, TS / 2, TS / 16);
       }
     }
   const c0 = ox + (P._dx + 0.5) * TS,
@@ -728,7 +876,13 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
       const i = I(x, y);
       if (seen[i] && !vis[i]) put(x, y, false);
       if (seen[i] && tiles[i] === 2) {
-        cx.strokeStyle = RUN.bossAlive ? 'rgba(229,65,79,.8)' : RUN.lair ? 'rgba(255,138,90,.8)' : vis[i] ? 'rgba(63,207,156,.8)' : 'rgba(63,207,156,.35)';
+        cx.strokeStyle = RUN.bossAlive
+          ? 'rgba(229,65,79,.8)'
+          : RUN.lair
+            ? 'rgba(255,138,90,.8)'
+            : vis[i]
+              ? 'rgba(63,207,156,.8)'
+              : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
         cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
       }
@@ -752,14 +906,26 @@ const FLATP = { trap: 1, plate: 1, plateOn: 1 };
 function prop(name, px, py, t, flip, alpha, sc, lift) {
   const A = PROPS.at[name];
   if (!A || !propImg.ok) return false;
-  const k = A[0] + (A[1] > 1 && !reduced ? ((t / (name === 'merchant' || name === 'peddler' ? 260 : 150)) | 0) % A[1] : 0),
+  const k =
+      A[0] +
+      (A[1] > 1 && !reduced ? ((t / (name === 'merchant' || name === 'peddler' ? 260 : 150)) | 0) % A[1] : 0),
     S = TS * 1.5 * (sc || 1),
     fy = FLATP[name] || name.startsWith('rune') ? 0.955 : 0.9;
   cx.save();
   cx.globalAlpha = alpha;
   cx.translate(px + TS / 2, py + TS * fy - (lift || 0));
   if (flip) cx.scale(-1, 1);
-  cx.drawImage(propImg.c, (k % PROPS.cols) * 48, ((k / PROPS.cols) | 0) * 48, 48, 48, (-S * 22.5) / 48, (-S * 47) / 48, S, S);
+  cx.drawImage(
+    propImg.c,
+    (k % PROPS.cols) * 48,
+    ((k / PROPS.cols) | 0) * 48,
+    48,
+    48,
+    (-S * 22.5) / 48,
+    (-S * 47) / 48,
+    S,
+    S
+  );
   cx.restore();
   return true;
 }
@@ -777,4 +943,8 @@ function decoProp(d, px, py, t, lit) {
 }
 // The picture of a thing on the floor.
 const itemProp = o =>
-  o.k === 'fountain' && o.dry ? 'fountainDry' : (o.k === 'altar' || o.k === 'shrine') && o.used ? o.k + 'Used' : o.k;
+  o.k === 'fountain' && o.dry
+    ? 'fountainDry'
+    : (o.k === 'altar' || o.k === 'shrine') && o.used
+      ? o.k + 'Used'
+      : o.k;
