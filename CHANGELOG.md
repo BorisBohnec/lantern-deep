@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.4: Thin Ice
+
+- **Frost step fully freezes each monster once**: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.
+
 ## Version 9.3: Fair Sight
 
 - **If you cannot see it, it cannot shoot you**: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.

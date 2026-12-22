@@ -4475,7 +4475,7 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Bosses freeze for 1 turn.',
+    x: 'A foe you have frozen before freezes for 1 turn only. So do bosses.',
     cd: 10,
     tg: 'tile',
     r: 3
@@ -5402,6 +5402,7 @@ const PERKS = [
     ab: 'mshield',
     n: 'Deep freeze',
     d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
+    x: 'A foe you have frozen before still freezes for 1 turn only.',
     max: 1
   },
   {
@@ -9701,7 +9702,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.3';
+const GAMEVER = '9.4';
 function freshMeta() {
   return {
     v: 2,
@@ -18804,7 +18805,8 @@ function cast(id, t) {
     );
     return true;
   }
-  // Frost step (9.2, id 'mshield').
+  // Frost step (9.2, id 'mshield'). 9.4: the full freeze works once on each foe (m.frz), then 1 turn,
+  // so one foe cannot be kited forever.
   if (id === 'mshield') {
     if (!t || occupied(t.x, t.y)) return false;
     const from = { x: P.x, y: P.y },
@@ -18825,11 +18827,12 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, n)
+        stunMon(m, m.frz ? 1 : n)
       ) {
         k++;
         m.awake = 1;
-        addFloat(m.x, m.y, 'frozen', '#a8f0ff');
+        addFloat(m.x, m.y, m.frz ? 'chilled' : 'frozen', '#a8f0ff');
+        m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
     pickup();
@@ -20673,6 +20676,13 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.4',
+    t: 'Thin Ice',
+    l: [
+      '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.'
+    ]
+  },
   {
     v: '9.3',
     t: 'Fair Sight',
@@ -24283,7 +24293,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'd023ea8c86';
+const BUILDID = '0f96b0667d';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
