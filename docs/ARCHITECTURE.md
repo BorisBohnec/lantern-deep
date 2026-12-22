@@ -158,8 +158,15 @@ Rules for state:
   not from that side (source: `dmgFrom` for allies, `fxFrom` for blasts, else you; burn and poison
   always half); `miniShift` moves it after every 2 patterns; `draw.js` paints the bar. They step every
   other turn (`miniStep`) and keep to their arena (`m.ar`): patterns are clipped to it. The arena is a
-  15x11 room made in `genFloor` (`carveArena`: crypt with pillars, spore grove, forge with braziers),
-  holding the boss and the stairs, with no other monsters, traps or loot.
+  15x11 room (`carveArena` in `genFloor`: crypt with pillars, spore grove, forge with fire vents),
+  holding the boss and the stairs, with no other monsters, traps or loot. A boss is exposed (`m.exp`)
+  only through the player: a full stagger bar or Shield bash (the free opening after every second
+  pattern went in 9.2). Only damage dealt to it fills the bar, not damage the Knight blocks.
+- Miniboss rooms (9.2): floors 3, 6 and 9 are normal floors with `RUN.lair` = the boss's MON id. Their
+  stairs call `enterLair()` (run.js), which sets `RUN.inLair` and runs `genFloor` again on the same floor
+  number for the arena alone. It is still the same floor: no healing, recharges, interest or returning
+  companions, and per-floor counters carry over. Saves from before 9.2 have no `RUN.lair`, so a run
+  saved with the arena on the map finishes that floor the old way.
 - The Hollow King (8.9) is a pattern boss too (`mini: 1`, arena = his hall `{8, 2, 32, 14}`): cycle
   `king` (decree, sweep, hands), then at half health `king2` (crown, shade, sweep, hands, decree) with
   full speed and one turn less rest. Guards: 2 skeletons at 75%, 2 hounds at half. The sweep is a wall

@@ -272,6 +272,7 @@ function enterFloor(f) {
   RUN.undyUsed = 0;
   RUN.relArm = null;
   RUN.floor = f;
+  RUN.inLair = 0;
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 5 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
@@ -322,16 +323,46 @@ function enterFloor(f) {
         'bad'
       );
   }
+  if (RUN.lair)
+    log(
+      `The stairs on this floor lead to ${nm({ t: RUN.lair })}. Explore first: there is no way back up.`,
+      'bad'
+    );
   if (RUN.bossAlive && f !== 10 && f !== 20)
     log('Something guards the stairs on this floor. They stay sealed until it falls.', 'bad');
   if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0))
     log('Somewhere on this floor a merchant is humming.', 'gold');
   saveRun();
 }
+// 9.2: the stairs on floors 3, 6 and 9 lead to the miniboss's own room, and the stairs in there go on
+// down. It is part of the same floor: no healing, recharge or interest until the next real floor.
+// A run saved on an older floor, with the arena on the map, has no RUN.lair and goes straight down.
+function enterLair() {
+  if ((RUN.petCorpses || []).length) {
+    log(`You leave your ${RUN.petCorpses.map(c => BEAST[c.kind].n).join(' and ')}'s remains behind.`, 'info');
+    RUN.petCorpses = [];
+  }
+  RUN.rally = null;
+  RUN.mud = -1;
+  RUN.clouds = [];
+  RUN.inLair = 1;
+  genFloor(RUN.floor);
+  const n = MON[BOSSES[RUN.floor]].n;
+  banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
+  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad');
+  saveRun();
+}
 function descend() {
   cancelWalk();
   if (RUN.mode === 'tutorial') {
     endTutorial(true);
+    return;
+  }
+  if (RUN.lair) {
+    snd('stairs', null, null, { now: 1 });
+    enterLair();
+    snd('boss', null, null, { now: 1, at: 0.7 });
+    renderUI();
     return;
   }
   if (needSub(RUN.floor + 1)) {

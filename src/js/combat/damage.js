@@ -160,7 +160,6 @@ function hurtP(d, src, kind) {
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
-    if (typeof src === 'object') knightBlock(src, bl);
     addBurst(P.x, P.y, '#ffd166', 6);
     addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
     if (d <= 0) {
@@ -878,7 +877,6 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');

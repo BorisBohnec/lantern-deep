@@ -10051,19 +10051,23 @@ function genFloor(f) {
   RUN.corpses = [];
   RUN.rooms = [];
   RUN.special = [];
-  RUN.floorKills = 0;
   RUN.bossAlive = 0;
-  RUN.smokeUsed = 0;
   RUN.fakes = [];
   RUN.hell = hellC();
   RUN.gale = null;
   RUN.snares = [];
   RUN.bait = null;
-  RUN.noTame = {};
-  if (P.sacT) {
-    P.sacT = 0;
-    P.sacA = 0;
-    P.sacD = 0;
+  RUN.lair = null;
+  // A miniboss room is still the same floor, so what lasts "this floor" carries into it.
+  if (!RUN.inLair) {
+    RUN.floorKills = 0;
+    RUN.smokeUsed = 0;
+    RUN.noTame = {};
+    if (P.sacT) {
+      P.sacT = 0;
+      P.sacA = 0;
+      P.sacD = 0;
+    }
   }
   const bi = bioNow();
   const carve = (x, y, w, h, v) => {
@@ -10073,6 +10077,59 @@ function genFloor(f) {
   const deco = (x, y, k) => {
     if (inb(x, y) && tiles[I(x, y)] === 1 && !RUN.decor.some(d => d.x === x && d.y === y))
       RUN.decor.push({ x, y, k });
+  };
+  // The three miniboss arenas (8.8): a crypt with four pillars, a round fungal grove, a forge.
+  const carveArena = r => {
+    const b = r.arena;
+    r.shape = 'arena';
+    if (b === 'spore') {
+      const cxr = r.x + (r.w - 1) / 2,
+        cyr = r.y + (r.h - 1) / 2;
+      for (let j = r.y; j < r.y + r.h; j++)
+        for (let i = r.x; i < r.x + r.w; i++) {
+          const a2 = (i - cxr) / (r.w / 2),
+            b2 = (j - cyr) / (r.h / 2);
+          if (a2 * a2 + b2 * b2 <= 1.1) {
+            tiles[I(i, j)] = 1;
+            fstyle[I(i, j)] = 3;
+          }
+        }
+      for (let k = 0; k < 16; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
+      return;
+    }
+    carve(r.x, r.y, r.w, r.h);
+    for (let a2 = 0; a2 < 2; a2++)
+      for (let b2 = 0; b2 < 2 - a2; b2++) {
+        tiles[I(r.x + a2, r.y + b2)] = 0;
+        tiles[I(r.x + r.w - 1 - a2, r.y + b2)] = 0;
+        tiles[I(r.x + a2, r.y + r.h - 1 - b2)] = 0;
+        tiles[I(r.x + r.w - 1 - a2, r.y + r.h - 1 - b2)] = 0;
+      }
+    for (let j = r.y; j < r.y + r.h; j++)
+      for (let i = r.x; i < r.x + r.w; i++)
+        if (tiles[I(i, j)] === 1) fstyle[I(i, j)] = b === 'warden' ? 2 : 8;
+    if (b === 'warden') {
+      for (const [x, y] of [
+        [r.x + 3, r.y + 2],
+        [r.x + r.w - 4, r.y + 2],
+        [r.x + 3, r.y + r.h - 3],
+        [r.x + r.w - 4, r.y + r.h - 3]
+      ]) {
+        tiles[I(x, y)] = 0;
+        for (const [dx, dy] of DIRS) if (R() < 0.5) deco(x + dx, y + dy, 'candle');
+      }
+      for (let k = 0; k < 10; k++)
+        deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
+    } else {
+      for (let k = 0; k < 8; k++)
+        deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['anvil', 'chain']));
+      r.braz = [
+        [r.x + 2, r.y + 2],
+        [r.x + r.w - 3, r.y + 2],
+        [r.x + 2, r.y + r.h - 3],
+        [r.x + r.w - 3, r.y + r.h - 3]
+      ];
+    }
   };
   if (RUN.route === 'hell' && f === 20) {
     genPit(carve, deco);
@@ -10166,6 +10223,51 @@ function genFloor(f) {
     P.y = 15;
     for (let k = 0; k < 16; k++) deco(ri(7, 40), ri(4, 25), pick(['bones', 'skull', 'bones', 'skull']));
     for (let y = 12; y <= 18; y++) for (let x = 21; x <= 27; x++) fstyle[I(x, y)] = 2;
+  } else if (RUN.inLair) {
+    // 9.2: the miniboss room under floors 3, 6 and 9 (enterLair in run.js): its arena and nothing else.
+    // You come in at the south edge; the way down is in the middle, under the boss's guard.
+    const arena = { x: (MW - 15) >> 1, y: (MH - 11) >> 1, w: 15, h: 11, arena: BOSSES[f] };
+    carveArena(arena);
+    const st = { x: arena.x + 7, y: arena.y + 5 };
+    tiles[I(st.x, st.y)] = 2;
+    P.x = st.x;
+    P.y = arena.y + arena.h - 1;
+    RUN.rooms.push({
+      x: arena.x,
+      y: arena.y,
+      w: arena.w,
+      h: arena.h,
+      n: { warden: "the Warden's crypt", spore: 'the spore grove', tyrant: "the Tyrant's forge" }[
+        arena.arena
+      ],
+      seen: 0
+    });
+    // 9.0: the Tyrant's forge has fire spewers in its corners: flame vents in a small plus that flare
+    // every third turn. (They used to be braziers, which belong to Satan's Seal of Wrath.)
+    if (arena.braz) {
+      const vents = [];
+      for (const [x, y] of arena.braz)
+        for (const [dx, dy] of [[0, 0], ...DIRS]) {
+          const i = I(x + dx, y + dy);
+          if (inb(x + dx, y + dy) && tiles[i] === 1 && vents.indexOf(i) < 0 && !itemAt(x + dx, y + dy)) {
+            vents.push(i);
+            fstyle[i] = 5;
+          }
+        }
+      if (vents.length)
+        RUN.special.push({
+          k: 'vent',
+          id: 'forge',
+          x: arena.x,
+          y: arena.y,
+          w: arena.w,
+          h: arena.h,
+          vents,
+          ph: ri(0, 2)
+        });
+    }
+    addMon(arena.arena, st.x - 1, st.y - 1).ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
+    RUN.bossAlive = 1;
   } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
@@ -10218,98 +10320,18 @@ function genFloor(f) {
     ])
       deco(x, y, 'skull');
   } else {
-    // The three miniboss arenas (8.8): a crypt with four pillars, a round fungal grove, a forge.
-    const carveArena = r => {
-      const b = r.arena;
-      r.shape = 'arena';
-      if (b === 'spore') {
-        const cxr = r.x + (r.w - 1) / 2,
-          cyr = r.y + (r.h - 1) / 2;
-        for (let j = r.y; j < r.y + r.h; j++)
-          for (let i = r.x; i < r.x + r.w; i++) {
-            const a2 = (i - cxr) / (r.w / 2),
-              b2 = (j - cyr) / (r.h / 2);
-            if (a2 * a2 + b2 * b2 <= 1.1) {
-              tiles[I(i, j)] = 1;
-              fstyle[I(i, j)] = 3;
-            }
-          }
-        for (let k = 0; k < 16; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
-        return;
-      }
-      carve(r.x, r.y, r.w, r.h);
-      for (let a2 = 0; a2 < 2; a2++)
-        for (let b2 = 0; b2 < 2 - a2; b2++) {
-          tiles[I(r.x + a2, r.y + b2)] = 0;
-          tiles[I(r.x + r.w - 1 - a2, r.y + b2)] = 0;
-          tiles[I(r.x + a2, r.y + r.h - 1 - b2)] = 0;
-          tiles[I(r.x + r.w - 1 - a2, r.y + r.h - 1 - b2)] = 0;
-        }
-      for (let j = r.y; j < r.y + r.h; j++)
-        for (let i = r.x; i < r.x + r.w; i++)
-          if (tiles[I(i, j)] === 1) fstyle[I(i, j)] = b === 'warden' ? 2 : 8;
-      if (b === 'warden') {
-        for (const [x, y] of [
-          [r.x + 3, r.y + 2],
-          [r.x + r.w - 4, r.y + 2],
-          [r.x + 3, r.y + r.h - 3],
-          [r.x + r.w - 4, r.y + r.h - 3]
-        ]) {
-          tiles[I(x, y)] = 0;
-          for (const [dx, dy] of DIRS) if (R() < 0.5) deco(x + dx, y + dy, 'candle');
-        }
-        for (let k = 0; k < 10; k++)
-          deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
-      } else {
-        for (let k = 0; k < 8; k++)
-          deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['anvil', 'chain']));
-        r.braz = [
-          [r.x + 2, r.y + 2],
-          [r.x + r.w - 3, r.y + 2],
-          [r.x + 2, r.y + r.h - 3],
-          [r.x + r.w - 3, r.y + r.h - 3]
-        ];
-      }
-    };
     const rooms = [];
-    // 8.8: a miniboss floor (3, 6, 9) gets a big themed arena for the boss and the stairs, at one end
-    // of the map; the start is the room furthest from it. No other monsters, traps or loot in it.
+    // 9.2: a miniboss floor (3, 6, 9) is a full floor; its stairs lead to the boss's own room (RUN.lair).
     const mb =
       !RUN.hell && RUN.mode !== 'custom' && f <= 9 && BOSSES[f] && MON[BOSSES[f]].mini ? BOSSES[f] : null;
-    let arena = null;
-    if (mb) {
-      const w = 15,
-        h = 11;
-      arena = { x: R() < 0.5 ? ri(1, 3) : MW - w - ri(1, 3), y: ri(1, MH - h - 1), w, h, arena: mb };
-    }
+    RUN.lair = mb;
     for (let t = 0; t < 400 && rooms.length < 13; t++) {
       const w = ri(4, 10),
         h = ri(4, 7),
         x = ri(1, MW - w - 1),
         y = ri(1, MH - h - 1);
       if (rooms.some(r => x <= r.x + r.w && x + w >= r.x && y <= r.y + r.h && y + h >= r.y)) continue;
-      if (
-        arena &&
-        x <= arena.x + arena.w + 1 &&
-        x + w >= arena.x - 1 &&
-        y <= arena.y + arena.h + 1 &&
-        y + h >= arena.y - 1
-      )
-        continue;
       rooms.push({ x, y, w, h });
-    }
-    if (arena) {
-      const ac = { x: arena.x + 7, y: arena.y + 5 };
-      let fi = 0;
-      rooms.forEach((r, i) => {
-        if (
-          man({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) }, ac) >
-          man({ x: rooms[fi].x + (rooms[fi].w >> 1), y: rooms[fi].y + (rooms[fi].h >> 1) }, ac)
-        )
-          fi = i;
-      });
-      if (fi) [rooms[0], rooms[fi]] = [rooms[fi], rooms[0]];
-      rooms.push(arena);
     }
     const shapes =
       bi >= 6
@@ -10323,7 +10345,6 @@ function genFloor(f) {
           ][bi] || ['rect'];
     const C = r => ({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) });
     rooms.forEach(r => {
-      if (r.arena) return carveArena(r);
       r.shape = pick(shapes);
       if (r.shape === 'ellipse') {
         const cxr = r.x + (r.w - 1) / 2,
@@ -10363,7 +10384,7 @@ function genFloor(f) {
           ? ['pool', 'pool', 'pool', 'pillars', 'den', 'traps']
           : ['pillars', 'den', 'ossuary', 'traps', 'shrine', 'library']
         : THEME_POOL[bi] || [];
-    shuffle(rooms.slice(1).filter(r => !r.arena))
+    shuffle(rooms.slice(1))
       .slice(0, ri(3, 5))
       .forEach(r => {
         const ok = tpool
@@ -10393,7 +10414,6 @@ function genFloor(f) {
       } else if (
         (bi === 2 || RUN.hell === 6 || RUN.hell === 7) &&
         !r.theme &&
-        !r.arena &&
         r !== rooms[0] &&
         r.w >= 5 &&
         r.h >= 5 &&
@@ -10482,8 +10502,7 @@ function genFloor(f) {
     P.y = sc.y;
     const d = bfs(P.x, P.y);
     let far = rooms[rooms.length - 1],
-      fd = arena ? 1e9 : -1;
-    if (arena) far = arena;
+      fd = -1;
     for (const r of rooms) {
       const c = C(r),
         v = d[I(c.x, c.y)];
@@ -10494,49 +10513,15 @@ function genFloor(f) {
     }
     const st = C(far);
     tiles[I(st.x, st.y)] = 2;
-    if (arena) {
-      RUN.rooms.push({
-        x: arena.x,
-        y: arena.y,
-        w: arena.w,
-        h: arena.h,
-        n: { warden: "the Warden's crypt", spore: 'the spore grove', tyrant: "the Tyrant's forge" }[
-          arena.arena
-        ],
-        seen: 0
-      });
-      // 9.0: the Tyrant's forge has fire spewers in its corners: flame vents in a small plus that flare
-      // every third turn. (They used to be braziers, which belong to Satan's Seal of Wrath.)
-      if (arena.braz) {
-        const vents = [];
-        for (const [x, y] of arena.braz)
-          for (const [dx, dy] of [[0, 0], ...DIRS]) {
-            const i = I(x + dx, y + dy);
-            if (inb(x + dx, y + dy) && tiles[i] === 1 && vents.indexOf(i) < 0 && !itemAt(x + dx, y + dy)) {
-              vents.push(i);
-              fstyle[i] = 5;
-            }
-          }
-        if (vents.length)
-          RUN.special.push({
-            k: 'vent',
-            id: 'forge',
-            x: arena.x,
-            y: arena.y,
-            w: arena.w,
-            h: arena.h,
-            vents,
-            ph: ri(0, 2)
-          });
-      }
-    }
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
-      : f <= 10
-        ? BOSSES[f]
-        : f % 5 === 0
-          ? pick(['warden', 'spore', 'tyrant'])
-          : null;
+      : mb
+        ? null
+        : f <= 10
+          ? BOSSES[f]
+          : f % 5 === 0
+            ? pick(['warden', 'spore', 'tyrant'])
+            : null;
     if (bossT) {
       let bp = null;
       for (let r = 1; r <= 2 && !bp; r++)
@@ -10547,8 +10532,7 @@ function genFloor(f) {
             if (inb(x, y) && tiles[I(x, y)] === 1 && !(x === P.x && y === P.y)) bp = { x, y };
           }
       if (bp) {
-        const bm = addMon(bossT, bp.x, bp.y);
-        if (arena) bm.ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
+        addMon(bossT, bp.x, bp.y);
         RUN.bossAlive = 1;
       }
     }
@@ -10575,7 +10559,7 @@ function genFloor(f) {
       }
       return null;
     };
-    const spot = (minD, inner) => spotIn(arena ? rooms.filter(r => !r.arena) : rooms, minD, inner);
+    const spot = (minD, inner) => spotIn(rooms, minD, inner);
     const pool =
         bi >= 6
           ? HPOOL[RUN.hell]
@@ -11390,7 +11374,7 @@ function genFloor(f) {
       const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
       const cands = shuffle(
         rooms.filter(r => {
-          if (r === rooms[0] || r.theme || r.arena || r.w < 5 || r.h < 5) return false;
+          if (r === rooms[0] || r.theme || r.w < 5 || r.h < 5) return false;
           for (let j = r.y; j < r.y + r.h; j++)
             for (let i = r.x; i < r.x + r.w; i++) if (tiles[I(i, j)] === 2) return false;
           return (
@@ -11459,9 +11443,7 @@ function genFloor(f) {
       }
     }
     {
-      const plain = rooms.filter(
-        r => r !== rooms[0] && !r.arena && r.theme !== 'special' && r.theme !== 'shop'
-      );
+      const plain = rooms.filter(r => r !== rooms[0] && r.theme !== 'special' && r.theme !== 'shop');
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
@@ -12239,7 +12221,8 @@ function thrallStats(c) {
   };
 }
 function placeAllies() {
-  if (RUN.petDown && RUN.petDown.length) {
+  // A fallen companion is back at once on a new floor, but not in the same floor's miniboss room.
+  if (!RUN.inLair && RUN.petDown && RUN.petDown.length) {
     for (const q of RUN.petDown) q.t = Math.min(q.t, RUN.turn);
   }
   if (!RUN.allies || !RUN.allies.length) return;
@@ -12542,6 +12525,7 @@ function enterFloor(f) {
   RUN.undyUsed = 0;
   RUN.relArm = null;
   RUN.floor = f;
+  RUN.inLair = 0;
   genFloor(f);
   if (P.perks.regen) P.regenLeft = 5 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
@@ -12592,16 +12576,46 @@ function enterFloor(f) {
         'bad'
       );
   }
+  if (RUN.lair)
+    log(
+      `The stairs on this floor lead to ${nm({ t: RUN.lair })}. Explore first: there is no way back up.`,
+      'bad'
+    );
   if (RUN.bossAlive && f !== 10 && f !== 20)
     log('Something guards the stairs on this floor. They stay sealed until it falls.', 'bad');
   if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0))
     log('Somewhere on this floor a merchant is humming.', 'gold');
   saveRun();
 }
+// 9.2: the stairs on floors 3, 6 and 9 lead to the miniboss's own room, and the stairs in there go on
+// down. It is part of the same floor: no healing, recharge or interest until the next real floor.
+// A run saved on an older floor, with the arena on the map, has no RUN.lair and goes straight down.
+function enterLair() {
+  if ((RUN.petCorpses || []).length) {
+    log(`You leave your ${RUN.petCorpses.map(c => BEAST[c.kind].n).join(' and ')}'s remains behind.`, 'info');
+    RUN.petCorpses = [];
+  }
+  RUN.rally = null;
+  RUN.mud = -1;
+  RUN.clouds = [];
+  RUN.inLair = 1;
+  genFloor(RUN.floor);
+  const n = MON[BOSSES[RUN.floor]].n;
+  banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
+  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad');
+  saveRun();
+}
 function descend() {
   cancelWalk();
   if (RUN.mode === 'tutorial') {
     endTutorial(true);
+    return;
+  }
+  if (RUN.lair) {
+    snd('stairs', null, null, { now: 1 });
+    enterLair();
+    snd('boss', null, null, { now: 1, at: 0.7 });
+    renderUI();
     return;
   }
   if (needSub(RUN.floor + 1)) {
@@ -14226,7 +14240,6 @@ function hurtP(d, src, kind) {
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
-    if (typeof src === 'object') knightBlock(src, bl);
     addBurst(P.x, P.y, '#ffd166', 6);
     addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
     if (d <= 0) {
@@ -14944,7 +14957,6 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  knightBlock(m, raw - d);
   if (hasR('gchain')) d = Math.round(d * 1.25);
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
@@ -15883,8 +15895,6 @@ const SIDES = [
 const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
 // 9.0 weak spot tuning. Boris sets the numbers; window.__tune overrides them for testing.
 const WSK = {
-  // Exposed: after every 2nd pattern the boss is open from every side for this many of your turns.
-  exposeT: () => TUNE('exposeT') ?? 2,
   // Stagger bar size, as a share of the boss's max health.
   stagCap: () => TUNE('stagCap') ?? 0.3,
   // Each break makes the next bar this much bigger (0.5 = +50%).
@@ -15894,10 +15904,10 @@ const WSK = {
   stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
-  // Knight: turns Shield bash leaves a miniboss exposed, and stagger per point of damage blocked.
-  bashT: () => TUNE('bashT') ?? 1,
-  stagBlock: () => TUNE('stagBlock') ?? 1
+  // Knight: turns Shield bash leaves a miniboss exposed.
+  bashT: () => TUNE('bashT') ?? 1
 };
+// Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
 const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
@@ -15962,11 +15972,6 @@ function miniOpen(m, n) {
   m.exp = Math.max(m.exp | 0, n + 1);
   addFloat(m.x, m.y - 0.9, 'guard open!', '#fff1a8', 1.15);
 }
-// Knight (9.0): damage you block from a miniboss fills its stagger bar.
-function knightBlock(m, n) {
-  if (P.cls !== 'knight' || !isMini(m) || m.ws == null || !(n > 0)) return;
-  miniStagger(m, n * WSK.stagBlock());
-}
 // Called once a world turn for each miniboss, before it acts: exposure counts down.
 function miniTick(m) {
   if (m.exp > 0) m.exp--;
@@ -15996,20 +16001,6 @@ function miniShift(m) {
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
-}
-// After its big pair of patterns the boss is spent: open from every side for a few turns.
-function miniExpose(m) {
-  const t = WSK.exposeT();
-  if (!(t > 0)) return;
-  m.exp = Math.max(m.exp | 0, t);
-  if (vis[I(m.x, m.y)]) {
-    addFloat(m.x, m.y - 0.9, 'exposed!', '#fff1a8', 1.15);
-    ring(m.x, m.y, '#fff1a8', 1.4, { w: 0.14, dur: 360 });
-  }
-  if (!RUN.expTold) {
-    RUN.expTold = 1;
-    log(`${cap(nm(m))} is spent and exposed: for ${t} turns every side counts as its weak spot.`, 'info');
-  }
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -16293,10 +16284,7 @@ function miniAct(m, d) {
     if (m.t === 'tyrant' && d > 4) k = 'quake';
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
-    if (m.pc % 2 === 0) {
-      miniShift(m);
-      miniExpose(m);
-    }
+    if (m.pc % 2 === 0) miniShift(m);
     return;
   }
   if (d === 1) return hitP(m);
@@ -16403,13 +16391,7 @@ function endTurn() {
         }
         const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
         if (msOk(hit.src)) addGuard(hit.d - hd);
-        if (hit.mini) {
-          const bm = RUN.mons.find(o => !o.dead && isMini(o) && nm(o) === hit.src);
-          if (bm) knightBlock(bm, hit.d - hd);
-          const br = P.brp | 0;
-          hurtP(hd, hit.src);
-          if (bm) knightBlock(bm, (P.brp | 0) - br);
-        } else hurtP(hd, hit.src);
+        hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
@@ -16945,7 +16927,9 @@ function act(dx, dy) {
       log(
         RUN.bossAlive
           ? 'The stairs are sealed while their guardian lives.'
-          : 'Stairs lead down. Press Space to descend.',
+          : RUN.lair
+            ? `These stairs lead to ${nm({ t: RUN.lair })}, with no way back up. Press Space when you are ready.`
+            : 'Stairs lead down. Press Space to descend.',
         'info'
       );
   }
@@ -20624,8 +20608,11 @@ function offerShrine() {
 const NOTES = [
   {
     v: '9.2',
-    t: 'Reined In',
+    t: 'Guardians Below',
     l: [
+      '<b>Minibosses have their own rooms</b>: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.',
+      '<b>Bosses no longer expose themselves</b> after their patterns, the Hollow King included. They open up only when you make them: fill the stagger bar, or knock the guard open with Shield bash.',
+      'Only <b>damage</b> fills a boss stagger bar now. Damage the Knight blocks no longer does.',
       '<b>Battle cry</b> no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.',
       '<b>Bloodlust</b> now also ends after 8 turns, used up or not.',
       '<b>Feed is gone.</b> With the Bone champion path, Bone merge becomes <b>Bone fury</b>: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.',
@@ -20643,7 +20630,7 @@ const NOTES = [
     v: '9.1',
     t: 'Hand-Drawn Knight',
     l: [
-      "<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.",
+      '<b>The Knight has new hand-drawn art</b>: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.',
       'The Knight portrait at camp and in the side panel uses the new art too.'
     ]
   },
@@ -21338,7 +21325,7 @@ function openHelp() {
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
 <h3>The descent</h3>
-<p>Ten floors to the Hollow King. A guardian seals the stairs at the end of each region: beat it for a relic. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
+<p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
@@ -21912,7 +21899,9 @@ function showHover() {
     else if (tiles[i] === 2)
       s = RUN.bossAlive
         ? 'Stairs down, sealed until the guardian falls.'
-        : 'Stairs down. Stand on them and press Space.';
+        : RUN.lair
+          ? `Stairs down to ${nm({ t: RUN.lair })}. Stand on them and press Space.`
+          : 'Stairs down. Stand on them and press Space.';
     else if (tiles[i] === 4) s = 'Shallow water. It puts out flames.';
     else if (tiles[i] === 6) s = 'Iron bars. They lift once the chamber is clear.';
     else if ((RUN.special || []).some(sp => sp.k === 'lock' && sp.s === 0 && sp.doors.indexOf(i) >= 0))
@@ -22639,7 +22628,13 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
         Math.max(1, Math.round(T * 0.1))
       );
     }
-    cx.strokeStyle = RUN.bossAlive ? 'rgba(229,65,79,.7)' : v ? 'rgba(63,207,156,.6)' : 'rgba(63,207,156,.3)';
+    cx.strokeStyle = RUN.bossAlive
+      ? 'rgba(229,65,79,.7)'
+      : RUN.lair
+        ? 'rgba(255,138,90,.7)'
+        : v
+          ? 'rgba(63,207,156,.6)'
+          : 'rgba(63,207,156,.3)';
     cx.lineWidth = 1;
     cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
   }
