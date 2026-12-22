@@ -121,6 +121,7 @@ function rageHurt() {
 }
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
+  if (kind !== 'dot' || P.hp - d <= P.mhp * 0.35) hitStopsWalk();
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
   if (real) P.fightT = RUN.turn;
@@ -209,7 +210,6 @@ function hurtP(d, src, kind) {
     log('Second wind! You catch your breath.', 'good');
   }
   shake(d >= 6 ? 8 : 4);
-  if (walkPath) cancelWalk();
   if (P.hp <= 0) {
     if (P.perks.last && !P.lastUsed) {
       P.lastUsed = 1;
@@ -893,6 +893,7 @@ function hitP(m) {
   monSnd(m, 'atk');
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge', m.x, m.y);
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     addGuard(raw);
@@ -1035,6 +1036,7 @@ function shootP(m, kind) {
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge');
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');

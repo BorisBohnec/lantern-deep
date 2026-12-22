@@ -78,15 +78,5 @@ function now() {
   return vT;
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Walk speed (Settings, saved per device as ld_walk): ms per click-to-walk step and per held-move
-// step. Its own choice, never tied to reduced motion, which only turns animation off.
-const WALK_MS = { slow: [130, 190], normal: [80, 125], fast: [40, 70] };
-let walkPref = 'normal';
-try {
-  const w = localStorage.getItem('ld_walk');
-  if (WALK_MS[w]) walkPref = w;
-} catch (e) {}
-const walkMs = () => WALK_MS[walkPref][0];
-const holdMs = () => WALK_MS[walkPref][1];
 const coarseQ = matchMedia('(pointer:coarse)');
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
