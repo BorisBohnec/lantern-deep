@@ -556,6 +556,9 @@ function specialTurn() {
     }
   }
 }
+// How long the Minotaur's charge takes to run its line. Its blow is dealt before it moves (the marked
+// tiles go off as the turn starts), so endTurn waits this long first and the picture runs meanwhile.
+const chargeMs = c => Math.min(300, 60 + 35 * c.n);
 function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
@@ -599,8 +602,12 @@ function bossAct(m, d, seenM) {
         x = nx;
         y = ny;
       }
+      const x0 = m.x,
+        y0 = m.y,
+        go = m._chg && m._chg.n === RUN.turn ? m._chg : { t: fxT(), dur: chargeMs(c) };
       m.x = x;
       m.y = y;
+      slideTo(m, x0, y0, go.t, go.dur);
       const wx = x + c.dx,
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
@@ -608,8 +615,8 @@ function bossAct(m, d, seenM) {
         m.stunN = 1;
         shake(10);
         addBurst(x, y, '#c9bcc4', 16);
-        snd('slam', m.x, m.y, { now: 1 });
-        snd('stun', m.x, m.y, { now: 1, at: 0.1 });
+        snd('slam', m.x, m.y);
+        snd('stun', m.x, m.y, { at: 0.1 });
         log('The Minotaur smashes into the wall and staggers!', 'good');
       }
       return;

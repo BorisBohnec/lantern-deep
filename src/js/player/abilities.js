@@ -154,12 +154,14 @@ function useAbility(slot) {
   showAimBar();
   renderUI();
 }
+// When each frame of the hero's animation ends, if the ability sets it (artAnim).
+let castArt = null;
 let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
-  artAnim(id);
+  artAnim(id, castArt);
   castGlyph(castAt);
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
@@ -267,7 +269,8 @@ function essHit(m, k, g) {
 function essCast(k, t, g) {
   const m = t ? monAt(t.x, t.y) : null;
   castSnd = 'essence';
-  if (m && man(m, P) <= 2) {
+  const far = (k === 'ashcat' || k === 'boar') && m && man(m, P) > 1;
+  if (m && man(m, P) <= 2 && !far) {
     bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
     beat(FXC.lunge);
   }
@@ -275,10 +278,12 @@ function essCast(k, t, g) {
     if (!t || occupied(t.x, t.y)) return false;
     addBurst(P.x, P.y, '#b9aa95', 10);
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.6);
+    const x0 = P.x,
+      y0 = P.y;
     P.x = t.x;
     P.y = t.y;
-    P._dx = P.x;
-    P._dy = P.y;
+    slideTo(P, x0, y0, fxT(), 130);
+    beat(130);
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -299,6 +304,7 @@ function essCast(k, t, g) {
     m.sres = MON[m.t].boss ? 8 : 0;
     m.awake = 1;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#e9e4f0' });
+    beat(200);
     addFloat(m.x, m.y, 'webbed', '#e9e4f0');
     log(`A web pins ${nm(m)}.`, 'good');
     return true;
@@ -306,6 +312,7 @@ function essCast(k, t, g) {
   if (k === 'hound') {
     if (!m) return false;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#ff8a3d', big: 1 });
+    beat(200);
     for (const o of RUN.mons.slice())
       if (!o.dead && cheb(o, m) <= 1) {
         essHit(o, 1.2, g);
@@ -348,11 +355,11 @@ function essCast(k, t, g) {
       const sp = leapSpot(m);
       if (!sp) return false;
       addBurst(P.x, P.y, '#c9bcc4', 8);
-      P.x = sp.x;
-      P.y = sp.y;
-      P._dx = P.x;
-      P._dy = P.y;
+      // The cat pounces in an arc, the boar charges low; the blow lands as you do.
+      jumpP(sp, k === 'boar' ? 0.12 : 0.6);
       pickup();
+      bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
+      beat(40);
     }
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     essHit(m, k === 'boar' ? 2 : 1.5, g);
@@ -553,6 +560,16 @@ function baitAct(m) {
     m.y = best.y;
   }
   return true;
+}
+// The hero flies to a tile in an arc h tiles high; the timeline moves on to the landing.
+function jumpP(q, h) {
+  P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h };
+  P._slide = null;
+  P.x = q.x;
+  P.y = q.y;
+  P._dx = P.x;
+  P._dy = P.y;
+  beat(220);
 }
 function leapSpot(m) {
   let best = null,
@@ -861,6 +878,7 @@ function confirmAim(i) {
 function cast(id, t) {
   fxStart();
   castSnd = 0;
+  castArt = null;
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim();
   if (id === 'bash') {
@@ -1030,10 +1048,14 @@ function cast(id, t) {
     const path = [];
     for (let px = P.x, py = P.y; px !== x || py !== y; px += dx, py += dy) path.push({ x: px, y: py });
     trail(P.cls, path, dx < 0 || (!dx && P.face < 0));
+    const run = Math.min(170, 40 + path.length * 30),
+      sx = P.x,
+      sy = P.y;
     P.x = x;
     P.y = y;
     if (dx) P.face = dx < 0 ? -1 : 1;
-    beat(Math.min(160, 40 + path.length * 25));
+    if (path.length) slideTo(P, sx, sy, fxT(), run);
+    beat(run);
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -1251,15 +1273,22 @@ function cast(id, t) {
     if (!m) return false;
     // 9.0: a foe already as close as it can come (or with no room to land) is hooked where it stands.
     const sp = hookSpot(m);
-    // The chain flies out, bites, and reels the foe in; the hit lands as it arrives.
-    chainFx(P.x, P.y, m.x, m.y, sp ? 380 : 200);
-    beat(sp ? 190 : 100);
-    spark(m.x, m.y, '#e9ecf2', 0);
+    // The chain leaves the hand as the hero throws (60 ms in), flies out, bites, and drags the foe over
+    // tile by tile; the hit lands as it arrives. The hero pulls for as long as the drag takes.
+    const x0 = m.x,
+      y0 = m.y,
+      out = 60 + 20 * Math.hypot(x0 - P.x, y0 - P.y),
+      pull = sp ? Math.min(480, 120 + 85 * Math.hypot(x0 - sp.x, y0 - sp.y)) : 0;
+    beat(60);
+    chainFx(m, out);
+    beat(out);
+    spark(x0, y0, '#e9ecf2', 0);
     if (sp) {
-      m._hold = fxT();
       m.x = sp.x;
       m.y = sp.y;
-      beat(150);
+      slideTo(m, x0, y0, fxT(), pull, 1);
+      beat(pull);
+      castArt = [60, 60 + out, 60 + out + pull, 180 + out + pull];
     }
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
@@ -1607,13 +1636,8 @@ function cast(id, t) {
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);
       // Fly in an arc from the old tile; the blow lands as you come down.
-      if (!reduced) P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h: 0.9 };
       if (land.x !== P.x) P.face = land.x < P.x ? -1 : 1;
-      P.x = land.x;
-      P.y = land.y;
-      P._dx = P.x;
-      P._dy = P.y;
-      beat(220);
+      jumpP(land, 0.9);
       pickup();
     }
     bump(P, m.x - P.x, m.y - P.y);
@@ -1706,17 +1730,20 @@ function cast(id, t) {
       if (sp.x !== a.x || sp.y !== a.y) {
         addBurst(a.x, a.y, '#c9bcc4', 6);
         ghost(a.t || a.kind, a.x, a.y, a.face < 0, 0, 0.5);
-        FX.proj.push({ x0: a.x, y0: a.y, x1: sp.x, y1: sp.y, t: fxT(), dur: 170, c: '#c9bcc4' });
+        // It runs over, then bites.
+        const x0 = a.x,
+          y0 = a.y;
         a.x = sp.x;
         a.y = sp.y;
-        beat(n ? 40 : 150);
+        slideTo(a, x0, y0, fxT(), 150);
+        beat(150);
       }
       a.face = m.x < a.x ? -1 : 1;
       bump(a, Math.sign(m.x - a.x), Math.sign(m.y - a.y));
       fxFrom = a;
       beat(FXC.lunge);
       allyTgt.set(a, m);
-      allyBite(a, m, 1.5);
+      biteHit(a, m, 1.5);
       n++;
     }
     fxFrom = null;

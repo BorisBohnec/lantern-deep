@@ -419,6 +419,10 @@ function damageMon(m, d, crit, kind) {
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
   m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
+  if (fxT() > now() && !(m._hpT > now())) {
+    m._hp0 = m.hp;
+    m._hpT = fxT();
+  }
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
@@ -460,8 +464,7 @@ function damageMon(m, d, crit, kind) {
       c.gen = m.gen;
       c.split = 1;
       m.split = 1;
-      c._dx = m.x;
-      c._dy = m.y;
+      slideTo(c, m.x, m.y, fxT(), 130);
       snd('split', m.x, m.y);
       log('The slime splits in two!', 'info');
     }
@@ -622,7 +625,8 @@ function killMon(m) {
         if (nx) {
           nx.mark = RUN.turn + 4;
           nx.markB = 1;
-          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 200, c: '#ff5a5a' });
+          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 140, c: '#ff5a5a' });
+          beat(140);
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
           // Leftover damage from the killing hit lands on the new mark (and can chain).
           if (ov > 0 && RUN.active) {
@@ -795,8 +799,10 @@ function afterHit(m, d) {
       if (t.length) {
         log('Lightning answers your strike!', 'good');
         shake(6);
-        t.forEach(o => {
-          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: fxT(), dur: 110, c: '#bfe9ff', big: 1 });
+        const t0 = fxT();
+        t.forEach((o, i) => {
+          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: t0, dur: 110, c: '#bfe9ff', big: 1 });
+          if (!i) beat(110);
           damageMon(o, Math.max(1, atkP()), false, 'blast');
         });
       }
@@ -902,7 +908,7 @@ function hitP(m) {
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
   {
     const sh = sharerAtP();
-    if (sh) return hitAlly(m, sh);
+    if (sh) return hitAlly(m, sh, 1);
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
@@ -1045,7 +1051,7 @@ function shootP(m, kind) {
   }
   {
     const sh = sharerAtP();
-    if (sh) return hitAlly(m, sh);
+    if (sh) return hitAlly(m, sh, 1);
   }
   const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
   let d = Math.max(1, raw - df);

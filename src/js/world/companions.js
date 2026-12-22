@@ -471,10 +471,13 @@ function champShoot(a, tgt, bd) {
       if (B.lob && (a.src === 'puffcap' || a.src === 'glutton')) m.poison = Math.max(m.poison || 0, 3);
     }
   };
-  if (B.lob) {
-    for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
-    addBurst(tgt.x, tgt.y, '#a8e070', 8);
-  } else hit(tgt, B.caster ? 1 : 0.85);
+  // The shot has to get there first.
+  aside(200, () => {
+    if (B.lob) {
+      for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
+      addBurst(tgt.x, tgt.y, '#a8e070', 8);
+    } else hit(tgt, B.caster ? 1 : 0.85);
+  });
   return true;
 }
 function thrallStats(c) {

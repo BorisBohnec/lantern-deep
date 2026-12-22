@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '9.7',
+    t: 'Dragged Over',
+    l: [
+      '<b>Chain hook drags its foe to you</b> along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.',
+      '<b>Nothing arrives before its animation</b>: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.',
+      "The <b>Minotaur's charge</b> runs down its line instead of blinking to the end of it."
+    ]
+  },
+  {
     v: '9.6',
     t: 'Sure Steps',
     l: [
