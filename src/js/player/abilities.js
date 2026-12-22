@@ -1295,11 +1295,23 @@ function cast(id, t) {
     const th = Math.min(P.gold, 8 + 3 * RUN.floor);
     if (th < 1) return false;
     P.gold -= th;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 170, c: '#f5d04a', big: 1 });
-    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
-    beat(170);
-    ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
+    const cf = !reduced && HART[P.cls] && HART[P.cls].coinAt,
+      wait = cf ? cf[2] : 0;
+    FX.proj.push({
+      x0: P.x + (cf ? cf[0] * P.face : 0),
+      y0: P.y - (cf ? cf[1] : 0),
+      x1: m.x,
+      y1: m.y,
+      t: fxT() + wait,
+      dur: cf ? 90 : 170,
+      c: '#f5d04a',
+      big: 1
+    });
+    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
+    beat(wait + (cf ? 90 : 170));
+    ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
     const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(th * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
     const mx = m.x,

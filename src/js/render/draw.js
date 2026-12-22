@@ -290,9 +290,9 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   }
   cx.restore();
 }
-// Which frame to show: the default pose, or the 3 or 4 frames of an attack or ability just after it.
+// Which frame to show: the default pose, or the 3, 4 or 6 frames of an attack or ability just after it.
 // ART_T holds when each frame ends (ms), by how many frames the animation has.
-const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450] };
+const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450], 6: [60, 120, 190, 280, 370, 460] };
 function artFrame(e, t) {
   const A = HART[e.cls],
     a = e._art,
