@@ -5,6 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 9.8: Clear Signs
 
 - **C closes what C opened**: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.
+- **Slimes split properly**: a slime you hit stretches toward the free tile, tears in two, and the new half drops off and lands. The halves are smaller each time. Before, the new slime just popped out.
 
 ## Version 9.7: Straight Lines
 
