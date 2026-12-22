@@ -466,7 +466,7 @@ function damageMon(m, d, crit, kind) {
       c.gen = m.gen;
       c.split = 1;
       m.split = 1;
-      slideTo(c, m.x, m.y, fxT(), 130);
+      splitFx(m, c);
       snd('split', m.x, m.y);
       log('The slime splits in two!', 'info');
     }

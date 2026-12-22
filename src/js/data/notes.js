@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '9.8',
+    t: 'Split Ends',
+    l: [
+      '<b>Slimes split properly</b>: a slime you hit stretches toward the free tile, tears in two, and the new half drops off and lands. The halves are smaller each time. Before, the new slime just popped out.'
+    ]
+  },
+  {
     v: '9.7',
     t: 'Straight Lines',
     l: [

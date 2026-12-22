@@ -268,6 +268,8 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
   `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
   `blinkTo` moves a blinking figure when the timeline gets there.
+- **Splitting slimes (9.8).** `splitFx(m, c)` plays the tear after the rules have made the new slime `c`. `c` stays
+  hidden (`budding`) until it comes loose; `slimeArt` picks the smaller strips `slime1` and `slime2` by `gen`.
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.
