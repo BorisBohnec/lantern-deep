@@ -8,6 +8,7 @@ const NOTES = [
       '<b>Nothing arrives before its animation</b>: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.',
       "The <b>Minotaur's charge</b> runs down its line instead of blinking to the end of it.",
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
+      '<b>All raised undead are 25% weaker</b>: thralls and champions have less health and attack.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
   },

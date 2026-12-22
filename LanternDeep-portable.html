@@ -4506,7 +4506,7 @@ const ABIL = {
   },
   raise: {
     n: 'Raise dead',
-    d: 'Raise a corpse within 5 as a thrall as strong as the foe was. 1 charge.',
+    d: 'Raise a corpse within 5 as a thrall. The stronger the foe was, the stronger the thrall. 1 charge.',
     x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free.',
     cd: 1,
     tg: 'corpse',
@@ -12447,7 +12447,8 @@ function champShoot(a, tgt, bd) {
   return true;
 }
 function thrallStats(c) {
-  const m = P.perks.bonelord ? 1.5 : 1,
+  // All raised undead are 25% weaker (9.7): the Necromancer won far more than any other hero.
+  const m = 0.75 * (P.perks.bonelord ? 1.5 : 1),
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);
@@ -21260,6 +21261,7 @@ const NOTES = [
       '<b>Nothing arrives before its animation</b>: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.',
       "The <b>Minotaur's charge</b> runs down its line instead of blinking to the end of it.",
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
+      '<b>All raised undead are 25% weaker</b>: thralls and champions have less health and attack.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
   },
@@ -24923,7 +24925,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '15897c15bf';
+const BUILDID = '9e2d2b4b18';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
