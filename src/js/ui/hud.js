@@ -471,6 +471,7 @@ function renderUI() {
     }
   }
   renderLog();
+  renderPanel();
   renderMobile();
   showHover();
 }
@@ -486,30 +487,24 @@ function renderMobile() {
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
   $('#mrage').hidden = P.cls !== 'berserker';
   if (P.cls === 'berserker') $('#mrageF').style.width = clamp((100 * (P.rage | 0)) / rageCap(), 0, 100) + '%';
-  const l = [
-    `<span>Level <b>${P.lvl}</b></span>`,
-    `<span>Attack <b>${atkP()}</b></span>`,
-    `<span>Defense <b>${defP()}</b></span>`
-  ];
-  if (P.sp) l.push(`<span>Spell <b>${spP()}</b></span>`);
-  if (P.cls === 'tamer') {
-    for (const a of pets()) l.push(`<span>${cap(petN(a))} <b>${a.hp}/${a.mhp}</b></span>`);
-    for (const q of RUN.petDown || [])
-      l.push(`<span>${cap(BEAST[q.kind].n)} back in <b>${Math.max(1, q.t - RUN.turn)}</b></span>`);
-    for (const c of RUN.petCorpses || []) l.push(`<span>${cap(BEAST[c.kind].n)} <b>fallen</b></span>`);
-  } else if (RUN.allies && RUN.allies.length) l.push(`<span>Thralls <b>${RUN.allies.length}</b></span>`);
-  l.push(`<span>Gold <b>${P.gold}</b></span>`);
-  if (P.poison) l.push(`<span class="bad">Poisoned ${P.poison}</span>`);
-  if (P.burn) l.push(`<span class="bad">Burning ${P.burn}</span>`);
-  if (P.keys) l.push('<span>Key <b>' + P.keys + '</b></span>');
+  const pic = (ic, v, n, k) => `<span class="${k || ''}" title="${n}"><img src="${icon(ic)}" alt="${n}">${v}</span>`,
+    l = [`<span>Lv <b>${P.lvl}</b></span>`, pic('ab:s_atk', atkP(), 'Attack'), pic('ab:s_def', defP(), 'Defense')];
+  if (P.sp) l.push(pic('ab:s_spell', spP(), 'Spell power'));
+  l.push(pic('ab:s_gold', P.gold, 'Gold'));
+  for (const [ic, v, n, t, k] of heroFx()) l.push(pic(ic, v, attr(`${n}: ${t}`), 'fx ' + k));
   l.push('<button type="button" class="link" data-hero>Details</button>');
-  $('#mline').innerHTML = l.join('');
+  setH($('#mline'), l.join(''));
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],
       st = abState(slot),
-      b = $('#mab' + slot);
+      cd = (P.cds || [0, 0])[slot] || 0,
+      b = $('#mab' + slot),
+      small = abSmall(st, cd);
     b.title = `${A.n}: ${fullD(A)}`;
-    b.innerHTML = `<span class="n">${A.n}</span><span class="cd">${st.short}</span><i class="fill" style="width:${st.fill}%"></i>`;
+    setH(
+      b,
+      `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}</span><span class="n">${A.n}</span>${small ? `<span class="cd">${small}</span>` : ''}`
+    );
     b.classList.toggle('ready', st.ready);
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
     b.setAttribute('aria-label', `${A.n}, ${st.short}`);

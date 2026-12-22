@@ -14,9 +14,12 @@ function bloodRows(rows) {
       .join('')
   );
 }
-// Relic pictures ('relic:id') are drawn as they are: their outline is part of the drawing.
+// Relic ('relic:id') and ability ('ab:id') pictures are drawn as they are: their outline is part of the drawing.
+const drawn = name => name.startsWith('relic:') || name.startsWith('ab:');
 function relicSprite(name) {
-  const rows = RELIC_ART[name.slice(6)],
+  const ab = name.startsWith('ab:'),
+    rows = ab ? ABIL_ART[name.slice(3)] : RELIC_ART[name.slice(6)],
+    pal = ab ? ABIL_PAL : RELIC_PAL,
     mk = col => {
       const c = document.createElement('canvas');
       c.width = c.height = rows.length;
@@ -24,7 +27,7 @@ function relicSprite(name) {
       rows.forEach((r, j) => {
         for (let i = 0; i < r.length; i++)
           if (r[i] !== '.') {
-            x.fillStyle = col || RELIC_PAL[r[i]];
+            x.fillStyle = col || pal[r[i]];
             x.fillRect(i, j, 1, 1);
           }
       });
@@ -34,7 +37,7 @@ function relicSprite(name) {
 }
 function sprite(name) {
   if (sprCache[name]) return sprCache[name];
-  if (name.startsWith('relic:')) return relicSprite(name);
+  if (drawn(name)) return relicSprite(name);
   const bl = name.endsWith('~b'),
     rows = bl ? bloodRows(SPR[name.slice(0, -2)] || SPR.relic) : SPR[name] || SPR.relic;
   const N = rows.length;
@@ -163,7 +166,7 @@ const ICON_PROP = {
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
   // Relics are 22 pixels wide, so 44 keeps every pixel the same size.
-  const S = name.startsWith('relic:') ? 44 : 40,
+  const S = drawn(name) ? 44 : 40,
     c = document.createElement('canvas');
   c.width = c.height = S;
   const x = c.getContext('2d');

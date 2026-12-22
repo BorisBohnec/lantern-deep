@@ -1,5 +1,5 @@
 {
-  "css": ["css/game.css"],
+  "css": ["css/game.css", "css/panel.css"],
   "js": [
     "js/core/util.js",
     "js/data/sprites.js",
@@ -10,6 +10,7 @@
     "js/data/monsters.js",
     "js/data/heroes.js",
     "js/data/relic-art.js",
+    "js/data/abil-art.js",
     "js/data/relics.js",
     "js/data/items.js",
     "js/core/state.js",
@@ -37,6 +38,7 @@
     "js/data/notes.js",
     "js/ui/tutorial.js",
     "js/ui/camp.js",
+    "js/ui/panel.js",
     "js/ui/hud.js",
     "js/render/tiles.js",
     "js/render/draw.js",
