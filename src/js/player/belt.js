@@ -56,6 +56,7 @@ function usePack(k) {
     }
     FX.flash = { t: fxT(), c: '#71e3d6' };
     for (const m of t) {
+      stunLook(m, 'ice');
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
       m.stunN = 1;
       m.sres = 0;
@@ -289,6 +290,7 @@ function useAimedItem(k, t) {
       log(`The net does nothing to ${nm(m)}.`, 'info');
     } else {
       m.sres = 0;
+      stunLook(m, 'net');
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 3);
       m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;

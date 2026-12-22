@@ -63,7 +63,7 @@ function biteHit(a, tgt, mult) {
   }
   if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
     a.fz = (a.fz | 0) + 1;
-    if (a.fz % 3 === 0 && stunMon(tgt, 1)) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
+    if (a.fz % 3 === 0 && stunMon(tgt, 1, 'ice')) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
   }
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);

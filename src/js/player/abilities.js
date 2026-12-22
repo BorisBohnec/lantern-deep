@@ -299,6 +299,7 @@ function essCast(k, t, g) {
   if (k === 'spider') {
     if (!m) return false;
     m.sres = 0;
+    stunLook(m, 'web');
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
     m.stunN = 1;
     m.sres = MON[m.t].boss ? 8 : 0;
@@ -409,7 +410,7 @@ function essCast(k, t, g) {
       return false;
     }
     for (const o of adj) {
-      if (stunMon(o, 2)) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
+      if (stunMon(o, 2, 'ice')) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
     }
     addBurst(P.x, P.y, '#a8f0ff', 18);
     log('Frost bursts out around you.', 'good');
@@ -506,7 +507,7 @@ function snareCheck(m) {
   if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
   damageMon(m, d, false, 'ability');
   if (!m.dead) {
-    stunMon(m, P.perks.barbs ? 4 : 3);
+    stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
     if (P.cls === 'rogue') {
       for (const o of RUN.mons)
         if (o !== m && o.mark) {
@@ -1236,7 +1237,7 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, m.frz ? 1 : n)
+        stunMon(m, m.frz ? 1 : n, 'ice')
       ) {
         k++;
         m.awake = 1;

@@ -273,6 +273,10 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
   `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
   `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
   `blinkTo` moves a blinking figure when the timeline gets there.
+- **Status effects (9.8, `render/status.js`).** `statusOf(e, t)` reads what a figure suffers from; `statusBack` and
+  `statusFront` draw it behind and over the figure in the figure's own pixels, `statusMarks` adds Zs, brackets and
+  icons over everyone. Each fades in when the blow lands (`_hpT`, `_stT`). A stun passes its kind to `stunMon(m, n, kind)`
+  or `stunLook` (`ice`, `net`, `web`, `trap`, else stars); `m.stk` is for pictures and hover text only, never for rules.
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.
