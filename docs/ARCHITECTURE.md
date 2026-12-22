@@ -43,6 +43,7 @@ src/
     core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
     data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
     data/prop-art.js     PROPS: generated picture strip of objects, decor, loot and merchants
+    data/relic-art.js    RELIC_ART: generated 22x22 picture per relic id ('relic:<id>' as a sprite name)
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
     data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)

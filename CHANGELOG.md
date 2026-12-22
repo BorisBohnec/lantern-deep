@@ -14,6 +14,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **New merchants, chests, altars, fires, traps, loot and decor**, all drawn to match the heroes. Flasks, bombs and scrolls look the same on your belt as on the floor.
 - **Bone champion** has 1.75x strength instead of 2x.
 - **All raised undead are 25% weaker**: thralls and champions have less health and attack.
+- **Every relic has its own picture**, drawn to match the heroes. Cursed relics have a violet outline.
 - **Fixed choppy movement** after switching to another tab or window and back.
 
 ## Version 9.6: Sure Steps

@@ -13,6 +13,7 @@ const NOTES = [
       '<b>New merchants, chests, altars, fires, traps, loot and decor</b>, all drawn to match the heroes. Flasks, bombs and scrolls look the same on your belt as on the floor.',
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
       '<b>All raised undead are 25% weaker</b>: thralls and champions have less health and attack.',
+      '<b>Every relic has its own picture</b>, drawn to match the heroes. Cursed relics have a violet outline.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
   },

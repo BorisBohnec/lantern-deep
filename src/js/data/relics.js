@@ -693,6 +693,11 @@ for (const t of ['c', 'r', 'l'])
     max: 99,
     purse: 1
   };
+// Every relic has its own picture (RELIC_ART); `ic` above is only used if one has none yet.
+for (const k in RL) {
+  const a = RL[k].purse ? 'purse' : k;
+  if (RELIC_ART[a]) RL[k].ic = 'relic:' + a;
+}
 const CURSES = [
   { id: 'dim', n: 'Dim lantern', d: 'Your lantern radius is 2 smaller.', h: 1 },
   { id: 'hard', n: 'Hardened', d: 'Monsters have 40% more health.', h: 1 },

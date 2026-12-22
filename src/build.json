@@ -9,6 +9,7 @@
     "js/data/hero-art.js",
     "js/data/monsters.js",
     "js/data/heroes.js",
+    "js/data/relic-art.js",
     "js/data/relics.js",
     "js/data/items.js",
     "js/core/state.js",
