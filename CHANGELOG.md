@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.9: In Plain Sight
+
+- **Your perks are back in the hero panel**, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.
+- **Every perk has its own picture**, also on the level-up cards.
+
 ## Version 9.8: Clear Signs
 
 - **New hero panel** on the right: bigger health, a picture for every ability and stat, the cooldown as a big number on the ability, and stone frames in the same pixel art as the dungeon. It grows in fullscreen. Hover over anything for details.

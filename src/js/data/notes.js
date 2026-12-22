@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '9.9',
+    t: 'In Plain Sight',
+    l: [
+      '<b>Your perks are back in the hero panel</b>, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.',
+      '<b>Every perk has its own picture</b>, also on the level-up cards.'
+    ]
+  },
+  {
     v: '9.8',
     t: 'Clear Signs',
     l: [

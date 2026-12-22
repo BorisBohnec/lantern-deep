@@ -337,8 +337,8 @@
   border-bottom: 2px solid transparent;
 }
 .hr img {
-  width: 44px;
-  height: 44px;
+  width: var(--rl, 44px);
+  height: var(--rl, 44px);
 }
 .hr.t-r,
 .hr.t-l,
@@ -364,22 +364,56 @@
 .hr.off img {
   filter: grayscale(1) brightness(0.5);
 }
-#hud .hu-more {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
+/* Perks sit on dark plates under the relics; a big perk has a gold edge. */
+#perks {
+  gap: 6px;
+  padding-top: 10px;
+  border-top: var(--u) solid var(--st2);
+}
+#perks:empty {
+  display: none;
+}
+.hr.pk {
+  padding: 2px;
   border: 0;
-  background: none;
-  color: var(--mute);
-  text-align: left;
+  background: var(--st2);
 }
-.hu-more i {
-  font-style: normal;
-  color: var(--hi);
+.hr.pk.big {
+  box-shadow: 0 2px 0 0 #d49a2c;
 }
-.hu-more:hover i {
-  text-decoration: underline;
+.hr.pk img {
+  width: var(--pk, 44px);
+  height: var(--pk, 44px);
+}
+/* fitPanel picks the largest that fits */
+#hud[data-fit='1'] {
+  --pk: 33px;
+}
+#hud[data-fit='2'] {
+  --rl: 33px;
+  --pk: 33px;
+}
+#hud[data-fit='3'] {
+  --rl: 33px;
+  --pk: 22px;
+}
+#hud[data-fit='4'],
+#hud[data-fit='5'] {
+  --rl: 22px;
+  --pk: 22px;
+}
+#hud[data-fit='5'] {
+  gap: 7px;
+}
+#hud[data-fit='5'] :is(.hu-hero, .hu-act, .hu-rel) {
+  gap: 6px;
+}
+#hud[data-fit='5'] #perks {
+  gap: 4px;
+  padding-top: 6px;
+}
+#hud[data-fit='5'] .hr.pk {
+  padding: 1px;
 }
 #ltip b {
   display: block;
@@ -441,10 +475,6 @@
   }
   .hu-hero {
     gap: 8px;
-  }
-  .hr img {
-    width: 33px;
-    height: 33px;
   }
 }
 @media (min-width: 1600px) and (min-height: 860px) {
