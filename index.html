@@ -19979,7 +19979,8 @@ function nearTile(tx, ty) {
 
    go is the walk under way:
      fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
-     held    directions held down, newest first; against a wall the one before it takes over.
+     held    directions held down, newest first; against a wall the one before it takes over, and the
+             walled one takes over again as soon as its way opens.
      t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
      foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
    Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
@@ -20011,7 +20012,7 @@ function cancelWalk() {
 function newGo(o) {
   mouse = null;
   endGo();
-  go = Object.assign({ held: [], known: new Map(), near: new Set() }, o);
+  go = Object.assign({ held: [], walled: new Set(), known: new Map(), near: new Set() }, o);
   for (const m of foesSeen()) {
     go.known.set(m, !!m.awake);
     if (man(m, P) === 1) go.near.add(m);
@@ -20098,11 +20099,23 @@ function goNext() {
   const g = go;
   if (g.fresh) return g.fresh;
   if (!g.t) {
+    // A held direction that ran into a wall stays live: it takes over the moment its way opens.
+    const open = g.held.find(h => g.walled.has(h) && stepOk(h[0], h[1]) > 0);
+    if (open) g.held = [open, ...g.held.filter(h => h !== open)];
+    let d = null;
+    g.stay = 1;
     for (const h of g.held) {
       const ok = stepOk(h[0], h[1]);
-      if (ok) return ok > 0 ? h : null;
+      if (!ok) g.walled.add(h);
+      else {
+        g.walled.delete(h);
+        if (!d && g.stay) {
+          if (ok > 0) d = h;
+          else g.stay = 0;
+        }
+      }
     }
-    return null;
+    return d;
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
@@ -20146,7 +20159,7 @@ function goStep() {
     if (g.follow && mouse && !g.foe) {
       g.idle = 1;
       goT = setTimeout(goStep, 50);
-    } else endGo();
+    } else if (g.t || !g.held.length || !g.stay) endGo();
     return;
   }
   g.fresh = null;
@@ -20194,7 +20207,8 @@ function goStep() {
       paceAt = now0;
       g.last = null;
     }
-    if (g.t ? !g.follow : RUN.turn > t0 || !g.held.some(h => h !== d)) {
+    // A key held against a wall stays live (goNext); an object is used once.
+    if (g.t ? !g.follow : RUN.turn > t0 || stepOk(d[0], d[1])) {
       endGo();
       return;
     }
@@ -20898,7 +20912,7 @@ const NOTES = [
     l: [
       '<b>Everyone walks at the same speed</b>: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.',
       '<b>Smooth steps</b>: your hero and the camera glide from tile to tile without stopping in between, for every player.',
-      '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.',
+      '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. A key held against a wall stays live: hold a second one to slide along, and you turn as soon as the way opens.',
       '<b>You stop by yourself</b> when a new monster comes into view, one wakes up or reaches you, you are attacked, or the next tile is marked, trapped, lava or thorns. Press again to go on. Holding a key never attacks what walks into your way.',
       '<b>Mashing an attack no longer carries you forward</b> into the tile of the monster you just killed.',
       '<b>Clicking the map works as well as WASD</b>: same speed, it starts on the press, goes around monsters, keeps going past ones you already know about, and you can click into the dark to explore that way. Hold the button to keep walking toward the cursor.',
@@ -24530,7 +24544,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '925c434618';
+const BUILDID = '6326938985';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

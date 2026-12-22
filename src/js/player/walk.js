@@ -144,7 +144,8 @@ function nearTile(tx, ty) {
 
    go is the walk under way:
      fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
-     held    directions held down, newest first; against a wall the one before it takes over.
+     held    directions held down, newest first; against a wall the one before it takes over, and the
+             walled one takes over again as soon as its way opens.
      t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
      foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
    Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
@@ -176,7 +177,7 @@ function cancelWalk() {
 function newGo(o) {
   mouse = null;
   endGo();
-  go = Object.assign({ held: [], known: new Map(), near: new Set() }, o);
+  go = Object.assign({ held: [], walled: new Set(), known: new Map(), near: new Set() }, o);
   for (const m of foesSeen()) {
     go.known.set(m, !!m.awake);
     if (man(m, P) === 1) go.near.add(m);
@@ -263,11 +264,23 @@ function goNext() {
   const g = go;
   if (g.fresh) return g.fresh;
   if (!g.t) {
+    // A held direction that ran into a wall stays live: it takes over the moment its way opens.
+    const open = g.held.find(h => g.walled.has(h) && stepOk(h[0], h[1]) > 0);
+    if (open) g.held = [open, ...g.held.filter(h => h !== open)];
+    let d = null;
+    g.stay = 1;
     for (const h of g.held) {
       const ok = stepOk(h[0], h[1]);
-      if (ok) return ok > 0 ? h : null;
+      if (!ok) g.walled.add(h);
+      else {
+        g.walled.delete(h);
+        if (!d && g.stay) {
+          if (ok > 0) d = h;
+          else g.stay = 0;
+        }
+      }
     }
-    return null;
+    return d;
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
@@ -311,7 +324,7 @@ function goStep() {
     if (g.follow && mouse && !g.foe) {
       g.idle = 1;
       goT = setTimeout(goStep, 50);
-    } else endGo();
+    } else if (g.t || !g.held.length || !g.stay) endGo();
     return;
   }
   g.fresh = null;
@@ -359,7 +372,8 @@ function goStep() {
       paceAt = now0;
       g.last = null;
     }
-    if (g.t ? !g.follow : RUN.turn > t0 || !g.held.some(h => h !== d)) {
+    // A key held against a wall stays live (goNext); an object is used once.
+    if (g.t ? !g.follow : RUN.turn > t0 || stepOk(d[0], d[1])) {
       endGo();
       return;
     }
