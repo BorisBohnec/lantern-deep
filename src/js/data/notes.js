@@ -3,6 +3,9 @@ const NOTES = [
     v: '9.8',
     t: 'Clear Signs',
     l: [
+      '<b>New hero panel</b> on the right: bigger health, a picture for every ability and stat, the cooldown as a big number on the ability, and stone frames in the same pixel art as the dungeon. It grows in fullscreen. Hover over anything for details.',
+      '<b>Burning, poison and everything else acting on you</b> now shows as pictures right under your health, with the turns left. Perks and trophies moved to the hero page: click your portrait.',
+      '<b>Phones</b> get the same pictures on the ability buttons and in the bar on top.',
       '<b>Altars show the relic they offer</b>, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.',
       '<b>Corpses the Necromancer can raise</b> glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.',
       '<b>Critical hits have their own attack</b> for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.',

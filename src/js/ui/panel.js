@@ -13,18 +13,18 @@ const beltHTML = [0, 1, 2, 3]
       `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`
   )
   .join('');
-$('#hud').innerHTML = `
+$('#hudin').outerHTML = `
 <div class="hu-hero">
 <div class="hu-id"></div>
 <div class="hu-bars"></div>
 <div class="hu-fx"></div>
-<div class="hu-st"></div>
+<div class="hu-st" id="stats"></div>
 </div>
 <div class="hu-act">
-<div class="hu-ab"><button type="button" id="hab0"></button><button type="button" id="hab1"></button></div>
-<div class="hu-belt" id="hbelt">${beltHTML}</div>
+<div class="hu-ab"><button type="button" id="ab0"></button><button type="button" id="ab1"></button></div>
+<div class="hu-belt" id="pack">${beltHTML}</div>
 </div>
-<div class="hu-rel"><div class="hu-rg"></div><button type="button" class="hu-more" data-hero></button></div>`;
+<div class="hu-rel"><div class="hu-rg" id="relics"></div><button type="button" class="hu-more" data-hero></button></div>`;
 // The picture of the ability in a slot: a path's own version, an essence's beast, or the ability itself.
 function abIcon(id) {
   if (id === 'sac' && P.ess && ESS[P.ess]) return icon(P.ess);
@@ -38,8 +38,8 @@ function heroFx() {
   const o = [],
     T = RUN.turn,
     add = (ic, v, n, t, k) => o.push([ic, v, n, t, k || '']);
-  if (P.burn) add('ab:t_burn', P.burn, 'Burning', `Hurts you each turn, ${P.burn} more. Shallow water puts it out.`, 'bad');
-  if (P.poison) add('ab:t_poison', P.poison, 'Poisoned', `Hurts you each turn, ${P.poison} more.`, 'bad');
+  if (P.burn) add('ab:t_burn', P.burn, 'Burning', `Fire hurts you for ${P.burn} more turn${P.burn > 1 ? 's' : ''}. Shallow water puts it out.`, 'bad');
+  if (P.poison) add('ab:t_poison', P.poison, 'Poisoned', `Poison hurts you for ${P.poison} more turn${P.poison > 1 ? 's' : ''}.`, 'bad');
   if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y))
     add('ab:t_mud', '', 'Stuck in mud', 'Your next move only pulls your boots free.', 'bad');
   if (P.mail)
@@ -48,17 +48,17 @@ function heroFx() {
   if (hidP()) add('ab:t_hide', P.hide - T, 'Unseen', 'Foes cannot see you, and your hits are backstabs.', 'gold');
   if (P.sbl > 0) add('ab:missile_spellblade', P.sbl, 'Charged', 'Your next melee hits add your spell power.', 'gold');
   if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'You hit every foe around you each turn.', 'gold');
-  if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', 'More defense for each foe next to you.', 'gold');
+  if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');
   if (P.bbite) add('bat', '', 'Blood bite', 'Your next melee hit heals half its damage.', 'gold');
   if (P.acid > 0) add('slime', P.acid, 'Acid touch', 'Each hit you land strips 1 armour.', 'gold');
-  if (P.howl > T) add('wolf', P.howl - T, 'Howl', 'Your howl still rings.', 'gold');
-  if (P.veng) add('relic:vengeance', '', 'Vengeance', 'Your next hit strikes back harder.', 'gold');
-  if (P.reborn > T) add('relic:phoenix', P.reborn - T, 'Reborn', 'The phoenix still burns in you.', 'gold');
-  if (P.bark > 0) add('bark', P.bark, 'Ironbark', `${P.bark} turns left.`);
-  if (P.horn > 0) add('horn', P.horn, 'War horn', `${P.horn} turns left.`);
-  if (P.oil > 0) add('oil', P.oil, 'Fire oil', `${P.oil} left on your weapon.`);
+  if (P.howl > T) add('wolf', P.howl - T, 'Howl', '+3 attack.', 'gold');
+  if (P.veng) add('relic:vengeance', '', 'Vengeance', `Your next hit deals ${50 * relN('vengeance')}% more damage.`, 'gold');
+  if (P.reborn > T) add('relic:phoenix', P.reborn - T, 'Reborn', 'You take half damage and deal double.', 'gold');
+  if (P.bark > 0) add('bark', P.bark, 'Ironbark', 'You take half damage.');
+  if (P.horn > 0) add('horn', P.horn, 'War horn', 'You deal 40% more damage.');
+  if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
     for (const q of RUN.petDown || [])
@@ -68,12 +68,23 @@ function heroFx() {
     for (const q of RUN.snares || []) add('ab:snare', q.t - T, 'Snare', 'Turns until your snare falls apart.');
   } else if (RUN.allies && RUN.allies.length)
     add('ab:t_thrall', RUN.allies.length, 'Thralls', `${RUN.allies.length} undead follow you.`);
-  if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready.');
+  if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready: a killing blow leaves you at 1 health, once.');
   if (P.perks.regen && P.regenLeft > 0) add('ab:t_regen', P.regenLeft, 'Regeneration', 'Health it can still give you on this floor.');
   if (P.keys) add('ab:t_key', P.keys > 1 ? P.keys : '', 'Iron key', 'Opens a locked chest.');
   if (RUN.curses.length)
     add('ab:t_curse', RUN.curses.length, 'Curses', RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', '));
   return o;
+}
+function heroStats() {
+  const st = [
+    ['s_atk', atkP(), 'Attack', P.weapon ? `+${P.weapon} from anvils.` : ''],
+    ['s_def', defP(), 'Defense', P.armor ? `+${P.armor} from anvils.` : '']
+  ];
+  if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
+  st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
+  if (luckN()) st.push(['s_luck', luckN(), 'Luck', 'Better anvil odds, bets and relics, and +1% critical and dodge per point.']);
+  st.push(['s_gold', P.gold, 'Gold', '']);
+  return st;
 }
 function relicTile(id) {
   const r = RL[id],
@@ -128,20 +139,12 @@ function renderPanel() {
       .map(([ic, v, n, t, k]) => `<span class="fx ${k}" tabindex="0" ${tip(n, t)}><img src="${icon(ic)}" alt="${attr(n)}">${v === '' ? '' : `<b>${v}</b>`}</span>`)
       .join('')
   );
-  const st = [
-    ['s_atk', atkP(), 'Attack', P.weapon ? `+${P.weapon} from anvils.` : ''],
-    ['s_def', defP(), 'Defense', P.armor ? `+${P.armor} from anvils.` : '']
-  ];
-  if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
-  st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', 'Better anvil odds, bets and relics, and +1% critical and dodge per point.']);
-  st.push(['s_gold', P.gold, 'Gold', '']);
-  setH(q('.hu-st'), st.map(([ic, v, n, t]) => `<span tabindex="0" ${tip(n, t)}><img src="${icon('ab:' + ic)}" alt="${n}"><b>${v}</b></span>`).join(''));
+  setH($('#stats'), heroStats().map(([ic, v, n, t]) => `<span tabindex="0" ${tip(n, t)}><img src="${icon('ab:' + ic)}" alt="${n}"><b>${v}</b></span>`).join(''));
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],
       s = abState(slot),
       cd = (P.cds || [0, 0])[slot] || 0,
-      b = $('#hab' + slot),
+      b = $('#ab' + slot),
       small = abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}`;
     b.dataset.n = A.n;
@@ -152,8 +155,8 @@ function renderPanel() {
       `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${s.ready ? 0 : 100 - clamp(s.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}<kbd>${slot ? 'E' : 'Q'}</kbd></span><span class="n">${A.n}</span>${small ? `<span class="s">${small}</span>` : ''}<span class="d">${liveD(A, A.d)}</span>`
     );
   });
-  paintSlots($('#hbelt'));
-  $('#hbelt')
+  paintSlots($('#pack'));
+  $('#pack')
     .querySelectorAll('.slot')
     .forEach(b => {
       if (!b.title) return;
@@ -164,7 +167,7 @@ function renderPanel() {
     });
   const pk = Object.values(P.perks).length,
     es = Object.keys(P.essB || {}).length;
-  setH(q('.hu-rg'), RUN.relics.length ? relicIds().map(relicTile).join('') : '<span class="none">No relics yet</span>');
+  setH($('#relics'), RUN.relics.length ? relicIds().map(relicTile).join('') : '<span class="none">No relics yet</span>');
   setH(q('.hu-more'), `${pk} perk${pk === 1 ? '' : 's'}${es ? `, ${es} troph${es === 1 ? 'y' : 'ies'}` : ''}<i>Hero page</i>`);
 }
 $('#hud').addEventListener('click', e => {
@@ -173,8 +176,8 @@ $('#hud').addEventListener('click', e => {
   if ('hero' in b.dataset) openHero();
   else {
     flushStep();
-    if (b.id === 'hab0') useAbility(0);
-    else if (b.id === 'hab1') useAbility(1);
+    if (b.id === 'ab0') useAbility(0);
+    else if (b.id === 'ab1') useAbility(1);
     else if (b.classList.contains('slot')) useSlot(+b.dataset.i);
   }
   // Space must wait a turn afterwards, not press the button again.
@@ -198,8 +201,8 @@ $('#hud').addEventListener('click', e => {
     const r = el.getBoundingClientRect(),
       w = box.offsetWidth,
       h = box.offsetHeight,
-      side = r.left > innerWidth * 0.6 && r.top < innerHeight - 160;
-    box.style.left = clamp(side ? $('#hud').getBoundingClientRect().left > 200 ? $('#hud').getBoundingClientRect().left - w - 10 : r.left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
+      side = $('#hud').getBoundingClientRect().left > 200;
+    box.style.left = clamp(side ? $('#hud').getBoundingClientRect().left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
     box.style.top = clamp(side ? r.top : r.top - h - 10 > 6 ? r.top - h - 10 : r.bottom + 10, 6, innerHeight - h - 6) + 'px';
   });
   $('#hud').addEventListener('pointerleave', hide);

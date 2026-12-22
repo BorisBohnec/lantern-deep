@@ -139,18 +139,7 @@ function showHover() {
   el.hidden = !s;
   el.textContent = s;
 }
-$('#mpack').innerHTML = [0, 1, 2, 3]
-  .map(
-    i =>
-      `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`
-  )
-  .join('');
-$('#pack').innerHTML = [0, 1, 2, 3]
-  .map(
-    i =>
-      `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`
-  )
-  .join('');
+$('#mpack').innerHTML = beltHTML;
 function paintSlots(root) {
   if (!RUN) return;
   beltClean();
@@ -271,10 +260,10 @@ function where() {
             : `Circle ${hellC()} of 9`
           : `Floor ${RUN.floor} of 10`;
 }
+let heroTags = '';
 function renderUI() {
   if (!RUN || !P) return;
-  const C = CLASSES[P.cls],
-    bi = bioNow();
+  const bi = bioNow();
   $('#floorChip').innerHTML =
     RUN.mode === 'arena' || RUN.mode === 'tutorial'
       ? where()
@@ -283,107 +272,7 @@ function renderUI() {
   hc.hidden = !RUN.heat;
   hc.textContent = `Heat ${RUN.heat || 0}`;
   stage.style.background = PALS[bi].bg;
-  const pi = $('#portrait'),
-    src = icon(P.cls);
-  if (pi.getAttribute('src') !== src) pi.src = src;
-  $('#heroName').textContent = C.n;
-  $('#heroLvl').textContent = `Level ${P.lvl}${RUN.active ? '' : ', run over'}`;
-  $('#hpFill').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
-  $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health${P.mail ? ` +${P.mail.hp} bone` : ''}`;
-  $('#xpFill').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
-  $('#xpTxt').textContent = `${P.xp} / ${need(P.lvl)} XP`;
-  {
-    const g = Math.floor(P.guard || 0),
-      cap = guardCap(),
-      gb = $('#guardBar');
-    $('#guardFill').style.width = clamp((100 * g) / cap, 0, 100) + '%';
-    $('#guardTxt').textContent =
-      g >= cap ? `Riposte ready: next hit +${g + 5 * relN('gauntlet')}` : `Riposte ${g} / ${cap}`;
-    gb.title =
-      g >= cap
-        ? `Riposte ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
-        : `Riposte meter ${g} / ${cap}. Half the damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
-    gb.classList.toggle('full', g >= cap);
-    // Berserker: rage as its own bar.
-    const rb = $('#rageBar'),
-      bz = P.cls === 'berserker',
-      rg = P.rage | 0,
-      rcap = rageCap();
-    rb.hidden = !bz;
-    if (bz) {
-      $('#rageFill').style.width = clamp((100 * rg) / rcap, 0, 100) + '%';
-      $('#rageTxt').textContent = `Rage +${rg} attack${rg >= rcap ? ' (max)' : ''}`;
-      rb.title = `Rage ${rg} / ${rcap}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn. You turn redder at 5, 10 and 15.`;
-      rb.classList.toggle('max', rg >= rcap);
-    }
-  }
-  // Stats as an icon grid; the name is in the tooltip.
-  const stats = [
-    ['Attack', atkP(), 'sword'],
-    ['Defense', defP(), 'shield'],
-    ['Critical chance', pct(critP()), 'crit'],
-    ['Dodge chance', pct(dodgeP()), 'feather']
-  ];
-  if (P.sp) stats.push(['Spell power', spP(), 'tome']);
-  stats.push(['Gold', P.gold, 'coin']);
-  if (luckN())
-    stats.push([
-      'Luck: anvil odds, bets, relic rarity and +1% critical and dodge per point',
-      luckN(),
-      'shrine'
-    ]);
-  $('#stats').innerHTML = stats
-    .map(([k, v, ic]) => `<div title="${k}"><dt><img src="${icon(ic)}" alt="${k}"></dt><dd>${v}</dd></div>`)
-    .join('');
-  pAbs().forEach((id, slot) => {
-    const A = ABIL[id],
-      st = abState(slot),
-      b = $('#ab' + slot);
-    b.title = `${A.n}: ${fullD(A)} (${st.txt})`;
-    // Name, key and cooldown, then the one-line card text; the shade drains as the ability recharges.
-    const cdt = st.short;
-    b.innerHTML = `<span class="k">${slot ? 'E' : 'Q'}</span><span class="n">${A.n}</span><span class="cd">${cdt}</span><span class="d">${liveD(A, A.d)}</span><i class="ov" style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>`;
-    b.setAttribute('aria-label', `${A.n}, ${st.txt}`);
-    b.classList.toggle('ready', st.ready);
-    b.classList.toggle('aiming', !!aim && aim.slot === slot);
-  });
-  $('#abP').title = C.pas + (C.pasx ? ' ' + C.pasx : '');
-  $('#abP').setAttribute('aria-label', 'Passive: ' + C.pas);
-  paintSlots($('#pack'));
-  $('#relics').innerHTML = RUN.relics.length
-    ? relicIds()
-        .map(id => {
-          const r = RL[id],
-            n = relN(id);
-          return r
-            ? `<span class="rel t-${r.tier}" tabindex="0" title="${attr(r.n)} (${TIER[r.tier].n}${n > 1 ? `, ${n} copies` : ''}): ${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="${attr(r.n)}">${n > 1 ? `<b class="cnt">${n}</b>` : ''}</span>`
-            : '';
-        })
-        .join('')
-    : '<span class="none">None yet.</span>';
-  const pk = Object.entries(P.perks);
-  $('#perks').innerHTML = pk.length
-    ? pk
-        .map(([id, r]) => {
-          const p = PERKS.find(q => q.id === id);
-          return p
-            ? `<span class="tag" title="${attr(perkFull(p))}">${p.n}${r > 1 ? ' ' + ROMAN[r] : ''}</span>`
-            : '';
-        })
-        .join('')
-    : '<span class="none">None yet. Each level-up offers a choice.</span>';
-  {
-    const ek = Object.keys(P.essB || {}),
-      el = $('#essList');
-    $('#essL').hidden = el.hidden = !ek.length;
-    el.innerHTML = ek
-      .map(k => {
-        const e = ESS[k] || ESS.wolf,
-          g = P.essB[k];
-        return `<div class="${P.ess === k ? 'on' : ''}"><b>${cap((BEAST[k] || { n: k }).n)}</b>: ${e.gift}${P.ess === k ? `. Ability: ${e.n}` : ''}${g && typeof g === 'object' ? `<i>${gainTxt(g)}</i>` : ''}</div>`;
-      })
-      .join('');
-  }
+  // Everything acting on the hero, in words, for the hero page.
   const st = [];
   if (P.weapon)
     st.push(`<span class="tag" title="+${P.weapon} attack, from anvils">Weapon +${P.weapon}</span>`);
@@ -437,7 +326,7 @@ function renderUI() {
     st.push(
       `<span class="tag em-tag" title="${RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', ')}">${RUN.curses.length} curse${RUN.curses.length > 1 ? 's' : ''} active</span>`
     );
-  $('#status').innerHTML = st.join('');
+  heroTags = st.join('');
   {
     const bm = RUN.active
         ? RUN.mons.find(
@@ -540,10 +429,12 @@ function openHero() {
           : '';
       })
       .join('') || '<p class="mute small">None yet. Each level-up offers a choice.</p>';
-  const stt = $('#status').innerHTML;
+  const stt = heroTags;
   openModal(
     'hero',
-    `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${$('#stats').innerHTML}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
+    `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${heroStats()
+      .map(([ic, v, n]) => `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`)
+      .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
