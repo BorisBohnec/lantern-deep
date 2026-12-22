@@ -291,8 +291,9 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.restore();
 }
 // Which frame to show: the default pose, or the 3, 4 or 6 frames of an attack or ability just after it.
-// ART_T holds when each frame ends (ms), by how many frames the animation has.
-const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450], 6: [60, 120, 190, 280, 370, 460] };
+// ART_T holds when each frame ends (ms), by how many frames the animation has. With 4, the action frame
+// starts just as the lunge lands (FXC.lunge).
+const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280, 370, 460] };
 function artFrame(e, t) {
   const A = HART[e.cls],
     a = e._art,
@@ -304,13 +305,15 @@ function artFrame(e, t) {
     e._art = null;
     return artLoop(A, e, t);
   }
+  // Already walking on: the legs take over once the blow has landed.
+  const m = e._mv;
+  if (k > 1 && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
   return f[k];
 }
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
 function artLoop(A, e, t) {
   const m = e._mv;
-  if (reduced) return 0;
-  if (A.walk && m && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.dur / 2 ? 0 : 1)];
+  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.hopT / 2 ? 0 : 1)];
   return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
 function artAnim(id) {

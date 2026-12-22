@@ -4,6 +4,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 9.6: Sure Steps
 
+- **All six heroes have new, animated sprites**: they breathe, walk, attack and have their own animation for every ability.
+- The **Rogue** fights with two daggers and flicks a coin off his thumb for Coin shot, the **Necromancer** strikes with a skull, the **Beast tamer** is a trapper with a fur hat and a spear, and the **Knight** stands as tall as everyone else.
 - **Everyone walks at the same speed**: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.
 - **Smooth steps**: your hero and the camera glide from tile to tile without stopping in between, for every player.
 - **Hold a key to run**. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.

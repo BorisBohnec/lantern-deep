@@ -3697,9 +3697,9 @@ const HERO_ANIM = {
 // lists the strip frames each animation plays after it: windup, action, recover, and a 4th if one was
 // drawn. fw is the frame size in pixels, size the figure's height in tiles, lift how far its feet sit
 // above the usual spot (tiles). A hero without art here keeps its old 12x12 sprite.
-// Switched off in 9.2: every hero uses the old sprite until all of them have animated art.
+// Since 9.6 every hero uses the animated set.
 // 'off' = the old 12x12 sprites, 'drawn' = the studio art below, 'anim' = the animated set in hero-anim.js.
-const HERO_ART_SET = 'off';
+const HERO_ART_SET = 'anim';
 const HERO_ART = {
   knight: {
     fw: 32,
@@ -19068,7 +19068,7 @@ function cast(id, t) {
     P.gold -= th;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
-    const cf = !reduced && HART[P.cls] && HART[P.cls].coinAt,
+    const cf = HART[P.cls] && HART[P.cls].coinAt,
       wait = cf ? cf[2] : 0;
     FX.proj.push({
       x0: P.x + (cf ? cf[0] * P.face : 0),
@@ -21032,6 +21032,8 @@ const NOTES = [
     v: '9.6',
     t: 'Sure Steps',
     l: [
+      '<b>All six heroes have new, animated sprites</b>: they breathe, walk, attack and have their own animation for every ability.',
+      'The <b>Rogue</b> fights with two daggers and flicks a coin off his thumb for Coin shot, the <b>Necromancer</b> strikes with a skull, the <b>Beast tamer</b> is a trapper with a fur hat and a spear, and the <b>Knight</b> stands as tall as everyone else.',
       '<b>Everyone walks at the same speed</b>: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.',
       '<b>Smooth steps</b>: your hero and the camera glide from tile to tile without stopping in between, for every player.',
       '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.',
@@ -23127,8 +23129,9 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.restore();
 }
 // Which frame to show: the default pose, or the 3, 4 or 6 frames of an attack or ability just after it.
-// ART_T holds when each frame ends (ms), by how many frames the animation has.
-const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450], 6: [60, 120, 190, 280, 370, 460] };
+// ART_T holds when each frame ends (ms), by how many frames the animation has. With 4, the action frame
+// starts just as the lunge lands (FXC.lunge).
+const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280, 370, 460] };
 function artFrame(e, t) {
   const A = HART[e.cls],
     a = e._art,
@@ -23140,13 +23143,15 @@ function artFrame(e, t) {
     e._art = null;
     return artLoop(A, e, t);
   }
+  // Already walking on: the legs take over once the blow has landed.
+  const m = e._mv;
+  if (k > 1 && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
   return f[k];
 }
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
 function artLoop(A, e, t) {
   const m = e._mv;
-  if (reduced) return 0;
-  if (A.walk && m && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.dur / 2 ? 0 : 1)];
+  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.hopT / 2 ? 0 : 1)];
   return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
 function artAnim(id) {
@@ -24679,7 +24684,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'cf8e86ab46';
+const BUILDID = '9ded789fec';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

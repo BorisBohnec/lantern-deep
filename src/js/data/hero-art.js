@@ -3,9 +3,9 @@
 // lists the strip frames each animation plays after it: windup, action, recover, and a 4th if one was
 // drawn. fw is the frame size in pixels, size the figure's height in tiles, lift how far its feet sit
 // above the usual spot (tiles). A hero without art here keeps its old 12x12 sprite.
-// Switched off in 9.2: every hero uses the old sprite until all of them have animated art.
+// Since 9.6 every hero uses the animated set.
 // 'off' = the old 12x12 sprites, 'drawn' = the studio art below, 'anim' = the animated set in hero-anim.js.
-const HERO_ART_SET = 'off';
+const HERO_ART_SET = 'anim';
 const HERO_ART = {
   knight: {
     fw: 32,

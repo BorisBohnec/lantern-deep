@@ -1307,7 +1307,7 @@ function cast(id, t) {
     P.gold -= th;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
-    const cf = !reduced && HART[P.cls] && HART[P.cls].coinAt,
+    const cf = HART[P.cls] && HART[P.cls].coinAt,
       wait = cf ? cf[2] : 0;
     FX.proj.push({
       x0: P.x + (cf ? cf[0] * P.face : 0),
