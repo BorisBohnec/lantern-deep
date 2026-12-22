@@ -1304,7 +1304,7 @@ function cast(id, t) {
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
     damageMon(m, d, false, 'ability');
-    const back = P.perks.purse ? th : Math.floor(th / 2);
+    const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
       if (ex && ex.k === 'gold') ex.v += back;

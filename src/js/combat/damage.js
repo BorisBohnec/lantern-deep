@@ -343,6 +343,8 @@ function damageMon(m, d, crit, kind) {
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     }
   }
+  // Rogue (9.2): poison hurts a marked foe more, without using up the mark.
+  if (kind === 'poison' && P.cls === 'rogue' && m.mark >= RUN.turn) d = Math.round(d * 1.5);
   if (MARKK[kind] && d > 0) {
     // Brace: the damage it blocked lands with your next hit (not with a counter on the foes' turn).
     if (P.brp > 0 && !monPhase) {
@@ -557,10 +559,6 @@ function killMon(m) {
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
-    if (!m.sum && pAbs().indexOf('tox') >= 0 && toxLeft() < toxMax()) {
-      P.toxCh = toxLeft() + 1;
-      addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
-    }
     if (P.sub === 'assassin') {
       // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
       const hn = P.perks.deadeye ? 3 : 2;

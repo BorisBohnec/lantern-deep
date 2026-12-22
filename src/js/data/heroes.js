@@ -23,7 +23,8 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.'
+    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.',
+    pasx: 'Poisoned foes take 1 + 0.15x your attack for every step they walk.'
   },
   pyro: {
     n: 'Mage',
@@ -178,7 +179,7 @@ const ABIL = {
   },
   mark: {
     n: 'Mark',
-    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage. If the target dies, your second ability resets.',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage, and poison hurts it 1.5x. If the target dies, your second ability resets.',
     x: 'Does not work on summoned minions.',
     cd: 8,
     tg: 'foe',
@@ -186,8 +187,8 @@ const ABIL = {
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour. Half the gold lands where the foe stood.',
-    x: 'Throws up to 8 gold, +3 per floor.',
+    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour.',
+    x: 'Throws up to 8 gold, +3 per floor. The gold is gone.',
     cd: 3,
     tg: 'foe',
     r: 5
@@ -286,7 +287,7 @@ const ABIL = {
   tox: {
     n: 'Toxic vial',
     d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor, +1 every sixth level.',
-    x: 'A marked kill brews a vial back. Never hurts you or your allies.',
+    x: 'Poison hurts a marked foe 1.5x. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -418,12 +419,12 @@ const SUBAB = {
   },
   assassin: {
     mark: {
-      d: 'Marked kills no longer reset your second ability. Mark a foe within 7 tiles for 4 turns: 2.0x damage from all your hits; unmarked targets take 0.85x damage. After killing your mark you go invisible for 2 turns.'
+      d: 'Marked kills no longer reset your second ability. Mark a foe within 7 tiles for 4 turns: 2.0x damage from all your hits; unmarked targets take 0.85x damage. Poison hurts your mark 1.5x. After killing it you go invisible for 2 turns.'
     }
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: 1.3x damage. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
+      d: 'Mark a foe within 7 for 4 turns: 1.3x damage, 1.5x from poison. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
     }
   },
   spellblade: {
@@ -1104,8 +1105,8 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: 'All Coin shot gold lands where the foe stood.',
-    max: 1
+    d: '25% of the gold you throw with Coin shot lands where the foe stood, per rank.',
+    max: 2
   },
   {
     id: 'barbs',

@@ -4265,7 +4265,8 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.'
+    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.',
+    pasx: 'Poisoned foes take 1 + 0.15x your attack for every step they walk.'
   },
   pyro: {
     n: 'Mage',
@@ -4420,7 +4421,7 @@ const ABIL = {
   },
   mark: {
     n: 'Mark',
-    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage. If the target dies, your second ability resets.',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage, and poison hurts it 1.5x. If the target dies, your second ability resets.',
     x: 'Does not work on summoned minions.',
     cd: 8,
     tg: 'foe',
@@ -4428,8 +4429,8 @@ const ABIL = {
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour. Half the gold lands where the foe stood.',
-    x: 'Throws up to 8 gold, +3 per floor.',
+    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour.',
+    x: 'Throws up to 8 gold, +3 per floor. The gold is gone.',
     cd: 3,
     tg: 'foe',
     r: 5
@@ -4528,7 +4529,7 @@ const ABIL = {
   tox: {
     n: 'Toxic vial',
     d: 'A 3x3 poison cloud within 5 for 4 turns. 2 vials per floor, +1 every sixth level.',
-    x: 'A marked kill brews a vial back. Never hurts you or your allies.',
+    x: 'Poison hurts a marked foe 1.5x. Never hurts you or your allies.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -4660,12 +4661,12 @@ const SUBAB = {
   },
   assassin: {
     mark: {
-      d: 'Marked kills no longer reset your second ability. Mark a foe within 7 tiles for 4 turns: 2.0x damage from all your hits; unmarked targets take 0.85x damage. After killing your mark you go invisible for 2 turns.'
+      d: 'Marked kills no longer reset your second ability. Mark a foe within 7 tiles for 4 turns: 2.0x damage from all your hits; unmarked targets take 0.85x damage. Poison hurts your mark 1.5x. After killing it you go invisible for 2 turns.'
     }
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: 1.3x damage. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
+      d: 'Mark a foe within 7 for 4 turns: 1.3x damage, 1.5x from poison. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
     }
   },
   spellblade: {
@@ -5346,8 +5347,8 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: 'All Coin shot gold lands where the foe stood.',
-    max: 1
+    d: '25% of the gold you throw with Coin shot lands where the foe stood, per rank.',
+    max: 2
   },
   {
     id: 'barbs',
@@ -12219,9 +12220,11 @@ function thrallStats(c) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);
     return { hp, atk: Math.round((1.5 + spP() * 0.4) * m), def: 1 };
   }
+  // Raised trolls are 20% weaker (9.2).
+  const w = c.t === 'troll' ? 0.8 : 1;
   return {
-    hp: Math.round((c.mhp * 0.4 + 5 + 2 * lvE()) * m * b),
-    atk: Math.max(1, Math.round((c.atk * 0.35 + 1 + spP() * 0.3) * m)),
+    hp: Math.round((c.mhp * 0.4 + 5 + 2 * lvE()) * m * b * w),
+    atk: Math.max(1, Math.round((c.atk * 0.35 + 1 + spP() * 0.3) * m * w)),
     def: Math.min(3, Math.round((c.def || 0) * 0.4) + (c.el ? 1 : 0))
   };
 }
@@ -12671,20 +12674,22 @@ function subSetup() {
   if (sb === 'horde')
     for (const a of RUN.allies || []) if (!a.dead && !a.pet) a.exp = RUN.turn + (P.perks.legion ? 80 : 50);
   if (sb === 'champion') {
+    // A bone giant is already several thralls in one, so it gets 1.25x instead of 2.5x (9.2).
     const now = a => (a.c && !a.big ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
-      th = (RUN.allies || [])
-        .filter(a => !a.dead && !a.pet)
-        .sort((x, y) => now(y).hp + now(y).atk * 4 - (now(x).hp + now(x).atk * 4));
+      mul = a => (a.big ? 1.25 : 2.5),
+      worth = a => (now(a).hp + now(a).atk * 4) * mul(a),
+      th = (RUN.allies || []).filter(a => !a.dead && !a.pet).sort((x, y) => worth(y) - worth(x));
     th.slice(1).forEach(a => {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 8);
     });
     if (th[0]) {
-      const n0 = now(th[0]);
+      const n0 = now(th[0]),
+        k0 = mul(th[0]);
       th[0].mhp = 0;
       makeChamp(th[0], {
-        mhp: Math.round(n0.hp * 2.5),
-        atk: Math.round(n0.atk * 2.5),
+        mhp: Math.round(n0.hp * k0),
+        atk: Math.round(n0.atk * k0),
         def: (n0.def || 0) + 1
       });
       log('Your strongest thrall becomes your champion. The rest fall to dust.', 'good');
@@ -14428,6 +14433,8 @@ function damageMon(m, d, crit, kind) {
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     }
   }
+  // Rogue (9.2): poison hurts a marked foe more, without using up the mark.
+  if (kind === 'poison' && P.cls === 'rogue' && m.mark >= RUN.turn) d = Math.round(d * 1.5);
   if (MARKK[kind] && d > 0) {
     // Brace: the damage it blocked lands with your next hit (not with a counter on the foes' turn).
     if (P.brp > 0 && !monPhase) {
@@ -14642,10 +14649,6 @@ function killMon(m) {
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
-    if (!m.sum && pAbs().indexOf('tox') >= 0 && toxLeft() < toxMax()) {
-      P.toxCh = toxLeft() + 1;
-      addFloat(P.x, P.y - 0.4, '+1 vial', '#7ee06a');
-    }
     if (P.sub === 'assassin') {
       // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
       const hn = P.perks.deadeye ? 3 : 2;
@@ -15127,11 +15130,16 @@ function canStep(x, y) {
     !blockAt(x, y)
   );
 }
+const poisonStep = () => Math.max(1, Math.round(1 + atkP() * 0.15));
 function moveMon(m, dx, dy) {
   m.x += dx;
   m.y += dy;
   if (dx) m.face = dx < 0 ? -1 : 1;
   if (RUN.traps && RUN.traps.length) monTrap(m);
+  // Rogue (9.2): every step hurts a poisoned foe. psT is the turn its poison last ticked, so the turn
+  // the poison runs out on still counts.
+  if (!m.dead && P.cls === 'rogue' && (m.poison > 0 || m.psT === RUN.turn))
+    damageMon(m, poisonStep(), false, 'poison');
 }
 function stepToward(m) {
   const cur = dist[I(m.x, m.y)];
@@ -16651,6 +16659,7 @@ function endTurn() {
     }
     if (m.poison > 0) {
       m.poison--;
+      m.psT = RUN.turn;
       if (!m.poison) m.psn = 0;
       damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
       if (m.dead || !RUN.active) continue;
@@ -18870,7 +18879,7 @@ function cast(id, t) {
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
     damageMon(m, d, false, 'ability');
-    const back = P.perks.purse ? th : Math.floor(th / 2);
+    const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
       if (ex && ex.k === 'gold') ex.v += back;
@@ -20624,7 +20633,10 @@ const NOTES = [
       '<b>Corpses no longer replace each other</b>: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.',
       '<b>Iron stance is now Brace</b>: block 75% of all enemy damage for a turn, and your next attack deals that much more. You glow gold while the damage is stored.',
       '<b>Mana shield is now Frost step</b>: blink 3 tiles and freeze every foe that was next to you.',
-      "<b>Poison sets up a stab</b>: the Rogue's first melee hit on a poisoned foe always crits.",
+      "<b>Poison sets up a stab</b>: the Rogue's first melee hit on a poisoned foe always crits, and poisoned foes take damage for every step they walk. Stab, back off, and let them chase you.",
+      '<b>Coin shot</b> gold is gone once thrown. The Heavy purse perk now has 2 ranks, each returning 25%.',
+      '<b>Toxic vial</b>: marked kills no longer brew a vial back, but poison hurts marked foes 1.5x.',
+      '<b>Raised trolls are 20% weaker</b>, and a bone giant that becomes your champion gets 1.25x strength instead of 2.5x.',
       '<b>Sacrifice collects trophies</b>: every kind of beast gives +4 max health, +1 attack and its gift, and they all add up. It no longer depends on how strong the beast was.',
       '<b>Trolls can no longer be tamed.</b> Puffcaps can: they poison whole groups.',
       '<b>Snare</b>: one at a time, it falls apart after 10 turns, and it deals 0.5x damage instead of 2.5x. It still stuns for 3 turns.',
