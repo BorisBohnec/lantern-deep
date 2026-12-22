@@ -777,14 +777,16 @@ function draw(t, dt) {
     x1 = Math.min(MW - 1, Math.ceil((W - ox) / TS)),
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const i = I(x, y);
-      if (!seen[i]) continue;
-      let L = 0;
-      if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
-      tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
-    }
+  if (TILE_ART) drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr);
+  else
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = I(x, y);
+        if (!seen[i]) continue;
+        let L = 0;
+        if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
+        tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
+      }
   for (const d of RUN.decor || []) {
     if (d.x < x0 - 1 || d.x > x1 + 1 || d.y < y0 - 1 || d.y > y1 + 1) continue;
     const i = I(d.x, d.y);
@@ -798,6 +800,7 @@ function draw(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
+    if (TILE_ART && decoProp(d, px, py, t, vis[i])) continue;
     const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
       h = (d.x * 73 + d.y * 37) % 7,
       ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
@@ -820,6 +823,7 @@ function draw(t, dt) {
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
           a = vis[pi] ? 1 : 0.45;
+        if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
         cx.globalAlpha = a;
         cx.fillStyle = dn ? '#3a3440' : '#6b6474';
         cx.fillRect(px + TS * 0.12, py + TS * 0.12, TS * 0.76, TS * 0.76);
@@ -864,6 +868,20 @@ function draw(t, dt) {
           g3.addColorStop(1, 'rgba(255,209,102,0)');
           cx.fillStyle = g3;
           cx.fillRect(px - TS * 0.7, py - TS * 0.7, TS * 1.4, TS * 1.4);
+        }
+        if (
+          TILE_ART &&
+          prop(
+            'rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''),
+            px - TS / 2,
+            py - TS / 2,
+            t,
+            false,
+            vis[i] ? 1 : 0.4
+          )
+        ) {
+          cx.globalAlpha = 1;
+          continue;
         }
         cx.fillStyle = 'rgba(20,14,24,.55)';
         cx.beginPath();
@@ -929,11 +947,14 @@ function draw(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
+    if (TILE_ART && prop('trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45))
+      continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
       if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
+      if (TILE_ART && prop('corpse', ox + c.x * TS, oy + c.y * TS, t, false, 0.9)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
   if (RUN.clouds && RUN.clouds.length) {
@@ -1040,7 +1061,9 @@ function draw(t, dt) {
       cx.stroke();
       cx.fillStyle = 'rgba(16,10,22,.6)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
-      spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
+      const ha = heroArt(o.cls);
+      if (ha) artSpr(ha, o.cls, 0, qx, py - TS * 0.04, o.x > 24, v ? 0.75 : 0.3, 0, 0.72);
+      else spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
       cx.fillStyle = v ? 'rgba(8,4,12,.28)' : 'rgba(8,4,12,.5)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
       cx.fillStyle = v ? '#9aa0ad' : '#555a66';
@@ -1089,6 +1112,20 @@ function draw(t, dt) {
         });
     }
     if (v) shadow(px, py, small ? 0.7 : 1);
+    if (
+      TILE_ART &&
+      prop(
+        itemProp(o),
+        px,
+        py,
+        v ? t + o.x * 70 : 0,
+        o.k === 'merchant' || o.k === 'peddler' ? P.x < o.x : false,
+        v ? 1 : 0.42,
+        1,
+        small && o.k !== 'chest' && o.k !== 'lockchest' ? TS * 0.06 - bob : 0
+      )
+    )
+      continue;
     spr(
       name,
       px,
@@ -1112,6 +1149,7 @@ function draw(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS / 2, py - TS / 2, TS * 2, TS * 2);
     }
+    if (TILE_ART && prop('petbones', px, py, t, false, v ? 1 : 0.45)) continue;
     spr('petbones', px, py, false, v ? 1 : 0.45, 0, 0.9);
   }
   if (RUN.rally && P.cls === 'necro' && seen[I(RUN.rally.x, RUN.rally.y)]) {
@@ -1148,7 +1186,21 @@ function draw(t, dt) {
     }
     cx.stroke();
   }
-  if (RUN.bait && seen[I(RUN.bait.x, RUN.bait.y)])
+  if (
+    RUN.bait &&
+    seen[I(RUN.bait.x, RUN.bait.y)] &&
+    !(
+      TILE_ART &&
+      prop(
+        'meat',
+        ox + RUN.bait.x * TS,
+        oy + RUN.bait.y * TS,
+        t,
+        false,
+        vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
+      )
+    )
+  )
     spr(
       'meat',
       ox + RUN.bait.x * TS,

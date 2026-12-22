@@ -10,6 +10,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The **Minotaur's charge** runs down its line instead of blinking to the end of it.
 - **Every monster and boss has a new, animated sprite**: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.
 - **Your undead and companions** use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.
+- **The whole dungeon is redrawn**: every area and each circle of Hell has its own walls and floors, lava and water flow, and your lantern lights the room smoothly instead of tile by tile.
+- **New merchants, chests, altars, fires, traps, loot and decor**, all drawn to match the heroes. Flasks, bombs and scrolls look the same on your belt as on the floor.
 - **Bone champion** has 1.75x strength instead of 2x.
 - **All raised undead are 25% weaker**: thralls and champions have less health and attack.
 - **Fixed choppy movement** after switching to another tab or window and back.

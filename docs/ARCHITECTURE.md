@@ -42,6 +42,7 @@ src/
   js/
     core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
     data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
+    data/prop-art.js     PROPS: generated picture strip of objects, decor, loot and merchants
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
     data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)
@@ -75,6 +76,7 @@ src/
     ui/tutorial.js       the practice floor
     ui/camp.js           Help, camp screen, loadouts, unlocks
     ui/hud.js            message log, side panel, ability buttons, mobile HUD, hero screen
+    render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
     core/replay.js       run seeds, recording every move, exporting a run (loaded last, before boot)
