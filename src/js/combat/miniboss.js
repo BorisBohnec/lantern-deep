@@ -12,8 +12,6 @@ const SIDES = [
 const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
 // 9.0 weak spot tuning. Boris sets the numbers; window.__tune overrides them for testing.
 const WSK = {
-  // Exposed: after every 2nd pattern the boss is open from every side for this many of your turns.
-  exposeT: () => TUNE('exposeT') ?? 2,
   // Stagger bar size, as a share of the boss's max health.
   stagCap: () => TUNE('stagCap') ?? 0.3,
   // Each break makes the next bar this much bigger (0.5 = +50%).
@@ -27,6 +25,7 @@ const WSK = {
   bashT: () => TUNE('bashT') ?? 1,
   stagBlock: () => TUNE('stagBlock') ?? 1
 };
+// Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
 const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
@@ -125,20 +124,6 @@ function miniShift(m) {
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
-}
-// After its big pair of patterns the boss is spent: open from every side for a few turns.
-function miniExpose(m) {
-  const t = WSK.exposeT();
-  if (!(t > 0)) return;
-  m.exp = Math.max(m.exp | 0, t);
-  if (vis[I(m.x, m.y)]) {
-    addFloat(m.x, m.y - 0.9, 'exposed!', '#fff1a8', 1.15);
-    ring(m.x, m.y, '#fff1a8', 1.4, { w: 0.14, dur: 360 });
-  }
-  if (!RUN.expTold) {
-    RUN.expTold = 1;
-    log(`${cap(nm(m))} is spent and exposed: for ${t} turns every side counts as its weak spot.`, 'info');
-  }
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -422,10 +407,7 @@ function miniAct(m, d) {
     if (m.t === 'tyrant' && d > 4) k = 'quake';
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
-    if (m.pc % 2 === 0) {
-      miniShift(m);
-      miniExpose(m);
-    }
+    if (m.pc % 2 === 0) miniShift(m);
     return;
   }
   if (d === 1) return hitP(m);

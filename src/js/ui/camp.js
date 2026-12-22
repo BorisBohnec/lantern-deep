@@ -13,7 +13,7 @@ function openHelp() {
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
 <h3>The descent</h3>
-<p>Ten floors to the Hollow King. A guardian seals the stairs at the end of each region: beat it for a relic. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
+<p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>

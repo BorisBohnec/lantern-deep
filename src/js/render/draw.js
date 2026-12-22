@@ -262,7 +262,13 @@ function tile(i, x, y, px, py, L, t, pal, bi) {
         Math.max(1, Math.round(T * 0.1))
       );
     }
-    cx.strokeStyle = RUN.bossAlive ? 'rgba(229,65,79,.7)' : v ? 'rgba(63,207,156,.6)' : 'rgba(63,207,156,.3)';
+    cx.strokeStyle = RUN.bossAlive
+      ? 'rgba(229,65,79,.7)'
+      : RUN.lair
+        ? 'rgba(255,138,90,.7)'
+        : v
+          ? 'rgba(63,207,156,.6)'
+          : 'rgba(63,207,156,.3)';
     cx.lineWidth = 1;
     cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
   }
@@ -416,7 +422,9 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   const art = isP && !rageLook() ? heroArt(P.cls) : null;
-  (art ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a) : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
+  (art
+    ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
+    : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
     px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
     py - (sc > 1.2 ? TS * 0.18 : 0) - jh,
     e.face < 0,

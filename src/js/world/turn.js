@@ -597,7 +597,9 @@ function act(dx, dy) {
       log(
         RUN.bossAlive
           ? 'The stairs are sealed while their guardian lives.'
-          : 'Stairs lead down. Press Space to descend.',
+          : RUN.lair
+            ? `These stairs lead to ${nm({ t: RUN.lair })}, with no way back up. Press Space when you are ready.`
+            : 'Stairs lead down. Press Space to descend.',
         'info'
       );
   }
