@@ -11,7 +11,6 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Your perks are back in the hero panel**, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.
 - **Every perk has its own picture**, also on the level-up cards.
 - **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
-- **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
 - **The anvil is an anvil again**: iron on a wooden block, with fire on top while you can use it. It turns dark once its work is done, and shows a crack when it breaks.
 - **Nothing else looks like an anvil**: the small grey ones lying around the Forge looked like something the orcs had dropped. They are heaps of burnt coal now.
 - **The altar of fortune holds a big four-leaf clover** in a golden bowl. The clover turns to stone when you cannot offer any more there.
