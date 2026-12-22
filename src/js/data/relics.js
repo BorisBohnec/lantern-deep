@@ -529,8 +529,8 @@ const RELICS = [
     id: 'blackcat',
     n: 'Black cat',
     ic: 'blackcat',
-    d: 'Cursed. -4 luck; +10% dodge chance.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical and dodge chance per point.',
+    d: 'Cursed. +10% dodge chance; -4 luck, which never lowers your dodge.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -633,6 +633,7 @@ const RELICS = [
     n: 'Thorn crown',
     ic: 'crown2',
     d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
+    x: 'It can go below 0: hits then hurt you that much more.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -650,7 +651,7 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants charge 40% less; you lose 15% of your gold each floor.',
+    d: 'Cursed. Merchants, altars and the peddler charge 40% less; you lose 15% of your gold each floor.',
     cursed: 1,
     tier: 'x',
     max: 1

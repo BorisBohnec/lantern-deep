@@ -159,7 +159,8 @@ function defP() {
   if (hasR('thornc')) d -= 2;
   if (hasR('famine')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
-  return Math.max(0, d);
+  // Thorn crown can push it below 0: those points are added to the hits you take (9.9).
+  return Math.max(hasR('thornc') ? -2 : 0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
@@ -170,7 +171,7 @@ function atkP() {
   if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
-  const df = defP();
+  const df = Math.max(0, defP());
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
@@ -245,7 +246,7 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckN() +
+      (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
       (hasR('veil') ? 0.2 : 0) +
@@ -342,11 +343,13 @@ const relicPool = t =>
 // and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
+const luckCat = () => (TUNE('luckCat') ?? 4) * relN('blackcat');
 const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') +
-  (TUNE('luckFoot') ?? 3) * relN('rabbit') -
-  (TUNE('luckCat') ?? 4) * relN('blackcat');
-const luckN = () => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + luckRel()) | 0)) : 0);
+  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit') - luckCat();
+const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
+const luckN = () => luckOf(luckRel());
+// The luck that counts for dodge: the Black cat gives dodge, so the luck it takes doesn't count here (9.9).
+const luckDodgeN = () => luckOf(luckRel() + luckCat());
 // The fortune altar only counts luck it gave you toward its cap.
 const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.

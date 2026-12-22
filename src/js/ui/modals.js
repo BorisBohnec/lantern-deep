@@ -273,6 +273,8 @@ function openPerk() {
       (!p.cls || p.cls === P.cls) &&
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
+      // Starving sigil caps flasks at 3, so a bigger flask belt would do nothing.
+      !(p.id === 'slots' && hasR('famine')) &&
       (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
