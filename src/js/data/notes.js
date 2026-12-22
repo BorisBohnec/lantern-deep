@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '9.8',
+    t: 'Clear Signs',
+    l: [
+      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.'
+    ]
+  },
+  {
     v: '9.7',
     t: 'Straight Lines',
     l: [
