@@ -4,6 +4,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 9.8: Clear Signs
 
+- **New hero panel** on the right: bigger health, a picture for every ability and stat, the cooldown as a big number on the ability, and stone frames in the same pixel art as the dungeon. It grows in fullscreen. Hover over anything for details.
+- **Burning, poison and everything else acting on you** now shows as pictures right under your health, with the turns left. Perks and trophies moved to the hero page: click your portrait.
+- **Phones** get the same pictures on the ability buttons and in the bar on top.
 - **Altars show the relic they offer**, floating above them. Gold trim means it costs gold, red trim means it costs max health. Hover over one to read what the relic does.
 - **Corpses the Necromancer can raise** glow green with a small soul above them, and a circle marks the ones Raise dead reaches right now. They stay on the map after you walk away.
 - **Critical hits have their own attack** for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.

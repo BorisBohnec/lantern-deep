@@ -294,12 +294,6 @@ $('#pad').addEventListener('click', e => {
   else if ('wait' in b.dataset) tapDir(WAIT);
   else if ('ab' in b.dataset) useAbility(0);
 });
-$('#pack').addEventListener('click', e => {
-  const b = e.target.closest('.slot');
-  if (b) useSlot(+b.dataset.i);
-});
-$('#ab0').addEventListener('click', () => useAbility(0));
-$('#ab1').addEventListener('click', () => useAbility(1));
 $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();
   if (e.target.closest('#aimx')) {
@@ -401,12 +395,12 @@ $('#mlog').addEventListener('click', () => openLog());
   document.addEventListener(
     'touchstart',
     e => {
-      const el = e.target.closest && e.target.closest('[title]');
+      const el = e.target.closest && e.target.closest('[title],[data-n]');
       clearTimeout(lpT);
-      if (!el || !el.title) return;
+      if (!el || !(el.title || el.dataset.n)) return;
       lpT = setTimeout(() => {
         const r = el.getBoundingClientRect();
-        box.textContent = el.title;
+        box.textContent = el.dataset.n ? `${el.dataset.n}: ${el.dataset.t}` : el.title;
         box.hidden = false;
         const bw = box.offsetWidth,
           bh = box.offsetHeight;

@@ -38,12 +38,14 @@ src/
   index.html        page markup, with markers the build fills: <!-- @fonts -->, /* @css */, /* @js */
   fonts.html        the two fonts as embedded data (Pixelify Sans, Rubik)
   build.json        which CSS and JS files go in, in order
-  css/game.css      all styles
+  css/game.css      all styles but the panel's
+  css/panel.css     the hero panel, and the same look on the touch bars
   js/
     core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
     data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
     data/prop-art.js     PROPS: generated picture strip of objects, decor, loot and merchants
     data/relic-art.js    RELIC_ART: generated 22x22 picture per relic id ('relic:<id>' as a sprite name)
+    data/abil-art.js     ABIL_ART: generated 22x22 pictures of abilities, stats and statuses ('ab:<name>' as a sprite name)
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
     data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)
@@ -76,7 +78,9 @@ src/
     ui/shop.js           merchant, peddler, altars
     ui/tutorial.js       the practice floor
     ui/camp.js           Help, camp screen, loadouts, unlocks
-    ui/hud.js            message log, side panel, ability buttons, mobile HUD, hero screen
+    ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, tooltips
+                         (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
+    ui/hud.js            message log, ability state, mobile HUD, hero screen
     render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
@@ -228,6 +232,7 @@ Rules for state:
 | To add | Data | Behaviour |
 | --- | --- | --- |
 | A monster | `MON` entry in `data/monsters.js` (n, hp, atk, def, xp, sp, flags, `note` for the bestiary), plus a spawn pool | Sprite in `SPR` (`data/sprites.js`); special moves in `combat/monster-ai.js` |
+| A picture for an ability | `ABIL_ART` (drawn by art-studio/abilities-v1 in the project files); without one it shows a book | `abIcon` in `ui/panel.js` |
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
 | A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub) | Read it with `P.perks.id` where it matters |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
