@@ -113,12 +113,25 @@ function heroArt(cls) {
   }
   return c.ok ? c : null;
 }
+// Old sprite name -> the dungeon picture (PROPS) that menus show for it.
+const ICON_PROP = {
+  potion: 'potion', bomb: 'bomb', frost: 'frost', bark: 'bark', oil: 'oil', ether: 'ether', caltrops: 'caltrops', horn: 'horn', net: 'net',
+  scrollF: 'flame', scrollB: 'blink', key: 'key', hellkey: 'hellkey', gold: 'gold', forge: 'forge', meat: 'meat', crate: 'crate', keg: 'keg'
+};
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
   const c = document.createElement('canvas');
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
+  const pa = TILE_ART && ICON_PROP[name] && propImg.ok && PROPS.at[ICON_PROP[name]];
+  if (pa) {
+    // Small things fill the icon; big ones are shown whole.
+    const big = name === 'forge' || name === 'crate' || name === 'keg',
+      w = big ? 32 : 24;
+    x.drawImage(propImg.c, (pa[0] % PROPS.cols) * 48 + 22.5 - w / 2, ((pa[0] / PROPS.cols) | 0) * 48 + 47 - w, w, w, 0, 0, 40, 40);
+    return (iconCache[name] = c.toDataURL());
+  }
   // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {

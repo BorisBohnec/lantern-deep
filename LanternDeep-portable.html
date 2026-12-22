@@ -3585,6 +3585,16 @@ Object.assign(SPR, {
   tome3: rc('tome', { P: 'G' })
 });
 
+// ==== js/data/prop-art.js ====
+// Dungeon objects, decor, loot and merchants (1.5 tiles square, 32 pixels a tile). Made by the generator in the
+// project files: art-studio/dungeon-v1/src (make.py). at: name -> [first picture, how many frames].
+const PROPS = {
+  fw: 48,
+  cols: 16,
+  at: {"potion": [0, 1], "frost": [1, 1], "bark": [2, 1], "oil": [3, 1], "ether": [4, 1], "flame": [5, 1], "blink": [6, 1], "map": [7, 1], "gold": [8, 1], "key": [9, 1], "hellkey": [10, 1], "weapon": [11, 1], "armor": [12, 1], "bomb": [13, 1], "knives": [14, 1], "caltrops": [15, 1], "horn": [16, 1], "net": [17, 1], "meat": [18, 1], "chest": [19, 1], "lockchest": [20, 1], "crate": [21, 1], "keg": [22, 1], "barrel": [23, 1], "boulder": [24, 1], "tablet": [25, 1], "altar": [26, 1], "altarUsed": [27, 1], "shrine": [28, 1], "shrineUsed": [29, 1], "fountain": [30, 4], "fountainDry": [34, 1], "forge": [35, 4], "tomb": [39, 4], "brazier": [43, 4], "trap": [47, 1], "plate": [48, 1], "plateOn": [49, 1], "rune0": [50, 1], "rune0On": [51, 1], "rune1": [52, 1], "rune1On": [53, 1], "rune2": [54, 1], "rune2On": [55, 1], "rune3": [56, 1], "rune3On": [57, 1], "bones": [58, 1], "bones2": [59, 1], "skull": [60, 1], "skull2": [61, 1], "candle": [62, 4], "mushroom": [66, 1], "mushroom2": [67, 1], "crystal": [68, 1], "anvil": [69, 1], "chain": [70, 1], "books": [71, 1], "books2": [72, 1], "corpse": [73, 1], "petbones": [74, 1], "merchant": [75, 4], "peddler": [79, 4]},
+  src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAAEgCAMAAAA0bOSjAAABWVBMVEUAAAAUEBtaVWh+eIk8OEgqJDL8zlZ5UjKMh5pKOhy4PxhrP4q5qdDvZiJKRFSrprSPhHT38+iweko8I1JQMyKGJDXZbyK5PE7JvaZiWVKoMi/n4N3ZpWaUQxrM6/pBvD4tb5eUZR/3z6eP2PBLmr2aYrSFVjBXGir33IZtHyfgrD8HZhnHmlnYzLRPprgKl+OlnIn1mkU6hnu5s8BWaT8BYbgqZHhqYnZPfUPH6p3Jiipvo5ucelK57PJ1alwvVDEjUU9rTYb7OEsySCo6VoTYV0pFL15af7CzSlJ/rlx+Lz6P4IoKP32aerCdmar91DNmU3pvmlzod2rAikpHcD+5rpiTYVGlwGoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADd51MxAAAAc3RSTlMA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8/0K1AAAIY5JREFUeNrtXYli20aW5KMoSIFMSzLlQ6EjyaE9vhI7l2ejyTqZOJM5PZs5Njv//yfbF4AGCaDr0YQESVUeiYym0GoBVf3eazTRoxFBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEARBEAQxRIgITwKxqotRr7qYDubvvHPnDh1wfVVcf1UcOZfdPnUxv7IG0EaMofFvUsSWu+L49lWr//m8v/MqU9P89Goa4Krzr7z8nz17BFvACF/evTPf1jDA/m5vEcBcMxlKBJATM0KcCA1wRfT/7NmzFy+MBVD+u3fv7t9/14/+pQ7FJTNkePyXhncbNYDFjTCAiO6K9c1fzwCPDF4oDHDX4L7WAEb/+2n9z2tA44UIcr1KSlWJ9FSTKC+VNmIMhy87h3XsyKXy1wwAJv+RF6gDfP4j95UOgPTvWBFAeYqJLAKwCpKUzhJNUSK4/m0A0AhOFzGGw5edB3Uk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'
+};
+
 // ==== js/data/hero-anim.js ====
 /* ---------- animated heroes ---------- */
 // Made by a small script (project files, art-studio/heroes-v2/src), not by hand: change it there and export again.
@@ -10124,12 +10134,25 @@ function heroArt(cls) {
   }
   return c.ok ? c : null;
 }
+// Old sprite name -> the dungeon picture (PROPS) that menus show for it.
+const ICON_PROP = {
+  potion: 'potion', bomb: 'bomb', frost: 'frost', bark: 'bark', oil: 'oil', ether: 'ether', caltrops: 'caltrops', horn: 'horn', net: 'net',
+  scrollF: 'flame', scrollB: 'blink', key: 'key', hellkey: 'hellkey', gold: 'gold', forge: 'forge', meat: 'meat', crate: 'crate', keg: 'keg'
+};
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
   const c = document.createElement('canvas');
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
+  const pa = TILE_ART && ICON_PROP[name] && propImg.ok && PROPS.at[ICON_PROP[name]];
+  if (pa) {
+    // Small things fill the icon; big ones are shown whole.
+    const big = name === 'forge' || name === 'crate' || name === 'keg',
+      w = big ? 32 : 24;
+    x.drawImage(propImg.c, (pa[0] % PROPS.cols) * 48 + 22.5 - w / 2, ((pa[0] / PROPS.cols) | 0) * 48 + 47 - w, w, w, 0, 0, 40, 40);
+    return (iconCache[name] = c.toDataURL());
+  }
   // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
@@ -23070,6 +23093,788 @@ function openHero() {
   );
 }
 
+// ==== js/render/tiles.js ====
+/* ---------- dungeon textures ---------- */
+// Walls and floors are painted here in code, 32x32 pixels a tile (the same pixel size as the heroes), and
+// kept as small canvases. A painter only says how light or dark each pixel is; the colours come from the
+// area's palette (PALS), so an area keeps its mood. A few accents (moss, gold, embers) bring their own.
+// TILE_ART false goes back to the flat tiles.
+const TILE_ART = true;
+const TX = 32;
+// Floor and wall painter per area, in the order of PALS: Crypt, Caverns, Forge, King, Deep, Arena, then Hell 1 to 10.
+const TEXS = [
+  { f: 'flag', w: 'brick' },
+  { f: 'dirt', w: 'rock', a: 'moss' },
+  { f: 'plate', w: 'block', a: 'ember' },
+  { f: 'royal', w: 'panel' },
+  { f: 'royal', w: 'crystal' },
+  { f: 'sand', w: 'block' },
+  { f: 'flag', w: 'brick', a: 'crack' },
+  { f: 'petal', w: 'panel' },
+  { f: 'dirt', w: 'rock', a: 'slime' },
+  { f: 'flag', w: 'block', a: 'gold' },
+  { f: 'crag', w: 'rock' },
+  { f: 'flag', w: 'brick', a: 'ember' },
+  { f: 'crag', w: 'rock' },
+  { f: 'skew', w: 'panel' },
+  { f: 'ice', w: 'crystal' },
+  { f: 'crag', w: 'rock', a: 'ember' }
+];
+const texRng = s => {
+  let h = (Math.imul(s + 1, 374761393) ^ 0x5bd1e995) >>> 0;
+  return () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let q = Math.imul(h ^ (h >>> 15), h | 1);
+    q ^= q + Math.imul(q ^ (q >>> 7), q | 61);
+    return ((q ^ (q >>> 14)) >>> 0) / 4294967296;
+  };
+};
+// A tile being painted: t = light or dark steps, c = accent colours [r, g, b] laid over them.
+function texNew(seed) {
+  const t = new Float32Array(TX * TX),
+    c = new Array(TX * TX).fill(null),
+    r = texRng(seed);
+  const G = {
+    t,
+    c,
+    r,
+    ri: (a, b) => a + ((r() * (b - a + 1)) | 0),
+    on: (x, y) => x >= 0 && y >= 0 && x < TX && y < TX,
+    add: (x, y, v) => {
+      if (G.on(x, y)) t[y * TX + x] += v;
+    },
+    set: (x, y, v) => {
+      if (G.on(x, y)) t[y * TX + x] = v;
+    },
+    col: (x, y, k) => {
+      if (G.on(x, y)) c[y * TX + x] = k;
+    },
+    rect: (x, y, w, h, v) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) G.set(i, j, v);
+    },
+    crect: (x, y, w, h, k) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) G.col(i, j, k);
+    },
+    // A cut stone: dark joint on its left and top, a light inner edge there, a dark one opposite.
+    stone: (x, y, w, h, v, joint, lit) => {
+      G.rect(x, y, w, h, v);
+      for (let i = 0; i < w; i++) {
+        G.set(x + i, y, joint);
+        if (i) G.set(x + i, y + 1, v + lit);
+        if (i) G.set(x + i, y + h - 1, v - lit);
+      }
+      for (let j = 0; j < h; j++) {
+        G.set(x, y + j, joint);
+        if (j > 1) G.set(x + 1, y + j, v + lit * 0.6);
+        if (j > 1) G.set(x + w - 1, y + j, v - lit * 0.6);
+      }
+    },
+    // A wandering crack; k colours it.
+    crack: (x, y, n, dx, dy, v, k) => {
+      for (let i = 0; i < n; i++) {
+        if (k) G.col(x, y, k);
+        else {
+          G.set(x, y, v);
+          G.add(x, y + 1, 0.7);
+        }
+        if (r() < Math.abs(dx)) x += Math.sign(dx);
+        if (r() < Math.abs(dy)) y += Math.sign(dy);
+        if (r() < 0.25) x += r() < 0.5 ? 1 : -1;
+      }
+    },
+    specks: (n, v) => {
+      for (let i = 0; i < n; i++) G.add(G.ri(2, 29), G.ri(2, 29), v);
+    },
+    // Soft patches: rounded blobs a step lighter or darker.
+    blobs: (n, v, r0, r1, y0) => {
+      for (let k = 0; k < n; k++) {
+        const a = G.ri(3, 28),
+          b = G.ri(Math.max(3, y0 || 0), 28),
+          rx = r0 + r() * (r1 - r0),
+          ry = rx * 0.7;
+        for (let j = -6; j <= 6; j++)
+          for (let i = -8; i <= 8; i++)
+            if ((i / rx) ** 2 + (j / ry) ** 2 <= 1 && b + j >= (y0 || 0)) G.add(a + i, b + j, v);
+      }
+    }
+  };
+  return G;
+}
+const hexc = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const TC = {};
+for (const [k, h] of Object.entries({
+  moss: '#5f8f4a', mossD: '#3f6b3c', mossL: '#86b45e', ember: '#d9622a', emberL: '#ffb04a', emberD: '#8a3a1e', gold: '#d8ab45', goldL: '#f7dc86',
+  goldD: '#8a6426', slime: '#8a9a3e', slimeL: '#b3c35c', bone: '#c9bda6', boneD: '#8d8272', iron: '#5b5766', ironL: '#8f8b9c',
+  ironD: '#2f2c38', black: '#120d16', red: '#7d2434', redL: '#983246', redD: '#5f1a29', thorn: '#4d7a34', thornD: '#2c4a22',
+  thornR: '#e0453c', ice: '#a9d6ee', iceL: '#e8f8ff', iceD: '#7cb0d2', mud: '#5b4022', mudL: '#7d5b33', mudD: '#40290f',
+  crust: '#37221f', crustL: '#54342c', star: '#cfc6ff'
+})) TC[k] = hexc(h);
+function texAccent(G, a, y0) {
+  const { ri, col, r } = G;
+  if (a === 'moss' || a === 'slime')
+    for (let k = ri(1, 3); k > 0; k--) {
+      const x = ri(3, 26), y = ri(y0 + 3, 27);
+      for (let i = 0; i < 7; i++) {
+        const p = x + ri(-2, 3), q = y + ri(-1, 2);
+        col(p, q, TC[a === 'moss' ? 'mossD' : 'slime']);
+        if (r() < 0.4) col(p, q - 1, TC[a === 'moss' ? 'moss' : 'slimeL']);
+      }
+    }
+  else if (a === 'gold') {
+    const x = ri(5, 25), y = ri(y0 + 5, 26);
+    for (const [i, j, k] of [[0, 0, 'goldL'], [1, 0, 'gold'], [0, 1, 'gold'], [1, 1, 'goldD']]) col(x + i, y + j, TC[k]);
+  } else if (a === 'ember') {
+    let x = ri(8, 23), y = ri(y0 + 4, y0 ? 17 : 9);
+    const n = y0 ? 11 : ri(14, 19), s = r() < 0.5 ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+      col(x, y, TC[i > 2 && i < n - 3 ? 'ember' : 'emberD']);
+      if (i > 4 && i < n - 5) col(x + 1, y, TC.emberL);
+      y += r() < 0.8;
+      x += r() < 0.55 ? s : r() < 0.2 ? -s : 0;
+    }
+  } else if (a === 'crack') G.crack(ri(6, 24), ri(y0 + 3, 12), ri(9, 15), r() < 0.5 ? 0.7 : -0.7, 0.8, -2.4);
+}
+// v 0 to 7: 0 to 3 are plain, the rest carry a detail, so a room stays calm.
+const FLOORS = {
+  flag(G, v) {
+    const { stone, ri } = G,
+      j = -2.4,
+      s = () => G.r() * 1.1 - 0.55;
+    if (v === 4) {
+      stone(0, 0, 32, 16, s(), j, 0.55);
+      stone(0, 16, 15, 16, s(), j, 0.55);
+      stone(15, 16, 17, 16, s(), j, 0.55);
+    } else if (v === 5) {
+      stone(0, 0, 18, 32, s(), j, 0.55);
+      stone(18, 0, 14, 17, s(), j, 0.55);
+      stone(18, 17, 14, 15, s(), j, 0.55);
+    } else stone(0, 0, 32, 32, s(), j, 0.55);
+    if (v === 6) G.crack(ri(8, 22), 2, ri(12, 20), G.r() < 0.5 ? 0.5 : -0.5, 0.9, -2);
+    if (v === 2 || v === 7) {
+      // a chipped corner
+      const a = ri(3, 6);
+      for (let y = 0; y < a; y++) for (let x = 0; x < a - y; x++) G.set(31 - x, 31 - y, -1.7);
+    }
+    G.specks(8, -0.55);
+    G.specks(4, 0.5);
+  },
+  dirt(G, v) {
+    G.blobs(4, -0.6, 3, 7);
+    G.blobs(3, 0.55, 2, 6);
+    G.specks(16, -0.7);
+    for (let k = v % 4 === 1 ? 5 : 2; k > 0; k--) {
+      const x = G.ri(3, 27), y = G.ri(3, 27);
+      G.rect(x, y, 3, 2, 1.3);
+      G.rect(x, y + 2, 3, 1, -1.9);
+      G.set(x + 2, y + 1, 0.2);
+    }
+    // the tile's corners stay marked, so distances can be counted
+    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [31, 0], [30, 0], [0, 31], [0, 30]]) G.set(x, y, -1.9);
+  },
+  plate(G, v) {
+    G.stone(0, 0, 32, 32, G.r() * 0.7 - 0.35, -2.6, 0.7);
+    if (v === 4 || v === 6)
+      for (let y = 9; y < 24; y += 4) {
+        G.rect(7, y, 18, 2, -2.6);
+        G.rect(7, y + 2, 18, 1, 0.9);
+      }
+    if (v === 5) {
+      G.rect(16, 1, 1, 31, -2);
+      G.rect(17, 2, 1, 29, 0.8);
+    }
+    for (const x of [4, 26])
+      for (const y of [4, 26]) {
+        G.rect(x, y, 2, 2, 1.7);
+        G.set(x + 1, y + 1, -1.2);
+        G.set(x, y + 2, -1.4);
+        G.set(x + 1, y + 2, -1.4);
+      }
+    G.specks(7, -0.6);
+  },
+  royal(G, v) {
+    G.stone(0, 0, 32, 32, 0, -2.2, 0.6);
+    const d = v === 5 || v === 1;
+    for (let y = 2; y < 31; y++)
+      for (let x = 2; x < 31; x++) {
+        const q = (x + y + v * 5) % 32;
+        if (q > 20 && q < 25) G.add(x, y, 0.32);
+        const m = Math.abs(x - 15.5) + Math.abs(y - 15.5);
+        if (d && m > 7 && m < 9) G.set(x, y, -1.2);
+        if (d && m <= 7) G.add(x, y, 0.75);
+      }
+    for (const [x, y] of [[3, 3], [28, 3], [3, 28], [28, 28]]) G.set(x, y, 1.3);
+  },
+  petal(G, v) {
+    G.stone(0, 0, 32, 32, 0, -2, 0.5);
+    for (let y = 2; y < 31; y++)
+      for (let x = 2; x < 31; x++) {
+        const a = Math.atan2(y - 15.5, x - 15.5),
+          d = Math.hypot(x - 15.5, y - 15.5),
+          p = 5 + 7 * Math.abs(Math.cos(a * 2));
+        if (v % 2 && d < p) G.add(x, y, d < p - 1.6 ? 0.55 : -1);
+        if (!(v % 2) && Math.abs(d - 13) < 0.7) G.add(x, y, -0.8);
+      }
+    G.specks(6, -0.5);
+  },
+  sand(G, v) {
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const w = (y + Math.round(1.6 * Math.sin((x / 32) * 6.283 + (y >> 3) * 1.7))) & 7;
+        if (w === 2) G.set(x, y, -0.95);
+        if (w === 3) G.set(x, y, 0.55);
+      }
+    G.specks(22, -0.6);
+    G.specks(10, 0.6);
+    if (v > 4) {
+      const x = G.ri(6, 22), y = G.ri(6, 22);
+      G.rect(x, y, 4, 2, 1.2);
+      G.rect(x, y + 2, 4, 1, -1.9);
+    }
+    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2], [31, 0], [30, 0], [0, 31], [0, 30]]) G.set(x, y, -1.9);
+  },
+  crag(G, v) {
+    // Broken rock: each pixel belongs to its nearest point, dark where two meet.
+    const P0 = [];
+    for (let k = 0; k < 5; k++) P0.push([G.ri(3, 28), G.ri(3, 28), G.r() * 1.2 - 0.6]);
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        let a = 99, b = 99, s = 0;
+        for (const [i, j, k] of P0) {
+          const d = Math.hypot(x - i, (y - j) * 1.15);
+          if (d < a) {
+            b = a;
+            a = d;
+            s = k;
+          } else if (d < b) b = d;
+        }
+        G.set(x, y, b - a < 1.1 ? -1.8 : b - a < 2.3 ? s + 0.5 : s);
+      }
+    for (let i = 0; i < 32; i++) {
+      G.set(i, 0, -1.9);
+      G.set(0, i, -1.9);
+    }
+    G.specks(8, -0.5);
+  },
+  skew(G, v) {
+    const o = [0, 10, 20, 6][v & 3];
+    G.stone(0, 0, 32, 32, 0, -2.2, 0.5);
+    for (let y = 1; y < 32; y++) {
+      const x = (o + ((v & 4 ? y : 32 - y) >> 1)) % 32;
+      G.set(x, y, -1.8);
+      G.set(x + 1, y, 0.7);
+      for (let i = x + 2; i < 32; i++) G.add(i, y, 0.45);
+    }
+  },
+  ice(G, v) {
+    G.stone(0, 0, 32, 32, 0, -1.8, 0.8);
+    for (let k = 0; k < 2 + (v & 1); k++) {
+      const x = G.ri(6, 26), y = G.ri(4, 18), n = G.ri(4, 9);
+      for (let i = 0; i < n; i++) {
+        G.set(x - i, y + i, 1.5);
+        if (i > 1) G.set(x - i + 2, y + i, 0.8);
+      }
+    }
+    if (v > 5) G.crack(G.ri(8, 22), 3, 16, 0.5, 0.9, -1.7);
+  }
+};
+// Wall faces fill rows y0 to 31 (the side you see above a floor). The same stones, flat and dark, make the top.
+const WALLS = {
+  brick(G, y0, v) {
+    for (let y = y0, r = 0; y < 32; y += 7, r++) {
+      const h = Math.min(7, 32 - y);
+      for (let x = r & 1 ? -8 : 0; x < 32; x += 16) G.stone(x, y, 16, h, G.r() * 1.3 - 0.65, -2.6, 0.7);
+    }
+    G.specks(6, -0.6);
+  },
+  block(G, y0, v) {
+    const h = 32 - y0 > 24 ? 16 : (32 - y0) >> 1;
+    for (let y = y0, r = 0; y < 32; y += h, r++)
+      if (r & 1) {
+        G.stone(-14, y, 30, h, G.r() - 0.5, -2.6, 0.8);
+        G.stone(16, y, 30, h, G.r() - 0.5, -2.6, 0.8);
+      } else G.stone(0, y, 32, h, G.r() - 0.5, -2.6, 0.8);
+    G.specks(6, -0.6);
+  },
+  rock(G, y0, v) {
+    const P0 = [];
+    for (let k = 0; k < 7; k++) P0.push([G.ri(0, 31), G.ri(y0, 31), G.r() * 1.6 - 0.8]);
+    for (let y = y0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        let a = 99, b = 99, s = 0, jy = 0;
+        for (const [i, j, k] of P0) {
+          const d = Math.hypot(x - i, (y - j) * 1.3);
+          if (d < a) {
+            b = a;
+            a = d;
+            s = k;
+            jy = j;
+          } else if (d < b) b = d;
+        }
+        G.set(x, y, b - a < 1.2 ? -2.3 : s + (y < jy - 1 ? 0.6 : y > jy + 2 ? -0.7 : 0));
+      }
+  },
+  panel(G, y0, v) {
+    G.rect(0, y0, 32, 32 - y0, 0);
+    for (let y = y0; y < 32; y++) {
+      for (const [x, k] of [[0, -2.4], [1, 1.3], [2, 0.9], [3, 0.5], [4, 0], [5, -0.6], [6, -2]]) G.set(x, y, k);
+      for (const x of [7, 31]) G.set(x, y, -0.5);
+    }
+    if (32 - y0 < 25) {
+      for (let x = 10; x < 29; x++) {
+        G.set(x, y0 + 5, -1.7);
+        G.set(x, 28, 0.9);
+      }
+      for (let y = y0 + 5; y < 29; y++) {
+        G.set(10, y, -1.7);
+        G.set(28, y, 0.9);
+      }
+      G.rect(0, y0 + 1, 32, 1, 1);
+      G.rect(0, 30, 32, 2, -1.2);
+    }
+  },
+  crystal(G, y0, v) {
+    for (let y = y0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const w = (x * 2 + y + v * 7) % 23,
+          z = (x * 2 - y + 64 + v * 3) % 29;
+        G.set(x, y, w === 0 || z === 0 ? -2 : w === 1 ? 1.6 : w < 9 ? 0.6 : z < 12 ? -0.6 : 0);
+      }
+  }
+};
+const FACE = 11; // the row where a wall's face starts; its top is above
+// Colours of one painted tile. p0, p1: the palette's dark and bright ends. b0: how bright "0 steps" is.
+function texCanvas(G, paint) {
+  const c = document.createElement('canvas');
+  c.width = c.height = TX;
+  const x = c.getContext('2d'),
+    d = x.createImageData(TX, TX);
+  for (let i = 0; i < TX * TX; i++) {
+    const q = paint(G.t[i], G.c[i], i % TX, (i / TX) | 0);
+    d.data[i * 4] = q[0];
+    d.data[i * 4 + 1] = q[1];
+    d.data[i * 4 + 2] = q[2];
+    d.data[i * 4 + 3] = 255;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const texCache = {};
+// Floor. fs: the floor style (carpet, marble, ice, ...); m: which sides (1 up, 2 right, 4 down, 8 left) end the
+// style, for borders; sh: walls casting shade (1 above, 2 left, 4 right). lit false = remembered, out of sight.
+function floorTex(bi, v, fs, par, m, sh, lit) {
+  const key = `f${bi},${v},${fs},${par},${m},${sh},${+lit}`;
+  if (texCache[key]) return texCache[key];
+  const pal = PALS[bi],
+    S = TEXS[bi],
+    G = texNew(bi * 977 + v * 131 + fs * 17);
+  const side = (k, f) => {
+    for (let i = 0; i < 32; i++) {
+      if (m & 1) f(i, k);
+      if (m & 4) f(i, 31 - k);
+      if (m & 8) f(k, i);
+      if (m & 2) f(31 - k, i);
+    }
+  };
+  if (fs === 1) {
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const d = Math.abs(((x + 16) % 32) - 15.5) + Math.abs(((y + 16) % 32) - 15.5);
+        G.col(x, y, d < 5 ? TC.redL : d > 9 && d < 11 ? TC.redL : (x + y) & 1 && y & 1 ? TC.redD : TC.red);
+      }
+    side(0, (x, y) => G.col(x, y, TC.redD));
+    side(1, (x, y) => G.col(x, y, TC.redD));
+    side(2, (x, y) => G.col(x, y, TC.gold));
+    side(3, (x, y) => G.col(x, y, (x + y) & 1 ? TC.gold : TC.goldD));
+  } else if (fs === 2) {
+    G.stone(0, 0, 32, 32, par ? -1.9 : 1, par ? -3 : -1.2, 0.5);
+    for (let y = 3; y < 30; y++) {
+      const x = (v * 9 + y) % 40;
+      if (x > 2 && x < 30 && G.r() < 0.6) G.add(x, y, par ? 0.55 : -0.55);
+    }
+  } else if (fs === 3) {
+    FLOORS.dirt(G, v);
+    for (let k = 0; k < 9; k++) {
+      const x = G.ri(1, 29), y = G.ri(3, 29);
+      for (let i = 0; i < 6; i++) G.col(x + G.ri(-2, 2), y + G.ri(-1, 1), TC.mossD);
+      G.col(x, y - 1, TC.moss);
+      G.col(x + 1, y - 2, TC.mossL);
+      G.col(x - 1, y - 1, TC.moss);
+    }
+  } else if (fs === 4) {
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) G.stone(x * 16, y * 16, 16, 16, G.r() - 0.5, -2.2, 0.6);
+  } else if (fs === 5) {
+    FLOORS.flag(G, 0);
+    G.crect(4, 4, 24, 24, TC.ironD);
+    G.crect(5, 5, 22, 22, TC.iron);
+    G.crect(5, 5, 22, 1, TC.ironL);
+    G.crect(7, 7, 18, 18, TC.black);
+    for (let k = 0; k < 4; k++) {
+      G.crect(7, 9 + k * 4, 18, 2, TC.iron);
+      G.crect(7, 9 + k * 4, 18, 1, TC.ironL);
+    }
+  } else if (fs === 8) {
+    FLOORS.crag(G, v);
+    for (let i = 0; i < 1024; i++) {
+      const q = G.t[i];
+      G.c[i] = q < -1.5 ? (G.r() < 0.55 ? TC.ember : TC.crust) : q > 0.4 ? TC.crustL : TC.crust;
+    }
+  } else if (fs === 9) {
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const w = Math.sin((x / 32) * 6.283 + 1.4 * Math.sin((y / 32) * 6.283)) + Math.sin((y / 16) * 6.283 + v);
+        G.col(x, y, w > 0.9 ? TC.mudL : w < -0.9 ? TC.mudD : TC.mud);
+      }
+    for (let k = 0; k < 2; k++) {
+      const x = G.ri(5, 24), y = G.ri(5, 25);
+      for (const [i, j] of [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]]) G.col(x + i, y + j, TC.mudD);
+      G.col(x + 1, y + 1, TC.bone);
+    }
+    side(0, (x, y) => G.col(x, y, TC.mudD));
+  } else if (fs === 10) {
+    G.crect(0, 0, 32, 32, TC.ice);
+    for (let k = 0; k < 3; k++) {
+      const x = G.ri(8, 30), y = G.ri(1, 20), n = G.ri(5, 10);
+      for (let i = 0; i < n; i++) {
+        G.col(x - i, y + i, TC.iceL);
+        G.col(x - i + 1, y + i, TC.iceL);
+        G.col(x - i + 4, y + i, TC.iceD);
+      }
+    }
+    side(0, (x, y) => G.col(x, y, TC.iceL));
+    side(1, (x, y) => G.col(x, y, TC.iceD));
+  } else FLOORS[S.f](G, v);
+  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember'))) texAccent(G, S.a, 0);
+  if (fs === 11) {
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < 32; i++) {
+        const y = 6 + k * 10 + Math.round(3.4 * Math.sin((i / 32) * 6.283 * 1.0 + k * 2.1));
+        G.col(i, y + 1, TC.thornD);
+        G.col(i, y, TC.thorn);
+        G.col(i, y - 1, TC.black);
+        G.col(i, y + 2, TC.black);
+      }
+    for (let k = 0; k < 3; k++)
+      for (let i = 3 + k * 2; i < 31; i += 9) {
+        const y = 6 + k * 10 + Math.round(3.4 * Math.sin((i / 32) * 6.283 + k * 2.1));
+        G.crect(i, y - 3, 2, 2, TC.thornR);
+        G.col(i, y - 4, TC.bone);
+        G.crect(i + 4, y + 2, 1, 3, TC.bone);
+      }
+  }
+  // Shade at the foot of a wall.
+  const dark = (x, y) => (sh & 1 ? [0.5, 0.56, 0.64, 0.74, 0.85, 0.93][y] || 1 : 1) * (sh & 2 ? [0.68, 0.8, 0.92][x] || 1 : 1) * (sh & 4 ? [0.78, 0.9][31 - x] || 1 : 1);
+  const mem = pal.mf,
+    b0 = bi === 12 ? 0.6 : 0.74; // the reddest floor is darker, so red warnings show on it
+  return (texCache[key] = texCanvas(G, (t, c, x, y) => {
+    const k = dark(x, y);
+    if (!lit) {
+      const q = c ? lerp3(mem, c, 0.24) : mem.map(q => q * (1.02 + t * 0.1));
+      return q.map(q => q * (0.4 + 0.6 * k));
+    }
+    return (c || lerp3(pal.fl[0], pal.fl[1], b0 + t * 0.085)).map(q => q * k);
+  }));
+}
+// Wall. m: sides that open on a known floor (1 up, 2 right, 4 down, 8 left); cr: a cracked wall.
+function wallTex(bi, v, m, cr, lit) {
+  const key = `w${bi},${v},${m},${+cr},${+lit}`;
+  if (texCache[key]) return texCache[key];
+  const pal = PALS[bi],
+    S = TEXS[bi],
+    G = texNew(bi * 613 + v * 97 + 5),
+    face = m & 4,
+    y0 = face ? FACE : 32;
+  const top = new Uint8Array(1024);
+  // The top: rough and quiet, so rooms read as light shapes.
+  G.blobs(3, -0.5, 3, 7);
+  G.specks(9, 0.5);
+  if (face) {
+    G.rect(0, y0, 32, 32 - y0, 0);
+    WALLS[S.w](G, y0, v);
+    if (S.a && v > 5) texAccent(G, S.a, y0);
+    if (S.a === 'moss')
+      for (let x = 0; x < 32; x++) {
+        const n = (Math.sin(x * 0.9 + v * 2) * 2 + Math.sin(x * 0.37 + v) * 2 + 1) | 0;
+        for (let j = 0; j < n; j++) G.col(x, y0 + j, j === n - 1 ? TC.mossD : TC.moss);
+      }
+    if (S.w === 'panel') for (let x = 0; x < 32; x++) G.col(x, y0 + 2, bi === 3 || bi === 13 ? TC.gold : null);
+    if (bi === 9) for (let x = 0; x < 32; x++) G.col(x, y0 + 1, x & 3 ? TC.gold : TC.goldL);
+    if (bi === 2 && !(v & 3))
+      for (const x of [3, 27]) {
+        G.crect(x, y0, 2, 32 - y0, TC.iron);
+        G.crect(x, y0, 1, 32 - y0, TC.ironL);
+      }
+    for (let x = 0; x < 32; x++) {
+      G.set(x, 31, -2.6);
+      G.c[31 * 32 + x] = null;
+    }
+  }
+  for (let i = 0; i < 1024; i++) top[i] = i < y0 * 32 ? 1 : 0;
+  // A light lip where the top ends.
+  const lip = (x, y, k) => {
+    if (y < y0) {
+      top[y * 32 + x] = k;
+      G.c[y * 32 + x] = null;
+    }
+  };
+  for (let i = 0; i < 32; i++) {
+    if (m & 1) (lip(i, 0, 3), lip(i, 1, 2));
+    if (m & 8) (lip(0, i, 3), lip(1, i, 2));
+    if (m & 2) (lip(31, i, 3), lip(30, i, 2));
+    if (face) (lip(i, y0 - 1, 2), lip(i, y0 - 2, 2));
+  }
+  if (cr) {
+    const pts = [[11, 1], [15, 9], [12, 16], [18, 24], [15, 31]],
+      br = [[15, 9], [23, 12], [27, 9]],
+      b2 = [[12, 16], [6, 21], [4, 27]];
+    for (const L of [pts, br, b2])
+      for (let k = 1; k < L.length; k++)
+        for (let q = 0; q <= 12; q++) {
+          const x = Math.round(L[k - 1][0] + ((L[k][0] - L[k - 1][0]) * q) / 12),
+            y = Math.round(L[k - 1][1] + ((L[k][1] - L[k - 1][1]) * q) / 12);
+          G.col(x, y, TC.black);
+          G.col(x + 1, y, TC.black);
+          if (L === pts) G.col(x - 1, y, TC.black);
+          if (G.on(x + 2, y) && !G.c[y * 32 + x + 2]) G.col(x + 2, y, lerp3(pal.wa[1], [255, 226, 180], 0.45));
+        }
+  }
+  return (texCache[key] = texCanvas(G, (t, c, x, y) => {
+    const k = top[y * 32 + x],
+      ft = face && y >= y0 ? (y === y0 ? 0.62 : y > 28 ? 0.86 : 1) : 1;
+    if (!lit) {
+      if (c) return lerp3(pal.mw, c, 0.26);
+      const e = k === 3 ? 0.62 : k === 2 ? 1.5 : k ? 0.92 + t * 0.05 : (1.12 + t * 0.12) * ft;
+      return pal.mw.map(q => q * e);
+    }
+    if (c) return c.map(q => q * ft);
+    const b = k === 3 ? 0.05 : k === 2 ? 1.02 : k ? 0.44 + t * 0.05 : 0.78 + t * 0.105;
+    return lerp3(pal.wa[0], pal.wa[1], b).map(q => q * ft);
+  }));
+}
+// Lava and water: four frames that flow into each other. par: 2x2 tiles make one pattern. m: sides with a shore.
+const LAVA = ['#8a2a14', '#b93c18', '#e2641e', '#f79a34', '#ffd56a'].map(hexc),
+  WATER = ['#173c5c', '#1f5377', '#2d6f97', '#4b9abd', '#c9efff'].map(hexc);
+function poolTex(bi, lava, par, m, k, lit) {
+  const key = `p${bi},${+lava},${par},${m},${k},${+lit}`;
+  if (texCache[key]) return texCache[key];
+  const G = texNew(par),
+    R = lava ? LAVA : WATER,
+    pal = PALS[bi],
+    w = Math.PI / 32,
+    ph = (k / 4) * Math.PI * 2;
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const gx = x + (par & 1) * 32,
+        gy = y + (par >> 1) * 32,
+        X = gx * w,
+        Y = gy * w;
+      let n;
+      if (lava) {
+        // bright veins between slow dark swells
+        const q = Math.abs(
+          Math.sin(X * 2 + 1.7 * Math.sin(Y * 3 + ph)) + Math.sin(Y * 4 + 1.9 * Math.sin(X * 2 - ph) + 1) + 0.6 * Math.sin(X * 5 - Y * 3 + 2)
+        );
+        n = q < 0.1 ? 4 : q < 0.32 ? 3 : q < 0.95 ? 2 : q < 1.7 ? 1 : 0;
+      } else {
+        const q = Math.sin(Y * 6 + 1.2 * Math.sin(X * 2 + ph)) + 0.8 * Math.sin(X * 3 - Y * 2 + ph);
+        n = q > 1.62 ? 4 : q > 1.05 ? 3 : q > 0 ? 2 : q > -1.1 ? 1 : 0;
+      }
+      G.col(x, y, R[n]);
+    }
+  const edge = [
+    [1, (i, j) => [i, j]],
+    [4, (i, j) => [i, 31 - j]],
+    [8, (i, j) => [j, i]],
+    [2, (i, j) => [31 - j, i]]
+  ];
+  for (const [b, f] of edge)
+    if (m & b)
+      for (let i = 0; i < 32; i++) {
+        const d = b === 1 ? 5 : 2;
+        for (let j = 0; j < d; j++) G.col(...f(i, j), b === 1 ? pal.fa[0].map(q => q * (1.3 - j * 0.12)) : pal.fa[0]);
+        const o = (i * 7 + par * 5) % 11 < 4 ? 1 : 0;
+        for (let j = d; j <= d + o; j++) G.col(...f(i, j), lava ? LAVA[4] : WATER[4]);
+      }
+  return (texCache[key] = texCanvas(G, (t, c) => (lit ? c : lerp3(pal.mf, c, lava ? 0.42 : 0.4))));
+}
+function stairTex(bi, lit) {
+  const key = `s${bi},${+lit}`;
+  if (texCache[key]) return texCache[key];
+  const G = texNew(3),
+    pal = PALS[bi];
+  FLOORS.flag(G, 0);
+  G.rect(3, 3, 26, 26, 2.6);
+  G.rect(4, 28, 25, 1, -1);
+  G.crect(5, 5, 22, 22, TC.black);
+  // Steps going down, each lower, darker and further in.
+  for (let k = 0; k < 5; k++) {
+    const q = 1.15 - k * 0.21,
+      y = 23 - k * 4;
+    G.crect(5 + k, y, 22 - 2 * k, 3, lerp3(pal.wa[0], pal.wa[1], q).map(z => z * (1 - k * 0.12)));
+    G.crect(5 + k, y, 22 - 2 * k, 1, lerp3(pal.wa[0], pal.wa[1], q + 0.35).map(z => Math.min(255, z * (1 - k * 0.12))));
+  }
+  return (texCache[key] = texCanvas(G, (t, c) =>
+    lit ? c || lerp3(pal.fl[0], pal.fl[1], 0.74 + t * 0.085) : c ? lerp3(pal.mf, c, 0.42) : pal.mf.map(q => q * (1.02 + t * 0.1))
+  ));
+}
+function barsTex(bi, v, sh, lit) {
+  const key = `b${bi},${v},${sh},${+lit}`;
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas');
+  c.width = c.height = TX;
+  const x = c.getContext('2d'),
+    f = (k, ...a) => {
+      const q = lit ? TC[k] : lerp3(PALS[bi].mf, TC[k], 0.4);
+      x.fillStyle = `rgb(${q.map(Math.round)})`;
+      x.fillRect(...a);
+    };
+  x.drawImage(floorTex(bi, v, 0, 0, 0, sh, lit), 0, 0);
+  for (const y of [5, 24]) f('black', 0, y - 1, 32, 5);
+  for (let k = 0; k < 4; k++) {
+    f('black', 2 + k * 8, 0, 5, 32);
+    f('iron', 3 + k * 8, 0, 3, 32);
+    f('ironL', 3 + k * 8, 0, 1, 32);
+  }
+  for (const y of [5, 24]) {
+    f('iron', 0, y, 32, 3);
+    f('ironL', 0, y, 32, 1);
+  }
+  return (texCache[key] = c);
+}
+// Which picture tile (x, y) shows.
+const isKnownOpen = (x, y) => inb(x, y) && seen[I(x, y)] && !solid(I(x, y));
+function tileTex(x, y, bi, t, lit) {
+  const i = I(x, y),
+    tt = tiles[i],
+    v = (noise[i] * 8) | 0;
+  if (tt === 0 || tt === 5) {
+    const m = isKnownOpen(x, y - 1) | (isKnownOpen(x + 1, y) << 1) | (isKnownOpen(x, y + 1) << 2) | (isKnownOpen(x - 1, y) << 3);
+    return wallTex(bi, v & 3 | (v & 4), m, tt === 5 && lit, lit);
+  }
+  const wl = (a, b) => (inb(a, b) ? tiles[I(a, b)] === 0 || tiles[I(a, b)] === 5 : true),
+    df = f => +f(x, y - 1) | (+f(x + 1, y) << 1) | (+f(x, y + 1) << 2) | (+f(x - 1, y) << 3);
+  if (tt === 3 || tt === 4)
+    return poolTex(
+      bi, tt === 3, (x & 1) | ((y & 1) << 1), df((a, b) => !inb(a, b) || tiles[I(a, b)] !== tt),
+      reduced || !lit ? 0 : ((t / (tt === 3 ? 320 : 420)) | 0) % 4, lit
+    );
+  const sh = +wl(x, y - 1) | (+wl(x - 1, y) << 1) | (+wl(x + 1, y) << 2);
+  if (tt === 2) return stairTex(bi, lit);
+  if (tt === 6) return barsTex(bi, v, sh, lit);
+  let fs = fstyle[i];
+  if (fs === 6 || fs === 7) fs = 0;
+  const m = fs === 1 || fs === 9 || fs === 10 ? df((a, b) => !inb(a, b) || fstyle[I(a, b)] !== fs) : 0;
+  return floorTex(bi, fs === 1 ? 0 : v, fs, fs === 2 ? (x + y) & 1 : 0, m, sh, lit);
+}
+// A tile enlarged once to its size on screen: copying it one to one is much quicker than scaling it every frame.
+let sizeFor = '',
+  sizeMap = new Map();
+function sized(c, w, h) {
+  const k = w * 4096 + h;
+  let m = sizeMap.get(c);
+  if (!m) sizeMap.set(c, (m = {}));
+  if (m[k]) return m[k];
+  const d = (m[k] = document.createElement('canvas'));
+  d.width = w;
+  d.height = h;
+  const x = d.getContext('2d', { alpha: false });
+  x.imageSmoothingEnabled = false;
+  x.drawImage(c, 0, 0, w, h);
+  return d;
+}
+// Everything under the figures: the tiles in sight, the lantern's light over them, then the remembered ones.
+function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
+  // Zooming or reaching a new area starts the enlarged copies afresh.
+  if (sizeFor !== `${TS},${DPR},${bi}`) {
+    sizeFor = `${TS},${DPR},${bi}`;
+    sizeMap = new Map();
+  }
+  const px = k => Math.round(k * DPR) / DPR;
+  const put = (x, y, lit) => {
+    const a = px(ox + x * TS),
+      b = px(oy + y * TS);
+    const w = px(ox + (x + 1) * TS) - a,
+      h = px(oy + (y + 1) * TS) - b;
+    cx.drawImage(sized(tileTex(x, y, bi, t, lit), Math.round(w * DPR), Math.round(h * DPR)), a, b, w, h);
+  };
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const i = I(x, y);
+      if (!seen[i] || !vis[i]) continue;
+      put(x, y, true);
+      if (fstyle[i] === 5 && tiles[i] === 1) {
+        // A flame vent breathes.
+        cx.fillStyle = `rgba(255,${110 + (reduced ? 0 : 40 * Math.sin(t / 260 + x + y)) | 0},40,${reduced ? 0.4 : 0.38 + 0.14 * Math.sin(t / 260 + x + y)})`;
+        for (let k = 0; k < 4; k++) cx.fillRect(ox + x * TS + (TS * 8) / 32, oy + y * TS + (TS * (11 + k * 4)) / 32, TS / 2, TS / 16);
+      }
+    }
+  const c0 = ox + (P._dx + 0.5) * TS,
+    c1 = oy + (P._dy + 0.5) * TS,
+    [r, g, b] = hexc(pal.bg),
+    gr = cx.createRadialGradient(c0, c1, 0, c0, c1, lr * TS);
+  gr.addColorStop(0, `rgba(${r},${g},${b},0)`);
+  gr.addColorStop(0.2, `rgba(${r},${g},${b},.06)`);
+  gr.addColorStop(0.86, `rgba(${r},${g},${b},.46)`);
+  gr.addColorStop(1, `rgba(${r},${g},${b},.5)`);
+  cx.fillStyle = gr;
+  const far = (visP() + 3) * TS;
+  cx.fillRect(c0 - far, c1 - far, far * 2, far * 2);
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const i = I(x, y);
+      if (seen[i] && !vis[i]) put(x, y, false);
+      if (seen[i] && tiles[i] === 2) {
+        cx.strokeStyle = RUN.bossAlive ? 'rgba(229,65,79,.8)' : RUN.lair ? 'rgba(255,138,90,.8)' : vis[i] ? 'rgba(63,207,156,.8)' : 'rgba(63,207,156,.35)';
+        cx.lineWidth = Math.max(1, TS / 16);
+        cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
+      }
+    }
+}
+
+/* ---------- objects, decor, loot, merchants ---------- */
+const propImg = { ok: false };
+if (TILE_ART) {
+  const im = new Image();
+  im.onload = () => {
+    propImg.c = im;
+    propImg.ok = true;
+    for (const k in ICON_PROP) delete iconCache[k];
+  };
+  im.src = PROPS.src;
+}
+// Draws one; false if there is no picture (or it has not loaded), so the old sprite is drawn instead.
+// The floor line sits 0.1 tile above the tile's lower edge, like the figures'; flat ones fill their tile.
+const FLATP = { trap: 1, plate: 1, plateOn: 1 };
+function prop(name, px, py, t, flip, alpha, sc, lift) {
+  const A = PROPS.at[name];
+  if (!A || !propImg.ok) return false;
+  const k = A[0] + (A[1] > 1 && !reduced ? ((t / (name === 'merchant' || name === 'peddler' ? 260 : 150)) | 0) % A[1] : 0),
+    S = TS * 1.5 * (sc || 1),
+    fy = FLATP[name] || name.startsWith('rune') ? 0.955 : 0.9;
+  cx.save();
+  cx.globalAlpha = alpha;
+  cx.translate(px + TS / 2, py + TS * fy - (lift || 0));
+  if (flip) cx.scale(-1, 1);
+  cx.drawImage(propImg.c, (k % PROPS.cols) * 48, ((k / PROPS.cols) | 0) * 48, 48, 48, (-S * 22.5) / 48, (-S * 47) / 48, S, S);
+  cx.restore();
+  return true;
+}
+const PROP_TWIN = { bones: 'bones2', skull: 'skull2', mushroom: 'mushroom2', books: 'books2' };
+function decoProp(d, px, py, t, lit) {
+  const h = (d.x * 73 + d.y * 37) % 7;
+  return prop(
+    h & 1 && PROP_TWIN[d.k] ? PROP_TWIN[d.k] : d.k,
+    px + (((h % 3) - 1) * TS) / 16,
+    py - (((h >> 1) % 3) * TS) / 16,
+    lit ? t + h * 90 : 0,
+    (d.x * 7 + d.y) % 2 === 1,
+    lit ? 1 : 0.38
+  );
+}
+// The picture of a thing on the floor.
+const itemProp = o =>
+  o.k === 'fountain' && o.dry ? 'fountainDry' : (o.k === 'altar' || o.k === 'shrine') && o.used ? o.k + 'Used' : o.k;
+
 // ==== js/render/draw.js ====
 /* ---------- drawing ---------- */
 let zoom = clamp(+(LS.get('ld_zoom') || 0) | 0, -4, 5);
@@ -23806,7 +24611,8 @@ function draw(t, dt) {
     x1 = Math.min(MW - 1, Math.ceil((W - ox) / TS)),
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
-  for (let y = y0; y <= y1; y++)
+  if (TILE_ART) drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr);
+  else for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
       if (!seen[i]) continue;
@@ -23827,6 +24633,7 @@ function draw(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
+    if (TILE_ART && decoProp(d, px, py, t, vis[i])) continue;
     const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
       h = (d.x * 73 + d.y * 37) % 7,
       ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
@@ -23849,6 +24656,7 @@ function draw(t, dt) {
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
           a = vis[pi] ? 1 : 0.45;
+        if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
         cx.globalAlpha = a;
         cx.fillStyle = dn ? '#3a3440' : '#6b6474';
         cx.fillRect(px + TS * 0.12, py + TS * 0.12, TS * 0.76, TS * 0.76);
@@ -23893,6 +24701,10 @@ function draw(t, dt) {
           g3.addColorStop(1, 'rgba(255,209,102,0)');
           cx.fillStyle = g3;
           cx.fillRect(px - TS * 0.7, py - TS * 0.7, TS * 1.4, TS * 1.4);
+        }
+        if (TILE_ART && prop('rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''), px - TS / 2, py - TS / 2, t, false, vis[i] ? 1 : 0.4)) {
+          cx.globalAlpha = 1;
+          continue;
         }
         cx.fillStyle = 'rgba(20,14,24,.55)';
         cx.beginPath();
@@ -23958,11 +24770,13 @@ function draw(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
+    if (TILE_ART && prop('trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45)) continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
       if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
+      if (TILE_ART && prop('corpse', ox + c.x * TS, oy + c.y * TS, t, false, 0.9)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
   if (RUN.clouds && RUN.clouds.length) {
@@ -24069,7 +24883,9 @@ function draw(t, dt) {
       cx.stroke();
       cx.fillStyle = 'rgba(16,10,22,.6)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
-      spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
+      const ha = heroArt(o.cls);
+      if (ha) artSpr(ha, o.cls, 0, qx, py - TS * 0.04, o.x > 24, v ? 0.75 : 0.3, 0, 0.72);
+      else spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
       cx.fillStyle = v ? 'rgba(8,4,12,.28)' : 'rgba(8,4,12,.5)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
       cx.fillStyle = v ? '#9aa0ad' : '#555a66';
@@ -24118,6 +24934,20 @@ function draw(t, dt) {
         });
     }
     if (v) shadow(px, py, small ? 0.7 : 1);
+    if (
+      TILE_ART &&
+      prop(
+        itemProp(o),
+        px,
+        py,
+        v ? t + o.x * 70 : 0,
+        o.k === 'merchant' || o.k === 'peddler' ? P.x < o.x : false,
+        v ? 1 : 0.42,
+        1,
+        small && o.k !== 'chest' && o.k !== 'lockchest' ? TS * 0.06 - bob : 0
+      )
+    )
+      continue;
     spr(
       name,
       px,
@@ -24141,6 +24971,7 @@ function draw(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS / 2, py - TS / 2, TS * 2, TS * 2);
     }
+    if (TILE_ART && prop('petbones', px, py, t, false, v ? 1 : 0.45)) continue;
     spr('petbones', px, py, false, v ? 1 : 0.45, 0, 0.9);
   }
   if (RUN.rally && P.cls === 'necro' && seen[I(RUN.rally.x, RUN.rally.y)]) {
@@ -24177,7 +25008,11 @@ function draw(t, dt) {
     }
     cx.stroke();
   }
-  if (RUN.bait && seen[I(RUN.bait.x, RUN.bait.y)])
+  if (
+    RUN.bait &&
+    seen[I(RUN.bait.x, RUN.bait.y)] &&
+    !(TILE_ART && prop('meat', ox + RUN.bait.x * TS, oy + RUN.bait.y * TS, t, false, vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45))
+  )
     spr(
       'meat',
       ox + RUN.bait.x * TS,
@@ -24923,7 +25758,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '15897c15bf';
+const BUILDID = 'fe129fcbde';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
