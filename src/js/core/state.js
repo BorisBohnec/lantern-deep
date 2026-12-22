@@ -8,10 +8,7 @@ let META,
   abandonArm = false,
   shopObj = null,
   altarObj = null;
-let walkPath = null,
-  walkTimer = 0,
-  walkSeen = 0,
-  hoverT = null;
+let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
@@ -166,6 +163,7 @@ function defP() {
 }
 function atkP() {
   let a = P.atk + P.weapon;
+  if (P.mail) a += P.mail.atk;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
   if (hasR('dragon')) a += 5;
@@ -328,7 +326,6 @@ const perkFull = p => perkD(p) + (p.x ? ' ' + p.x : '');
 const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');
-const visibleCount = () => RUN.mons.filter(m => vis[I(m.x, m.y)]).length;
 // Relics of one tier that can still drop: unlocked, and fewer copies than the cap.
 const relicPool = t =>
   RELICS.filter(

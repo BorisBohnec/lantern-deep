@@ -63,9 +63,9 @@ const CLASSES = {
     crit: 0.05,
     dodge: 0.05,
     vis: 6,
-    abs: ['raise', 'merge'],
+    abs: ['raise', 'dmark'],
     sig: 'raise',
-    flex: ['merge', 'deton', 'dmark'],
+    flex: ['dmark', 'deton', 'bonearm'],
     sp: 6,
     pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
     pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
@@ -152,12 +152,14 @@ const ABIL = {
     r: 5,
     ch: 1
   },
-  merge: {
-    n: 'Bone merge',
-    d: 'Fuse 2 or more thralls into one fully healed bone giant.',
-    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first.",
-    cd: 5,
-    tg: 'none'
+  // Bone armour (9.5): the numbers are in mailOf (world/companions.js).
+  bonearm: {
+    n: 'Bone armour',
+    d: 'Wear one of your undead within 7: its bones block damage equal to half its health, and you gain a third of its attack.',
+    x: 'Each up to half your own. It lasts until it breaks; a new one replaces it. Poison, burning and lava go through.',
+    cd: 8,
+    tg: 'ally',
+    r: 7
   },
   item_bomb: { n: 'Fire bomb', d: '', cd: 0, tg: 'area', r: 4, ar: 1 },
   item_knives: { n: 'Throwing knives', d: '', cd: 0, tg: 'foe', r: 5 },
@@ -256,7 +258,7 @@ const ABIL = {
   deton: {
     n: 'Detonate',
     d: 'Burst one of your undead within 7: everything next to it takes 0.8x its max health + spell power.',
-    x: 'Hurts you and your other undead too. Bone giants burst wider.',
+    x: 'Hurts you and your other undead too.',
     cd: 3,
     tg: 'ally',
     r: 7
@@ -371,15 +373,15 @@ const SUBS = {
       id: 'horde',
       n: 'Horde',
       tag: 'Swarm',
-      d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
-      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.'
+      d: 'Command up to 8 thralls, and each Raise dead raises 2 corpses, 25% weaker.',
+      x: 'You keep the thralls you have at full strength. The second corpse is the closest one within 5 of you, for the same charge.'
     },
     {
       id: 'champion',
       n: 'Bone champion',
-      tag: 'One giant',
-      d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Bone fury: a short burst of damage.'
+      tag: 'One leader',
+      d: 'Your strongest thrall becomes a champion at 2x strength, with 2 thralls beside it.',
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. It grows as you level. When it falls, the next corpse you raise becomes your champion.'
     }
   ],
   tamer: [
@@ -461,21 +463,15 @@ const SUBAB = {
   },
   horde: {
     raise: {
-      d: 'Command 8 thralls instead of 4, each at 0.75x strength; they crumble after 150 turns. 1 charge.',
-      x: 'Free when you have no charges and no thralls.'
+      d: 'Raise a corpse within 5, and the closest other one too, as thralls at 0.75x strength. Command up to 8. 1 charge.',
+      x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: "Raise one champion at 2.5x the corpse's strength; it grows as you level. 1 charge.",
-      x: 'A new champion replaces the old one.'
-    },
-    merge: {
-      n: 'Bone fury',
-      d: 'Your champion deals 1.5x damage for 3 turns.',
-      x: 'Works at any distance.',
-      cd: 8
+      d: "Raise a champion at 2x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
+      x: 'To replace your champion, aim at it to release it, then raise another corpse. Aim at an empty tile to send your undead to guard it, or at yourself to call them back.'
     }
   },
   pack: {
@@ -677,7 +673,7 @@ const needSub = f =>
     RUN.mode !== 'custom' &&
     RUN.mode !== 'arena'
   );
-const thrallCap = () => (P.sub === 'champion' ? 1 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
+const thrallCap = () => (P.sub === 'champion' ? 3 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
 const petCap = () => (P.sub === 'pack' ? 3 : 1);
 const packMul = () => {
   const n = RUN && RUN.allies ? RUN.allies.filter(a => a.pet && !a.dead).length : 1,
@@ -994,7 +990,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'horde',
     n: 'Legion',
-    d: 'Command up to 10 thralls; they last 250 turns.',
+    d: 'Command up to 10 thralls, and new ones are only 10% weaker.',
     max: 1
   },
   {
@@ -1023,14 +1019,11 @@ const PERKS = [
     }
   },
   {
-    id: 'colossus',
+    id: 'splinter',
     cls: 'necro',
-    ab: 'merge',
-    n: 'Colossus',
-    d: 'Bone giants get +30% health and attack and mend 3 per kill.',
-    dsub: {
-      champion: 'Bone fury also makes your champion take 30% less damage.'
-    },
+    ab: 'bonearm',
+    n: 'Splintering bones',
+    d: 'Bone armour blocks 50% more. When it breaks, it deals your spell power to every foe around you.',
     max: 1
   },
   {

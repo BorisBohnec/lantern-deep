@@ -276,7 +276,7 @@ function rollGear() {
   o.push({ k: 'collar', n: 'a sturdy collar' });
   return shuffle(o).slice(0, 2);
 }
-const canShare = a => !!a && !a.dead && (a.pet || a.big);
+const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
 const tameMax = () => (P && P.perks && P.perks.whisper ? 4 : 3);
@@ -376,6 +376,8 @@ function petReturn() {
     log(`Your ${petN(a)} limps back to your side.`, 'good');
   }
 }
+// Champion strength against an ordinary thrall (2.5 before 9.5). Its growth per level was halved then too.
+const CHAMP = 2;
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
@@ -389,20 +391,23 @@ function makeChamp(o, b) {
 }
 function champGrow(a) {
   const lv = Math.max(0, lvE() - a.cb.lvl),
-    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv)),
-    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv))),
+    mhp = Math.round(a.cb.mhp * (1 + 0.05 * lv)),
+    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.035 * lv))),
     g = mhp - (a.mhp || 0);
   a.mhp = mhp;
   a.atk = atk;
   a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-// Bone fury (9.2): +50% champion damage for 3 turns; Colossus also cuts the damage it takes by 30%.
-const FURY_T = 3;
-const furyOn = a => !!(a.champ && a.fury >= RUN.turn);
-const furyDmg = a => (furyOn(a) ? 1.5 : 1);
-const furyTake = (a, d) => (furyOn(a) && P.perks.colossus ? Math.max(1, Math.round(d * 0.7)) : d);
-const hordeLife = () => (P.perks.legion ? 250 : TUNE('hordeT') || 150);
+// Bone armour (9.5): wearing undead a gives { hp: damage it blocks, atk: attack it adds }. Both come from what
+// the thrall has left and are capped by the hero, so a champion is not a second health bar.
+function mailOf(a) {
+  const k = P.perks.splinter ? 1.5 : 1;
+  return {
+    hp: Math.max(1, Math.round(Math.min(a.hp / 2, P.mhp / 2) * k)),
+    atk: Math.max(1, Math.round(Math.min(a.atk / 3, (P.atk + P.weapon) / 2)))
+  };
+}
 function riseThrall(c, k) {
   const st = thrallStats(c);
   k = k || 1;
@@ -421,13 +426,13 @@ function riseThrall(c, k) {
     _dy: c.y
   };
   if (P.sub === 'horde') {
-    const w = TUNE('hordeW') || 0.75;
+    const w = P.perks.legion ? 0.9 : TUNE('hordeW') || 0.75;
     o.mhp = o.hp = Math.max(3, Math.round(o.mhp * w));
     o.atk = Math.max(1, Math.round(o.atk * w));
-    o.exp = RUN.turn + hordeLife();
   }
-  if (P.sub === 'champion')
-    makeChamp(o, { mhp: Math.round(o.mhp * 2.5), atk: Math.round(o.atk * 2.5), def: o.def + 1 });
+  // One champion at a time; the thralls raised beside it are ordinary.
+  if (P.sub === 'champion' && !RUN.allies.some(a => !a.dead && a.champ))
+    makeChamp(o, { mhp: Math.round(o.mhp * CHAMP), atk: Math.round(o.atk * CHAMP), def: o.def + 1 });
   RUN.allies.push(o);
   return o;
 }
@@ -456,7 +461,7 @@ function champShoot(a, tgt, bd) {
   const hit = (m, k) => {
     const d = Math.max(
       1,
-      Math.round(roll(a.atk) * k * dmarkMul(m) * furyDmg(a)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
     dmgFrom = a;
     damageMon(m, d, false, 'ally');

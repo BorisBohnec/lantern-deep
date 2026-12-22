@@ -121,6 +121,7 @@ function rageHurt() {
 }
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
+  if (kind !== 'dot' || P.hp - d <= P.mhp * 0.35) hitStopsWalk();
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
   if (real) P.fightT = RUN.turn;
@@ -169,6 +170,21 @@ function hurtP(d, src, kind) {
       return;
     }
   }
+  // Bone armour takes the hit first; what it cannot hold goes through.
+  if (P.mail && kind !== 'dot' && d > 0) {
+    const bl = Math.min(d, P.mail.hp);
+    d -= bl;
+    P.mail.hp -= bl;
+    addBurst(P.x, P.y, '#d8e4ff', 6);
+    addFloat(P.x, P.y - 0.4, `bone ${bl}`, '#d8e4ff');
+    if (P.mail.hp <= 0) mailBreak();
+    if (!RUN.active) return;
+    if (d <= 0) {
+      snd('block');
+      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
+      return;
+    }
+  }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
   if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
@@ -194,7 +210,6 @@ function hurtP(d, src, kind) {
     log('Second wind! You catch your breath.', 'good');
   }
   shake(d >= 6 ? 8 : 4);
-  if (walkPath) cancelWalk();
   if (P.hp <= 0) {
     if (P.perks.last && !P.lastUsed) {
       P.lastUsed = 1;
@@ -237,6 +252,19 @@ function hurtP(d, src, kind) {
     smokePuff();
     log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
   }
+}
+function mailBreak() {
+  P.mail = null;
+  addBurst(P.x, P.y, '#d8e4ff', 22);
+  ring(P.x, P.y, '#d8e4ff', 1.4, { w: 0.16, dur: 320 });
+  addFloat(P.x, P.y - 0.8, 'armour breaks', '#d8e4ff');
+  log(
+    `Your bone armour breaks${P.perks.splinter ? ' and showers the foes around you with splinters' : ''}.`,
+    'info'
+  );
+  if (P.perks.splinter)
+    for (const m of RUN.mons.slice())
+      if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) damageMon(m, spP(), false, 'blast');
 }
 function smokePuff() {
   for (let i = 0; i < 26; i++) {
@@ -865,6 +893,7 @@ function hitP(m) {
   monSnd(m, 'atk');
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge', m.x, m.y);
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     addGuard(raw);
@@ -1007,6 +1036,7 @@ function shootP(m, kind) {
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge');
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');

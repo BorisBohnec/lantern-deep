@@ -2476,10 +2476,14 @@ button:hover:not(:disabled) {
   color: #1b1320;
   font-weight: 600;
 }
-#setBtn {
+#setBtn,
+#fullBtn {
   padding: 4px 10px;
   display: inline-grid;
   place-items: center;
+}
+#fullBtn[hidden] {
+  display: none;
 }
 /* camp: compact hero cards; the selected hero's details sit in one panel below */
 .classes {

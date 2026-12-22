@@ -550,7 +550,6 @@ function act(dx, dy) {
       }
     }
     if (k) {
-      if (!(walkPath && walkPath.ice)) cancelWalk();
       if (!RUN.iceTold) {
         RUN.iceTold = 1;
         log('You slide across the ice until something stops you.', 'info');
@@ -596,7 +595,6 @@ function springTrap(t) {
   t.seen = 1;
   t.cd = RUN.turn + 2;
   cancelWalk();
-  if (typeof stopHold === 'function') stopHold();
   let d = 3 + Math.floor(RUN.floor * 0.8);
   if (P.perks.sure) d = Math.ceil(d / 2);
   snd('trap', t.x, t.y, { now: 1 });

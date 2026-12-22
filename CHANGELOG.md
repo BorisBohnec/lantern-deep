@@ -2,6 +2,23 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.6: Sure Steps
+
+- **Everyone walks at the same speed**: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.
+- **Smooth steps**: your hero and the camera glide from tile to tile without stopping in between, for every player.
+- **Hold a key to run**. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.
+- **You stop by yourself** when a new monster comes into view, one wakes up or reaches you, you are attacked, or the next tile is marked, trapped, lava or thorns. Press again to go on. Holding a key never attacks what walks into your way.
+- **Mashing an attack no longer carries you forward** into the tile of the monster you just killed.
+- **Clicking the map works as well as WASD**: same speed, it starts on the press, goes around monsters, keeps going past ones you already know about, and you can click into the dark to explore that way. Hold the button to keep walking toward the cursor.
+- **Fullscreen**: a button in the top bar and a switch in Settings.
+
+## Version 9.5: Bone Armour
+
+- **Bone merge and bone giants are gone.** **Death mark** is now the Necromancer's first E ability, open from the start.
+- New **Bone armour**: wear one of your undead. It blocks damage equal to half its health and gives you a third of its attack, each up to half your own, until it breaks. Defeat the Forge Tyrant as the Necromancer to unlock it.
+- **Horde**: thralls no longer crumble, and each Raise dead raises 2 corpses for 1 charge. You still command 8 at 75% strength. Raise dead is no longer free when you run out. Legion makes new thralls only 10% weaker.
+- **Bone champion**: 2 ordinary thralls now fight beside your champion. The champion itself has 2x strength instead of 2.5x, and grows half as fast as you level.
+
 ## Version 9.4: Thin Ice
 
 - **Frost step fully freezes each monster once**: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.

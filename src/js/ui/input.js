@@ -13,6 +13,27 @@ const KEYS = {
   h: [-1, 0],
   l: [1, 0]
 };
+const WAIT = [0, 0];
+// The direction each key that is down stands for, by physical key.
+const keyDown = {};
+window.addEventListener('keyup', e => {
+  const d = keyDown[e.code];
+  delete keyDown[e.code];
+  // Another key for the same direction may still be down.
+  if (d && !Object.values(keyDown).includes(d)) releaseDir(d);
+});
+window.addEventListener('blur', () => {
+  for (const k in keyDown) delete keyDown[k];
+  cancelWalk();
+});
+// A step still waiting for the one before it goes first when another key is pressed.
+function flushStep() {
+  if (!go || !go.fresh) return;
+  paceAt = 0;
+  shy = null;
+  go.held = [];
+  goSoon();
+}
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -111,21 +132,25 @@ window.addEventListener('keydown', e => {
     }
     return;
   }
+  // Held keys walk at the game's own pace (player/walk.js), never at the keyboard's repeat rate.
   if (KEYS[key]) {
     e.preventDefault();
-    cancelWalk();
-    if (e.repeat && monAt(P.x + KEYS[key][0], P.y + KEYS[key][1])) return;
-    act(...KEYS[key]);
+    if (e.repeat) return;
+    keyDown[e.code] = KEYS[key];
+    pressDir(KEYS[key]);
     return;
   }
   if (key === ' ' || key === 'Enter' || key === '.' || key === '>') {
     if (document.activeElement && document.activeElement.tagName === 'BUTTON' && key !== ' ' && key !== '.')
       return;
     e.preventDefault();
-    cancelWalk();
-    waitOrDescend();
+    if (e.repeat) return;
+    keyDown[e.code] = WAIT;
+    pressDir(WAIT);
     return;
   }
+  if (e.repeat && !/^[-+=_]$/.test(key)) return;
+  flushStep();
   if (key === 'q' || key === 'f') {
     e.preventDefault();
     useAbility(0);
@@ -168,80 +193,52 @@ function tileAt(e) {
 }
 let tapT = 0;
 const coarse = matchMedia('(pointer:coarse)');
-let holdT = 0,
-  holding = false,
-  holdUsed = false,
-  holdTgt = null,
-  holdSeen = 0;
-function stopHold() {
-  clearTimeout(holdT);
-  holdT = 0;
-  holding = false;
-  holdTgt = null;
+// The tile under the mouse once the view has settled on the hero, so walking on does not shift it.
+function mouseTile() {
+  const r = stage.getBoundingClientRect(),
+    [ox, oy] = viewAt(P.x, P.y, stage.clientWidth, stage.clientHeight);
+  return {
+    x: Math.floor((mouse.x - r.left - ox) / TS),
+    y: Math.floor((mouse.y - r.top - oy) / TS)
+  };
 }
-function holdStep() {
-  holdT = 0;
-  if (!holding) return;
-  if (!RUN || !RUN.active || modal || P.dead || aim) {
-    stopHold();
-    return;
-  }
-  const t = hoverT || holdTgt;
-  if (t) holdTgt = t;
-  if (t && !(t.x === P.x && t.y === P.y)) {
-    const tm = monAt(t.x, t.y);
-    let dir = null;
-    if (man(t, P) === 1) dir = [t.x - P.x, t.y - P.y];
-    else if (seen[I(t.x, t.y)]) {
-      const pth = pathTo(t.x, t.y);
-      if (pth && pth.length) dir = pth[0];
-    }
-    if (dir) {
-      const m = monAt(P.x + dir[0], P.y + dir[1]);
-      if (m && m !== tm) {
-        stopHold();
-        return;
-      }
-      const vc = visibleCount();
-      act(dir[0], dir[1]);
-      if (!RUN.active || P.dead) {
-        stopHold();
-        return;
-      }
-      if (!tm && visibleCount() > Math.max(vc, holdSeen) && RUN.mons.some(q => q.awake && vis[I(q.x, q.y)])) {
-        holdSeen = visibleCount();
-        holdT = setTimeout(holdStep, 420);
-        return;
-      }
-      holdSeen = visibleCount();
-    }
-  }
-  holdT = setTimeout(holdStep, holdMs());
-}
+// The mouse walks on the press, like a key. Let go soon and it walks all the way there; keep holding
+// and it follows the cursor until you let go.
+const HOLD_MS = 260;
+let clickDone = false;
 stage.addEventListener('pointerdown', e => {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || !RUN || !RUN.active || modal || P.dead || aim) return;
+  clickDone = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !canWalk()) return;
+  if (e.target.closest('#zoom')) return;
   const t = tileAt(e);
-  if (!inb(t.x, t.y)) return;
-  stopHold();
-  holdUsed = false;
-  holdTgt = t;
-  holdT = setTimeout(() => {
-    holding = true;
-    holdUsed = true;
-    cancelWalk();
-    holdSeen = visibleCount();
-    holdStep();
-  }, 230);
+  if (!inb(t.x, t.y) || (t.x === P.x && t.y === P.y)) return;
+  clickDone = true;
+  const c = cuts;
+  walkTo(t.x, t.y);
+  if (cuts !== c || !canWalk()) return;
+  const h = (mouse = { x: e.clientX, y: e.clientY, moved: 0 });
+  setTimeout(() => {
+    if (mouse !== h || !canWalk()) return;
+    const foe = monAt(t.x, t.y);
+    if (!go) {
+      newGo({ t, foe: foe && vis[I(t.x, t.y)] ? foe : null });
+      mouse = h;
+    }
+    go.follow = 1;
+    h.on = 1;
+    goSoon();
+  }, HOLD_MS);
 });
 ['pointerup', 'pointercancel'].forEach(ev =>
   window.addEventListener(ev, e => {
-    if (e.pointerType === 'mouse') stopHold();
+    if (e.pointerType !== 'mouse' || !mouse) return;
+    if (mouse.on) cancelWalk();
+    else mouse = null;
   })
 );
-window.addEventListener('blur', stopHold);
 stage.addEventListener('click', e => {
-  if (holdUsed) {
-    holdUsed = false;
+  if (clickDone) {
+    clickDone = false;
     return;
   }
   if (!RUN || !RUN.active || modal || P.dead) return;
@@ -260,20 +257,15 @@ stage.addEventListener('click', e => {
       showHover();
     }, 2600);
   }
-  cancelWalk();
-  if (x === P.x && y === P.y) {
-    waitOrDescend();
-    return;
-  }
-  if (Math.abs(x - P.x) + Math.abs(y - P.y) === 1) {
-    act(x - P.x, y - P.y);
-    return;
-  }
-  if (!seen[I(x, y)]) return;
-  const path = pathTo(x, y);
-  if (path && path.length) startWalk(path);
+  if (x === P.x && y === P.y) tapDir(WAIT);
+  else walkTo(x, y);
 });
 stage.addEventListener('mousemove', e => {
+  if (mouse && (mouse.x !== e.clientX || mouse.y !== e.clientY)) {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.moved = 1;
+  }
   const t = tileAt(e);
   hoverT = inb(t.x, t.y) ? t : null;
   if (aim && hoverT && aim.valid.indexOf(I(t.x, t.y)) >= 0 && aim.cur !== I(t.x, t.y)) {
@@ -295,11 +287,8 @@ stage.addEventListener('mouseleave', () => {
 $('#pad').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  cancelWalk();
-  if (b.dataset.d) {
-    const [dx, dy] = b.dataset.d.split(',').map(Number);
-    act(dx, dy);
-  } else if ('wait' in b.dataset) waitOrDescend();
+  if (b.dataset.d) tapDir(b.dataset.d.split(',').map(Number));
+  else if ('wait' in b.dataset) tapDir(WAIT);
   else if ('ab' in b.dataset) useAbility(0);
 });
 $('#pack').addEventListener('click', e => {
@@ -318,60 +307,40 @@ $('#aimbar').addEventListener('click', e => {
 ['pointerdown', 'mousedown', 'touchstart'].forEach(ev =>
   $('#aimbar').addEventListener(ev, e => e.stopPropagation(), { passive: true })
 );
-let rep = 0;
-const stopRep = () => {
-  clearTimeout(rep);
-  rep = 0;
-};
 const mctl = $('#mctl');
+let padDir = null;
+const padUp = () => {
+  if (padDir) releaseDir(padDir);
+  padDir = null;
+};
 mctl.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-md]');
   if (!b) return;
   e.preventDefault();
-  cancelWalk();
-  stopRep();
-  const [dx, dy] = b.dataset.md.split(',').map(Number);
-  const step = first => {
-    if (!RUN || modal) {
-      stopRep();
-      return;
-    }
-    if (!first && monAt(P.x + dx, P.y + dy)) {
-      stopRep();
-      return;
-    }
-    const vc = visibleCount(),
-      hp = P.hp;
-    if (!act(dx, dy)) {
-      stopRep();
-      return;
-    }
-    if (!RUN.active || visibleCount() > vc || P.hp < hp) {
-      stopRep();
-      return;
-    }
-    rep = setTimeout(() => step(false), first ? 340 : 150);
-  };
-  step(true);
+  padUp();
+  padDir = b.dataset.md.split(',').map(Number);
+  pressDir(padDir);
   try {
     b.setPointerCapture(e.pointerId);
   } catch (err) {}
 });
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => mctl.addEventListener(ev, stopRep));
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => mctl.addEventListener(ev, padUp));
 mctl.addEventListener('contextmenu', e => e.preventDefault());
 mctl.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.dataset.md) return;
-  cancelWalk();
-  if ('mwait' in b.dataset) waitOrDescend();
-  else if (b.id === 'mab0') useAbility(0);
+  if ('mwait' in b.dataset) {
+    tapDir(WAIT);
+    return;
+  }
+  flushStep();
+  if (b.id === 'mab0') useAbility(0);
   else if (b.id === 'mab1') useAbility(1);
   else if (b.classList.contains('slot')) useSlot(+b.dataset.i);
 });
 $('#mhud').addEventListener('click', e => {
   if (!modal && (e.target.closest('#mhero') || e.target.closest('[data-hero]'))) openHero();
 });
-window.addEventListener('blur', stopRep);
 $('#coach').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('button');
@@ -408,6 +377,10 @@ $('#campBtn').addEventListener('click', () => {
 });
 $('#helpBtn').addEventListener('click', () => {
   if (!modal) openHelp();
+});
+$('#fullBtn').addEventListener('click', e => {
+  setFull(!isFull());
+  e.currentTarget.blur();
 });
 $('#setBtn').addEventListener('click', () => {
   if (!modal) openSettings();

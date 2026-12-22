@@ -40,9 +40,8 @@ function openModal(kind, html) {
   card.classList.remove('arming');
   const arm = ARMED[kind] || armNext;
   armNext = false;
+  cancelWalk();
   if (arm && !reduced) {
-    stopHold();
-    cancelWalk();
     armUntil = performance.now() + (TESTMODE ? 0 : 850);
     void card.offsetWidth;
     card.classList.add('arming');
