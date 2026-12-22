@@ -9,6 +9,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Cursed crown** gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.
 - **Starving sigil**: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.
 - **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
+- **The anvil is an anvil again**: iron on a wooden block, with fire on top while you can use it. It turns dark once its work is done, and shows a crack when it breaks.
+- **Nothing else looks like an anvil**: the small grey ones lying around the Forge looked like something the orcs had dropped. They are heaps of burnt coal now.
+- **The altar of fortune holds a big four-leaf clover** in a golden bowl. The clover turns to stone when you cannot offer any more there.
 
 ## Version 9.8: Clear Signs
 
