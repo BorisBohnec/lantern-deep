@@ -5,10 +5,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 9.7: Straight Lines
 
 - **Walk diagonally**: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.
-- **Chain hook drags its foe to you** along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.
-- **Nothing arrives before its animation**: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.
-- The **Minotaur's charge** runs down its line instead of blinking to the end of it.
 - **Bone champion** has 1.75x strength instead of 2x.
+- **Fixed choppy movement** after switching to another tab or window and back.
 
 ## Version 9.6: Sure Steps
 
