@@ -380,7 +380,7 @@ const SUBS = {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One leader',
-      d: 'Your strongest thrall becomes a champion at 2x strength, with 2 thralls beside it.',
+      d: 'Your strongest thrall becomes a champion at 1.75x strength, with 2 thralls beside it.',
       x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. It grows as you level. When it falls, the next corpse you raise becomes your champion.'
     }
   ],
@@ -470,7 +470,7 @@ const SUBAB = {
   champion: {
     raise: {
       n: 'Raise champion',
-      d: "Raise a champion at 2x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
+      d: "Raise a champion at 1.75x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
       x: 'To replace your champion, aim at it to release it, then raise another corpse. Aim at an empty tile to send your undead to guard it, or at yourself to call them back.'
     }
   },
