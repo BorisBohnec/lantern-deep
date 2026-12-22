@@ -902,7 +902,7 @@ if (TILE_ART) {
 }
 // Draws one; false if there is no picture (or it has not loaded), so the old sprite is drawn instead.
 // The floor line sits 0.1 tile above the tile's lower edge, like the figures'; flat ones fill their tile.
-const FLATP = { trap: 1, plate: 1, plateOn: 1 };
+const FLATP = { trap: 1, plate: 1, plateOn: 1, raiseRing: 1 };
 function prop(name, px, py, t, flip, alpha, sc, lift) {
   const A = PROPS.at[name];
   if (!A || !propImg.ok) return false;
@@ -947,4 +947,38 @@ const itemProp = o =>
     ? 'fountainDry'
     : (o.k === 'altar' || o.k === 'shrine') && o.used
       ? o.k + 'Used'
-      : o.k;
+      : o.k === 'altar' && o.kind === 'blood'
+        ? 'altarBlood'
+        : o.k;
+// The relic an altar offers floats above it. An offer you can no longer take is changed when you walk in
+// (openAltar), so it is not shown.
+function altarRelic(o, px, py, t, v) {
+  const r = !o.used && RL[o.relic];
+  if (!r || r.purse || !canGain(o.relic)) return;
+  const S = (TS * 22) / 32,
+    bob = reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05;
+  cx.globalAlpha = v ? 1 : 0.42;
+  cx.drawImage(sprite(r.ic).c, px + (TS - S) / 2, py + TS * 0.16 - S - bob, S, S);
+  cx.globalAlpha = 1;
+}
+// Bodies the Necromancer can raise. Once seen they stay on the map, dimmed, like everything else you know of.
+// Those Raise dead reaches now lie in a circle; one with somebody standing on it has to wait.
+const corpseSeen = new WeakSet();
+function drawCorpses(t, ox, oy, souls) {
+  if (P.cls !== 'necro') return;
+  for (const c of RUN.corpses || []) {
+    const i = I(c.x, c.y),
+      v = vis[i];
+    if (v) corpseSeen.add(c);
+    else if (!corpseSeen.has(c)) continue;
+    const px = ox + c.x * TS,
+      py = oy + c.y * TS,
+      busy = occupied(c.x, c.y),
+      near = v && !busy && man(c, P) <= ABIL.raise.r,
+      w = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 300 + c.x + c.y);
+    if (!souls) {
+      if (near) prop('raiseRing', px, py, t, false, 0.55 + 0.45 * w);
+      prop('corpse', px, py, t, false, v ? 1 : 0.5);
+    } else if (!busy) prop('soul', px, py, t + c.x * 90, false, v ? 1 : 0.5, 1, TS * (0.36 + 0.05 * w));
+  }
+}
