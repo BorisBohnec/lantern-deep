@@ -77,8 +77,10 @@ src/
     ui/hud.js            message log, side panel, ability buttons, mobile HUD, hero screen
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
+    core/replay.js       run seeds, recording every move, exporting a run (loaded last, before boot)
     boot.js              starts the game; the #ldtest test hook
 tools/build.js      the build
+tools/replay.js     plays an exported run back and reports it
 docs/               these notes
 ```
 
@@ -197,7 +199,22 @@ Rules for state:
 - Ability text: card text (`d`) carries the key numbers, multipliers always with one decimal
   (`1.5x`, `2.0x`); `x` only for edge cases. Boris keeps the master copy in the Sheet
   "Lantern Deep ability text".
-- Randomness goes through `R()` (`Math.random`), `ri(a, b)`, `pick(list)` and `shuffle(list)`.
+- Randomness in the rules goes through `R()`, `ri(a, b)`, `pick(list)` and `shuffle(list)`. Looks only
+  (particles, shake, drawing) use `RC()` (`Math.random`), above all where the effect depends on time or
+  settings: a rule roll that only happens on some devices makes replays drift.
+
+## Seeds and exported runs (9.3)
+
+- Each run has a seed. `RUN.rp` (`core/replay.js`) holds it with the state of the run's own random
+  sequence, the profile the run started with and every move; it is saved with the run. `R()` draws from
+  that sequence only while a player action resolves (`rpDeep`), so the draw loop can't shift it.
+- The player's actions are the functions wrapped at the bottom of `core/replay.js`. **A new button or
+  key that changes the run must call a function in that list**, never change `RUN` or `P` inline.
+- Camp's end-of-run screen and Settings export the run as a file (`rpExport`; the last finished run is
+  kept as `ld_replay`). A run replays only on the build it was played on (`BUILDID`, set by the build).
+- `node tools/replay.js run.json` plays a file back in headless Chromium (needs `playwright`), finds the
+  right build in git, checks it against the checkpoints in the file and writes what happened turn by
+  turn. `--shot 120,340` adds pictures of those turns.
 
 ## Adding content: where it goes
 

@@ -147,6 +147,7 @@ function endRun(kind, cause) {
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
     gem: RUN.freedNow || null,
+    rp: !!(RUN.rp && RUN.turn),
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
@@ -170,6 +171,7 @@ function endRun(kind, cause) {
   );
   saveMeta();
   saveRun();
+  if (RUN.rp && RUN.turn) LS.set('ld_replay', rpDoc({ kind, cause }));
   renderUI();
   setTimeout(
     () => {
@@ -185,6 +187,21 @@ function openVictory() {
     'victory',
     `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
+}
+function claimWin() {
+  RUN.pendingWin = 0;
+  modal = null;
+  $('#modal').hidden = true;
+  endRun('win');
+}
+function enterHell() {
+  RUN.pendingWin = 0;
+  RUN.route = 'hell';
+  closeModal();
+  shake(10);
+  banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
+  log('The Key to Hell turns. The stair below glows red.', 'gold');
+  saveRun();
 }
 function spawnWave() {
   const w = ++RUN.wave;

@@ -490,20 +490,20 @@ function ent(e, t) {
     cx.stroke();
   }
   if (isP) {
-    if (ghost && !reduced && R() < 0.12)
+    if (ghost && !reduced && RC() < 0.12)
       FX.parts.push({
-        x: P._dx + 0.2 + R() * 0.6,
-        y: P._dy + 0.55 + R() * 0.35,
-        vx: (R() - 0.5) * 0.3,
+        x: P._dx + 0.2 + RC() * 0.6,
+        y: P._dy + 0.55 + RC() * 0.35,
+        vx: (RC() - 0.5) * 0.3,
         vy: -0.5,
-        c: R() < 0.5 ? '#b9b0c4' : '#7d7390',
+        c: RC() < 0.5 ? '#b9b0c4' : '#7d7390',
         t: now(),
         life: 700,
         g: 0
       });
-    if (P.poison && !reduced && R() < 0.08)
+    if (P.poison && !reduced && RC() < 0.08)
       FX.parts.push({
-        x: P._dx + 0.3 + R() * 0.4,
+        x: P._dx + 0.3 + RC() * 0.4,
         y: P._dy + 0.7,
         vx: 0,
         vy: -0.8,
@@ -512,13 +512,13 @@ function ent(e, t) {
         life: 600,
         g: 0
       });
-    if (P.burn && !reduced && R() < 0.2)
+    if (P.burn && !reduced && RC() < 0.2)
       FX.parts.push({
-        x: P._dx + 0.25 + R() * 0.5,
+        x: P._dx + 0.25 + RC() * 0.5,
         y: P._dy + 0.6,
-        vx: (R() - 0.5) * 0.4,
+        vx: (RC() - 0.5) * 0.4,
         vy: -1.6,
-        c: R() < 0.5 ? '#ff9f5a' : '#f5d04a',
+        c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
         t: now(),
         life: 450,
         g: 0
@@ -576,20 +576,20 @@ function ent(e, t) {
   else if (e.awake && e.ai === 'search')
     txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
   else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  if (e.burn && !reduced && R() < 0.2)
+  if (e.burn && !reduced && RC() < 0.2)
     FX.parts.push({
-      x: e._dx + 0.25 + R() * 0.5,
+      x: e._dx + 0.25 + RC() * 0.5,
       y: e._dy + 0.6,
-      vx: (R() - 0.5) * 0.4,
+      vx: (RC() - 0.5) * 0.4,
       vy: -1.6,
-      c: R() < 0.5 ? '#ff9f5a' : '#f5d04a',
+      c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
       t: now(),
       life: 450,
       g: 0
     });
-  if (e.poison && !reduced && R() < 0.1)
+  if (e.poison && !reduced && RC() < 0.1)
     FX.parts.push({
-      x: e._dx + 0.3 + R() * 0.4,
+      x: e._dx + 0.3 + RC() * 0.4,
       y: e._dy + 0.7,
       vx: 0,
       vy: -0.8,
@@ -677,8 +677,8 @@ function draw(t, dt) {
   oy += kv[1];
   if (FX.shake > 0) {
     if (!reduced) {
-      ox += Math.round((R() - 0.5) * FX.shake);
-      oy += Math.round((R() - 0.5) * FX.shake);
+      ox += Math.round((RC() - 0.5) * FX.shake);
+      oy += Math.round((RC() - 0.5) * FX.shake);
     }
     FX.shake = Math.max(0, FX.shake - dt * 30);
   }
@@ -999,13 +999,13 @@ function draw(t, dt) {
       cx.beginPath();
       cx.arc(px + TS / 2, py + TS / 2, TS * 0.55, 0, 6.3);
       cx.fill();
-      if (!reduced && R() < 0.5)
+      if (!reduced && RC() < 0.5)
         FX.parts.push({
-          x: o.x + 0.5 + (R() - 0.5) * 0.3,
+          x: o.x + 0.5 + (RC() - 0.5) * 0.3,
           y: o.y + 0.15,
-          vx: (R() - 0.5) * 1.5,
-          vy: -1.5 - R(),
-          c: R() < 0.5 ? '#ffd166' : '#ff8a3d',
+          vx: (RC() - 0.5) * 1.5,
+          vy: -1.5 - RC(),
+          c: RC() < 0.5 ? '#ffd166' : '#ff8a3d',
           t: now(),
           life: 300,
           g: 0
@@ -1261,15 +1261,15 @@ function draw(t, dt) {
       cx.beginPath();
       cx.arc(x, y, Math.max(1.5, TS * 0.07), 0, 6.3);
       cx.fill();
-      if (!reduced && R() < 0.7)
+      if (!reduced && RC() < 0.7)
         FX.parts.push({
-          x: (x - ox) / TS + (R() - 0.5) * 0.15,
-          y: (y - oy) / TS + (R() - 0.5) * 0.15,
-          vx: (R() - 0.5) * 0.6,
-          vy: (R() - 0.5) * 0.6,
+          x: (x - ox) / TS + (RC() - 0.5) * 0.15,
+          y: (y - oy) / TS + (RC() - 0.5) * 0.15,
+          vx: (RC() - 0.5) * 0.6,
+          vy: (RC() - 0.5) * 0.6,
           c: p.c,
           t,
-          life: 220 + R() * 120,
+          life: 220 + RC() * 120,
           g: 0
         });
     }

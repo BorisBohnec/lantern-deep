@@ -3,7 +3,9 @@ const NOTES = [
     v: '9.3',
     t: 'Fair Sight',
     l: [
-      '<b>If you cannot see it, it cannot shoot you</b>: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.'
+      '<b>If you cannot see it, it cannot shoot you</b>: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.',
+      '<b>Fire imps wait 2 turns between shots</b>. They are as fast as before, but you now have time to run or strike back.',
+      '<b>Export your run</b>: every run now has a seed and remembers each move. Save it as a file from the end-of-run screen or from Settings, and it can be played back exactly as you played it.'
     ]
   },
   {

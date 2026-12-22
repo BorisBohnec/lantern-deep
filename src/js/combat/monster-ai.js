@@ -753,7 +753,11 @@ function monAct(m) {
       if (R() < 0.5 && stepAway(m)) return;
       return hitP(m);
     }
-    if (seenM && d <= B.ranged) return shootP(m, B.fire ? 'fire' : 'arrow');
+    // rest: full turns a shooter waits between shots, in your turns, however fast it acts.
+    if (seenM && d <= B.ranged && RUN.turn >= (m.shotT | 0)) {
+      if (B.rest) m.shotT = RUN.turn + B.rest + 1;
+      return shootP(m, B.fire ? 'fire' : 'arrow');
+    }
   }
   if (B.caster) {
     if (m.cd > 0) m.cd--;

@@ -134,6 +134,7 @@ function startTutorial() {
   else closeModal();
   if (RUN && RUN.active && RUN.mode !== 'tutorial' && RUN.mode !== 'arena') {
     try {
+      saveRun();
       LS.set('ld_stash', packRun());
     } catch (e) {}
   }
@@ -157,6 +158,7 @@ function endTutorial(done) {
       loadRun(st);
       saveRun();
       renderUI();
+      resumePending();
       banner(done ? 'Tutorial done' : 'Back to your run', done ? 'Back to your run' : '', '#ffd166');
       return;
     } catch (e) {}

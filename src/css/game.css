@@ -2451,6 +2451,9 @@ button:hover:not(:disabled) {
   display: flex;
   flex: none;
 }
+.setrow > button {
+  flex: none;
+}
 .setrow input[type='range'] {
   flex: none;
   width: min(216px, 46vw);

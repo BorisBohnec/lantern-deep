@@ -59,7 +59,7 @@ function computeFOV() {
 }
 
 /* ---------- run flow ---------- */
-function newRun(cls, mode) {
+function newRun(cls, mode, seed) {
   const C = CLASSES[cls] || CLASSES.knight;
   cancelWalk();
   P = {
@@ -132,6 +132,7 @@ function newRun(cls, mode) {
     log: [],
     savedAt: Date.now()
   };
+  if (RUN.mode !== 'tutorial') RUN.rp = rpNew(seed);
   campSummary = null;
   RUN.belt = [null, null, null];
   beltAdd('bomb', 1);
@@ -172,6 +173,7 @@ function loadRun(r) {
   delete r.fstyle;
   RUN = r;
   P = r.P;
+  rpLoad();
   tiles = Uint8Array.from(t, c => +c);
   seen = Uint8Array.from(s, c => +c);
   fstyle =

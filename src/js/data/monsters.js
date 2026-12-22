@@ -81,8 +81,9 @@ const MON = {
     xp: 8,
     sp: 125,
     ranged: 5,
+    rest: 2,
     fire: 1,
-    note: 'Fast, throws fire that sets you burning'
+    note: 'Fast, throws fire that sets you burning, then needs 2 turns before the next throw'
   },
   hound: { n: 'Hellhound', hp: 10, atk: 5, def: 0, xp: 7, sp: 130, note: 'Fast, hunts in packs' },
   golem: { n: 'Magma golem', hp: 28, atk: 8, def: 4, xp: 16, sp: 60, note: 'Very slow, heavily armoured' },

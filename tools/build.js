@@ -25,7 +25,9 @@ function fill(text, marker, value) {
 
 // ---- assemble the game page ----
 const css = cfg.css.map(f => `/* ==== ${f} ==== */\n` + read(f)).join('\n');
-const js = cfg.js.map(f => `// ==== ${f} ====\n` + read(f)).join('\n');
+let js = cfg.js.map(f => `// ==== ${f} ====\n` + read(f)).join('\n');
+// Exported runs name the build they were played on, so tools/replay.js can find it in git.
+js = fill(js, '@build', crypto.createHash('sha1').update(js).digest('hex').slice(0, 10));
 for (const f of fs.readdirSync(path.join(SRC, 'js'), { recursive: true }))
   if (f.endsWith('.js') && !cfg.js.includes('js/' + f.split(path.sep).join('/')))
     throw new Error(`src/js/${f} is not listed in src/build.json`);
