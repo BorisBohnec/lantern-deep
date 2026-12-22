@@ -5,7 +5,7 @@ function openHelp() {
 <h3>Keys</h3>
 <div class="keys">
 <span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Hold to keep walking, two at once for a diagonal; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
-<span><kbd>Click</kbd></span><span>Walk there, even toward the dark. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
+<span><kbd>Click</kbd></span><span>Walk to any tile you have seen. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
