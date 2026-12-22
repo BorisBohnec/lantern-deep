@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.3: Fair Sight
+
+- **If you cannot see it, it cannot shoot you**: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.
+
 ## Version 9.2: Guardians Below
 
 - **Minibosses have their own rooms**: floors 3, 6 and 9 are full-size floors again, and their stairs lead down into the arena of the Bone Warden, the Mother Spore or the Forge Tyrant. Once you go down there is no way back up, so explore first. The stairs out open when the boss falls.

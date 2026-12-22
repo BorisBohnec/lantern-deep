@@ -129,7 +129,7 @@ function pickNear(cx0, cy0, r) {
 const sightR = () => 7 + (curse('hunters') ? 3 : 0);
 function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
-  return d <= sightR() && los(m.x, m.y, P.x, P.y);
+  return d <= sightR() && los(P.x, P.y, m.x, m.y);
 }
 function alertMon(m) {
   m.awake = 1;
@@ -166,7 +166,7 @@ function noticeP(m) {
 const SLEEP_WAKE = 3;
 function sleepNoise(m) {
   const d = cheb(m, P);
-  if (d > 2 && !los(m.x, m.y, P.x, P.y)) return 0;
+  if (d > 2 && !los(P.x, P.y, m.x, m.y)) return 0;
   if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
   if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
   return 0;
@@ -657,7 +657,7 @@ function monAct(m) {
   if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   const d = man(m, P),
-    seenM = vis[I(m.x, m.y)];
+    seenM = playerSees(m.x, m.y);
   if (!m.awake) {
     if (B.boss) {
       if ((seenM && d <= 7) || d <= 2) {
@@ -700,13 +700,14 @@ function monAct(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  // A monster you cannot see cannot shoot, throw or hex you: it has to come closer first.
   if (B.lob) {
     if (m.cd > 0) m.cd--;
     if (d === 1) {
       m.backs = 0;
       return hitP(m);
     }
-    if (d <= B.lr && m.cd <= 0 && lobAt(m)) {
+    if (seenM && d <= B.lr && m.cd <= 0 && lobAt(m)) {
       m.backs = 0;
       return;
     }
@@ -718,7 +719,7 @@ function monAct(m) {
       m.backs = 0;
       return stepToward(m);
     }
-    if (d > B.lr) return stepToward(m);
+    if (d > B.lr || !seenM) return stepToward(m);
     if (R() < 0.3) return stepToward(m);
     return;
   }
@@ -752,11 +753,11 @@ function monAct(m) {
       if (R() < 0.5 && stepAway(m)) return;
       return hitP(m);
     }
-    if (d <= B.ranged) return shootP(m, B.fire ? 'fire' : 'arrow');
+    if (seenM && d <= B.ranged) return shootP(m, B.fire ? 'fire' : 'arrow');
   }
   if (B.caster) {
     if (m.cd > 0) m.cd--;
-    if (d > 1 && d <= 6 && m.cd <= 0) {
+    if (seenM && d > 1 && d <= 6 && m.cd <= 0) {
       m.cd = 3;
       return shootP(m, 'hex');
     }

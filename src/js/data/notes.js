@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '9.3',
+    t: 'Fair Sight',
+    l: [
+      '<b>If you cannot see it, it cannot shoot you</b>: monsters no longer shoot, throw or hex around corners or from the dark beyond your lantern. They have to come into view first.'
+    ]
+  },
+  {
     v: '9.2',
     t: 'Guardians Below',
     l: [
