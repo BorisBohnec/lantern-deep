@@ -344,6 +344,12 @@ function splitFx(m, c) {
   });
   fxSplit = Math.max(fxSplit, t + SPLIT_MS);
 }
+// The move e is in. Its next one may be planned but not begun: until then it finishes the one before.
+function artOn(e, t) {
+  let a = e._art;
+  while (a && t < a.t && a.prev) a = a.prev;
+  return a;
+}
 function artFrame(e, t) {
   const A = HART[artName(e)];
   if (!A) return 0;
@@ -354,10 +360,8 @@ function artFrame(e, t) {
     if (s && !s.drag && s.on) return A.anims.charge[((t / 60) | 0) % 4];
     if (e.chg || (s && !s.drag)) return A.anims.paw[((t / 150) | 0) % 4];
   }
-  let a = e._art;
-  // Its next move is planned but has not begun: finish the one before it.
-  if (a && t < a.t) a = a.prev;
-  const f = a && A.anims[a.id];
+  const a = artOn(e, t),
+    f = a && A.anims[a.id];
   if (!f || t < a.t) return artLoop(A, e, t);
   const q = t - a.t,
     k = (a.T && a.T.length === f.length ? a.T : ART_T[f.length]).findIndex(end => q < end);
@@ -384,6 +388,23 @@ function artLoop(A, e, t) {
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
 function artAnim(id, T) {
   if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now(), T };
+}
+// The hero gets out of the way of m's blow or shot, on the timeline: crouched just before it lands and gone
+// as it does. Turned to m while it lasts (face), so the hop always goes away from it. Several dodges can wait
+// in one turn, each after the one before. Looks only: nothing waits for it.
+const DODGE_T = [40, 200, 290, 370];
+function dodgeAnim(m) {
+  const A = HART[P.cls],
+    a = P._art,
+    n = now();
+  if (!A || !A.anims.dodge) return;
+  P._art = {
+    id: 'dodge',
+    t: Math.max(n, fxT() - DODGE_T[0]),
+    T: DODGE_T,
+    face: Math.sign(m.x - P.x) || P.face,
+    prev: a && a.t <= n ? { ...a, prev: null } : a
+  };
 }
 // A monster or ally starts a move, on the timeline: call it before the beat that its blow, shot or spell waits
 // for. Names are the strip's (mon-anim.js); one without that move just skips it.
@@ -486,7 +507,8 @@ function ent(e, t) {
   }
   // Tearing in two: it faces the way it stretches. Downward it is drawn from the lower half.
   const tear = !isP && splitting(e) && t >= e._split.t ? e._split : null,
-    flip = tear && tear.dx ? tear.dx < 0 : e.face < 0;
+    act = isP && artOn(e, t),
+    flip = tear && tear.dx ? tear.dx < 0 : ((act && t >= act.t && act.face) || e.face) < 0;
   if (tear && tear.dy > 0) py += SPLIT_Y[splitK(e, t)] * TS;
   const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
