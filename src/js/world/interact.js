@@ -67,7 +67,6 @@ function relicGold(t, why) {
   log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
 }
 function gainRelic(id, quiet) {
-  if (id === 'famine' && RUN && RUN.pack && (RUN.pack.potion | 0) > 3) RUN.pack.potion = 3;
   const r = RL[id];
   if (!r) return;
   if (r.purse) return relicGold(r.tier);
@@ -91,9 +90,12 @@ function gainRelic(id, quiet) {
   }
   if (id === 'bpact') loseMhpPct(0.25);
   if (id === 'leech') {
-    P.hp += gainMhp(20);
+    const n = RUN.pack.potion | 0;
+    RUN.pack.potion = 0;
+    if (n) leechFlask(n);
   }
-  if (id === 'veil') computeFOV && RUN.mons && RUN.mons.length && computeFOV();
+  if (id === 'famine') RUN.fast = 0;
+  if (id === 'candle' && RUN.fT == null) RUN.fT = RUN.turn;
   if (id === 'glass') loseMhpPct(0.25);
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
@@ -143,6 +145,10 @@ function take(o) {
     return true;
   }
   if (o.k === 'potion') {
+    if (leechFlask(1)) {
+      snd('pickup', null, null, { now: 1 });
+      return true;
+    }
     if ((RUN.pack.potion | 0) >= potCap()) {
       log('You cannot carry more healing flasks.', 'info');
       return false;

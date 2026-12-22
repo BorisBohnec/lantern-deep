@@ -166,6 +166,7 @@ function noticeP(m) {
 const SLEEP_WAKE = 3;
 function sleepNoise(m) {
   const d = cheb(m, P);
+  if (d > 2 && hasR('veil')) return 0;
   if (d > 2 && !los(P.x, P.y, m.x, m.y)) return 0;
   if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
   if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
@@ -199,7 +200,7 @@ function calmAct(m, B, d) {
   if (st === 'statue') return;
   // Sleepers wake through their sleep level (sleepTick), not here.
   if (st === 'sleep') return;
-  if (seesP(m, d) && d <= sightR()) {
+  if (seesP(m, d) && d <= (hasR('veil') && RUN.mode !== 'arena' ? 2 : sightR())) {
     noticeP(m);
     return;
   }
@@ -671,12 +672,23 @@ function bossAct(m, d, seenM) {
   if (d === 1) return hitP(m);
   stepToward(m);
 }
+// Horde banner: everything is awake and knows where you are.
+function hordeHunt(m) {
+  if (m.dead || m.subdued || m.dummy || MON[m.t].boss || m.st === 'statue' || hidP()) return;
+  m.awake = 1;
+  if (m.st === 'sleep') m.st = 'guard';
+  if (m.ai !== 'hunt') m.ai = 'search';
+  m.lkp = { x: P.x, y: P.y };
+  m.lost = 0;
+  m.reached = 0;
+}
 function monAct(m) {
   const B = MON[m.t];
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
   if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
+  if (hasR('horde')) hordeHunt(m);
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {

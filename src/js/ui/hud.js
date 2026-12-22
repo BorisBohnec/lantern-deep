@@ -165,7 +165,18 @@ function paintSlots(root) {
     b.classList.toggle('aimed', !!(aim && aim.item && aim.item === k));
   });
 }
+// Blood ink: a blocked ability can be used now for health.
 function abState(slot) {
+  const s = abState0(slot),
+    id = pAbs()[slot];
+  if (s.ready || !hasR('ink') || P.hp <= inkCost()) return s;
+  if (!(((P.cds || [])[slot] | 0) > 0 || (ABIL[id].ch && (P.charges || 0) < costOf(id)))) return s;
+  if ((id === 'tame' && (P.tameCh | 0) <= 0) || (id === 'tox' && toxLeft() <= 0)) return s;
+  s.txt += `. Blood ink: use it now for ${inkCost()} health`;
+  s.blood = inkCost();
+  return s;
+}
+function abState0(slot) {
   const id = pAbs()[slot],
     A = ABIL[id],
     cd = (P.cds || [0, 0])[slot] || 0,

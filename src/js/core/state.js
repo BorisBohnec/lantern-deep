@@ -122,14 +122,34 @@ const loseMhp = n => {
   P.hp = Math.min(P.hp, P.mhp);
   return n;
 };
-// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank; Famine caps it at 3.
-const potCap = () => (hasR('famine') ? 3 : 5 + ((P && P.perks.slots) | 0));
+// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank.
+const potCap = () => 5 + ((P && P.perks.slots) | 0);
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
+    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit'))
   );
+// Cursed relics (9.9). Leech crown: a flask is +3 max health, no healing. Returns false without the crown.
+const leechFlask = n => {
+  if (!hasR('leech')) return false;
+  let g = 0;
+  for (let i = 0; i < n; i++) g += gainMhp(3);
+  if (g) {
+    addFloat(P.x, P.y, `+${g} max health`, '#c08cff');
+    log(`The leech crown drinks the flask${n > 1 ? 's' : ''}: +${g} max health.`, 'good');
+  }
+  return true;
+};
+// Last candle: turns of light left on this floor (RUN.fT is the turn you arrived).
+const CANDLE = 120;
+const candleLeft = () => Math.max(0, CANDLE - (RUN.turn - (RUN.fT | 0)));
+// Starving sigil: attack for the floors since your last flask.
+const fastAtk = () => Math.min(8, 2 * (RUN.fast | 0));
+// Blood ink: what a use costs. At least 4, more than a slain thrall gives back.
+const inkCost = () => Math.max(4, Math.round(P.mhp * 0.1));
+// Damage taken from Gilded chains and Shadow veil.
+const hurtMul = () => (hasR('gchain') ? 1.25 : 1) * (hasR('veil') ? 1.25 : 1);
 const loseMhpPct = f => {
   P.hpMul = (P.hpMul || 1) * (1 - f);
   const l = Math.round(P.mhp * f);
@@ -156,11 +176,8 @@ function defP() {
     );
   d += relN('tower');
   if (hasR('dragon')) d += 4;
-  if (hasR('thornc')) d -= 2;
-  if (hasR('famine')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
-  // Thorn crown can push it below 0: those points are added to the hits you take (9.9).
-  return Math.max(hasR('thornc') ? -2 : 0, d);
+  return Math.max(0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
@@ -171,13 +188,13 @@ function atkP() {
   if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
-  const df = Math.max(0, defP());
+  const df = defP();
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
   if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
   if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
-  if (hasR('famine')) a += 2;
+  if (hasR('famine')) a += fastAtk();
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
@@ -216,6 +233,7 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
   wrathM() *
   (hasR('glass') ? 1.6 : 1) *
+  (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
   (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
   (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
   ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
@@ -249,17 +267,16 @@ const dodgeP = () =>
       (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
-      (hasR('veil') ? 0.2 : 0) +
+      (hasR('bell') ? 0.2 : 0) +
       (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
     2,
-    P.vis +
+    (hasR('candle') && !candleLeft() ? -99 : P.vis) +
       (essB('bat') ? 1 : 0) +
       relN('cat') -
       (curse('dim') ? 2 : 0) -
-      (hasR('veil') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);

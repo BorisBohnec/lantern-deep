@@ -323,6 +323,15 @@ function allyDies(a) {
       return;
     }
     a.dead = 1;
+    if (hasR('tether') && RUN.active && !P.dead) {
+      const h = Math.min(P.hp - 1, Math.max(4, Math.round(P.mhp * 0.1)));
+      if (h > 0) {
+        P.hp -= h;
+        addFloat(P.x, P.y, '-' + h, '#c08cff');
+        zapFx(a.x, a.y, P.x, P.y, '#b04ae0', 220);
+        log(`The soul tether snaps back: you lose ${h} health.`, 'bad');
+      }
+    }
     if (a.champ) {
       const B = MON[a.src] || {};
       if (B.spores || B.pyre || B.volatile) {

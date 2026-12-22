@@ -15,6 +15,10 @@ function useSlot(i) {
 function usePack(k) {
   if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
   cancelWalk();
+  if (k === 'potion' && hasR('leech')) {
+    say('The leech crown lets you drink nothing.');
+    return;
+  }
   if (!RUN.pack[k]) {
     log(`You have no ${PK[k].n.toLowerCase()}.`, 'info');
     return;
@@ -154,6 +158,10 @@ function usePack(k) {
     P.poison = 0;
     P.burn = 0;
     RUN.pots = (RUN.pots || 0) + 1;
+    if (hasR('famine') && RUN.fast) {
+      log('The starving sigil goes quiet: its attack is gone.', 'bad');
+      RUN.fast = 0;
+    }
     snd('flask', null, null, { now: 1 });
     const fh = flaskHeal();
     healQuiet = 1;

@@ -3065,6 +3065,11 @@ h1.ldtitle {
     justify-content: flex-start;
   }
 }
+
+.hab .s .bl {
+  font-style: normal;
+  color: #ff6b8a;
+}
 </style>
 </head>
 <body>
@@ -6111,7 +6116,7 @@ const PERKS = [
     sm: 1,
     max: 5,
     ap: () => {
-      RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
+      if (!leechFlask(1)) RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
@@ -8372,6 +8377,174 @@ const RELIC_ART = {
     '...PTeEEEEEEEEEEEETP..',
     '....PTTTTTTTTTTTTTTP..',
     '.....PPPPPPPPPPPPPP...'
+  ],
+  candle: [
+    '...........P..........',
+    '..........PvP.........',
+    '.........PPoP.........',
+    '........PvvoP.........',
+    '.......PvvoovP........',
+    '......PvvooyvP........',
+    '......PvoooyovP.......',
+    '......PooyyyovP.......',
+    '......PvoykyovP.......',
+    '.......PPykyoPP.......',
+    '......PwwPkPPeEP......',
+    '......PwweeeweeP......',
+    '......PwweeewePeP.....',
+    '.....PePweeeeePeP.....',
+    '.....PePweeeeeEP......',
+    '.....PePeeeeeeEP......',
+    '...PPPPweeeeeeEPPPP...',
+    '..PaYYPEEEEEEEEPYYaP..',
+    '...PYyyPPPPPPPPyyaP...',
+    '...PayyyyyyyyyyyyaP...',
+    '....PaaaaaaaaaaaaP....',
+    '.....PPPPPPPPPPPP.....'
+  ],
+  ink: [
+    '....................P.',
+    '................PPPPEP',
+    '...............PwwwwEP',
+    '...............PweeEEP',
+    '..............PweeEeEP',
+    '..............PweEeeEP',
+    '..............PwEeeEP.',
+    '.............PweEeEP..',
+    '.....PPPPPPPPPEEeEP...',
+    '....PqqqqqqqqDPPEP....',
+    '....PqQQQQQQQDPgP.....',
+    '...PPDDDDDDDDDPP......',
+    '..PvpPPPPPPPPPpPP.....',
+    '.PvpppppppppppppPP....',
+    '.PvwppppppppppppPP....',
+    'PvpwqqqqqqqqqQQppPP...',
+    'PvppQQQQQQQQQQQppPP...',
+    'PPppQQQQQQQQQQQppPP...',
+    '.PvpQQQQQQQQQQQpPPqP..',
+    '.PvpppppppppppppPPqqP.',
+    '.PPPPPPPPPPPPPPPPPPP..',
+    '..PPPPPPPPPPPPPPP.....'
+  ],
+  gskin: [
+    '......................',
+    '.......PPP.PPP........',
+    '......PYYaPYYaP.......',
+    '......PYwaPYwaP.......',
+    '...PPPPYyaPYyaPPPP....',
+    '..PYYaPYyaPYyaPYYaP...',
+    '..PYwaPYyaPYyaPYwaP...',
+    '..PYyaPYyaPYyaPYyaP...',
+    '..PYyaPYyaPYyaPYyaP...',
+    '..PPyaPYyaPYyaPYyaP...',
+    '.PPaPPPPPPPPPPPPPPP...',
+    'PaYyaPYYYYYYYYYYYaP...',
+    '.PYyyaPyyyyyyyyyyaP...',
+    '.PayyaaaaaaPaaayyaP...',
+    '..PayyaPyyPDPyyyyaP...',
+    '..PPYyyaPPqQDPyyyaP...',
+    '..PPayaPPDQQQDPyyaP...',
+    '...PPaPyyPDQDPyyaP....',
+    '....PPyyyyPDPyyyaP....',
+    '.....PayyyyPyyyaP.....',
+    '......PaaaaaaaaP......',
+    '.......PPPPPPPP.......'
+  ],
+  bell: [
+    '.........PPPP.........',
+    '........PyyyaP........',
+    '..P.....PyyyaP.....P..',
+    '.PPPPPPPPPPPPPPPPPPRP.',
+    '..PvvvvvPPYYPRqqqqRP..',
+    '..PPpppPPyyyyPRrrrRP..',
+    '...PPpPPyYYYYyPRrRP...',
+    '...PPPPyYYYYYYyPRPP...',
+    '..PYyPyyyYYYYyyyPyaP..',
+    '..PYyyyyyyyyyyyyyyaP..',
+    '..PYyyyyyyyyyyyyyyaP..',
+    '..PaaaaaaaaaaaaaaaaP..',
+    '..PaaaaaaaaaaaaaaaaP..',
+    '..PYyyyyyyyyyyyyyyaP..',
+    '..PYyyykyykkyykyyyaP..',
+    '..PayykkkykkykkkyyaP..',
+    '...PayykyykkyykyyaP...',
+    '....PayyyykkyyyyaP....',
+    '.....PayyykkyyyaP.....',
+    '......PaaaaaaaaP......',
+    '.......PPPPPPPP.......',
+    '......................'
+  ],
+  fblood: [
+    '..................PPP.',
+    '.................PwqqP',
+    '................PwWwqP',
+    '..............PPwWqqgP',
+    '.............PwwWqWgP.',
+    '............PwWWwWgP..',
+    '........PP.PwWWwWgP...',
+    '.......PYaPgWWwWWgP...',
+    '.......PayaPgwWWgP....',
+    '........PPPPPgWgP.....',
+    '........PSSdPPgPP.....',
+    '.......PSBBdPaPPDP....',
+    '......PSBBBdPyPqQDP...',
+    '.....PSBBBdPPPqQQQDP..',
+    '....PSBBBdP..PqQQQDP..',
+    '..PPPPBBdP..PqQwQQQDP.',
+    '.PYYYaPdP...PqwQQQQDP.',
+    '.PYyyaPP....PqQQQQQDP.',
+    '.PYyyaP.....PDQQQQQDP.',
+    '.PaaaaP......PDQQQDP..',
+    '..PPPP........PDDDP...',
+    '...............PPP....'
+  ],
+  tether: [
+    '......................',
+    '...PPPPPP.....P.......',
+    '..PwwwwwuP...PvP......',
+    '.PwccccccuP.PvPvP.....',
+    'PwccccccccuP.PvP......',
+    'PwckkckkccuP..P.......',
+    'PwckkckkccuP..........',
+    'PwckkckkPPPP..........',
+    'PucccccPvPPP..........',
+    '.PuccccPPPPPP.........',
+    '..PuuuuPPPvPPPPPPPP...',
+    '...PPPPPPPPPPPllllmP..',
+    '.........PPPPPLLLLLmP.',
+    '..........PPPLLLLLLLmP',
+    '.....P....PlLkkLkkLLmP',
+    '....PvP...PlLkkLkkLLmP',
+    '...PvPvP..PlLkkLkkLLmP',
+    '....PvP...PmLLLLLLLLmP',
+    '.....P.....PmLLLLLLmP.',
+    '............PmmmmmmP..',
+    '.............PPPPPP...',
+    '......................'
+  ],
+  magpie: [
+    '......................',
+    '......................',
+    '.......PP.............',
+    '....PPPwEPPP..........',
+    '...PwwweewwEP.........',
+    '..PwwweeeeeeEP........',
+    '.PwweeeeeeeeeEP.......',
+    '.PweeeekkkeePEP.......',
+    'PweeeekkkkkPGPPPP.....',
+    'PweeeekkvvkPWWWWGP....',
+    'PweeeekkkkkPWgkkgGP...',
+    'PEeeeeekkkePWgggggGP..',
+    '.PweeeeeeeePWggggggGP.',
+    '.PEeePPPPPPkkkkkkkkgGP',
+    '..PEPwwwwwwPGGGGGGGGGP',
+    '...PPweeeeeEPPPPPPPPGP',
+    '.PP.PEeeeeeEP..PYaP.P.',
+    'PuuP.PweeeEP..PYyyaP..',
+    '.PuuPPEEEEEP..PYyyaP..',
+    '..PuP.PPPPP...PayyaP..',
+    '...P...........PaaP...',
+    '................PP....'
   ],
   purse: [
     '......................',
@@ -11791,7 +11964,8 @@ const RELICS = [
     id: 'veil',
     n: 'Shadow veil',
     ic: 'feather',
-    d: 'Cursed. +20% dodge, but your lantern radius is 2 smaller.',
+    d: 'Cursed. Foes only notice you from 2 tiles away; you take 25% more damage.',
+    x: 'A foe that has noticed you still warns others close to it. Hitting a foe always wakes it. Bosses are not fooled.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -11809,7 +11983,8 @@ const RELICS = [
     id: 'leech',
     n: 'Leech crown',
     ic: 'crown2',
-    d: 'Cursed. +20 max health, but healing flasks heal half as much.',
+    d: "Cursed. Each flask you find gives +3 max health instead; you can't drink or buy flasks.",
+    x: 'Flasks you already carry are turned into max health too. It never heals you.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -11827,7 +12002,8 @@ const RELICS = [
     id: 'famine',
     n: 'Starving sigil',
     ic: 'sigil',
-    d: 'Cursed. +2 attack and +2 defense; you carry only 3 flasks.',
+    d: 'Cursed. +2 attack per floor since your last flask, up to +8.',
+    x: 'Drinking one sets it back to 0.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -11836,7 +12012,8 @@ const RELICS = [
     id: 'horde',
     n: 'Horde banner',
     ic: 'hbanner',
-    d: 'Cursed. +30% experience, but foes have 15% more health.',
+    d: 'Cursed. Elites drop relics 3x as often; every foe hunts you from the start.',
+    x: 'They always know where you are, unless you are unseen. Bosses and stone guards stay put.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -11864,8 +12041,8 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
-    x: 'It can go below 0: hits then hurt you that much more.',
+    d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
+    x: 'Counts the blow before your defense. Abilities keep their full damage.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -11883,7 +12060,76 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants, altars and the peddler charge 40% less; you lose 15% of your gold each floor.',
+    d: 'Cursed. Everything costs 40% less; you lose 15% of your gold each floor.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'candle',
+    n: 'Last candle',
+    ic: 'vial3',
+    d: 'Cursed. +50% damage for 120 turns a floor; then 25% less and almost no light.',
+    x: "A guardian's lair counts as a new floor.",
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'ink',
+    n: 'Blood ink',
+    ic: 'vial2',
+    d: 'Cursed. Use abilities on cooldown or without mana for 10% of your health.',
+    x: '10% of your max health, at least 4, and never your last. Vials and tames still run out.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'gskin',
+    n: 'Golden skin',
+    ic: 'coin2',
+    d: 'Cursed. Hits cost 5 gold per damage, not health; with no gold you take 50% more.',
+    x: 'Without gold left, hits cost 50% more health. Poison, burning, lava and thorns always cost health.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'bell',
+    n: "Jester's bell",
+    ic: 'ring3',
+    d: 'Cursed. +20% dodge, and dodges fill Riposte twice as fast; you can never wait a turn.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'fblood',
+    n: 'First blood',
+    ic: 'fang',
+    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 40% less.',
+    x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'tether',
+    n: 'Soul tether',
+    ic: 'amulet2',
+    d: 'Cursed. Companions and undead deal 60% more; each one that falls costs you 10% health.',
+    x: '10% of your max health, at least 4. It cannot kill you. Ones you use up yourself cost nothing.',
+    cursed: 1,
+    tier: 'x',
+    max: 1
+  },
+  {
+    id: 'magpie',
+    n: 'Magpie skull',
+    ic: 'feather',
+    d: "Cursed. Take two of a boss's three relics; none from merchants or altars.",
+    x: 'The hooded peddler still trades with you, and the altar of fortune still works.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -12328,6 +12574,7 @@ function beltRoom(k) {
 }
 function beltAdd(k, n) {
   if (k === 'potion') {
+    if (leechFlask(n)) return n;
     const a = Math.max(0, Math.min(n, potCap() - (RUN.pack.potion | 0)));
     RUN.pack.potion = (RUN.pack.potion | 0) + a;
     return a;
@@ -12543,14 +12790,34 @@ const loseMhp = n => {
   P.hp = Math.min(P.hp, P.mhp);
   return n;
 };
-// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank; Famine caps it at 3.
-const potCap = () => (hasR('famine') ? 3 : 5 + ((P && P.perks.slots) | 0));
+// Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank.
+const potCap = () => 5 + ((P && P.perks.slots) | 0);
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit')) * (hasR('leech') ? 0.5 : 1)
+    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit'))
   );
+// Cursed relics (9.9). Leech crown: a flask is +3 max health, no healing. Returns false without the crown.
+const leechFlask = n => {
+  if (!hasR('leech')) return false;
+  let g = 0;
+  for (let i = 0; i < n; i++) g += gainMhp(3);
+  if (g) {
+    addFloat(P.x, P.y, `+${g} max health`, '#c08cff');
+    log(`The leech crown drinks the flask${n > 1 ? 's' : ''}: +${g} max health.`, 'good');
+  }
+  return true;
+};
+// Last candle: turns of light left on this floor (RUN.fT is the turn you arrived).
+const CANDLE = 120;
+const candleLeft = () => Math.max(0, CANDLE - (RUN.turn - (RUN.fT | 0)));
+// Starving sigil: attack for the floors since your last flask.
+const fastAtk = () => Math.min(8, 2 * (RUN.fast | 0));
+// Blood ink: what a use costs. At least 4, more than a slain thrall gives back.
+const inkCost = () => Math.max(4, Math.round(P.mhp * 0.1));
+// Damage taken from Gilded chains and Shadow veil.
+const hurtMul = () => (hasR('gchain') ? 1.25 : 1) * (hasR('veil') ? 1.25 : 1);
 const loseMhpPct = f => {
   P.hpMul = (P.hpMul || 1) * (1 - f);
   const l = Math.round(P.mhp * f);
@@ -12577,11 +12844,8 @@ function defP() {
     );
   d += relN('tower');
   if (hasR('dragon')) d += 4;
-  if (hasR('thornc')) d -= 2;
-  if (hasR('famine')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
-  // Thorn crown can push it below 0: those points are added to the hits you take (9.9).
-  return Math.max(hasR('thornc') ? -2 : 0, d);
+  return Math.max(0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
@@ -12592,13 +12856,13 @@ function atkP() {
   if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
-  const df = Math.max(0, defP());
+  const df = defP();
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
   if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
   if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
-  if (hasR('famine')) a += 2;
+  if (hasR('famine')) a += fastAtk();
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
@@ -12637,6 +12901,7 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
   wrathM() *
   (hasR('glass') ? 1.6 : 1) *
+  (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
   (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
   (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
   ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
@@ -12670,17 +12935,16 @@ const dodgeP = () =>
       (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
-      (hasR('veil') ? 0.2 : 0) +
+      (hasR('bell') ? 0.2 : 0) +
       (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
 const visP = () =>
   Math.max(
     2,
-    P.vis +
+    (hasR('candle') && !candleLeft() ? -99 : P.vis) +
       (essB('bat') ? 1 : 0) +
       relN('cat') -
       (curse('dim') ? 2 : 0) -
-      (hasR('veil') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
@@ -15974,7 +16238,6 @@ function addMon(t, x, y, awake) {
   if (curse('hard')) hp *= 1.4;
   if (curse('sharp')) atk += 3;
   if (hasR('crown')) atk += 1;
-  if (hasR('horde') && !B.boss) hp *= 1.15;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
   if (cor) {
@@ -18573,7 +18836,13 @@ function enterFloor(f) {
   RUN.relArm = null;
   RUN.floor = f;
   RUN.inLair = 0;
+  RUN.fT = RUN.turn;
+  if (hasR('famine')) RUN.fast = (RUN.fast | 0) + 1;
   genFloor(f);
+  if (hasR('horde')) {
+    for (const m of RUN.mons) hordeHunt(m);
+    log('The horde banner snaps in the wind. Everything on this floor is coming for you.', 'bad');
+  }
   if (P.perks.regen) P.regenLeft = 5 * P.perks.regen;
   if (usesCh()) P.charges = maxCh();
   if (hasR('sandals')) {
@@ -18646,6 +18915,7 @@ function enterLair() {
   RUN.mud = -1;
   RUN.clouds = [];
   RUN.inLair = 1;
+  RUN.fT = RUN.turn;
   genFloor(RUN.floor);
   const n = MON[BOSSES[RUN.floor]].n;
   banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
@@ -19688,6 +19958,7 @@ function spawnWave() {
   const w = ++RUN.wave;
   RUN.gap = 0;
   RUN.waveT = 0;
+  RUN.fT = RUN.turn;
   if (w > 1) {
     if ((w - 1) % 5 === 0) {
       const ids = offerRelics(3, null, { boss: 1 });
@@ -20093,6 +20364,15 @@ function allyDies(a) {
       return;
     }
     a.dead = 1;
+    if (hasR('tether') && RUN.active && !P.dead) {
+      const h = Math.min(P.hp - 1, Math.max(4, Math.round(P.mhp * 0.1)));
+      if (h > 0) {
+        P.hp -= h;
+        addFloat(P.x, P.y, '-' + h, '#c08cff');
+        zapFx(a.x, a.y, P.x, P.y, '#b04ae0', 220);
+        log(`The soul tether snaps back: you lose ${h} health.`, 'bad');
+      }
+    }
     if (a.champ) {
       const B = MON[a.src] || {};
       if (B.spores || B.pyre || B.volatile) {
@@ -20293,7 +20573,7 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y, '0', '#c9bcc4');
     return;
   }
-  if (hasR('gchain') && kind !== 'greedy') d = Math.max(d, Math.round(d * 1.25));
+  if (kind !== 'greedy') d = Math.max(d, Math.round(d * hurtMul()));
   if (P.bark > 0) {
     const h = Math.max(1, Math.ceil(d / 2));
     if (real) addGuard(d - h);
@@ -20328,6 +20608,21 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
+  // Golden skin: gold takes the hit, 5 a point. What it cannot pay for hurts 50% more.
+  if (hasR('gskin') && kind !== 'dot' && d > 0 && RUN.mode !== 'tutorial') {
+    const pay = Math.min(d, Math.floor(P.gold / 5));
+    if (pay) {
+      P.gold -= pay * 5;
+      addFloat(P.x, P.y - 0.4, `-${pay * 5} gold`, '#f5d04a');
+      addBurst(P.x, P.y, '#f5d04a', 8);
+      snd('gold', null, null, { pitch: 0.75 });
+    }
+    d = Math.round((d - pay) * 1.5);
+    if (d <= 0) {
+      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
+      return;
+    }
+  }
   if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
     P.veng = 1;
@@ -20500,7 +20795,13 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.6);
   if (isMini(m)) d = miniGuard(m, d, kind);
+  if (MARKK[kind] && d > 0 && hasR('fblood')) {
+    if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
+    d = Math.max(1, Math.round(d * (m.bled ? 0.6 : 2.5)));
+    m.bled = 1;
+  }
   m._lk = kind;
   if (crit && MARKK[kind]) tallyAdd('crit');
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
@@ -20609,6 +20910,7 @@ function damageMon(m, d, crit, kind) {
       c.atk = m.atk;
       c.gen = m.gen;
       c.split = 1;
+      if (m.bled) c.bled = 1;
       m.split = 1;
       splitFx(m, c);
       snd('split', m.x, m.y);
@@ -20834,7 +21136,7 @@ function killMon(m) {
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
-    if (R() < 0.12) {
+    if (R() < (hasR('horde') ? 0.36 : 0.12)) {
       const id = offerRelics(1)[0];
       if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
       else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
@@ -20888,7 +21190,7 @@ function bossDown(m) {
   }
 }
 function gainXP(n) {
-  P.xp += Math.round(n * (hasR('horde') ? 1.3 : 1) * (hasR('crown') ? 1.4 : 1));
+  P.xp += Math.round(n * (hasR('crown') ? 1.4 : 1));
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
     const tm0 = toxMax();
@@ -20980,6 +21282,7 @@ function attackMon(m, dx, dy) {
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
+    if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
     let oiled = false;
     if (P.oil > 0) {
@@ -21059,7 +21362,7 @@ function hitP(m) {
     dodgeAnim(m);
     snd('dodge', m.x, m.y);
     dodgeFloat();
-    addGuard(raw);
+    addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
@@ -21069,7 +21372,7 @@ function hitP(m) {
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
-  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
@@ -21092,8 +21395,8 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += P.perks.thorns;
-  if (hasR('spikes')) back += Math.floor(Math.max(0, defP()) * 0.5 * relN('spikes'));
-  if (hasR('thornc')) back += 6;
+  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
+  if (hasR('thornc')) back += raw * 2;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
     log('Counter!', 'good');
@@ -21207,7 +21510,7 @@ function shootP(m, kind) {
     snd('dodge');
     dodgeFloat();
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
-    addGuard(raw);
+    addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
   {
@@ -21217,7 +21520,7 @@ function shootP(m, kind) {
   const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
   let d = Math.max(1, raw - df);
   addGuard(raw - d);
-  if (hasR('gchain')) d = Math.round(d * 1.25);
+  d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
   hurtP(d, m, 'greedy');
@@ -21396,6 +21699,7 @@ function noticeP(m) {
 const SLEEP_WAKE = 3;
 function sleepNoise(m) {
   const d = cheb(m, P);
+  if (d > 2 && hasR('veil')) return 0;
   if (d > 2 && !los(P.x, P.y, m.x, m.y)) return 0;
   if (RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1) return d <= 3 ? 3 : d <= 6 ? 2 : 0;
   if (RUN.noise === 'move') return Math.max(0, (d <= 2 ? 2 : d <= 4 ? 1 : 0) - (P.cls === 'rogue' ? 1 : 0));
@@ -21429,7 +21733,7 @@ function calmAct(m, B, d) {
   if (st === 'statue') return;
   // Sleepers wake through their sleep level (sleepTick), not here.
   if (st === 'sleep') return;
-  if (seesP(m, d) && d <= sightR()) {
+  if (seesP(m, d) && d <= (hasR('veil') && RUN.mode !== 'arena' ? 2 : sightR())) {
     noticeP(m);
     return;
   }
@@ -21901,12 +22205,23 @@ function bossAct(m, d, seenM) {
   if (d === 1) return hitP(m);
   stepToward(m);
 }
+// Horde banner: everything is awake and knows where you are.
+function hordeHunt(m) {
+  if (m.dead || m.subdued || m.dummy || MON[m.t].boss || m.st === 'statue' || hidP()) return;
+  m.awake = 1;
+  if (m.st === 'sleep') m.st = 'guard';
+  if (m.ai !== 'hunt') m.ai = 'search';
+  m.lkp = { x: P.x, y: P.y };
+  m.lost = 0;
+  m.reached = 0;
+}
 function monAct(m) {
   const B = MON[m.t];
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
   if (m.stun > 0) return;
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
+  if (hasR('horde')) hordeHunt(m);
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {
@@ -22740,6 +23055,14 @@ function endTurn() {
     for (const m of RUN.mons.slice())
       if (!m.dead && man(m, P) === 1 && m.st !== 'statue' && !m.subdued)
         damageMon(m, (1 + Math.floor(RUN.floor / 6)) * relN('censer'), false, 'burn');
+  if (hasR('candle')) {
+    const c = CANDLE - (RUN.turn - (RUN.fT | 0));
+    if (c === 20) log('Your last candle burns low: 20 turns of light left.', 'bad');
+    if (c === 0) {
+      banner('THE CANDLE IS OUT', '25% less damage and almost no light until the next floor.', '#c08cff');
+      log('Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.', 'bad');
+    }
+  }
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
     P.hp--;
     addFloat(P.x, P.y, '-1', '#c08cff');
@@ -23165,6 +23488,10 @@ function waitOrDescend() {
     say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving.`);
     return;
   }
+  if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {
+    say("The jester's bell will not let you stand still.");
+    return;
+  }
   if (tiles[I(P.x, P.y)] === 2 && canDescend()) {
     if ((RUN.fakes || []).indexOf(I(P.x, P.y)) >= 0) {
       fakeStair();
@@ -23259,7 +23586,6 @@ function relicGold(t, why) {
   log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
 }
 function gainRelic(id, quiet) {
-  if (id === 'famine' && RUN && RUN.pack && (RUN.pack.potion | 0) > 3) RUN.pack.potion = 3;
   const r = RL[id];
   if (!r) return;
   if (r.purse) return relicGold(r.tier);
@@ -23283,9 +23609,12 @@ function gainRelic(id, quiet) {
   }
   if (id === 'bpact') loseMhpPct(0.25);
   if (id === 'leech') {
-    P.hp += gainMhp(20);
+    const n = RUN.pack.potion | 0;
+    RUN.pack.potion = 0;
+    if (n) leechFlask(n);
   }
-  if (id === 'veil') computeFOV && RUN.mons && RUN.mons.length && computeFOV();
+  if (id === 'famine') RUN.fast = 0;
+  if (id === 'candle' && RUN.fT == null) RUN.fT = RUN.turn;
   if (id === 'glass') loseMhpPct(0.25);
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
@@ -23335,6 +23664,10 @@ function take(o) {
     return true;
   }
   if (o.k === 'potion') {
+    if (leechFlask(1)) {
+      snd('pickup', null, null, { now: 1 });
+      return true;
+    }
     if ((RUN.pack.potion | 0) >= potCap()) {
       log('You cannot carry more healing flasks.', 'info');
       return false;
@@ -23828,15 +24161,25 @@ function useAbility(slot) {
   }
   const cowerOk =
     id === 'tame' && P.cls === 'tamer' && RUN.mons.some(m => m.subdued && !m.dead && man(m, P) === 1);
-  if (P.cds[slot] > 0 && !cowerOk) {
+  // Blood ink pays for an ability that recharges or lacks mana; finishCast takes the health.
+  const cool = P.cds[slot] > 0 && !cowerOk,
+    dry = !!A.ch && (P.charges || 0) < costOf(id),
+    orders = id === 'raise' && (RUN.allies || []).some(a => !a.dead && !a.pet);
+  inkPay = 0;
+  if (hasR('ink') && (cool || dry)) {
+    if (P.hp > inkCost()) {
+      inkPay = inkCost();
+      inkCool = cool;
+    } else if (cool || !orders) {
+      say(`Blood ink wants ${inkCost()} health for ${A.n}, and it never takes your last.`);
+      return;
+    }
+  }
+  if (cool && !inkPay) {
     say(`${A.n} recharges in ${P.cds[slot]} turn${P.cds[slot] > 1 ? 's' : ''}.`);
     return;
   }
-  if (
-    A.ch &&
-    (P.charges || 0) < costOf(id) &&
-    !(id === 'raise' && (RUN.allies || []).some(a => !a.dead && !a.pet))
-  ) {
+  if (dry && !inkPay && !orders) {
     say(
       P.cls === 'necro'
         ? 'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.'
@@ -23895,6 +24238,8 @@ function useAbility(slot) {
 }
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
 let castArt = null;
+let inkPay = 0,
+  inkCool = false;
 let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
@@ -23905,6 +24250,14 @@ function finishCast(slot, id) {
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
   if (id === 'tox') P.toxCh = Math.max(0, toxLeft() - 1);
+  if (inkPay && (inkCool || !freeCast) && RUN.active && !P.dead) {
+    const h = Math.min(inkPay, P.hp - 1);
+    P.hp -= h;
+    addFloat(P.x, P.y, '-' + h, '#c08cff');
+    addBurst(P.x, P.y, '#b40a3a', 10);
+    log(`You write ${A.n} in blood: ${h} health.`, 'bad');
+  }
+  inkPay = 0;
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
   freeCast = false;
   const rf = castRefund;
@@ -25422,7 +25775,7 @@ function cast(id, t) {
       return true;
     }
     if (occupied(c.x, c.y)) return false;
-    if ((P.charges || 0) < 1) {
+    if ((P.charges || 0) < 1 && !inkPay) {
       say('You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.');
       return false;
     }
@@ -25655,6 +26008,10 @@ function useSlot(i) {
 function usePack(k) {
   if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
   cancelWalk();
+  if (k === 'potion' && hasR('leech')) {
+    say('The leech crown lets you drink nothing.');
+    return;
+  }
   if (!RUN.pack[k]) {
     log(`You have no ${PK[k].n.toLowerCase()}.`, 'info');
     return;
@@ -25794,6 +26151,10 @@ function usePack(k) {
     P.poison = 0;
     P.burn = 0;
     RUN.pots = (RUN.pots || 0) + 1;
+    if (hasR('famine') && RUN.fast) {
+      log('The starving sigil goes quiet: its attack is gone.', 'bad');
+      RUN.fast = 0;
+    }
     snd('flask', null, null, { now: 1 });
     const fh = flaskHeal();
     healQuiet = 1;
@@ -26531,20 +26892,28 @@ function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
+    RUN.took = 0;
     return;
   }
   openModal(
     'relic',
-    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">Choose one to carry for the rest of the run. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
+    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') && ids.length > 1 ? (RUN.took ? 'The magpie skull wants one more. Choose your second relic.' : 'The magpie skull lets you take two. Choose the first.') : RUN.took ? 'The magpie skull takes this one too.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
   );
 }
 function pickRelic(i) {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
-  RUN.relicOpts = null;
+  // Magpie skull: a second pick from what is left.
+  const rest = hasR('magpie') && !RUN.took ? ids.filter((q, k) => k !== i) : [];
+  RUN.relicOpts = rest.length ? rest : null;
+  RUN.took = rest.length ? 1 : 0;
   gainRelic(id);
   saveRun();
+  if (rest.length) {
+    openRelicChoice();
+    if (RUN.relicOpts) return renderUI();
+  }
   closeModal();
 }
 // The Hollow King is dead: free one caged hero for good. META is saved at once.
@@ -26706,8 +27075,8 @@ function openPerk() {
       (!p.cls || p.cls === P.cls) &&
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
-      // Starving sigil caps flasks at 3, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('famine')) &&
+      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+      !(p.id === 'slots' && hasR('leech')) &&
       (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
@@ -26892,7 +27261,9 @@ function openShop(o) {
   renderShop();
 }
 function renderShop() {
-  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !RL[id].purse && canGain(id));
+  const rl = ((shopObj && shopObj.relics) || []).filter(
+    id => !hasR('magpie') && RL[id] && !RL[id].purse && canGain(id)
+  );
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
       const r = RL[id],
@@ -26903,17 +27274,18 @@ function renderShop() {
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
-    if (!(s.k in st)) return '';
+    if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';
     const c = price(s),
       m = canBuy(i);
     return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.${hasR('magpie') ? ' <b>Your magpie skull keeps her relics from you.</b>' : ''}${hasR('leech') ? ' <b>Your leech crown will not let you buy flasks.</b>' : ''}</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];
   if (!s) return 0;
+  if (s.k === 'potion' && hasR('leech')) return 0;
   let cap = stockOf()[s.k] | 0;
   if (PK[s.k]) cap = Math.min(cap, Math.floor(beltRoom(s.k) / ((BELT[s.k] && BELT[s.k].pick) || 1)));
   let n = 0,
@@ -26975,7 +27347,7 @@ function openPeddler(o) {
         ? rl
             .map(id => {
               const r = RL[id];
-              return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /, '')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold < cp ? 'disabled' : ''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${hpOk() ? '' : 'disabled'} title="Pay with ${hpPrice()} of your max health, for good">${hpPrice()} max health</button></div></div>`;
+              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /, '')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold < cp ? 'disabled' : ''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${hpOk() ? '' : 'disabled'} title="Pay with ${hpPrice()} of your max health, for good">${hpPrice()} max health</button></div></div>`;
             })
             .join('')
         : '<p>Nothing left to sell.</p>'
@@ -27002,7 +27374,7 @@ function buyCursed(id, hp) {
 }
 function buyRelic(id) {
   const rp = relicPrice(id);
-  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp)
+  if (hasR('magpie') || !RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp)
     return snd('denied', null, null, { now: 1 });
   snd('buy', null, null, { now: 1 });
   P.gold -= rp;
@@ -27023,6 +27395,7 @@ const altarGold = () =>
       disc()
   );
 function openAltar(o) {
+  if (hasR('magpie')) return say('The magpie skull clacks its beak. Altars have no relics for you.');
   altarObj = o;
   if (!RL[o.relic] || RL[o.relic].purse || !canGain(o.relic)) {
     const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0];
@@ -27044,7 +27417,7 @@ function openAltar(o) {
 }
 function acceptAltar() {
   const o = altarObj;
-  if (!o || o.used) return;
+  if (!o || o.used || hasR('magpie')) return;
   const blood = o.kind === 'blood';
   if (blood) {
     loseMhp(Math.round(P.mhp * 0.2));
@@ -27105,10 +27478,14 @@ const NOTES = [
     v: '9.9',
     t: 'Dark Bargains',
     l: [
+      '<b>Seven new cursed relics</b>, sold by the hooded peddler, that change how you play a run:',
+      '<b>Last candle</b>: +50% damage for your first 120 turns on a floor, then 25% less and almost no light. <b>Blood ink</b>: use abilities while they recharge or without mana, for 10% of your max health each time.',
+      "<b>Golden skin</b>: hits cost 5 gold per damage instead of health, and hurt 50% more once you are broke. <b>Jester's bell</b>: +20% dodge and dodges fill Riposte twice as fast, but you can never wait a turn.",
+      '<b>First blood</b>: your first hit on each foe deals 2.5x, every later one 40% less. <b>Soul tether</b>: companions and undead deal 60% more, but each one that falls costs you 10% of your max health. <b>Magpie skull</b>: take two of the three relics a boss offers, but none from merchants or altars.',
+      '<b>Five old cursed relics work in a new way</b>. <b>Leech crown</b>: each flask you find is +3 max health, but you cannot drink or buy any. <b>Horde banner</b>: elites drop relics 3 times as often, but nothing sleeps and everything hunts you. <b>Starving sigil</b>: +2 attack per floor since your last flask, up to +8.',
+      '<b>Thorn crown</b>: melee attackers take twice their own blow back, but your melee hits deal 40% less. <b>Shadow veil</b>: foes only notice you from 2 tiles away, but you take 25% more damage.',
       "<b>Black cat</b> really gives +10% dodge now: the luck it takes no longer lowers your dodge, so it isn't eating its own bonus.",
-      '<b>Thorn crown</b> costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.',
       '<b>Cursed crown</b> gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.',
-      '<b>Starving sigil</b>: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.',
       '<b>Your perks are back in the hero panel</b>, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.',
       '<b>Every perk has its own picture</b>, also on the level-up cards.',
       '<b>Dodging has its own animation</b> for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.',
@@ -28501,8 +28878,17 @@ function relicTile(id) {
   if (!r) return '';
   // Relics with a state of their own show it on their picture.
   const wait = id === 'aegis' && !P.aegis ? P.aegisT || 1 : 0,
-    off = wait || (id === 'phoenix' && P.phoenixUsed);
-  return `<span class="hr t-${r.tier}${off ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : ''}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
+    off = wait || (id === 'phoenix' && P.phoenixUsed),
+    dark = id === 'candle' && !candleLeft(),
+    cnt = id === 'candle' && !dark ? candleLeft() : id === 'famine' ? '+' + fastAtk() : '',
+    note = dark
+      ? ' It is out until the next floor.'
+      : id === 'candle'
+        ? ` ${cnt} turns of light left.`
+        : id === 'famine'
+          ? ` Now ${cnt}.`
+          : '';
+  return `<span class="hr t-${r.tier}${off || dark ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
 // Perks, the big ones first, then small upgrades, then the Beast tamer's trophies.
 function perkTiles() {
@@ -28588,7 +28974,7 @@ function renderPanel() {
       s = abState(slot),
       cd = (P.cds || [0, 0])[slot] || 0,
       b = $('#ab' + slot),
-      small = abSmall(s, cd);
+      small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}`;
     b.dataset.n = A.n;
     b.dataset.t = `${fullD(A)} (${s.txt})`;
@@ -28819,7 +29205,18 @@ function paintSlots(root) {
     b.classList.toggle('aimed', !!(aim && aim.item && aim.item === k));
   });
 }
+// Blood ink: a blocked ability can be used now for health.
 function abState(slot) {
+  const s = abState0(slot),
+    id = pAbs()[slot];
+  if (s.ready || !hasR('ink') || P.hp <= inkCost()) return s;
+  if (!(((P.cds || [])[slot] | 0) > 0 || (ABIL[id].ch && (P.charges || 0) < costOf(id)))) return s;
+  if ((id === 'tame' && (P.tameCh | 0) <= 0) || (id === 'tox' && toxLeft() <= 0)) return s;
+  s.txt += `. Blood ink: use it now for ${inkCost()} health`;
+  s.blood = inkCost();
+  return s;
+}
+function abState0(slot) {
   const id = pAbs()[slot],
     A = ABIL[id],
     cd = (P.cds || [0, 0])[slot] || 0,
@@ -32647,7 +33044,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'a51b245494';
+const BUILDID = '7d6eb4c6e1';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

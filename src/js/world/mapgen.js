@@ -35,7 +35,6 @@ function addMon(t, x, y, awake) {
   if (curse('hard')) hp *= 1.4;
   if (curse('sharp')) atk += 3;
   if (hasR('crown')) atk += 1;
-  if (hasR('horde') && !B.boss) hp *= 1.15;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
   if (cor) {

@@ -93,8 +93,17 @@ function relicTile(id) {
   if (!r) return '';
   // Relics with a state of their own show it on their picture.
   const wait = id === 'aegis' && !P.aegis ? P.aegisT || 1 : 0,
-    off = wait || (id === 'phoenix' && P.phoenixUsed);
-  return `<span class="hr t-${r.tier}${off ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : ''}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
+    off = wait || (id === 'phoenix' && P.phoenixUsed),
+    dark = id === 'candle' && !candleLeft(),
+    cnt = id === 'candle' && !dark ? candleLeft() : id === 'famine' ? '+' + fastAtk() : '',
+    note = dark
+      ? ' It is out until the next floor.'
+      : id === 'candle'
+        ? ` ${cnt} turns of light left.`
+        : id === 'famine'
+          ? ` Now ${cnt}.`
+          : '';
+  return `<span class="hr t-${r.tier}${off || dark ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
 // Perks, the big ones first, then small upgrades, then the Beast tamer's trophies.
 function perkTiles() {
@@ -180,7 +189,7 @@ function renderPanel() {
       s = abState(slot),
       cd = (P.cds || [0, 0])[slot] || 0,
       b = $('#ab' + slot),
-      small = abSmall(s, cd);
+      small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}`;
     b.dataset.n = A.n;
     b.dataset.t = `${fullD(A)} (${s.txt})`;

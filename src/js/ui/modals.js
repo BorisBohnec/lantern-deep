@@ -98,20 +98,28 @@ function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
+    RUN.took = 0;
     return;
   }
   openModal(
     'relic',
-    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">Choose one to carry for the rest of the run. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
+    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') && ids.length > 1 ? (RUN.took ? 'The magpie skull wants one more. Choose your second relic.' : 'The magpie skull lets you take two. Choose the first.') : RUN.took ? 'The magpie skull takes this one too.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
   );
 }
 function pickRelic(i) {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
-  RUN.relicOpts = null;
+  // Magpie skull: a second pick from what is left.
+  const rest = hasR('magpie') && !RUN.took ? ids.filter((q, k) => k !== i) : [];
+  RUN.relicOpts = rest.length ? rest : null;
+  RUN.took = rest.length ? 1 : 0;
   gainRelic(id);
   saveRun();
+  if (rest.length) {
+    openRelicChoice();
+    if (RUN.relicOpts) return renderUI();
+  }
   closeModal();
 }
 // The Hollow King is dead: free one caged hero for good. META is saved at once.
@@ -273,8 +281,8 @@ function openPerk() {
       (!p.cls || p.cls === P.cls) &&
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
-      // Starving sigil caps flasks at 3, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('famine')) &&
+      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+      !(p.id === 'slots' && hasR('leech')) &&
       (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));

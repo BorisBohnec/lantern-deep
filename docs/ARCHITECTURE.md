@@ -414,7 +414,11 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   The same goes for other resources. For example, kills of summoned minions don't refund anything.
 - **Balance is decided by playtesting.** The bot sims are a sanity check for stalls, crashes and
   wild outliers, not the final word.
-- Cursed relics carry a real downside, and they're the ones in the cursed pool.
+- Cursed relics carry a real downside, and they're the ones in the cursed pool. Since 9.9 they change how a run is
+  played rather than trading stats. State they keep: `RUN.fT` (turn you arrived, Last candle), `RUN.fast` (floors
+  without a flask, Starving sigil), `RUN.took` (Magpie skull's first pick), `m.bled` (First blood). Every flask gained
+  must go through `leechFlask`. Anything that costs health for power (`inkCost`, Soul tether) takes at least 4, more
+  than a slain thrall heals, so nothing can be farmed.
 - **Relic tiers.** Common relics are small and stack (each copy adds the effect again, up to `max`);
   rare ones shape a build and stack up to 2; legendary ones are one copy and deliberately too strong.
   `offerRelics(n, ex, {boss, noL, noPurse})` rolls a tier per offer (TUNE `leg`/`legB` for the

@@ -124,7 +124,9 @@ function openShop(o) {
   renderShop();
 }
 function renderShop() {
-  const rl = ((shopObj && shopObj.relics) || []).filter(id => RL[id] && !RL[id].purse && canGain(id));
+  const rl = ((shopObj && shopObj.relics) || []).filter(
+    id => !hasR('magpie') && RL[id] && !RL[id].purse && canGain(id)
+  );
   card.innerHTML = `<h2>Wandering merchant</h2><p class="mute">${shopObj.greet || (shopObj.greet = pick(['Coin for comfort, friend.', 'Fresh stock, mostly.', 'Everything must go. Slowly.']))} You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p>${rl
     .map(id => {
       const r = RL[id],
@@ -135,17 +137,18 @@ function renderShop() {
     .join('')}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
-    if (!(s.k in st)) return '';
+    if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';
     const c = price(s),
       m = canBuy(i);
     return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(s))}"><img src="${icon(s.spr)}" alt=""><div><b>${s.n}</b> <span class="mute">${left >= 99 ? 'plenty' : left ? `${left} in stock` : 'sold out'}${s.k === 'potion' ? `, you carry ${RUN.pack.potion | 0} of ${potCap()}` : s.k === 'akit' && RUN.akit ? `, you carry ${RUN.akit}` : s.k === 'token' && RUN.rerolls ? `, you hold ${RUN.rerolls}` : BELT[s.k] ? (beltIdx(s.k) >= 0 ? `, on your belt: ${RUN.pack[s.k] | 0}` : beltRoom(s.k) ? '' : ', belt full') : ''}</span><div class="mute">${s.d}</div></div><div class="qty"><button type="button" data-buy="${i}" data-n="1" ${m < 1 ? 'disabled' : ''}>${!left ? 'Sold out' : PK[s.k] && beltRoom(s.k) < 1 ? (s.k === 'potion' ? 'Pack full' : 'Belt full') : `${c} gold`}</button><button type="button" class="ghost" data-buy="${i}" data-n="max" ${m < 2 ? 'disabled' : ''} title="Buy as many as you can afford">Max${m >= 2 ? ` (${m})` : ''}</button></div></div>`;
   }).join(
     ''
-  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
+  )}<p class="mute small">Every merchant carries different wares, and prices climb a little each time you buy the same thing. Not what you need? <b>Restock</b> for new wares and a new relic (once you buy the relic, no other takes its place); it costs more each time with the same merchant. Belt items fill slots 2 to 4.${hasR('magpie') ? ' <b>Your magpie skull keeps her relics from you.</b>' : ''}${hasR('leech') ? ' <b>Your leech crown will not let you buy flasks.</b>' : ''}</p><div class="foot"><button type="button" class="restock" data-restock ${P.gold < restockCost() ? 'disabled' : ''}><img src="${icon('coin')}" alt=""> Restock wares: ${restockCost() ? restockCost() + ' gold' : 'free'}</button>${shopObj.gamble === 1 ? `<button type="button" class="restock" data-gamble ${P.gold < 10 ? 'disabled' : ''} title="Stake half your gold: win and it doubles, lose and it is gone. ${Math.round(gambleOdds() * 100)}% chance.">Try your luck? ${gambleStake()} gold</button>` : ''}<button type="button" class="go" data-close>Leave</button></div>`;
 }
 function canBuy(i) {
   const s = SHOP[i];
   if (!s) return 0;
+  if (s.k === 'potion' && hasR('leech')) return 0;
   let cap = stockOf()[s.k] | 0;
   if (PK[s.k]) cap = Math.min(cap, Math.floor(beltRoom(s.k) / ((BELT[s.k] && BELT[s.k].pick) || 1)));
   let n = 0,
@@ -207,7 +210,7 @@ function openPeddler(o) {
         ? rl
             .map(id => {
               const r = RL[id];
-              return `<div class="srow"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /, '')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold < cp ? 'disabled' : ''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${hpOk() ? '' : 'disabled'} title="Pay with ${hpPrice()} of your max health, for good">${hpPrice()} max health</button></div></div>`;
+              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><div><b>${r.n}</b><div class="mute">${r.d.replace(/^Cursed\. /, '')}</div></div><div class="qty"><button type="button" data-curse="${id}" ${P.gold < cp ? 'disabled' : ''}>${cp} gold</button><button type="button" class="ghost" data-cursehp="${id}" ${hpOk() ? '' : 'disabled'} title="Pay with ${hpPrice()} of your max health, for good">${hpPrice()} max health</button></div></div>`;
             })
             .join('')
         : '<p>Nothing left to sell.</p>'
@@ -234,7 +237,7 @@ function buyCursed(id, hp) {
 }
 function buyRelic(id) {
   const rp = relicPrice(id);
-  if (!RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp)
+  if (hasR('magpie') || !RL[id] || RL[id].purse || !canGain(id) || relLeft(id) < 1 || P.gold < rp)
     return snd('denied', null, null, { now: 1 });
   snd('buy', null, null, { now: 1 });
   P.gold -= rp;
@@ -255,6 +258,7 @@ const altarGold = () =>
       disc()
   );
 function openAltar(o) {
+  if (hasR('magpie')) return say('The magpie skull clacks its beak. Altars have no relics for you.');
   altarObj = o;
   if (!RL[o.relic] || RL[o.relic].purse || !canGain(o.relic)) {
     const id = offerRelics(1, o.kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0];
@@ -276,7 +280,7 @@ function openAltar(o) {
 }
 function acceptAltar() {
   const o = altarObj;
-  if (!o || o.used) return;
+  if (!o || o.used || hasR('magpie')) return;
   const blood = o.kind === 'blood';
   if (blood) {
     loseMhp(Math.round(P.mhp * 0.2));

@@ -4,10 +4,14 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 9.9: Dark Bargains
 
+- **Seven new cursed relics**, sold by the hooded peddler, that change how you play a run:
+- **Last candle**: +50% damage for your first 120 turns on a floor, then 25% less and almost no light. **Blood ink**: use abilities while they recharge or without mana, for 10% of your max health each time.
+- **Golden skin**: hits cost 5 gold per damage instead of health, and hurt 50% more once you are broke. **Jester's bell**: +20% dodge and dodges fill Riposte twice as fast, but you can never wait a turn.
+- **First blood**: your first hit on each foe deals 2.5x, every later one 40% less. **Soul tether**: companions and undead deal 60% more, but each one that falls costs you 10% of your max health. **Magpie skull**: take two of the three relics a boss offers, but none from merchants or altars.
+- **Five old cursed relics work in a new way**. **Leech crown**: each flask you find is +3 max health, but you cannot drink or buy any. **Horde banner**: elites drop relics 3 times as often, but nothing sleeps and everything hunts you. **Starving sigil**: +2 attack per floor since your last flask, up to +8.
+- **Thorn crown**: melee attackers take twice their own blow back, but your melee hits deal 40% less. **Shadow veil**: foes only notice you from 2 tiles away, but you take 25% more damage.
 - **Black cat** really gives +10% dodge now: the luck it takes no longer lowers your dodge, so it isn't eating its own bonus.
-- **Thorn crown** costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.
 - **Cursed crown** gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.
-- **Starving sigil**: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.
 - **Your perks are back in the hero panel**, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.
 - **Every perk has its own picture**, also on the level-up cards.
 - **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
