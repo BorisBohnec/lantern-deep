@@ -9,7 +9,7 @@ function canStep(x, y) {
     !blockAt(x, y)
   );
 }
-const poisonStep = () => Math.max(1, Math.round(2 + atkP() * 0.3));
+const poisonStep = () => Math.max(1, Math.round(1 + atkP() * 0.15));
 function moveMon(m, dx, dy) {
   m.x += dx;
   m.y += dy;
