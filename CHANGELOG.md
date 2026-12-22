@@ -10,6 +10,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Starving sigil**: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.
 - **Your perks are back in the hero panel**, right under your relics, instead of on a page of their own. Big perks come first with a gold edge, small upgrades follow with their rank. Hover over one to read it. The pictures shrink when you own a lot, so everything stays in view.
 - **Every perk has its own picture**, also on the level-up cards.
+- **Dodging has its own animation** for all six heroes: when a blow or a shot misses you, your hero springs back out of its way and leaves an after-image behind.
 
 ## Version 9.8: Clear Signs
 
