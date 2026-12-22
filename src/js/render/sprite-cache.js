@@ -93,8 +93,31 @@ function decoSprite(name) {
   });
   return (decoCache[name] = c);
 }
-// Hand-drawn hero art (HART): the strip is loaded once, with a white copy for hit flashes.
+// Strips (HART): each is loaded once. Its white copy, for hit flashes, is made the first time it is needed.
 const artCache = {};
+function artTint(img, col) {
+  const w = document.createElement('canvas');
+  w.width = img.width;
+  w.height = img.height;
+  const x = w.getContext('2d');
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = col;
+  x.fillRect(0, 0, w.width, w.height);
+  return w;
+}
+const artWhite = c => c.w || (c.w = artTint(c.img, '#ffffff'));
+// The pixels of one frame, for a slain foe to burst into.
+function artPixels(name, k) {
+  const c = heroArt(name);
+  if (!c) return null;
+  const n = HART[name].fw,
+    p = document.createElement('canvas');
+  p.width = p.height = n;
+  const x = p.getContext('2d');
+  x.drawImage(c.img, -k * n, 0);
+  return x.getImageData(0, 0, n, n).data;
+}
 function heroArt(cls) {
   const A = HART[cls];
   if (!A) return null;
@@ -103,27 +126,9 @@ function heroArt(cls) {
     c = artCache[cls] = { ok: false };
     const img = new Image();
     img.onload = () => {
-      const w = document.createElement('canvas');
-      w.width = img.width;
-      w.height = img.height;
-      const x = w.getContext('2d');
-      x.drawImage(img, 0, 0);
-      x.globalCompositeOperation = 'source-in';
-      x.fillStyle = '#ffffff';
-      x.fillRect(0, 0, w.width, w.height);
       // A red copy, laid over the Berserker as rage builds.
-      if (cls === 'berserker') {
-        const r = (c.r = document.createElement('canvas'));
-        r.width = w.width;
-        r.height = w.height;
-        const rx = r.getContext('2d');
-        rx.drawImage(w, 0, 0);
-        rx.globalCompositeOperation = 'source-in';
-        rx.fillStyle = '#ff2d1f';
-        rx.fillRect(0, 0, r.width, r.height);
-      }
+      if (cls === 'berserker') c.r = artTint(img, '#ff2d1f');
       c.img = img;
-      c.w = w;
       c.ok = true;
       // Portraits put on screen before the art had loaded.
       if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
@@ -132,14 +137,55 @@ function heroArt(cls) {
   }
   return c.ok ? c : null;
 }
+// Old sprite name -> the dungeon picture (PROPS) that menus show for it.
+const ICON_PROP = {
+  potion: 'potion',
+  bomb: 'bomb',
+  frost: 'frost',
+  bark: 'bark',
+  oil: 'oil',
+  ether: 'ether',
+  caltrops: 'caltrops',
+  horn: 'horn',
+  net: 'net',
+  scrollF: 'flame',
+  scrollB: 'blink',
+  scrollM: 'map',
+  knives: 'knives',
+  key: 'key',
+  hellkey: 'hellkey',
+  gold: 'gold',
+  forge: 'forge',
+  meat: 'meat',
+  crate: 'crate',
+  keg: 'keg'
+};
 function icon(name) {
   if (iconCache[name]) return iconCache[name];
-  // Relics are 22 pixels wide, so 44 (and 22 in the relic bar) keeps every pixel the same size.
+  // Relics are 22 pixels wide, so 44 keeps every pixel the same size.
   const S = name.startsWith('relic:') ? 44 : 40,
     c = document.createElement('canvas');
   c.width = c.height = S;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
+  const pa = TILE_ART && ICON_PROP[name] && propImg.ok && PROPS.at[ICON_PROP[name]];
+  if (pa) {
+    // Small things fill the icon; big ones are shown whole.
+    const big = name === 'forge' || name === 'crate' || name === 'keg',
+      w = big ? 32 : 24;
+    x.drawImage(
+      propImg.c,
+      (pa[0] % PROPS.cols) * 48 + 22.5 - w / 2,
+      ((pa[0] / PROPS.cols) | 0) * 48 + 47 - w,
+      w,
+      w,
+      0,
+      0,
+      40,
+      40
+    );
+    return (iconCache[name] = c.toDataURL());
+  }
   // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
@@ -149,8 +195,7 @@ function icon(name) {
   if (art) {
     const [ix, iy, iw] = HART[name].icon || [0, 0, HART[name].fw];
     x.drawImage(art.img, ix, iy, iw, iw, 0, 0, 40, 40);
-  }
-  else x.drawImage(sprite(name).c, 0, 0, S, S);
+  } else x.drawImage(sprite(name).c, 0, 0, S, S);
   return (iconCache[name] = c.toDataURL());
 }
 for (const k in HART) heroArt(k);

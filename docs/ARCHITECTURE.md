@@ -42,6 +42,8 @@ src/
   js/
     core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
     data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
+    data/prop-art.js     PROPS: generated picture strip of objects, decor, loot and merchants
+    data/relic-art.js    RELIC_ART: generated 22x22 picture per relic id ('relic:<id>' as a sprite name)
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
     data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)
@@ -75,6 +77,7 @@ src/
     ui/tutorial.js       the practice floor
     ui/camp.js           Help, camp screen, loadouts, unlocks
     ui/hud.js            message log, side panel, ability buttons, mobile HUD, hero screen
+    render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
     core/replay.js       run seeds, recording every move, exporting a run (loaded last, before boot)
@@ -260,6 +263,11 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - `aside(ms, f)` plays `f`'s effects `ms` later without holding up what follows (ally bites and shots).
 - Foes killed by a blow that has not landed yet stay in `FX.dead` and keep moving until it does; health bars
   use `_hp0` until `_hpT` for the same reason.
+- **Monster moves (9.7).** `HART` holds the strips of heroes, monsters and allies by sprite name (`artName(e)`).
+  `monAnim(e, id, T)` starts a move at `fxT()`: call it before the `beat` its blow waits for. `bump()` plays
+  `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
+  `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
+  `blinkTo` moves a blinking figure when the timeline gets there.
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.

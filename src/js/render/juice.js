@@ -156,25 +156,62 @@ function shatter(m) {
   if (!vis[I(m.x, m.y)]) return;
   const B = MON[m.t],
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
-    t = fxT();
+    t = fxT(),
+    t0 = now();
+  const art = HART[m.t] && heroArt(m.t),
+    k = art ? artFrame(m, t0) : 0;
   FX.dead.push({
     e: m,
     n: m.t,
+    k,
     x: m.x,
     y: m.y,
     f: m.face < 0 ? 1 : 0,
-    sc,
-    t0: now(),
+    sc: figSc(m.t, sc),
+    t0,
     t,
-    lift: sc > 1.2 ? 0.18 : 0
+    lift: sc > 1.2 && !art ? 0.18 : 0
   });
   if (reduced) return;
+  const src = fxFrom || P,
+    hx = src ? Math.sign(m.x - src.x) : 0,
+    hy = src ? Math.sign(m.y - src.y) : 0;
+  // u and v: where the piece was, in tiles from the middle of the tile.
+  const piece = (u, v, c, s) =>
+    FX.parts.push({
+      x: m.x + 0.5 + u,
+      y: m.y + 0.5 + v,
+      vx: (u / sc) * 5 + hx * (1.2 + RC() * 1.6) + (RC() - 0.5) * 1.2,
+      vy: (v / sc) * 3 - 2.2 - RC() * 1.8 + hy * 1.2,
+      c,
+      t: t + 70,
+      life: 420 + RC() * 420,
+      s
+    });
+  const px = art && artPixels(m.t, k);
+  if (px) {
+    // Every other pixel each way is a piece two pixels wide, thinned out to about 70 (160 for a boss).
+    const n = HART[m.t].fw,
+      one = (HART[m.t].size * figSc(m.t, sc)) / n,
+      at = [];
+    for (let j = 0; j < n; j += 2)
+      for (let i = 0; i < n; i += 2) if (px[(j * n + i) * 4 + 3]) at.push([i, j]);
+    const keep = Math.min(1, (B && B.boss ? 160 : 70) / at.length);
+    for (const [i, j] of at) {
+      if (RC() > keep) continue;
+      const o = (j * n + i) * 4;
+      piece(
+        (i + 1 - n / 2) * one * (m.face < 0 ? -1 : 1),
+        0.4 - (n - j - 1) * one,
+        `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`,
+        one * 2.4
+      );
+    }
+    return;
+  }
   const rows = SPR[m.t];
   if (!rows) return;
   const N = rows.length,
-    src = fxFrom || P,
-    hx = src ? Math.sign(m.x - src.x) : 0,
-    hy = src ? Math.sign(m.y - src.y) : 0,
     keep = N > 8 ? 0.45 : 1,
     sz = (sc / (N + 2)) * 1.1;
   for (let j = 0; j < N; j++)
@@ -183,16 +220,7 @@ function shatter(m) {
       if (ch === '.' || RC() > keep) continue;
       const u = (i + 1.5) / (N + 2) - 0.5,
         v = (j + 1.5) / (N + 2) - 0.5;
-      FX.parts.push({
-        x: m.x + 0.5 + u * sc,
-        y: m.y + 0.5 + v * sc - (sc > 1.2 ? 0.18 : 0),
-        vx: u * 5 + hx * (1.2 + RC() * 1.6) + (RC() - 0.5) * 1.2,
-        vy: v * 3 - 2.2 - RC() * 1.8 + hy * 1.2,
-        c: PAL[ch] || '#fff',
-        t: t + 70,
-        life: 420 + RC() * 420,
-        s: sz
-      });
+      piece(u * sc, v * sc - (sc > 1.2 ? 0.18 : 0), PAL[ch] || '#fff', sz);
     }
 }
 // The small rune circle under the hero for every ability used, in the hero's colour.
@@ -332,8 +360,8 @@ function juiceDead(t, ox, oy) {
     if (q >= (reduced ? 0 : 70)) return false;
     const px = ox + (q < 0 ? d.e._dx : d.x) * TS,
       py = oy + (q < 0 ? d.e._dy : d.y) * TS - d.lift * TS;
-    if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc);
-    else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)));
+    if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc, 0, 0, (d.k = artFrame(d.e, t)));
+    else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)), 0, 0, d.k);
     return true;
   });
 }

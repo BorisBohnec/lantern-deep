@@ -249,7 +249,10 @@ function pitImps(m) {
     addBurst(x, y, '#ff6a3a', 10);
     n++;
   }
-  if (n) m.waves = (m.waves | 0) + 1;
+  if (n) {
+    m.waves = (m.waves | 0) + 1;
+    monAnim(m, 'call', BOSS_T);
+  }
   return n;
 }
 function satanAct(m, d) {
@@ -292,7 +295,7 @@ function satanAct(m, d) {
           if (!inb(x, y) || solid(I(x, y))) break;
           add(x, y, T + 1, dmg(0.75), "Satan's gaze");
         }
-      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT(), dur: 300, c: '#ff4a3a' });
+      FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT() + BOSS_UP, dur: 300, c: '#ff4a3a' });
       return 'Satan points at you. Get off both lines!';
     },
     diag() {
@@ -341,6 +344,8 @@ function satanAct(m, d) {
     const k = pick(opts.length ? opts : pool);
     m.lastPat = k;
     snd('b_satanCast', m.x, m.y);
+    if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+    monAnim(m, k === 'cross' ? 'point' : 'spell', BOSS_T);
     log(PAT[k](), 'bad');
   };
   if (!m.down) {

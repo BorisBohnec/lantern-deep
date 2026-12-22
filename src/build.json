@@ -3,7 +3,9 @@
   "js": [
     "js/core/util.js",
     "js/data/sprites.js",
+    "js/data/prop-art.js",
     "js/data/hero-anim.js",
+    "js/data/mon-anim.js",
     "js/data/hero-art.js",
     "js/data/monsters.js",
     "js/data/heroes.js",
@@ -36,6 +38,7 @@
     "js/ui/tutorial.js",
     "js/ui/camp.js",
     "js/ui/hud.js",
+    "js/render/tiles.js",
     "js/render/draw.js",
     "js/ui/input.js",
     "js/core/replay.js",

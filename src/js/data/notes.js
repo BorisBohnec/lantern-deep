@@ -7,7 +7,12 @@ const NOTES = [
       '<b>Chain hook drags its foe to you</b> along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.',
       '<b>Nothing arrives before its animation</b>: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.',
       "The <b>Minotaur's charge</b> runs down its line instead of blinking to the end of it.",
+      '<b>Every monster and boss has a new, animated sprite</b>: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.',
+      '<b>Your undead and companions</b> use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.',
+      '<b>The whole dungeon is redrawn</b>: every area and each circle of Hell has its own walls and floors, lava and water flow, and your lantern lights the room smoothly instead of tile by tile.',
+      '<b>New merchants, chests, altars, fires, traps, loot and decor</b>, all drawn to match the heroes. Flasks, bombs and scrolls look the same on your belt as on the floor.',
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
+      '<b>All raised undead are 25% weaker</b>: thralls and champions have less health and attack.',
       '<b>Every relic has its own picture</b>, drawn to match the heroes. Cursed relics have a violet outline.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]

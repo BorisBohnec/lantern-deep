@@ -8,8 +8,12 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Chain hook drags its foe to you** along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.
 - **Nothing arrives before its animation**: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.
 - The **Minotaur's charge** runs down its line instead of blinking to the end of it.
+- **Every monster and boss has a new, animated sprite**: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.
+- **Your undead and companions** use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.
+- **The whole dungeon is redrawn**: every area and each circle of Hell has its own walls and floors, lava and water flow, and your lantern lights the room smoothly instead of tile by tile.
+- **New merchants, chests, altars, fires, traps, loot and decor**, all drawn to match the heroes. Flasks, bombs and scrolls look the same on your belt as on the floor.
 - **Bone champion** has 1.75x strength instead of 2x.
-- **Every relic has its own picture**, drawn to match the heroes. Cursed relics have a violet outline.
+- **All raised undead are 25% weaker**: thralls and champions have less health and attack.
 - **Fixed choppy movement** after switching to another tab or window and back.
 
 ## Version 9.6: Sure Steps
