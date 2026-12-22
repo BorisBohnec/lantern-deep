@@ -189,6 +189,11 @@ function loadRun(r) {
     RUN.P.abs = CLASSES[RUN.P.cls].abs.slice();
     RUN.P.cds = [0, 0];
   }
+  // 9.4: Bone merge is gone; its Colossus perk becomes Reaper, for the Death mark that takes its place.
+  if (RUN.P && RUN.P.perks && RUN.P.perks.colossus) {
+    delete RUN.P.perks.colossus;
+    RUN.P.perks.reaper = 1;
+  }
   if (RUN.P && RUN.P.abs) {
     const ab = RUN.P.abs;
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
@@ -255,12 +260,17 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
-  // Champions grown by Feed (removed in 9.2) go back to their normal size.
-  for (const a of RUN.allies)
+  // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.4): a giant
+  // from an older save stays as an ordinary thrall, and Horde thralls no longer crumble.
+  for (const a of RUN.allies) {
+    delete a.big;
+    delete a.exp;
+    delete a.fury;
     if (a.champ && a.grow) {
       delete a.grow;
       champGrow(a);
     }
+  }
   if (needSub(RUN.floor)) RUN.subPend = 'now';
   genNoise();
   computeFOV();
@@ -421,28 +431,24 @@ function pickSub(i) {
 }
 function subSetup() {
   const sb = P.sub;
-  if (sb === 'horde')
-    for (const a of RUN.allies || []) if (!a.dead && !a.pet) a.exp = RUN.turn + (P.perks.legion ? 80 : 50);
   if (sb === 'champion') {
-    // A bone giant is already several thralls in one, so it gets 1.25x instead of 2.5x (9.2).
-    const now = a => (a.c && !a.big ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
-      mul = a => (a.big ? 1.25 : 2.5),
-      worth = a => (now(a).hp + now(a).atk * 4) * mul(a),
+    // Your best thrall becomes the champion; the two next best stay beside it.
+    const now = a => (a.c ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
+      worth = a => now(a).hp + now(a).atk * 4,
       th = (RUN.allies || []).filter(a => !a.dead && !a.pet).sort((x, y) => worth(y) - worth(x));
-    th.slice(1).forEach(a => {
+    th.slice(thrallCap()).forEach(a => {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 8);
     });
     if (th[0]) {
-      const n0 = now(th[0]),
-        k0 = mul(th[0]);
+      const n0 = now(th[0]);
       th[0].mhp = 0;
       makeChamp(th[0], {
-        mhp: Math.round(n0.hp * k0),
-        atk: Math.round(n0.atk * k0),
+        mhp: Math.round(n0.hp * CHAMP),
+        atk: Math.round(n0.atk * CHAMP),
         def: (n0.def || 0) + 1
       });
-      log('Your strongest thrall becomes your champion. The rest fall to dust.', 'good');
+      log('Your strongest thrall becomes your champion.', 'good');
     }
     RUN.allies = (RUN.allies || []).filter(a => !a.dead);
   }

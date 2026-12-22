@@ -4324,9 +4324,9 @@ const CLASSES = {
     crit: 0.05,
     dodge: 0.05,
     vis: 6,
-    abs: ['raise', 'merge'],
+    abs: ['raise', 'dmark'],
     sig: 'raise',
-    flex: ['merge', 'deton', 'dmark'],
+    flex: ['dmark', 'deton', 'bonearm'],
     sp: 6,
     pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
     pasx: '+1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
@@ -4413,12 +4413,14 @@ const ABIL = {
     r: 5,
     ch: 1
   },
-  merge: {
-    n: 'Bone merge',
-    d: 'Fuse 2 or more thralls into one fully healed bone giant.',
-    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first. One giant at a time, and it counts as 2 thralls.",
-    cd: 5,
-    tg: 'none'
+  // Bone armour (9.4): the numbers are in mailOf (world/companions.js).
+  bonearm: {
+    n: 'Bone armour',
+    d: 'Wear one of your undead within 7: its bones block damage equal to half its health, and you gain a third of its attack.',
+    x: 'Each up to half your own. It lasts until it breaks; a new one replaces it. Poison, burning and lava go through.',
+    cd: 8,
+    tg: 'ally',
+    r: 7
   },
   item_bomb: { n: 'Fire bomb', d: '', cd: 0, tg: 'area', r: 4, ar: 1 },
   item_knives: { n: 'Throwing knives', d: '', cd: 0, tg: 'foe', r: 5 },
@@ -4517,7 +4519,7 @@ const ABIL = {
   deton: {
     n: 'Detonate',
     d: 'Burst one of your undead within 7: everything next to it takes 0.8x its max health + spell power.',
-    x: 'Hurts you and your other undead too. Bone giants burst wider.',
+    x: 'Hurts you and your other undead too.',
     cd: 3,
     tg: 'ally',
     r: 7
@@ -4632,15 +4634,15 @@ const SUBS = {
       id: 'horde',
       n: 'Horde',
       tag: 'Swarm',
-      d: 'Command up to 8 weaker thralls that crumble after 150 turns.',
-      x: 'Each 25% weaker. With no charges and no thralls, Raise dead is free.'
+      d: 'Command up to 8 thralls, and each Raise dead raises 2 corpses, 25% weaker.',
+      x: 'You keep the thralls you have at full strength. The second corpse is the closest one within 5 of you, for the same charge.'
     },
     {
       id: 'champion',
       n: 'Bone champion',
-      tag: 'One giant',
-      d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Bone fury: a short burst of damage.'
+      tag: 'One leader',
+      d: 'Your strongest thrall becomes a champion at 2x strength, with 2 thralls beside it.',
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. It grows as you level. When it falls, the next corpse you raise becomes your champion.'
     }
   ],
   tamer: [
@@ -4722,21 +4724,15 @@ const SUBAB = {
   },
   horde: {
     raise: {
-      d: 'Command 8 thralls instead of 4, each at 0.75x strength; they crumble after 150 turns. 1 charge.',
-      x: 'Free when you have no charges and no thralls.'
+      d: 'Raise a corpse within 5, and the closest other one too, as thralls at 0.75x strength. Command up to 8. 1 charge.',
+      x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: "Raise one champion at 2.5x the corpse's strength; it grows as you level. 1 charge.",
-      x: 'A new champion replaces the old one.'
-    },
-    merge: {
-      n: 'Bone fury',
-      d: 'Your champion deals 1.5x damage for 3 turns.',
-      x: 'Works at any distance.',
-      cd: 8
+      d: "Raise a champion at 2x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
+      x: 'To replace your champion, aim at it to release it, then raise another corpse. Aim at an empty tile to send your undead to guard it, or at yourself to call them back.'
     }
   },
   pack: {
@@ -4938,9 +4934,7 @@ const needSub = f =>
     RUN.mode !== 'custom' &&
     RUN.mode !== 'arena'
   );
-const thrallCap = () => (P.sub === 'champion' ? 1 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
-// A bone giant fills two thrall slots (9.4), and only one stands at a time (Bone merge).
-const thrallSlots = l => l.reduce((n, a) => n + (a.big && !a.champ ? 2 : 1), 0);
+const thrallCap = () => (P.sub === 'champion' ? 3 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
 const petCap = () => (P.sub === 'pack' ? 3 : 1);
 const packMul = () => {
   const n = RUN && RUN.allies ? RUN.allies.filter(a => a.pet && !a.dead).length : 1,
@@ -5257,7 +5251,7 @@ const PERKS = [
     cls: 'necro',
     sub: 'horde',
     n: 'Legion',
-    d: 'Command up to 10 thralls; they last 250 turns.',
+    d: 'Command up to 10 thralls, and new ones are only 10% weaker.',
     max: 1
   },
   {
@@ -5286,14 +5280,11 @@ const PERKS = [
     }
   },
   {
-    id: 'colossus',
+    id: 'splinter',
     cls: 'necro',
-    ab: 'merge',
-    n: 'Colossus',
-    d: 'Bone giants get +30% health and attack and mend 3 per kill.',
-    dsub: {
-      champion: 'Bone fury also makes your champion take 30% less damage.'
-    },
+    ab: 'bonearm',
+    n: 'Splintering bones',
+    d: 'Bone armour blocks 50% more. When it breaks, it deals your spell power to every foe around you.',
     max: 1
   },
   {
@@ -6235,7 +6226,7 @@ const FEATS = [
     u: 'ab:deton',
     p: { k: 'undead', n: 6, cls: 'necro' }
   },
-  { id: 'tyr_necro', n: 'Ashes to ashes', d: 'Defeat the Forge Tyrant as the Necromancer.', u: 'ab:dmark' },
+  { id: 'tyr_necro', n: 'Ashes to ashes', d: 'Defeat the Forge Tyrant as the Necromancer.', u: 'ab:bonearm' },
   {
     id: 'tame3',
     n: 'Menagerie',
@@ -6825,6 +6816,7 @@ function defP() {
 }
 function atkP() {
   let a = P.atk + P.weapon;
+  if (P.mail) a += P.mail.atk;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
   if (hasR('dragon')) a += 5;
@@ -8065,7 +8057,7 @@ const SND = {
       { n: 'bandpass', f: 1800, q: 4, dt: 0.14, d: 0.03, v: 0.13 }
     ]
   },
-  boneMerge: {
+  boneArmour: {
     k: 'h',
     pv: 0.04,
     rv: 0.3,
@@ -9287,7 +9279,7 @@ const SND = {
     ]
   }
 };
-let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneMerge":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"victory":0.987,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535};
+let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneArmour":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"victory":0.987,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535};
 // Loudness each class is balanced to (dB, the loudest 50 ms of the sound).
 const SNDK = { u: -31, l: -25, m: -21, h: -18, x: -15 };
 const SFXMAX = 24;
@@ -9585,7 +9577,7 @@ const ABSND = {
   cry: 'battleCry',
   blust: 'bloodlust',
   raise: 'raise',
-  merge: 'boneMerge',
+  bonearm: 'boneArmour',
   deton: 'detonate',
   dmark: 'deathMark',
   sic: 'sic',
@@ -12039,7 +12031,7 @@ function rollGear() {
   o.push({ k: 'collar', n: 'a sturdy collar' });
   return shuffle(o).slice(0, 2);
 }
-const canShare = a => !!a && !a.dead && (a.pet || a.big);
+const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
 const tameMax = () => (P && P.perks && P.perks.whisper ? 4 : 3);
@@ -12139,6 +12131,8 @@ function petReturn() {
     log(`Your ${petN(a)} limps back to your side.`, 'good');
   }
 }
+// Champion strength against an ordinary thrall (2.5 before 9.4). Its growth per level was halved then too.
+const CHAMP = 2;
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
@@ -12152,20 +12146,23 @@ function makeChamp(o, b) {
 }
 function champGrow(a) {
   const lv = Math.max(0, lvE() - a.cb.lvl),
-    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv)),
-    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv))),
+    mhp = Math.round(a.cb.mhp * (1 + 0.05 * lv)),
+    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.035 * lv))),
     g = mhp - (a.mhp || 0);
   a.mhp = mhp;
   a.atk = atk;
   a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-// Bone fury (9.2): +50% champion damage for 3 turns; Colossus also cuts the damage it takes by 30%.
-const FURY_T = 3;
-const furyOn = a => !!(a.champ && a.fury >= RUN.turn);
-const furyDmg = a => (furyOn(a) ? 1.5 : 1);
-const furyTake = (a, d) => (furyOn(a) && P.perks.colossus ? Math.max(1, Math.round(d * 0.7)) : d);
-const hordeLife = () => (P.perks.legion ? 250 : TUNE('hordeT') || 150);
+// Bone armour (9.4): wearing undead a gives { hp: damage it blocks, atk: attack it adds }. Both come from what
+// the thrall has left and are capped by the hero, so a champion is not a second health bar.
+function mailOf(a) {
+  const k = P.perks.splinter ? 1.5 : 1;
+  return {
+    hp: Math.max(1, Math.round(Math.min(a.hp / 2, P.mhp / 2) * k)),
+    atk: Math.max(1, Math.round(Math.min(a.atk / 3, (P.atk + P.weapon) / 2)))
+  };
+}
 function riseThrall(c, k) {
   const st = thrallStats(c);
   k = k || 1;
@@ -12184,13 +12181,13 @@ function riseThrall(c, k) {
     _dy: c.y
   };
   if (P.sub === 'horde') {
-    const w = TUNE('hordeW') || 0.75;
+    const w = P.perks.legion ? 0.9 : TUNE('hordeW') || 0.75;
     o.mhp = o.hp = Math.max(3, Math.round(o.mhp * w));
     o.atk = Math.max(1, Math.round(o.atk * w));
-    o.exp = RUN.turn + hordeLife();
   }
-  if (P.sub === 'champion')
-    makeChamp(o, { mhp: Math.round(o.mhp * 2.5), atk: Math.round(o.atk * 2.5), def: o.def + 1 });
+  // One champion at a time; the thralls raised beside it are ordinary.
+  if (P.sub === 'champion' && !RUN.allies.some(a => !a.dead && a.champ))
+    makeChamp(o, { mhp: Math.round(o.mhp * CHAMP), atk: Math.round(o.atk * CHAMP), def: o.def + 1 });
   RUN.allies.push(o);
   return o;
 }
@@ -12219,7 +12216,7 @@ function champShoot(a, tgt, bd) {
   const hit = (m, k) => {
     const d = Math.max(
       1,
-      Math.round(roll(a.atk) * k * dmarkMul(m) * furyDmg(a)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
     dmgFrom = a;
     damageMon(m, d, false, 'ally');
@@ -12472,6 +12469,11 @@ function loadRun(r) {
     RUN.P.abs = CLASSES[RUN.P.cls].abs.slice();
     RUN.P.cds = [0, 0];
   }
+  // 9.4: Bone merge is gone; its Colossus perk becomes Reaper, for the Death mark that takes its place.
+  if (RUN.P && RUN.P.perks && RUN.P.perks.colossus) {
+    delete RUN.P.perks.colossus;
+    RUN.P.perks.reaper = 1;
+  }
   if (RUN.P && RUN.P.abs) {
     const ab = RUN.P.abs;
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
@@ -12538,12 +12540,17 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
-  // Champions grown by Feed (removed in 9.2) go back to their normal size.
-  for (const a of RUN.allies)
+  // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.4): a giant
+  // from an older save stays as an ordinary thrall, and Horde thralls no longer crumble.
+  for (const a of RUN.allies) {
+    delete a.big;
+    delete a.exp;
+    delete a.fury;
     if (a.champ && a.grow) {
       delete a.grow;
       champGrow(a);
     }
+  }
   if (needSub(RUN.floor)) RUN.subPend = 'now';
   genNoise();
   computeFOV();
@@ -12704,28 +12711,24 @@ function pickSub(i) {
 }
 function subSetup() {
   const sb = P.sub;
-  if (sb === 'horde')
-    for (const a of RUN.allies || []) if (!a.dead && !a.pet) a.exp = RUN.turn + (P.perks.legion ? 80 : 50);
   if (sb === 'champion') {
-    // A bone giant is already several thralls in one, so it gets 1.25x instead of 2.5x (9.2).
-    const now = a => (a.c && !a.big ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
-      mul = a => (a.big ? 1.25 : 2.5),
-      worth = a => (now(a).hp + now(a).atk * 4) * mul(a),
+    // Your best thrall becomes the champion; the two next best stay beside it.
+    const now = a => (a.c ? thrallStats(a.c) : { hp: a.mhp, atk: a.atk, def: a.def || 0 }),
+      worth = a => now(a).hp + now(a).atk * 4,
       th = (RUN.allies || []).filter(a => !a.dead && !a.pet).sort((x, y) => worth(y) - worth(x));
-    th.slice(1).forEach(a => {
+    th.slice(thrallCap()).forEach(a => {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 8);
     });
     if (th[0]) {
-      const n0 = now(th[0]),
-        k0 = mul(th[0]);
+      const n0 = now(th[0]);
       th[0].mhp = 0;
       makeChamp(th[0], {
-        mhp: Math.round(n0.hp * k0),
-        atk: Math.round(n0.atk * k0),
+        mhp: Math.round(n0.hp * CHAMP),
+        atk: Math.round(n0.atk * CHAMP),
         def: (n0.def || 0) + 1
       });
-      log('Your strongest thrall becomes your champion. The rest fall to dust.', 'good');
+      log('Your strongest thrall becomes your champion.', 'good');
     }
     RUN.allies = (RUN.allies || []).filter(a => !a.dead);
   }
@@ -13774,7 +13777,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt)) * furyDmg(a);
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -13784,10 +13787,6 @@ function allyBite(a, tgt, mult) {
   dmgFrom = a;
   damageMon(tgt, d, false, 'ally');
   dmgFrom = null;
-  if (tgt.dead && a.big && P.perks.colossus && a.hp < a.mhp) {
-    a.hp = Math.min(a.mhp, a.hp + 3);
-    addFloat(a.x, a.y, '+3', '#5be0b1');
-  }
   if (tgt.dead && MB.thief) {
     const gg = 5 + RUN.floor;
     P.gold += gg;
@@ -14045,15 +14044,6 @@ function allyTurn() {
   }
   for (const a of RUN.allies || []) {
     if (a.dead || !RUN.active) continue;
-    if (a.exp && !a.pet && RUN.turn >= a.exp) {
-      a.dead = 1;
-      addBurst(a.x, a.y, '#d8e4ff', 8);
-      if (!RUN.crumbleTold) {
-        RUN.crumbleTold = 1;
-        log('Your oldest thralls crumble to dust. A horde does not last.', 'info');
-      }
-      continue;
-    }
     a.en = (a.en || 0) + (a.sp || 100);
     let n = 0;
     while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
@@ -14067,7 +14057,7 @@ function allyTurn() {
 function hurtAlly(a, d) {
   if (a.dead) return;
   a.hitT = RUN.turn;
-  d = furyTake(a, Math.max(1, Math.round(d)));
+  d = Math.max(1, Math.round(d));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -14076,7 +14066,7 @@ function hurtAlly(a, d) {
 function hitAlly(m, a) {
   bump(m, a.x - m.x, a.y - m.y);
   a.hitT = RUN.turn;
-  const d = furyTake(a, Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0)));
+  const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -14309,6 +14299,21 @@ function hurtP(d, src, kind) {
       return;
     }
   }
+  // Bone armour takes the hit first; what it cannot hold goes through.
+  if (P.mail && kind !== 'dot' && d > 0) {
+    const bl = Math.min(d, P.mail.hp);
+    d -= bl;
+    P.mail.hp -= bl;
+    addBurst(P.x, P.y, '#d8e4ff', 6);
+    addFloat(P.x, P.y - 0.4, `bone ${bl}`, '#d8e4ff');
+    if (P.mail.hp <= 0) mailBreak();
+    if (!RUN.active) return;
+    if (d <= 0) {
+      snd('block');
+      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
+      return;
+    }
+  }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
   if (P.cls === 'berserker' && d > 0) rageHurt();
   if (real && hasR('vengeance') && d >= P.mhp * 0.15 && !P.veng) {
@@ -14377,6 +14382,19 @@ function hurtP(d, src, kind) {
     smokePuff();
     log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
   }
+}
+function mailBreak() {
+  P.mail = null;
+  addBurst(P.x, P.y, '#d8e4ff', 22);
+  ring(P.x, P.y, '#d8e4ff', 1.4, { w: 0.16, dur: 320 });
+  addFloat(P.x, P.y - 0.8, 'armour breaks', '#d8e4ff');
+  log(
+    `Your bone armour breaks${P.perks.splinter ? ' and showers the foes around you with splinters' : ''}.`,
+    'info'
+  );
+  if (P.perks.splinter)
+    for (const m of RUN.mons.slice())
+      if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) damageMon(m, spP(), false, 'blast');
 }
 function smokePuff() {
   for (let i = 0; i < 26; i++) {
@@ -15941,8 +15959,8 @@ function monAct(m) {
   }
   if (!B.ranged) {
     const als = (RUN.allies || []).filter(a => !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y)),
-      al = als.find(a => a.big || a.champ || (a.tr && a.tr.indexOf('guard') >= 0)) || als[0];
-    if (al && (d > 1 || R() < (al.big || al.champ || (al.tr && al.tr.indexOf('guard') >= 0) ? 0.75 : 0.4)))
+      al = als.find(a => a.champ || (a.tr && a.tr.indexOf('guard') >= 0)) || als[0];
+    if (al && (d > 1 || R() < (al.champ || (al.tr && al.tr.indexOf('guard') >= 0) ? 0.75 : 0.4)))
       return hitAlly(m, al);
   }
   if (d === 1) return hitP(m);
@@ -17685,7 +17703,7 @@ function aimLabel() {
   if (A.tg === 'corpse') {
     if (x === P.x && y === P.y) return 'yourself: call your thralls back';
     const th = (RUN.allies || []).find(a => !a.dead && !a.pet && a.x === x && a.y === y);
-    if (th) return th.big ? 'your bone giant: release it' : 'your thrall: release it';
+    if (th) return th.champ ? 'your champion: release it' : 'your thrall: release it';
     const c = (RUN.corpses || []).find(c => c.x === x && c.y === y);
     if (!c) return 'that spot: your thralls guard it';
     return c && c.t && MON[c.t]
@@ -17713,8 +17731,8 @@ function useAbility(slot) {
     say('You have no gold to throw.');
     return;
   }
-  if (id === 'deton' && !(RUN.allies || []).some(a => !a.dead && !a.pet)) {
-    say('You have no undead to detonate. Raise some first.');
+  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet)) {
+    say(`You have no undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
     return;
   }
   if (id === 'sac' && !P.ess && !pets().length) {
@@ -17730,7 +17748,7 @@ function useAbility(slot) {
   if (
     A.ch &&
     (P.charges || 0) < costOf(id) &&
-    !(id === 'raise' && (P.sub === 'horde' || (RUN.allies || []).some(a => !a.dead && !a.pet)))
+    !(id === 'raise' && (RUN.allies || []).some(a => !a.dead && !a.pet))
   ) {
     say(
       P.cls === 'necro'
@@ -18323,6 +18341,16 @@ function defaultTarget(id, vt) {
   const A = ABIL[id],
     xy = i => ({ x: i % MW, y: (i - (i % MW)) / MW });
   const foes = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]).sort((a, b) => man(a, P) - man(b, P));
+  if (id === 'bonearm') {
+    const gain = i => {
+      const p = xy(i),
+        g = mailOf(RUN.allies.find(a => !a.dead && !a.pet && a.x === p.x && a.y === p.y));
+      return g.hp + g.atk * 4;
+    };
+    // The best armour, but the champion only when nothing else is left.
+    const isCh = i => RUN.allies.some(a => !a.dead && a.champ && I(a.x, a.y) === i);
+    return vt.slice().sort((a, b) => isCh(a) - isCh(b) || gain(b) - gain(a))[0];
+  }
   if (A.tg === 'ally') {
     let best = vt[0],
       bn = -1;
@@ -19047,16 +19075,16 @@ function cast(id, t) {
   if (id === 'deton') {
     const a = (RUN.allies || []).find(q => !q.dead && !q.pet && q.x === t.x && q.y === t.y);
     if (!a) return false;
-    const r = a.big ? 2 : 1,
+    const r = 1,
       dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1));
     a.dead = 1;
-    shake(a.big ? 12 : 8);
+    shake(8);
     FX.flash = { t: fxT(), c: '#a8e070' };
     ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
     ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
     ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
     spark(a.x, a.y, '#d8e4ff', 1);
-    hitStop(a.big ? 150 : 110);
+    hitStop(110);
     fxFrom = { x: a.x, y: a.y };
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
@@ -19081,8 +19109,27 @@ function cast(id, t) {
       }
     fxFrom = null;
     RUN.allies = RUN.allies.filter(q => !q.dead);
+    log('Your thrall bursts apart in a spray of bone.', 'good');
+    return true;
+  }
+  if (id === 'bonearm') {
+    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && q.x === t.x && q.y === t.y);
+    if (!a) return false;
+    const g = mailOf(a);
+    // Worn, not slain: the thrall gives no healing and leaves no corpse.
+    a.dead = 1;
+    RUN.allies = RUN.allies.filter(q => !q.dead);
+    P.mail = { hp: g.hp, mhp: g.hp, atk: g.atk, src: a.src || null };
+    addBurst(a.x, a.y, '#d8e4ff', 14);
+    FX.proj.push({ x0: a.x, y0: a.y, x1: P.x, y1: P.y, t: fxT(), dur: 220, c: '#d8e4ff', big: 1 });
+    beat(220);
+    ringIn(P.x, P.y, '#d8e4ff', 1.6, { w: 0.16, dur: 320 });
+    ring(P.x, P.y, '#a8e070', 1.2, { gnd: 1, dur: 460 });
+    motes(P.x, P.y, '#d8e4ff', 12);
+    hitStop(80);
+    addFloat(P.x, P.y, `bone armour ${g.hp}`, '#d8e4ff');
     log(
-      a.big ? 'Your bone giant erupts in a storm of bone!' : 'Your thrall bursts apart in a spray of bone.',
+      `You wear the bones of your ${a.champ ? 'champion' : 'thrall'}: they block ${g.hp} damage and give +${g.atk} attack.`,
       'good'
     );
     return true;
@@ -19234,12 +19281,7 @@ function cast(id, t) {
       RUN.allies = RUN.allies.filter(a => !a.dead);
       addBurst(own.x, own.y, '#d8e4ff', 14);
       freeCast = true;
-      log(
-        own.big
-          ? 'You release the bone giant. It collapses into a heap of bones.'
-          : 'You release the thrall. It crumbles to dust.',
-        'info'
-      );
+      log(`You release the ${own.champ ? 'champion' : 'thrall'}. It crumbles to dust.`, 'info');
       return true;
     }
     const c = (RUN.corpses || []).find(q => q.x === t.x && q.y === t.y);
@@ -19254,107 +19296,41 @@ function cast(id, t) {
       return true;
     }
     if (occupied(c.x, c.y)) return false;
-    const freeR = P.sub === 'horde' && (P.charges || 0) < 1 && !th.length;
-    if ((P.charges || 0) < 1 && !freeR) {
+    if ((P.charges || 0) < 1) {
       say('You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.');
       return false;
     }
-    if (freeR) {
-      freeCast = true;
-      log('With nothing left to give, the dead answer you anyway.', 'info');
-    }
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
-    if (thrallSlots(live) >= capN) {
-      const old = live.filter(a => !a.big && !a.champ)[0] || live[0];
+    if (live.length >= capN) {
+      const old = live.filter(a => !a.champ)[0] || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
+      log('Your oldest thrall falls apart to make room.', 'info');
+    }
+    const up = q => {
+      RUN.corpses.splice(RUN.corpses.indexOf(q), 1);
+      RUN.allies = RUN.allies.filter(a => !a.dead);
+      const o = riseThrall(q);
+      addBurst(q.x, q.y, '#a8e070', 18);
+      ring(q.x, q.y, '#a8e070', 1.2, { gnd: 1, dur: 460 });
+      motes(q.x, q.y, '#a8e070', 12);
+      zapFx(P.x, P.y, q.x, q.y, 'rgba(168,224,112,.5)', 160);
       log(
-        old.champ
-          ? 'Your old champion crumbles as a new one rises.'
-          : 'Your weakest-held thrall falls apart to make room.',
-        'info'
+        q.t
+          ? `A risen ${MON[q.t].n.toLowerCase()} claws its way up to ${o.champ ? 'be your champion' : 'serve you'}.`
+          : 'The dead rise to serve you.',
+        'good'
       );
+    };
+    up(c);
+    // Horde: one charge raises a second corpse too, if there is room for it.
+    if (P.sub === 'horde' && RUN.allies.filter(a => !a.dead && !a.pet).length < capN) {
+      const c2 = RUN.corpses
+        .filter(q => vis[I(q.x, q.y)] && man(q, P) <= ABIL.raise.r && !occupied(q.x, q.y))
+        .sort((a, b) => man(a, c) - man(b, c))[0];
+      if (c2) up(c2);
     }
-    RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-    RUN.allies = RUN.allies.filter(a => !a.dead);
-    riseThrall(c);
-    addBurst(c.x, c.y, '#a8e070', 18);
-    ring(c.x, c.y, '#a8e070', 1.2, { gnd: 1, dur: 460 });
-    motes(c.x, c.y, '#a8e070', 12);
-    zapFx(P.x, P.y, c.x, c.y, 'rgba(168,224,112,.5)', 160);
-    log(
-      c.t
-        ? `A risen ${MON[c.t].n.toLowerCase()} claws its way up to serve you.`
-        : 'The dead rise to serve you.',
-      'good'
-    );
-    return true;
-  }
-  // 9.2: replaces Feed, which grew the champion for good.
-  if (id === 'merge' && P.sub === 'champion') {
-    const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
-    if (!ch) {
-      say('You have no champion. Raise one first.');
-      return false;
-    }
-    ch.fury = RUN.turn + FURY_T;
-    zapFx(P.x, P.y, ch.x, ch.y, 'rgba(168,224,112,.5)', 160);
-    ring(ch.x, ch.y, '#a8e070', 1.3, { w: 0.14 });
-    motes(ch.x, ch.y, '#a8e070', 10);
-    addFloat(ch.x, ch.y, 'fury', '#a8e070');
-    log(`Your champion rages: +50% damage for ${FURY_T} turns.`, 'good');
-    return true;
-  }
-  if (id === 'merge') {
-    const small = RUN.allies.filter(a => !a.dead && !a.pet && !a.big && !a.champ);
-    if (small.length < 2) {
-      log('Bone merge needs at least two ordinary thralls.', 'info');
-      return false;
-    }
-    small.sort((x, y) => y.mhp + y.atk * 4 - (x.mhp + x.atk * 4));
-    const best = small[0],
-      rest = small.slice(1);
-    const m2 = P.perks.colossus ? 1.3 : 1;
-    const hp = Math.round((best.mhp + 0.35 * rest.reduce((v, a) => v + a.mhp, 0)) * m2),
-      atk = Math.round((best.atk + 0.3 * rest.reduce((v, a) => v + a.atk, 0)) * m2);
-    let spot = best;
-    for (const a of small) if (man(a, P) < man(spot, P)) spot = a;
-    // One giant at a time (9.4): the old one crumbles as the new one rises.
-    for (const a of RUN.allies)
-      if (a.big && !a.dead) {
-        a.dead = 1;
-        addBurst(a.x, a.y, '#a8e070', 12);
-        log('Your old bone giant crumbles as a new one rises.', 'info');
-      }
-    for (const a of small) {
-      a.dead = 1;
-      addBurst(a.x, a.y, '#d8e4ff', 10);
-      FX.proj.push({ x0: a.x, y0: a.y, x1: spot.x, y1: spot.y, t: fxT(), dur: 240, c: '#d8e4ff' });
-    }
-    RUN.allies = RUN.allies.filter(a => !a.dead);
-    beat(240);
-    ring(spot.x, spot.y, '#a8e070', 1.8, { w: 0.18, dur: 420 });
-    ring(spot.x, spot.y, '#d8e4ff', 1.4, { gnd: 1, dur: 480 });
-    hitStop(90);
-    RUN.allies.push({
-      t: 'thrall',
-      big: 1,
-      src: null,
-      exp: P.sub === 'horde' ? RUN.turn + hordeLife() : 0,
-      x: spot.x,
-      y: spot.y,
-      hp,
-      mhp: hp,
-      atk,
-      def: Math.min(6, Math.max(...small.map(a => a.def || 0)) + 1),
-      face: P.x < spot.x ? -1 : 1,
-      _dx: spot.x,
-      _dy: spot.y
-    });
-    shake(6);
-    addBurst(spot.x, spot.y, '#a8e070', 24);
-    log(`${small.length} thralls fuse into a bone giant: ${hp} health, attack ${atk}.`, 'good');
     return true;
   }
   if (id === 'sic') {
@@ -20701,7 +20677,10 @@ const NOTES = [
       '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.',
       '<b>The Riposte bar fills half as fast</b>: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.',
       '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.',
-      '<b>Only one bone giant at a time</b>, and it counts as 2 of your thralls. A new Bone merge replaces the old giant.'
+      "<b>Bone merge and bone giants are gone.</b> <b>Death mark</b> is now the Necromancer's first E ability, open from the start.",
+      'New <b>Bone armour</b>: wear one of your undead. It blocks damage equal to half its health and gives you a third of its attack, each up to half your own, until it breaks. Defeat the Forge Tyrant as the Necromancer to unlock it.',
+      '<b>Horde</b>: thralls no longer crumble, and each Raise dead raises 2 corpses for 1 charge. You still command 8 at 75% strength. Raise dead is no longer free when you run out. Legion makes new thralls only 10% weaker.',
+      '<b>Bone champion</b>: 2 ordinary thralls now fight beside your champion. The champion itself has 2x strength instead of 2.5x, and grows half as fast as you level.'
     ]
   },
   {
@@ -21993,7 +21972,7 @@ function showHover() {
     if (a)
       s = a.pet
         ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
-        : `${a.big ? 'Your bone giant' : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.${a.big ? ' Giants cannot merge again.' : ''}`;
+        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.`;
   }
   if (!s && x === P.x && y === P.y)
     s = `You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i] === 2 && canDescend() ? (RUN.bossAlive ? ' The stairs are sealed.' : ' Press Space to descend.') : ''}`;
@@ -22191,7 +22170,7 @@ function renderUI() {
   $('#heroName').textContent = C.n;
   $('#heroLvl').textContent = `Level ${P.lvl}${RUN.active ? '' : ', run over'}`;
   $('#hpFill').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
-  $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health`;
+  $('#hpTxt').textContent = `${Math.max(0, P.hp)} / ${P.mhp} health${P.mail ? ` +${P.mail.hp} bone` : ''}`;
   $('#xpFill').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#xpTxt').textContent = `${P.xp} / ${need(P.lvl)} XP`;
   {
@@ -22300,6 +22279,8 @@ function renderUI() {
     );
   if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
   if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
+  if (P.mail)
+    st.push(`<span class="tag gold">Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack</span>`);
   if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
   if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
   if (P.brute) st.push(`<span class="tag">Brute force</span>`);
@@ -22326,12 +22307,8 @@ function renderUI() {
     for (const c of RUN.petCorpses || [])
       st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
   } else if (RUN.allies && RUN.allies.length) {
-    const g = RUN.allies.filter(a => a.big).length,
-      n = RUN.allies.length - g;
-    for (const a of RUN.allies)
-      if (a.champ && a.fury > RUN.turn) st.push(`<span class="tag">Bone fury ${a.fury - RUN.turn}</span>`);
+    const n = RUN.allies.length;
     if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
-    if (g) st.push(`<span class="tag">${g} bone giant${g > 1 ? 's' : ''}</span>`);
   }
   if (P.perks.regen)
     st.push(
@@ -22384,7 +22361,7 @@ function renderMobile() {
     src = icon(P.cls);
   if (mp.getAttribute('src') !== src) mp.src = src;
   $('#mhpF').style.width = clamp((100 * P.hp) / P.mhp, 0, 100) + '%';
-  $('#mhpT').textContent = `${Math.max(0, P.hp)} / ${P.mhp}`;
+  $('#mhpT').textContent = `${Math.max(0, P.hp)} / ${P.mhp}${P.mail ? ` +${P.mail.hp}` : ''}`;
   $('#mxpF').style.width = clamp((100 * P.xp) / need(P.lvl), 0, 100) + '%';
   $('#mgdF').style.width = clamp((100 * (P.guard || 0)) / guardCap(), 0, 100) + '%';
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
@@ -22891,6 +22868,9 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
+  // Bone armour: the undead you wear looms pale around you.
+  if (isP && P.mail)
+    spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
   const art = isP && !rageLook() ? heroArt(P.cls) : null;
   (art
     ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
@@ -23094,16 +23074,7 @@ function entAlly(a, t) {
   cx.stroke();
   const ssc = shr ? 0.72 : 1;
   if (a.src && !a.pet) spr(a.src, px, py, a.face < 0, 0.92, Math.max(0.5, fl * 0.85), ssc);
-  else
-    spr(
-      a.t || 'thrall',
-      px,
-      py - (a.big && !shr ? TS * 0.15 : 0),
-      a.face < 0,
-      1,
-      a.big ? Math.max(0.2, fl * 0.85) : fl * 0.85,
-      (a.big ? 1.35 : a.kind === 'troll' ? 1.1 : 1) * ssc
-    );
+  else spr(a.t || 'thrall', px, py, a.face < 0, 1, fl * 0.85, (a.kind === 'troll' ? 1.1 : 1) * ssc);
   if (a.hp < a.mhp) {
     const w = TS * 0.8,
       h = Math.max(2, Math.round(TS * 0.09)),
@@ -24314,7 +24285,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '030ceafd9a';
+const BUILDID = '091dc1a6a7';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

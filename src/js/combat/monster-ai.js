@@ -768,8 +768,8 @@ function monAct(m) {
   }
   if (!B.ranged) {
     const als = (RUN.allies || []).filter(a => !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y)),
-      al = als.find(a => a.big || a.champ || (a.tr && a.tr.indexOf('guard') >= 0)) || als[0];
-    if (al && (d > 1 || R() < (al.big || al.champ || (al.tr && al.tr.indexOf('guard') >= 0) ? 0.75 : 0.4)))
+      al = als.find(a => a.champ || (a.tr && a.tr.indexOf('guard') >= 0)) || als[0];
+    if (al && (d > 1 || R() < (al.champ || (al.tr && al.tr.indexOf('guard') >= 0) ? 0.75 : 0.4)))
       return hitAlly(m, al);
   }
   if (d === 1) return hitP(m);
