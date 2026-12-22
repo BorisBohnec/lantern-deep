@@ -7178,6 +7178,15 @@ function fxStart() {
   fxQuick = r - fxLastR < FXC.quick ? 1 : 0;
   fxLastR = r;
   fxFrom = null;
+  hurrySlides();
+}
+// Runs f with the timeline ms further on, then puts it back: for blows that land side by side
+// (each ally's bite) instead of one after another.
+function aside(ms, f) {
+  const t0 = fxT();
+  beat(ms);
+  f();
+  fxCur = t0;
 }
 // A new floor (or a test) starts with no effects in flight and the clock running.
 function fxClear() {
@@ -7270,9 +7279,10 @@ function motes(x, y, c, n, spread) {
       g: 0
     });
 }
-function chainFx(x0, y0, x1, y1, dur) {
-  if (reduced) return;
-  FX.zap.push({ x0, y0, x1, y1, t: fxT(), dur: dur || 360, chain: 1, c: '#c9ccd6' });
+// A chain from the hero to figure e: it flies out for out ms, then stays hooked in e while e is dragged
+// (slideTo), or reels back in if e stays put. Part of the move, so reduced motion shows it too.
+function chainFx(e, out) {
+  FX.zap.push({ e, t: fxT(), out, dur: 2000, chain: 1, c: '#c9ccd6' });
 }
 function zapFx(x0, y0, x1, y1, c, dur) {
   if (reduced) return;
@@ -7284,13 +7294,14 @@ function hitReact(e, from, p) {
   const f = from || fxFrom || P;
   e._hit = { t: fxT(), dx: f ? Math.sign(e.x - f.x) : 0, dy: f ? Math.sign(e.y - f.y) : 0, p: p || 1 };
 }
-// A slain foe: it holds its pose until the blow lands, flashes white, then bursts into its pixels.
+// A slain foe: it holds its pose until the blow lands (finishing any drag or step first, moveFig), flashes white, then bursts into its pixels.
 function shatter(m) {
   if (!vis[I(m.x, m.y)]) return;
   const B = MON[m.t],
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT();
   FX.dead.push({
+    e: m,
     n: m.t,
     x: m.x,
     y: m.y,
@@ -7462,8 +7473,8 @@ function juiceDead(t, ox, oy) {
     if (t - d.t0 > 1500) return false;
     const q = t - d.t;
     if (q >= (reduced ? 0 : 70)) return false;
-    const px = ox + d.x * TS,
-      py = oy + d.y * TS - d.lift * TS;
+    const px = ox + (q < 0 ? d.e._dx : d.x) * TS,
+      py = oy + (q < 0 ? d.e._dy : d.y) * TS - d.lift * TS;
     if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc);
     else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)));
     return true;
@@ -7501,34 +7512,14 @@ function juiceOver(t, ox, oy) {
     const q = (t - z.t) / z.dur;
     if (q >= 1) return false;
     if (q < 0) return true;
+    if (z.chain) return drawChain(z, t, ox, oy);
     const x0 = ox + (z.x0 + 0.5) * TS,
       y0 = oy + (z.y0 + 0.5) * TS,
       x1 = ox + (z.x1 + 0.5) * TS,
       y1 = oy + (z.y1 + 0.5) * TS;
     cx.save();
     cx.lineCap = 'round';
-    if (z.chain) {
-      // The chain shoots out for the first half, then reels back in.
-      const k = q < 0.5 ? q / 0.5 : 1 - (q - 0.5) / 0.5,
-        ex = x0 + (x1 - x0) * k,
-        ey = y0 + (y1 - y0) * k;
-      cx.strokeStyle = 'rgba(20,14,26,.9)';
-      cx.lineWidth = Math.max(3, TS * 0.12);
-      cx.beginPath();
-      cx.moveTo(x0, y0);
-      cx.lineTo(ex, ey);
-      cx.stroke();
-      cx.strokeStyle = z.c;
-      cx.lineWidth = Math.max(2, TS * 0.07);
-      cx.setLineDash([Math.max(3, TS * 0.12), Math.max(2, TS * 0.07)]);
-      cx.beginPath();
-      cx.moveTo(x0, y0);
-      cx.lineTo(ex, ey);
-      cx.stroke();
-      cx.setLineDash([]);
-      cx.fillStyle = '#e9ecf2';
-      cx.fillRect(ex - TS * 0.08, ey - TS * 0.08, TS * 0.16, TS * 0.16);
-    } else {
+    {
       let s = z.seed + ((t / 40) | 0) * 977;
       const rnd = () => ((s = (s * 16807) % 2147483647) % 1000) / 1000,
         n = 6,
@@ -7582,6 +7573,46 @@ function juiceOver(t, ox, oy) {
     return true;
   });
 }
+function drawChain(z, t, ox, oy) {
+  const e = z.e,
+    s = e._slide;
+  // Out, hooked in while the foe is dragged, then gone; or back in if it was not dragged.
+  if (s && s.on) z.on = 1;
+  else if (z.on) return false;
+  let k = 1;
+  if (!z.on) {
+    const u = (t - z.t) / z.out;
+    k = u < 1 ? u : s ? 1 : 2 - u;
+    if (k <= 0) return false;
+  }
+  let x0 = P._dx,
+    y0 = P._dy,
+    dx = e._dx - x0,
+    dy = e._dy - y0;
+  const L = Math.hypot(dx, dy) || 1;
+  // It starts at the hero's hand and ends in the foe's body.
+  x0 = ox + (x0 + 0.5 + (dx / L) * 0.35) * TS;
+  y0 = oy + (y0 + 0.5 + (dy / L) * 0.35) * TS;
+  const ex = x0 + (dx / L) * Math.max(0, L - 0.55) * k * TS,
+    ey = y0 + (dy / L) * Math.max(0, L - 0.55) * k * TS;
+  cx.save();
+  cx.lineCap = 'round';
+  cx.beginPath();
+  cx.moveTo(x0, y0);
+  cx.lineTo(ex, ey);
+  cx.strokeStyle = 'rgba(20,14,26,.9)';
+  cx.lineWidth = Math.max(3, TS * 0.12);
+  cx.stroke();
+  cx.strokeStyle = z.c;
+  cx.lineWidth = Math.max(2, TS * 0.07);
+  cx.setLineDash([Math.max(3, TS * 0.12), Math.max(2, TS * 0.07)]);
+  cx.stroke();
+  cx.setLineDash([]);
+  cx.fillStyle = '#e9ecf2';
+  cx.fillRect(ex - TS * 0.08, ey - TS * 0.08, TS * 0.16, TS * 0.16);
+  cx.restore();
+  return true;
+}
 // Queued shakes and the directional kick, as an offset for the view this frame.
 function juiceView(t) {
   if (FX.shq.length)
@@ -7610,10 +7641,60 @@ function juiceView(t) {
    kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
    motion turns off shaking, flashes and particles, never the glide. */
 const MOVE = { over: 24, lone: 10, lag: 1.5, hop: 0.07, lean: 0.06 };
-function moveFig(e, t) {
+// Pulls, charges and pounces: call it once the rules have moved e. The picture stays at (or finishes
+// walking to) the old tile (x0, y0) until t, then takes dur ms to the new one. Beat the timeline on by
+// the same dur, so the blow lands as the figure arrives. A new player action hurries it along.
+function slideTo(e, x0, y0, t, dur, drag) {
   if (e._dx === undefined) {
-    e._dx = e.x;
-    e._dy = e.y;
+    e._dx = x0;
+    e._dy = y0;
+  }
+  e._slide = { x0, y0, x: e.x, y: e.y, t, dur, drag: drag ? 1 : 0 };
+}
+function hurrySlides() {
+  if (!RUN || !P) return;
+  const t = now();
+  for (const e of [P, ...(RUN.mons || []), ...(RUN.allies || []), ...FX.dead.map(d => d.e)]) {
+    const s = e._slide;
+    if (!s) continue;
+    s.dur = Math.min(FXC.lunge, s.on ? s.t + s.dur - t : s.dur);
+    s.t = t;
+    s.on = 0;
+  }
+}
+// The slide's place now. False once it is over, or when something else has moved the figure since.
+function slideFig(e, t) {
+  const s = e._slide;
+  if (e.x !== s.x || e.y !== s.y) {
+    e._slide = null;
+    return false;
+  }
+  if (t < s.t) return false;
+  if (!s.on) {
+    s.on = 1;
+    s.fx = e._dx;
+    s.fy = e._dy;
+  }
+  const p = s.dur > 0 ? Math.min(1, (t - s.t) / s.dur) : 1,
+    q = 0.5 * p + 0.5 * p * p * (3 - 2 * p),
+    was = Math.floor(Math.hypot(e._dx - s.fx, e._dy - s.fy) * 2);
+  e._dx = s.fx + (s.x - s.fx) * q;
+  e._dy = s.fy + (s.y - s.fy) * q;
+  // A dragged foe scrapes up dust every half tile.
+  if (s.drag && !reduced && Math.floor(Math.hypot(e._dx - s.fx, e._dy - s.fy) * 2) > was)
+    dust(e._dx, e._dy, t);
+  e._mv = { tx: s.x, ty: s.y, t0: t, dur: 1, fx: s.x, fy: s.y, done: 1, foot: 0 };
+  e._mt = t;
+  if (p >= 1) e._slide = null;
+  return true;
+}
+function moveFig(e, t) {
+  if (e._slide && slideFig(e, t)) return;
+  // Waiting to be dragged: still at the old tile, as far as the picture goes.
+  const at = e._slide ? { x: e._slide.x0, y: e._slide.y0 } : e;
+  if (e._dx === undefined) {
+    e._dx = at.x;
+    e._dy = at.y;
     e._mv = null;
     return;
   }
@@ -7622,13 +7703,13 @@ function moveFig(e, t) {
     e._hold = 0;
   }
   let m = e._mv;
-  if (!m || m.tx !== e.x || m.ty !== e.y) {
-    const dist = Math.hypot(e.x - e._dx, e.y - e._dy),
-      step = m ? Math.max(Math.abs(e.x - m.tx), Math.abs(e.y - m.ty)) : dist <= 1.5 ? 1 : 9;
+  if (!m || m.tx !== at.x || m.ty !== at.y) {
+    const dist = Math.hypot(at.x - e._dx, at.y - e._dy),
+      step = m ? Math.max(Math.abs(at.x - m.tx), Math.abs(at.y - m.ty)) : dist <= 1.5 ? 1 : 9;
     if (dist < 0.01 || dist > 6) {
-      e._dx = e.x;
-      e._dy = e.y;
-      e._mv = { tx: e.x, ty: e.y, t0: t, dur: 1, fx: e.x, fy: e.y, done: 1, foot: m ? m.foot : 0 };
+      e._dx = at.x;
+      e._dy = at.y;
+      e._mv = { tx: at.x, ty: at.y, t0: t, dur: 1, fx: at.x, fy: at.y, done: 1, foot: m ? m.foot : 0 };
       return;
     }
     const walk = step === 1,
@@ -7644,8 +7725,8 @@ function moveFig(e, t) {
     let fx = e._dx,
       fy = e._dy;
     if (walk && dist > MOVE.lag) {
-      fx = e.x + ((e._dx - e.x) * MOVE.lag) / dist;
-      fy = e.y + ((e._dy - e.y) * MOVE.lag) / dist;
+      fx = at.x + ((e._dx - at.x) * MOVE.lag) / dist;
+      fy = at.y + ((e._dy - at.y) * MOVE.lag) / dist;
     }
     const foot = m ? (half ? m.foot : 1 - (m.foot || 0)) : 0,
       old = m,
@@ -7653,14 +7734,14 @@ function moveFig(e, t) {
     e._mv = m = {
       fx,
       fy,
-      tx: e.x,
-      ty: e.y,
+      tx: at.x,
+      ty: at.y,
       // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
       t0,
       dur,
       mid: diag ? mid : 0,
-      mx: diag ? (old.tx + e.x) / 2 : 0,
-      my: diag ? (old.ty + e.y) / 2 : 0,
+      mx: diag ? (old.tx + at.x) / 2 : 0,
+      my: diag ? (old.ty + at.y) / 2 : 0,
       half,
       // When this stride began and how long it lasts, for the hop and the walk frames.
       h0: half ? old.h0 : t0,
@@ -7703,8 +7784,8 @@ function stepPose(e, t) {
   if (q >= 1 || q < 0) return null;
   return { h: 0, sq: 0.1 * (1 - q) * m.amp, rot: 0 };
 }
-function dust(x, y) {
-  const t = fxT();
+function dust(x, y, at) {
+  const t = at || fxT();
   for (let i = 0; i < 2; i++)
     FX.parts.push({
       x: x + 0.5 + (RC() - 0.5) * 0.3,
@@ -12361,10 +12442,13 @@ function champShoot(a, tgt, bd) {
       if (B.lob && (a.src === 'puffcap' || a.src === 'glutton')) m.poison = Math.max(m.poison || 0, 3);
     }
   };
-  if (B.lob) {
-    for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
-    addBurst(tgt.x, tgt.y, '#a8e070', 8);
-  } else hit(tgt, B.caster ? 1 : 0.85);
+  // The shot has to get there first.
+  aside(200, () => {
+    if (B.lob) {
+      for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
+      addBurst(tgt.x, tgt.y, '#a8e070', 8);
+    } else hit(tgt, B.caster ? 1 : 0.85);
+  });
   return true;
 }
 function thrallStats(c) {
@@ -13904,8 +13988,12 @@ function spawnWave() {
 function dmarkMul(m) {
   return m && m.dmark >= RUN.turn ? (P.perks.reaper ? 1.5 : 1.2) : 1;
 }
-function allyBite(a, tgt, mult) {
+// An ally strikes: the hurt lands at the peak of its lunge. Allies strike side by side, not in turn.
+function allyBite(a, tgt) {
   bump(a, tgt.x - a.x, tgt.y - a.y);
+  aside(FXC.lunge, () => biteHit(a, tgt));
+}
+function biteHit(a, tgt, mult) {
   slash(tgt.x, tgt.y, tgt.x - a.x, tgt.y - a.y, '#a8e070');
   tgt.awake = 1;
   const tr = a.tr || [],
@@ -14198,8 +14286,13 @@ function hurtAlly(a, d) {
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
   if (a.hp <= 0) allyDies(a);
 }
-function hitAlly(m, a) {
+// landed: the blow or shot at the hero has already played, and hits this ally instead.
+function hitAlly(m, a, landed) {
+  if (landed) return allyHurt(m, a);
   bump(m, a.x - m.x, a.y - m.y);
+  aside(FXC.lunge, () => allyHurt(m, a));
+}
+function allyHurt(m, a) {
   a.hitT = RUN.turn;
   const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
   a.hp -= d;
@@ -14684,6 +14777,10 @@ function damageMon(m, d, crit, kind) {
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
   m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
+  if (fxT() > now() && !(m._hpT > now())) {
+    m._hp0 = m.hp;
+    m._hpT = fxT();
+  }
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
@@ -14725,8 +14822,7 @@ function damageMon(m, d, crit, kind) {
       c.gen = m.gen;
       c.split = 1;
       m.split = 1;
-      c._dx = m.x;
-      c._dy = m.y;
+      slideTo(c, m.x, m.y, fxT(), 130);
       snd('split', m.x, m.y);
       log('The slime splits in two!', 'info');
     }
@@ -14887,7 +14983,8 @@ function killMon(m) {
         if (nx) {
           nx.mark = RUN.turn + 4;
           nx.markB = 1;
-          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 200, c: '#ff5a5a' });
+          FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 140, c: '#ff5a5a' });
+          beat(140);
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
           // Leftover damage from the killing hit lands on the new mark (and can chain).
           if (ov > 0 && RUN.active) {
@@ -15060,8 +15157,10 @@ function afterHit(m, d) {
       if (t.length) {
         log('Lightning answers your strike!', 'good');
         shake(6);
-        t.forEach(o => {
-          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: fxT(), dur: 110, c: '#bfe9ff', big: 1 });
+        const t0 = fxT();
+        t.forEach((o, i) => {
+          FX.proj.push({ x0: o.x, y0: o.y - 4, x1: o.x, y1: o.y, t: t0, dur: 110, c: '#bfe9ff', big: 1 });
+          if (!i) beat(110);
           damageMon(o, Math.max(1, atkP()), false, 'blast');
         });
       }
@@ -15167,7 +15266,7 @@ function hitP(m) {
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
   {
     const sh = sharerAtP();
-    if (sh) return hitAlly(m, sh);
+    if (sh) return hitAlly(m, sh, 1);
   }
   let d = Math.max(1, raw - defP());
   addGuard(raw - d);
@@ -15310,7 +15409,7 @@ function shootP(m, kind) {
   }
   {
     const sh = sharerAtP();
-    if (sh) return hitAlly(m, sh);
+    if (sh) return hitAlly(m, sh, 1);
   }
   const df = kind === 'hex' ? (hasR('hexward') ? defP() : Math.floor(defP() / 2)) : defP();
   let d = Math.max(1, raw - df);
@@ -15884,6 +15983,9 @@ function specialTurn() {
     }
   }
 }
+// How long the Minotaur's charge takes to run its line. Its blow is dealt before it moves (the marked
+// tiles go off as the turn starts), so endTurn waits this long first and the picture runs meanwhile.
+const chargeMs = c => Math.min(300, 60 + 35 * c.n);
 function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
@@ -15927,8 +16029,12 @@ function bossAct(m, d, seenM) {
         x = nx;
         y = ny;
       }
+      const x0 = m.x,
+        y0 = m.y,
+        go = m._chg && m._chg.n === RUN.turn ? m._chg : { t: fxT(), dur: chargeMs(c) };
       m.x = x;
       m.y = y;
+      slideTo(m, x0, y0, go.t, go.dur);
       const wx = x + c.dx,
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
@@ -15936,8 +16042,8 @@ function bossAct(m, d, seenM) {
         m.stunN = 1;
         shake(10);
         addBurst(x, y, '#c9bcc4', 16);
-        snd('slam', m.x, m.y, { now: 1 });
-        snd('stun', m.x, m.y, { now: 1, at: 0.1 });
+        snd('slam', m.x, m.y);
+        snd('stun', m.x, m.y, { at: 0.1 });
         log('The Minotaur smashes into the wall and staggers!', 'good');
       }
       return;
@@ -16597,6 +16703,11 @@ function endTurn() {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
       RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
+      const mt = RUN.mons.find(m => m.chg && !m.dead && !(m.stun > 0));
+      if (mt) {
+        mt._chg = { n: RUN.turn, t: fxT(), dur: chargeMs(mt.chg) };
+        beat(mt._chg.dur);
+      }
       due.forEach(w => {
         if (seen[I(w.x, w.y)])
           FX.parts.push({
@@ -17941,12 +18052,14 @@ function useAbility(slot) {
   showAimBar();
   renderUI();
 }
+// When each frame of the hero's animation ends, if the ability sets it (artAnim).
+let castArt = null;
 let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
   const A = ABIL[id];
   tutEv('abil');
-  artAnim(id);
+  artAnim(id, castArt);
   castGlyph(castAt);
   abilitySnd(id);
   if (id === 'tame') P.tameCh = Math.max(0, (P.tameCh | 0) - 1);
@@ -18054,7 +18167,8 @@ function essHit(m, k, g) {
 function essCast(k, t, g) {
   const m = t ? monAt(t.x, t.y) : null;
   castSnd = 'essence';
-  if (m && man(m, P) <= 2) {
+  const far = (k === 'ashcat' || k === 'boar') && m && man(m, P) > 1;
+  if (m && man(m, P) <= 2 && !far) {
     bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
     beat(FXC.lunge);
   }
@@ -18062,10 +18176,12 @@ function essCast(k, t, g) {
     if (!t || occupied(t.x, t.y)) return false;
     addBurst(P.x, P.y, '#b9aa95', 10);
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.6);
+    const x0 = P.x,
+      y0 = P.y;
     P.x = t.x;
     P.y = t.y;
-    P._dx = P.x;
-    P._dy = P.y;
+    slideTo(P, x0, y0, fxT(), 130);
+    beat(130);
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -18086,6 +18202,7 @@ function essCast(k, t, g) {
     m.sres = MON[m.t].boss ? 8 : 0;
     m.awake = 1;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#e9e4f0' });
+    beat(200);
     addFloat(m.x, m.y, 'webbed', '#e9e4f0');
     log(`A web pins ${nm(m)}.`, 'good');
     return true;
@@ -18093,6 +18210,7 @@ function essCast(k, t, g) {
   if (k === 'hound') {
     if (!m) return false;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#ff8a3d', big: 1 });
+    beat(200);
     for (const o of RUN.mons.slice())
       if (!o.dead && cheb(o, m) <= 1) {
         essHit(o, 1.2, g);
@@ -18135,11 +18253,11 @@ function essCast(k, t, g) {
       const sp = leapSpot(m);
       if (!sp) return false;
       addBurst(P.x, P.y, '#c9bcc4', 8);
-      P.x = sp.x;
-      P.y = sp.y;
-      P._dx = P.x;
-      P._dy = P.y;
+      // The cat pounces in an arc, the boar charges low; the blow lands as you do.
+      jumpP(sp, k === 'boar' ? 0.12 : 0.6);
       pickup();
+      bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
+      beat(40);
     }
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
     essHit(m, k === 'boar' ? 2 : 1.5, g);
@@ -18340,6 +18458,16 @@ function baitAct(m) {
     m.y = best.y;
   }
   return true;
+}
+// The hero flies to a tile in an arc h tiles high; the timeline moves on to the landing.
+function jumpP(q, h) {
+  P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h };
+  P._slide = null;
+  P.x = q.x;
+  P.y = q.y;
+  P._dx = P.x;
+  P._dy = P.y;
+  beat(220);
 }
 function leapSpot(m) {
   let best = null,
@@ -18648,6 +18776,7 @@ function confirmAim(i) {
 function cast(id, t) {
   fxStart();
   castSnd = 0;
+  castArt = null;
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim();
   if (id === 'bash') {
@@ -18817,10 +18946,14 @@ function cast(id, t) {
     const path = [];
     for (let px = P.x, py = P.y; px !== x || py !== y; px += dx, py += dy) path.push({ x: px, y: py });
     trail(P.cls, path, dx < 0 || (!dx && P.face < 0));
+    const run = Math.min(170, 40 + path.length * 30),
+      sx = P.x,
+      sy = P.y;
     P.x = x;
     P.y = y;
     if (dx) P.face = dx < 0 ? -1 : 1;
-    beat(Math.min(160, 40 + path.length * 25));
+    if (path.length) slideTo(P, sx, sy, fxT(), run);
+    beat(run);
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -19038,15 +19171,22 @@ function cast(id, t) {
     if (!m) return false;
     // 9.0: a foe already as close as it can come (or with no room to land) is hooked where it stands.
     const sp = hookSpot(m);
-    // The chain flies out, bites, and reels the foe in; the hit lands as it arrives.
-    chainFx(P.x, P.y, m.x, m.y, sp ? 380 : 200);
-    beat(sp ? 190 : 100);
-    spark(m.x, m.y, '#e9ecf2', 0);
+    // The chain leaves the hand as the hero throws (60 ms in), flies out, bites, and drags the foe over
+    // tile by tile; the hit lands as it arrives. The hero pulls for as long as the drag takes.
+    const x0 = m.x,
+      y0 = m.y,
+      out = 60 + 20 * Math.hypot(x0 - P.x, y0 - P.y),
+      pull = sp ? Math.min(480, 120 + 85 * Math.hypot(x0 - sp.x, y0 - sp.y)) : 0;
+    beat(60);
+    chainFx(m, out);
+    beat(out);
+    spark(x0, y0, '#e9ecf2', 0);
     if (sp) {
-      m._hold = fxT();
       m.x = sp.x;
       m.y = sp.y;
-      beat(150);
+      slideTo(m, x0, y0, fxT(), pull, 1);
+      beat(pull);
+      castArt = [60, 60 + out, 60 + out + pull, 180 + out + pull];
     }
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
@@ -19394,13 +19534,8 @@ function cast(id, t) {
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);
       // Fly in an arc from the old tile; the blow lands as you come down.
-      if (!reduced) P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h: 0.9 };
       if (land.x !== P.x) P.face = land.x < P.x ? -1 : 1;
-      P.x = land.x;
-      P.y = land.y;
-      P._dx = P.x;
-      P._dy = P.y;
-      beat(220);
+      jumpP(land, 0.9);
       pickup();
     }
     bump(P, m.x - P.x, m.y - P.y);
@@ -19493,17 +19628,20 @@ function cast(id, t) {
       if (sp.x !== a.x || sp.y !== a.y) {
         addBurst(a.x, a.y, '#c9bcc4', 6);
         ghost(a.t || a.kind, a.x, a.y, a.face < 0, 0, 0.5);
-        FX.proj.push({ x0: a.x, y0: a.y, x1: sp.x, y1: sp.y, t: fxT(), dur: 170, c: '#c9bcc4' });
+        // It runs over, then bites.
+        const x0 = a.x,
+          y0 = a.y;
         a.x = sp.x;
         a.y = sp.y;
-        beat(n ? 40 : 150);
+        slideTo(a, x0, y0, fxT(), 150);
+        beat(150);
       }
       a.face = m.x < a.x ? -1 : 1;
       bump(a, Math.sign(m.x - a.x), Math.sign(m.y - a.y));
       fxFrom = a;
       beat(FXC.lunge);
       allyTgt.set(a, m);
-      allyBite(a, m, 1.5);
+      biteHit(a, m, 1.5);
       n++;
     }
     fxFrom = null;
@@ -21123,6 +21261,9 @@ const NOTES = [
     t: 'Straight Lines',
     l: [
       '<b>Walk diagonally</b>: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.',
+      '<b>Chain hook drags its foe to you</b> along the floor, at the end of the chain, and the hit lands when it arrives. Before, the foe was next to you while the chain was still flying.',
+      '<b>Nothing arrives before its animation</b>: a foe killed by a hook or a push stays in the picture until the blow lands, health bars drop when the hit does, and companions, thralls, trophy abilities and lightning hit when their bite, leap or shot gets there.',
+      "The <b>Minotaur's charge</b> runs down its line instead of blinking to the end of it.",
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
@@ -23237,7 +23378,7 @@ function artFrame(e, t) {
     f = a && A && A.anims[a.id];
   if (!f) return A ? artLoop(A, e, t) : 0;
   const q = t - a.t,
-    k = q < 0 ? -1 : ART_T[f.length].findIndex(end => q < end);
+    k = q < 0 ? -1 : (a.T && a.T.length === f.length ? a.T : ART_T[f.length]).findIndex(end => q < end);
   if (k < 0) {
     e._art = null;
     return artLoop(A, e, t);
@@ -23253,8 +23394,9 @@ function artLoop(A, e, t) {
   if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.h0 < m.hopT / 2 ? 0 : 1)];
   return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
-function artAnim(id) {
-  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
+// T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
+function artAnim(id, T) {
+  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now(), T };
 }
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
 // the tile's bottom edge (as the art studio previews it).
@@ -23328,7 +23470,7 @@ function ent(e, t) {
   if (e._jump) {
     const j = e._jump,
       q = (t - j.t) / j.dur;
-    if (q >= 1 || reduced) e._jump = null;
+    if (q >= 1) e._jump = null;
     else {
       const k = Math.max(0, q);
       px = OX + (j.x0 + (e.x - j.x0) * k) * TS;
@@ -23493,7 +23635,9 @@ function ent(e, t) {
     return;
   }
   const fs = Math.max(15, Math.round(TS * 0.52));
-  if (e.hp < e.mhp) {
+  // The health bar drops when the blow lands, not when it is thrown (_hpT, set in damageMon).
+  const hp = e._hpT > t ? e._hp0 : e.hp;
+  if (hp < e.mhp) {
     const w = TS * 0.8 * Math.min(1.6, sc),
       h = Math.max(2, Math.round(TS * 0.09)),
       bx = px + TS / 2 - w / 2,
@@ -23501,7 +23645,7 @@ function ent(e, t) {
     cx.fillStyle = 'rgba(0,0,0,.75)';
     cx.fillRect(bx - 1, by - 1, w + 2, h + 2);
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
-    cx.fillRect(bx, by, w * Math.max(0, e.hp / e.mhp), h);
+    cx.fillRect(bx, by, w * Math.max(0, hp / e.mhp), h);
   }
   if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
     const sl = e.slp | 0;
@@ -23532,7 +23676,7 @@ function ent(e, t) {
       cx.lineTo(cxm + dx * r0 * 0.7, cym + dy * r0 * 0.7);
       cx.stroke();
     }
-  } else if (e.stun) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
+  } else if (e.stun && !e._slide) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
   else if (e.awake && e.ai === 'search')
     txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
   else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
@@ -23629,7 +23773,8 @@ function draw(t, dt) {
     bi = bioNow(),
     pal = PALS[bi];
   // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
-  for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) moveFig(e, t);
+  // Foes killed by a blow that has yet to land still finish their move.
+  for (const e of new Set([P, ...RUN.mons, ...(RUN.allies || []), ...FX.dead.map(d => d.e)])) moveFig(e, t);
   camFollow(dt);
   // The floor moves in whole screen pixels. The hero is placed from the exact view instead, or they
   // would tremble by a pixel while the camera runs along.
@@ -24783,7 +24928,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '42ee4fd185';
+const BUILDID = '15897c15bf';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
