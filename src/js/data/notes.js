@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '9.3',
+    t: 'Fair Sight',
+    l: [
+      '<b>Export your run</b>: every run now has a seed and remembers each move. Save it as a file from the end-of-run screen or from Settings, and it can be played back exactly as you played it.'
+    ]
+  },
+  {
     v: '9.2',
     t: 'Guardians Below',
     l: [

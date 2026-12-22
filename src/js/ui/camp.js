@@ -31,6 +31,12 @@ function openHelp() {
 // Settings live in their own localStorage keys (applied before the first frame), not in the run.
 let setFrom = null;
 const padSide = () => (document.body.classList.contains('pad-right') ? 'right' : 'left');
+function exportRow() {
+  const d = rpGet();
+  if (!d) return '';
+  const at = d.mode === 'arena' ? `wave ${d.end.wave}` : `floor ${d.end.floor}`;
+  return `<div class="setrow"><div><b>Export run</b><div class="mute small">Every move, as a file. ${rpOn() ? 'This run' : 'Last run'}: ${CLASSES[d.cls].n}, ${at}, seed ${d.seed}.</div></div><button type="button" data-export>Export</button></div>`;
+}
 function openSettings(from) {
   setFrom = from || null;
   const p = padSide(),
@@ -79,7 +85,7 @@ function openSettings(from) {
         ['fast', 'Fast']
       ],
       'Walk speed'
-    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div><div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -225,7 +231,7 @@ function campHTML() {
   const head =
     gemsHTML() +
     (S
-      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>`
+      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>${S.rp ? '<div class="foot"><button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button></div>' : ''}`
       : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`);
   const tabs = [
     ['heroes', 'Heroes'],
@@ -425,13 +431,9 @@ card.addEventListener('click', e => {
   else if ('setback' in ds) {
     if (setFrom === 'camp') openCamp();
     else closeModal();
-  } else if ('reroll' in ds) {
-    if (RUN.rerolls > 0) {
-      RUN.rerolls--;
-      RUN.perkOpts = null;
-      openPerk();
-    }
-  } else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
+  } else if ('reroll' in ds) rerollPerks();
+  else if ('export' in ds) rpExport();
+  else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
@@ -459,20 +461,9 @@ card.addEventListener('click', e => {
     modal = null;
     $('#modal').hidden = true;
     newRun(META.cls, 'arena');
-  } else if ('claim' in ds) {
-    RUN.pendingWin = 0;
-    modal = null;
-    $('#modal').hidden = true;
-    endRun('win');
-  } else if ('hell' in ds) {
-    RUN.pendingWin = 0;
-    RUN.route = 'hell';
-    closeModal();
-    shake(10);
-    banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-    log('The Key to Hell turns. The stair below glows red.', 'gold');
-    saveRun();
-  } else if ('abandon' in ds) {
+  } else if ('claim' in ds) claimWin();
+  else if ('hell' in ds) enterHell();
+  else if ('abandon' in ds) {
     if (abandonArm) {
       abandonArm = false;
       endRun('abandon');
