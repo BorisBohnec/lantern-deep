@@ -152,7 +152,7 @@ const ABIL = {
     r: 5,
     ch: 1
   },
-  // Bone armour (9.4): the numbers are in mailOf (world/companions.js).
+  // Bone armour (9.5): the numbers are in mailOf (world/companions.js).
   bonearm: {
     n: 'Bone armour',
     d: 'Wear one of your undead within 7: its bones block damage equal to half its health, and you gain a third of its attack.',

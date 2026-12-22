@@ -376,7 +376,7 @@ function petReturn() {
     log(`Your ${petN(a)} limps back to your side.`, 'good');
   }
 }
-// Champion strength against an ordinary thrall (2.5 before 9.4). Its growth per level was halved then too.
+// Champion strength against an ordinary thrall (2.5 before 9.5). Its growth per level was halved then too.
 const CHAMP = 2;
 function makeChamp(o, b) {
   o.champ = 1;
@@ -399,7 +399,7 @@ function champGrow(a) {
   a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-// Bone armour (9.4): wearing undead a gives { hp: damage it blocks, atk: attack it adds }. Both come from what
+// Bone armour (9.5): wearing undead a gives { hp: damage it blocks, atk: attack it adds }. Both come from what
 // the thrall has left and are capped by the hero, so a champion is not a second health bar.
 function mailOf(a) {
   const k = P.perks.splinter ? 1.5 : 1;

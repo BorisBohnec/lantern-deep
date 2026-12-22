@@ -2,15 +2,18 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.5: Bone Armour
+
+- **Bone merge and bone giants are gone.** **Death mark** is now the Necromancer's first E ability, open from the start.
+- New **Bone armour**: wear one of your undead. It blocks damage equal to half its health and gives you a third of its attack, each up to half your own, until it breaks. Defeat the Forge Tyrant as the Necromancer to unlock it.
+- **Horde**: thralls no longer crumble, and each Raise dead raises 2 corpses for 1 charge. You still command 8 at 75% strength. Raise dead is no longer free when you run out. Legion makes new thralls only 10% weaker.
+- **Bone champion**: 2 ordinary thralls now fight beside your champion. The champion itself has 2x strength instead of 2.5x, and grows half as fast as you level.
+
 ## Version 9.4: Thin Ice
 
 - **Frost step fully freezes each monster once**: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.
 - **The Riposte bar fills half as fast**: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.
 - **Staggering a boss fills half your Riposte bar** instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.
-- **Bone merge and bone giants are gone.** **Death mark** is now the Necromancer's first E ability, open from the start.
-- New **Bone armour**: wear one of your undead. It blocks damage equal to half its health and gives you a third of its attack, each up to half your own, until it breaks. Defeat the Forge Tyrant as the Necromancer to unlock it.
-- **Horde**: thralls no longer crumble, and each Raise dead raises 2 corpses for 1 charge. You still command 8 at 75% strength. Raise dead is no longer free when you run out. Legion makes new thralls only 10% weaker.
-- **Bone champion**: 2 ordinary thralls now fight beside your champion. The champion itself has 2x strength instead of 2.5x, and grows half as fast as you level.
 
 ## Version 9.3: Fair Sight
 

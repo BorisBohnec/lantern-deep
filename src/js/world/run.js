@@ -189,7 +189,7 @@ function loadRun(r) {
     RUN.P.abs = CLASSES[RUN.P.cls].abs.slice();
     RUN.P.cds = [0, 0];
   }
-  // 9.4: Bone merge is gone; its Colossus perk becomes Reaper, for the Death mark that takes its place.
+  // 9.5: Bone merge is gone; its Colossus perk becomes Reaper, for the Death mark that takes its place.
   if (RUN.P && RUN.P.perks && RUN.P.perks.colossus) {
     delete RUN.P.perks.colossus;
     RUN.P.perks.reaper = 1;
@@ -260,7 +260,7 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
-  // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.4): a giant
+  // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.5): a giant
   // from an older save stays as an ordinary thrall, and Horde thralls no longer crumble.
   for (const a of RUN.allies) {
     delete a.big;
