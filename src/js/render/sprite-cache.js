@@ -106,6 +106,8 @@ function heroArt(cls) {
       c.img = img;
       c.w = w;
       c.ok = true;
+      // Portraits put on screen before the art had loaded.
+      if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
     };
     img.src = A.src;
   }
@@ -121,7 +123,7 @@ function icon(name) {
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
     x.drawImage(sprite(name).c, 0, 0, 40, 40);
-    return c.toDataURL();
+    return (artCache[name].old = c.toDataURL());
   }
   if (art) {
     const [ix, iy, iw] = HART[name].icon || [0, 0, HART[name].fw];
