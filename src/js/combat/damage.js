@@ -441,6 +441,11 @@ function damageMon(m, d, crit, kind) {
           ? '#bcd6ff'
           : '#f2e7d4';
   addFloat(m.x, m.y, crit ? d + '!' : String(d), col, crit ? 1.5 : d >= m.mhp * 0.3 ? 1.2 : 1);
+  // A melee crit's number stands higher, clear of the blow.
+  if (crit && kind === 'melee') {
+    const f = FX.float[FX.float.length - 1];
+    if (f && f.x === m.x && f.y0 === m.y) f.y -= 0.65;
+  }
   impactFx(m, d, crit, kind, col);
   if (crit && hasR('bloodgem') && !(m.sum && m.wave > 8)) healP(2 * relN('bloodgem'));
   if (m.hp <= 0) {
