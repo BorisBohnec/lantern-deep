@@ -240,10 +240,7 @@ function allyAct(a) {
       if (sp) {
         a.bk = 0;
         addBurst(a.x, a.y, '#c08cff', 8);
-        a.x = sp.x;
-        a.y = sp.y;
-        a._dx = sp.x;
-        a._dy = sp.y;
+        blinkTo(a, sp.x, sp.y);
         addBurst(sp.x, sp.y, '#c08cff', 8);
         return;
       }

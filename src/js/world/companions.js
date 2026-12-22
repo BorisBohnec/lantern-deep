@@ -447,12 +447,13 @@ function champShoot(a, tgt, bd) {
   }
   if (B.caster || B.lob) a.scd = 2;
   if (tgt.x !== a.x) a.face = tgt.x < a.x ? -1 : 1;
+  monAnim(a, shotAnim(B));
   FX.proj.push({
     x0: a.x,
     y0: a.y,
     x1: tgt.x,
     y1: tgt.y,
-    t: fxT(),
+    t: fxT() + FXC.lunge,
     dur: 200,
     c: B.fire ? '#ff9f5a' : B.caster ? '#c08cff' : B.lob ? '#a8e070' : '#d8e4ff',
     big: B.lob ? 1 : 0
@@ -472,7 +473,7 @@ function champShoot(a, tgt, bd) {
     }
   };
   // The shot has to get there first.
-  aside(200, () => {
+  aside(FXC.lunge + 200, () => {
     if (B.lob) {
       for (const m of RUN.mons.slice()) if (!m.dead && cheb(m, tgt) <= 1) hit(m, m === tgt ? 0.9 : 0.6);
       addBurst(tgt.x, tgt.y, '#a8e070', 8);

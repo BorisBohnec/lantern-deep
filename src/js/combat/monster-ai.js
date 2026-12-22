@@ -252,12 +252,24 @@ function searchAct(m, B, d) {
   if (!m.sp2 || (m.x === m.sp2.x && m.y === m.sp2.y)) m.sp2 = pickNear(c.x, c.y, 4);
   if (!m.sp2 || !stepTo(m, m.sp2.x, m.sp2.y)) m.sp2 = null;
 }
+// Gone from one tile and there on another, when the timeline gets to it: it leaves an afterimage and takes shape.
+function blinkTo(e, x, y) {
+  const x0 = e.x,
+    y0 = e.y;
+  ghost(artName(e), x0, y0, e.face < 0);
+  e.x = x;
+  e.y = y;
+  slideTo(e, x0, y0, fxT(), 0);
+  monAnim(e, 'blink');
+}
 function fireFan(m) {
   const ddx = P.x - m.x,
     ddy = P.y - m.y,
     dir = Math.abs(ddx) >= Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)],
     perp = [dir[1], dir[0]],
     dmg = Math.round(m.atk * 0.9);
+  if (dir[0]) m.face = dir[0];
+  monAnim(m, 'breath', BOSS_T);
   for (let k = 1; k <= 5; k++) {
     const hw = Math.floor((k + 1) / 2);
     for (let w0 = -hw; w0 <= hw; w0++) {
@@ -282,7 +294,7 @@ function fireFan(m) {
     y0: m.y,
     x1: m.x + dir[0] * 4,
     y1: m.y + dir[1] * 4,
-    t: fxT(),
+    t: fxT() + BOSS_UP,
     dur: 260,
     c: '#ff8a3d'
   });
@@ -330,6 +342,7 @@ function summon(m, t, k) {
         }
       }
   if (n) {
+    monAnim(m, 'call', BOSS_T);
     m.waves = w;
     if (w === 10) log(`The ${nm2} calls on deadlier servants.`, 'bad');
     else if (w === 17) log(`The ${nm2}'s servants swell with power.`, 'bad');
@@ -744,10 +757,7 @@ function monAct(m) {
         m.bk = 0;
         snd('blink', sp.x, sp.y);
         addBurst(m.x, m.y, '#c08cff', 8);
-        m.x = sp.x;
-        m.y = sp.y;
-        m._dx = sp.x;
-        m._dy = sp.y;
+        blinkTo(m, sp.x, sp.y);
         addBurst(sp.x, sp.y, '#c08cff', 10);
         if (vis[I(sp.x, sp.y)]) log(`${cap(nm(m))} steps out of nowhere beside you!`, 'bad');
         return;
