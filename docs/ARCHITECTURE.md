@@ -180,7 +180,8 @@ Rules for state:
   wares: always 3); Restock rerolls the relic until it is bought.
 - Luck (8.8): `RUN.luck` / `luckN()` (max 10) from fortune altars (`k: 'shrine'`, `ui/shop.js`
   `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it): +3% anvil odds
-  (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`).
+  (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`),
+  +1% crit (`critP`) and +1% dodge (`dodgeP`, softened past 30% by `softDodge`).
 - Rune chambers (8.6): each rune's 8 neighbours are open floor in the room (no wall, water, bars,
   blocking object or trap; the tablet keeps off them too), and a rune already lit in this attempt
   (`sp.lit`) does nothing when crossed again.

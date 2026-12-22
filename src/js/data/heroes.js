@@ -195,7 +195,7 @@ const ABIL = {
   snare: {
     n: 'Snare',
     d: 'Hide a snare within 4: the first foe to step on it takes 2.5x damage and is stunned 3 turns. (does not take a turn)',
-    x: 'Three snares at most.',
+    x: 'One snare at a time. It falls apart after 10 turns.',
     cd: 5,
     tg: 'tile',
     r: 4
@@ -239,14 +239,15 @@ const ABIL = {
   },
   cry: {
     n: 'Battle cry',
-    d: 'Foes within 5 rush you. Gain full rage, heal 5%, and +3 defense per adjacent foe for 8 turns.',
+    d: 'Foes within 5 rush you. Each gives 2 rage and heals 3%. +3 defense per adjacent foe for 8 turns.',
+    x: 'Each foe can heal you only once. Summoned foes never do.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: "Your next 6 hits heal a third of their damage. Until then you can't wait.",
-    x: 'Space only takes the stairs until the hits are used.',
+    d: "For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
   },
@@ -376,7 +377,7 @@ const SUBS = {
       n: 'Bone champion',
       tag: 'One giant',
       d: 'A single champion thrall at 2.5x strength that grows with you.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Feed: corpses make it bigger for good.'
+      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. A new one replaces it. Bone merge becomes Bone fury: a short burst of damage.'
     }
   ],
   tamer: [
@@ -469,10 +470,10 @@ const SUBAB = {
       x: 'A new champion replaces the old one.'
     },
     merge: {
-      n: 'Feed',
-      d: 'Your champion eats corpses within 3: +10% strength each, and heals.',
-      x: 'Up to double, for good. With no corpse near, it eats a bone charge for +5%.',
-      cd: 4
+      n: 'Bone fury',
+      d: 'Your champion deals 1.5x damage for 3 turns.',
+      x: 'Works at any distance.',
+      cd: 8
     }
   },
   pack: {
@@ -1016,7 +1017,7 @@ const PERKS = [
     n: 'Colossus',
     d: 'Bone giants get +30% health and attack and mend 3 per kill.',
     dsub: {
-      champion: 'Feeding gives double growth, up to 2.5x size.'
+      champion: 'Bone fury also makes your champion take 30% less damage.'
     },
     max: 1
   },
@@ -1156,7 +1157,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'blust',
     n: 'Red thirst',
-    d: 'Bloodlust lasts for 9 hits and heals for half the damage.',
+    d: 'Bloodlust lasts for 9 hits or 10 turns and heals for half the damage.',
     max: 1
   },
   {

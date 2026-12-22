@@ -208,6 +208,10 @@ function worldTurn() {
   if (P.cry && RUN.turn === P.cry) {
     log('Your battle cry fades.', 'info');
   }
+  if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
+    P.blust = 0;
+    log('Your bloodlust ebbs.', 'info');
+  }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
     P.sacD = 0;
@@ -386,6 +390,10 @@ function worldTurn() {
       if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
+  }
+  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
+    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
+    log('Your snare falls apart.', 'info');
   }
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
@@ -655,10 +663,12 @@ function monTrap(m) {
   }
   damageMon(m, d, false, 'blast');
 }
+const blustLeft = () => Math.max(1, (P.blustT | 0) - RUN.turn + 1);
 function waitOrDescend() {
   if (!RUN || !RUN.active || P.dead || modal || aim) return;
   if (P.blust > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`Bloodlust will not let you rest: ${P.blust} more hit${P.blust > 1 ? 's' : ''} first.`);
+    const n = blustLeft();
+    say(`Bloodlust will not let you rest for ${n} more turn${n > 1 ? 's' : ''}.`);
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {

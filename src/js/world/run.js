@@ -244,6 +244,12 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
+  // Champions grown by Feed (removed in 9.2) go back to their normal size.
+  for (const a of RUN.allies)
+    if (a.champ && a.grow) {
+      delete a.grow;
+      champGrow(a);
+    }
   if (needSub(RUN.floor)) RUN.subPend = 'now';
   genNoise();
   computeFOV();

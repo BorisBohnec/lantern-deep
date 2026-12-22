@@ -483,6 +483,8 @@ function hookSpot(m) {
     }
   return best;
 }
+// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
+const SNARE_T = 10;
 function snareCheck(m) {
   const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
   if (i < 0) return;
@@ -1299,14 +1301,11 @@ function cast(id, t) {
   }
   if (id === 'snare') {
     RUN.snares = RUN.snares || [];
-    if (RUN.snares.length >= 3) {
-      RUN.snares.shift();
-      log('Your oldest snare comes loose.', 'info');
-    }
-    RUN.snares.push({ x: t.x, y: t.y });
+    if (RUN.snares.length) log('Your old snare comes loose.', 'info');
+    RUN.snares = [{ x: t.x, y: t.y, t: RUN.turn + SNARE_T }];
     addBurst(t.x, t.y, '#c9bcc4', 6);
     ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log('You hide a snare. The first foe to step on it is caught.', 'good');
+    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
     return true;
   }
   if (id === 'cry') {
@@ -1337,9 +1336,12 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     P.cry = RUN.turn + 9;
-    P.rage = rageCap();
+    P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
-    healP(Math.round(P.mhp * 0.05));
+    // Health is never farmable: each foe heals you once in its life, and summoned foes never do.
+    const fresh = tg.filter(m => !m.cried && !m.sum);
+    for (const m of fresh) m.cried = 1;
+    if (fresh.length) healP(Math.round(P.mhp * 0.03 * fresh.length));
     shake(8);
     for (let k = 0; k < 20; k++) {
       const a2 = (k / 20) * 6.28;
@@ -1355,21 +1357,23 @@ function cast(id, t) {
       });
     }
     log(
-      tg.length
-        ? `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!`
-        : 'Your battle cry echoes off empty walls.',
+      `Your battle cry draws ${tg.length} foe${tg.length > 1 ? 's' : ''} straight at you!${fresh.length ? '' : ' They have heard it before: no healing.'}`,
       'good'
     );
     return true;
   }
   if (id === 'blust') {
     P.blust = P.perks.redthirst ? 9 : 6;
+    P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
     addBurst(P.x, P.y, '#e5414f', 18);
     ringIn(P.x, P.y, '#e5414f', 1.5, { w: 0.14, dur: 320 });
     ring(P.x, P.y, '#e5414f', 1.1, { gnd: 1, dur: 420 });
     motes(P.x, P.y, '#ff6b6b', 12);
     hitStop(60);
-    log(`Bloodlust! Your next ${P.blust} hits heal you. No resting until it is done.`, 'good');
+    log(
+      `Bloodlust! For ${P.blustT - RUN.turn} turns your next ${P.blust} hits heal you. No resting until it is done.`,
+      'good'
+    );
     return true;
   }
   if (id === 'deton') {
@@ -1619,36 +1623,19 @@ function cast(id, t) {
     );
     return true;
   }
+  // 9.2: replaces Feed, which grew the champion for good.
   if (id === 'merge' && P.sub === 'champion') {
     const ch = (RUN.allies || []).find(a => !a.dead && a.champ);
     if (!ch) {
-      say('You have no champion to feed. Raise one first.');
+      say('You have no champion. Raise one first.');
       return false;
     }
-    const cs = (RUN.corpses || []).filter(c => cheb(c, ch) <= 3),
-      step = P.perks.colossus ? 2 : 1;
-    if (cs.length) {
-      for (const c of cs) {
-        RUN.corpses.splice(RUN.corpses.indexOf(c), 1);
-        FX.proj.push({ x0: c.x, y0: c.y, x1: ch.x, y1: ch.y, t: fxT(), dur: 240, c: '#d8e4ff' });
-      }
-      beat(240);
-      ring(ch.x, ch.y, '#d8e4ff', 1.3, { w: 0.14 });
-      motes(ch.x, ch.y, '#d8e4ff', 10);
-      feedChamp(ch, cs.length * 0.1 * step);
-      log(
-        `Your champion devours ${cs.length} corpse${cs.length > 1 ? 's' : ''} and grows: ${ch.mhp} health, attack ${ch.atk}.`,
-        'good'
-      );
-    } else {
-      if ((P.charges || 0) < 1) {
-        say('No corpse within 3 tiles of your champion, and no bone charge to feed it.');
-        return false;
-      }
-      P.charges--;
-      feedChamp(ch, 0.05 * step);
-      log('Your champion gnaws on a bone charge and grows a little.', 'good');
-    }
+    ch.fury = RUN.turn + FURY_T;
+    zapFx(P.x, P.y, ch.x, ch.y, 'rgba(168,224,112,.5)', 160);
+    ring(ch.x, ch.y, '#a8e070', 1.3, { w: 0.14 });
+    motes(ch.x, ch.y, '#a8e070', 10);
+    addFloat(ch.x, ch.y, 'fury', '#a8e070');
+    log(`Your champion rages: +50% damage for ${FURY_T} turns.`, 'good');
     return true;
   }
   if (id === 'merge') {

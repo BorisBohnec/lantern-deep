@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.2: Reined In
+
+- **Battle cry** no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.
+- **Bloodlust** now also ends after 8 turns, used up or not.
+- **Feed is gone.** With the Bone champion path, Bone merge becomes **Bone fury**: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.
+- **Corpses no longer replace each other**: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.
+- **Snare**: one at a time, and it falls apart after 10 turns.
+- **Luck helps you dodge**: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.
+
 ## Version 9.1: Hand-Drawn Knight
 
 - **The Knight has new hand-drawn art**: a sharper 32x32 sprite, and it is animated. Attacks, Shield bash, Charge, Iron stance and Chain hook each play their own windup, strike and follow-through.

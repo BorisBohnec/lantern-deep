@@ -45,6 +45,42 @@ function addGuard(n) {
     log('Your guard is full: your next hit is a Riposte.', 'good');
   }
 }
+// Leaves a corpse. Two never share a tile: the stronger keeps it and the weaker slides to the nearest
+// free tile in sight (lost if there is none). Past 12 on a floor, the weakest goes.
+const corpseV = c => {
+  const s = thrallStats(c);
+  return s.hp + s.atk * 4;
+};
+function dropCorpse(c) {
+  const L = (RUN.corpses = RUN.corpses || []),
+    k = L.findIndex(q => q.x === c.x && q.y === c.y);
+  if (k < 0) L.push(c);
+  else {
+    let low = c;
+    if (corpseV(c) >= corpseV(L[k])) {
+      low = L[k];
+      L[k] = c;
+    }
+    const spot = [];
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const x = c.x + dx,
+          y = c.y + dy;
+        if (
+          inb(x, y) &&
+          tiles[I(x, y)] === 1 &&
+          !L.some(q => q.x === x && q.y === y) &&
+          !occupied(x, y) &&
+          !isBlock(itemAt(x, y)) &&
+          los(c.x, c.y, x, y)
+        )
+          spot.push({ x, y });
+      }
+    spot.sort((a, b) => man(a, c) - man(b, c));
+    if (spot.length) L.push(Object.assign({}, low, spot[0]));
+  }
+  if (L.length > 12) L.splice(L.indexOf(L.reduce((a, b) => (corpseV(b) < corpseV(a) ? b : a))), 1);
+}
 function healP(n) {
   if (!P || P.dead) return 0;
   const b = P.hp;
@@ -587,9 +623,7 @@ function killMon(m) {
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
   if (!B.boss && tiles[I(m.x, m.y)] === 1) {
-    RUN.corpses = RUN.corpses || [];
-    RUN.corpses = RUN.corpses.filter(c => c.x !== m.x || c.y !== m.y);
-    RUN.corpses.push({
+    dropCorpse({
       x: m.x,
       y: m.y,
       t: m.t,
@@ -598,7 +632,6 @@ function killMon(m) {
       def: m.def || 0,
       el: isElite(m) ? 1 : 0
     });
-    if (RUN.corpses.length > 12) RUN.corpses.shift();
   }
   if (B.boss) {
     bossDown(m);

@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '9.2',
+    t: 'Reined In',
+    l: [
+      '<b>Battle cry</b> no longer fills your rage. Each foe it draws gives 2 rage and heals 3% of your health, and each foe can heal you only once.',
+      '<b>Bloodlust</b> now also ends after 8 turns, used up or not.',
+      '<b>Feed is gone.</b> With the Bone champion path, Bone merge becomes <b>Bone fury</b>: your champion deals 1.5x damage for 3 turns. The Colossus perk also makes it take 30% less damage during the fury.',
+      '<b>Corpses no longer replace each other</b>: when two foes fall on the same tile, the stronger corpse stays and the weaker one lands next to it.',
+      '<b>Snare</b>: one at a time, and it falls apart after 10 turns.',
+      '<b>Luck helps you dodge</b>: +1% dodge chance per point. Past 30%, dodge from every source adds less and less and never reaches 60%.'
+    ]
+  },
+  {
     v: '9.1',
     t: 'Hand-Drawn Knight',
     l: [

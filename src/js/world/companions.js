@@ -369,7 +369,6 @@ function petReturn() {
 function makeChamp(o, b) {
   o.champ = 1;
   o.cb = { mhp: b.mhp, atk: b.atk, def: b.def, lvl: lvE() };
-  o.grow = o.grow || 1;
   const B = MON[o.src];
   o.sp = B ? B.sp : 100;
   o.hp = 0;
@@ -380,27 +379,19 @@ function makeChamp(o, b) {
 }
 function champGrow(a) {
   const lv = Math.max(0, lvE() - a.cb.lvl),
-    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv) * (a.grow || 1)),
-    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv) * (a.grow || 1))),
+    mhp = Math.round(a.cb.mhp * (1 + 0.1 * lv)),
+    atk = Math.max(1, Math.round(a.cb.atk * (1 + 0.07 * lv))),
     g = mhp - (a.mhp || 0);
   a.mhp = mhp;
   a.atk = atk;
-  a.def = Math.min(6, a.cb.def + Math.floor(((a.grow || 1) - 1) * 4));
+  a.def = Math.min(6, a.cb.def);
   a.hp = Math.min(a.mhp, (a.hp || 0) + Math.max(0, g));
 }
-const champCap = () => (P.perks.colossus ? 2.5 : 2);
-function feedChamp(a, g) {
-  if ((a.grow || 1) >= champCap()) {
-    a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * 0.15));
-    addFloat(a.x, a.y, 'full', '#a8e070');
-    return;
-  }
-  a.grow = Math.min(champCap(), Math.round(((a.grow || 1) + g) * 100) / 100);
-  champGrow(a);
-  a.hp = Math.min(a.mhp, a.hp + Math.round(a.mhp * Math.min(0.5, g * 2.5)));
-  addBurst(a.x, a.y, '#a8e070', 16);
-  addFloat(a.x, a.y, `+${Math.round(g * 100)}%`, '#a8e070');
-}
+// Bone fury (9.2): +50% champion damage for 3 turns; Colossus also cuts the damage it takes by 30%.
+const FURY_T = 3;
+const furyOn = a => !!(a.champ && a.fury >= RUN.turn);
+const furyDmg = a => (furyOn(a) ? 1.5 : 1);
+const furyTake = (a, d) => (furyOn(a) && P.perks.colossus ? Math.max(1, Math.round(d * 0.7)) : d);
 const hordeLife = () => (P.perks.legion ? 250 : TUNE('hordeT') || 150);
 function riseThrall(c, k) {
   const st = thrallStats(c);
@@ -455,7 +446,7 @@ function champShoot(a, tgt, bd) {
   const hit = (m, k) => {
     const d = Math.max(
       1,
-      Math.round(roll(a.atk) * k * dmarkMul(m)) - (B.caster ? Math.floor(m.def / 2) : m.def)
+      Math.round(roll(a.atk) * k * dmarkMul(m) * furyDmg(a)) - (B.caster ? Math.floor(m.def / 2) : m.def)
     );
     dmgFrom = a;
     damageMon(m, d, false, 'ally');

@@ -241,10 +241,13 @@ const critP = () =>
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
   (hasR('die') ? 0.25 : 0);
+// Dodge counts in full up to 30%. Past that each point adds less and less, closing in on 60% without
+// ever reaching it (9.2; it was a flat 60% cap).
+const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - d) / 0.3));
 const dodgeP = () =>
-  Math.min(
-    0.6,
+  softDodge(
     P.dodge +
+      (TUNE('luckDodge') ?? 0.01) * luckN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
       (hasR('veil') ? 0.2 : 0) +
@@ -339,7 +342,8 @@ const relicPool = t =>
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
 // 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
-// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance.
+// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance
+// and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
 const luckRel = () =>

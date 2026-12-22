@@ -43,7 +43,7 @@ const RELICS = [
     n: 'Four-leaf clover',
     ic: 'clover',
     d: '+1 luck per copy.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
     tier: 'c',
     max: 3,
     start: 1
@@ -53,7 +53,7 @@ const RELICS = [
     n: "Rabbit's foot",
     ic: 'rabbit',
     d: '+3 luck.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical chance per point.',
+    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
     tier: 'r',
     max: 1,
     start: 1
@@ -530,7 +530,7 @@ const RELICS = [
     n: 'Black cat',
     ic: 'blackcat',
     d: 'Cursed. -4 luck; +10% dodge chance.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical and dodge chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1

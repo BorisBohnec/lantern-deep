@@ -11,7 +11,7 @@ function allyBite(a, tgt, mult) {
     bk = a.pet ? a.kind : a.champ ? a.src : null,
     MB = (a.champ && MON[bk]) || {},
     has = t => tr.indexOf(t) >= 0;
-  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
+  let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt)) * furyDmg(a);
   if (has('pounce') && a.lastT !== tgt) {
     mm *= 2;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
@@ -299,7 +299,7 @@ function allyTurn() {
 function hurtAlly(a, d) {
   if (a.dead) return;
   a.hitT = RUN.turn;
-  d = Math.max(1, Math.round(d));
+  d = furyTake(a, Math.max(1, Math.round(d)));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -308,7 +308,7 @@ function hurtAlly(a, d) {
 function hitAlly(m, a) {
   bump(m, a.x - m.x, a.y - m.y);
   a.hitT = RUN.turn;
-  const d = Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0));
+  const d = furyTake(a, Math.max(1, roll(m.atk) - a.def - (a.pet && a.kind === 'boar' ? 2 : 0)));
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
@@ -365,6 +365,6 @@ function allyDies(a) {
     addBurst(a.x, a.y, '#d8e4ff', 12);
     log(a.champ ? 'Your champion falls apart into bone.' : 'Your thrall crumbles to bone dust.', 'bad');
     if (P.cls === 'necro') healP(3);
-    RUN.corpses.push({ x: a.x, y: a.y });
+    dropCorpse({ x: a.x, y: a.y });
   }
 }
