@@ -4,8 +4,8 @@ function openHelp() {
     `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
 <h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
-<span><kbd>Click</kbd></span><span>Walk to a seen tile. Hold to keep walking or attacking. Hover anything to learn what it is.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Hold to keep walking; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Click</kbd></span><span>Walk there, even toward the dark. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
@@ -76,16 +76,19 @@ function openSettings(from) {
         ['right', 'Right']
       ],
       'Move pad side'
-    )}</div><div class="setrow"><div><b>Walk speed</b><div class="mute small">How fast click-to-walk and held moves step. Turns still pass one at a time.</div></div>${seg(
-      'walk',
-      walkPref,
-      [
-        ['slow', 'Slow'],
-        ['normal', 'Normal'],
-        ['fast', 'Fast']
-      ],
-      'Walk speed'
-    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div>${
+      canFull()
+        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or this switch leaves it.</div></div>${seg(
+            'full',
+            isFull() ? 'on' : 'off',
+            [
+              ['on', 'On'],
+              ['off', 'Off']
+            ],
+            'Fullscreen'
+          )}</div>`
+        : ''
+    }<div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -113,14 +116,23 @@ function setPad(side) {
   } catch (e) {}
   openSettings(setFrom);
 }
-function setWalk(v) {
-  if (!WALK_MS[v]) return;
-  walkPref = v;
-  try {
-    localStorage.setItem('ld_walk', v);
-  } catch (e) {}
-  openSettings(setFrom);
+/* Fullscreen: the button in the top bar and the switch in Settings. Browsers that do not allow it
+   (iPhones) show neither. */
+const canFull = () => !!document.fullscreenEnabled;
+const isFull = () => !!document.fullscreenElement;
+function setFull(on) {
+  if (!canFull() || on === isFull()) return;
+  const p = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  if (p) p.catch(() => toast('Your browser did not allow fullscreen.'));
 }
+document.addEventListener('fullscreenchange', () => {
+  const b = $('#fullBtn'),
+    n = isFull() ? 'Leave fullscreen' : 'Fullscreen';
+  b.title = n;
+  b.setAttribute('aria-label', n);
+  if (modal === 'settings') openSettings(setFrom);
+});
+if (canFull()) $('#fullBtn').hidden = false;
 // Developer code UNLOCKALL: every hero, feat and unlock, all heat levels (for testing).
 function devUnlockAll() {
   for (const k of Object.keys(CLASSES)) META.unlocked[k] = 1;
@@ -423,7 +435,7 @@ card.addEventListener('click', e => {
   else if ('pad' in ds) setPad(ds.pad);
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
-  else if ('walk' in ds) setWalk(ds.walk);
+  else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();

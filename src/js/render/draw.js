@@ -354,6 +354,10 @@ function ent(e, t) {
     sc = B && B.boss ? B.sc : el ? 1.12 : 1;
   let px = OX + e._dx * TS,
     py = OY + e._dy * TS;
+  if (isP) {
+    px = snap(px + camFx);
+    py = snap(py + camFy);
+  }
   const bv = bumpVec(e, t);
   if (bv) {
     px += bv[0] * TS;
@@ -652,7 +656,19 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-let coachEl = null;
+let coachEl = null,
+  camFx = 0,
+  camFy = 0;
+const snap = v => Math.round(v * DPR) / DPR;
+// Where the map's corner sits when the view centres on tile (x, y), kept inside the map's edges.
+function viewAt(x, y, W, H) {
+  const mw = MW * TS,
+    mh = MH * TS;
+  return [
+    mw <= W ? Math.floor((W - mw) / 2) : clamp(W / 2 - (x + 0.5) * TS, W - mw, 0),
+    mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
+  ];
+}
 function draw(t, dt) {
   coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
@@ -662,10 +678,13 @@ function draw(t, dt) {
   // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
   for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) moveFig(e, t);
   camFollow(dt);
-  const mw = MW * TS,
-    mh = MH * TS;
-  let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (camX + 0.5) * TS, W - mw, 0));
-  let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (camY + 0.5) * TS, H - mh, 0));
+  // The floor moves in whole screen pixels. The hero is placed from the exact view instead, or they
+  // would tremble by a pixel while the camera runs along.
+  const [ex, ey] = viewAt(camX, camY, W, H);
+  let ox = snap(ex),
+    oy = snap(ey);
+  camFx = ex - ox;
+  camFy = ey - oy;
   const kv = juiceView(t);
   ox += kv[0];
   oy += kv[1];

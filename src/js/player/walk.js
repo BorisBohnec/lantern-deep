@@ -1,4 +1,4 @@
-/* ---------- auto walk ---------- */
+/* ---------- finding the way ---------- */
 function pathTo(tx, ty, risk, flat) {
   const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
   const N = MW * MH,
@@ -58,6 +58,8 @@ function pathTo(tx, ty, risk, flat) {
         const tr = trapAt(nx, ny);
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
         if (warned.has(j)) w += 6;
+        // Go around a monster you can see where there is room.
+        if (vis[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
         if (fstyle[j] === 9) w += 3;
         if (fstyle[j] === 11) w += 8;
@@ -106,48 +108,282 @@ function pathTo(tx, ty, risk, flat) {
       Math.floor(i / MW)
     ]);
   }
-  const r = out.reverse();
-  if (iceOn) r.ice = 1;
-  return r;
+  return out.reverse();
 }
-function startWalk(path) {
-  walkPath = path;
-  walkSeen = visibleCount();
-  stepWalk();
+// The tile you can walk to that lies nearest to (tx, ty), for clicks into the dark or on a wall. Only
+// tiles you have seen count, and it must be nearer than where you stand. null if there is none.
+function nearTile(tx, ty) {
+  const away = (x, y) => (x - tx) * (x - tx) + (y - ty) * (y - ty),
+    done = new Set([I(P.x, P.y)]),
+    q = [[P.x, P.y]];
+  let best = null,
+    bd = away(P.x, P.y);
+  for (let k = 0; k < q.length; k++)
+    for (const [dx, dy] of DIRS) {
+      const x = q[k][0] + dx,
+        y = q[k][1] + dy,
+        i = I(x, y);
+      if (!inb(x, y) || done.has(i)) continue;
+      done.add(i);
+      if (!seen[i] || solid(i) || tiles[i] === 3 || blockAt(x, y)) continue;
+      const tr = trapAt(x, y);
+      if (tr && tr.seen && !tr.own) continue;
+      q.push([x, y]);
+      if (away(x, y) < bd) {
+        bd = away(x, y);
+        best = { x, y };
+      }
+    }
+  return best;
 }
-function stepWalk() {
-  walkTimer = 0;
-  if (!walkPath || !walkPath.length || modal || !RUN.active || P.dead) {
-    walkPath = null;
-    return;
-  }
-  const [dx, dy, ex, ey] = walkPath[0];
-  if (monAt(P.x + dx, P.y + dy)) {
-    walkPath = null;
-    return;
-  }
-  walkPath.shift();
-  if (!act(dx, dy)) {
-    walkPath = null;
-    return;
-  }
-  if (RUN.pulled) {
-    RUN.pulled = 0;
-    if (walkPath) walkPath.unshift([dx, dy, ex, ey]);
-  }
-  if (!walkPath) return;
-  if (walkPath.ice && ex != null && (P.x !== ex || P.y !== ey)) {
-    walkPath = null;
-    return;
-  }
-  const near = RUN.mons.some(m => m.awake && vis[I(m.x, m.y)] && man(m, P) <= 3);
-  if (visibleCount() > walkSeen || near || RUN.warn.length) {
-    walkPath = null;
-    return;
-  }
-  walkTimer = setTimeout(stepWalk, walkMs());
+/* ---------- walking ----------
+   Keys, clicks, the held mouse button and the touch pad all walk through here, at one pace that is the
+   same on every device: STEP_MS a tile. It never comes from the keyboard's own repeat rate, the frame
+   rate or a setting. A new press acts at once, or as soon as the step before it is done, so mashing is
+   never faster than holding. A held key takes its second step after FIRST_MS, so a tap is one step.
+
+   go is the walk under way:
+     fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
+     held    directions held down, newest first; against a wall the one before it takes over.
+     t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
+     foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
+   Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
+   known trap, lava or thorns. watchOut() ends the walk when something happens that you should see.
+   cancelWalk() ends any walk, and what is held stays dead until it is pressed again. */
+const STEP_MS = 100,
+  FIRST_MS = 160,
+  STRIKE_MS = 150,
+  WAIT_MS = 180;
+let go = null,
+  goT = 0,
+  paceAt = 0,
+  againAt = 0,
+  stepGap = STEP_MS,
+  mouse = null,
+  shy = null,
+  // Counts the walks that were cut short, so the mouse knows not to pick one up again.
+  cuts = 0;
+function endGo() {
+  go = null;
+  clearTimeout(goT);
 }
 function cancelWalk() {
-  walkPath = null;
-  clearTimeout(walkTimer);
+  cuts++;
+  mouse = null;
+  endGo();
+}
+// What you know when a walk begins; anything new after that stops it.
+function newGo(o) {
+  mouse = null;
+  endGo();
+  go = Object.assign({ held: [], known: new Map(), near: new Set() }, o);
+  for (const m of foesSeen()) {
+    go.known.set(m, !!m.awake);
+    if (man(m, P) === 1) go.near.add(m);
+  }
+  return go;
+}
+const foesSeen = () => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]);
+const canWalk = () => !!(RUN && RUN.active && !modal && !P.dead && !aim);
+function goSoon() {
+  clearTimeout(goT);
+  if (!go) return;
+  let at = paceAt;
+  if (go.fresh) {
+    // Just killed what stood there: a key still being mashed must not carry you into its place.
+    const s = shy;
+    if (s && s.i === I(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.max(at, s.until);
+  } else if (go.last && go.held[0] === go.last) at = Math.max(at, againAt);
+  const ms = at - performance.now();
+  if (ms > 1) goT = setTimeout(goStep, ms);
+  else goStep();
+}
+// A key or pad arrow went down. d: [dx, dy], or [0, 0] to wait.
+function pressDir(d) {
+  if (!canWalk()) return;
+  if (!go || go.t) newGo({});
+  go.held = [d, ...go.held.filter(h => h !== d)];
+  go.fresh = d;
+  goSoon();
+}
+function releaseDir(d) {
+  if (!go || go.held.indexOf(d) < 0) return;
+  go.held = go.held.filter(h => h !== d);
+  if (go.fresh === d) {
+    const s = shy;
+    if (s && s.i === I(P.x + d[0], P.y + d[1]) && s.until > performance.now()) go.fresh = null;
+  }
+  goSoon();
+}
+// One press with nothing held: the side pad's buttons, a click on the next tile.
+function tapDir(d) {
+  pressDir(d);
+  releaseDir(d);
+}
+// Walk to a tile (a click or tap on the map).
+function walkTo(x, y) {
+  if (!canWalk() || !inb(x, y)) return;
+  newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
+  if (man({ x, y }, P) === 1) {
+    const i = I(x, y);
+    if (shy && shy.i === i && shy.until > performance.now()) {
+      cancelWalk();
+      return;
+    }
+    if (seen[i]) go.fresh = [x - P.x, y - P.y];
+  }
+  goSoon();
+}
+// May a walk take this step by itself? 1 yes, 0 a wall, -1 no: stop here.
+function stepOk(dx, dy) {
+  const x = P.x + dx,
+    y = P.y + dy,
+    i = I(x, y);
+  if (!dx && !dy) return tiles[i] === 2 && canDescend() ? -1 : 1;
+  if (!inb(x, y) || solid(i)) return 0;
+  if (monAt(x, y)) return -1;
+  const at = go.t && go.t.x === x && go.t.y === y,
+    here = I(P.x, P.y),
+    o = itemAt(x, y);
+  if (isBlock(o)) {
+    if (o.k !== 'crate' && o.k !== 'keg' && o.k !== 'boulder') return 1;
+    const bx = x + dx,
+      by = y + dy;
+    return inb(bx, by) && !solid(I(bx, by)) && !occupied(bx, by) && !isBlock(itemAt(bx, by)) ? 1 : -1;
+  }
+  if (RUN.warn.some(w => w.x === x && w.y === y)) return -1;
+  if (at) return 1;
+  if (tiles[i] === 3 && tiles[here] !== 3 && !fireproof()) return -1;
+  if (fstyle[i] === 11 && fstyle[here] !== 11) return -1;
+  const tr = trapAt(x, y);
+  return tr && tr.seen && !tr.own ? -1 : 1;
+}
+// The next step, or null when the walk is over.
+function goNext() {
+  const g = go;
+  if (g.fresh) return g.fresh;
+  if (!g.t) {
+    for (const h of g.held) {
+      const ok = stepOk(h[0], h[1]);
+      if (ok) return ok > 0 ? h : null;
+    }
+    return null;
+  }
+  if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
+    const t = mouseTile();
+    if (mouse.moved) g.foe = inb(t.x, t.y) && vis[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
+    mouse.moved = 0;
+    if (t.x !== g.t.x || t.y !== g.t.y) g.goal = null;
+    g.t = t;
+    g.len = null;
+  }
+  const { x, y } = g.t;
+  if (x === P.x && y === P.y) return null;
+  let p = inb(x, y) && seen[I(x, y)] && !solid(I(x, y)) ? pathTo(x, y) : null;
+  if (p) g.goal = null;
+  else {
+    if (!g.goal || (g.goal.x === P.x && g.goal.y === P.y)) {
+      g.goal = nearTile(x, y);
+      g.len = null;
+    }
+    p = g.goal && pathTo(g.goal.x, g.goal.y);
+  }
+  if (!p || !p.length) return null;
+  // The way there closed and the new one is a long detour: ask again instead of marching off.
+  if (g.len != null && p.length > g.len + 8) return null;
+  g.len = p.length;
+  const d = [p[0][0], p[0][1]];
+  if (g.first) return monAt(P.x + d[0], P.y + d[1]) ? null : d;
+  if (g.follow && g.foe && !g.foe.dead && monAt(P.x + d[0], P.y + d[1]) === g.foe) return d;
+  return stepOk(d[0], d[1]) > 0 ? d : null;
+}
+function goStep() {
+  const g = go;
+  if (!g) return;
+  if (!canWalk()) {
+    cancelWalk();
+    return;
+  }
+  const fresh = !!g.fresh,
+    d = goNext();
+  if (!d) {
+    // Mouse held with nowhere to go: stand ready until it points somewhere else.
+    if (g.follow && mouse && !g.foe) {
+      g.idle = 1;
+      goT = setTimeout(goStep, 50);
+    } else endGo();
+    return;
+  }
+  g.fresh = null;
+  g.idle = 0;
+  g.first = 0;
+  g.last = fresh ? d : null;
+  const x0 = P.x,
+    y0 = P.y,
+    t0 = RUN.turn,
+    wait = !d[0] && !d[1],
+    m = wait ? null : monAt(x0 + d[0], y0 + d[1]),
+    now0 = performance.now(),
+    // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
+    beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0;
+  stepGap = fresh && g.held[0] === d ? FIRST_MS : STEP_MS;
+  g.fight = m && g.t;
+  RUN.pulled = 0;
+  if (wait) waitOrDescend();
+  else act(d[0], d[1]);
+  // A slide or a long push takes its picture longer to play.
+  const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
+    ms = m ? STRIKE_MS : wait && !fresh ? WAIT_MS : far > 1 ? Math.min(220, 70 + 30 * far) : STEP_MS;
+  paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
+  againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
+  shy = null;
+  if (m) {
+    if (m.dead) shy = { i: I(x0 + d[0], y0 + d[1]), until: now0 + 260 };
+    // One press, one blow. Only the mouse, held on its target, strikes again.
+    if (m.dead || !g.t) {
+      if (go === g) cancelWalk();
+    } else if (go === g) paceAt = beat0 + 230;
+  }
+  if (go !== g) return;
+  if (!canWalk()) {
+    cancelWalk();
+    return;
+  }
+  if (watchOut(g, m)) {
+    cancelWalk();
+    return;
+  }
+  // Nothing moved: an object was used, or the way is shut. Mud holds you for one step only.
+  if (P.x === x0 && P.y === y0 && !m && !RUN.pulled && !(wait && RUN.turn > t0)) {
+    if (RUN.turn === t0) {
+      paceAt = now0;
+      g.last = null;
+    }
+    if (g.t ? !g.follow : RUN.turn > t0 || !g.held.some(h => h !== d)) {
+      endGo();
+      return;
+    }
+  }
+  goSoon();
+}
+// Something you should see before the next step: a new monster, one that woke or reached you, or a
+// marked tile under your feet. Being hit ends the walk too (hurtP).
+function watchOut(g, m) {
+  let stop = 0;
+  for (const e of foesSeen()) {
+    if (!g.known.has(e)) {
+      stop = 1;
+      ringIn(e.x, e.y, '#ffd166', 1.3);
+    } else if (e !== m && e.awake && g.known.get(e) === false) stop = 1;
+    g.known.set(e, !!e.awake);
+    if (e.awake && !e.stun && man(e, P) === 1 && !g.near.has(e)) {
+      g.near.add(e);
+      if (!m) stop = 1;
+    }
+  }
+  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y);
+}
+// You were hit. Holding the mouse on a foe keeps up the fight, unless your health runs low.
+function hitStopsWalk() {
+  if (go && !(go.fight && P.hp > P.mhp * 0.35)) cancelWalk();
 }

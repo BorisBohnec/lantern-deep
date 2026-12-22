@@ -69,7 +69,7 @@ src/
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
     player/belt.js       flasks and belt items
-    player/walk.js       click-to-walk pathing
+    player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
     ui/modals.js         modal open/close, relic, Kindred and perk choices
     ui/shop.js           merchant, peddler, altars
     ui/tutorial.js       the practice floor
@@ -257,18 +257,23 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - Draw order: `juiceUnder` (floor rings, afterimages) before the figures, `juiceDead` with them,
   `juiceOver` (rings, spins, chains, zaps, sparks) after slashes. `shake(n)` replaces writing
   `FX.shake` directly so shakes land on the timeline.
-- **Movement (7.6.1).** `draw()` calls `moveFig` for every figure instead of an exponential slide:
-  each move is a tween from the drawn position to the new tile, as long as the time since that
-  figure's last move (`MOVE.min`-`MOVE.max`, 55-120 ms), linear when moves chain, never more than
-  `MOVE.lag` (1.25) tiles behind. One-tile steps hop, lean and squash (`stepPose`); the hero raises
-  dust. Set `_dx/_dy` to the tile for an instant move (blinks, leaps). The camera (`camX/camY`)
-  springs after `P._dx` (`camFollow`) and snaps on a new floor or a jump over 6 tiles.
+- **Movement (7.6.1, 9.6).** `draw()` calls `moveFig` for every figure: a one-tile step glides at an even
+  speed for `stepGap + MOVE.over` ms, a little longer than the time to the next step, so a walking figure
+  never stands still between tiles. Lone steps play the same way. One-tile steps hop, lean and squash
+  (`stepPose`); the hero raises dust. Set `_dx/_dy` to the tile for an instant move (blinks, leaps). The
+  camera (`camX/camY`) springs after `P._dx` (`camFollow`) and snaps on a new floor or a jump over 6 tiles.
+- **Walking (9.6, `player/walk.js`).** Keys, clicks, the held mouse button and the touch pad all go
+  through one walk (`go`) at one pace: `STEP_MS` (100) a tile on every device. Never use a keyboard's own
+  repeat (`e.repeat`), the frame rate or a setting for it. `pressDir` / `releaseDir` / `tapDir` / `walkTo`
+  start one, `cancelWalk()` ends any; what is held stays dead until pressed again. Steps you did not
+  press for are careful (`stepOk`), and `watchOut()` stops the walk when something new happens. Every
+  step still calls `act()` or `waitOrDescend()`, so runs replay as before.
 - **Spamming.** `fxStart()` drops pending stops and sets `vFast`: the clock runs 2.5x until it is
   back on real time (1.25x on its own once no stop is pending), so nothing jumps. An action within
   `FXC.quick` (260 ms) of the last has its hit stops halved. `startBump` blends a new lunge from
   the old one's offset instead of restarting the wind-up.
 - **Reduced motion** turns off every moving effect (each helper returns early); keep it that way
-  for new ones. `fxClear()` empties everything on a new floor.
+  for new effects (walking, lunges and the camera are not effects). `fxClear()` empties everything on a new floor.
 - New ability: give it a look in `cast()` with these helpers (`ring`, `ringIn`, `spinFx`, `ghost`,
   `trail`, `motes`, `chainFx`, `zapFx`, `spark`) and `beat()` before damage that travels.
 
@@ -361,9 +366,11 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - Settings use their own localStorage keys, not META or the run. `ld_pad` = `right` puts
   `pad-right` on `body`; an inline script at the top of `<body>` applies it before the first
   frame. `openSettings()` lives in `ui/camp.js`.
-- `ld_walk` = `slow` / `normal` / `fast` sets the walk speed (`WALK_MS` in `core/util.js`:
-  ms per click-to-walk step and per held-move step). Reduced motion (`reduced`) only turns
-  animation off and must never change game speed or timing.
+- There is no walk speed setting (removed in 9.6; an old `ld_walk` key is ignored). Reduced motion
+  (`reduced`) turns off shake, flashes, particles and hit stops, never walking, lunges or the camera, and
+  must never change game speed or timing.
+- Fullscreen (9.6): `setFull()` in `ui/camp.js`, from the top bar's button and Settings. Hidden where the
+  browser has none (`canFull()`).
 - Touch: a long press on anything with a `title` shows it in `#ltip` instead of pressing it
   (`ui/input.js`).
 

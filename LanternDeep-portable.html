@@ -2485,10 +2485,14 @@ button:hover:not(:disabled) {
   color: #1b1320;
   font-weight: 600;
 }
-#setBtn {
+#setBtn,
+#fullBtn {
   padding: 4px 10px;
   display: inline-grid;
   place-items: center;
+}
+#fullBtn[hidden] {
+  display: none;
 }
 /* camp: compact hero cards; the selected hero's details sit in one panel below */
 .classes {
@@ -2758,6 +2762,7 @@ h1.ldtitle {
 <span class="sp"></span>
 <button id="campBtn" type="button">Camp</button>
 <button id="helpBtn" type="button">Help</button>
+<button id="fullBtn" type="button" aria-label="Fullscreen" title="Fullscreen" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zM14 3h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zM18.5 14H21v7h-7v-2.5h4.5z"/></svg></button>
 <button id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.3-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 </header>
 <div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
@@ -2881,16 +2886,6 @@ function now() {
   return vT;
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Walk speed (Settings, saved per device as ld_walk): ms per click-to-walk step and per held-move
-// step. Its own choice, never tied to reduced motion, which only turns animation off.
-const WALK_MS = { slow: [130, 190], normal: [80, 125], fast: [40, 70] };
-let walkPref = 'normal';
-try {
-  const w = localStorage.getItem('ld_walk');
-  if (WALK_MS[w]) walkPref = w;
-} catch (e) {}
-const walkMs = () => WALK_MS[walkPref][0];
-const holdMs = () => WALK_MS[walkPref][1];
 const coarseQ = matchMedia('(pointer:coarse)');
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -6580,7 +6575,6 @@ let swapItem = null;
 function openSwap(o) {
   swapItem = o;
   cancelWalk();
-  if (typeof stopHold === 'function') stopHold();
   const B = BELT[o.k];
   openModal(
     'swap',
@@ -6653,10 +6647,7 @@ let META,
   abandonArm = false,
   shopObj = null,
   altarObj = null;
-let walkPath = null,
-  walkTimer = 0,
-  walkSeen = 0,
-  hoverT = null;
+let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
@@ -6974,7 +6965,6 @@ const perkFull = p => perkD(p) + (p.x ? ' ' + p.x : '');
 const perkD = p =>
   p.dsub && P && p.dsub[P.sub] ? p.dsub[P.sub] : p.dp && P && P.cls === 'pyro' ? p.dp : p.d;
 const TAME_I_ = () => pAbs().indexOf('tame');
-const visibleCount = () => RUN.mons.filter(m => vis[I(m.x, m.y)]).length;
 // Relics of one tier that can still drop: unlocked, and fewer copies than the cap.
 const relicPool = t =>
   RELICS.filter(
@@ -7046,8 +7036,8 @@ const mkAltar = () => {
    foes' replies start FXC.reply ms after that, each attacker FXC.step ms after the one before.
    Every effect is stamped with fxT(), and draw() shows nothing before its time.
 
-   Reduced motion turns off every moving effect here (hit stop, knockback, squash, shake, sparks,
-   rings, afterimages, shatters); the timeline itself stays, since it only orders the pictures. */
+   Reduced motion turns off the effects here (hit stop, knockback, squash, shake, sparks, rings,
+   afterimages, shatters). Walking, lunges and the camera are the same for everyone. */
 const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700, quick: 260 };
 let fxCur = 0,
   fxFrom = null;
@@ -7256,16 +7246,12 @@ function lungeK(p) {
 function bumpVec(e, t) {
   const b = e._bump;
   if (!b) return null;
-  const p = (t - b.t) / (reduced ? 150 : b.fx != null ? 140 : 170);
+  const p = (t - b.t) / (b.fx != null ? 140 : 170);
   if (p >= 1) {
     e._bump = null;
     return null;
   }
   if (p < 0) return b.fx != null ? [b.fx, b.fy] : null;
-  if (reduced) {
-    const a = Math.sin(p * Math.PI) * 0.3;
-    return [b.dx * a, b.dy * a];
-  }
   if (b.fx == null) {
     const a = lungeK(p);
     return [b.dx * a, b.dy * a];
@@ -7282,7 +7268,7 @@ function bumpVec(e, t) {
 }
 function startBump(e, dx, dy) {
   const t = fxT(),
-    o = e._bump && !reduced ? bumpVec(e, now()) : null;
+    o = e._bump ? bumpVec(e, now()) : null;
   e._bump = { dx, dy, t };
   if (o) {
     e._bump.fx = o[0];
@@ -7501,16 +7487,16 @@ function juiceView(t) {
   return [Math.round(k.dx * o), Math.round(k.dy * o)];
 }
 
-/* ---------- movement (7.6.1) ----------
-   Rules move a figure to its new tile at once; the picture glides there. Each move is a tween from
-   where the figure is drawn to its new tile, at an even speed: its length matches the time since
-   that figure's last move (55-120 ms), so mashing keys glides fast and a lone step glides calmly.
-   The picture never trails its tile by more than about a tile. A one-tile step also hops, leans to
-   alternate feet and squashes a touch on landing; the hero kicks up a little dust. The camera follows
-   on a soft spring. Reduced motion: figures and camera sit exactly on their tiles. */
-const MOVE = { min: 55, max: 120, lag: 1.25, hop: 0.07, lean: 0.06 };
+/* ---------- movement (7.6.1, 9.6) ----------
+   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides evenly
+   for a little longer (MOVE.over) than the time to the next one (stepGap, player/walk.js), so while you
+   keep walking the figure never stands still between tiles: it settles into one even speed, a fifth of
+   a tile behind. A step also hops, leans to alternate feet and squashes a touch on landing; the hero
+   kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
+   motion turns off shaking, flashes and particles, never the glide. */
+const MOVE = { over: 24, lone: 10, lag: 1.5, hop: 0.07, lean: 0.06 };
 function moveFig(e, t) {
-  if (e._dx === undefined || reduced) {
+  if (e._dx === undefined) {
     e._dx = e.x;
     e._dy = e.y;
     e._mv = null;
@@ -7531,9 +7517,8 @@ function moveFig(e, t) {
       return;
     }
     const walk = step === 1,
-      gap = m ? t - m.t0 : 1e9,
       chained = !!(m && !m.done && walk),
-      dur = walk ? clamp(gap, MOVE.min, MOVE.max) : Math.min(220, 70 + 30 * dist);
+      dur = walk ? stepGap + (stepGap > STEP_MS ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -7547,18 +7532,20 @@ function moveFig(e, t) {
       fy,
       tx: e.x,
       ty: e.y,
-      t0: t,
+      // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
+      t0: chained ? Math.max(t - 40, Math.min(t, e._mt)) : t,
       dur,
-      lin: chained,
+      hopT: walk ? stepGap : dur,
       hop: walk ? 1 : 0,
       foot,
-      amp: clamp(dur / MOVE.max, 0.45, 1)
+      amp: chained ? 0.6 : 1
     };
     if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
+  e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
-    q = m.lin ? p : 1 - (1 - p) * (1 - p);
+    q = m.hop ? p : 1 - (1 - p) * (1 - p);
   e._dx = m.fx + (m.tx - m.fx) * q;
   e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {
@@ -7569,9 +7556,9 @@ function moveFig(e, t) {
 // Hop height (tiles), squash and lean for a figure's current step.
 function stepPose(e, t) {
   const m = e._mv;
-  if (!m || !m.hop || reduced) return null;
+  if (!m || !m.hop) return null;
   if (!m.done) {
-    const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
+    const p = Math.min(1, Math.max(0, (t - m.t0) / m.hopT)),
       s = Math.sin(p * Math.PI);
     return { h: s * MOVE.hop * m.amp, sq: -0.05 * s * m.amp, rot: (m.foot ? 1 : -1) * MOVE.lean * s * m.amp };
   }
@@ -7598,7 +7585,7 @@ function dust(x, y) {
 let camX = null,
   camY = null;
 function camFollow(dt) {
-  if (camX == null || reduced || Math.abs(camX - P._dx) > 6 || Math.abs(camY - P._dy) > 6) {
+  if (camX == null || Math.abs(camX - P._dx) > 6 || Math.abs(camY - P._dy) > 6) {
     camX = P._dx;
     camY = P._dy;
     return;
@@ -9696,7 +9683,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.5';
+const GAMEVER = '9.6';
 function freshMeta() {
   return {
     v: 2,
@@ -14246,6 +14233,7 @@ function rageHurt() {
 }
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
+  if (kind !== 'dot' || P.hp - d <= P.mhp * 0.35) hitStopsWalk();
   const hp0 = P.hp;
   const real = kind !== 'dot' && msOk(src);
   if (real) P.fightT = RUN.turn;
@@ -14334,7 +14322,6 @@ function hurtP(d, src, kind) {
     log('Second wind! You catch your breath.', 'good');
   }
   shake(d >= 6 ? 8 : 4);
-  if (walkPath) cancelWalk();
   if (P.hp <= 0) {
     if (P.perks.last && !P.lastUsed) {
       P.lastUsed = 1;
@@ -15018,6 +15005,7 @@ function hitP(m) {
   monSnd(m, 'atk');
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge', m.x, m.y);
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     addGuard(raw);
@@ -15160,6 +15148,7 @@ function shootP(m, kind) {
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
+    hitStopsWalk();
     snd('dodge');
     addFloat(P.x, P.y, 'dodge', '#c9bcc4');
     log(`You dodge ${nm(m)}'s ${what}.`, 'info');
@@ -16992,7 +16981,6 @@ function act(dx, dy) {
       }
     }
     if (k) {
-      if (!(walkPath && walkPath.ice)) cancelWalk();
       if (!RUN.iceTold) {
         RUN.iceTold = 1;
         log('You slide across the ice until something stops you.', 'info');
@@ -17038,7 +17026,6 @@ function springTrap(t) {
   t.seen = 1;
   t.cd = RUN.turn + 2;
   cancelWalk();
-  if (typeof stopHold === 'function') stopHold();
   let d = 3 + Math.floor(RUN.floor * 0.8);
   if (P.perks.sure) d = Math.ceil(d / 2);
   snd('trap', t.x, t.y, { now: 1 });
@@ -19841,7 +19828,7 @@ function floorMap() {
 }
 
 // ==== js/player/walk.js ====
-/* ---------- auto walk ---------- */
+/* ---------- finding the way ---------- */
 function pathTo(tx, ty, risk, flat) {
   const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
   const N = MW * MH,
@@ -19901,6 +19888,8 @@ function pathTo(tx, ty, risk, flat) {
         const tr = trapAt(nx, ny);
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
         if (warned.has(j)) w += 6;
+        // Go around a monster you can see where there is room.
+        if (vis[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
         if (fstyle[j] === 9) w += 3;
         if (fstyle[j] === 11) w += 8;
@@ -19949,50 +19938,284 @@ function pathTo(tx, ty, risk, flat) {
       Math.floor(i / MW)
     ]);
   }
-  const r = out.reverse();
-  if (iceOn) r.ice = 1;
-  return r;
+  return out.reverse();
 }
-function startWalk(path) {
-  walkPath = path;
-  walkSeen = visibleCount();
-  stepWalk();
+// The tile you can walk to that lies nearest to (tx, ty), for clicks into the dark or on a wall. Only
+// tiles you have seen count, and it must be nearer than where you stand. null if there is none.
+function nearTile(tx, ty) {
+  const away = (x, y) => (x - tx) * (x - tx) + (y - ty) * (y - ty),
+    done = new Set([I(P.x, P.y)]),
+    q = [[P.x, P.y]];
+  let best = null,
+    bd = away(P.x, P.y);
+  for (let k = 0; k < q.length; k++)
+    for (const [dx, dy] of DIRS) {
+      const x = q[k][0] + dx,
+        y = q[k][1] + dy,
+        i = I(x, y);
+      if (!inb(x, y) || done.has(i)) continue;
+      done.add(i);
+      if (!seen[i] || solid(i) || tiles[i] === 3 || blockAt(x, y)) continue;
+      const tr = trapAt(x, y);
+      if (tr && tr.seen && !tr.own) continue;
+      q.push([x, y]);
+      if (away(x, y) < bd) {
+        bd = away(x, y);
+        best = { x, y };
+      }
+    }
+  return best;
 }
-function stepWalk() {
-  walkTimer = 0;
-  if (!walkPath || !walkPath.length || modal || !RUN.active || P.dead) {
-    walkPath = null;
-    return;
-  }
-  const [dx, dy, ex, ey] = walkPath[0];
-  if (monAt(P.x + dx, P.y + dy)) {
-    walkPath = null;
-    return;
-  }
-  walkPath.shift();
-  if (!act(dx, dy)) {
-    walkPath = null;
-    return;
-  }
-  if (RUN.pulled) {
-    RUN.pulled = 0;
-    if (walkPath) walkPath.unshift([dx, dy, ex, ey]);
-  }
-  if (!walkPath) return;
-  if (walkPath.ice && ex != null && (P.x !== ex || P.y !== ey)) {
-    walkPath = null;
-    return;
-  }
-  const near = RUN.mons.some(m => m.awake && vis[I(m.x, m.y)] && man(m, P) <= 3);
-  if (visibleCount() > walkSeen || near || RUN.warn.length) {
-    walkPath = null;
-    return;
-  }
-  walkTimer = setTimeout(stepWalk, walkMs());
+/* ---------- walking ----------
+   Keys, clicks, the held mouse button and the touch pad all walk through here, at one pace that is the
+   same on every device: STEP_MS a tile. It never comes from the keyboard's own repeat rate, the frame
+   rate or a setting. A new press acts at once, or as soon as the step before it is done, so mashing is
+   never faster than holding. A held key takes its second step after FIRST_MS, so a tap is one step.
+
+   go is the walk under way:
+     fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
+     held    directions held down, newest first; against a wall the one before it takes over.
+     t       the tile a click walks to (goal: the nearest one in reach); follow: the mouse is still down.
+     foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
+   Every step that is not fresh is careful (stepOk): it never strikes, and never enters a marked tile, a
+   known trap, lava or thorns. watchOut() ends the walk when something happens that you should see.
+   cancelWalk() ends any walk, and what is held stays dead until it is pressed again. */
+const STEP_MS = 100,
+  FIRST_MS = 160,
+  STRIKE_MS = 150,
+  WAIT_MS = 180;
+let go = null,
+  goT = 0,
+  paceAt = 0,
+  againAt = 0,
+  stepGap = STEP_MS,
+  mouse = null,
+  shy = null,
+  // Counts the walks that were cut short, so the mouse knows not to pick one up again.
+  cuts = 0;
+function endGo() {
+  go = null;
+  clearTimeout(goT);
 }
 function cancelWalk() {
-  walkPath = null;
-  clearTimeout(walkTimer);
+  cuts++;
+  mouse = null;
+  endGo();
+}
+// What you know when a walk begins; anything new after that stops it.
+function newGo(o) {
+  mouse = null;
+  endGo();
+  go = Object.assign({ held: [], known: new Map(), near: new Set() }, o);
+  for (const m of foesSeen()) {
+    go.known.set(m, !!m.awake);
+    if (man(m, P) === 1) go.near.add(m);
+  }
+  return go;
+}
+const foesSeen = () => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)]);
+const canWalk = () => !!(RUN && RUN.active && !modal && !P.dead && !aim);
+function goSoon() {
+  clearTimeout(goT);
+  if (!go) return;
+  let at = paceAt;
+  if (go.fresh) {
+    // Just killed what stood there: a key still being mashed must not carry you into its place.
+    const s = shy;
+    if (s && s.i === I(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.max(at, s.until);
+  } else if (go.last && go.held[0] === go.last) at = Math.max(at, againAt);
+  const ms = at - performance.now();
+  if (ms > 1) goT = setTimeout(goStep, ms);
+  else goStep();
+}
+// A key or pad arrow went down. d: [dx, dy], or [0, 0] to wait.
+function pressDir(d) {
+  if (!canWalk()) return;
+  if (!go || go.t) newGo({});
+  go.held = [d, ...go.held.filter(h => h !== d)];
+  go.fresh = d;
+  goSoon();
+}
+function releaseDir(d) {
+  if (!go || go.held.indexOf(d) < 0) return;
+  go.held = go.held.filter(h => h !== d);
+  if (go.fresh === d) {
+    const s = shy;
+    if (s && s.i === I(P.x + d[0], P.y + d[1]) && s.until > performance.now()) go.fresh = null;
+  }
+  goSoon();
+}
+// One press with nothing held: the side pad's buttons, a click on the next tile.
+function tapDir(d) {
+  pressDir(d);
+  releaseDir(d);
+}
+// Walk to a tile (a click or tap on the map).
+function walkTo(x, y) {
+  if (!canWalk() || !inb(x, y)) return;
+  newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
+  if (man({ x, y }, P) === 1) {
+    const i = I(x, y);
+    if (shy && shy.i === i && shy.until > performance.now()) {
+      cancelWalk();
+      return;
+    }
+    if (seen[i]) go.fresh = [x - P.x, y - P.y];
+  }
+  goSoon();
+}
+// May a walk take this step by itself? 1 yes, 0 a wall, -1 no: stop here.
+function stepOk(dx, dy) {
+  const x = P.x + dx,
+    y = P.y + dy,
+    i = I(x, y);
+  if (!dx && !dy) return tiles[i] === 2 && canDescend() ? -1 : 1;
+  if (!inb(x, y) || solid(i)) return 0;
+  if (monAt(x, y)) return -1;
+  const at = go.t && go.t.x === x && go.t.y === y,
+    here = I(P.x, P.y),
+    o = itemAt(x, y);
+  if (isBlock(o)) {
+    if (o.k !== 'crate' && o.k !== 'keg' && o.k !== 'boulder') return 1;
+    const bx = x + dx,
+      by = y + dy;
+    return inb(bx, by) && !solid(I(bx, by)) && !occupied(bx, by) && !isBlock(itemAt(bx, by)) ? 1 : -1;
+  }
+  if (RUN.warn.some(w => w.x === x && w.y === y)) return -1;
+  if (at) return 1;
+  if (tiles[i] === 3 && tiles[here] !== 3 && !fireproof()) return -1;
+  if (fstyle[i] === 11 && fstyle[here] !== 11) return -1;
+  const tr = trapAt(x, y);
+  return tr && tr.seen && !tr.own ? -1 : 1;
+}
+// The next step, or null when the walk is over.
+function goNext() {
+  const g = go;
+  if (g.fresh) return g.fresh;
+  if (!g.t) {
+    for (const h of g.held) {
+      const ok = stepOk(h[0], h[1]);
+      if (ok) return ok > 0 ? h : null;
+    }
+    return null;
+  }
+  if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
+    const t = mouseTile();
+    if (mouse.moved) g.foe = inb(t.x, t.y) && vis[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
+    mouse.moved = 0;
+    if (t.x !== g.t.x || t.y !== g.t.y) g.goal = null;
+    g.t = t;
+    g.len = null;
+  }
+  const { x, y } = g.t;
+  if (x === P.x && y === P.y) return null;
+  let p = inb(x, y) && seen[I(x, y)] && !solid(I(x, y)) ? pathTo(x, y) : null;
+  if (p) g.goal = null;
+  else {
+    if (!g.goal || (g.goal.x === P.x && g.goal.y === P.y)) {
+      g.goal = nearTile(x, y);
+      g.len = null;
+    }
+    p = g.goal && pathTo(g.goal.x, g.goal.y);
+  }
+  if (!p || !p.length) return null;
+  // The way there closed and the new one is a long detour: ask again instead of marching off.
+  if (g.len != null && p.length > g.len + 8) return null;
+  g.len = p.length;
+  const d = [p[0][0], p[0][1]];
+  if (g.first) return monAt(P.x + d[0], P.y + d[1]) ? null : d;
+  if (g.follow && g.foe && !g.foe.dead && monAt(P.x + d[0], P.y + d[1]) === g.foe) return d;
+  return stepOk(d[0], d[1]) > 0 ? d : null;
+}
+function goStep() {
+  const g = go;
+  if (!g) return;
+  if (!canWalk()) {
+    cancelWalk();
+    return;
+  }
+  const fresh = !!g.fresh,
+    d = goNext();
+  if (!d) {
+    // Mouse held with nowhere to go: stand ready until it points somewhere else.
+    if (g.follow && mouse && !g.foe) {
+      g.idle = 1;
+      goT = setTimeout(goStep, 50);
+    } else endGo();
+    return;
+  }
+  g.fresh = null;
+  g.idle = 0;
+  g.first = 0;
+  g.last = fresh ? d : null;
+  const x0 = P.x,
+    y0 = P.y,
+    t0 = RUN.turn,
+    wait = !d[0] && !d[1],
+    m = wait ? null : monAt(x0 + d[0], y0 + d[1]),
+    now0 = performance.now(),
+    // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
+    beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0;
+  stepGap = fresh && g.held[0] === d ? FIRST_MS : STEP_MS;
+  g.fight = m && g.t;
+  RUN.pulled = 0;
+  if (wait) waitOrDescend();
+  else act(d[0], d[1]);
+  // A slide or a long push takes its picture longer to play.
+  const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
+    ms = m ? STRIKE_MS : wait && !fresh ? WAIT_MS : far > 1 ? Math.min(220, 70 + 30 * far) : STEP_MS;
+  paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
+  againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
+  shy = null;
+  if (m) {
+    if (m.dead) shy = { i: I(x0 + d[0], y0 + d[1]), until: now0 + 260 };
+    // One press, one blow. Only the mouse, held on its target, strikes again.
+    if (m.dead || !g.t) {
+      if (go === g) cancelWalk();
+    } else if (go === g) paceAt = beat0 + 230;
+  }
+  if (go !== g) return;
+  if (!canWalk()) {
+    cancelWalk();
+    return;
+  }
+  if (watchOut(g, m)) {
+    cancelWalk();
+    return;
+  }
+  // Nothing moved: an object was used, or the way is shut. Mud holds you for one step only.
+  if (P.x === x0 && P.y === y0 && !m && !RUN.pulled && !(wait && RUN.turn > t0)) {
+    if (RUN.turn === t0) {
+      paceAt = now0;
+      g.last = null;
+    }
+    if (g.t ? !g.follow : RUN.turn > t0 || !g.held.some(h => h !== d)) {
+      endGo();
+      return;
+    }
+  }
+  goSoon();
+}
+// Something you should see before the next step: a new monster, one that woke or reached you, or a
+// marked tile under your feet. Being hit ends the walk too (hurtP).
+function watchOut(g, m) {
+  let stop = 0;
+  for (const e of foesSeen()) {
+    if (!g.known.has(e)) {
+      stop = 1;
+      ringIn(e.x, e.y, '#ffd166', 1.3);
+    } else if (e !== m && e.awake && g.known.get(e) === false) stop = 1;
+    g.known.set(e, !!e.awake);
+    if (e.awake && !e.stun && man(e, P) === 1 && !g.near.has(e)) {
+      g.near.add(e);
+      if (!m) stop = 1;
+    }
+  }
+  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y);
+}
+// You were hit. Holding the mouse on a foe keeps up the fight, unless your health runs low.
+function hitStopsWalk() {
+  if (go && !(go.fight && P.hp > P.mhp * 0.35)) cancelWalk();
 }
 
 // ==== js/ui/modals.js ====
@@ -20038,9 +20261,8 @@ function openModal(kind, html) {
   card.classList.remove('arming');
   const arm = ARMED[kind] || armNext;
   armNext = false;
+  cancelWalk();
   if (arm && !reduced) {
-    stopHold();
-    cancelWalk();
     armUntil = performance.now() + (TESTMODE ? 0 : 850);
     void card.offsetWidth;
     card.classList.add('arming');
@@ -20665,6 +20887,19 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.6',
+    t: 'Sure Steps',
+    l: [
+      '<b>Everyone walks at the same speed</b>: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.',
+      '<b>Smooth steps</b>: your hero and the camera glide from tile to tile without stopping in between, for every player.',
+      '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.',
+      '<b>You stop by yourself</b> when a new monster comes into view, one wakes up or reaches you, you are attacked, or the next tile is marked, trapped, lava or thorns. Press again to go on. Holding a key never attacks what walks into your way.',
+      '<b>Mashing an attack no longer carries you forward</b> into the tile of the monster you just killed.',
+      '<b>Clicking the map works as well as WASD</b>: same speed, it starts on the press, goes around monsters, keeps going past ones you already know about, and you can click into the dark to explore that way. Hold the button to keep walking toward the cursor.',
+      '<b>Fullscreen</b>: a button in the top bar and a switch in Settings.'
+    ]
+  },
   {
     v: '9.5',
     t: 'Bone Armour',
@@ -21409,8 +21644,8 @@ function openHelp() {
     `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
 <h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
-<span><kbd>Click</kbd></span><span>Walk to a seen tile. Hold to keep walking or attacking. Hover anything to learn what it is.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Hold to keep walking; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Click</kbd></span><span>Walk there, even toward the dark. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
@@ -21481,16 +21716,19 @@ function openSettings(from) {
         ['right', 'Right']
       ],
       'Move pad side'
-    )}</div><div class="setrow"><div><b>Walk speed</b><div class="mute small">How fast click-to-walk and held moves step. Turns still pass one at a time.</div></div>${seg(
-      'walk',
-      walkPref,
-      [
-        ['slow', 'Slow'],
-        ['normal', 'Normal'],
-        ['fast', 'Fast']
-      ],
-      'Walk speed'
-    )}</div><div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+    )}</div>${
+      canFull()
+        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or this switch leaves it.</div></div>${seg(
+            'full',
+            isFull() ? 'on' : 'off',
+            [
+              ['on', 'On'],
+              ['off', 'Off']
+            ],
+            'Fullscreen'
+          )}</div>`
+        : ''
+    }<div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -21518,14 +21756,23 @@ function setPad(side) {
   } catch (e) {}
   openSettings(setFrom);
 }
-function setWalk(v) {
-  if (!WALK_MS[v]) return;
-  walkPref = v;
-  try {
-    localStorage.setItem('ld_walk', v);
-  } catch (e) {}
-  openSettings(setFrom);
+/* Fullscreen: the button in the top bar and the switch in Settings. Browsers that do not allow it
+   (iPhones) show neither. */
+const canFull = () => !!document.fullscreenEnabled;
+const isFull = () => !!document.fullscreenElement;
+function setFull(on) {
+  if (!canFull() || on === isFull()) return;
+  const p = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  if (p) p.catch(() => toast('Your browser did not allow fullscreen.'));
 }
+document.addEventListener('fullscreenchange', () => {
+  const b = $('#fullBtn'),
+    n = isFull() ? 'Leave fullscreen' : 'Fullscreen';
+  b.title = n;
+  b.setAttribute('aria-label', n);
+  if (modal === 'settings') openSettings(setFrom);
+});
+if (canFull()) $('#fullBtn').hidden = false;
 // Developer code UNLOCKALL: every hero, feat and unlock, all heat levels (for testing).
 function devUnlockAll() {
   for (const k of Object.keys(CLASSES)) META.unlocked[k] = 1;
@@ -21828,7 +22075,7 @@ card.addEventListener('click', e => {
   else if ('pad' in ds) setPad(ds.pad);
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
-  else if ('walk' in ds) setWalk(ds.walk);
+  else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();
@@ -22802,6 +23049,10 @@ function ent(e, t) {
     sc = B && B.boss ? B.sc : el ? 1.12 : 1;
   let px = OX + e._dx * TS,
     py = OY + e._dy * TS;
+  if (isP) {
+    px = snap(px + camFx);
+    py = snap(py + camFy);
+  }
   const bv = bumpVec(e, t);
   if (bv) {
     px += bv[0] * TS;
@@ -23100,7 +23351,19 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-let coachEl = null;
+let coachEl = null,
+  camFx = 0,
+  camFy = 0;
+const snap = v => Math.round(v * DPR) / DPR;
+// Where the map's corner sits when the view centres on tile (x, y), kept inside the map's edges.
+function viewAt(x, y, W, H) {
+  const mw = MW * TS,
+    mh = MH * TS;
+  return [
+    mw <= W ? Math.floor((W - mw) / 2) : clamp(W / 2 - (x + 0.5) * TS, W - mw, 0),
+    mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
+  ];
+}
 function draw(t, dt) {
   coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
@@ -23110,10 +23373,13 @@ function draw(t, dt) {
   // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
   for (const e of [P, ...RUN.mons, ...(RUN.allies || [])]) moveFig(e, t);
   camFollow(dt);
-  const mw = MW * TS,
-    mh = MH * TS;
-  let ox = mw <= W ? Math.floor((W - mw) / 2) : Math.round(clamp(W / 2 - (camX + 0.5) * TS, W - mw, 0));
-  let oy = mh <= H ? Math.floor((H - mh) / 2) : Math.round(clamp(H / 2 - (camY + 0.5) * TS, H - mh, 0));
+  // The floor moves in whole screen pixels. The hero is placed from the exact view instead, or they
+  // would tremble by a pixel while the camera runs along.
+  const [ex, ey] = viewAt(camX, camY, W, H);
+  let ox = snap(ex),
+    oy = snap(ey);
+  camFx = ex - ox;
+  camFy = ey - oy;
   const kv = juiceView(t);
   ox += kv[0];
   oy += kv[1];
@@ -23824,6 +24090,27 @@ const KEYS = {
   h: [-1, 0],
   l: [1, 0]
 };
+const WAIT = [0, 0];
+// The direction each key that is down stands for, by physical key.
+const keyDown = {};
+window.addEventListener('keyup', e => {
+  const d = keyDown[e.code];
+  delete keyDown[e.code];
+  // Another key for the same direction may still be down.
+  if (d && !Object.values(keyDown).includes(d)) releaseDir(d);
+});
+window.addEventListener('blur', () => {
+  for (const k in keyDown) delete keyDown[k];
+  cancelWalk();
+});
+// A step still waiting for the one before it goes first when another key is pressed.
+function flushStep() {
+  if (!go || !go.fresh) return;
+  paceAt = 0;
+  shy = null;
+  go.held = [];
+  goSoon();
+}
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -23922,21 +24209,25 @@ window.addEventListener('keydown', e => {
     }
     return;
   }
+  // Held keys walk at the game's own pace (player/walk.js), never at the keyboard's repeat rate.
   if (KEYS[key]) {
     e.preventDefault();
-    cancelWalk();
-    if (e.repeat && monAt(P.x + KEYS[key][0], P.y + KEYS[key][1])) return;
-    act(...KEYS[key]);
+    if (e.repeat) return;
+    keyDown[e.code] = KEYS[key];
+    pressDir(KEYS[key]);
     return;
   }
   if (key === ' ' || key === 'Enter' || key === '.' || key === '>') {
     if (document.activeElement && document.activeElement.tagName === 'BUTTON' && key !== ' ' && key !== '.')
       return;
     e.preventDefault();
-    cancelWalk();
-    waitOrDescend();
+    if (e.repeat) return;
+    keyDown[e.code] = WAIT;
+    pressDir(WAIT);
     return;
   }
+  if (e.repeat && !/^[-+=_]$/.test(key)) return;
+  flushStep();
   if (key === 'q' || key === 'f') {
     e.preventDefault();
     useAbility(0);
@@ -23979,80 +24270,52 @@ function tileAt(e) {
 }
 let tapT = 0;
 const coarse = matchMedia('(pointer:coarse)');
-let holdT = 0,
-  holding = false,
-  holdUsed = false,
-  holdTgt = null,
-  holdSeen = 0;
-function stopHold() {
-  clearTimeout(holdT);
-  holdT = 0;
-  holding = false;
-  holdTgt = null;
+// The tile under the mouse once the view has settled on the hero, so walking on does not shift it.
+function mouseTile() {
+  const r = stage.getBoundingClientRect(),
+    [ox, oy] = viewAt(P.x, P.y, stage.clientWidth, stage.clientHeight);
+  return {
+    x: Math.floor((mouse.x - r.left - ox) / TS),
+    y: Math.floor((mouse.y - r.top - oy) / TS)
+  };
 }
-function holdStep() {
-  holdT = 0;
-  if (!holding) return;
-  if (!RUN || !RUN.active || modal || P.dead || aim) {
-    stopHold();
-    return;
-  }
-  const t = hoverT || holdTgt;
-  if (t) holdTgt = t;
-  if (t && !(t.x === P.x && t.y === P.y)) {
-    const tm = monAt(t.x, t.y);
-    let dir = null;
-    if (man(t, P) === 1) dir = [t.x - P.x, t.y - P.y];
-    else if (seen[I(t.x, t.y)]) {
-      const pth = pathTo(t.x, t.y);
-      if (pth && pth.length) dir = pth[0];
-    }
-    if (dir) {
-      const m = monAt(P.x + dir[0], P.y + dir[1]);
-      if (m && m !== tm) {
-        stopHold();
-        return;
-      }
-      const vc = visibleCount();
-      act(dir[0], dir[1]);
-      if (!RUN.active || P.dead) {
-        stopHold();
-        return;
-      }
-      if (!tm && visibleCount() > Math.max(vc, holdSeen) && RUN.mons.some(q => q.awake && vis[I(q.x, q.y)])) {
-        holdSeen = visibleCount();
-        holdT = setTimeout(holdStep, 420);
-        return;
-      }
-      holdSeen = visibleCount();
-    }
-  }
-  holdT = setTimeout(holdStep, holdMs());
-}
+// The mouse walks on the press, like a key. Let go soon and it walks all the way there; keep holding
+// and it follows the cursor until you let go.
+const HOLD_MS = 260;
+let clickDone = false;
 stage.addEventListener('pointerdown', e => {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || !RUN || !RUN.active || modal || P.dead || aim) return;
+  clickDone = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !canWalk()) return;
+  if (e.target.closest('#zoom')) return;
   const t = tileAt(e);
-  if (!inb(t.x, t.y)) return;
-  stopHold();
-  holdUsed = false;
-  holdTgt = t;
-  holdT = setTimeout(() => {
-    holding = true;
-    holdUsed = true;
-    cancelWalk();
-    holdSeen = visibleCount();
-    holdStep();
-  }, 230);
+  if (!inb(t.x, t.y) || (t.x === P.x && t.y === P.y)) return;
+  clickDone = true;
+  const c = cuts;
+  walkTo(t.x, t.y);
+  if (cuts !== c || !canWalk()) return;
+  const h = (mouse = { x: e.clientX, y: e.clientY, moved: 0 });
+  setTimeout(() => {
+    if (mouse !== h || !canWalk()) return;
+    const foe = monAt(t.x, t.y);
+    if (!go) {
+      newGo({ t, foe: foe && vis[I(t.x, t.y)] ? foe : null });
+      mouse = h;
+    }
+    go.follow = 1;
+    h.on = 1;
+    goSoon();
+  }, HOLD_MS);
 });
 ['pointerup', 'pointercancel'].forEach(ev =>
   window.addEventListener(ev, e => {
-    if (e.pointerType === 'mouse') stopHold();
+    if (e.pointerType !== 'mouse' || !mouse) return;
+    if (mouse.on) cancelWalk();
+    else mouse = null;
   })
 );
-window.addEventListener('blur', stopHold);
 stage.addEventListener('click', e => {
-  if (holdUsed) {
-    holdUsed = false;
+  if (clickDone) {
+    clickDone = false;
     return;
   }
   if (!RUN || !RUN.active || modal || P.dead) return;
@@ -24071,20 +24334,15 @@ stage.addEventListener('click', e => {
       showHover();
     }, 2600);
   }
-  cancelWalk();
-  if (x === P.x && y === P.y) {
-    waitOrDescend();
-    return;
-  }
-  if (Math.abs(x - P.x) + Math.abs(y - P.y) === 1) {
-    act(x - P.x, y - P.y);
-    return;
-  }
-  if (!seen[I(x, y)]) return;
-  const path = pathTo(x, y);
-  if (path && path.length) startWalk(path);
+  if (x === P.x && y === P.y) tapDir(WAIT);
+  else walkTo(x, y);
 });
 stage.addEventListener('mousemove', e => {
+  if (mouse && (mouse.x !== e.clientX || mouse.y !== e.clientY)) {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.moved = 1;
+  }
   const t = tileAt(e);
   hoverT = inb(t.x, t.y) ? t : null;
   if (aim && hoverT && aim.valid.indexOf(I(t.x, t.y)) >= 0 && aim.cur !== I(t.x, t.y)) {
@@ -24106,11 +24364,8 @@ stage.addEventListener('mouseleave', () => {
 $('#pad').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  cancelWalk();
-  if (b.dataset.d) {
-    const [dx, dy] = b.dataset.d.split(',').map(Number);
-    act(dx, dy);
-  } else if ('wait' in b.dataset) waitOrDescend();
+  if (b.dataset.d) tapDir(b.dataset.d.split(',').map(Number));
+  else if ('wait' in b.dataset) tapDir(WAIT);
   else if ('ab' in b.dataset) useAbility(0);
 });
 $('#pack').addEventListener('click', e => {
@@ -24129,60 +24384,40 @@ $('#aimbar').addEventListener('click', e => {
 ['pointerdown', 'mousedown', 'touchstart'].forEach(ev =>
   $('#aimbar').addEventListener(ev, e => e.stopPropagation(), { passive: true })
 );
-let rep = 0;
-const stopRep = () => {
-  clearTimeout(rep);
-  rep = 0;
-};
 const mctl = $('#mctl');
+let padDir = null;
+const padUp = () => {
+  if (padDir) releaseDir(padDir);
+  padDir = null;
+};
 mctl.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-md]');
   if (!b) return;
   e.preventDefault();
-  cancelWalk();
-  stopRep();
-  const [dx, dy] = b.dataset.md.split(',').map(Number);
-  const step = first => {
-    if (!RUN || modal) {
-      stopRep();
-      return;
-    }
-    if (!first && monAt(P.x + dx, P.y + dy)) {
-      stopRep();
-      return;
-    }
-    const vc = visibleCount(),
-      hp = P.hp;
-    if (!act(dx, dy)) {
-      stopRep();
-      return;
-    }
-    if (!RUN.active || visibleCount() > vc || P.hp < hp) {
-      stopRep();
-      return;
-    }
-    rep = setTimeout(() => step(false), first ? 340 : 150);
-  };
-  step(true);
+  padUp();
+  padDir = b.dataset.md.split(',').map(Number);
+  pressDir(padDir);
   try {
     b.setPointerCapture(e.pointerId);
   } catch (err) {}
 });
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => mctl.addEventListener(ev, stopRep));
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => mctl.addEventListener(ev, padUp));
 mctl.addEventListener('contextmenu', e => e.preventDefault());
 mctl.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.dataset.md) return;
-  cancelWalk();
-  if ('mwait' in b.dataset) waitOrDescend();
-  else if (b.id === 'mab0') useAbility(0);
+  if ('mwait' in b.dataset) {
+    tapDir(WAIT);
+    return;
+  }
+  flushStep();
+  if (b.id === 'mab0') useAbility(0);
   else if (b.id === 'mab1') useAbility(1);
   else if (b.classList.contains('slot')) useSlot(+b.dataset.i);
 });
 $('#mhud').addEventListener('click', e => {
   if (!modal && (e.target.closest('#mhero') || e.target.closest('[data-hero]'))) openHero();
 });
-window.addEventListener('blur', stopRep);
 $('#coach').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('button');
@@ -24219,6 +24454,10 @@ $('#campBtn').addEventListener('click', () => {
 });
 $('#helpBtn').addEventListener('click', () => {
   if (!modal) openHelp();
+});
+$('#fullBtn').addEventListener('click', e => {
+  setFull(!isFull());
+  e.currentTarget.blur();
 });
 $('#setBtn').addEventListener('click', () => {
   if (!modal) openSettings();
@@ -24286,7 +24525,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '4f6d1d09ed';
+const BUILDID = '925c434618';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -24466,7 +24705,8 @@ if (TESTMODE)
     openAltar,
     openShop,
     geo: () => ({ TS, OX, OY }),
-    startWalkT: startWalk,
+    walkToT: walkTo,
+    goT: () => go,
     gainXP,
     addFloatT: addFloat,
     specialTurnT: specialTurn,
@@ -24483,7 +24723,7 @@ if (TESTMODE)
     offerRelicsT: offerRelics,
     RELICST: () => RELICS,
     abilsT: () => pAbs().map(id => ABIL[id]),
-    walkMsT: () => [walkMs(), holdMs()],
+    walkMsT: () => [STEP_MS, STEP_MS],
     rageLookT: () => rageLook(),
     toxMaxT: () => toxMax(),
     reloadRunT: () => loadRun(LS.get('ld_run')),

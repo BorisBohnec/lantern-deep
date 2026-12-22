@@ -12,10 +12,11 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 
 ## Controls
 
-- Arrow keys or WASD to move; walk into a monster to attack
+- Arrow keys or WASD to move, hold to keep walking; walk into a monster to attack
 - **Space** waits a turn (or takes the stairs). Nothing moves until you do, so let monsters walk into your reach and strike first
 - Mouse wheel or + / − to zoom
-- Click a tile to walk there, or hold the mouse button to keep walking toward the cursor
+- Click a tile to walk there, or hold the mouse button to keep walking toward the cursor. Any walk stops by itself when a new monster appears or you are hit
+- The button in the top bar turns on fullscreen
 - Q for your hero's signature ability and E for the flex ability you picked at camp. On the stairs down to floor 5 you pick one of two paths for your signature ability (Warden or Executioner, Assassin or Bounty hunter, and so on) for the rest of the run; 1 drinks a healing flask, 2–4 use your belt (bombs, knives, nets, caltrops, vials, draughts, horns, scrolls)
 - New players start on a practice floor that shows every trick; open it again from the **Tutorial** button at camp or in **Help**
 - Press **Help** in game for everything else

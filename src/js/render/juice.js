@@ -8,8 +8,8 @@
    foes' replies start FXC.reply ms after that, each attacker FXC.step ms after the one before.
    Every effect is stamped with fxT(), and draw() shows nothing before its time.
 
-   Reduced motion turns off every moving effect here (hit stop, knockback, squash, shake, sparks,
-   rings, afterimages, shatters); the timeline itself stays, since it only orders the pictures. */
+   Reduced motion turns off the effects here (hit stop, knockback, squash, shake, sparks, rings,
+   afterimages, shatters). Walking, lunges and the camera are the same for everyone. */
 const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700, quick: 260 };
 let fxCur = 0,
   fxFrom = null;
@@ -218,16 +218,12 @@ function lungeK(p) {
 function bumpVec(e, t) {
   const b = e._bump;
   if (!b) return null;
-  const p = (t - b.t) / (reduced ? 150 : b.fx != null ? 140 : 170);
+  const p = (t - b.t) / (b.fx != null ? 140 : 170);
   if (p >= 1) {
     e._bump = null;
     return null;
   }
   if (p < 0) return b.fx != null ? [b.fx, b.fy] : null;
-  if (reduced) {
-    const a = Math.sin(p * Math.PI) * 0.3;
-    return [b.dx * a, b.dy * a];
-  }
   if (b.fx == null) {
     const a = lungeK(p);
     return [b.dx * a, b.dy * a];
@@ -244,7 +240,7 @@ function bumpVec(e, t) {
 }
 function startBump(e, dx, dy) {
   const t = fxT(),
-    o = e._bump && !reduced ? bumpVec(e, now()) : null;
+    o = e._bump ? bumpVec(e, now()) : null;
   e._bump = { dx, dy, t };
   if (o) {
     e._bump.fx = o[0];
@@ -463,16 +459,16 @@ function juiceView(t) {
   return [Math.round(k.dx * o), Math.round(k.dy * o)];
 }
 
-/* ---------- movement (7.6.1) ----------
-   Rules move a figure to its new tile at once; the picture glides there. Each move is a tween from
-   where the figure is drawn to its new tile, at an even speed: its length matches the time since
-   that figure's last move (55-120 ms), so mashing keys glides fast and a lone step glides calmly.
-   The picture never trails its tile by more than about a tile. A one-tile step also hops, leans to
-   alternate feet and squashes a touch on landing; the hero kicks up a little dust. The camera follows
-   on a soft spring. Reduced motion: figures and camera sit exactly on their tiles. */
-const MOVE = { min: 55, max: 120, lag: 1.25, hop: 0.07, lean: 0.06 };
+/* ---------- movement (7.6.1, 9.6) ----------
+   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides evenly
+   for a little longer (MOVE.over) than the time to the next one (stepGap, player/walk.js), so while you
+   keep walking the figure never stands still between tiles: it settles into one even speed, a fifth of
+   a tile behind. A step also hops, leans to alternate feet and squashes a touch on landing; the hero
+   kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
+   motion turns off shaking, flashes and particles, never the glide. */
+const MOVE = { over: 24, lone: 10, lag: 1.5, hop: 0.07, lean: 0.06 };
 function moveFig(e, t) {
-  if (e._dx === undefined || reduced) {
+  if (e._dx === undefined) {
     e._dx = e.x;
     e._dy = e.y;
     e._mv = null;
@@ -493,9 +489,8 @@ function moveFig(e, t) {
       return;
     }
     const walk = step === 1,
-      gap = m ? t - m.t0 : 1e9,
       chained = !!(m && !m.done && walk),
-      dur = walk ? clamp(gap, MOVE.min, MOVE.max) : Math.min(220, 70 + 30 * dist);
+      dur = walk ? stepGap + (stepGap > STEP_MS ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -509,18 +504,20 @@ function moveFig(e, t) {
       fy,
       tx: e.x,
       ty: e.y,
-      t0: t,
+      // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
+      t0: chained ? Math.max(t - 40, Math.min(t, e._mt)) : t,
       dur,
-      lin: chained,
+      hopT: walk ? stepGap : dur,
       hop: walk ? 1 : 0,
       foot,
-      amp: clamp(dur / MOVE.max, 0.45, 1)
+      amp: chained ? 0.6 : 1
     };
     if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
+  e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
-    q = m.lin ? p : 1 - (1 - p) * (1 - p);
+    q = m.hop ? p : 1 - (1 - p) * (1 - p);
   e._dx = m.fx + (m.tx - m.fx) * q;
   e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {
@@ -531,9 +528,9 @@ function moveFig(e, t) {
 // Hop height (tiles), squash and lean for a figure's current step.
 function stepPose(e, t) {
   const m = e._mv;
-  if (!m || !m.hop || reduced) return null;
+  if (!m || !m.hop) return null;
   if (!m.done) {
-    const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
+    const p = Math.min(1, Math.max(0, (t - m.t0) / m.hopT)),
       s = Math.sin(p * Math.PI);
     return { h: s * MOVE.hop * m.amp, sq: -0.05 * s * m.amp, rot: (m.foot ? 1 : -1) * MOVE.lean * s * m.amp };
   }
@@ -560,7 +557,7 @@ function dust(x, y) {
 let camX = null,
   camY = null;
 function camFollow(dt) {
-  if (camX == null || reduced || Math.abs(camX - P._dx) > 6 || Math.abs(camY - P._dy) > 6) {
+  if (camX == null || Math.abs(camX - P._dx) > 6 || Math.abs(camY - P._dy) > 6) {
     camX = P._dx;
     camY = P._dy;
     return;

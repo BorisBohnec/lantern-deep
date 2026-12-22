@@ -1,5 +1,18 @@
 const NOTES = [
   {
+    v: '9.6',
+    t: 'Sure Steps',
+    l: [
+      '<b>Everyone walks at the same speed</b>: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.',
+      '<b>Smooth steps</b>: your hero and the camera glide from tile to tile without stopping in between, for every player.',
+      '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. Hold two directions and you take the corner as soon as it opens.',
+      '<b>You stop by yourself</b> when a new monster comes into view, one wakes up or reaches you, you are attacked, or the next tile is marked, trapped, lava or thorns. Press again to go on. Holding a key never attacks what walks into your way.',
+      '<b>Mashing an attack no longer carries you forward</b> into the tile of the monster you just killed.',
+      '<b>Clicking the map works as well as WASD</b>: same speed, it starts on the press, goes around monsters, keeps going past ones you already know about, and you can click into the dark to explore that way. Hold the button to keep walking toward the cursor.',
+      '<b>Fullscreen</b>: a button in the top bar and a switch in Settings.'
+    ]
+  },
+  {
     v: '9.5',
     t: 'Bone Armour',
     l: [

@@ -251,7 +251,6 @@ let swapItem = null;
 function openSwap(o) {
   swapItem = o;
   cancelWalk();
-  if (typeof stopHold === 'function') stopHold();
   const B = BELT[o.k];
   openModal(
     'swap',
