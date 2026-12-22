@@ -300,10 +300,54 @@ const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280
 // A crit's blow is held longer. It lands at the same moment as any other.
 const CRIT_T = [60, 240, 380, 540];
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
-const artName = e => (e === P ? P.cls : e.src && !e.pet ? e.src : e.t || 'thrall');
+const artName = e =>
+  e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
+// A slime is smaller each time it has split (gen), once the picture has got that far.
+const slimeArt = e => 'slime' + (e.gen - (splitting(e) ? 1 : 0) || '');
+// A slime tearing in two (9.8). The rules split it at once; its picture stretches toward the new tile for
+// SPLIT_T, and the new slime (_bud) is not drawn until it comes loose and slides the rest of the way.
+const SPLIT_T = [80, 160, 235, 300],
+  SPLIT_MS = SPLIT_T[3],
+  // How far apart the two are in each frame, in tiles: sideways and up or down (as drawn, mon-anim.js).
+  SPLIT_X = 27 / 31.7,
+  SPLIT_Y = [0, 7, 15, 22].map(n => n / 31.7);
+const budding = c => !!(c._bud && !c.dead && c._slide && !c._slide.on && now() < c._slide.t + 100);
+const splitting = e => !!(e._split && budding(e._split.c));
+const splitK = (e, t) => SPLIT_T.findIndex((end, k) => t - e._split.t < end || k === 3);
+function splitFx(m, c) {
+  const x0 = m.x,
+    y0 = m.y,
+    dx = c.x - x0,
+    dy = c.y - y0,
+    t = fxT(),
+    k = dx ? SPLIT_X : SPLIT_Y[3];
+  m._split = { c, t, dx, dy };
+  c._bud = 1;
+  c._dx = x0;
+  c._dy = y0;
+  slideTo(c, x0 + dx * k, y0 + dy * k, t + SPLIT_MS, 110);
+  aside(SPLIT_MS, () => {
+    monAnim(m, 'land');
+    monAnim(c, 'land');
+    if (!reduced && onScreen(x0, y0))
+      for (let i = 0; i < 9; i++)
+        FX.parts.push({
+          x: x0 + 0.5 + dx * k * 0.5 + (RC() - 0.5) * 0.3,
+          y: y0 + 0.7 + dy * k * 0.5,
+          vx: (RC() - 0.5) * 2.2,
+          vy: -1 - RC() * 1.6,
+          c: RC() < 0.6 ? '#6fd6cf' : '#c5fbf0',
+          t: fxT(),
+          life: 320 + RC() * 200,
+          s: 0.07
+        });
+  });
+  fxSplit = Math.max(fxSplit, t + SPLIT_MS);
+}
 function artFrame(e, t) {
   const A = HART[artName(e)];
   if (!A) return 0;
+  if (splitting(e) && t >= e._split.t) return A.anims[e._split.dy ? 'splitup' : 'split'][splitK(e, t)];
   // The Minotaur scrapes the ground until it charges, then runs until it gets there.
   if (A.anims.charge && A.anims.paw) {
     const s = e._slide;
@@ -440,6 +484,10 @@ function ent(e, t) {
       e._dy = e.y;
     }
   }
+  // Tearing in two: it faces the way it stretches. Downward it is drawn from the lower half.
+  const tear = !isP && splitting(e) && t >= e._split.t ? e._split : null,
+    flip = tear && tear.dx ? tear.dx < 0 : e.face < 0;
+  if (tear && tear.dy > 0) py += SPLIT_Y[splitK(e, t)] * TS;
   const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
   if (!ghost) shadow(px, py, sc);
@@ -488,7 +536,7 @@ function ent(e, t) {
   const pose = [
       px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
       py - (sc > 1.2 && !art ? TS * 0.18 : 0) - jh,
-      e.face < 0,
+      flip,
       ghost
         ? reduced
           ? 0.4
@@ -1156,12 +1204,13 @@ function draw(t, dt) {
     );
   juiceUnder(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)]).sort((a, b) => a.y - b.y)) ent(m, t);
+  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
+    ent(m, t);
   juiceDead(t, ox, oy);
   for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (!m.dead && vis[I(m.x, m.y)]) statusMarks(m, t);
+    if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
   }
   {
     const c0 = ox + (P._dx + 0.5) * TS,
