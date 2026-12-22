@@ -4416,7 +4416,7 @@ const ABIL = {
   merge: {
     n: 'Bone merge',
     d: 'Fuse 2 or more thralls into one fully healed bone giant.',
-    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first.",
+    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first. One giant at a time, and it counts as 2 thralls.",
     cd: 5,
     tg: 'none'
   },
@@ -4939,6 +4939,8 @@ const needSub = f =>
     RUN.mode !== 'arena'
   );
 const thrallCap = () => (P.sub === 'champion' ? 1 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
+// A bone giant fills two thrall slots (9.4), and only one stands at a time (Bone merge).
+const thrallSlots = l => l.reduce((n, a) => n + (a.big && !a.champ ? 2 : 1), 0);
 const petCap = () => (P.sub === 'pack' ? 3 : 1);
 const packMul = () => {
   const n = RUN && RUN.allies ? RUN.allies.filter(a => a.pet && !a.dead).length : 1,
@@ -19263,7 +19265,7 @@ function cast(id, t) {
     }
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
-    if (live.length >= capN) {
+    if (thrallSlots(live) >= capN) {
       const old = live.filter(a => !a.big && !a.champ)[0] || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
@@ -19318,6 +19320,13 @@ function cast(id, t) {
       atk = Math.round((best.atk + 0.3 * rest.reduce((v, a) => v + a.atk, 0)) * m2);
     let spot = best;
     for (const a of small) if (man(a, P) < man(spot, P)) spot = a;
+    // One giant at a time (9.4): the old one crumbles as the new one rises.
+    for (const a of RUN.allies)
+      if (a.big && !a.dead) {
+        a.dead = 1;
+        addBurst(a.x, a.y, '#a8e070', 12);
+        log('Your old bone giant crumbles as a new one rises.', 'info');
+      }
     for (const a of small) {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 10);
@@ -20691,7 +20700,8 @@ const NOTES = [
     l: [
       '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.',
       '<b>The Riposte bar fills half as fast</b>: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.',
-      '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.'
+      '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.',
+      '<b>Only one bone giant at a time</b>, and it counts as 2 of your thralls. A new Bone merge replaces the old giant.'
     ]
   },
   {
@@ -24304,7 +24314,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'cbd76b4a20';
+const BUILDID = '030ceafd9a';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

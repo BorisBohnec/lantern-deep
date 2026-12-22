@@ -1631,7 +1631,7 @@ function cast(id, t) {
     }
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
-    if (live.length >= capN) {
+    if (thrallSlots(live) >= capN) {
       const old = live.filter(a => !a.big && !a.champ)[0] || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
@@ -1686,6 +1686,13 @@ function cast(id, t) {
       atk = Math.round((best.atk + 0.3 * rest.reduce((v, a) => v + a.atk, 0)) * m2);
     let spot = best;
     for (const a of small) if (man(a, P) < man(spot, P)) spot = a;
+    // One giant at a time (9.4): the old one crumbles as the new one rises.
+    for (const a of RUN.allies)
+      if (a.big && !a.dead) {
+        a.dead = 1;
+        addBurst(a.x, a.y, '#a8e070', 12);
+        log('Your old bone giant crumbles as a new one rises.', 'info');
+      }
     for (const a of small) {
       a.dead = 1;
       addBurst(a.x, a.y, '#d8e4ff', 10);

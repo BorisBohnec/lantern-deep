@@ -155,7 +155,7 @@ const ABIL = {
   merge: {
     n: 'Bone merge',
     d: 'Fuse 2 or more thralls into one fully healed bone giant.',
-    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first.",
+    x: "It keeps the best thrall's strength plus a share of the rest. Foes next to it attack it first. One giant at a time, and it counts as 2 thralls.",
     cd: 5,
     tg: 'none'
   },
@@ -678,6 +678,8 @@ const needSub = f =>
     RUN.mode !== 'arena'
   );
 const thrallCap = () => (P.sub === 'champion' ? 1 : P.sub === 'horde' ? (P.perks.legion ? 10 : 8) : 4);
+// A bone giant fills two thrall slots (9.4), and only one stands at a time (Bone merge).
+const thrallSlots = l => l.reduce((n, a) => n + (a.big && !a.champ ? 2 : 1), 0);
 const petCap = () => (P.sub === 'pack' ? 3 : 1);
 const packMul = () => {
   const n = RUN && RUN.allies ? RUN.allies.filter(a => a.pet && !a.dead).length : 1,
