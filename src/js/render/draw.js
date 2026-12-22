@@ -290,21 +290,31 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   }
   cx.restore();
 }
-// Which frame to show: the default pose, or the 3 or 4 frames of an attack or ability just after it.
-// ART_T holds when each frame ends (ms), by how many frames the animation has.
-const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450] };
+// Which frame to show: the default pose, or the 3, 4 or 6 frames of an attack or ability just after it.
+// ART_T holds when each frame ends (ms), by how many frames the animation has. With 4, the action frame
+// starts just as the lunge lands (FXC.lunge).
+const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280, 370, 460] };
 function artFrame(e, t) {
   const A = HART[e.cls],
     a = e._art,
     f = a && A && A.anims[a.id];
-  if (!f) return 0;
+  if (!f) return A ? artLoop(A, e, t) : 0;
   const q = t - a.t,
     k = q < 0 ? -1 : ART_T[f.length].findIndex(end => q < end);
   if (k < 0) {
     e._art = null;
-    return 0;
+    return artLoop(A, e, t);
   }
+  // Already walking on: the legs take over once the blow has landed.
+  const m = e._mv;
+  if (k > 1 && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
   return f[k];
+}
+// No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
+function artLoop(A, e, t) {
+  const m = e._mv;
+  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.t0 < m.hopT / 2 ? 0 : 1)];
+  return A.idle ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
 }
 function artAnim(id) {
   if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };
@@ -321,6 +331,12 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
   cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  const rl = c.r ? rageLook() : '';
+  if (rl) {
+    cx.globalAlpha = alpha * 0.08 * +rl.slice(2);
+    cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+    cx.globalAlpha = alpha;
+  }
   if (flash > 0) {
     cx.globalAlpha = alpha * Math.min(1, flash);
     cx.drawImage(c.w, k * fw, 0, fw, fw, -H / 2, -H, H, H);
@@ -428,7 +444,7 @@ function ent(e, t) {
   // Bone armour: the undead you wear looms pale around you.
   if (isP && P.mail)
     spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
-  const art = isP && !rageLook() ? heroArt(P.cls) : null;
+  const art = isP ? heroArt(P.cls) : null;
   (art
     ? (...a) => artSpr(art, P.cls, artFrame(P, t), ...a)
     : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(

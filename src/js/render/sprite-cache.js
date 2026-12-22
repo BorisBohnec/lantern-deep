@@ -92,9 +92,22 @@ function heroArt(cls) {
       x.globalCompositeOperation = 'source-in';
       x.fillStyle = '#ffffff';
       x.fillRect(0, 0, w.width, w.height);
+      // A red copy, laid over the Berserker as rage builds.
+      if (cls === 'berserker') {
+        const r = (c.r = document.createElement('canvas'));
+        r.width = w.width;
+        r.height = w.height;
+        const rx = r.getContext('2d');
+        rx.drawImage(w, 0, 0);
+        rx.globalCompositeOperation = 'source-in';
+        rx.fillStyle = '#ff2d1f';
+        rx.fillRect(0, 0, r.width, r.height);
+      }
       c.img = img;
       c.w = w;
       c.ok = true;
+      // Portraits put on screen before the art had loaded.
+      if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
     };
     img.src = A.src;
   }
@@ -110,9 +123,12 @@ function icon(name) {
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
     x.drawImage(sprite(name).c, 0, 0, 40, 40);
-    return c.toDataURL();
+    return (artCache[name].old = c.toDataURL());
   }
-  if (art) x.drawImage(art.img, 0, 0, HART[name].fw, HART[name].fw, 0, 0, 40, 40);
+  if (art) {
+    const [ix, iy, iw] = HART[name].icon || [0, 0, HART[name].fw];
+    x.drawImage(art.img, ix, iy, iw, iw, 0, 0, 40, 40);
+  }
   else x.drawImage(sprite(name).c, 0, 0, 40, 40);
   return (iconCache[name] = c.toDataURL());
 }

@@ -3,6 +3,8 @@ const NOTES = [
     v: '9.6',
     t: 'Sure Steps',
     l: [
+      '<b>All six heroes have new, animated sprites</b>: they breathe, walk, attack and have their own animation for every ability.',
+      'The <b>Rogue</b> fights with two daggers and flicks a coin off his thumb for Coin shot, the <b>Necromancer</b> strikes with a skull, the <b>Beast tamer</b> is a trapper with a fur hat and a spear, and the <b>Knight</b> stands as tall as everyone else.',
       '<b>Everyone walks at the same speed</b>: 10 tiles a second when you keep walking, whatever your computer, keyboard or motion settings. The Walk speed setting is gone.',
       '<b>Smooth steps</b>: your hero and the camera glide from tile to tile without stopping in between, for every player.',
       '<b>Hold a key to run</b>. A tap is always exactly one step, and mashing is never faster than holding. A key held against a wall stays live: hold a second one to slide along, and you turn as soon as the way opens.',
