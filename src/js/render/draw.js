@@ -953,10 +953,10 @@ function draw(t, dt) {
       continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
-  if (P.cls === 'necro')
+  if (TILE_ART) drawCorpses(t, ox, oy, false);
+  else if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
       if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
-      if (TILE_ART && prop('corpse', ox + c.x * TS, oy + c.y * TS, t, false, 0.9)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
   if (RUN.clouds && RUN.clouds.length) {
@@ -1126,8 +1126,10 @@ function draw(t, dt) {
         1,
         small && o.k !== 'chest' && o.k !== 'lockchest' ? TS * 0.06 - bob : 0
       )
-    )
+    ) {
+      if (o.k === 'altar') altarRelic(o, px, py, t, v);
       continue;
+    }
     spr(
       name,
       px,
@@ -1138,6 +1140,7 @@ function draw(t, dt) {
       o.k === 'relic' ? 22 / 32 : small ? 0.82 : 1 // relics: the same pixel size as the heroes
     );
   }
+  if (TILE_ART) drawCorpses(t, ox, oy, true);
   for (const c of RUN.petCorpses || []) {
     const i = I(c.x, c.y);
     if (!seen[i]) continue;
