@@ -533,26 +533,33 @@ function ent(e, t) {
     spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
   const fig = artName(e),
     art = HART[fig] && heroArt(fig);
-  (art
-    ? (...a) => artSpr(art, fig, artFrame(e, t), ...a)
-    : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
-    px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
-    py - (sc > 1.2 && !art ? TS * 0.18 : 0) - jh,
-    flip,
-    ghost
-      ? reduced
-        ? 0.4
-        : 0.34 + 0.1 * Math.sin(t / 260)
-      : B && B.phase
-        ? 0.8
-        : !isP && e.subdued
-          ? 0.75
-          : 1,
-    statue ? 0.62 : fl,
-    figSc(fig, sc),
-    sq,
-    sp ? sp.rot : 0
-  );
+  const pose = [
+      px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
+      py - (sc > 1.2 && !art ? TS * 0.18 : 0) - jh,
+      flip,
+      ghost
+        ? reduced
+          ? 0.4
+          : 0.34 + 0.1 * Math.sin(t / 260)
+        : B && B.phase
+          ? 0.8
+          : !isP && e.subdued
+            ? 0.75
+            : 1,
+      statue ? 0.62 : fl,
+      figSc(fig, sc),
+      sq,
+      sp ? sp.rot : 0
+    ],
+    fk = art ? artFrame(e, t) : 0;
+  // What it suffers from, behind and over it (status.js).
+  const st = statusOf(e, t),
+    [bx0, by0, fp, al, , fsc, , lean] = pose,
+    body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
+  if (body) statusBack(st, body, t);
+  if (art) artSpr(art, fig, fk, ...pose);
+  else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
+  if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
     const d = ((t / 90) | 0) % 4;
     cx.fillStyle = '#9e1f2c';
@@ -596,13 +603,6 @@ function ent(e, t) {
       else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
     }
   }
-  if (!isP && e.shield > 0) {
-    cx.strokeStyle = 'rgba(90,160,255,.85)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px + TS / 2, py + TS * (0.5 + midY), TS * (half + 0.02 * sc), 0, 6.3);
-    cx.stroke();
-  }
   if (isP) {
     if (ghost && !reduced && RC() < 0.12)
       FX.parts.push({
@@ -615,28 +615,7 @@ function ent(e, t) {
         life: 700,
         g: 0
       });
-    if (P.poison && !reduced && RC() < 0.08)
-      FX.parts.push({
-        x: P._dx + 0.3 + RC() * 0.4,
-        y: P._dy + 0.7,
-        vx: 0,
-        vy: -0.8,
-        c: '#7ee06a',
-        t: now(),
-        life: 600,
-        g: 0
-      });
-    if (P.burn && !reduced && RC() < 0.2)
-      FX.parts.push({
-        x: P._dx + 0.25 + RC() * 0.5,
-        y: P._dy + 0.6,
-        vx: (RC() - 0.5) * 0.4,
-        vy: -1.6,
-        c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
-        t: now(),
-        life: 450,
-        g: 0
-      });
+    if (P.burn) embers(P, half);
     if (hasR('aegis') && P.aegis) {
       cx.strokeStyle = 'rgba(90,160,255,.55)';
       cx.lineWidth = Math.max(1, TS * 0.05);
@@ -646,7 +625,6 @@ function ent(e, t) {
     }
     return;
   }
-  const fs = Math.max(15, Math.round(TS * 0.52));
   // The health bar drops when the blow lands, not when it is thrown (_hpT, set in damageMon).
   const hp = e._hpT > t ? e._hp0 : e.hp;
   if (hp < e.mhp) {
@@ -659,61 +637,22 @@ function ent(e, t) {
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
     cx.fillRect(bx, by, w * Math.max(0, hp / e.mhp), h);
   }
-  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
-    const sl = e.slp | 0;
-    txt(
-      'z',
-      px + TS * 0.86,
-      py + TS * 0.12 + (reduced || sl ? 0 : Math.sin(t / 420 + e.x) * 2),
-      sl >= 2 ? '#ff8a3d' : sl ? '#ffd166' : '#c9bcc4',
-      fs
-    );
-    // Stirring: one pip per sleep level (it wakes at 3).
-    for (let k = 0; k < sl; k++) {
-      cx.fillStyle = '#0a0610';
-      cx.fillRect(px + TS * (0.06 + k * 0.13) - 1, py + TS * 0.04 - 1, TS * 0.1 + 2, TS * 0.1 + 2);
-      cx.fillStyle = sl >= 2 ? '#ff8a3d' : '#ffd166';
-      cx.fillRect(px + TS * (0.06 + k * 0.13), py + TS * 0.04, TS * 0.1, TS * 0.1);
-    }
-  } else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
-  if (e.foc && P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet)) {
-    const cxm = px + TS / 2,
-      cym = py + TS / 2,
-      r0 = TS * 0.5;
-    cx.strokeStyle = 'rgba(168,224,112,.85)';
-    cx.lineWidth = Math.max(1.5, TS * 0.05);
-    for (const [dx, dy] of DIRS) {
-      cx.beginPath();
-      cx.moveTo(cxm + dx * r0, cym + dy * r0);
-      cx.lineTo(cxm + dx * r0 * 0.7, cym + dy * r0 * 0.7);
-      cx.stroke();
-    }
-  } else if (e.stun && !e._slide) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  else if (e.awake && e.ai === 'search')
-    txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
-  else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  if (e.burn && !reduced && RC() < 0.2)
-    FX.parts.push({
-      x: e._dx + 0.25 + RC() * 0.5,
-      y: e._dy + 0.6,
-      vx: (RC() - 0.5) * 0.4,
-      vy: -1.6,
-      c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
-      t: now(),
-      life: 450,
-      g: 0
-    });
-  if (e.poison && !reduced && RC() < 0.1)
-    FX.parts.push({
-      x: e._dx + 0.3 + RC() * 0.4,
-      y: e._dy + 0.7,
-      vx: 0,
-      vy: -0.8,
-      c: '#7ee06a',
-      t: now(),
-      life: 600,
-      g: 0
-    });
+  if (e.burn) embers(e, half);
+}
+// Sparks rising from a burning figure. half: half its height, in tiles.
+function embers(e, half) {
+  if (reduced || RC() > 0.16) return;
+  FX.parts.push({
+    x: e._dx + 0.2 + RC() * 0.6,
+    y: e._dy + 0.6 - RC() * half,
+    vx: (RC() - 0.5) * 0.5,
+    vy: -1.6,
+    c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
+    t: now(),
+    life: 550,
+    g: 0,
+    s: 0.06
+  });
 }
 function entAlly(a, t) {
   const shr = a.x === P.x && a.y === P.y;
@@ -1271,45 +1210,7 @@ function draw(t, dt) {
   for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (m.dead || !vis[I(m.x, m.y)]) continue;
-    const c0 = ox + (m._dx + 0.5) * TS,
-      c1 = oy + (m._dy + 0.5) * TS;
-    if (m.mark >= RUN.turn) {
-      const r = TS * 0.5,
-        q = reduced ? 0.8 : 0.65 + 0.3 * Math.sin(t / 180);
-      cx.strokeStyle = `rgba(255,90,90,${q})`;
-      cx.lineWidth = Math.max(1.5, TS * 0.06);
-      cx.beginPath();
-      cx.arc(c0, c1, r, 0, 6.3);
-      cx.moveTo(c0 - r - 3, c1);
-      cx.lineTo(c0 - r + 5, c1);
-      cx.moveTo(c0 + r - 5, c1);
-      cx.lineTo(c0 + r + 3, c1);
-      cx.moveTo(c0, c1 - r - 3);
-      cx.lineTo(c0, c1 - r + 5);
-      cx.moveTo(c0, c1 + r - 5);
-      cx.lineTo(c0, c1 + r + 3);
-      cx.stroke();
-    }
-    if (wkOn(m)) {
-      cx.fillStyle = 'rgba(192,140,255,.2)';
-      cx.fillRect(c0 - TS / 2, c1 - TS / 2, TS, TS);
-      cx.strokeStyle = 'rgba(192,140,255,.7)';
-      cx.lineWidth = 1;
-      cx.strokeRect(c0 - TS / 2 + 1, c1 - TS / 2 + 1, TS - 2, TS - 2);
-    }
-    if (m.dmark >= RUN.turn) {
-      cx.fillStyle = 'rgba(168,224,112,.95)';
-      cx.beginPath();
-      cx.arc(c0 + TS * 0.36, c1 - TS * 0.36, Math.max(2.5, TS * 0.09), 0, 6.3);
-      cx.fill();
-    }
-    if (m.eat > 0) {
-      cx.fillStyle = 'rgba(229,138,122,.95)';
-      cx.beginPath();
-      cx.arc(c0 - TS * 0.36, c1 - TS * 0.36, Math.max(2.5, TS * 0.09), 0, 6.3);
-      cx.fill();
-    }
+    if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
   }
   {
     const c0 = ox + (P._dx + 0.5) * TS,

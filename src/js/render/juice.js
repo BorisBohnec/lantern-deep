@@ -364,8 +364,14 @@ function juiceDead(t, ox, oy) {
     if (q >= (reduced ? 0 : 70)) return false;
     const px = ox + (q < 0 ? d.e._dx : d.x) * TS,
       py = oy + (q < 0 ? d.e._dy : d.y) * TS - d.lift * TS;
-    if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc, 0, 0, (d.k = artFrame(d.e, t)));
-    else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)), 0, 0, d.k);
+    if (q < 0) {
+      d.k = artFrame(d.e, t);
+      const s = statusOf(d.e, t),
+        b = s && stBody(d.n, d.k, px, py, d.f, 1, d.sc);
+      if (b) statusBack(s, b, t);
+      spr(d.n, px, py, d.f, 1, 0, d.sc, 0, 0, d.k);
+      if (b) statusFront(s, b, t);
+    } else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)), 0, 0, d.k);
     return true;
   });
 }

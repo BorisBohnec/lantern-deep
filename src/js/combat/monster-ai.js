@@ -624,6 +624,7 @@ function bossAct(m, d, seenM) {
       const wx = x + c.dx,
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
+        stunLook(m);
         m.stun = 2;
         m.stunN = 1;
         shake(10);

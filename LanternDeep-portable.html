@@ -4134,42 +4134,9 @@ const MON_ANIM = {
     idle: [0, 1, 2, 3],
     walk: [4, 5, 6, 7],
     anims: {
-      attack: [8, 9, 10, 11],
-      land: [12, 13, 14, 15],
-      split: [16, 17, 18, 19],
-      splitup: [20, 21, 22, 23]
+      attack: [8, 9, 10, 11]
     },
-    src: 'data:image/png;base64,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'
-  },
-  slime1: {
-    fw: 80,
-    size: 2.525,
-    lift: 0,
-    top: 0.44,
-    icon: [26, 55, 25],
-    idle: [0, 1, 2, 3],
-    walk: [4, 5, 6, 7],
-    anims: {
-      attack: [8, 9, 10, 11],
-      land: [12, 13, 14, 15],
-      split: [16, 17, 18, 19],
-      splitup: [20, 21, 22, 23]
-    },
-    src: 'data:image/png;base64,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'
-  },
-  slime2: {
-    fw: 80,
-    size: 2.525,
-    lift: 0,
-    top: 0.35,
-    icon: [28, 59, 21],
-    idle: [0, 1, 2, 3],
-    walk: [4, 5, 6, 7],
-    anims: {
-      attack: [8, 9, 10, 11],
-      land: [12, 13, 14, 15]
-    },
-    src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAABQBAMAAAC0fMWUAAAAG1BMVEUAAADF+/C48uo/sLTn4N0fX3Bv1s8UEBsvj5z7ydEBAAAAAXRSTlMAQObYZgAABbxJREFUeNrt2s1vG0UYBvDHH6spSDVOOOTSlvUq6gmKpTTAIRLuiVtwKfsfwMUIa1uJrHrsMSf7vBdcQe+9cQFhFaKiSgZT0UuQ4m0q5DRS5Q8RxVucXQ6bfuDgnUmyjav0+Z0nM+N533lndrMAERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERHROCkuwWTZ87+80r8/yRSYbP45MxYrIIvL5PJPe/Otd17lGniMK6BycRETm6JwtKK2OvMqV8D0sf1lwtFWzyolaiLwqpOZY2kLgHj4ki6gtcwj+BDK94qp/oL8dLOdRuOjyZyC4t5rvSyCUz+8lPlX+vaLFR7BB1+/WhHw5aebcDTTnNApWJozdCD5clbAUm3xusUEPDhNcZ1T5wDtvjWRPZIElHZJqIDoWQo71smZWJxhAr54eWNye0TfV/O6mIk+M6/HmIElDcAR7Mtjm4AlQGUF91uFYp1iEcggo34EX05YUflXW4wzA4tHswh7E9C2bds6BhlYRMJNuCpVSKndC3sI3MdjYCWoRt3ZTBzJrS1e6b0PhQCWLOl7CWEBQIwP6jaAmF+H5Hv5gcrR9nEvP5HnpC0MO+gYG6p/4D1EoT62lM+5eny3NlEzYz4YxsQ3vfehsAjIX6CJkgNA2MtxJapq4u/DjwV0T8gaWe7ww+6wPzWBBPynEaR0PJhS/81V26uPraVJPc7JaUCmn1HI1EPGdzQBSzfOuTq0+7JMKNVMALgua6eaqKqJr76FbwUnfzszL6su3qMGkDzz1wmVDRxniba9qo+EDujePn6UszQ2IN/o4aU3vi2scj2wH4fxlS3M2PjuOYIX11U2kqiZa0kd8pKvmqiqia+cCJW3E/Dd81WFnQ7fNTdUNnCMJVo4S2IaAFLvXo1q5u2d7RifAJl+5m+lgqV0dxp20MlKfwZMABi/MWTxTY8m1iVd5amwdMNPquw41UQVtUvrusqlQz0RijeV3gVWrgFAIN3AqbwBeYnefQpVKJQavC0TACJT//Kg+jRnsAxcCQ5XssKCpVKyvrzZzRoPctK8WlwzAJjSPBgX39EKqCUxnO5n+tLw+nr9QivXMuSJ6uZauVZSkjEadJVxbSeVXy8Aq2dlGRiGV36/9zoA4Mk3sFEvQFKiheUgEQBYkl05BK4EqFgAEPU7RDYQ1mMH2S4AYWO540lKVlK2fef82bBkRS+g10UWa9pD+UFo1C+0ci19BgeLb3rPnRw/X0RK9npQbCWHBeR7+ekNWaKe0pHv5WWZpTaucLRzZwwAK5DeFiuWJLpQPowgaqY7LCRkC13a3R7D1e8k++PyoOPBkw7tdQclB5dcAwDqTtTnAeIWulnj1883opdvcX19FsDQlNVyDQCKsg2sYTcPugeN72gCPmrg5PeA9kZ0f0EDQHqhuRBIBn7SrvlBdDvFcbWim0aildPlh6sX57ccGvTwtU5XVg8MZPpaS3LlENngqtqbP7xuYs0AMv2EXkBErwGQxVo2kCyfr+tItPTpvmwBK9cUbibYaeAR0gvNhUbugPEduTSUv54CYHT8nz6L+j5E3O1lAd/13T/ej/qUQ9ybQtjOfy/ykw/FccvN7e12e3P+zvztPz89wg9Yys3tdru9efrO6ahxy3e3T7Ta7dmVTdn0ds731Ga/U7673X7aaXt8r2FEgMh4lJvbG+12e3P+9uxKW7KAO3ODwUA2y/Lv2d34Irq78fEdfQgJb9FzsttT2KyJPIJY2imOK74CgKBX7JnYOLr82x0XuIiocXdbdcxAOr2Kt8+Rw04jerWfVUJZZ0HP7JjS+/Gy+uyayMsCNza+if9/SpeNH/bnJ2UPfKrtFMd91izWf8LIFzoc14UeNe7zs4trev/pM6rXJwnoVVU7W45tdn5SPXCjzf4FEKkzcR8BfrIAAAAASUVORK5CYII='
+    src: 'data:image/png;base64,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'
   },
   mimic: {
     fw: 80,
@@ -9684,8 +9651,6 @@ const mkAltar = () => {
    afterimages, shatters). Walking, lunges and the camera are the same for everyone. */
 const FXC = { lunge: 65, reply: 80, step: 45, ahead: 700, quick: 260 };
 let fxCur = 0,
-  // When the last slime to split has come apart: the foes' replies wait for it (endTurn).
-  fxSplit = 0,
   fxFrom = null;
 function fxT() {
   const n = now();
@@ -9703,7 +9668,6 @@ let fxQuick = 0,
   fxLastR = 0;
 function fxStart() {
   fxCur = now();
-  fxSplit = 0;
   vStops.length = 0;
   vFast = 1;
   const r = performance.now();
@@ -9726,7 +9690,7 @@ function fxClear() {
     FX[k] = [];
   FX.kick = null;
   vStops.length = 0;
-  fxCur = fxSplit = 0;
+  fxCur = 0;
   fxFrom = null;
   camX = camY = null;
   if (P) P._dx = P._mv = undefined;
@@ -9833,17 +9797,16 @@ function shatter(m) {
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT(),
     t0 = now();
-  const fig = artName(m),
-    art = HART[fig] && heroArt(fig),
+  const art = HART[m.t] && heroArt(m.t),
     k = art ? artFrame(m, t0) : 0;
   FX.dead.push({
     e: m,
-    n: fig,
+    n: m.t,
     k,
     x: m.x,
     y: m.y,
     f: m.face < 0 ? 1 : 0,
-    sc: figSc(fig, sc),
+    sc: figSc(m.t, sc),
     t0,
     t,
     lift: sc > 1.2 && !art ? 0.18 : 0
@@ -9864,11 +9827,11 @@ function shatter(m) {
       life: 420 + RC() * 420,
       s
     });
-  const px = art && artPixels(fig, k);
+  const px = art && artPixels(m.t, k);
   if (px) {
     // Every other pixel each way is a piece two pixels wide, thinned out to about 70 (160 for a boss).
-    const n = HART[fig].fw,
-      one = (HART[fig].size * figSc(fig, sc)) / n,
+    const n = HART[m.t].fw,
+      one = (HART[m.t].size * figSc(m.t, sc)) / n,
       at = [];
     for (let j = 0; j < n; j += 2)
       for (let i = 0; i < n; i += 2) if (px[(j * n + i) * 4 + 3]) at.push([i, j]);
@@ -10036,8 +9999,14 @@ function juiceDead(t, ox, oy) {
     if (q >= (reduced ? 0 : 70)) return false;
     const px = ox + (q < 0 ? d.e._dx : d.x) * TS,
       py = oy + (q < 0 ? d.e._dy : d.y) * TS - d.lift * TS;
-    if (q < 0) spr(d.n, px, py, d.f, 1, 0, d.sc, 0, 0, (d.k = artFrame(d.e, t)));
-    else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)), 0, 0, d.k);
+    if (q < 0) {
+      d.k = artFrame(d.e, t);
+      const s = statusOf(d.e, t),
+        b = s && stBody(d.n, d.k, px, py, d.f, 1, d.sc);
+      if (b) statusBack(s, b, t);
+      spr(d.n, px, py, d.f, 1, 0, d.sc, 0, 0, d.k);
+      if (b) statusFront(s, b, t);
+    } else spr(d.n, px, py, d.f, 1, 1, d.sc * (1 + 0.12 * (q / 70)), 0, 0, d.k);
     return true;
   });
 }
@@ -16682,7 +16651,7 @@ function biteHit(a, tgt, mult) {
   }
   if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
     a.fz = (a.fz | 0) + 1;
-    if (a.fz % 3 === 0 && stunMon(tgt, 1)) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
+    if (a.fz % 3 === 0 && stunMon(tgt, 1, 'ice')) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
   }
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -17274,13 +17243,15 @@ function smokePuff() {
   }
 }
 const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
-function stunMon(m, n) {
+// kind: how it is held, for the picture (stunLook, render/status.js).
+function stunMon(m, n, kind) {
   if (m.dead || MON[m.t].rooted) return false;
   if (m.sres > 0) {
     addFloat(m.x, m.y, 'resists', '#c9bcc4');
     return false;
   }
   if (MON[m.t].boss) n = 1;
+  stunLook(m, kind);
   m.stun = Math.max(m.stun || 0, n);
   m.stunN = 1;
   m.sres = MON[m.t].boss ? 8 : 4;
@@ -17460,7 +17431,7 @@ function damageMon(m, d, crit, kind) {
       c.gen = m.gen;
       c.split = 1;
       m.split = 1;
-      splitFx(m, c);
+      slideTo(c, m.x, m.y, fxT(), 130);
       snd('split', m.x, m.y);
       log('The slime splits in two!', 'info');
     }
@@ -17784,7 +17755,7 @@ function afterHit(m, d) {
   if (!m.dead) {
     if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1))
+    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1, 'ice'))
       addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
@@ -18693,6 +18664,7 @@ function bossAct(m, d, seenM) {
       const wx = x + c.dx,
         wy = y + c.dy;
       if (!inb(wx, wy) || solid(I(wx, wy)) || blockAt(wx, wy)) {
+        stunLook(m);
         m.stun = 2;
         m.stunN = 1;
         shake(10);
@@ -18936,6 +18908,7 @@ function miniStagger(m, n) {
   const t = WSK.stagStun();
   m.stag = 0;
   m.brk = (m.brk | 0) + 1;
+  stunLook(m);
   m.stun = Math.max(m.stun || 0, t);
   m.stunN = 1;
   // Set during your turn, so one more: the countdown ticks before your next move.
@@ -19363,8 +19336,6 @@ function endTurn() {
   monPhase = true;
   // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
   if (fxCur > now()) beat(FXC.reply);
-  // A slime comes apart before anyone answers.
-  if (fxSplit > fxT()) beat(fxSplit - fxT());
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
@@ -20870,6 +20841,7 @@ function essCast(k, t, g) {
   if (k === 'spider') {
     if (!m) return false;
     m.sres = 0;
+    stunLook(m, 'web');
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
     m.stunN = 1;
     m.sres = MON[m.t].boss ? 8 : 0;
@@ -20980,7 +20952,7 @@ function essCast(k, t, g) {
       return false;
     }
     for (const o of adj) {
-      if (stunMon(o, 2)) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
+      if (stunMon(o, 2, 'ice')) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
     }
     addBurst(P.x, P.y, '#a8f0ff', 18);
     log('Frost bursts out around you.', 'good');
@@ -21077,7 +21049,7 @@ function snareCheck(m) {
   if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
   damageMon(m, d, false, 'ability');
   if (!m.dead) {
-    stunMon(m, P.perks.barbs ? 4 : 3);
+    stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
     if (P.cls === 'rogue') {
       for (const o of RUN.mons)
         if (o !== m && o.mark) {
@@ -21807,7 +21779,7 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, m.frz ? 1 : n)
+        stunMon(m, m.frz ? 1 : n, 'ice')
       ) {
         k++;
         m.awake = 1;
@@ -22527,6 +22499,7 @@ function usePack(k) {
     }
     FX.flash = { t: fxT(), c: '#71e3d6' };
     for (const m of t) {
+      stunLook(m, 'ice');
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
       m.stunN = 1;
       m.sres = 0;
@@ -22760,6 +22733,7 @@ function useAimedItem(k, t) {
       log(`The net does nothing to ${nm(m)}.`, 'info');
     } else {
       m.sres = 0;
+      stunLook(m, 'net');
       m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 3);
       m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;
@@ -23938,7 +23912,8 @@ const NOTES = [
       '<b>Critical hits have their own attack</b> for all six heroes: the weapon glints, then comes a bigger blow in gold. The Knight leaps into a two-handed chop, the Rogue crosses both daggers, and a ghost skull bites for the Necromancer.',
       'The <b>Beast tamer has a new look</b>: a bearded houndmaster with a fur collar, a green cloak and leather armour. The spear stays.',
       '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.',
-      '<b>Slimes split properly</b>: a slime you hit stretches toward the free tile, tears in two, and the new half drops off and lands. The halves are smaller each time. Before, the new slime just popped out.'
+      '<b>You can see what a monster suffers from</b>: flames, poison bubbles, a block of ice, a net or web, the jaws of your snare, stars when stunned, violet wisps when cursed, drifting Zs when asleep. When several apply at once, small icons above its health bar list them. Fire and poison show on your hero too.',
+      '<b>Marks, Death mark, enraged, eating, cowering and searching</b> each have their own icon above the monster, and hovering over it names everything that affects it.'
     ]
   },
   {
@@ -25268,7 +25243,7 @@ function showHover() {
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${m.stun ? ' Stunned.' : m.sres > 0 ? ' Resisting stuns for now.' : ''}${m.burn ? ' Burning.' : ''}${m.poison ? ' Poisoned.' : ''}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${statusWords(m)}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -26763,6 +26738,636 @@ function drawCorpses(t, ox, oy, souls) {
   }
 }
 
+// ==== js/render/status.js ====
+/* ---------- status effects on figures (9.8) ----------
+   What a figure suffers from, drawn on it: flames, poison, ice, nets, stars, a curse, sleep. Looks only.
+   Everything is drawn in the figure's own pixels on a small canvas (its frame plus ST_PAD on each side), then
+   put on screen exactly as artSpr puts the figure there. statusBack goes behind the figure, statusFront over
+   it, and statusMarks (Zs, icons, brackets) over all figures.
+   A new state: add it to statusOf, draw it in statusFront, and give it a word in statusWords. */
+const ST_PAD = 24,
+  ST_IN = 160,
+  ST_OUT = 220;
+// How a stunned foe is held: 'ice', 'net', 'web' or 'trap', else stars. Call it before m.stun changes.
+// Only pictures and the hover text read m.stk.
+function stunLook(m, kind) {
+  if (kind || !(m.stun > 0)) m.stk = kind || '';
+  m._stT = fxT();
+}
+// Each state fades in once the blow that caused it has landed, and out when it ends.
+function stK(e, id, on, t) {
+  const S = e._sfx || (e._sfx = {});
+  let r = S[id];
+  if (on) {
+    if (!r) r = S[id] = { at: Math.max(t, (id === 'hold' ? e._stT : e._hpT) || 0) };
+    else if (r.off) {
+      r.at = t - ST_IN * Math.max(0, 1 - (t - r.off) / ST_OUT);
+      r.off = 0;
+    }
+    return t < r.at ? 0 : clamp((t - r.at) / ST_IN, 0.01, 1);
+  }
+  if (!r) return 0;
+  if (!r.off) r.off = Math.max(t, r.at);
+  const k = 1 - (t - r.off) / ST_OUT;
+  if (k <= 0 || t < r.at) {
+    delete S[id];
+    return 0;
+  }
+  return k;
+}
+// Every state of a figure and how strongly to draw it (0 to 1), or null for none.
+function statusOf(e, t) {
+  const p = e === P,
+    s = { e };
+  let any = 0;
+  const put = (id, on) => {
+    const k = stK(e, id, on, t);
+    if (k > 0) any = s[id] = k;
+  };
+  put('burn', e.burn > 0);
+  put('poison', e.poison > 0);
+  if (!p) {
+    const statue = !e.awake && e.st === 'statue',
+      B = MON[e.t] || {};
+    put('hold', e.stun > 0 && !e._slide);
+    put('curse', !!wkOn(e));
+    put('shield', e.shield > 0);
+    put('rage', !!e.enraged);
+    put('sleep', !e.awake && !statue && !(e.stun > 0) && (B.boss || (e.st || 'sleep') === 'sleep'));
+    s.kind = e.stk || '';
+  }
+  return any ? s : null;
+}
+// The same in words, for the line under the cursor.
+function statusWords(m) {
+  const w = [];
+  if (m.stun)
+    w.push({ ice: 'Frozen', net: 'Netted', web: 'Webbed', trap: 'Caught in your snare' }[m.stk] || 'Stunned');
+  else if (m.sres > 0) w.push('Resisting stuns for now');
+  if (m.burn) w.push('Burning');
+  if (m.poison) w.push('Poisoned');
+  if (wkOn(m)) w.push('Cursed: no armour, weaker blows');
+  if (m.mark >= RUN.turn) w.push('Marked');
+  if (m.dmark >= RUN.turn) w.push('Death marked');
+  if (m.enraged) w.push('Enraged');
+  if (m.eat > 0) w.push('Busy eating');
+  return w.map(q => ` ${q}.`).join('');
+}
+
+// Where the body is in a figure's resting frame, in frame pixels. Weapons held out to the side do not count.
+const stGeos = {};
+function stGeo(name) {
+  if (stGeos[name]) return stGeos[name];
+  const A = HART[name],
+    n = A.fw,
+    px = artPixels(name, A.idle ? A.idle[0] : 0);
+  if (!px) return null;
+  const col = new Array(n).fill(0);
+  let y0 = n,
+    y1 = 0;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      if (px[(y * n + x) * 4 + 3] > 60) {
+        col[x]++;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  const need = Math.max(...col) * 0.3;
+  let x0 = col.findIndex(c => c >= need),
+    x1 = n - 1;
+  while (x1 > x0 && col[x1] < need) x1--;
+  // The head: the middle of the topmost part of the body.
+  let hx = 0,
+    hn = 0;
+  for (let y = y0; y < y0 + (y1 - y0) * 0.22; y++)
+    for (let x = x0; x <= x1; x++)
+      if (px[(y * n + x) * 4 + 3] > 60) {
+        hx += x;
+        hn++;
+      }
+  return (stGeos[name] = { n, x0, x1, y0, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, hx: hn ? hx / hn : n / 2 });
+}
+const stFlip = (g, f) => (f ? { ...g, x0: g.n - 1 - g.x1, x1: g.n - 1 - g.x0, hx: g.n - 1 - g.hx } : g);
+
+const stCv = {};
+function stCanvas(id, n, own) {
+  const k = id + n,
+    at = own || stCv;
+  let c = at[k];
+  if (!c) {
+    const el = document.createElement('canvas');
+    el.width = el.height = n + 2 * ST_PAD;
+    c = at[k] = { c: el, x: el.getContext('2d') };
+    c.x.imageSmoothingEnabled = false;
+  }
+  c.x.setTransform(1, 0, 0, 1, 0, 0);
+  c.x.globalAlpha = 1;
+  c.x.globalCompositeOperation = 'source-over';
+  c.x.clearRect(0, 0, c.c.width, c.c.height);
+  c.x.setTransform(1, 0, 0, 1, ST_PAD, ST_PAD);
+  return c;
+}
+// The figure's white copy, turned the way it faces.
+function stMask(x, b, dx, dy) {
+  const n = b.n;
+  x.save();
+  x.translate(dx || 0, dy || 0);
+  if (b.flip) {
+    x.translate(n, 0);
+    x.scale(-1, 1);
+  }
+  x.drawImage(artWhite(b.art), b.k * n, 0, n, n, 0, 0, n, n);
+  x.restore();
+}
+// Paints f only where the figure is (grown by r pixels), then lays it on g.
+function stInside(g, b, a, r, f) {
+  const m = stCanvas('m', b.n);
+  if (r) for (const [dx, dy] of DIRS) stMask(m.x, b, dx * r, dy * r);
+  stMask(m.x, b);
+  m.x.globalCompositeOperation = 'source-in';
+  const q = stCanvas('q', b.n);
+  f(q.x);
+  m.x.setTransform(1, 0, 0, 1, 0, 0);
+  m.x.drawImage(q.c, 0, 0);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = a;
+  g.drawImage(m.c, 0, 0);
+  g.restore();
+}
+const stTint = (g, b, c, a) =>
+  stInside(g, b, a, 0, x => {
+    x.fillStyle = c;
+    x.fillRect(-ST_PAD, -ST_PAD, b.n + 2 * ST_PAD, b.n + 2 * ST_PAD);
+  });
+const stHash = i => {
+  const v = Math.sin(i * 127.1 + 11.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const stBox = (g, x, y, w, h, c) => {
+  g.fillStyle = c;
+  g.fillRect(Math.round(x), Math.round(y), w, h);
+};
+// Small pictures: rows of palette letters. The dark outline is added when they are first drawn.
+const ST_PAL = {
+  w: '#fff8e0',
+  y: '#ffd166',
+  o: '#ff8a3d',
+  r: '#e5414f',
+  R: '#8f1f2e',
+  g: '#7ee06a',
+  G: '#2f8a3a',
+  c: '#e8fbff',
+  b: '#7cc8f5',
+  p: '#c08cff',
+  P: '#7a3fd0',
+  t: '#e9d6a4',
+  m: '#c8604a',
+  l: '#d6ffcc',
+  s: '#a8e070',
+  k: '#160d1e',
+  n: '#c9bcc4'
+};
+const ST_PIC = {
+  star: ['...y...', '...y...', 'yyywyyy', '.ywwwy.', '..yyy..', '.yy.yy.'],
+  Z: ['nnnnnnn', 'nnnnnnn', '....nn.', '...nn..', '..nn...', 'nnnnnnn', 'nnnnnnn'],
+  zz: ['nnnnn', '...nn', '..nn.', 'nn...', 'nnnnn'],
+  burn: ['...o....', '..oo..o.', '.ooy.oo.', '.oyyooo.', 'ooywyyoo', 'oywwwyoo', '.oywwyo.', '..oooo..'],
+  poison: ['...g....', '..ggg...', '..glg...', '.glggg..', '.glgggg.', '.gggggG.', '.gggggG.', '..gGGG..'],
+  ice: ['...c...', '.c.c.c.', '..bcb..', 'cccwccc', '..bcb..', '.c.c.c.', '...c...'],
+  net: ['t..t..t', '.tt.tt.', '.tt.tt.', 't..t..t', '.tt.tt.', '.tt.tt.', 't..t..t'],
+  curse: ['.ppppp.', 'pkkpkkp', 'pkkpkkp', 'ppppppp', '.ppkpp.', '..p.p..', '...P...', '..PPP..'],
+  dmark: ['.sssss.', 'sssssss', 'skkskks', 'skkskks', 'ssskkss', '.sssss.', '.s.s.s.'],
+  mark: ['...r...', '.rrrrr.', '.r...r.', 'rr.w.rr', '.r...r.', '.rrrrr.', '...r...'],
+  rage: ['r.......r', 'rrr...rrr', '.rrrrrrr.', '.rwr.rwr.', '..rr.rr..'],
+  eat: ['.mmmm...', 'mmommm..', 'mommmm..', 'mmmmmm..', '.mmmm...', '.....ww.', '......ww', '......w.'],
+  tame: ['.g.gg.g.', 'gg.gg.gg', 'gg....gg', '..gggg..', '.gggggg.', '.gggggg.', '..g..g..'],
+  lost: ['.yyyy.', 'yy..yy', '....yy', '..yyy.', '..yy..', '......', '..yy..']
+};
+const stPics = {};
+function stPic(id, col) {
+  const key = id + (col || '');
+  if (stPics[key]) return stPics[key];
+  const rows = ST_PIC[id],
+    c = document.createElement('canvas');
+  c.width = Math.max(...rows.map(r => r.length)) + 2;
+  c.height = rows.length + 2;
+  const x = c.getContext('2d');
+  const at = f => rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && f(ch, i + 1, j + 1)));
+  x.fillStyle = '#0a0610';
+  at((ch, i, j) => x.fillRect(i - 1, j - 1, 3, 3));
+  at((ch, i, j) => {
+    x.fillStyle = col || ST_PAL[ch];
+    x.fillRect(i, j, 1, 1);
+  });
+  return (stPics[key] = c);
+}
+// One tongue of fire standing on (x, y), h tall and w wide.
+const FIRE = ['#b3261e', '#ee5f22', '#ffab38', '#fff0b0'];
+function stFlame(g, x, y, h, w, seed, tick) {
+  h = Math.round(h * (0.72 + 0.28 * Math.sin(tick * 0.84 + seed * 7)));
+  for (let j = 0; j < h; j++) {
+    const q = j / h,
+      sway = Math.sin(tick * 0.61 + seed * 5 - j * 0.45) * 1.8 * q,
+      r = (w / 2) * (q < 0.2 ? 0.75 + q : Math.pow(1.18 - q, 0.85));
+    for (let c = 0; c < 4; c++) {
+      const rr = r - c * w * 0.13;
+      if (rr < 0.5 || q > 1 - c * 0.22) break;
+      stBox(g, x + sway - rr, y - j, Math.max(1, Math.round(rr * 2)), 1, FIRE[c]);
+    }
+  }
+}
+function stSpike(g, x, y, h, w, lean) {
+  for (let j = 0; j < h; j++) {
+    const r = Math.max(1, Math.round(w * (1 - j / h))),
+      cx0 = x + lean * j;
+    stBox(g, cx0 - r / 2 - 1, y - j, r + 2, 1, '#2c6f9e');
+    stBox(g, cx0 - r / 2, y - j, r, 1, '#8fd4f7');
+    stBox(g, cx0 - r / 2, y - j, Math.max(1, r >> 1), 1, '#e8fbff');
+  }
+}
+// The strands of a net or web: diagonal lines every n pixels.
+function stMesh(x, b, n, c, dark) {
+  for (let j = -4; j < b.n + 4; j++)
+    for (let i = -4; i < b.n + 4; i++) {
+      const u = (((i + j) % n) + n) % n === 0,
+        v = (((i - j) % n) + n) % n === 0;
+      if (!u && !v) continue;
+      if (dark) stBox(x, i, j + 1, 1, 1, dark);
+      stBox(x, i, j, 1, 1, u && v ? '#ffffff' : c);
+    }
+}
+function stWisps(g, b, k, t, front) {
+  g.globalAlpha = k;
+  const rx = b.w / 2 + 6,
+    mid = (b.x0 + b.x1) / 2;
+  for (let i = 0; i < 3; i++)
+    for (let j = 7; j >= 0; j--) {
+      const a = t / 520 + i * 2.094 - j * 0.17,
+        s = Math.sin(a);
+      if (s >= 0 !== front) continue;
+      const z = j < 5 ? 3 : 2,
+        y = b.y0 + b.h * (0.3 + 0.24 * i) + s * 4 + Math.sin(a * 2 + i) * 2;
+      stBox(g, mid + Math.cos(a) * rx - z / 2, y, z, z, j < 1 ? '#f0dcff' : j < 4 ? '#c08cff' : '#7a3fd0');
+    }
+  g.globalAlpha = 1;
+}
+// An oval of pixels, dashed if on(angle step) says no.
+function stOval(g, x, y, rx, ry, z, col) {
+  const n = Math.ceil((rx + ry) * 3.4);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.2832,
+      c = col(a);
+    if (c) stBox(g, x + Math.cos(a) * rx - z / 2, y + Math.sin(a) * ry - z / 2, z, z, c);
+  }
+}
+// b: how artSpr was asked to draw the figure. Returns null while its strip is not there.
+function stBody(name, k, px, py, flip, alpha, scale, sq, rot) {
+  const art = HART[name] && heroArt(name),
+    g = art && stGeo(name);
+  return g ? { ...stFlip(g, flip), name, art, k, px, py, flip, alpha, scale: scale || 1, sq, rot } : null;
+}
+function stLay(b, c) {
+  const A = HART[b.name],
+    H = TS * A.size * b.scale,
+    u = H / b.n,
+    S = (b.n + 2 * ST_PAD) * u;
+  cx.save();
+  cx.globalAlpha = b.alpha;
+  cx.translate(b.px + TS / 2, b.py + TS * (0.9 - A.lift));
+  if (b.rot) cx.rotate(b.rot);
+  cx.scale(1 + (b.sq || 0), 1 - (b.sq || 0) * 0.8);
+  cx.drawImage(c.c, -H / 2 - ST_PAD * u, -H - ST_PAD * u, S, S);
+  cx.restore();
+}
+// Effects move in steps of ST_TICK ms. In between, a figure's pictures (kept in e._stc) are used again.
+const ST_TICK = 65;
+const stClock = t => (reduced ? 700 : Math.floor(t / ST_TICK) * ST_TICK);
+function stKept(s, b, id, t) {
+  const own = s.e._stc || (s.e._stc = {}),
+    key = [t, b.name, b.k, b.flip ? 1 : 0, ...ST_IDS.map(q => (s[q] ? Math.ceil(s[q] * 8) : 0)), s.kind].join();
+  if (own[id + 'key'] === key) return stLay(b, own[id + b.n]);
+  own[id + 'key'] = key;
+  return stCanvas(id, b.n, own);
+}
+const ST_IDS = ['burn', 'poison', 'hold', 'curse', 'shield', 'rage', 'sleep'];
+const stStarry = s => s.hold && (!s.kind || s.kind === 'trap');
+function statusBack(s, b, t) {
+  t = stClock(t);
+  if (s.burn) {
+    // The fire lights the floor around it.
+    const x = b.px + TS / 2,
+      y = b.py + TS * 0.6,
+      r = TS * (1 + b.w / 60) * (1 + 0.05 * Math.sin(t / 90)),
+      g = cx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,130,40,${0.42 * s.burn * b.alpha})`);
+    g.addColorStop(1, 'rgba(255,130,40,0)');
+    cx.fillStyle = g;
+    cx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  if (!s.burn && !s.curse) return;
+  const c = stKept(s, b, 'b', t);
+  if (!c) return;
+  const g = c.x,
+    tick = t / ST_TICK;
+  if (s.curse) {
+    g.globalAlpha = s.curse;
+    stOval(g, (b.x0 + b.x1) / 2, b.y1 - 1, b.w / 2 + 7, 5, 2, a =>
+      Math.floor((a + t / 900) * 2.55) % 2 ? '#c08cff' : '#5b2a9e'
+    );
+    stWisps(g, b, s.curse, t, false);
+  }
+  if (s.burn) {
+    g.globalAlpha = s.burn;
+    const n = Math.max(3, Math.round(b.w / 8));
+    for (let i = 0; i < n; i++)
+      stFlame(
+        g,
+        b.x0 + (b.w * (i + 0.5)) / n,
+        b.y0 + b.h * 0.7,
+        b.h * (0.8 + 0.4 * stHash(i + 3)),
+        clamp(b.w / 2.6, 9, 20),
+        i + 1,
+        tick
+      );
+  }
+  stLay(b, c);
+}
+function statusFront(s, b, t) {
+  t = stClock(t);
+  const c = stKept(s, b, 'f', t);
+  if (!c) return;
+  const g = c.x,
+    tick = t / ST_TICK,
+    mid = (b.x0 + b.x1) / 2,
+    ice = s.hold && s.kind === 'ice',
+    wave = 0.5 + 0.5 * Math.sin(t / 300);
+  // The body's own colour: one strong tint, or a weaker one of each.
+  const tints = [];
+  if (s.sleep) tints.push(['#141a4a', 0.34 * s.sleep]);
+  if (s.poison) tints.push(['#4fd03c', (0.24 + 0.12 * wave) * s.poison]);
+  if (s.curse) tints.push(['#7a3fd0', (0.32 + 0.1 * wave) * s.curse]);
+  if (s.burn) tints.push(['#ff7a1e', 0.24 * s.burn]);
+  if (s.rage) tints.push(['#ff2d1f', (0.14 + 0.16 * wave) * s.rage]);
+  for (const [col, a] of tints) stTint(g, b, col, (a * (ice ? 0.4 : 1)) / Math.sqrt(tints.length));
+  if (ice) {
+    const w = b.n + 2 * ST_PAD;
+    // A shell of ice round the whole figure: dark rim, pale body, a bright streak across it.
+    stInside(g, b, 0.62 * s.hold, 2, x => {
+      x.fillStyle = '#8fd4f7';
+      x.fillRect(-ST_PAD, -ST_PAD, w, w);
+      for (let j = -ST_PAD; j < b.n + ST_PAD; j++) {
+        const o = (((j * 1) % 26) + 26) % 26;
+        stBox(x, mid - o + 9, j, 3, 1, '#ffffff');
+        stBox(x, mid - o + 14, j, 1, 1, '#ffffff');
+      }
+    });
+    g.globalAlpha = s.hold;
+    const n = Math.max(4, Math.round(b.w / 7));
+    for (let i = 0; i < n; i++) {
+      const q = (i + 0.5) / n;
+      stSpike(
+        g,
+        b.x0 - 3 + (b.w + 6) * q,
+        b.y1 + 1,
+        Math.round(clamp(b.h * (0.2 + 0.22 * stHash(i + 5)), 6, 24)),
+        clamp(b.w / 6, 4, 9),
+        (q - 0.5) * 0.7
+      );
+    }
+    // Glints.
+    for (let i = 0; i < 2; i++) {
+      const q = (t / 1100 + i * 0.5) % 1;
+      if (q > 0.35 && !reduced) continue;
+      const x = b.x0 + b.w * stHash(i * 3 + Math.floor(t / 1100 + i * 0.5)),
+        y = b.y0 + b.h * 0.6 * stHash(i * 5 + 1),
+        r = q < 0.1 || q > 0.25 ? 1 : 3;
+      stBox(g, x - r, y, 2 * r + 1, 1, '#ffffff');
+      stBox(g, x, y - r, 1, 2 * r + 1, '#ffffff');
+    }
+    g.globalAlpha = 1;
+  }
+  if (s.hold && s.kind === 'net') {
+    stInside(g, b, s.hold, 2, x => stMesh(x, b, 9, '#e9d6a4', '#6b4a26'));
+    g.globalAlpha = s.hold;
+    for (let i = 0; i <= 4; i++) {
+      stBox(g, b.x0 - 4 + ((b.w + 5) * i) / 4, b.y1 - 2, 4, 4, '#2a1c12');
+      stBox(g, b.x0 - 3 + ((b.w + 5) * i) / 4, b.y1 - 1, 2, 2, '#c9a566');
+    }
+    g.globalAlpha = 1;
+  }
+  if (s.hold && s.kind === 'web') {
+    g.globalAlpha = s.hold;
+    // Strands pinning it to the floor.
+    for (const d of [-1, 1])
+      for (let i = 0; i < 3; i++) {
+        const x = d < 0 ? b.x0 : b.x1,
+          h = b.h * (0.25 + 0.22 * i),
+          l = 8 + i * 2;
+        for (let j = 0; j <= h; j++) stBox(g, x + d * (l * j) / h, b.y1 - h + j, 1, 1, '#e9e4f0');
+      }
+    stInside(g, b, 0.95 * s.hold, 1, x => {
+      stMesh(x, b, 11, '#f4f0ff');
+      for (let r = 6; r < b.n; r += 8) stOval(x, mid, b.y0 + b.h * 0.45, r, r * 0.9, 1, () => '#dcd4ee');
+    });
+    g.globalAlpha = 1;
+  }
+  if (s.hold && s.kind === 'trap') {
+    g.globalAlpha = s.hold;
+    const w = b.w + 6,
+      x = b.x0 - 3,
+      y = b.y1 - 2;
+    for (let i = 0; i + 5 <= w + 2; i += 5)
+      for (let j = 0; j < 6; j++) {
+        const r = Math.max(1, 5 - j);
+        stBox(g, x + i + (5 - r) / 2 - 1, y - j, r + 2, 1, '#1a1622');
+      }
+    for (let i = 0; i + 5 <= w + 2; i += 5)
+      for (let j = 0; j < 5; j++) {
+        const r = Math.max(1, 4 - j);
+        stBox(g, x + i + (5 - r) / 2, y - j, r, 1, j > 2 ? '#f2f4f8' : '#aab1bf');
+      }
+    stBox(g, x - 2, y, w + 4, 5, '#1a1622');
+    stBox(g, x - 1, y + 1, w + 2, 2, '#aab1bf');
+    stBox(g, x - 1, y + 3, w + 2, 1, '#666d7c');
+    g.globalAlpha = 1;
+  }
+  if (s.poison) {
+    g.globalAlpha = s.poison;
+    const n = b.w > 44 ? 8 : 4;
+    // Bubbles rise off its sides and pop, clear of the face; drops run down it.
+    for (let i = 0; i < n; i++) {
+      const c0 = t / 1300 + i / n,
+        q = c0 % 1,
+        id = i * 7 + Math.floor(c0) * 3,
+        h0 = 0.3 * stHash(id),
+        x = b.x0 + b.w * (i % 2 ? 1.02 - h0 : h0 - 0.02) + Math.sin(q * 9 + i) * 1.5,
+        y = b.y0 + b.h * 0.55 - q * (b.h * 0.55 + 12),
+        r = q < 0.3 || i % 3 ? 2 : 3;
+      if (q > 0.9) {
+        for (const [dx, dy] of [
+          [-4, -3],
+          [4, -3],
+          [-4, 3],
+          [4, 3]
+        ])
+          stBox(g, x + dx, y + dy, 2, 2, '#a8f08c');
+        continue;
+      }
+      stOval(g, x, y, r + 0.6, r + 0.6, 2, () => '#1d5a24');
+      stBox(g, x - r, y - r + 1, 2 * r, 2 * r - 2, '#5fd048');
+      stBox(g, x - r + 1, y - r, 2 * r - 2, 2 * r, '#5fd048');
+      stBox(g, x - r + 1, y - r + 1, Math.max(1, r - 1), Math.max(1, r - 1), '#e2ffd8');
+    }
+    for (let i = 0; i < 3; i++) {
+      const q = (t / 1000 + i * 0.37) % 1,
+        x = b.x0 + b.w * (0.2 + 0.3 * i),
+        y = b.y0 + b.h * (0.5 + 0.5 * q * q);
+      stBox(g, x, y - 4, 2, 5, '#3da832');
+      stBox(g, x, y, 2, 2, '#b6ff9c');
+    }
+    g.globalAlpha = 1;
+  }
+  if (s.burn) {
+    g.globalAlpha = s.burn * (ice ? 0.75 : 1);
+    const n = Math.max(3, Math.round(b.w / 7));
+    for (let i = 0; i < n; i++)
+      stFlame(
+        g,
+        b.x0 - 1 + ((b.w + 2) * (i + 0.5)) / n,
+        b.y1 + 1 + (i % 2),
+        b.h * (i % 2 ? 0.28 : 0.46) * (0.85 + 0.3 * stHash(i)),
+        clamp(b.w / 4.5, 7, 13),
+        i + 20,
+        tick
+      );
+    g.globalAlpha = 1;
+  }
+  if (s.curse) stWisps(g, b, s.curse, t, true);
+  if (s.shield) {
+    const rx = b.w / 2 + 7,
+      ry = b.h / 2 + 5,
+      y = b.y0 + b.h / 2;
+    g.globalAlpha = 0.9 * s.shield;
+    stOval(g, mid, y, rx, ry, 2, a => {
+      const d = Math.abs(((((a - t / 600) % 6.2832) + 9.4248) % 6.2832) - 3.1416);
+      return d < 0.35 ? '#ffffff' : d < 0.9 ? '#a9d2ff' : '#5aa0ff';
+    });
+    g.globalAlpha = 1;
+  }
+  stLay(b, c);
+}
+// Over all figures: Zs, brackets round a marked foe, and a row of icons above the health bar. The icons are for
+// what the body can't show, plus one for each effect as soon as two share a body.
+function statusMarks(m, t) {
+  const sc = figSc(artName(m), MON[m.t] && MON[m.t].boss ? MON[m.t].sc : isElite(m) ? 1.12 : 1),
+    A = HART[artName(m)],
+    b = A && stBody(artName(m), 0, 0, 0, m.face < 0, 1, sc);
+  if (!b) return;
+  const s = statusOf(m, t) || {},
+    T = stClock(t),
+    u = (TS * A.size * sc) / b.n,
+    z = Math.max(1, (TS * 2.525 * 1.35) / 80),
+    X = OX + (m._dx + 0.5) * TS,
+    Y = OY + (m._dy + 0.9 - A.lift) * TS,
+    at = (x, y) => [X + (x - b.n / 2) * u, Y + (y - b.n) * u],
+    draw = (id, x, y, k, col, q) => {
+      const c = stPic(id, col),
+        zz = z * (q || 1);
+      cx.globalAlpha = k;
+      cx.drawImage(
+        c,
+        Math.round(x - (c.width * zz) / 2),
+        Math.round(y - (c.height * zz) / 2),
+        c.width * zz,
+        c.height * zz
+      );
+      cx.globalAlpha = 1;
+    };
+  const marked = stK(m, 'mark', m.mark >= RUN.turn, t),
+    foc = m.foc && P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet);
+  if (marked || foc) {
+    const o = reduced ? 3 : 3 + 1.5 * Math.sin(T / 170),
+      [x0, y0] = at(b.x0 - o, b.y0 - o),
+      [x1, y1] = at(b.x1 + 1 + o, b.y1 + 1 + o),
+      l = Math.max(5, TS * 0.2),
+      w = Math.max(2, Math.round(TS * 0.065));
+    for (const [c, e] of [
+      ['#0a0610', 1],
+      [marked ? '#ff5a5a' : '#a8e070', 0]
+    ]) {
+      cx.fillStyle = c;
+      cx.globalAlpha = marked || 1;
+      for (const [x, y, dx, dy] of [
+        [x0, y0, 1, 1],
+        [x1, y0, -1, 1],
+        [x0, y1, 1, -1],
+        [x1, y1, -1, -1]
+      ]) {
+        cx.fillRect(Math.min(x, x + dx * l) - e, Math.min(y, y + dy * w) - e, l + 2 * e, w + 2 * e);
+        cx.fillRect(Math.min(x, x + dx * w) - e, Math.min(y, y + dy * l) - e, w + 2 * e, l + 2 * e);
+      }
+      cx.globalAlpha = 1;
+    }
+  }
+  const [hx, hy0] = at(b.hx, b.y0),
+    // Never lower than the health bar.
+    hy = Math.min(hy0, OY + (m._dy - Math.max(0, figTop(artName(m), sc)) - 0.02) * TS);
+  if (s.sleep) {
+    // Stirring: the Zs turn yellow, then orange, with a pip for each sleep level (it wakes at 3).
+    const sl = m.slp | 0,
+      col = sl >= 2 ? '#ff8a3d' : sl ? '#ffd166' : '#dfe6ff';
+    for (let i = 0; i < 3; i++) {
+      const q = reduced ? (i + 0.6) / 3 : (T / 2600 + i / 3) % 1;
+      draw(
+        q < 0.4 ? 'zz' : 'Z',
+        hx + TS * (0.18 + 0.42 * q + 0.05 * Math.sin(q * 9)),
+        hy + TS * (0.12 - 0.62 * q),
+        s.sleep * (q < 0.12 ? q / 0.12 : q > 0.8 ? (1 - q) / 0.2 : 1),
+        col,
+        q < 0.4 ? 1 : 0.8 + 0.35 * q
+      );
+    }
+    for (let k = 0; k < sl; k++) {
+      cx.fillStyle = '#0a0610';
+      cx.fillRect(hx - TS * (0.42 - k * 0.15) - 1, hy - TS * 0.12 - 1, TS * 0.11 + 2, TS * 0.11 + 2);
+      cx.fillStyle = col;
+      cx.fillRect(hx - TS * (0.42 - k * 0.15), hy - TS * 0.12, TS * 0.11, TS * 0.11);
+    }
+  }
+  if (stStarry(s)) {
+    // Stars circle over the head, above the health bar.
+    const n = b.w > 44 ? 5 : 3,
+      rx = Math.max(TS * 0.34, Math.min(TS * 0.75, b.w * 0.42 * u));
+    for (const front of [0, 1])
+      for (let i = 0; i < n; i++) {
+        const a = T / 330 + (i * 6.283) / n,
+          q = Math.sin(a);
+        if (q >= 0 === !front) continue;
+        draw('star', hx + Math.cos(a) * rx, hy - TS * 0.24 + q * TS * 0.09, s.hold * (front ? 1 : 0.75), '', front ? 1 : 0.8);
+      }
+  }
+  const row = [],
+    add = (id, k) => k > 0 && row.push([id, k]),
+    body = [
+      ['burn', s.burn],
+      ['poison', s.poison],
+      [{ ice: 'ice', net: 'net', web: 'net' }[s.kind], s.hold], // stars already circle the head
+      ['curse', s.curse]
+    ].filter(q => q[1] > 0);
+  add('mark', marked);
+  add('dmark', stK(m, 'dmark', m.dmark >= RUN.turn, t));
+  add('rage', s.rage);
+  if (body.length > 1) row.push(...body.filter(q => q[0]));
+  add('eat', stK(m, 'eat', m.eat > 0, t));
+  add('tame', stK(m, 'tame', !!m.subdued, t));
+  add('lost', stK(m, 'lost', !!m.awake && m.ai === 'search' && !m.stun, t));
+  if (!row.length) return;
+  const gap = z * 10.5,
+    top = hy - TS * 0.12 - z * 7 - (stStarry(s) ? TS * 0.24 : 0) + (reduced ? 0 : Math.sin(T / 380) * TS * 0.025);
+  row.forEach(([id, k], i) => draw(id, X + (i - (row.length - 1) / 2) * gap, top, k));
+}
+
 // ==== js/render/draw.js ====
 /* ---------- drawing ---------- */
 let zoom = clamp(+(LS.get('ld_zoom') || 0) | 0, -4, 5);
@@ -27066,54 +27671,10 @@ const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280
 // A crit's blow is held longer. It lands at the same moment as any other.
 const CRIT_T = [60, 240, 380, 540];
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
-const artName = e =>
-  e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
-// A slime is smaller each time it has split (gen), once the picture has got that far.
-const slimeArt = e => 'slime' + (e.gen - (splitting(e) ? 1 : 0) || '');
-// A slime tearing in two (9.8). The rules split it at once; its picture stretches toward the new tile for
-// SPLIT_T, and the new slime (_bud) is not drawn until it comes loose and slides the rest of the way.
-const SPLIT_T = [80, 160, 235, 300],
-  SPLIT_MS = SPLIT_T[3],
-  // How far apart the two are in each frame, in tiles: sideways and up or down (as drawn, mon-anim.js).
-  SPLIT_X = 27 / 31.7,
-  SPLIT_Y = [0, 7, 15, 22].map(n => n / 31.7);
-const budding = c => !!(c._bud && !c.dead && c._slide && !c._slide.on && now() < c._slide.t + 100);
-const splitting = e => !!(e._split && budding(e._split.c));
-const splitK = (e, t) => SPLIT_T.findIndex((end, k) => t - e._split.t < end || k === 3);
-function splitFx(m, c) {
-  const x0 = m.x,
-    y0 = m.y,
-    dx = c.x - x0,
-    dy = c.y - y0,
-    t = fxT(),
-    k = dx ? SPLIT_X : SPLIT_Y[3];
-  m._split = { c, t, dx, dy };
-  c._bud = 1;
-  c._dx = x0;
-  c._dy = y0;
-  slideTo(c, x0 + dx * k, y0 + dy * k, t + SPLIT_MS, 110);
-  aside(SPLIT_MS, () => {
-    monAnim(m, 'land');
-    monAnim(c, 'land');
-    if (!reduced && onScreen(x0, y0))
-      for (let i = 0; i < 9; i++)
-        FX.parts.push({
-          x: x0 + 0.5 + dx * k * 0.5 + (RC() - 0.5) * 0.3,
-          y: y0 + 0.7 + dy * k * 0.5,
-          vx: (RC() - 0.5) * 2.2,
-          vy: -1 - RC() * 1.6,
-          c: RC() < 0.6 ? '#6fd6cf' : '#c5fbf0',
-          t: fxT(),
-          life: 320 + RC() * 200,
-          s: 0.07
-        });
-  });
-  fxSplit = Math.max(fxSplit, t + SPLIT_MS);
-}
+const artName = e => (e === P ? P.cls : e.src && !e.pet ? e.src : e.t || 'thrall');
 function artFrame(e, t) {
   const A = HART[artName(e)];
   if (!A) return 0;
-  if (splitting(e) && t >= e._split.t) return A.anims[e._split.dy ? 'splitup' : 'split'][splitK(e, t)];
   // The Minotaur scrapes the ground until it charges, then runs until it gets there.
   if (A.anims.charge && A.anims.paw) {
     const s = e._slide;
@@ -27250,10 +27811,6 @@ function ent(e, t) {
       e._dy = e.y;
     }
   }
-  // Tearing in two: it faces the way it stretches. Downward it is drawn from the lower half.
-  const tear = !isP && splitting(e) && t >= e._split.t ? e._split : null,
-    flip = tear && tear.dx ? tear.dx < 0 : e.face < 0;
-  if (tear && tear.dy > 0) py += SPLIT_Y[splitK(e, t)] * TS;
   const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
   if (!ghost) shadow(px, py, sc);
@@ -27299,26 +27856,33 @@ function ent(e, t) {
     spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
   const fig = artName(e),
     art = HART[fig] && heroArt(fig);
-  (art
-    ? (...a) => artSpr(art, fig, artFrame(e, t), ...a)
-    : (...a) => spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...a))(
-    px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
-    py - (sc > 1.2 && !art ? TS * 0.18 : 0) - jh,
-    flip,
-    ghost
-      ? reduced
-        ? 0.4
-        : 0.34 + 0.1 * Math.sin(t / 260)
-      : B && B.phase
-        ? 0.8
-        : !isP && e.subdued
-          ? 0.75
-          : 1,
-    statue ? 0.62 : fl,
-    figSc(fig, sc),
-    sq,
-    sp ? sp.rot : 0
-  );
+  const pose = [
+      px + (!isP && e.subdued && !reduced ? Math.sin(t / 45) * TS * 0.03 : 0),
+      py - (sc > 1.2 && !art ? TS * 0.18 : 0) - jh,
+      e.face < 0,
+      ghost
+        ? reduced
+          ? 0.4
+          : 0.34 + 0.1 * Math.sin(t / 260)
+        : B && B.phase
+          ? 0.8
+          : !isP && e.subdued
+            ? 0.75
+            : 1,
+      statue ? 0.62 : fl,
+      figSc(fig, sc),
+      sq,
+      sp ? sp.rot : 0
+    ],
+    fk = art ? artFrame(e, t) : 0;
+  // What it suffers from, behind and over it (status.js).
+  const st = statusOf(e, t),
+    [bx0, by0, fp, al, , fsc, , lean] = pose,
+    body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
+  if (body) statusBack(st, body, t);
+  if (art) artSpr(art, fig, fk, ...pose);
+  else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
+  if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
     const d = ((t / 90) | 0) % 4;
     cx.fillStyle = '#9e1f2c';
@@ -27362,13 +27926,6 @@ function ent(e, t) {
       else cx.fillRect(ex - len / 2, ey - lw / 2, len, lw);
     }
   }
-  if (!isP && e.shield > 0) {
-    cx.strokeStyle = 'rgba(90,160,255,.85)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px + TS / 2, py + TS * (0.5 + midY), TS * (half + 0.02 * sc), 0, 6.3);
-    cx.stroke();
-  }
   if (isP) {
     if (ghost && !reduced && RC() < 0.12)
       FX.parts.push({
@@ -27381,28 +27938,7 @@ function ent(e, t) {
         life: 700,
         g: 0
       });
-    if (P.poison && !reduced && RC() < 0.08)
-      FX.parts.push({
-        x: P._dx + 0.3 + RC() * 0.4,
-        y: P._dy + 0.7,
-        vx: 0,
-        vy: -0.8,
-        c: '#7ee06a',
-        t: now(),
-        life: 600,
-        g: 0
-      });
-    if (P.burn && !reduced && RC() < 0.2)
-      FX.parts.push({
-        x: P._dx + 0.25 + RC() * 0.5,
-        y: P._dy + 0.6,
-        vx: (RC() - 0.5) * 0.4,
-        vy: -1.6,
-        c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
-        t: now(),
-        life: 450,
-        g: 0
-      });
+    if (P.burn) embers(P, half);
     if (hasR('aegis') && P.aegis) {
       cx.strokeStyle = 'rgba(90,160,255,.55)';
       cx.lineWidth = Math.max(1, TS * 0.05);
@@ -27412,7 +27948,6 @@ function ent(e, t) {
     }
     return;
   }
-  const fs = Math.max(15, Math.round(TS * 0.52));
   // The health bar drops when the blow lands, not when it is thrown (_hpT, set in damageMon).
   const hp = e._hpT > t ? e._hp0 : e.hp;
   if (hp < e.mhp) {
@@ -27425,61 +27960,22 @@ function ent(e, t) {
     cx.fillStyle = B.boss ? `rgb(${B.glow})` : el ? AFX[e.afx[0]].c : '#e5414f';
     cx.fillRect(bx, by, w * Math.max(0, hp / e.mhp), h);
   }
-  if (!e.awake && !statue && (B.boss || (e.st || 'sleep') === 'sleep')) {
-    const sl = e.slp | 0;
-    txt(
-      'z',
-      px + TS * 0.86,
-      py + TS * 0.12 + (reduced || sl ? 0 : Math.sin(t / 420 + e.x) * 2),
-      sl >= 2 ? '#ff8a3d' : sl ? '#ffd166' : '#c9bcc4',
-      fs
-    );
-    // Stirring: one pip per sleep level (it wakes at 3).
-    for (let k = 0; k < sl; k++) {
-      cx.fillStyle = '#0a0610';
-      cx.fillRect(px + TS * (0.06 + k * 0.13) - 1, py + TS * 0.04 - 1, TS * 0.1 + 2, TS * 0.1 + 2);
-      cx.fillStyle = sl >= 2 ? '#ff8a3d' : '#ffd166';
-      cx.fillRect(px + TS * (0.06 + k * 0.13), py + TS * 0.04, TS * 0.1, TS * 0.1);
-    }
-  } else if (e.subdued) txt('?', px + TS * 0.86, py + TS * 0.12, '#7ee06a', fs);
-  if (e.foc && P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet)) {
-    const cxm = px + TS / 2,
-      cym = py + TS / 2,
-      r0 = TS * 0.5;
-    cx.strokeStyle = 'rgba(168,224,112,.85)';
-    cx.lineWidth = Math.max(1.5, TS * 0.05);
-    for (const [dx, dy] of DIRS) {
-      cx.beginPath();
-      cx.moveTo(cxm + dx * r0, cym + dy * r0);
-      cx.lineTo(cxm + dx * r0 * 0.7, cym + dy * r0 * 0.7);
-      cx.stroke();
-    }
-  } else if (e.stun && !e._slide) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  else if (e.awake && e.ai === 'search')
-    txt('?', px + TS * 0.86, py + TS * 0.12 + (reduced ? 0 : Math.sin(t / 300 + e.x) * 2), '#ffd166', fs);
-  else if (false) txt('*', px + TS * 0.86, py + TS * 0.12, '#ffd166', fs);
-  if (e.burn && !reduced && RC() < 0.2)
-    FX.parts.push({
-      x: e._dx + 0.25 + RC() * 0.5,
-      y: e._dy + 0.6,
-      vx: (RC() - 0.5) * 0.4,
-      vy: -1.6,
-      c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
-      t: now(),
-      life: 450,
-      g: 0
-    });
-  if (e.poison && !reduced && RC() < 0.1)
-    FX.parts.push({
-      x: e._dx + 0.3 + RC() * 0.4,
-      y: e._dy + 0.7,
-      vx: 0,
-      vy: -0.8,
-      c: '#7ee06a',
-      t: now(),
-      life: 600,
-      g: 0
-    });
+  if (e.burn) embers(e, half);
+}
+// Sparks rising from a burning figure. half: half its height, in tiles.
+function embers(e, half) {
+  if (reduced || RC() > 0.16) return;
+  FX.parts.push({
+    x: e._dx + 0.2 + RC() * 0.6,
+    y: e._dy + 0.6 - RC() * half,
+    vx: (RC() - 0.5) * 0.5,
+    vy: -1.6,
+    c: RC() < 0.5 ? '#ff9f5a' : '#f5d04a',
+    t: now(),
+    life: 550,
+    g: 0,
+    s: 0.06
+  });
 }
 function entAlly(a, t) {
   const shr = a.x === P.x && a.y === P.y;
@@ -28031,51 +28527,12 @@ function draw(t, dt) {
     );
   juiceUnder(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
-    ent(m, t);
+  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)]).sort((a, b) => a.y - b.y)) ent(m, t);
   juiceDead(t, ox, oy);
   for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (m.dead || !vis[I(m.x, m.y)]) continue;
-    const c0 = ox + (m._dx + 0.5) * TS,
-      c1 = oy + (m._dy + 0.5) * TS;
-    if (m.mark >= RUN.turn) {
-      const r = TS * 0.5,
-        q = reduced ? 0.8 : 0.65 + 0.3 * Math.sin(t / 180);
-      cx.strokeStyle = `rgba(255,90,90,${q})`;
-      cx.lineWidth = Math.max(1.5, TS * 0.06);
-      cx.beginPath();
-      cx.arc(c0, c1, r, 0, 6.3);
-      cx.moveTo(c0 - r - 3, c1);
-      cx.lineTo(c0 - r + 5, c1);
-      cx.moveTo(c0 + r - 5, c1);
-      cx.lineTo(c0 + r + 3, c1);
-      cx.moveTo(c0, c1 - r - 3);
-      cx.lineTo(c0, c1 - r + 5);
-      cx.moveTo(c0, c1 + r - 5);
-      cx.lineTo(c0, c1 + r + 3);
-      cx.stroke();
-    }
-    if (wkOn(m)) {
-      cx.fillStyle = 'rgba(192,140,255,.2)';
-      cx.fillRect(c0 - TS / 2, c1 - TS / 2, TS, TS);
-      cx.strokeStyle = 'rgba(192,140,255,.7)';
-      cx.lineWidth = 1;
-      cx.strokeRect(c0 - TS / 2 + 1, c1 - TS / 2 + 1, TS - 2, TS - 2);
-    }
-    if (m.dmark >= RUN.turn) {
-      cx.fillStyle = 'rgba(168,224,112,.95)';
-      cx.beginPath();
-      cx.arc(c0 + TS * 0.36, c1 - TS * 0.36, Math.max(2.5, TS * 0.09), 0, 6.3);
-      cx.fill();
-    }
-    if (m.eat > 0) {
-      cx.fillStyle = 'rgba(229,138,122,.95)';
-      cx.beginPath();
-      cx.arc(c0 - TS * 0.36, c1 - TS * 0.36, Math.max(2.5, TS * 0.09), 0, 6.3);
-      cx.fill();
-    }
+    if (!m.dead && vis[I(m.x, m.y)]) statusMarks(m, t);
   }
   {
     const c0 = ox + (P._dx + 0.5) * TS,
@@ -28770,7 +29227,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '4bce224f30';
+const BUILDID = 'bbb8eaf8f7';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
