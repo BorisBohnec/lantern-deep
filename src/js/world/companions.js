@@ -482,7 +482,8 @@ function champShoot(a, tgt, bd) {
   return true;
 }
 function thrallStats(c) {
-  const m = P.perks.bonelord ? 1.5 : 1,
+  // All raised undead are 25% weaker (9.7): the Necromancer won far more than any other hero.
+  const m = 0.75 * (P.perks.bonelord ? 1.5 : 1),
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);

@@ -10,6 +10,7 @@ const NOTES = [
       '<b>Every monster and boss has a new, animated sprite</b>: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.',
       '<b>Your undead and companions</b> use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.',
       '<b>Bone champion</b> has 1.75x strength instead of 2x.',
+      '<b>All raised undead are 25% weaker</b>: thralls and champions have less health and attack.',
       '<b>Fixed choppy movement</b> after switching to another tab or window and back.'
     ]
   },

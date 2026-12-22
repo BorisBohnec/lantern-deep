@@ -11,6 +11,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Every monster and boss has a new, animated sprite**: they breathe, walk and strike, and each move shows what it does. Archers draw and loose, casters cast, throwers throw, the Minotaur paws the ground before it charges, and every boss pattern has its own pose. The blow, shot or spell lands with the picture.
 - **Your undead and companions** use the new sprites too, along with the wolf, the plain thrall and the Cerberus pup.
 - **Bone champion** has 1.75x strength instead of 2x.
+- **All raised undead are 25% weaker**: thralls and champions have less health and attack.
 - **Fixed choppy movement** after switching to another tab or window and back.
 
 ## Version 9.6: Sure Steps
