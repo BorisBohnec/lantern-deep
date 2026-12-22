@@ -945,7 +945,7 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += P.perks.thorns;
-  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
+  if (hasR('spikes')) back += Math.floor(Math.max(0, defP()) * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += 6;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {

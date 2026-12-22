@@ -10044,8 +10044,8 @@ const RELICS = [
     id: 'blackcat',
     n: 'Black cat',
     ic: 'blackcat',
-    d: 'Cursed. -4 luck; +10% dodge chance.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical and dodge chance per point.',
+    d: 'Cursed. +10% dodge chance; -4 luck, which never lowers your dodge.',
+    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -10148,6 +10148,7 @@ const RELICS = [
     n: 'Thorn crown',
     ic: 'crown2',
     d: 'Cursed. Melee attackers take 6 damage; you have 2 less defense.',
+    x: 'It can go below 0: hits then hurt you that much more.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -10165,7 +10166,7 @@ const RELICS = [
     id: 'ledger',
     n: "Usurer's ledger",
     ic: 'tome3',
-    d: 'Cursed. Merchants charge 40% less; you lose 15% of your gold each floor.',
+    d: 'Cursed. Merchants, altars and the peddler charge 40% less; you lose 15% of your gold each floor.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -10862,7 +10863,8 @@ function defP() {
   if (hasR('thornc')) d -= 2;
   if (hasR('famine')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
-  return Math.max(0, d);
+  // Thorn crown can push it below 0: those points are added to the hits you take (9.9).
+  return Math.max(hasR('thornc') ? -2 : 0, d);
 }
 function atkP() {
   let a = P.atk + P.weapon;
@@ -10873,7 +10875,7 @@ function atkP() {
   if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
-  const df = defP();
+  const df = Math.max(0, defP());
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
@@ -10948,7 +10950,7 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckN() +
+      (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
       0.05 * relN('lucky') +
       0.1 * relN('blackcat') +
       (hasR('veil') ? 0.2 : 0) +
@@ -11045,11 +11047,13 @@ const relicPool = t =>
 // and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
+const luckCat = () => (TUNE('luckCat') ?? 4) * relN('blackcat');
 const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') +
-  (TUNE('luckFoot') ?? 3) * relN('rabbit') -
-  (TUNE('luckCat') ?? 4) * relN('blackcat');
-const luckN = () => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + luckRel()) | 0)) : 0);
+  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit') - luckCat();
+const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
+const luckN = () => luckOf(luckRel());
+// The luck that counts for dodge: the Black cat gives dodge, so the luck it takes doesn't count here (9.9).
+const luckDodgeN = () => luckOf(luckRel() + luckCat());
 // The fortune altar only counts luck it gave you toward its cap.
 const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
@@ -13888,7 +13892,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.8';
+const GAMEVER = '9.9';
 function freshMeta() {
   return {
     v: 2,
@@ -19363,7 +19367,7 @@ function hitP(m) {
   }
   let back = 0;
   if (P.perks.thorns) back += P.perks.thorns;
-  if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
+  if (hasR('spikes')) back += Math.floor(Math.max(0, defP()) * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += 6;
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
@@ -21979,14 +21983,19 @@ function interact(o, dx, dy) {
     snd('chest', null, null, { now: 1 });
     sfxLast.pickup = sfxLast.gold = performance.now();
     addBurst(o.x, o.y, '#f0c548', 14);
-    const g = ri(6, 12) + RUN.floor * 2;
-    P.gold += Math.round(
-      g * (1 + 0.25 * (P.perks.greed | 0)) * (hasR('gchain') ? 1.75 : 1) * (1 + 0.25 * relN('idol'))
-    );
+    // Gold bonuses count for everything in the chest (9.9).
+    const mul =
+        (1 + 0.25 * (P.perks.greed | 0)) *
+        (hasR('gchain') ? 1.75 : 1) *
+        (hasR('crown') ? 1.4 : 1) *
+        (1 + 0.25 * relN('idol')),
+      g0 = ri(6, 12) + RUN.floor * 2,
+      g = Math.round(g0 * mul);
+    P.gold += g;
     const r = R();
     log(`The chest holds ${g} gold.`, 'gold');
     if (r < 0.55) {
-      const b = Math.round(g * 0.75);
+      const b = Math.round(g0 * 0.75 * mul);
       P.gold += b;
       log(`Under it, a purse of ${b} gold.`, 'gold');
     } else if (r < 0.97) {
@@ -24971,6 +24980,8 @@ function openPerk() {
       (!p.cls || p.cls === P.cls) &&
       (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
       (!p.sub || p.sub === P.sub) &&
+      // Starving sigil caps flasks at 3, so a bigger flask belt would do nothing.
+      !(p.id === 'slots' && hasR('famine')) &&
       (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
     let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
@@ -25364,6 +25375,16 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '9.9',
+    t: 'Dark Bargains',
+    l: [
+      "<b>Black cat</b> really gives +10% dodge now: the luck it takes no longer lowers your dodge, so it isn't eating its own bonus.",
+      '<b>Thorn crown</b> costs heroes without defense too: defense can drop below 0, and hits then hurt that much more. Before, the Berserker wore it for free.',
+      '<b>Cursed crown</b> gives its 40% extra gold from chests as well, not only from piles. Bonus gold (Gilded chains, Golden idol, Greed) now counts for the purse under a chest too.',
+      '<b>Starving sigil</b>: you are no longer offered the Flask belt upgrade, which did nothing while you carried it.'
+    ]
+  },
   {
     v: '9.8',
     t: 'Clear Signs',
@@ -26737,7 +26758,7 @@ function heroStats() {
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
   st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', 'Better anvil odds, bets and relics, and +1% critical and dodge per point.']);
+  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical${hasR('blackcat') ? '' : ' and dodge'} per point.`]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
@@ -30834,7 +30855,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '2140282533';
+const BUILDID = 'df193460fc';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
