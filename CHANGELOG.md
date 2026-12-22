@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 9.8: Clear Signs
+
+- **C closes what C opened**: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.
+
 ## Version 9.7: Straight Lines
 
 - **Walk diagonally**: hold two directions and you glide in a straight diagonal line. Each tile up, down or sideways still takes a turn, for you and for monsters. Clicking the map takes diagonals too.

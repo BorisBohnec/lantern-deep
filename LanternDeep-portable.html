@@ -12419,7 +12419,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '9.7';
+const GAMEVER = '9.8';
 function freshMeta() {
   return {
     v: 2,
@@ -23872,6 +23872,13 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '9.8',
+    t: 'Clear Signs',
+    l: [
+      '<b>C closes what C opened</b>: C or Esc now closes any window you are free to leave, ? closes Help. In fullscreen, Esc closes the open window first and leaves fullscreen only when nothing is open. Firefox and Safari keep Esc for themselves, so use C there.'
+    ]
+  },
+  {
     v: '9.7',
     t: 'Straight Lines',
     l: [
@@ -24653,7 +24660,7 @@ function openHelp() {
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
-<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics.</span>
+<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics. Again, or <kbd>Esc</kbd>, closes any window.</span>
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
 <h3>The descent</h3>
@@ -24722,7 +24729,7 @@ function openSettings(from) {
       'Move pad side'
     )}</div>${
       canFull()
-        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or this switch leaves it.</div></div>${seg(
+        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or C closes a window. Esc with nothing open leaves fullscreen.</div></div>${seg(
             'full',
             isFull() ? 'on' : 'off',
             [
@@ -24762,12 +24769,25 @@ function setPad(side) {
 }
 /* Fullscreen: the button in the top bar and the switch in Settings. Browsers that do not allow it
    (iPhones) show neither. */
+// Close the open window by key or button: Settings opened from camp goes back there.
+function shutModal() {
+  if (modal === 'settings' && setFrom === 'camp') openCamp();
+  else closeModal();
+}
 const canFull = () => !!document.fullscreenEnabled;
 const isFull = () => !!document.fullscreenElement;
+// Browsers take Esc for themselves in fullscreen. Chrome, Edge and other Chromium browsers hand it to
+// the game when asked, so it can close a window instead; holding Esc still leaves. Firefox and Safari
+// never do: there C closes windows.
+function lockEsc() {
+  const k = navigator.keyboard;
+  if (k && k.lock) k.lock(['Escape']).catch(() => {});
+}
 function setFull(on) {
   if (!canFull() || on === isFull()) return;
   const p = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
-  if (p) p.catch(() => toast('Your browser did not allow fullscreen.'));
+  if (!p) return;
+  p.then(() => on && lockEsc()).catch(() => toast('Your browser did not allow fullscreen.'));
 }
 document.addEventListener('fullscreenchange', () => {
   const b = $('#fullBtn'),
@@ -25084,10 +25104,8 @@ card.addEventListener('click', e => {
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();
   else if ('settings' in ds) openSettings('camp');
-  else if ('setback' in ds) {
-    if (setFrom === 'camp') openCamp();
-    else closeModal();
-  } else if ('reroll' in ds) rerollPerks();
+  else if ('setback' in ds) shutModal();
+  else if ('reroll' in ds) rerollPerks();
   else if ('export' in ds) rpExport();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
@@ -28184,6 +28202,8 @@ function flushStep() {
   go.held = [];
   goSoon();
 }
+const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge settings log camp'.split(' ');
+const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -28240,22 +28260,17 @@ window.addEventListener('keydown', e => {
       if (key !== 'Tab') e.preventDefault();
       return;
     }
+    const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+    // Esc or C closes any window that is not a choice you owe; ? also closes Help. Holding the key that
+    // opened a window must not close it again.
     if (
-      key === 'Escape' &&
-      (modal === 'swap' ||
-        modal === 'peddler' ||
-        modal === 'shop' ||
-        modal === 'help' ||
-        modal === 'notes' ||
-        modal === 'tablet' ||
-        modal === 'altar' ||
-        modal === 'shrine' ||
-        modal === 'hero' ||
-        modal === 'forge' ||
-        (modal === 'camp' && RUN && RUN.active))
+      key === 'Escape' ||
+      (!typing && (key === 'c' || (modal === 'help' && (key === '?' || key === '/'))))
     ) {
       e.preventDefault();
-      closeModal();
+      if (e.repeat) return;
+      if (canClose()) shutModal();
+      else if (key === 'Escape' && modal === 'camp') setFull(false);
     } else if (
       modal === 'settings' &&
       key === 'Enter' &&
@@ -28314,6 +28329,12 @@ window.addEventListener('keydown', e => {
   if (/^[1-4]$/.test(key)) {
     e.preventDefault();
     useSlot(+key - 1);
+    return;
+  }
+  // In fullscreen the game gets Esc where the browser allows it (setFull): with nothing open, it leaves.
+  if (key === 'Escape' && isFull()) {
+    e.preventDefault();
+    setFull(false);
     return;
   }
   if (key === '?' || key === '/') {
@@ -28598,7 +28619,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '68c7984743';
+const BUILDID = 'eb1e720fea';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

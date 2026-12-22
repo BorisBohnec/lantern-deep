@@ -9,7 +9,7 @@ function openHelp() {
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
 <span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
-<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics.</span>
+<span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics. Again, or <kbd>Esc</kbd>, closes any window.</span>
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
 <h3>The descent</h3>
@@ -78,7 +78,7 @@ function openSettings(from) {
       'Move pad side'
     )}</div>${
       canFull()
-        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or this switch leaves it.</div></div>${seg(
+        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or C closes a window. Esc with nothing open leaves fullscreen.</div></div>${seg(
             'full',
             isFull() ? 'on' : 'off',
             [
@@ -118,12 +118,25 @@ function setPad(side) {
 }
 /* Fullscreen: the button in the top bar and the switch in Settings. Browsers that do not allow it
    (iPhones) show neither. */
+// Close the open window by key or button: Settings opened from camp goes back there.
+function shutModal() {
+  if (modal === 'settings' && setFrom === 'camp') openCamp();
+  else closeModal();
+}
 const canFull = () => !!document.fullscreenEnabled;
 const isFull = () => !!document.fullscreenElement;
+// Browsers take Esc for themselves in fullscreen. Chrome, Edge and other Chromium browsers hand it to
+// the game when asked, so it can close a window instead; holding Esc still leaves. Firefox and Safari
+// never do: there C closes windows.
+function lockEsc() {
+  const k = navigator.keyboard;
+  if (k && k.lock) k.lock(['Escape']).catch(() => {});
+}
 function setFull(on) {
   if (!canFull() || on === isFull()) return;
   const p = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
-  if (p) p.catch(() => toast('Your browser did not allow fullscreen.'));
+  if (!p) return;
+  p.then(() => on && lockEsc()).catch(() => toast('Your browser did not allow fullscreen.'));
 }
 document.addEventListener('fullscreenchange', () => {
   const b = $('#fullBtn'),
@@ -440,10 +453,8 @@ card.addEventListener('click', e => {
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();
   else if ('settings' in ds) openSettings('camp');
-  else if ('setback' in ds) {
-    if (setFrom === 'camp') openCamp();
-    else closeModal();
-  } else if ('reroll' in ds) rerollPerks();
+  else if ('setback' in ds) shutModal();
+  else if ('reroll' in ds) rerollPerks();
   else if ('export' in ds) rpExport();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
