@@ -284,18 +284,21 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot) {
   }
   cx.restore();
 }
-// Which frame to show: the ready pose, or windup / action / recover just after an attack or ability.
-const ART_T = [90, 230, 380];
+// Which frame to show: the default pose, or the 3 or 4 frames of an attack or ability just after it.
+// ART_T holds when each frame ends (ms), by how many frames the animation has.
+const ART_T = { 3: [90, 230, 380], 4: [90, 230, 330, 450] };
 function artFrame(e, t) {
   const A = HART[e.cls],
-    a = e._art;
-  if (!a || !A || A.anims[a.id] == null) return 0;
-  const q = t - a.t;
-  if (q < 0 || q >= ART_T[2]) {
+    a = e._art,
+    f = a && A && A.anims[a.id];
+  if (!f) return 0;
+  const q = t - a.t,
+    k = q < 0 ? -1 : ART_T[f.length].findIndex(end => q < end);
+  if (k < 0) {
     e._art = null;
     return 0;
   }
-  return A.anims[a.id] + (q < ART_T[0] ? 0 : q < ART_T[1] ? 1 : 2);
+  return f[k];
 }
 function artAnim(id) {
   if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now() };

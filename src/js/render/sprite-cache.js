@@ -106,7 +106,7 @@ function icon(name) {
   c.width = c.height = 40;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-  // A hero with hand-drawn art shows its ready pose (until the art has loaded, the old sprite, not cached).
+  // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
     x.drawImage(sprite(name).c, 0, 0, 40, 40);
