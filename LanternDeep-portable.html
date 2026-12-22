@@ -14160,15 +14160,17 @@ function bump(e, dx, dy) {
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
-// Brace and the like) fills it. Full, your next hit adds the meter as a Riposte.
+// Brace and the like) fills it by half its amount (9.4, was all of it). Full, your next hit adds the
+// meter as a Riposte. whole: count n in full (a boss break).
 const guardCap = () => TUNE('guardCap') ?? 20;
-function addGuard(n) {
+const guardFill = () => TUNE('guardFill') ?? 0.5;
+function addGuard(n, whole) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
   P.fightT = RUN.turn;
   const cap = guardCap(),
     was = P.guard || 0;
   if (was >= cap) return;
-  P.guard = Math.min(cap, was + n * (1 + 0.25 * relN('gambeson')));
+  P.guard = Math.min(cap, was + n * (whole ? 1 : guardFill()) * (1 + 0.25 * relN('gambeson')));
   const got = Math.floor(P.guard) - Math.floor(was);
   if (got > 0) addFloat(P.x + 0.35, P.y - 0.55, `+${got} guard`, '#8fb6ff');
   if (P.guard >= cap) {
@@ -16040,7 +16042,7 @@ function miniTick(m) {
   if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
-    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip());
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip(), 1);
   }
 }
 function miniInit(m) {
@@ -20683,6 +20685,7 @@ const NOTES = [
     t: 'Thin Ice',
     l: [
       '<b>Frost step fully freezes each monster once</b>: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.',
+      '<b>The Riposte bar fills half as fast</b>: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.',
       '<b>Staggering a boss fills half your Riposte bar</b> instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.'
     ]
   },
@@ -21425,7 +21428,7 @@ function openHelp() {
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
-<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
+<p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -22186,7 +22189,7 @@ function renderUI() {
     gb.title =
       g >= cap
         ? `Riposte ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
-        : `Riposte meter ${g} / ${cap}. Damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
+        : `Riposte meter ${g} / ${cap}. Half the damage you block or dodge from enemy attacks fills it; when full, your next hit adds it as bonus damage. With no fight and no enemy in sight it holds ${guardIdle()} turns, then drains 1 a turn.`;
     gb.classList.toggle('full', g >= cap);
     // Berserker: rage as its own bar.
     const rb = $('#rageBar'),
@@ -24296,7 +24299,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '429425a4e8';
+const BUILDID = 'cbd76b4a20';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

@@ -378,7 +378,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   legendary odds); when that tier has nothing left the offer is a `purse` (gold). Merchants and altars
   pass `noPurse`.
 - **Guard meter** (`P.guard`, `addGuard`, `riposte` in `combat/damage.js`): damage avoided from real
-  enemy attacks fills it (`msOk(src)`, the Brace rule: hazards never count). Full at
+  enemy attacks fills it at half its amount (9.4, `guardFill()`) (`msOk(src)`, the Brace rule: hazards never count). Full at
   `guardCap()` (20), the next hit of a `MARKK` kind spends it as bonus damage. A full meter never drains;
   otherwise it holds 10 turns out of a fight, then drains 1 a turn; it carries over between floors.
 

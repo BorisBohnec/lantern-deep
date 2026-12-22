@@ -5,6 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 9.4: Thin Ice
 
 - **Frost step fully freezes each monster once**: the first freeze lasts 2 turns (3 with Deep freeze), later ones on the same monster last 1 turn. It is still free and still a good way out, but you can no longer kite one monster forever.
+- **The Riposte bar fills half as fast**: blocking or dodging 10 damage now adds 5 to it. A full bar still adds 20 damage to your next hit.
 - **Staggering a boss fills half your Riposte bar** instead of all of it, for the minibosses and the Hollow King. The stun and the opening stay the same.
 
 ## Version 9.3: Fair Sight

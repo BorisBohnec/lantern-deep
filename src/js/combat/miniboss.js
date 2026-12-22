@@ -96,7 +96,7 @@ function miniTick(m) {
   if (m.exp > 0) m.exp--;
   if (m.brkG) {
     m.brkG = 0;
-    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip());
+    if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip(), 1);
   }
 }
 function miniInit(m) {

@@ -27,15 +27,17 @@ function bump(e, dx, dy) {
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
-// Brace and the like) fills it. Full, your next hit adds the meter as a Riposte.
+// Brace and the like) fills it by half its amount (9.4, was all of it). Full, your next hit adds the
+// meter as a Riposte. whole: count n in full (a boss break).
 const guardCap = () => TUNE('guardCap') ?? 20;
-function addGuard(n) {
+const guardFill = () => TUNE('guardFill') ?? 0.5;
+function addGuard(n, whole) {
   if (!RUN || !RUN.active || !P || P.dead || !(n > 0)) return;
   P.fightT = RUN.turn;
   const cap = guardCap(),
     was = P.guard || 0;
   if (was >= cap) return;
-  P.guard = Math.min(cap, was + n * (1 + 0.25 * relN('gambeson')));
+  P.guard = Math.min(cap, was + n * (whole ? 1 : guardFill()) * (1 + 0.25 * relN('gambeson')));
   const got = Math.floor(P.guard) - Math.floor(was);
   if (got > 0) addFloat(P.x + 0.35, P.y - 0.55, `+${got} guard`, '#8fb6ff');
   if (P.guard >= cap) {
