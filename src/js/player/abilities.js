@@ -916,16 +916,16 @@ function cast(id, t) {
     }
     log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good');
     // The shield drives into each foe: a lunge at the first, then one heavy impact for all.
-    // The shield is swung round from behind his back, so the blow lands late and hard (10.0).
-    beat(Math.max(0, artWait('bash', 2) - FXC.lunge));
+    // A parry: he takes the foe's weight on the shield first, then whips it aside in a wide arc (10.0).
+    beat(Math.max(0, artWait('bash', 1) - FXC.lunge));
     bump(P, Math.sign(adj[0].x - P.x), Math.sign(adj[0].y - P.y));
     beat(FXC.lunge);
     shake(11);
     kick(adj[0].x - P.x, adj[0].y - P.y, 6);
     hitStop(sb === 'exec' ? 130 : 115);
     for (const m of adj) {
-      spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
-      slash(m.x, m.y, m.x - P.x, m.y - P.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
+      // Small sparks only: the swing itself must stay readable.
+      spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6');
     }
     ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
     if (sb === 'exec') {

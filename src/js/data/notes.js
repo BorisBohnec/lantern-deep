@@ -4,7 +4,7 @@ const NOTES = [
     t: 'Fresh Faces',
     l: [
       '<b>All six heroes are redrawn</b>: longer legs, smaller heads and better eyes. Every move now has 6 frames, so they walk, breathe and fight more smoothly.',
-      '<b>New moves</b>: the Knight winds up and swings his shield round in a wide arc, the Rogue stabs with both daggers and leaps into her critical hits, the Mage drops her staff, raises a great fireball in both hands and hurls it, or steps away in a burst of ice, and the Necromancer thrusts out his skull to bite.',
+      '<b>New moves</b>: the Knight parries, whipping foes aside with his shield in a wide arc, the Rogue stabs with both daggers and leaps into her critical hits, the Mage drops her staff, raises a great fireball in both hands and hurls it, or steps away in a burst of ice, and the Necromancer thrusts out his skull to bite.',
       'The <b>Berserker</b> bellows for Battle cry and glows blood red for Bloodlust, and the <b>Beast tamer</b> points at the foe for Sic.',
       '<b>Seven monsters are redrawn</b> with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.',
       "The <b>golem's chest</b> is broken open, so you see the fire inside.",
