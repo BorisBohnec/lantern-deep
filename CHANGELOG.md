@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 10.0: Fresh Paint
+
+- **Perks show where they work** in the hero panel. A perk for an ability sits right under that ability, every rank of a stat upgrade is a gold dot on that stat, and only the rest is listed by name. Hover over any of them for details.
+
 ## Version 9.9: Dark Bargains
 
 - **Seven new cursed relics**, sold by the hooded peddler, that change how you play a run:

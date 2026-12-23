@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '10.0',
+    t: 'Fresh Paint',
+    l: [
+      '<b>Perks show where they work</b> in the hero panel. A perk for an ability sits right under that ability, every rank of a stat upgrade is a gold dot on that stat, and only the rest is listed by name. Hover over any of them for details.'
+    ]
+  },
+  {
     v: '9.9',
     t: 'Dark Bargains',
     l: [
