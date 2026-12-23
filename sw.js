@@ -1,5 +1,5 @@
 // Lantern Deep offline cache. Bump VERSION when you upload a new build.
-const VERSION = 'ld-10.0-75d74beb';
+const VERSION = 'ld-10.0-2e128491';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

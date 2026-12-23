@@ -345,7 +345,7 @@ function impactFx(m, d, crit, kind, col) {
   if (!k) return;
   hitReact(m, null, (crit ? 1.6 : 1) * k);
   if (k >= 0.8)
-    spark(m.x, m.y, kind === 'melee' || kind === 'knife' ? (crit ? '#ffd166' : '#ffffff') : col, crit);
+    spark(m.x, m.y, kind === 'melee' || kind === 'knife' ? (crit ? critCol(kind) : '#ffffff') : col, crit);
   hitStop(Math.round((crit ? 90 : 45) * k));
   if (crit) {
     shake(3);
@@ -455,7 +455,7 @@ function damageMon(m, d, crit, kind) {
   if (RUN && kind !== 'burn' && kind !== 'poison' && kind !== 'ally' && kind !== 'thorn' && kind !== 'blast')
     m.kited = RUN.turn + 3;
   const col = crit
-    ? '#ffd166'
+    ? critCol(kind)
     : kind === 'fire' || kind === 'burn' || kind === 'blast'
       ? '#ff9f5a'
       : kind === 'poison'
@@ -837,6 +837,8 @@ function afterHit(m, d) {
     }
   }
 }
+// The Necromancer's own crits shine green like his skull, everyone else's gold.
+const critCol = kind => (kind === 'melee' && P.cls === 'necro' ? '#9cf27a' : '#ffd166');
 function attackMon(m, dx, dy) {
   bump(P, dx, dy);
   artAnim('attack');
@@ -855,8 +857,15 @@ function attackMon(m, dx, dy) {
     const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
     if (ven) m.psn = 1;
     const crit = back || ven || R() < critP();
-    if (crit) artAnim('crit', CRIT_T);
-    slash(m.x, m.y, dx, dy, crit ? '#ffd166' : '#ffffff', crit);
+    if (crit) {
+      artAnim('crit', CRIT_T);
+      // The lunge waits for the longer windup too.
+      if (!h && P._art && P._art.id === 'crit') {
+        beat(CRIT_UP);
+        if (P._bump) P._bump.t += CRIT_UP;
+      }
+    }
+    slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
