@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 10.0: Fresh Faces
+
+- **Seven monsters are redrawn** with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.
+- The **golem's chest** is broken open, so you see the fire inside.
+- **Perks show where they work** in the hero panel. A perk for an ability sits right under that ability, every rank of a stat upgrade is a gold dot on that stat, and only the rest is listed by name. Hover over any of them for details.
+
 ## Version 9.9: Dark Bargains
 
 - **Seven new cursed relics**, sold by the hooded peddler, that change how you play a run:
