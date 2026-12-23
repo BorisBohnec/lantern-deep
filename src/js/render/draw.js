@@ -294,11 +294,12 @@ function spr(name, px, py, flip, alpha, flash, scale, sq, rot, k) {
   cx.restore();
 }
 // Which frame to show: the default pose, or the 3, 4 or 6 frames of an attack or ability just after it.
-// ART_T holds when each frame ends (ms), by how many frames the animation has. With 4, the action frame
-// starts just as the lunge lands (FXC.lunge).
-const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [60, 120, 190, 280, 370, 460] };
-// A crit's blow is held longer. It lands at the same moment as any other.
-const CRIT_T = [60, 240, 380, 540];
+// ART_T holds when each frame ends (ms), by how many frames the animation has; a strip's T has its exceptions.
+// The action frame (the second of 4, the third of 6) starts just as the lunge lands (FXC.lunge).
+const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [30, 60, 200, 290, 360, 430] };
+// A crit winds up for CRIT_UP ms more, so its glint and leap show, and its blow is held longer.
+const CRIT_T = [60, 130, 300, 400, 490, 570],
+  CRIT_UP = 70;
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
 const artName = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
@@ -364,25 +365,30 @@ function artFrame(e, t) {
     f = a && A.anims[a.id];
   if (!f || t < a.t) return artLoop(A, e, t);
   const q = t - a.t,
-    k = (a.T && a.T.length === f.length ? a.T : ART_T[f.length]).findIndex(end => q < end);
+    T = [a.T, A.T && A.T[a.id], ART_T[f.length]].find(l => l && l.length === f.length),
+    k = T.findIndex(end => q < end);
   if (k < 0) {
     if (a === e._art) e._art = null;
     return artLoop(A, e, t);
   }
   // Already walking on: the legs take over once the blow has landed.
   const m = e._mv;
-  if (k > 1 && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
+  if (k > (f.length > 4 ? 2 : 1) && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
   return f[k];
 }
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
 function artLoop(A, e, t) {
   const m = e._mv;
-  if (A.walk && m && m.hop && !m.done) return A.walk[(m.foot ? 2 : 0) + (t - m.h0 < m.hopT / 2 ? 0 : 1)];
+  if (A.walk && m && m.hop && !m.done) {
+    const n = A.walk.length / 2;
+    return A.walk[(m.foot ? n : 0) + Math.max(0, Math.min(n - 1, (((t - m.h0) / m.hopT) * n) | 0))];
+  }
   if (!A.idle) return 0;
   // Statues and stunned foes hold still, sleepers breathe slowly, and no two breathe in step.
   if (e.stun > 0 || (e !== P && e.st === 'statue' && !e.awake)) return A.idle[0];
   if (e !== P && e._ph == null) e._ph = (RC() * 960) | 0;
-  const beatT = e !== P && MON[e.t] && !e.awake && (e.st || 'sleep') === 'sleep' ? 480 : 240;
+  // A breath takes about a second, twice that asleep.
+  const beatT = (e !== P && MON[e.t] && !e.awake && (e.st || 'sleep') === 'sleep' ? 1920 : 960) / A.idle.length;
   return A.idle[(((t + (e._ph || 0)) / beatT) | 0) % A.idle.length];
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
@@ -392,7 +398,7 @@ function artAnim(id, T) {
 // The hero gets out of the way of m's blow or shot, on the timeline: crouched just before it lands and gone
 // as it does. Turned to m while it lasts (face), so the hop always goes away from it. Several dodges can wait
 // in one turn, each after the one before. Looks only: nothing waits for it.
-const DODGE_T = [40, 200, 290, 370];
+const DODGE_T = [30, 60, 210, 290, 350, 410];
 function dodgeAnim(m) {
   const A = HART[P.cls],
     a = P._art,
@@ -400,7 +406,7 @@ function dodgeAnim(m) {
   if (!A || !A.anims.dodge) return;
   P._art = {
     id: 'dodge',
-    t: Math.max(n, fxT() - DODGE_T[0]),
+    t: Math.max(n, fxT() - DODGE_T[1]),
     T: DODGE_T,
     face: Math.sign(m.x - P.x) || P.face,
     prev: a && a.t <= n ? { ...a, prev: null } : a

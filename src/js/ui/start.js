@@ -4,7 +4,7 @@
 // (Unlocks, Relics, Patch notes) come from ui/camp.js.
 let cursesOpen = false;
 // The ability a perk improves; a path's own perks stay with their path.
-const campOn = p => (p.sub ? p.ab : perkOn(p));
+const campOn = p => (p.sub ? p.ab : p.ab || PERK_AB[p.id]);
 const heroPerks = k => PERKS.filter(p => p.cls === k && !p.off);
 // A perk's picture; its name and text are the tooltip.
 function perkPic(p) {
@@ -131,12 +131,12 @@ ${startNews()}<div class="st-main ${campTab}">${page}</div>
 const campCv = document.createElement('canvas'),
   campX = campCv.getContext('2d'),
   campBg = document.createElement('canvas'),
-  campAct = {}; // per hero: at = 0 at the wall, 1 in front; show = the move being shown
+  campAct = {}; // per hero: at = 0 at the wall, 1 in front; t0 = when it set off; show = the move being shown
 campCv.setAttribute('aria-hidden', 'true');
 let campT = 0,
   campKey = '',
   campIn = 0;
-const campOf = k => campAct[k] || (campAct[k] = { at: META.cls === k ? 1 : 0, show: null });
+const campOf = k => campAct[k] || (campAct[k] = { at: META.cls === k && RUN && RUN.active ? 1 : 0, show: null });
 // Puts the canvas into the page campHTML just made.
 function startScene() {
   const box = card.querySelector('.st-stage');
@@ -148,7 +148,7 @@ function startScene() {
 function startShow(id) {
   const A = HART[META.cls],
     a = campOf(META.cls);
-  if (reduced || !A || !A.anims[id] || (a.show && a.show.id === id)) return;
+  if (reduced || a.at < 1 || !A || !A.anims[id] || (a.show && (a.show.id === id || a.show.id === 'arrive'))) return;
   a.show = { id, t: performance.now() };
 }
 card.addEventListener('pointerover', e => {
@@ -206,14 +206,72 @@ function campFig(k, f, x, y, s, flip, dark) {
   } else if (!A) campX.drawImage(sprite(k).c, -15 * s, -30 * s, 30 * s, 30 * s);
   campX.restore();
 }
-function campFrame(k, a, t, moving) {
+// Each hero comes to the front in its own way: anims.enter, one round taking enter.ms (hero-anim.js). 'loop'
+// moves at a steady speed; 'hop' is one jump a round, on the ground in the first frame and the last two.
+const CAMP_IN = 1500, // about how long the way to the front takes
+  CAMP_OUT = 520; // and the plain walk back
+const campWay = k => {
+  const A = HART[k];
+  return A && A.enter && A.anims.enter ? { f: A.anims.enter, ms: A.enter.ms, hop: A.enter.kind === 'hop' } : null;
+};
+// Moves hero k toward its place. Returns the frame to show while it is on its way, or -1.
+function campMove(k, a, to, t, dt) {
+  const w = to && campWay(k);
+  if (a.at === to || reduced) {
+    a.at = to;
+    a.t0 = 0;
+    return -1;
+  }
+  a.show = null;
+  if (!w) {
+    a.t0 = 0;
+    a.at = to ? Math.min(1, a.at + dt / CAMP_IN) : Math.max(0, a.at - dt / CAMP_OUT);
+    const W = HART[k] && HART[k].walk;
+    return W ? W[((t / 80) | 0) % W.length] : 0;
+  }
+  if (!a.t0) {
+    a.t0 = t;
+    a.from = a.at;
+  }
+  // Whole rounds, so a jump always ends on the ground.
+  const n = Math.max(1, Math.round((CAMP_IN * (1 - a.from)) / w.ms)),
+    q = (t - a.t0) / w.ms,
+    i = q | 0,
+    h = (q - i) * w.f.length,
+    done = w.hop ? i + clamp((h - 1) / 3, 0, 1) : q;
+  a.at = q >= n ? 1 : Math.min(0.999, a.from + ((1 - a.from) * done) / n);
+  if (w.hop && h >= 4 && a.land !== i) {
+    a.land = i;
+    a.dust = { t, at: a.at };
+  }
+  if (a.at === 1) {
+    a.t0 = 0;
+    a.land = -1;
+    if (HART[k].anims.arrive) a.show = { id: 'arrive', t, slow: 1 };
+  }
+  return w.f[Math.min(w.f.length - 1, h | 0)];
+}
+// Where a hero at q (0 to 1) of its way stands, and how big.
+const campAt = (g, i, q) => ({
+  x: g.slot(i) + (g.W / 2 - g.slot(i)) * q,
+  y: g.back + (g.front - g.back) * q,
+  s: q === 1 ? g.big : g.u + (g.big - g.u) * q
+});
+function campDust(d, g, i, t) {
+  const k = (t - d.t) / 320;
+  if (k >= 1) return;
+  const { x, y, s } = campAt(g, i, d.at);
+  campX.fillStyle = `rgba(214,184,150,${0.55 * (1 - k)})`;
+  for (const [vx, vy, z] of [[-1, 0.3, 3], [-0.7, 0.7, 2], [1, 0.3, 3], [0.7, 0.7, 2], [-0.35, 0.2, 2], [0.4, 0.2, 2]])
+    campX.fillRect(Math.round(x + vx * (9 + 13 * k) * s), Math.round(y - vy * 9 * k * s), Math.round(z * s), Math.round(z * s));
+}
+function campFrame(k, a, t) {
   const A = HART[k];
   if (!A) return 0;
-  if (moving && A.walk) return A.walk[((t / 95) | 0) % A.walk.length];
   if (a.show) {
     const f = A.anims[a.show.id],
-      T = ART_T[f.length] || f.map((_, i) => 110 * (i + 1)),
-      i = T.findIndex(end => t - a.show.t < end * 1.7);
+      T = [A.T && A.T[a.show.id], ART_T[f.length], f.map((_, i) => 110 * (i + 1))].find(l => l && l.length === f.length),
+      i = T.findIndex(end => t - a.show.t < end * (a.show.slow || 1.7));
     if (i >= 0) return f[i];
     a.show = null;
   }
@@ -295,19 +353,15 @@ function drawStart(t) {
     if (!META.unlocked[k]) return campCage(k, g.slot(i), g, t, i);
     const a = campOf(k),
       to = META.cls === k ? 1 : 0,
-      moving = a.at !== to;
-    if (moving) {
-      a.at = reduced ? to : to ? Math.min(1, a.at + dt / 480) : Math.max(0, a.at - dt / 480);
-      a.show = null;
-    }
-    const q = a.at,
-      x0 = g.slot(i),
-      x = x0 + (W / 2 - x0) * q;
-    fig.push({ q, x, y: g.back + (g.front - g.back) * q, s: q === 1 ? g.big : q === 0 ? u : u + (g.big - u) * q, f: campFrame(k, a, t, moving), k, flip: moving ? (W / 2 - x0) * (to ? 1 : -1) < 0 : !to && x0 > W / 2 });
+      f = campMove(k, a, to, t, dt),
+      left = g.slot(i) > W / 2,
+      coming = f >= 0 || (a.show && a.show.id === 'arrive');
+    fig.push({ q: a.at, ...campAt(g, i, a.at), f: f < 0 ? campFrame(k, a, t) : f, k, i, a, flip: coming ? left === !!to : !to && left });
   });
   fig.sort((a, b) => a.y - b.y);
   const put = o => {
     campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42);
+    if (o.a.dust) campDust(o.a.dust, g, o.i, t);
     campFig(o.k, o.f, o.x, o.y + o.s, o.s, o.flip);
   };
   for (const o of fig) if (o.q < 0.5) put(o);

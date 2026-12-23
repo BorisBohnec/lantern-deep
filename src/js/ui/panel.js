@@ -76,42 +76,24 @@ function heroFx() {
     add('ab:t_curse', RUN.curses.length, 'Curses', RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', '));
   return o;
 }
-// Perks show where they work: on the ability they change (`ab`, or PERK_AB for path perks), as gold dots on the
-// stat they raise (PERK_ST), and by name under the relics when they do neither.
-const PERK_ST = {
-    vigor: 'hp',
-    str: 's_atk',
-    tough: 's_def',
-    keen: 's_crit',
-    nimble: 's_dodge',
-    kindling: 's_spell',
-    grave: 's_spell',
-    greed: 's_gold'
-  },
-  PERK_AB = {
-    headsman: 'bash',
-    wbast: 'bash',
-    deadeye: 'mark',
-    price: 'mark',
-    lastb: 'whirl',
-    unend: 'whirl',
-    legion: 'raise',
-    undying: 'raise',
-    bonelord: 'raise',
-    ossuary: 'raise'
-  };
-const ownPerks = () => PERKS.filter(p => P.perks[p.id]);
-const perkOn = p => p.ab || PERK_AB[p.id];
-const perkSt = k => ownPerks().filter(p => PERK_ST[p.id] === k);
-const perkName = p => p.n + (P.perks[p.id] > 1 ? ' ' + ROMAN[P.perks[p.id]] : '');
-const pips = k => {
-  const n = perkSt(k).reduce((a, p) => a + P.perks[p.id], 0);
-  return n ? `<u class="pips">${'<i></i>'.repeat(n)}</u>` : '';
+// The ability a perk improves: `ab` on the perk, or this for perks that need no particular second ability.
+const PERK_AB = {
+  headsman: 'bash',
+  wbast: 'bash',
+  deadeye: 'mark',
+  price: 'mark',
+  lastb: 'whirl',
+  unend: 'whirl',
+  legion: 'raise',
+  undying: 'raise',
+  bonelord: 'raise',
+  ossuary: 'raise'
 };
-const pipT = k => perkSt(k).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('');
-const chip = (ic, n, name, t) => `<span class="pc" ${tip(n, t)}><img src="${icon(ic)}" alt="">${name}</span>`;
-const perkChip = p => chip(perkIcon(p.id), perkName(p), perkName(p), perkFull(p));
-const chips = l => (l.length ? `<span class="pcs">${l.join('')}</span>` : '');
+const ownPerks = () => PERKS.filter(p => P.perks[p.id]);
+const perkName = p => p.n + (P.perks[p.id] > 1 ? ' ' + ROMAN[P.perks[p.id]] : '');
+const abPerks = id => ownPerks().filter(p => (p.ab || PERK_AB[p.id]) === id);
+// An ability is rank I, and one higher for every perk that improves it.
+const abRank = id => abPerks(id).reduce((n, p) => n + P.perks[p.id], 1);
 function heroStats() {
   const st = [
     ['s_atk', atkP(), 'Attack', P.weapon ? `+${P.weapon} from anvils.` : ''],
@@ -141,21 +123,15 @@ function relicTile(id) {
           : '';
   return `<span class="hr t-${r.tier}${off || dark ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
-// The perks that belong to no stat or ability in use: big ones and trophies with a picture, small ones as words.
+// Every perk by name, the big ones first, then the Beast tamer's trophies. Hovering says what they do.
 function perkList() {
-  const abs = pAbs(),
-    rest = ownPerks().filter(p => !PERK_ST[p.id] && !abs.includes(perkOn(p))),
-    small = rest.filter(p => p.sm),
-    trophies = Object.keys(P.essB || {}).map(k => {
-      const n = cap((BEAST[k] || { n: k }).n);
-      return chip(k, `${n} trophy`, n, `${(ESS[k] || ESS.wolf).gift}.`);
-    });
-  return (
-    chips([...rest.filter(p => !p.sm).map(perkChip), ...trophies]) +
-    (small.length
-      ? `<span class="pws">${small.map(p => `<span ${tip(perkName(p), perkFull(p))}>${p.n}${P.perks[p.id] > 1 ? ` <b>${P.perks[p.id]}</b>` : ''}</span>`).join('')}</span>`
-      : '')
-  );
+  const own = ownPerks(),
+    word = (cls, n, t) => `<span class="${cls}" tabindex="0" ${tip(n, t)}>${n}</span>`;
+  return [
+    ...own.filter(p => !p.sm).map(p => word('big', perkName(p), perkFull(p))),
+    ...own.filter(p => p.sm).map(p => word('', perkName(p), perkFull(p))),
+    ...Object.keys(P.essB || {}).map(k => word('', `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`))
+  ].join('');
 }
 // Relics use the largest pictures that fit without scrolling. Only a new relic or perk or another window size
 // changes them; a status coming and going does not (its row counts as if it were always there).
@@ -196,7 +172,7 @@ function renderPanel() {
     rc2 = rageCap();
   setH(
     q('.hu-bars'),
-    bar('hp', '', P.hp, P.mhp, `${Math.max(0, P.hp)}<small> / ${P.mhp}${P.mail ? ` +${P.mail.hp}` : ''}</small>${pips('hp')}`, 'Health', `${Math.max(0, P.hp)} of ${P.mhp}.${pipT('hp')}`) +
+    bar('hp', '', P.hp, P.mhp, `${Math.max(0, P.hp)}<small> / ${P.mhp}${P.mail ? ` +${P.mail.hp}` : ''}</small>`, 'Health', `${Math.max(0, P.hp)} of ${P.mhp}.`) +
       bar(
         'rip',
         'ab:s_def',
@@ -219,24 +195,22 @@ function renderPanel() {
       .map(([ic, v, n, t, k]) => `<span class="fx ${k}" tabindex="0" ${tip(n, t)}><img src="${icon(ic)}" alt="${attr(n)}">${v === '' ? '' : `<b>${v}</b>`}</span>`)
       .join('')
   );
-  setH($('#stats'), heroStats().map(([ic, v, n, t]) => `<span tabindex="0" ${tip(n, t + pipT(ic))}><img src="${icon('ab:' + ic)}" alt="${n}"><b>${v}${pips(ic)}</b></span>`).join(''));
+  setH($('#stats'), heroStats().map(([ic, v, n, t]) => `<span tabindex="0" ${tip(n, t)}><img src="${icon('ab:' + ic)}" alt="${n}"><b>${v}</b></span>`).join(''));
   pAbs().forEach((id, slot) => {
     const A = ABIL[id],
       s = abState(slot),
+      rank = abRank(id),
+      name = A.n + (rank > 1 ? ' ' + (ROMAN[rank] || rank) : ''),
       cd = (P.cds || [0, 0])[slot] || 0,
       b = $('#ab' + slot),
       small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}`;
-    b.dataset.n = A.n;
-    b.dataset.t = `${fullD(A)} (${s.txt})`;
-    b.setAttribute('aria-label', `${A.n}, ${s.txt}`);
+    b.dataset.n = name;
+    b.dataset.t = `${fullD(A)}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
+    b.setAttribute('aria-label', `${name}, ${s.txt}`);
     setH(
       b,
-      `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${s.ready ? 0 : 100 - clamp(s.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}<kbd>${slot ? 'E' : 'Q'}</kbd></span><span class="n">${A.n}</span>${small ? `<span class="s">${small}</span>` : ''}<span class="d">${liveD(A, A.d)}</span>${chips(
-        ownPerks()
-          .filter(p => perkOn(p) === id)
-          .map(perkChip)
-      )}`
+      `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${s.ready ? 0 : 100 - clamp(s.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}<kbd>${slot ? 'E' : 'Q'}</kbd></span><span class="n">${name}</span>${small ? `<span class="s">${small}</span>` : ''}<span class="d">${liveD(A, A.d)}</span>`
     );
   });
   paintSlots($('#pack'));

@@ -173,6 +173,8 @@ function applyDevCode() {
 }
 function openCamp() {
   abandonArm = false;
+  // Coming home, the chosen hero walks up from the wall.
+  if (modal !== 'settings' && !(RUN && RUN.active)) campAct[META.cls] = null;
   openModal('camp', campHTML());
   startScene();
   const b = card.querySelector('.st-hero.sel') || card.querySelector('[data-tab][aria-selected="true"]');
