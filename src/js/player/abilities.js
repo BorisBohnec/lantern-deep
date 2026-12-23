@@ -916,10 +916,13 @@ function cast(id, t) {
     }
     log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good');
     // The shield drives into each foe: a lunge at the first, then one heavy impact for all.
+    // The shield is swung round from behind his back, so the blow lands late and hard (10.0).
+    beat(Math.max(0, artWait('bash', 2) - FXC.lunge));
     bump(P, Math.sign(adj[0].x - P.x), Math.sign(adj[0].y - P.y));
     beat(FXC.lunge);
-    shake(7);
-    hitStop(sb === 'exec' ? 110 : 85);
+    shake(11);
+    kick(adj[0].x - P.x, adj[0].y - P.y, 6);
+    hitStop(sb === 'exec' ? 130 : 115);
     for (const m of adj) {
       spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
       slash(m.x, m.y, m.x - P.x, m.y - P.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6', 1);
@@ -1247,15 +1250,20 @@ function cast(id, t) {
     const from = { x: P.x, y: P.y },
       n = P.perks.award ? 3 : 2;
     addBurst(P.x, P.y, '#a8f0ff', 20);
-    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
+    // She leaves a figure of ice behind, which breaks a moment later (10.0).
+    const ice = HART[P.cls] && HART[P.cls].anims.mshield;
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, ice ? 1 : 0.7, ice && { k: ice[1], dur: 420, hold: 1 });
     if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
     P._dy = P.y;
     beat(70);
-    ring(from.x, from.y, '#a8f0ff', 1.8, { w: 0.16, dur: 420 });
-    ring(P.x, P.y, '#a8f0ff', 0.9, { gnd: 1 });
+    ring(from.x, from.y, '#a8f0ff', 1.8, { w: 0.2, dur: 460 });
+    ring(from.x, from.y, '#eafcff', 1.5, { gnd: 1, w: 0.16, dur: 560 });
+    ring(P.x, P.y, '#a8f0ff', 1.3, { gnd: 1, w: 0.14, dur: 480 });
+    motes(P.x, P.y, '#a8f0ff', 6, 1.8);
+    shake(5);
     let k = 0;
     for (const m of RUN.mons)
       if (
@@ -1444,11 +1452,13 @@ function cast(id, t) {
       if (!MON[m.t].boss) {
         m.en += 100;
       }
-      addFloat(m.x, m.y, '!', '#ff6b4a');
+      addFloat(m.x, m.y, '!', '#f2eee6');
     }
-    ring(P.x, P.y, '#ff6b4a', 5.5, { w: 0.2, dur: 520 });
-    ring(P.x, P.y, '#ffb08a', 3.5, { w: 0.1, dur: 420, delay: 90 });
-    ring(P.x, P.y, '#ff6b4a', 2.2, { gnd: 1, dur: 520 });
+    // Pale waves: this is a voice, not a fire spell.
+    ring(P.x, P.y, '#f2eee6', 5.5, { r0: 0.8, w: 0.16, dur: 520 });
+    ring(P.x, P.y, '#c9ccd6', 4.5, { r0: 0.8, w: 0.1, dur: 480, delay: 90 });
+    ring(P.x, P.y, '#c9ccd6', 3.5, { r0: 0.8, w: 0.07, dur: 440, delay: 180 });
+    ring(P.x, P.y, '#b8a894', 2.6, { gnd: 1, dur: 560 });
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     P.cry = RUN.turn + 9;
@@ -1462,11 +1472,11 @@ function cast(id, t) {
     for (let k = 0; k < 20; k++) {
       const a2 = (k / 20) * 6.28;
       FX.parts.push({
-        x: P.x + 0.5,
-        y: P.y + 0.5,
+        x: P.x + 0.5 + Math.cos(a2) * 0.6,
+        y: P.y + 0.5 + Math.sin(a2) * 0.6,
         vx: Math.cos(a2) * 4,
         vy: Math.sin(a2) * 4,
-        c: '#ff6b4a',
+        c: k % 2 ? '#c9ccd6' : '#b8a894',
         t: fxT(),
         life: 420,
         g: 0
@@ -1481,11 +1491,16 @@ function cast(id, t) {
   if (id === 'blust') {
     P.blust = P.perks.redthirst ? 9 : 6;
     P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
+    // He curls in while the blood rushes to him, then it bursts out with the roar (10.0).
+    ringIn(P.x, P.y, '#e5414f', 2, { w: 0.14, dur: Math.max(160, artWait('blust', 1)) });
+    beat(artWait('blust', 1));
     addBurst(P.x, P.y, '#e5414f', 18);
-    ringIn(P.x, P.y, '#e5414f', 1.5, { w: 0.14, dur: 320 });
-    ring(P.x, P.y, '#e5414f', 1.1, { gnd: 1, dur: 420 });
-    motes(P.x, P.y, '#ff6b6b', 12);
-    hitStop(60);
+    shake(10);
+    ring(P.x, P.y, '#ff3b4e', 2.8, { r0: 0.9, w: 0.2, dur: 460 });
+    ring(P.x, P.y, '#b3122a', 2.2, { r0: 0.9, w: 0.12, dur: 420, delay: 110 });
+    ring(P.x, P.y, '#e5414f', 2, { r0: 0.6, gnd: 1, w: 0.2, dur: 620 });
+    motes(P.x, P.y, '#ff3b4e', 18, 1.8);
+    hitStop(110);
     log(
       `Bloodlust! For ${P.blustT - RUN.turn} turns your next ${P.blust} hits heal you. No resting until it is done.`,
       'good'

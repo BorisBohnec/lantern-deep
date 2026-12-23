@@ -211,11 +211,11 @@ function campFig(k, f, x, y, s, flip, dark) {
 // and the last; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
 const CAMP_WAY = {
     knight: { ms: 560, in: 1400 },
-    rogue: { ms: 760, in: 1700 },
-    pyro: { ms: 900, in: 1600 },
+    rogue: { ms: 720, in: 1700 },
+    pyro: { ms: 720, in: 1600 },
     berserker: { ms: 480, in: 1440, hop: 24 },
-    necro: { ms: 900, in: 2000 },
-    tamer: { ms: 420, in: 1300 }
+    necro: { ms: 720, in: 2000 },
+    tamer: { ms: 540, in: 1300 }
   },
   CAMP_OUT = 520; // the plain walk back
 const campWay = k => {
@@ -287,6 +287,8 @@ function campRide(o, g, t) {
   // Up in the first bit of the way, down in the last.
   const q = o.q,
     r = o.go ? clamp(Math.min(q / 0.1, (1 - q) / 0.12), 0, 1) : 0;
+  // Standing while getting on and off.
+  if (o.go && r < 0.6 && (o.k === 'necro' || o.k === 'tamer')) o.f = HART[o.k].idle ? HART[o.k].idle[0] : 0;
   if (o.k === 'pyro') return r * (8 + 1.5 * Math.sin(t / 260));
   if (o.k === 'necro' && o.go) {
     // The undead rise from the floor with the litter, and sink back once he is there.
@@ -317,7 +319,7 @@ function campRide(o, g, t) {
   }
   return 0;
 }
-// The litter: two long bones on the undead's shoulders, in front of him, with a seat of skull and ribs.
+// The litter: two long bones on the undead's shoulders, behind his legs.
 function campLitter(o, up) {
   const s = o.s,
     r = o.lift,
@@ -439,8 +441,8 @@ function drawStart(t) {
     campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42);
     if (o.a.dust) campDust(o.a.dust, g, o.i, t);
     const up = campRide(o, g, t) || o.a.up || 0;
-    campFig(o.k, o.f, o.x, o.y + o.s - Math.round(up * o.s), o.s, o.flip);
     if (o.k === 'necro' && o.go) campLitter(o, up);
+    campFig(o.k, o.f, o.x, o.y + o.s - Math.round(up * o.s), o.s, o.flip);
   };
   for (const o of fig) if (o.q < 0.5) put(o);
   // The dark, and the lantern's light around the hero in front.

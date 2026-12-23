@@ -277,6 +277,7 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - **Hero strips (10.0).** Every hero move has 6 frames: two of windup, the blow, follow-through, two back to rest.
   `ART_T` times them, a strip's `T` has the exceptions. `artWait(id, k)` is when frame k ends: an ability whose
   shot or roar must wait for the windup calls `beat(artWait(id, k))`. A crit winds up `CRIT_UP` ms longer.
+  `enter` (next to `idle` and `walk`) is how a hero comes up on the start screen; the Knight has none and walks.
 - **The hero's dodge (9.9).** `dodgeAnim(m)` plays `dodge` as m's blow lands, turned to m (`_art.face`, looks only).
   Several can wait in one turn, chained by `prev`; `artOn(e, t)` finds the one playing now.
 - **Splitting slimes (9.8).** `splitFx(m, c)` plays the tear after the rules have made the new slime `c`. `c` stays
@@ -381,6 +382,8 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - The heroes stand on one canvas (`campCv`), kept over redraws by `startScene()`; `frame()` calls
   `drawStart()` instead of `draw()` while camp is open. It uses HART, PROPS, `wallTex` and
   `floorTex`, so new art shows up by itself. Pointing at a `data-show` row plays that move.
+- Entrances: `CAMP_WAY` in `ui/start.js` (speed, jump height) with the strip's `enter` frames (hero
+  only). Heights, the Mage's float, the undead and litter, and the wolf are added by `campRide()`.
 - Perks sit beside what they improve by their `ab` (ability), `sub` (path) or neither (passive).
 - One gem per hero (`GEMC` colours, drawn once and cached), lit when `META.unlocked[k]`.
 
