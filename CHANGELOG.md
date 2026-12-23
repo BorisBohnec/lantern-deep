@@ -11,6 +11,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The **golem's chest** is broken open, so you see the fire inside. The **mimic** has eyes on its lid.
 - **Perks are plain text** in the hero panel: just their names, big ones in gold, with a Roman numeral for the rank. Hover over one to read what it does.
 - **Abilities have a rank** too: every perk that improves an ability raises it, so Leap becomes Leap II. Hover over the ability to see which perks.
+- **Six relics are redrawn**: a sharper Butcher's cleaver, a bone d20 for Bone dice, thin rising smoke for the Smoke vial, a winged Aegis, a merchant's scale for Haggler's coin, and a Leech crown whose prongs are leeches wrapped around its base.
 
 ## Version 9.9: Dark Bargains
 
