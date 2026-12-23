@@ -8,6 +8,7 @@ const NOTES = [
       'The <b>Berserker</b> bellows for Battle cry and glows blood red for Bloodlust, and the <b>Beast tamer</b> points at the foe for Sic.',
       '<b>Seven monsters are redrawn</b> with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.',
       "The <b>golem's chest</b> is broken open, so you see the fire inside. The <b>mimic</b> has eyes on its lid.",
+      'The <b>wandering merchant</b> is redrawn to match the heroes: longer legs, a smaller head and a face, under the same hat, backpack and lantern.',
       '<b>Perks are plain text</b> in the hero panel: just their names, big ones in gold, with a Roman numeral for the rank. Hover over one to read what it does.',
       '<b>Abilities have a rank</b> too: every perk that improves an ability raises it, so Leap becomes Leap II. Hover over the ability to see which perks.'
     ]
