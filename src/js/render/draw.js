@@ -730,7 +730,9 @@ function frame() {
     dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
-    if (RUN && P) draw(t, dt);
+    // The start screen covers the dungeon.
+    if (modal === 'camp') drawStart(performance.now());
+    else if (RUN && P) draw(t, dt);
   } catch (e) {
     console.error(e);
   }

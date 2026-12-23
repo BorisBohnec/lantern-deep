@@ -77,7 +77,8 @@ src/
     ui/modals.js         modal open/close, relic, Kindred and perk choices
     ui/shop.js           merchant, peddler, altars
     ui/tutorial.js       the practice floor
-    ui/camp.js           Help, camp screen, loadouts, unlocks
+    ui/camp.js           Help, Settings, the Unlocks and Relics pages, camp's buttons
+    ui/start.js          the start screen (camp): heroes in the dungeon, abilities with their perks
     ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, perks (perkList), ability ranks (abRank), tooltips
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
     ui/hud.js            message log, ability state, mobile HUD, hero screen
@@ -376,8 +377,15 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - `closeModal()` will not close camp while no run is under way, and closing any other window with
   no run under way goes back to camp. Leaving camp for a run goes through `data-go` / `data-arena`
   or `leaveCamp()` (tutorial).
-- Camp's header (`gemsHTML()`): the title and one pixel gem per hero (`GEMC` colours, drawn once
-  to a canvas and cached), lit when `META.unlocked[k]`.
+- Camp is the start screen and fills the window (`#modal[data-k='camp']`, `css/start.css`).
+  `campHTML()` in `ui/start.js` builds it: top bar, last run or tutorial strip, page, bottom bar.
+- The heroes stand on one canvas (`campCv`), kept over redraws by `startScene()`; `frame()` calls
+  `drawStart()` instead of `draw()` while camp is open. It uses HART, PROPS, `wallTex` and
+  `floorTex`, so new art shows up by itself. Pointing at a `data-show` row plays that move.
+- Entrances: `CAMP_WAY` in `ui/start.js` (speed, jump height) with the strip's `enter` frames (hero
+  only). Heights, the Mage's float, the undead and litter, and the wolf are added by `campRide()`.
+- Perks sit beside what they improve by their `ab` (ability), `sub` (path) or neither (passive).
+- One gem per hero (`GEMC` colours, drawn once and cached), lit when `META.unlocked[k]`.
 
 ## Anvils (8.0)
 

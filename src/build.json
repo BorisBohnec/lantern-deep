@@ -1,5 +1,5 @@
 {
-  "css": ["css/game.css", "css/panel.css"],
+  "css": ["css/game.css", "css/panel.css", "css/start.css"],
   "js": [
     "js/core/util.js",
     "js/data/sprites.js",
@@ -39,6 +39,7 @@
     "js/ui/tutorial.js",
     "js/ui/camp.js",
     "js/ui/panel.js",
+    "js/ui/start.js",
     "js/ui/hud.js",
     "js/render/tiles.js",
     "js/render/status.js",

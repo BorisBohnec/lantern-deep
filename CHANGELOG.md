@@ -4,6 +4,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 10.0: Fresh Faces
 
+- **New start screen**: it fills the window, and your heroes stand in the dungeon. Every ability has its picture, with the perks that improve it right beside it; hover over or tap one to read it. Point at an ability and your hero performs it.
+- **Every hero has an entrance**: the Knight walks up, the Rogue stays unseen until she is there, the Mage floats, the Berserker makes one giant leap, two undead carry the Necromancer and the Beast tamer rides in on a wolf. Heroes you have yet to free hang in cages.
 - **All six heroes are redrawn**: longer legs, smaller heads and better eyes. Every move now has 6 frames, so they walk, breathe and fight more smoothly.
 - **New moves**: the Knight parries, whipping foes aside with his shield in a wide arc, the Rogue stabs with both daggers and leaps into her critical hits, the Mage drops her staff, raises a great fireball in both hands and hurls it, or steps away in a burst of ice, and the Necromancer thrusts out his skull to bite.
 - The **Berserker** bellows for Battle cry and glows blood red for Bloodlust, and the **Beast tamer** points at the foe for Sic.
