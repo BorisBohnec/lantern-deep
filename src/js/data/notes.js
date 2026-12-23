@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '10.1',
+    t: 'Chosen Paths',
+    l: [
+      '<b>Every path has its own ability picture</b>: when you choose Warden, Assassin, Bounty hunter, Death\'s door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.',
+      '<b>Whirlwind</b> has a new picture: a one-headed axe, spinning.'
+    ]
+  },
+  {
     v: '10.0',
     t: 'Fresh Faces',
     l: [
