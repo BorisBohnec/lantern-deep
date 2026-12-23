@@ -164,6 +164,11 @@ function useAbility(slot) {
   showAimBar();
   renderUI();
 }
+// When frame k of the hero's animation for an ability ends (ms), or 0 without one: what the ability's effects wait for.
+const artWait = (id, k) => {
+  const A = HART[P.cls];
+  return (A && A.T && A.T[id] && A.T[id][k]) || 0;
+};
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
 let castArt = null;
 let inkPay = 0,
@@ -1309,7 +1314,7 @@ function cast(id, t) {
       m.y = sp.y;
       slideTo(m, x0, y0, fxT(), pull, 1);
       beat(pull);
-      castArt = [60, 60 + out, 60 + out + pull, 180 + out + pull];
+      castArt = [30, 60, 60 + out, 60 + out + pull, 120 + out + pull, 180 + out + pull];
     }
     m.awake = 1;
     if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
@@ -1429,6 +1434,9 @@ function cast(id, t) {
       say('No foe close enough to roar at. Battle cry needs a foe within 5 tiles.');
       return false;
     }
+    // He draws breath first; the roar goes out as he rears up.
+    beat(artWait('cry', 1));
+    shake(8);
     for (const m of tg) {
       m.awake = 1;
       m.ai = 'hunt';
@@ -1614,10 +1622,23 @@ function cast(id, t) {
     return true;
   }
   if (id === 'ball') {
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, c: '#ff7a3d', big: 1, arc: 1 });
+    // The Mage gathers it over her head first, then hurls it from there.
+    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    const up = artWait('ball', 2);
+    beat(up);
+    FX.proj.push({
+      x0: P.x + (up ? 0.76 * P.face : 0),
+      y0: P.y - (up ? 0.7 : 0),
+      x1: t.x,
+      y1: t.y,
+      t: fxT(),
+      dur: 260,
+      c: '#ff7a3d',
+      big: 1,
+      arc: 1
+    });
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
-    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
     const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
     let n = 0,
       fid = 0;
