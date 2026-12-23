@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 10.1: Chosen Paths
+
+- **Every path has its own ability picture**: when you choose Warden, Assassin, Bounty hunter, Death's door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.
+- **Whirlwind** has a new picture: a one-headed axe, spinning.
+
 ## Version 10.0: Fresh Faces
 
 - **New start screen**: it fills the window, and your heroes stand in the dungeon. Every ability has its picture, with the perks that improve it right beside it; hover over or tap one to read it. Point at an ability and your hero performs it.
