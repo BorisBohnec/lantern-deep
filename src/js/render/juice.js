@@ -115,9 +115,10 @@ function spinFx(x, y, c) {
   FX.spin.push({ x, y, c: c || '#e9dcc0', t: fxT() });
 }
 // A fading copy of a figure: dashes, leaps and blinks leave these behind.
-function ghost(name, x, y, flip, delay, a) {
+// o.k: strip frame to show, o.dur: how long, o.hold: stays solid, then breaks up at the end.
+function ghost(name, x, y, flip, delay, a, o) {
   if (reduced || !onScreen(x, y)) return;
-  FX.ghost.push({ n: name, x, y, f: flip ? 1 : 0, t: fxT() + (delay || 0), a: a == null ? 0.55 : a });
+  FX.ghost.push({ n: name, x, y, f: flip ? 1 : 0, t: fxT() + (delay || 0), a: a == null ? 0.55 : a, ...o });
 }
 function trail(name, path, flip) {
   path.forEach((p, i) => ghost(name, p.x, p.y, flip, i * 18, 0.25 + (0.4 * (i + 1)) / path.length));
@@ -232,7 +233,7 @@ const CAST_C = {
   knight: '#c9ccd6',
   rogue: '#71e3d6',
   pyro: '#ff9f5a',
-  berserker: '#ff6b4a',
+  berserker: '#e5414f',
   necro: '#a8e070',
   tamer: '#7ee06a'
 };
@@ -332,9 +333,26 @@ function juiceUnder(t, ox, oy) {
     return drawRing(f, t, ox, oy);
   });
   FX.ghost = FX.ghost.filter(g => {
-    const q = (t - g.t) / 260;
-    if (q >= 1) return false;
+    const q = (t - g.t) / (g.dur || 260);
+    if (q >= 1) {
+      if (g.hold)
+        for (let i = 0; i < 22; i++)
+          FX.parts.push({
+            x: g.x + 0.2 + RC() * 0.6,
+            y: g.y - 0.5 + RC() * 1.3,
+            vx: (RC() - 0.5) * 5,
+            vy: -1 - RC() * 2.5,
+            t,
+            life: 420 + RC() * 260,
+            c: i % 3 ? '#a8f0ff' : '#ffffff'
+          });
+      return false;
+    }
     if (q < 0) return true;
+    if (g.hold) {
+      spr(g.n, ox + g.x * TS, oy + g.y * TS, g.f, g.a, 0, 1, 0, 0, g.k);
+      return true;
+    }
     spr(g.n, ox + g.x * TS, oy + g.y * TS, g.f, g.a * (1 - q), 0.35, 1);
     return true;
   });
