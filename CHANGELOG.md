@@ -9,9 +9,10 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The **Berserker** bellows for Battle cry and glows blood red for Bloodlust, and the **Beast tamer** points at the foe for Sic.
 - **Seven monsters are redrawn** with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.
 - The **golem's chest** is broken open, so you see the fire inside. The **mimic** has eyes on its lid.
-- **Redrawn pictures** for Execute, Brace, Whirlwind, Rampage and Snare, and for the iron key and poison.
+- The **wandering merchant** is redrawn to match the heroes: longer legs, a smaller head and a face, under the same hat, backpack and lantern.
 - **Perks are plain text** in the hero panel: just their names, big ones in gold, with a Roman numeral for the rank. Hover over one to read what it does.
 - **Abilities have a rank** too: every perk that improves an ability raises it, so Leap becomes Leap II. Hover over the ability to see which perks.
+- **Six relics are redrawn**: a sharper Butcher's cleaver, a bone d20 for Bone dice, thin rising smoke for the Smoke vial, a winged Aegis, a merchant's scale for Haggler's coin, and a Leech crown whose prongs are leeches wrapped around its base.
 
 ## Version 9.9: Dark Bargains
 
