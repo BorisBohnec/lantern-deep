@@ -29885,7 +29885,7 @@ function startScene() {
 function startShow(id) {
   const A = HART[META.cls],
     a = campOf(META.cls);
-  if (reduced || a.at < 1 || !A || !A.anims[id] || (a.show && (a.show.id === id || a.show.id === 'arrive'))) return;
+  if (reduced || a.at < 1 || !A || !A.anims[id] || (a.show && a.show.id === id)) return;
   a.show = { id, t: performance.now() };
 }
 card.addEventListener('pointerover', e => {
@@ -29943,26 +29943,35 @@ function campFig(k, f, x, y, s, flip, dark) {
   } else if (!A) campX.drawImage(sprite(k).c, -15 * s, -30 * s, 30 * s, 30 * s);
   campX.restore();
 }
-// Each hero comes to the front in its own way: anims.enter, one round taking enter.ms (hero-anim.js). 'loop'
-// moves at a steady speed; 'hop' is one jump a round, on the ground in the first frame and the last two.
-const CAMP_IN = 1500, // about how long the way to the front takes
-  CAMP_OUT = 520; // and the plain walk back
+// Each hero comes to the front in its own way, playing its strip's enter frames (or walking, without them).
+// ms: one round of them, in: the whole way. The Berserker's round is one jump, on the ground in the first frame
+// and the last; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
+const CAMP_WAY = {
+    knight: { ms: 560, in: 1400 },
+    rogue: { ms: 760, in: 1700 },
+    pyro: { ms: 900, in: 1600 },
+    berserker: { ms: 480, in: 1440, hop: 24 },
+    necro: { ms: 900, in: 2000 },
+    tamer: { ms: 420, in: 1300 }
+  },
+  CAMP_OUT = 520; // the plain walk back
 const campWay = k => {
   const A = HART[k];
-  return A && A.enter && A.anims.enter ? { f: A.anims.enter, ms: A.enter.ms, hop: A.enter.kind === 'hop' } : null;
+  return A && CAMP_WAY[k] && (A.enter || A.walk) ? { f: A.enter || A.walk, ...CAMP_WAY[k] } : null;
 };
 // Moves hero k toward its place. Returns the frame to show while it is on its way, or -1.
 function campMove(k, a, to, t, dt) {
   const w = to && campWay(k);
   if (a.at === to || reduced) {
     a.at = to;
-    a.t0 = 0;
+    a.t0 = a.up = 0;
     return -1;
   }
   a.show = null;
+  a.up = 0;
   if (!w) {
     a.t0 = 0;
-    a.at = to ? Math.min(1, a.at + dt / CAMP_IN) : Math.max(0, a.at - dt / CAMP_OUT);
+    a.at = to ? Math.min(1, a.at + dt / 1000) : Math.max(0, a.at - dt / CAMP_OUT);
     const W = HART[k] && HART[k].walk;
     return W ? W[((t / 80) | 0) % W.length] : 0;
   }
@@ -29971,20 +29980,22 @@ function campMove(k, a, to, t, dt) {
     a.from = a.at;
   }
   // Whole rounds, so a jump always ends on the ground.
-  const n = Math.max(1, Math.round((CAMP_IN * (1 - a.from)) / w.ms)),
+  const n = Math.max(1, Math.round((w.in * (1 - a.from)) / w.ms)),
     q = (t - a.t0) / w.ms,
     i = q | 0,
     h = (q - i) * w.f.length,
-    done = w.hop ? i + clamp((h - 1) / 3, 0, 1) : q;
+    done = w.hop ? i + clamp((h - 1) / (w.f.length - 2), 0, 1) : q;
   a.at = q >= n ? 1 : Math.min(0.999, a.from + ((1 - a.from) * done) / n);
-  if (w.hop && h >= 4 && a.land !== i) {
+  const air = (h - 1) / (w.f.length - 2);
+  if (w.hop && air > 0 && air < 1) a.up = 4 * air * (1 - air) * w.hop;
+  if (w.hop && air >= 1 && a.land !== i) {
     a.land = i;
     a.dust = { t, at: a.at };
   }
   if (a.at === 1) {
     a.t0 = 0;
     a.land = -1;
-    if (HART[k].anims.arrive) a.show = { id: 'arrive', t, slow: 1 };
+    a.up = 0;
   }
   return w.f[Math.min(w.f.length - 1, h | 0)];
 }
@@ -30002,13 +30013,78 @@ function campDust(d, g, i, t) {
   for (const [vx, vy, z] of [[-1, 0.3, 3], [-0.7, 0.7, 2], [1, 0.3, 3], [0.7, 0.7, 2], [-0.35, 0.2, 2], [0.4, 0.2, 2]])
     campX.fillRect(Math.round(x + vx * (9 + 13 * k) * s), Math.round(y - vy * 9 * k * s), Math.round(z * s), Math.round(z * s));
 }
+// How far hero o is off the ground (art pixels), and what is under it. SEAT: a rider's hips above its feet.
+const SEAT = 12,
+  LITTER = 23;
+const campStrip = (n, id, t, ms) => {
+  const f = HART[n] && HART[n][id];
+  return f && !reduced ? f[((t / ms) | 0) % f.length] : 0;
+};
+function campRide(o, g, t) {
+  // Up in the first bit of the way, down in the last.
+  const q = o.q,
+    r = o.go ? clamp(Math.min(q / 0.1, (1 - q) / 0.12), 0, 1) : 0;
+  if (o.k === 'pyro') return r * (8 + 1.5 * Math.sin(t / 260));
+  if (o.k === 'necro' && o.go) {
+    // The undead rise from the floor with the litter, and sink back once he is there.
+    campX.save();
+    campX.beginPath();
+    campX.rect(0, 0, g.W, o.y + 2 * o.s);
+    campX.clip();
+    for (const d of [-1, 1]) {
+      const x = o.x + d * 25 * o.s;
+      campShadow(x, o.y, 16 * o.s * r, Math.max(1, Math.round(o.s)), 0.35);
+      campFig('thrall', campStrip('thrall', 'walk', t + d * 90, 120), x, o.y + o.s + Math.round((1 - r) * 34 * o.s), o.s, o.flip);
+    }
+    campX.restore();
+    o.lift = r;
+    return r * (LITTER - SEAT) + (r === 1 && ((t / 240) | 0) % 2 ? 1 : 0);
+  }
+  if (o.k === 'tamer') {
+    // The wolf runs under him, then stays at his side in front.
+    const stay = !o.go && q === 1;
+    if (o.go || stay) {
+      const x = o.x - (stay ? 27 : 27 * (1 - r) * (q > 0.5 ? 1 : 0)) * o.s;
+      campX.globalAlpha = Math.min(1, q / 0.08);
+      if (stay || r < 1) campShadow(x, o.y - 2 * o.s, 34 * o.s, Math.max(1, Math.round(o.s)), 0.35);
+      campFig('wolf', campStrip('wolf', stay ? 'idle' : 'walk', t, stay ? 240 : 90), x, o.y - (stay ? o.s : 0), o.s, o.flip);
+      campX.globalAlpha = 1;
+    }
+    return o.go ? r * (17 - SEAT) : 0;
+  }
+  return 0;
+}
+// The litter: two long bones on the undead's shoulders, in front of him, with a seat of skull and ribs.
+function campLitter(o, up) {
+  const s = o.s,
+    r = o.lift,
+    y = Math.round(o.y - (up + SEAT) * s + (1 - r) * 34 * s),
+    b = (x, dy, w, h, c) => {
+      campX.fillStyle = c;
+      campX.fillRect(Math.round(o.x + x * s), y + Math.round(dy * s), Math.round(w * s), Math.round(h * s));
+    };
+  if (r <= 0) return;
+  campX.save();
+  campX.beginPath();
+  campX.rect(0, 0, campCv.width, o.y + 2 * s);
+  campX.clip();
+  b(-35, -1, 70, 4, '#1a1220');
+  b(-34, 0, 68, 1, '#efe6cf');
+  b(-34, 1, 68, 1, '#b8a98e');
+  for (const x of [-36, 33]) {
+    b(x - 1, -2, 5, 6, '#1a1220');
+    b(x, -1, 3, 2, '#efe6cf');
+    b(x, 1, 3, 2, '#b8a98e');
+  }
+  campX.restore();
+}
 function campFrame(k, a, t) {
   const A = HART[k];
   if (!A) return 0;
   if (a.show) {
     const f = A.anims[a.show.id],
       T = [A.T && A.T[a.show.id], ART_T[f.length], f.map((_, i) => 110 * (i + 1))].find(l => l && l.length === f.length),
-      i = T.findIndex(end => t - a.show.t < end * (a.show.slow || 1.7));
+      i = T.findIndex(end => t - a.show.t < end * 1.7);
     if (i >= 0) return f[i];
     a.show = null;
   }
@@ -30092,14 +30168,16 @@ function drawStart(t) {
       to = META.cls === k ? 1 : 0,
       f = campMove(k, a, to, t, dt),
       left = g.slot(i) > W / 2,
-      coming = f >= 0 || (a.show && a.show.id === 'arrive');
-    fig.push({ q: a.at, ...campAt(g, i, a.at), f: f < 0 ? campFrame(k, a, t) : f, k, i, a, flip: coming ? left === !!to : !to && left });
+      coming = f >= 0;
+    fig.push({ q: a.at, ...campAt(g, i, a.at), f: f < 0 ? campFrame(k, a, t) : f, k, i, a, go: coming && to, flip: coming ? left === !!to : !to && left });
   });
   fig.sort((a, b) => a.y - b.y);
   const put = o => {
     campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42);
     if (o.a.dust) campDust(o.a.dust, g, o.i, t);
-    campFig(o.k, o.f, o.x, o.y + o.s, o.s, o.flip);
+    const up = campRide(o, g, t) || o.a.up || 0;
+    campFig(o.k, o.f, o.x, o.y + o.s - Math.round(up * o.s), o.s, o.flip);
+    if (o.k === 'necro' && o.go) campLitter(o, up);
   };
   for (const o of fig) if (o.q < 0.5) put(o);
   // The dark, and the lantern's light around the hero in front.
@@ -34149,7 +34227,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '8675775088';
+const BUILDID = '9a98c915c4';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
