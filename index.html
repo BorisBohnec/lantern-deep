@@ -29788,6 +29788,8 @@ $('#hud').addEventListener('click', e => {
 // drawStart), beside them the chosen hero's abilities with the perks that improve each one. The other pages
 // (Unlocks, Relics, Patch notes) come from ui/camp.js.
 let cursesOpen = false;
+// The ability a perk improves; a path's own perks stay with their path.
+const campOn = p => (p.sub ? p.ab : perkOn(p));
 const heroPerks = k => PERKS.filter(p => p.cls === k && !p.off);
 // A perk's picture; its name and text are the tooltip.
 function perkPic(p) {
@@ -29816,7 +29818,7 @@ function heroKit(k) {
   const C = CLASSES[k],
     L = heroPerks(k),
     cur = flexOf(k),
-    of = id => perkCell(L.filter(p => p.ab === id)),
+    of = id => perkCell(L.filter(p => campOn(p) === id)),
     txt = id => {
       const A = baseAb(id);
       return `<b>${A.n}</b><span class="d">${liveD(A, A.d)}</span>`;
@@ -29837,7 +29839,7 @@ function heroKit(k) {
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
-<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !p.ab && !p.sub))}</div>
+<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
 <div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
@@ -34135,7 +34137,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '98b544f6f4';
+const BUILDID = '054faa5a34';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
