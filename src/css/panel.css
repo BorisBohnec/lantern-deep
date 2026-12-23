@@ -364,76 +364,26 @@
 .hr.off img {
   filter: grayscale(1) brightness(0.5);
 }
-/* Perks: on their ability, as gold dots on their stat, and the rest by name under the relics. */
+/* Perks: names only, big ones in gold. */
 #perks {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   padding-top: 10px;
   border-top: var(--u) solid var(--st2);
+  color: #cbbfc8;
 }
 #perks:empty {
   display: none;
 }
-.pcs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.hab .pcs {
-  grid-column: 2/4;
-  margin-top: 5px;
-}
-.pc {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+#perks .big {
   font-weight: 600;
   color: var(--hi);
 }
-.pc img {
-  width: 22px;
-  height: 22px;
+#perks span:hover {
+  color: #fff;
 }
-.pws {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px 12px;
-  color: #cbbfc8;
-}
-.pws b {
-  color: var(--hi);
-}
-.pips {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  width: max-content;
-  display: flex;
-  gap: 2px;
-  text-decoration: none;
-}
-.pips i {
-  width: 3px;
-  height: 3px;
-  background: #ffd166;
-}
-.hu-st b {
-  position: relative;
-}
-.hb .tr .pips {
-  left: 6px;
-  top: auto;
-  bottom: 4px;
-}
-.hb .tr .pips i {
-  position: static;
-  height: 4px;
-  width: 4px;
-  background: #ffe9b0;
-}
-/* fitPanel picks the first that fits; the odd ones are the same with less air, and the last one drops the
-   perks' pictures as well */
+/* fitPanel picks the first that fits; the odd ones are the same with less air */
 #hud:is([data-fit='2'], [data-fit='3']) {
   --rl: 33px;
 }
@@ -447,19 +397,8 @@
   gap: 6px;
 }
 #hud:is([data-fit='1'], [data-fit='3'], [data-fit='5'], [data-fit='6']) #perks {
-  gap: 4px;
+  gap: 0 12px;
   padding-top: 6px;
-}
-#hud[data-fit='6'] #perks {
-  flex-flow: row wrap;
-  gap: 0 10px;
-  line-height: 1.2;
-}
-#hud[data-fit='6'] #perks > span {
-  display: contents;
-}
-#hud[data-fit='6'] :is(#perks .pc img) {
-  display: none;
 }
 #hud[data-fit='6'] .hu-port {
   height: calc(var(--u) * 24);
@@ -568,10 +507,6 @@
 }
 
 @media (min-width: 1600px) and (min-height: 860px) {
-  .pips i {
-    width: 4px;
-    height: 4px;
-  }
 }
 
 /* touch layouts use their own bars */

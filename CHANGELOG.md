@@ -9,7 +9,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The **Berserker** roars himself into flames for Battle cry, and the **Beast tamer** points at the foe for Sic.
 - **Seven monsters are redrawn** with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.
 - The **golem's chest** is broken open, so you see the fire inside.
-- **Perks show where they work** in the hero panel. A perk for an ability sits right under that ability, every rank of a stat upgrade is a gold dot on that stat, and only the rest is listed by name. Hover over any of them for details.
+- **Perks are plain text** in the hero panel: just their names, big ones in gold, with a Roman numeral for the rank. Hover over one to read what it does.
+- **Abilities have a rank** too: every perk that improves an ability raises it, so Leap becomes Leap II. Hover over the ability to see which perks.
 
 ## Version 9.9: Dark Bargains
 
