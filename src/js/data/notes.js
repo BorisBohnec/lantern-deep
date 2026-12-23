@@ -3,6 +3,8 @@ const NOTES = [
     v: '10.0',
     t: 'Fresh Faces',
     l: [
+      '<b>New start screen</b>: it fills the window, and your heroes stand in the dungeon. Every ability has its picture, with the perks that improve it right beside it; hover over or tap one to read it. Point at an ability and your hero performs it.',
+      '<b>Every hero has an entrance</b>: the Knight walks up, the Rogue stays unseen until she is there, the Mage floats, the Berserker makes one giant leap, two undead carry the Necromancer and the Beast tamer rides in on a wolf. Heroes you have yet to free hang in cages.',
       '<b>All six heroes are redrawn</b>: longer legs, smaller heads and better eyes. Every move now has 6 frames, so they walk, breathe and fight more smoothly.',
       '<b>New moves</b>: the Knight parries, whipping foes aside with his shield in a wide arc, the Rogue stabs with both daggers and leaps into her critical hits, the Mage drops her staff, raises a great fireball in both hands and hurls it, or steps away in a burst of ice, and the Necromancer thrusts out his skull to bite.',
       'The <b>Berserker</b> bellows for Battle cry and glows blood red for Bloodlust, and the <b>Beast tamer</b> points at the foe for Sic.',
