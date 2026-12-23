@@ -207,13 +207,13 @@ function campFig(k, f, x, y, s, flip, dark) {
   campX.restore();
 }
 // Each hero comes to the front in its own way, playing its strip's enter frames (or walking, without them).
-// ms: one round of them, in: the whole way. The Berserker's round is one jump, on the ground in the first frame
-// and the last; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
+// ms: one round of them, in: the whole way. The Berserker's round is one big jump, on the ground in the first
+// frame and the last; nobody can see the Rogue until she is there; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
 const CAMP_WAY = {
     knight: { ms: 560, in: 1400 },
     rogue: { ms: 720, in: 1700 },
     pyro: { ms: 720, in: 1600 },
-    berserker: { ms: 480, in: 1440, hop: 24 },
+    berserker: { ms: 1400, in: 1400, hop: 52 },
     necro: { ms: 720, in: 2000 },
     tamer: { ms: 540, in: 1300 }
   },
@@ -254,6 +254,7 @@ function campMove(k, a, to, t, dt) {
   if (w.hop && air >= 1 && a.land !== i) {
     a.land = i;
     a.dust = { t, at: a.at };
+    a.shake = t;
   }
   if (a.at === 1) {
     a.t0 = 0;
@@ -269,12 +270,12 @@ const campAt = (g, i, q) => ({
   s: q === 1 ? g.big : g.u + (g.big - g.u) * q
 });
 function campDust(d, g, i, t) {
-  const k = (t - d.t) / 320;
+  const k = (t - d.t) / 520;
   if (k >= 1) return;
   const { x, y, s } = campAt(g, i, d.at);
   campX.fillStyle = `rgba(214,184,150,${0.55 * (1 - k)})`;
-  for (const [vx, vy, z] of [[-1, 0.3, 3], [-0.7, 0.7, 2], [1, 0.3, 3], [0.7, 0.7, 2], [-0.35, 0.2, 2], [0.4, 0.2, 2]])
-    campX.fillRect(Math.round(x + vx * (9 + 13 * k) * s), Math.round(y - vy * 9 * k * s), Math.round(z * s), Math.round(z * s));
+  for (const [vx, vy, z] of [[-1, 0.3, 4], [-0.8, 0.9, 3], [-1.3, 0.1, 3], [1, 0.3, 4], [0.8, 0.9, 3], [1.3, 0.1, 3], [-0.4, 0.5, 2], [0.45, 0.5, 2]])
+    campX.fillRect(Math.round(x + vx * (10 + 20 * (1 - (1 - k) * (1 - k))) * s), Math.round(y - vy * 14 * k * s), Math.round(z * s), Math.round(z * s));
 }
 // How far hero o is off the ground (art pixels), and what is under it. SEAT: a rider's hips above its feet.
 const SEAT = 12,
@@ -419,6 +420,10 @@ function drawStart(t) {
   if (campCv.parentNode.style.getPropertyValue('--head') !== top) campCv.parentNode.style.setProperty('--head', top);
   campX.imageSmoothingEnabled = false;
   campX.globalCompositeOperation = 'source-over';
+  // The floor shakes as the Berserker lands.
+  const b = campAct.berserker,
+    sh = b && b.shake ? 1 - (t - b.shake) / 260 : 0;
+  campCv.style.transform = sh > 0 ? `translateY(${Math.round(Math.sin(t / 16) * 5 * sh)}px)` : '';
   campX.drawImage(campBg, 0, 0);
   for (const [n, fx, y] of [
     ['skull', 0.07, g.wall + 40 * u],
@@ -438,11 +443,16 @@ function drawStart(t) {
   });
   fig.sort((a, b) => a.y - b.y);
   const put = o => {
-    campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42);
+    // The Rogue: a glimmer on her way, there at once when she steps into the light.
+    if (o.k === 'rogue' && o.go) o.a.seen = t;
+    const al = o.k === 'rogue' && o.a.seen ? 0.2 + 0.8 * clamp((t - o.a.seen) / 380, 0, 1) : 1;
+    campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42 * al * al);
     if (o.a.dust) campDust(o.a.dust, g, o.i, t);
     const up = campRide(o, g, t) || o.a.up || 0;
     if (o.k === 'necro' && o.go) campLitter(o, up);
+    campX.globalAlpha = al;
     campFig(o.k, o.f, o.x, o.y + o.s - Math.round(up * o.s), o.s, o.flip);
+    campX.globalAlpha = 1;
   };
   for (const o of fig) if (o.q < 0.5) put(o);
   // The dark, and the lantern's light around the hero in front.
