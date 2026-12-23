@@ -3059,6 +3059,700 @@ h1.ldtitle {
   font-style: normal;
   color: #ff6b8a;
 }
+
+/* ==== css/start.css ==== */
+/* ---------- start screen (ui/start.js) ---------- */
+#modal[data-k='camp'] {
+  padding: 0;
+  background: var(--deep);
+}
+#modal[data-k='camp'] > .card {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--deep);
+  box-shadow: none;
+}
+.st-nav {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 32px;
+  padding: 0 28px;
+  border: 0;
+  background: var(--deep);
+}
+.st-nav h1 {
+  display: block;
+  margin: 0;
+  font-size: 34px;
+  white-space: nowrap;
+}
+.st-tabs,
+.st-more {
+  display: flex;
+  gap: 4px;
+}
+.st-more {
+  margin-left: auto;
+}
+.st-nav button {
+  min-height: 64px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--mute);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.st-nav button:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
+}
+.st-tabs button[aria-selected='true'] {
+  color: var(--hi);
+  box-shadow: inset 0 -3px 0 var(--lit);
+}
+#card :is(.st-nav, .st-kit, .st-bar, .st-stage, .st-news) :focus-visible {
+  outline: 2px solid #fff0d0;
+  outline-offset: -2px;
+}
+.st-news {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 28px;
+  background: #2b1d2a;
+}
+.st-news .tx {
+  flex: 1;
+}
+.st-news h2 {
+  margin: 0;
+  font: 700 22px/1.2 Rubik, sans-serif;
+}
+.st-news p {
+  margin: 2px 0 0;
+  max-width: 90ch;
+}
+.st-news .unl {
+  color: #bdf3dc;
+}
+.st-sum {
+  display: flex;
+  gap: 20px;
+}
+.st-sum span {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  color: var(--mute);
+}
+.st-sum b {
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.st-news .x {
+  border-color: transparent;
+  padding: 0 12px;
+}
+.st-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.st-main.heroes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(520px, 44%);
+  overflow: hidden;
+}
+.st-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 28px 40px;
+}
+
+/* the heroes in the dungeon */
+.st-stage {
+  position: relative;
+  overflow: hidden;
+}
+.st-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.st-spot {
+  position: absolute;
+  top: 0;
+  left: calc(100% / var(--n) * var(--i));
+  width: calc(100% / var(--n));
+  height: 52%;
+}
+.st-stage .st-hero {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--head, 80px) - 66px) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #e6d8d6;
+  opacity: 1;
+  font-weight: 500;
+  text-shadow:
+    0 1px 0 #0a0610,
+    0 0 6px #0a0610;
+}
+.st-stage .st-hero:hover:not(:disabled) {
+  background: linear-gradient(rgba(255, 180, 90, 0), rgba(255, 180, 90, 0.2));
+  color: #fff;
+}
+#card .st-stage .st-hero:focus-visible {
+  outline: 0;
+}
+.st-hero:focus-visible .n {
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+.st-hero.sel .n {
+  color: var(--lit);
+}
+.st-hero:disabled .n {
+  color: #9b8c9b;
+}
+.st-stage .gem img {
+  width: 33px;
+}
+.st-goal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  color: #e0d0cc;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* the chosen hero */
+.st-kit {
+  --pw: 156px;
+  overflow: auto;
+  padding: 18px 28px 20px;
+  background: var(--st0);
+}
+.st-kit img {
+  display: block;
+  image-rendering: pixelated;
+}
+.st-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.st-top h2 {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1;
+}
+.st-role {
+  color: var(--mute);
+}
+.st-won {
+  color: #7fe0b8;
+}
+.st-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0 10px;
+}
+.st-stats span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-stats img {
+  width: 22px;
+  height: 22px;
+}
+.st-stats b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.st-hd,
+.st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pw);
+  gap: 14px;
+}
+.st-kit .st-hd h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.st-row {
+  align-items: center;
+}
+.st-ab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.st-ab .pic {
+  --fr: var(--st3);
+  position: relative;
+  flex: none;
+  padding: 4px;
+  margin: 2px;
+  background: var(--st1);
+  box-shadow:
+    0 -2px 0 0 var(--fr),
+    0 2px 0 0 var(--fr),
+    -2px 0 0 0 var(--fr),
+    2px 0 0 0 var(--fr);
+}
+.st-ab .pic img {
+  width: 44px;
+  height: 44px;
+}
+.st-ab kbd {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--lit);
+  color: #1b1320;
+  font: 700 13px/18px Rubik, sans-serif;
+}
+.st-ab .tx {
+  display: block;
+}
+.st-ab b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.st-ab .d {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #cbbfc8;
+}
+.st-row .lockby {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #ffd166;
+}
+/* the three choices for E */
+.st-row.pick {
+  margin: 0 -12px;
+  padding: 8px 12px;
+}
+.st-row.pick + .st-row.pick {
+  box-shadow: inset 0 1px 0 var(--st2);
+}
+.st-row.pick:not(.locked):hover {
+  background: var(--st1);
+}
+.st-kit .st-ab:hover:not(:disabled) {
+  background: none;
+}
+.st-row.pick.sel {
+  background: #38261f;
+  box-shadow: inset 3px 0 0 var(--lit);
+}
+.st-row.sel .pic,
+.st-row[data-show]:not(.pick) .pic {
+  --fr: var(--lit);
+}
+.st-kit .st-ab:disabled {
+  opacity: 1;
+}
+.st-row.locked :is(.pic img, .st-perks) {
+  filter: grayscale(1) brightness(0.55);
+}
+.st-row.locked b {
+  color: #a898a8;
+}
+/* perks: the same dark plates as in the hero panel, a big perk has a gold edge */
+.st-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-perk {
+  padding: 2px;
+  background: var(--st2);
+  box-shadow: 0 2px 0 0 transparent;
+}
+.st-perk.big {
+  box-shadow: 0 2px 0 0 #d49a2c;
+}
+.st-perk:hover {
+  background: #5a4366;
+}
+.st-perk img {
+  width: 44px;
+  height: 44px;
+}
+.st-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.st-path,
+.st-path > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-path b {
+  font-weight: 600;
+}
+.st-path img {
+  width: 33px;
+  height: 33px;
+}
+
+/* the bar at the bottom: record, heat, Arena, Descend */
+.st-bar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 28px;
+  background: var(--deep);
+}
+.st-rec {
+  margin-right: auto;
+  color: var(--mute);
+}
+.st-bar button {
+  min-height: 52px;
+  border-radius: 0;
+}
+.st-bar .go {
+  padding: 0 34px;
+  border: 0;
+  background: var(--lit);
+  color: #1b1320;
+  font: 700 20px Rubik, sans-serif;
+}
+.st-bar .go:hover:not(:disabled) {
+  background: #ffcb88;
+}
+.st-second {
+  padding: 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--st2);
+  font-weight: 600;
+}
+.st-heat {
+  position: relative;
+  display: flex;
+  background: var(--st2);
+}
+.st-heat button {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 20px;
+}
+.st-heat .v {
+  width: auto;
+  padding: 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #8a6f97;
+  text-underline-offset: 4px;
+}
+.st-curses {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(420px, calc(100vw - 24px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 14px 18px;
+  background: #2b1d2a;
+  box-shadow: 0 12px 40px #000;
+  font-size: 14px;
+}
+.st-curses ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.st-curses li {
+  padding: 6px 0;
+  color: var(--mute);
+}
+.st-curses li b {
+  display: block;
+  font-weight: 600;
+}
+.st-curses li.on b {
+  color: var(--lit);
+}
+.st-curses li.locked {
+  opacity: 0.55;
+}
+
+/* big screens */
+@media (min-width: 1700px) and (min-height: 940px) {
+  .st-kit {
+    --pw: 236px;
+    padding: 28px 40px;
+  }
+  .st-top h2 {
+    font-size: 60px;
+  }
+  .st-kit,
+  .st-stage {
+    font-size: 18px;
+  }
+  .st-ab b {
+    font-size: 20px;
+  }
+  .st-ab .d,
+  .st-row .lockby,
+  .st-paths {
+    font-size: 16px;
+  }
+  .st-ab .pic img,
+  .st-perk img {
+    width: 66px;
+    height: 66px;
+  }
+  .st-path .st-perk img {
+    width: 44px;
+    height: 44px;
+  }
+  .st-perk.big {
+    box-shadow: 0 3px 0 0 #d49a2c;
+  }
+}
+/* low windows */
+@media (max-height: 800px) {
+  .st-nav button {
+    min-height: 50px;
+  }
+  .st-kit {
+    padding-top: 12px;
+  }
+  .st-top h2 {
+    font-size: 34px;
+  }
+  .st-stats {
+    margin: 6px 0 4px;
+  }
+  .st-kit .st-ab .d,
+  .st-row .lockby {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .st-kit .st-hd h3 {
+    margin: 8px 0 4px;
+  }
+  .st-row.pick {
+    padding-block: 5px;
+  }
+  .st-paths {
+    margin-top: 6px;
+  }
+  .st-bar {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 1240px) {
+  .st-stage .st-hero {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+/* narrow: the scene on top, the hero under it, one scroll */
+@media (max-width: 980px) {
+  .st-nav {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding: 6px 14px 0;
+  }
+  .st-nav h1 {
+    font-size: 26px;
+  }
+  .st-nav button {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .st-tabs {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    margin: 0 -10px;
+  }
+  .st-main.heroes {
+    display: block;
+    overflow: auto;
+  }
+  .st-stage {
+    height: min(340px, 42vh);
+  }
+  .st-kit {
+    overflow: visible;
+    padding: 16px 14px 20px;
+  }
+  .st-news {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 14px;
+  }
+  .st-news .tx {
+    flex-basis: 70%;
+  }
+  .st-bar {
+    padding: 10px 14px;
+  }
+  .st-rec {
+    display: none;
+  }
+  .st-bar .go {
+    flex: 1;
+    padding: 0 12px;
+  }
+  .st-page {
+    padding: 16px 14px 30px;
+  }
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .st-stage .st-hero {
+    padding-top: calc(var(--head, 40px) - 26px);
+  }
+  /* six names do not fit; the chosen one is right below */
+  .st-hero .n {
+    font-size: 0;
+  }
+  .st-stage .gem img {
+    width: 22px;
+  }
+  .st-goal {
+    bottom: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .st-hd,
+  .st-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .st-hd h3 + h3 {
+    display: none;
+  }
+  .st-row[data-show] .st-perks {
+    padding-left: 70px;
+  }
+  .st-perks:empty {
+    display: none;
+  }
+  .st-row.pick {
+    margin: 0 -14px;
+    padding: 10px 14px;
+  }
+  .st-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .st-bar .as {
+    display: none;
+  }
+  .st-second {
+    padding: 0 14px;
+  }
+}
+/* a phone on its side */
+@media (min-width: 601px) and (max-height: 520px) {
+  .st-nav {
+    flex-wrap: nowrap;
+    padding-top: 0;
+  }
+  .st-tabs {
+    order: 0;
+    flex-basis: auto;
+    margin: 0;
+  }
+  .st-nav h1 {
+    font-size: 20px;
+  }
+  .st-main.heroes {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    overflow: hidden;
+  }
+  .st-stage {
+    height: auto;
+  }
+  .st-kit {
+    overflow: auto;
+  }
+  .st-goal {
+    display: none;
+  }
+  .st-bar {
+    padding-block: 6px;
+  }
+  .st-bar button {
+    min-height: 42px;
+  }
+}
+@media (min-width: 1200px) and (min-height: 980px) and (max-width: 1699px) {
+  .st-row[data-show] .pic img {
+    width: 66px;
+    height: 66px;
+  }
+  .st-ab b {
+    font-size: 18px;
+  }
+  .st-ab .d {
+    font-size: 15px;
+  }
+}
 </style>
 </head>
 <body>
@@ -26900,6 +27594,7 @@ function fixNums(root) {
 function openModal(kind, html) {
   if (!modal) snd('open', null, null, { now: 1 });
   modal = kind;
+  $('#modal').dataset.k = kind;
   card.innerHTML = html;
   fixNums(card);
   $('#modal').hidden = false;
@@ -28545,13 +29240,24 @@ function applyDevCode() {
 }
 function openCamp() {
   abandonArm = false;
+  // Coming home, the chosen hero walks up from the wall.
+  if (modal !== 'settings' && !(RUN && RUN.active)) campAct[META.cls] = null;
   openModal('camp', campHTML());
+  startScene();
+  const b = card.querySelector('.st-hero.sel') || card.querySelector('[data-tab][aria-selected="true"]');
+  if (b) b.focus({ preventScroll: true });
 }
 function renderCamp() {
-  const st = card.scrollTop;
+  // The same button keeps the focus and every part its scroll place after a redraw.
+  const at = ['.st-main', '.st-kit'].map(q => [q, ($(q) || {}).scrollTop || 0]),
+    f = document.activeElement,
+    d = f && card.contains(f) ? Object.entries(f.dataset)[0] : null;
   card.innerHTML = campHTML();
   fixNums(card);
-  card.scrollTop = st;
+  startScene();
+  for (const [q, y] of at) if ($(q)) $(q).scrollTop = y;
+  const b = d && [...card.querySelectorAll(`button[data-${d[0]}]`)].find(q => q.dataset[d[0]] === d[1] && !q.disabled);
+  if (b) b.focus({ preventScroll: true });
 }
 // A gem per hero, in its colour, lit once the hero is free (8.0).
 const GEMC = {
@@ -28606,113 +29312,26 @@ function gemImg(k, lit) {
   );
   return (gemCache[key] = cv.toDataURL());
 }
-function gemsHTML() {
-  const S = campSummary,
-    ks = Object.keys(CLASSES),
-    free = ks.filter(k => META.unlocked[k]).length,
-    arrive = S && S.gem && !S.gemDone ? S.gem : null;
-  if (S && S.gem) S.gemDone = 1;
-  return `<div class="brand"><h1 class="ldtitle">Lantern Deep</h1><div class="gems" role="list" aria-label="Heroes freed">${ks
-    .map(k => {
-      const on = !!META.unlocked[k];
-      return `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" role="listitem" title="${CLASSES[k].n}: ${on ? 'free' : "caged in the Hollow King's throne room"}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt="${CLASSES[k].n}${on ? '' : ', caged'}"></span>`;
-    })
-    .join(
-      ''
-    )}</div><p class="gemline mute small">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King's cages to face Satan (${free} of ${ks.length}).`}</p></div>`;
-}
-function campHTML() {
-  const S = campSummary,
-    active = RUN && RUN.active,
-    st = META.stats;
-  const head =
-    gemsHTML() +
-    (S
-      ? `<h2>${S.title}</h2><p class="mute">${S.line}</p>${S.unl && S.unl.length ? `<div class="newunl"><b>New unlocks:</b> ${S.unl.join(', ')}</div>` : ''}<div class="sum">${S.items.map(([k, v]) => `<div><span class="mute">${k}</span><b class="px">${v}</b></div>`).join('')}</div>${S.rp ? '<div class="foot"><button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button></div>' : ''}`
-      : `<h2>Camp</h2><p class="mute">${active ? 'Your run is waiting. Changes here apply from your next run.' : 'Choose a hero and descend.'}</p>${META.tutDone ? '' : '<div class="tutcall"><span>New to Lantern Deep? A short practice floor shows every trick.</span><button type="button" class="go" data-tutmap>Play the tutorial</button></div>'}`);
-  const tabs = [
-    ['heroes', 'Heroes'],
-    ['unlocks', 'Unlocks'],
-    ['relics', 'Relics'],
-    ['notes', 'Patch notes']
-  ];
-  let body = '';
-  if (campTab === 'heroes') {
-    const cls = Object.entries(CLASSES)
-      .map(([k, c]) => {
-        const un = !!META.unlocked[k],
-          sel = META.cls === k,
-          s = [`${c.hp} health`, `${c.atk} attack`];
-        if (c.def) s.push(`${c.def} defense`);
-        if (c.sp) s.push(`${c.sp} spell power`);
-        if (c.crit >= 0.1) s.push(`${Math.round(c.crit * 100)}% critical`);
-        if (c.dodge >= 0.1) s.push(`${Math.round(c.dodge * 100)}% dodge`);
-        const best =
-          (META.wonWith[k]
-            ? `<span class="tag">Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}</span>`
-            : '') +
-          (META.bestWave && META.bestWave[k]
-            ? `<span class="tag">Arena wave ${META.bestWave[k]}</span>`
-            : '');
-        if (!un)
-          return `<button type="button" class="cls locked caged" data-cls="${k}" disabled><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="s mute">Caged in the Hollow King's throne room.</span></button>`;
-        return `<button type="button" class="cls${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"><img src="${icon(k)}" alt=""><span class="t">${c.n}</span><span class="tier">${ROLE[k] || ''}</span><span class="s mute">${s.join(' · ')}</span><span class="s">${baseAb(c.sig).n} + ${c.flex.map(id => baseAb(id).n).join(' / ')}</span>${best}</button>`;
+// The pages behind the top buttons; the first one, Heroes, is in ui/start.js.
+function relicsHTML() {
+  const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
+    nrm = RELICS.filter(r => !r.cursed).length;
+  const tierList = t =>
+    RELICS.filter(r => r.tier === t)
+      .map(r => {
+        const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
+          f = featFor('relic:' + r.id);
+        return `<div class="rc t-${t}${un ? '' : ' locked'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
       })
       .join('');
-    const hm = META.heatMax || 0,
-      hv = Math.min(META.heat || 0, hm);
-    const cur = hm
-      ? `<h3>Heat</h3><div class="heatline"><button type="button" class="hb" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">-</button><b>Heat ${hv}</b><button type="button" class="hb" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button><span class="mute">${hv ? `${hv} curse${hv > 1 ? 's' : ''} active.` : 'No curses.'} ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every heat level is open.'}</span></div><div class="curses">${CURSES.map(
-          (c, i) => {
-            const on = i < hv,
-              lock = i >= hm;
-            return `<div class="cur${on ? ' on' : ''}${lock ? ' locked' : ''}"><b>${i + 1}. ${c.n}</b><span class="mute">${c.d}</span><span class="h">${lock ? 'Locked' : on ? 'Active' : 'Off at this heat'}</span></div>`;
-          }
-        ).join('')}</div>`
-      : `<h3>Heat</h3><p class="mute small">Win a run to open heat 1. Each heat level adds one more curse on top of the ones before it.</p>`;
-    body = `<div class="classes">${cls}</div>${loadoutHTML()}${cur}`;
-  } else if (campTab === 'relics') {
-    const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
-      nrm = RELICS.filter(r => !r.cursed).length;
-    const tierList = t =>
-      RELICS.filter(r => r.tier === t)
-        .map(r => {
-          const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
-            f = featFor('relic:' + r.id);
-          return `<div class="rc t-${t}${un ? '' : ' locked'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${(r.max || 1) > 1 ? `Up to ${r.max} copies` : 'One copy'}</span><span class="mute">${r.d}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}</span>`}</div>`;
-        })
-        .join('');
-    body = `<p class="mute small">${open} of ${nrm} relics can drop; feats unlock the rest. Commons stack to a cap, rares to 2, legendaries are one of a kind. An empty tier pays gold.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold by the hooded peddler. Strong, with a drawback; each one makes Hell's lords stronger.</p><div class="codex">${RELICS.filter(
-      r => r.cursed
+  return `<p class="mute small">${open} of ${nrm} relics can drop; feats unlock the rest. Commons stack to a cap, rares to 2, legendaries are one of a kind. An empty tier pays gold.</p><h3 class="t-l" style="color:var(--tc)">Legendary</h3><div class="codex">${tierList('l')}</div><h3 class="t-r" style="color:var(--tc);margin-top:16px">Rare</h3><div class="codex">${tierList('r')}</div><h3 style="margin-top:16px">Common</h3><div class="codex">${tierList('c')}</div><h3 style="margin-top:16px">Cursed relics</h3><p class="mute small">Sold by the hooded peddler. Strong, with a drawback; each one makes Hell's lords stronger.</p><div class="codex">${RELICS.filter(
+    r => r.cursed
+  )
+    .map(
+      r =>
+        `<div class="rc"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d.replace(/^Cursed\. /, '')}</span></div>`
     )
-      .map(
-        r =>
-          `<div class="rc"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="mute">${r.d.replace(/^Cursed\. /, '')}</span></div>`
-      )
-      .join('')}</div>`;
-  } else if (campTab === 'notes') {
-    body = `<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes first.</p>${notesHTML(true)}`;
-  } else {
-    body = unlocksHTML();
-  }
-  const foot = active
-    ? `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button><button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `<button type="button" class="ghost" data-settings>Settings</button><button type="button" class="ghost" data-tutmap>Tutorial</button>${modeOpen('arena') ? '<button type="button" class="ghost" data-arena>Arena</button>' : '<button type="button" class="ghost" disabled title="Defeat the Hollow King to unlock">Arena: defeat the Hollow King</button>'}<button type="button" class="go" data-go>Descend as ${CLASSES[META.cls].n}${META.heat ? `, heat ${META.heat}` : ''}</button>`;
-  return `${head}<div class="bank"><span class="mute">${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `deepest circle of Hell ${META.bestCircle}`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}.</span></div><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div>${body}<div class="foot">${foot}</div>`;
-}
-function loadoutHTML() {
-  const k = META.cls,
-    C = CLASSES[k];
-  if (!C || !META.unlocked[k]) return '';
-  const cur = flexOf(k);
-  return `<div class="herodet"><h3>${C.n}</h3><p class="psvline" title="${attr(C.pasx || '')}">${C.pas}</p><p class="mute small">Q is always yours. Pick your E before you descend${RUN && RUN.active ? ' (from your next run)' : ''}.</p><div class="loadout"><div class="lo sig" title="${attr(fullD(baseAb(C.sig)))}"><span class="lk">Q, signature</span><b>${baseAb(C.sig).n}</b><span class="mute">${liveD(baseAb(C.sig), baseAb(C.sig).d)}</span>${SUBS[k] ? `<span class="small" style="color:#ffd166">On the stairs to floor 5 it becomes one of two paths: ${SUBS[k].map(q => `${q.n} (${q.tag.toLowerCase()})`).join(' or ')}.</span>` : ''}</div>${C.flex
-    .map((id, q) => {
-      const un = q === 0 || (META.abUn || []).indexOf(id) >= 0,
-        sel = cur === id,
-        f = featFor('ab:' + id);
-      return `<button type="button" class="lo${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-flex="${id}" title="${attr(fullD(baseAb(id)))}" aria-pressed="${sel}" ${un ? '' : 'disabled'}><span class="lk">E${sel ? ', equipped' : ''}</span><b>${baseAb(id).n}</b><span class="mute">${liveD(baseAb(id), baseAb(id).d)}</span>${un ? '' : `<span class="tag lockby">Unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</button>`;
-    })
-    .join('')}</div></div>`;
+    .join('')}</div>`;
 }
 function chooseFlex(id) {
   const k = META.cls,
@@ -28724,6 +29343,7 @@ function chooseFlex(id) {
   META.load = META.load || {};
   META.load[k] = id;
   saveMeta();
+  startShow(id);
   renderCamp();
 }
 function chooseClass(k) {
@@ -28755,7 +29375,7 @@ function unlockArt(u) {
   const [k, id] = String(u || '').split(':');
   if (k === 'ab') {
     const c = Object.keys(CLASSES).find(c => CLASSES[c].flex.indexOf(id) >= 0);
-    return { img: c && icon(c), n: baseAb(id).n, s: c ? CLASSES[c].n : 'Ability' };
+    return { img: icon('ab:' + id), n: baseAb(id).n, s: c ? CLASSES[c].n : 'Ability' };
   }
   if (k === 'relic' && RL[id]) return { img: icon(RL[id].ic), n: RL[id].n, s: 'Relic' };
   if (k === 'mode') return { g: '⚔', n: 'The Arena', s: 'Mode' };
@@ -28838,12 +29458,17 @@ card.addEventListener('click', e => {
   else if ('altar' in ds) acceptAltar();
   else if ('tab' in ds) {
     campTab = ds.tab;
-    card.innerHTML = campHTML();
-    fixNums(card);
-    card.scrollTop = 0;
+    renderCamp();
+    $('.st-main').scrollTop = 0;
   } else if ('cls' in ds) chooseClass(ds.cls);
   else if ('flex' in ds) chooseFlex(ds.flex);
-  else if ('heat' in ds) {
+  else if ('curses' in ds) {
+    cursesOpen = !cursesOpen;
+    renderCamp();
+  } else if ('sumx' in ds) {
+    campSummary = null;
+    renderCamp();
+  } else if ('heat' in ds) {
     META.heat = clamp((META.heat || 0) + +ds.heat, 0, META.heatMax || 0);
     saveMeta();
     renderCamp();
@@ -29112,30 +29737,524 @@ $('#hud').addEventListener('click', e => {
   // Space must wait a turn afterwards, not press the button again.
   b.blur();
 });
-// Tooltips: beside the thing under the mouse, never over the panel's own buttons.
+// Tooltips: beside the thing under the mouse, never over the panel's own buttons. The start screen has them
+// too, there also by keyboard and by tapping.
 {
   const box = $('#ltip');
   let on = null;
   const hide = () => {
-    if (on) box.hidden = true;
-    on = null;
-  };
+      if (on) box.hidden = true;
+      on = null;
+    },
+    show = (el, beside) => {
+      on = el;
+      box.innerHTML = `<b>${attr(el.dataset.n)}</b>${el.dataset.t ? `<span>${attr(el.dataset.t)}</span>` : ''}`;
+      box.hidden = false;
+      const r = el.getBoundingClientRect(),
+        w = box.offsetWidth,
+        h = box.offsetHeight;
+      box.style.left = clamp(beside ? $('#hud').getBoundingClientRect().left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
+      box.style.top = clamp(beside ? r.top : r.top - h - 10 > 6 ? r.top - h - 10 : r.bottom + 10, 6, innerHeight - h - 6) + 'px';
+    };
   $('#hud').addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
     const el = e.target.closest('[data-n]');
     if (!el) return hide();
-    on = el;
-    box.innerHTML = `<b>${attr(el.dataset.n)}</b>${el.dataset.t ? `<span>${attr(el.dataset.t)}</span>` : ''}`;
-    box.hidden = false;
-    const r = el.getBoundingClientRect(),
-      w = box.offsetWidth,
-      h = box.offsetHeight,
-      side = $('#hud').getBoundingClientRect().left > 200;
-    box.style.left = clamp(side ? $('#hud').getBoundingClientRect().left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
-    box.style.top = clamp(side ? r.top : r.top - h - 10 > 6 ? r.top - h - 10 : r.bottom + 10, 6, innerHeight - h - 6) + 'px';
+    show(el, $('#hud').getBoundingClientRect().left > 200);
   });
   $('#hud').addEventListener('pointerleave', hide);
-  document.addEventListener('keydown', hide);
+  for (const ev of ['pointerover', 'focusin'])
+    card.addEventListener(ev, e => {
+      const el = e.target.closest('[data-n]');
+      if (el) show(el);
+      else if (ev === 'pointerover') hide();
+    });
+  card.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+  card.addEventListener('focusout', hide);
+  card.addEventListener('scroll', hide, true);
+  // The thing it was about is gone.
+  card.addEventListener('click', () => on && !on.isConnected && hide());
+  document.addEventListener('keydown', e => e.key !== 'Tab' && hide());
+}
+
+// ==== js/ui/start.js ====
+/* ---------- start screen ---------- */
+// The whole window while modal is 'camp': the heroes stand in the dungeon (one canvas, startScene and
+// drawStart), beside them the chosen hero's abilities with the perks that improve each one. The other pages
+// (Unlocks, Relics, Patch notes) come from ui/camp.js.
+let cursesOpen = false;
+// The ability a perk improves; a path's own perks stay with their path.
+const campOn = p => (p.sub ? p.ab : p.ab || PERK_AB[p.id]);
+const heroPerks = k => PERKS.filter(p => p.cls === k && !p.off);
+// A perk's picture; its name and text are the tooltip.
+function perkPic(p) {
+  const s = p.sub && p.ab ? `${subInfo(p.sub).n} only. ` : '',
+    n = p.max > 1 ? ` Up to ${p.max} times.` : '';
+  return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${s}${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
+}
+const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
+const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
+function heroTop(k) {
+  const C = CLASSES[k],
+    st = [
+      ['heart', C.hp, 'Health'],
+      ['ab:s_atk', C.atk, 'Attack'],
+      ['ab:s_def', C.def, 'Defense']
+    ];
+  if (C.sp) st.push(['ab:s_spell', C.sp, 'Spell power']);
+  st.push(['ab:s_crit', pct(C.crit), 'Critical chance'], ['ab:s_dodge', pct(C.dodge), 'Dodge chance']);
+  const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
+    wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
+  return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won">${won}</span>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
+<div class="st-stats">${st.map(([ic, v, n]) => `<span ${tip(n)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
+}
+// Q, the hero's passive and the three choices for E, each with its own perks on the right.
+function heroKit(k) {
+  const C = CLASSES[k],
+    L = heroPerks(k),
+    cur = flexOf(k),
+    of = id => perkCell(L.filter(p => campOn(p) === id)),
+    txt = id => {
+      const A = baseAb(id);
+      return `<b>${A.n}</b><span class="d">${liveD(A, A.d)}</span>`;
+    };
+  const paths = (SUBS[k] || [])
+    .map(
+      q =>
+        `<div class="st-path"><span ${tip(q.n, `${q.tag}. ${q.d}${q.x ? ' ' + q.x : ''}`)} tabindex="0"><img src="${abPic(C.sig, q.id)}" alt=""><b>${q.n}</b></span>${perkCell(L.filter(p => p.sub === q.id && !p.ab))}</div>`
+    )
+    .join('');
+  const flex = C.flex
+    .map((id, i) => {
+      const un = i === 0 || (META.abUn || []).indexOf(id) >= 0,
+        sel = cur === id,
+        f = featFor('ab:' + id);
+      return `<div class="st-row pick${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-show="${id}"><button type="button" class="st-ab" data-flex="${id}" aria-pressed="${sel}"${un ? '' : ' disabled'}><span class="pic"><img src="${icon('ab:' + id)}" alt="">${sel ? '<kbd>E</kbd>' : ''}</span><span class="tx">${txt(id)}${un ? '' : `<span class="lockby">To unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</span></button>${of(id)}</div>`;
+    })
+    .join('');
+  return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
+<div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
+<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
+<div class="st-hd"><h3>Always yours</h3></div>
+<div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx">${txt(C.sig)}</span></div>${of(C.sig)}</div>
+${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
+<div class="st-hd"><h3>Pick one${RUN && RUN.active ? ' for your next run' : ''}</h3></div>${flex}</section>`;
+}
+function heroesHTML() {
+  const S = campSummary,
+    ks = Object.keys(CLASSES),
+    free = ks.filter(k => META.unlocked[k]).length,
+    arrive = S && S.gem && !S.gemDone ? S.gem : null;
+  if (S && S.gem) S.gemDone = 1;
+  // One spot per hero along the wall, with its gem: lit once the hero is free (8.0).
+  const spots = ks
+    .map((k, i) => {
+      const on = !!META.unlocked[k],
+        sel = META.cls === k,
+        gem = `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt=""></span>`;
+      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, 'Beat the Hollow King and free this hero from his throne room.')}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
+    })
+    .join('');
+  return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
+}
+// How the last run went, or an invitation to the tutorial.
+function startNews() {
+  const S = campSummary;
+  if (S)
+    return `<div class="st-news"><div class="tx"><h2>${S.title}</h2><p>${S.line}</p>${S.unl && S.unl.length ? `<p class="unl"><b>New unlocks:</b> ${S.unl.join(', ')}</p>` : ''}</div><div class="st-sum">${S.items.map(([k, v]) => `<span><b>${v}</b>${k}</span>`).join('')}</div>${S.rp ? '<button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button>' : ''}<button type="button" class="ghost x" data-sumx aria-label="Close the summary">&#10005;</button></div>`;
+  if (!META.tutDone && !(RUN && RUN.active))
+    return '<div class="st-news"><div class="tx"><p>New to Lantern Deep? A short practice floor shows every trick.</p></div><button type="button" class="st-second" data-tutmap>Play the tutorial</button></div>';
+  return '';
+}
+function heatHTML() {
+  const hm = META.heatMax || 0,
+    hv = Math.min(META.heat || 0, hm);
+  if (!hm) return '';
+  const list = CURSES.map((c, i) => {
+    const on = i < hv,
+      lock = i >= hm;
+    return `<li class="${on ? 'on' : ''}${lock ? ' locked' : ''}"><b>${i + 1}. ${c.n}</b><span>${c.d}</span></li>`;
+  }).join('');
+  return `<div class="st-heat"><button type="button" data-heat="-1" ${hv <= 0 ? 'disabled' : ''} aria-label="Lower heat">&minus;</button><button type="button" class="v" data-curses aria-expanded="${cursesOpen}">Heat ${hv}</button><button type="button" data-heat="1" ${hv >= hm ? 'disabled' : ''} aria-label="Raise heat">+</button>${cursesOpen ? `<div class="st-curses"><p>Each heat level adds one more curse. ${hm < 10 ? `Win at heat ${hm} to open heat ${hm + 1}.` : 'Every level is open.'}</p><ol>${list}</ol></div>` : ''}</div>`;
+}
+function campHTML() {
+  const active = RUN && RUN.active,
+    st = META.stats,
+    tabs = [
+      ['heroes', 'Heroes'],
+      ['unlocks', 'Unlocks'],
+      ['relics', 'Relics'],
+      ['notes', 'Patch notes']
+    ];
+  const page =
+    campTab === 'heroes'
+      ? heroesHTML()
+      : `<div class="st-page">${
+          campTab === 'relics'
+            ? relicsHTML()
+            : campTab === 'notes'
+              ? `<p class="mute small">Lantern Deep version ${GAMEVER}. Newest changes first.</p>${notesHTML(true)}`
+              : unlocksHTML()
+        }</div>`;
+  const rec = `${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `circle ${META.bestCircle} of Hell`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}`;
+  const acts = active
+    ? `<button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
+    : `${heatHTML()}${modeOpen('arena') ? '<button type="button" class="st-second" data-arena>Arena</button>' : `<span ${tip('The Arena', 'Beat the Hollow King to open it.')}><button type="button" class="st-second" disabled>Arena</button></span>`}<button type="button" class="go" data-go>Descend<span class="as"> as ${CLASSES[META.cls].n}</span></button>`;
+  return `<header class="st-nav"><h1>Lantern Deep</h1><div class="st-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div><div class="st-more"><button type="button" data-tutmap>Tutorial</button><button type="button" data-settings>Settings</button></div></header>
+${startNews()}<div class="st-main ${campTab}">${page}</div>
+<footer class="st-bar"><span class="st-rec">${rec}</span>${acts}</footer>`;
+}
+
+/* The scene: a wall, a floor and the six heroes. The chosen one walks to the front, into the lantern's light,
+   and shows an ability while you point at it. Caged heroes hang in their cages. Everything is drawn with the
+   game's own pictures (HART, PROPS, wallTex, floorTex), so new art shows up here by itself. */
+const campCv = document.createElement('canvas'),
+  campX = campCv.getContext('2d'),
+  campBg = document.createElement('canvas'),
+  campAct = {}; // per hero: at = 0 at the wall, 1 in front; t0 = when it set off; show = the move being shown
+campCv.setAttribute('aria-hidden', 'true');
+let campT = 0,
+  campKey = '',
+  campIn = 0;
+const campOf = k => campAct[k] || (campAct[k] = { at: META.cls === k && RUN && RUN.active ? 1 : 0, show: null });
+// Puts the canvas into the page campHTML just made.
+function startScene() {
+  const box = card.querySelector('.st-stage');
+  if (!box) return;
+  box.prepend(campCv);
+  drawStart(performance.now());
+}
+// The chosen hero does one of its moves.
+function startShow(id) {
+  const A = HART[META.cls],
+    a = campOf(META.cls);
+  if (reduced || a.at < 1 || !A || !A.anims[id] || (a.show && a.show.id === id)) return;
+  a.show = { id, t: performance.now() };
+}
+card.addEventListener('pointerover', e => {
+  const r = modal === 'camp' && e.target.closest('[data-show]');
+  if (!r) campIn = 0;
+  else if (campIn !== r.dataset.show) startShow((campIn = r.dataset.show));
+});
+// Sizes, in canvas pixels. u: one art pixel.
+function campGeo() {
+  const W = campCv.width,
+    H = campCv.height,
+    n = Object.keys(CLASSES).length,
+    u = Math.max(1, Math.min(Math.round(W / 205), Math.floor(H / 125))),
+    wall = Math.round((H * 0.44) / u) * u;
+  return { W, H, u, wall, big: Math.max(u + 1, Math.round(u * 1.75)), slot: i => (W * (i + 0.5)) / n, back: wall + 9 * u, front: Math.round(wall + (H - wall) * 0.76) };
+}
+// Wall and floor, drawn once per size.
+function campPaint(g) {
+  campBg.width = g.W;
+  campBg.height = g.H;
+  const x = campBg.getContext('2d'),
+    T = TX * g.u,
+    fh = (TX - FACE) * g.u,
+    x0 = Math.round((g.W / 2 - T * Math.ceil(g.W / T / 2 + 1)) / g.u) * g.u;
+  x.imageSmoothingEnabled = false;
+  const pick = (i, j) => ((i * 7 + j * 13 + i * j * 5) >>> 0) % 11;
+  for (let i = 0; x0 + i * T < g.W; i++) {
+    // Only the lowest course ends in the shade at the foot of a wall; the ones above are cut before it.
+    for (let j = 0, y = g.wall - fh; y > -fh; j++, y -= fh - 6 * g.u) {
+      const c = j ? 6 : 0;
+      x.drawImage(wallTex(0, pick(i, j) % 6, 4, false, true), 0, FACE + c / 2, TX, TX - FACE - c, x0 + i * T, y + (c / 2) * g.u, T, fh - c * g.u);
+    }
+    for (let j = 0; g.wall + j * T < g.H; j++) {
+      const v = pick(i, j + 3);
+      x.drawImage(floorTex(0, v > 7 ? v - 4 : v % 4, 0, (i + j) & 1, 0, j ? 0 : 1, true), x0 + i * T, g.wall + j * T, T, T);
+    }
+  }
+}
+function campProp(name, x, y, t, u) {
+  const A = PROPS.at[name];
+  if (!A || !propImg.ok) return;
+  const k = A[0] + (A[1] > 1 && !reduced ? ((t / 150) | 0) % A[1] : 0);
+  campX.drawImage(propImg.c, (k % PROPS.cols) * 48, ((k / PROPS.cols) | 0) * 48, 48, 48, Math.round(x - 22.5 * u), Math.round(y - 47 * u), 48 * u, 48 * u);
+}
+// Hero k with its feet at (x, y), one art pixel s wide.
+function campFig(k, f, x, y, s, flip, dark) {
+  const A = HART[k],
+    c = A && heroArt(k);
+  campX.save();
+  campX.translate(Math.round(x), Math.round(y));
+  if (flip) campX.scale(-1, 1);
+  if (c) {
+    const w = Math.round(((A.size * 32) / A.fw) * s * 4) / 4 * A.fw;
+    campX.drawImage(dark ? c.dark || (c.dark = artTint(c.img, '#a78fbd')) : c.img, f * A.fw, 0, A.fw, A.fw, -w / 2, -w, w, w);
+  } else if (!A) campX.drawImage(sprite(k).c, -15 * s, -30 * s, 30 * s, 30 * s);
+  campX.restore();
+}
+// Each hero comes to the front in its own way, playing its strip's enter frames (or walking, without them).
+// ms: one round of them, in: the whole way. The Berserker's round is one jump, on the ground in the first frame
+// and the last; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
+const CAMP_WAY = {
+    knight: { ms: 560, in: 1400 },
+    rogue: { ms: 720, in: 1700 },
+    pyro: { ms: 720, in: 1600 },
+    berserker: { ms: 480, in: 1440, hop: 24 },
+    necro: { ms: 720, in: 2000 },
+    tamer: { ms: 540, in: 1300 }
+  },
+  CAMP_OUT = 520; // the plain walk back
+const campWay = k => {
+  const A = HART[k];
+  return A && CAMP_WAY[k] && (A.enter || A.walk) ? { f: A.enter || A.walk, ...CAMP_WAY[k] } : null;
+};
+// Moves hero k toward its place. Returns the frame to show while it is on its way, or -1.
+function campMove(k, a, to, t, dt) {
+  const w = to && campWay(k);
+  if (a.at === to || reduced) {
+    a.at = to;
+    a.t0 = a.up = 0;
+    return -1;
+  }
+  a.show = null;
+  a.up = 0;
+  if (!w) {
+    a.t0 = 0;
+    a.at = to ? Math.min(1, a.at + dt / 1000) : Math.max(0, a.at - dt / CAMP_OUT);
+    const W = HART[k] && HART[k].walk;
+    return W ? W[((t / 80) | 0) % W.length] : 0;
+  }
+  if (!a.t0) {
+    a.t0 = t;
+    a.from = a.at;
+  }
+  // Whole rounds, so a jump always ends on the ground.
+  const n = Math.max(1, Math.round((w.in * (1 - a.from)) / w.ms)),
+    q = (t - a.t0) / w.ms,
+    i = q | 0,
+    h = (q - i) * w.f.length,
+    done = w.hop ? i + clamp((h - 1) / (w.f.length - 2), 0, 1) : q;
+  a.at = q >= n ? 1 : Math.min(0.999, a.from + ((1 - a.from) * done) / n);
+  const air = (h - 1) / (w.f.length - 2);
+  if (w.hop && air > 0 && air < 1) a.up = 4 * air * (1 - air) * w.hop;
+  if (w.hop && air >= 1 && a.land !== i) {
+    a.land = i;
+    a.dust = { t, at: a.at };
+  }
+  if (a.at === 1) {
+    a.t0 = 0;
+    a.land = -1;
+    a.up = 0;
+  }
+  return w.f[Math.min(w.f.length - 1, h | 0)];
+}
+// Where a hero at q (0 to 1) of its way stands, and how big.
+const campAt = (g, i, q) => ({
+  x: g.slot(i) + (g.W / 2 - g.slot(i)) * q,
+  y: g.back + (g.front - g.back) * q,
+  s: q === 1 ? g.big : g.u + (g.big - g.u) * q
+});
+function campDust(d, g, i, t) {
+  const k = (t - d.t) / 320;
+  if (k >= 1) return;
+  const { x, y, s } = campAt(g, i, d.at);
+  campX.fillStyle = `rgba(214,184,150,${0.55 * (1 - k)})`;
+  for (const [vx, vy, z] of [[-1, 0.3, 3], [-0.7, 0.7, 2], [1, 0.3, 3], [0.7, 0.7, 2], [-0.35, 0.2, 2], [0.4, 0.2, 2]])
+    campX.fillRect(Math.round(x + vx * (9 + 13 * k) * s), Math.round(y - vy * 9 * k * s), Math.round(z * s), Math.round(z * s));
+}
+// How far hero o is off the ground (art pixels), and what is under it. SEAT: a rider's hips above its feet.
+const SEAT = 12,
+  LITTER = 23;
+const campStrip = (n, id, t, ms) => {
+  const f = HART[n] && HART[n][id];
+  return f && !reduced ? f[((t / ms) | 0) % f.length] : 0;
+};
+function campRide(o, g, t) {
+  // Up in the first bit of the way, down in the last.
+  const q = o.q,
+    r = o.go ? clamp(Math.min(q / 0.1, (1 - q) / 0.12), 0, 1) : 0;
+  // Standing while getting on and off.
+  if (o.go && r < 0.6 && (o.k === 'necro' || o.k === 'tamer')) o.f = HART[o.k].idle ? HART[o.k].idle[0] : 0;
+  if (o.k === 'pyro') return r * (8 + 1.5 * Math.sin(t / 260));
+  if (o.k === 'necro' && o.go) {
+    // The undead rise from the floor with the litter, and sink back once he is there.
+    campX.save();
+    campX.beginPath();
+    campX.rect(0, 0, g.W, o.y + 2 * o.s);
+    campX.clip();
+    for (const d of [-1, 1]) {
+      const x = o.x + d * 25 * o.s;
+      campShadow(x, o.y, 16 * o.s * r, Math.max(1, Math.round(o.s)), 0.35);
+      campFig('thrall', campStrip('thrall', 'walk', t + d * 90, 120), x, o.y + o.s + Math.round((1 - r) * 34 * o.s), o.s, o.flip);
+    }
+    campX.restore();
+    o.lift = r;
+    return r * (LITTER - SEAT) + (r === 1 && ((t / 240) | 0) % 2 ? 1 : 0);
+  }
+  if (o.k === 'tamer') {
+    // The wolf runs under him, then stays at his side in front.
+    const stay = !o.go && q === 1;
+    if (o.go || stay) {
+      const x = o.x - (stay ? 27 : 27 * (1 - r) * (q > 0.5 ? 1 : 0)) * o.s;
+      campX.globalAlpha = Math.min(1, q / 0.08);
+      if (stay || r < 1) campShadow(x, o.y - 2 * o.s, 34 * o.s, Math.max(1, Math.round(o.s)), 0.35);
+      campFig('wolf', campStrip('wolf', stay ? 'idle' : 'walk', t, stay ? 240 : 90), x, o.y - (stay ? o.s : 0), o.s, o.flip);
+      campX.globalAlpha = 1;
+    }
+    return o.go ? r * (17 - SEAT) : 0;
+  }
+  return 0;
+}
+// The litter: two long bones on the undead's shoulders, behind his legs.
+function campLitter(o, up) {
+  const s = o.s,
+    r = o.lift,
+    y = Math.round(o.y - (up + SEAT) * s + (1 - r) * 34 * s),
+    b = (x, dy, w, h, c) => {
+      campX.fillStyle = c;
+      campX.fillRect(Math.round(o.x + x * s), y + Math.round(dy * s), Math.round(w * s), Math.round(h * s));
+    };
+  if (r <= 0) return;
+  campX.save();
+  campX.beginPath();
+  campX.rect(0, 0, campCv.width, o.y + 2 * s);
+  campX.clip();
+  b(-35, -1, 70, 4, '#1a1220');
+  b(-34, 0, 68, 1, '#efe6cf');
+  b(-34, 1, 68, 1, '#b8a98e');
+  for (const x of [-36, 33]) {
+    b(x - 1, -2, 5, 6, '#1a1220');
+    b(x, -1, 3, 2, '#efe6cf');
+    b(x, 1, 3, 2, '#b8a98e');
+  }
+  campX.restore();
+}
+function campFrame(k, a, t) {
+  const A = HART[k];
+  if (!A) return 0;
+  if (a.show) {
+    const f = A.anims[a.show.id],
+      T = [A.T && A.T[a.show.id], ART_T[f.length], f.map((_, i) => 110 * (i + 1))].find(l => l && l.length === f.length),
+      i = T.findIndex(end => t - a.show.t < end * 1.7);
+    if (i >= 0) return f[i];
+    a.show = null;
+  }
+  return A.idle && !reduced ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
+}
+function campShadow(x, y, w, u, al) {
+  campX.fillStyle = `rgba(6,3,9,${al})`;
+  for (const [dy, q] of [[-2, 0.7], [-1, 0.92], [0, 1], [1, 0.92], [2, 0.7]])
+    campX.fillRect(Math.round(x - (w * q) / 2), Math.round(y + dy * u), Math.round(w * q), u);
+}
+function campCage(k, x, g, t, i) {
+  const u = g.u,
+    sw = reduced ? 0 : Math.round(Math.sin(t / 900 + i * 2) * 1.5) * u,
+    w = 26 * u,
+    h = 42 * u,
+    l = Math.round(x - w / 2) + sw,
+    y = g.wall - h + 2 * u;
+  campX.fillStyle = '#4a4e5a';
+  for (let q = y - 3 * u, n = 0; q > -4 * u; q -= 3 * u, n++) campX.fillRect(Math.round(x) + sw - (n & 1 ? u : 0), q, n & 1 ? 2 * u : u, 2 * u);
+  campX.fillStyle = 'rgba(14,8,20,.6)';
+  campX.fillRect(l, y, w, h);
+  campX.save();
+  campX.beginPath();
+  campX.rect(l, y, w, h);
+  campX.clip();
+  campFig(k, 0, x + sw, y + h - u, u, i > 2, true);
+  campX.restore();
+  for (let b = 0; b < 6; b++) {
+    campX.fillStyle = '#7d8290';
+    campX.fillRect(l + Math.round((b * (w - 2 * u)) / 5), y, u, h);
+    campX.fillStyle = '#3b3e48';
+    campX.fillRect(l + Math.round((b * (w - 2 * u)) / 5) + u, y, u, h);
+  }
+  for (const q of [y - u, y + h - u]) {
+    campX.fillStyle = '#9aa0ad';
+    campX.fillRect(l - u, q, w + 2 * u, u);
+    campX.fillStyle = '#4a4e5a';
+    campX.fillRect(l - u, q + u, w + 2 * u, 2 * u);
+  }
+}
+const campGlow = (x, y, r, stops) => {
+  const q = campX.createRadialGradient(x, y, 0, x, y, r);
+  for (const [k, c] of stops) q.addColorStop(k, c);
+  return q;
+};
+function drawStart(t) {
+  if (!campCv.isConnected) return;
+  const d = devicePixelRatio || 1,
+    W = Math.round(campCv.clientWidth * d),
+    H = Math.round(campCv.clientHeight * d),
+    dt = Math.min(60, t - campT);
+  campT = t;
+  if (!W || !H) return;
+  if (campCv.width !== W || campCv.height !== H) {
+    campCv.width = W;
+    campCv.height = H;
+  }
+  const g = campGeo(),
+    u = g.u,
+    key = [W, H, u].join();
+  if (key !== campKey) {
+    campKey = key;
+    campPaint(g);
+  }
+  // Names and gems hang just above the heads.
+  const top = `${Math.round((g.wall - 44 * u) / d)}px`;
+  if (campCv.parentNode.style.getPropertyValue('--head') !== top) campCv.parentNode.style.setProperty('--head', top);
+  campX.imageSmoothingEnabled = false;
+  campX.globalCompositeOperation = 'source-over';
+  campX.drawImage(campBg, 0, 0);
+  for (const [n, fx, y] of [
+    ['skull', 0.07, g.wall + 40 * u],
+    ['bones', 0.93, g.wall + 36 * u]
+  ])
+    campProp(n, W * fx, y, 0, u);
+  const ks = Object.keys(CLASSES),
+    fig = [];
+  ks.forEach((k, i) => {
+    if (!META.unlocked[k]) return campCage(k, g.slot(i), g, t, i);
+    const a = campOf(k),
+      to = META.cls === k ? 1 : 0,
+      f = campMove(k, a, to, t, dt),
+      left = g.slot(i) > W / 2,
+      coming = f >= 0;
+    fig.push({ q: a.at, ...campAt(g, i, a.at), f: f < 0 ? campFrame(k, a, t) : f, k, i, a, go: coming && to, flip: coming ? left === !!to : !to && left });
+  });
+  fig.sort((a, b) => a.y - b.y);
+  const put = o => {
+    campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42);
+    if (o.a.dust) campDust(o.a.dust, g, o.i, t);
+    const up = campRide(o, g, t) || o.a.up || 0;
+    if (o.k === 'necro' && o.go) campLitter(o, up);
+    campFig(o.k, o.f, o.x, o.y + o.s - Math.round(up * o.s), o.s, o.flip);
+  };
+  for (const o of fig) if (o.q < 0.5) put(o);
+  // The dark, and the lantern's light around the hero in front.
+  const fl = reduced ? 1 : 1 + 0.012 * Math.sin(t / 170) + 0.01 * Math.sin(t / 71),
+    r = Math.max(W * 0.62, H * 0.72) * fl,
+    ly = g.front - 14 * g.big;
+  campX.globalCompositeOperation = 'multiply';
+  campX.fillStyle = campGlow(W / 2, ly, r, [
+    [0, '#fff4dc'],
+    [0.3, '#f0c698'],
+    [0.62, '#8f6a72'],
+    [1, '#33253f']
+  ]);
+  campX.fillRect(0, 0, W, H);
+  campX.globalCompositeOperation = 'source-over';
+  campX.fillStyle = campGlow(W / 2, g.front - 4 * u, 30 * g.big * fl, [
+    [0, 'rgba(255,190,110,.30)'],
+    [1, 'rgba(255,170,90,0)']
+  ]);
+  campX.fillRect(0, 0, W, H);
+  // The candles burn on their own.
+  for (const fx of [0.13, 0.88]) {
+    const x = W * fx,
+      y = g.front - (fx < 0.5 ? 0 : 12 * u);
+    campProp('candle', x, y, t + fx * 900, u);
+    campX.fillStyle = campGlow(x, y - 8 * u, 26 * u, [
+      [0, 'rgba(255,170,80,.26)'],
+      [1, 'rgba(255,150,70,0)']
+    ]);
+    campX.fillRect(x - 26 * u, y - 34 * u, 52 * u, 52 * u);
+  }
+  for (const o of fig) if (o.q >= 0.5) put(o);
 }
 
 // ==== js/ui/hud.js ====
@@ -31954,7 +33073,9 @@ function frame() {
     dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
-    if (RUN && P) draw(t, dt);
+    // The start screen covers the dungeon.
+    if (modal === 'camp') drawStart(performance.now());
+    else if (RUN && P) draw(t, dt);
   } catch (e) {
     console.error(e);
   }
@@ -33151,7 +34272,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '8053898a8e';
+const BUILDID = 'c73b187a2e';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
