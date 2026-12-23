@@ -32,6 +32,7 @@ function fixNums(root) {
 function openModal(kind, html) {
   if (!modal) snd('open', null, null, { now: 1 });
   modal = kind;
+  $('#modal').dataset.k = kind;
   card.innerHTML = html;
   fixNums(card);
   $('#modal').hidden = false;

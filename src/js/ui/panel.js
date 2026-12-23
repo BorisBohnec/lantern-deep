@@ -226,28 +226,42 @@ $('#hud').addEventListener('click', e => {
   // Space must wait a turn afterwards, not press the button again.
   b.blur();
 });
-// Tooltips: beside the thing under the mouse, never over the panel's own buttons.
+// Tooltips: beside the thing under the mouse, never over the panel's own buttons. The start screen has them
+// too, there also by keyboard and by tapping.
 {
   const box = $('#ltip');
   let on = null;
   const hide = () => {
-    if (on) box.hidden = true;
-    on = null;
-  };
+      if (on) box.hidden = true;
+      on = null;
+    },
+    show = (el, beside) => {
+      on = el;
+      box.innerHTML = `<b>${attr(el.dataset.n)}</b>${el.dataset.t ? `<span>${attr(el.dataset.t)}</span>` : ''}`;
+      box.hidden = false;
+      const r = el.getBoundingClientRect(),
+        w = box.offsetWidth,
+        h = box.offsetHeight;
+      box.style.left = clamp(beside ? $('#hud').getBoundingClientRect().left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
+      box.style.top = clamp(beside ? r.top : r.top - h - 10 > 6 ? r.top - h - 10 : r.bottom + 10, 6, innerHeight - h - 6) + 'px';
+    };
   $('#hud').addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
     const el = e.target.closest('[data-n]');
     if (!el) return hide();
-    on = el;
-    box.innerHTML = `<b>${attr(el.dataset.n)}</b>${el.dataset.t ? `<span>${attr(el.dataset.t)}</span>` : ''}`;
-    box.hidden = false;
-    const r = el.getBoundingClientRect(),
-      w = box.offsetWidth,
-      h = box.offsetHeight,
-      side = $('#hud').getBoundingClientRect().left > 200;
-    box.style.left = clamp(side ? $('#hud').getBoundingClientRect().left - w - 10 : r.left, 6, innerWidth - w - 6) + 'px';
-    box.style.top = clamp(side ? r.top : r.top - h - 10 > 6 ? r.top - h - 10 : r.bottom + 10, 6, innerHeight - h - 6) + 'px';
+    show(el, $('#hud').getBoundingClientRect().left > 200);
   });
   $('#hud').addEventListener('pointerleave', hide);
-  document.addEventListener('keydown', hide);
+  for (const ev of ['pointerover', 'focusin'])
+    card.addEventListener(ev, e => {
+      const el = e.target.closest('[data-n]');
+      if (el) show(el);
+      else if (ev === 'pointerover') hide();
+    });
+  card.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+  card.addEventListener('focusout', hide);
+  card.addEventListener('scroll', hide, true);
+  // The thing it was about is gone.
+  card.addEventListener('click', () => on && !on.isConnected && hide());
+  document.addEventListener('keydown', e => e.key !== 'Tab' && hide());
 }
