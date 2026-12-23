@@ -966,7 +966,7 @@ function draw(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
-    if (TILE_ART && prop('trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45))
+    if (TILE_ART && prop(tr.own ? 'caltropsOut' : 'trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45))
       continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }

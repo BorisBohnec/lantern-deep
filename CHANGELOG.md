@@ -6,6 +6,11 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Every path has its own ability picture**: when you choose Warden, Assassin, Bounty hunter, Death's door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.
 - **Whirlwind** has a new picture: a one-headed axe, spinning.
+- **The Forge is built of dark iron** now: riveted plates, pipes, and heat glowing through the seams. Its workshops have wooden floors, its flame vents are round grates over the fire, and cooled lava lies in dark slabs.
+- **The Caverns are overgrown**: far more moss on the floors and walls, and plants grow out of the cracked walls you can blast open. The **Crypt** is a little darker.
+- **Caltrops you scatter look like caltrops**. Before, they looked just like a spike trap.
+- **Frost flask, oil and ether** each have their own shape, so you can tell them apart on your belt.
+- **Golden and blood altars** no longer look alike: white marble and gold for one, a black horned altar with a skull for the other. The **locked chest** and the **powder keg** are redrawn too.
 
 ## Version 10.0: Fresh Faces
 

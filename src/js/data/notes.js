@@ -4,7 +4,12 @@ const NOTES = [
     t: 'Chosen Paths',
     l: [
       '<b>Every path has its own ability picture</b>: when you choose Warden, Assassin, Bounty hunter, Death\'s door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.',
-      '<b>Whirlwind</b> has a new picture: a one-headed axe, spinning.'
+      '<b>Whirlwind</b> has a new picture: a one-headed axe, spinning.',
+      '<b>The Forge is built of dark iron</b> now: riveted plates, pipes, and heat glowing through the seams. Its workshops have wooden floors, its flame vents are round grates over the fire, and cooled lava lies in dark slabs.',
+      '<b>The Caverns are overgrown</b>: far more moss on the floors and walls, and plants grow out of the cracked walls you can blast open. The <b>Crypt</b> is a little darker.',
+      '<b>Caltrops you scatter look like caltrops</b>. Before, they looked just like a spike trap.',
+      '<b>Frost flask, oil and ether</b> each have their own shape, so you can tell them apart on your belt.',
+      '<b>Golden and blood altars</b> no longer look alike: white marble and gold for one, a black horned altar with a skull for the other. The <b>locked chest</b> and the <b>powder keg</b> are redrawn too.'
     ]
   },
   {
