@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '10.0',
+    t: 'Fresh Faces',
+    l: [
+      '<b>Seven monsters are redrawn</b> with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.',
+      "The <b>golem's chest</b> is broken open, so you see the fire inside."
+    ]
+  },
+  {
     v: '9.9',
     t: 'Dark Bargains',
     l: [
