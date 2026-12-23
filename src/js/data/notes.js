@@ -4,7 +4,8 @@ const NOTES = [
     t: 'Fresh Faces',
     l: [
       '<b>Seven monsters are redrawn</b> with smaller heads and longer limbs: the skeleton archer wears a hat instead of a mask, goblins and sappers are lean and hunched, the orc is broad and armoured, the cave troll is a blue giant that pounds with bare hands, the imp has long horns and big wings, and the wraith is a wailing ghost.',
-      "The <b>golem's chest</b> is broken open, so you see the fire inside."
+      "The <b>golem's chest</b> is broken open, so you see the fire inside.",
+      '<b>Perks show where they work</b> in the hero panel. A perk for an ability sits right under that ability, every rank of a stat upgrade is a gold dot on that stat, and only the rest is listed by name. Hover over any of them for details.'
     ]
   },
   {
