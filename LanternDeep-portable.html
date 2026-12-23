@@ -9755,27 +9755,27 @@ const ABIL_ART = {
   ],
   whirl: [
     '......................',
-    '.........kk...........',
-    '........kwwk....gg....',
-    '.......kwWWWk...ggg...',
-    '......kwWWWWk.kk.ggg..',
-    '.....kwwWWWWWkSSk.gg..',
-    '.....kwWgWWWWSSdk.ggg.',
-    '.....kwWggWWWgdk...gg.',
-    '.ww...kkkggWgggGk..ggg',
-    '.ww......kkSggGGk..WWW',
-    'wwww.....kSddGGk...WWW',
-    'wwww....kSddkkk....WWW',
-    'WWWW...kSSdk......WWWW',
-    'WWWW...kSdk.......WWWW',
-    '.WWW..kSdk.......WWWW.',
-    '.WWWWkSdk.......WWWWW.',
-    '..WWkSddk......wwWWW..',
-    '..WWWkdk.......wwwWW..',
-    '...Wggk.......wwwww...',
-    '....ggggg.....wwww....',
-    '......gggg............',
-    '........gg............'
+    '...........kk.........',
+    '..........kwwk........',
+    '...wwww..kWWWwk.......',
+    '..wwwwkk.kWWWWwk......',
+    '..WWwkSSkWWWWWwwk.....',
+    '.WWWWkdSSWWWWgWwk.....',
+    '.WWWW.kdgWWWggWwk.....',
+    'WWWW.kGgggWggkkk....gg',
+    'WWWW.kGGggSkk.......gg',
+    'WWW...kGGddSk.......gg',
+    'WWW....kkkddSk......gg',
+    'ggg.......kdSSk....ggg',
+    'ggg........kdSk....ggg',
+    '.gg.........kdSk..ggg.',
+    '.gg..........kdSk.ggg.',
+    '..gg.........kddSkWW..',
+    '..g...........kdkWWW..',
+    '.........wwWWWWkWWW...',
+    '......wwwwwwWWWWWW....',
+    '........wwwwWWWW......',
+    '.........wwwWW........'
   ],
   whirl_deathsdoor: [
     '..........kkwk........',
@@ -34685,7 +34685,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'b26aadac55';
+const BUILDID = '39eab69378';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
