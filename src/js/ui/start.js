@@ -136,7 +136,8 @@ campCv.setAttribute('aria-hidden', 'true');
 let campT = 0,
   campKey = '',
   campIn = 0;
-const campOf = k => campAct[k] || (campAct[k] = { at: META.cls === k && RUN && RUN.active ? 1 : 0, show: null });
+const campOf = k =>
+  campAct[k] || (campAct[k] = { at: META.cls === k && RUN && RUN.active ? 1 : 0, show: null });
 // Puts the canvas into the page campHTML just made.
 function startScene() {
   const box = card.querySelector('.st-stage');
@@ -163,7 +164,16 @@ function campGeo() {
     n = Object.keys(CLASSES).length,
     u = Math.max(1, Math.min(Math.round(W / 205), Math.floor(H / 125))),
     wall = Math.round((H * 0.44) / u) * u;
-  return { W, H, u, wall, big: Math.max(u + 1, Math.round(u * 1.75)), slot: i => (W * (i + 0.5)) / n, back: wall + 9 * u, front: Math.round(wall + (H - wall) * 0.76) };
+  return {
+    W,
+    H,
+    u,
+    wall,
+    big: Math.max(u + 1, Math.round(u * 1.75)),
+    slot: i => (W * (i + 0.5)) / n,
+    back: wall + 9 * u,
+    front: Math.round(wall + (H - wall) * 0.76)
+  };
 }
 // Wall and floor, drawn once per size.
 function campPaint(g) {
@@ -179,30 +189,151 @@ function campPaint(g) {
     // Only the lowest course ends in the shade at the foot of a wall; the ones above are cut before it.
     for (let j = 0, y = g.wall - fh; y > -fh; j++, y -= fh - 6 * g.u) {
       const c = j ? 6 : 0;
-      x.drawImage(wallTex(0, pick(i, j) % 6, 4, false, true), 0, FACE + c / 2, TX, TX - FACE - c, x0 + i * T, y + (c / 2) * g.u, T, fh - c * g.u);
+      const w = wallTex(0, pick(i, j) % 6, 4, false, true),
+        q = w.width / TX;
+      x.drawImage(
+        w,
+        0,
+        (FACE + c / 2) * q,
+        TX * q,
+        (TX - FACE - c) * q,
+        x0 + i * T,
+        y + (c / 2) * g.u,
+        T,
+        fh - c * g.u
+      );
     }
     for (let j = 0; g.wall + j * T < g.H; j++) {
       const v = pick(i, j + 3);
-      x.drawImage(floorTex(0, v > 7 ? v - 4 : v % 4, 0, (i + j) & 1, 0, j ? 0 : 1, true), x0 + i * T, g.wall + j * T, T, T);
+      x.drawImage(
+        floorTex(0, v > 7 ? v - 4 : v % 4, 0, (i + j) & 1, 0, j ? 0 : 1, true),
+        x0 + i * T,
+        g.wall + j * T,
+        T,
+        T
+      );
     }
   }
 }
 function campProp(name, x, y, t, u) {
+  const C = cubeOn() && CUBE_ART.props,
+    p = C && C.at[name],
+    im = p && propSheet(C);
+  if (im) {
+    const k = p[0] + (p[1] > 1 && !reduced ? ((t / 130) | 0) % p[1] : 0),
+      S = 2.02 * TX * u;
+    campX.imageSmoothingEnabled = true;
+    campX.drawImage(
+      im,
+      (k % C.cols) * im.cw,
+      ((k / C.cols) | 0) * im.ch,
+      im.cw,
+      im.ch,
+      x - S / 2,
+      y - (S * 156) / 192,
+      S,
+      S
+    );
+    campX.imageSmoothingEnabled = false;
+    return;
+  }
   const A = PROPS.at[name];
   if (!A || !propImg.ok) return;
   const k = A[0] + (A[1] > 1 && !reduced ? ((t / 150) | 0) % A[1] : 0);
-  campX.drawImage(propImg.c, (k % PROPS.cols) * 48, ((k / PROPS.cols) | 0) * 48, 48, 48, Math.round(x - 22.5 * u), Math.round(y - 47 * u), 48 * u, 48 * u);
+  campX.drawImage(
+    propImg.c,
+    (k % PROPS.cols) * 48,
+    ((k / PROPS.cols) | 0) * 48,
+    48,
+    48,
+    Math.round(x - 22.5 * u),
+    Math.round(y - 47 * u),
+    48 * u,
+    48 * u
+  );
+}
+// The cube figures here are far bigger than in the dungeon, so the start screen keeps its own full-size frames: all of
+// the view to the right, and standing, walking and leaping to the left. A run lets them go (frame in render/draw.js).
+let campCubes = {};
+function campCube(k) {
+  const A = art3d && HART[k + '3d'];
+  if (!A) return null;
+  let c = campCubes[k];
+  if (!c) {
+    c = campCubes[k] = { A };
+    askSheet({
+      hot: META.cls === k ? 4 : 1,
+      async make() {
+        if (campCubes[k] !== c) return;
+        const full = await createImageBitmap(await cubeFile(A)),
+          [, , w, h] = A.cut,
+          last = Math.max(...A.idle, ...A.walk, ...(k === 'berserker' ? A.anims.leap : [])),
+          rows = (a, b) => createImageBitmap(full, 0, a * h, w * A.cols, (b - a) * h),
+          r0 = (A.dirs[3] / A.cols) | 0;
+        c.right = await rows(0, Math.ceil(A.dirs[1] / A.cols));
+        c.left = await rows(r0, Math.ceil((A.dirs[3] + last + 1) / A.cols));
+        c.from = A.dirs[3] - r0 * A.cols;
+        c.last = last;
+        full.close();
+        c.ok = true;
+      }
+    });
+  }
+  return c.ok ? c : null;
+}
+// The art figure k is drawn with now.
+const campHart = k => (campCube(k) ? HART[k + '3d'] : HART[k]);
+function campCubeFig(c, f, x, y, s, left, dark) {
+  const { A } = c,
+    [a, b, w, h] = A.cut,
+    S = A.size * TX * s,
+    u = S / A.full,
+    l = left && f <= c.last,
+    k = l ? f + c.from : f,
+    X = Math.round(x) - S / 2 + a * u,
+    Y = Math.round(y) - S - A.lift * TX * s + b * u;
+  let im = l ? c.left : c.right,
+    sx = (k % A.cols) * w,
+    sy = ((k / A.cols) | 0) * h;
+  if (dark) {
+    const n = 'dark' + l;
+    if (!c[n]) {
+      const o = document.createElement('canvas');
+      o.width = w;
+      o.height = h;
+      o.getContext('2d').drawImage(im, sx, sy, w, h, 0, 0, w, h);
+      c[n] = artTint(o, '#a78fbd');
+    }
+    im = c[n];
+    sx = sy = 0;
+  }
+  campX.imageSmoothingEnabled = true;
+  campX.imageSmoothingQuality = 'high';
+  campX.drawImage(im, sx, sy, w, h, X, Y, w * u, h * u);
+  campX.imageSmoothingEnabled = false;
 }
 // Hero k with its feet at (x, y), one art pixel s wide.
 function campFig(k, f, x, y, s, flip, dark) {
+  const cube = campCube(k);
+  if (cube) return campCubeFig(cube, f, x, y, s, flip, dark);
   const A = HART[k],
     c = A && heroArt(k);
   campX.save();
   campX.translate(Math.round(x), Math.round(y));
   if (flip) campX.scale(-1, 1);
   if (c) {
-    const w = Math.round(((A.size * 32) / A.fw) * s * 4) / 4 * A.fw;
-    campX.drawImage(dark ? c.dark || (c.dark = artTint(c.img, '#a78fbd')) : c.img, f * A.fw, 0, A.fw, A.fw, -w / 2, -w, w, w);
+    const w = (Math.round(((A.size * 32) / A.fw) * s * 4) / 4) * A.fw;
+    campX.drawImage(
+      dark ? c.dark || (c.dark = artTint(c.img, '#a78fbd')) : c.img,
+      f * A.fw,
+      0,
+      A.fw,
+      A.fw,
+      -w / 2,
+      -w,
+      w,
+      w
+    );
   } else if (!A) campX.drawImage(sprite(k).c, -15 * s, -30 * s, 30 * s, 30 * s);
   campX.restore();
 }
@@ -219,8 +350,20 @@ const CAMP_WAY = {
   },
   CAMP_OUT = 520; // the plain walk back
 const campWay = k => {
-  const A = HART[k];
-  return A && CAMP_WAY[k] && (A.enter || A.walk) ? { f: A.enter || A.walk, ...CAMP_WAY[k] } : null;
+  const A = campHart(k);
+  if (!A || !CAMP_WAY[k]) return null;
+  // The cube figures have no frames of their own for it: the Berserker leaps (without the
+  // blow), the Mage and the Necromancer stand.
+  const f =
+    A.enter ||
+    (A.dirs &&
+      (k === 'berserker'
+        ? [1, 3, 3, 3, 3, 3, 2, 9].map(i => A.anims.leap[i])
+        : k === 'pyro' || k === 'necro'
+          ? A.idle
+          : 0)) ||
+    A.walk;
+  return f ? { f, ...CAMP_WAY[k] } : null;
 };
 // Moves hero k toward its place. Returns the frame to show while it is on its way, or -1.
 function campMove(k, a, to, t, dt) {
@@ -235,8 +378,8 @@ function campMove(k, a, to, t, dt) {
   if (!w) {
     a.t0 = 0;
     a.at = to ? Math.min(1, a.at + dt / 1000) : Math.max(0, a.at - dt / CAMP_OUT);
-    const W = HART[k] && HART[k].walk;
-    return W ? W[((t / 80) | 0) % W.length] : 0;
+    const W = (campHart(k) || {}).walk;
+    return W ? W[((t / (480 / W.length)) | 0) % W.length] : 0;
   }
   if (!a.t0) {
     a.t0 = t;
@@ -274,22 +417,39 @@ function campDust(d, g, i, t) {
   if (k >= 1) return;
   const { x, y, s } = campAt(g, i, d.at);
   campX.fillStyle = `rgba(214,184,150,${0.55 * (1 - k)})`;
-  for (const [vx, vy, z] of [[-1, 0.3, 4], [-0.8, 0.9, 3], [-1.3, 0.1, 3], [1, 0.3, 4], [0.8, 0.9, 3], [1.3, 0.1, 3], [-0.4, 0.5, 2], [0.45, 0.5, 2]])
-    campX.fillRect(Math.round(x + vx * (10 + 20 * (1 - (1 - k) * (1 - k))) * s), Math.round(y - vy * 14 * k * s), Math.round(z * s), Math.round(z * s));
+  for (const [vx, vy, z] of [
+    [-1, 0.3, 4],
+    [-0.8, 0.9, 3],
+    [-1.3, 0.1, 3],
+    [1, 0.3, 4],
+    [0.8, 0.9, 3],
+    [1.3, 0.1, 3],
+    [-0.4, 0.5, 2],
+    [0.45, 0.5, 2]
+  ])
+    campX.fillRect(
+      Math.round(x + vx * (10 + 20 * (1 - (1 - k) * (1 - k))) * s),
+      Math.round(y - vy * 14 * k * s),
+      Math.round(z * s),
+      Math.round(z * s)
+    );
 }
 // How far hero o is off the ground (art pixels), and what is under it. SEAT: a rider's hips above its feet.
 const SEAT = 12,
   LITTER = 23;
 const campStrip = (n, id, t, ms) => {
-  const f = HART[n] && HART[n][id];
-  return f && !reduced ? f[((t / ms) | 0) % f.length] : 0;
+  const f = (campHart(n) || {})[id];
+  // ms is for four frames; the cube figures have more.
+  return f && !reduced ? f[((t / ((ms * 4) / Math.max(4, f.length))) | 0) % f.length] : 0;
 };
 function campRide(o, g, t) {
   // Up in the first bit of the way, down in the last.
   const q = o.q,
-    r = o.go ? clamp(Math.min(q / 0.1, (1 - q) / 0.12), 0, 1) : 0;
+    r = o.go ? clamp(Math.min(q / 0.1, (1 - q) / 0.12), 0, 1) : 0,
+    cube = campCube(o.k);
   // Standing while getting on and off.
-  if (o.go && r < 0.6 && (o.k === 'necro' || o.k === 'tamer')) o.f = HART[o.k].idle ? HART[o.k].idle[0] : 0;
+  if (!cube && o.go && r < 0.6 && (o.k === 'necro' || o.k === 'tamer'))
+    o.f = HART[o.k].idle ? HART[o.k].idle[0] : 0;
   if (o.k === 'pyro') return r * (8 + 1.5 * Math.sin(t / 260));
   if (o.k === 'necro' && o.go) {
     // The undead rise from the floor with the litter, and sink back once he is there.
@@ -300,23 +460,37 @@ function campRide(o, g, t) {
     for (const d of [-1, 1]) {
       const x = o.x + d * 25 * o.s;
       campShadow(x, o.y, 16 * o.s * r, Math.max(1, Math.round(o.s)), 0.35);
-      campFig('thrall', campStrip('thrall', 'walk', t + d * 90, 120), x, o.y + o.s + Math.round((1 - r) * 34 * o.s), o.s, o.flip);
+      campFig(
+        'thrall',
+        campStrip('thrall', 'walk', t + d * 90, 120),
+        x,
+        o.y + o.s + Math.round((1 - r) * 34 * o.s),
+        o.s,
+        o.flip
+      );
     }
     campX.restore();
     o.lift = r;
-    return r * (LITTER - SEAT) + (r === 1 && ((t / 240) | 0) % 2 ? 1 : 0);
+    return r * (LITTER - (cube ? 0 : SEAT)) + (r === 1 && ((t / 240) | 0) % 2 ? 1 : 0);
   }
   if (o.k === 'tamer') {
     // The wolf runs under him, then stays at his side in front.
     const stay = !o.go && q === 1;
     if (o.go || stay) {
-      const x = o.x - (stay ? 27 : 27 * (1 - r) * (q > 0.5 ? 1 : 0)) * o.s;
+      const x = o.x - (stay || cube ? 27 : 27 * (1 - r) * (q > 0.5 ? 1 : 0)) * o.s;
       campX.globalAlpha = Math.min(1, q / 0.08);
-      if (stay || r < 1) campShadow(x, o.y - 2 * o.s, 34 * o.s, Math.max(1, Math.round(o.s)), 0.35);
-      campFig('wolf', campStrip('wolf', stay ? 'idle' : 'walk', t, stay ? 240 : 90), x, o.y - (stay ? o.s : 0), o.s, o.flip);
+      if (stay || cube || r < 1) campShadow(x, o.y - 2 * o.s, 34 * o.s, Math.max(1, Math.round(o.s)), 0.35);
+      campFig(
+        'wolf',
+        campStrip('wolf', stay ? 'idle' : 'walk', t, stay ? 240 : 90),
+        x,
+        o.y - (stay ? o.s : 0),
+        o.s,
+        o.flip
+      );
       campX.globalAlpha = 1;
     }
-    return o.go ? r * (17 - SEAT) : 0;
+    return o.go && !cube ? r * (17 - SEAT) : 0;
   }
   return 0;
 }
@@ -324,7 +498,7 @@ function campRide(o, g, t) {
 function campLitter(o, up) {
   const s = o.s,
     r = o.lift,
-    y = Math.round(o.y - (up + SEAT) * s + (1 - r) * 34 * s),
+    y = Math.round(o.y - (up + (campCube(o.k) ? 0 : SEAT)) * s + (1 - r) * 34 * s),
     b = (x, dy, w, h, c) => {
       campX.fillStyle = c;
       campX.fillRect(Math.round(o.x + x * s), y + Math.round(dy * s), Math.round(w * s), Math.round(h * s));
@@ -347,20 +521,28 @@ function campLitter(o, up) {
 function campFrame(k, a, t) {
   // Has the chosen hero's cube figure ready by the time the run begins.
   if (k === META.cls) name3d(k);
-  const A = HART[k];
+  const A = campHart(k);
   if (!A) return 0;
   if (a.show) {
     const f = A.anims[a.show.id],
-      T = [A.T && A.T[a.show.id], ART_T[f.length], f.map((_, i) => 110 * (i + 1))].find(l => l && l.length === f.length),
+      T = [A.T && A.T[a.show.id], ART_T[f.length], f.map((_, i) => 110 * (i + 1))].find(
+        l => l && l.length === f.length
+      ),
       i = T.findIndex(end => t - a.show.t < end * 1.7);
     if (i >= 0) return f[i];
     a.show = null;
   }
-  return A.idle && !reduced ? A.idle[((t / 240) | 0) % A.idle.length] : 0;
+  return A.idle && !reduced ? A.idle[((t / (A.dirs ? 130 : 240)) | 0) % A.idle.length] : 0;
 }
 function campShadow(x, y, w, u, al) {
   campX.fillStyle = `rgba(6,3,9,${al})`;
-  for (const [dy, q] of [[-2, 0.7], [-1, 0.92], [0, 1], [1, 0.92], [2, 0.7]])
+  for (const [dy, q] of [
+    [-2, 0.7],
+    [-1, 0.92],
+    [0, 1],
+    [1, 0.92],
+    [2, 0.7]
+  ])
     campX.fillRect(Math.round(x - (w * q) / 2), Math.round(y + dy * u), Math.round(w * q), u);
 }
 function campCage(k, x, g, t, i) {
@@ -371,14 +553,15 @@ function campCage(k, x, g, t, i) {
     l = Math.round(x - w / 2) + sw,
     y = g.wall - h + 2 * u;
   campX.fillStyle = '#4a4e5a';
-  for (let q = y - 3 * u, n = 0; q > -4 * u; q -= 3 * u, n++) campX.fillRect(Math.round(x) + sw - (n & 1 ? u : 0), q, n & 1 ? 2 * u : u, 2 * u);
+  for (let q = y - 3 * u, n = 0; q > -4 * u; q -= 3 * u, n++)
+    campX.fillRect(Math.round(x) + sw - (n & 1 ? u : 0), q, n & 1 ? 2 * u : u, 2 * u);
   campX.fillStyle = 'rgba(14,8,20,.6)';
   campX.fillRect(l, y, w, h);
   campX.save();
   campX.beginPath();
   campX.rect(l, y, w, h);
   campX.clip();
-  campFig(k, 0, x + sw, y + h - u, u, i > 2, true);
+  campFig(k, 0, x + sw, y + h - u, campCube(k) ? u * 0.86 : u, i > 2, true);
   campX.restore();
   for (let b = 0; b < 6; b++) {
     campX.fillStyle = '#7d8290';
@@ -412,14 +595,15 @@ function drawStart(t) {
   }
   const g = campGeo(),
     u = g.u,
-    key = [W, H, u].join();
+    key = [W, H, u, cubeOn() && !!cubeImg(CUBE_ART.tiles)].join();
   if (key !== campKey) {
     campKey = key;
     campPaint(g);
   }
   // Names and gems hang just above the heads.
   const top = `${Math.round((g.wall - 44 * u) / d)}px`;
-  if (campCv.parentNode.style.getPropertyValue('--head') !== top) campCv.parentNode.style.setProperty('--head', top);
+  if (campCv.parentNode.style.getPropertyValue('--head') !== top)
+    campCv.parentNode.style.setProperty('--head', top);
   campX.imageSmoothingEnabled = false;
   campX.globalCompositeOperation = 'source-over';
   // The floor shakes as the Berserker lands.
@@ -441,7 +625,16 @@ function drawStart(t) {
       f = campMove(k, a, to, t, dt),
       left = g.slot(i) > W / 2,
       coming = f >= 0;
-    fig.push({ q: a.at, ...campAt(g, i, a.at), f: f < 0 ? campFrame(k, a, t) : f, k, i, a, go: coming && to, flip: coming ? left === !!to : !to && left });
+    fig.push({
+      q: a.at,
+      ...campAt(g, i, a.at),
+      f: f < 0 ? campFrame(k, a, t) : f,
+      k,
+      i,
+      a,
+      go: coming && to,
+      flip: coming ? left === !!to : !to && left
+    });
   });
   fig.sort((a, b) => a.y - b.y);
   const put = o => {

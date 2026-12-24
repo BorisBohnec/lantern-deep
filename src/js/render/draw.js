@@ -783,7 +783,10 @@ function frame() {
   try {
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
-    else if (RUN && P) draw(t, dt);
+    else if (RUN && P) {
+      campCubes = {};
+      draw(t, dt);
+    }
   } catch (e) {
     console.error(e);
   }

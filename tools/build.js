@@ -7,7 +7,7 @@
 //   index.html                 - the web/PWA build (manifest, icons, service worker), fonts embedded
 //   LanternDeep-portable.html  - one offline file, fonts embedded, no PWA bits
 //   LanternDeep-portable.zip   - the portable file, zipped
-//   (this branch, the cube version: the portable files are not kept in git, and the page also loads cubes/*.js)
+//   (index.html also loads the pictures in cubes/ as it needs them; the portable file holds them all)
 //   CHANGELOG.md               - generated from NOTES in src/js/data/notes.js
 // and sets the cache VERSION in sw.js from the game version plus a hash of the build,
 // so installed copies pick up every change. No npm packages needed.
@@ -43,11 +43,17 @@ page = fill(page, '/* @css */\n', css);
 page = fill(page, '/* @js */\n', js);
 const fonts = read('fonts.html');
 
-// ---- the cube version: its own saves, and its art from cubes/ (see tools/cube-import.js) ----
-page = page.replace(/(['"`])ld_/g, '$1ldall_');
+// ---- the cube art from cubes/ (see tools/cube-import.js): the page gets the measures, cubeFile() fetches a picture ----
 const cubes = fs.readdirSync(path.join(ROOT, 'cubes')).filter(f => f.endsWith('.js')).sort().map(f => ({ f, js: fs.readFileSync(path.join(ROOT, 'cubes', f), 'utf8') }));
 const sha = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
-const cubeTags = cubes.map(c => `<script src="cubes/${c.f}?v=${sha(c.js)}"></script>\n`).join('');
+const art = {};
+for (const c of cubes) vm.runInNewContext(c.js, { window: { CUBES: art }, CUBES: art });
+for (const c of cubes) {
+  const A = art[c.f.slice(0, -3)];
+  delete A.src;
+  A.file = `cubes/${c.f}?v=${sha(c.js)}`;
+}
+const cubeTags = `<script>window.CUBES=${JSON.stringify(art)};</script>\n`;
 const cubeInline = cubes.map(c => `<script>${c.js}</script>\n`).join('');
 
 const pwaHead =
@@ -62,6 +68,16 @@ const portable = fill(page, '<!-- @fonts -->\n', fonts + cubeInline);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index);
 fs.writeFileSync(path.join(ROOT, 'LanternDeep-portable.html'), portable);
 fs.writeFileSync(path.join(ROOT, 'LanternDeep-portable.zip'), zip('LanternDeep-portable.html', Buffer.from(portable)));
+
+// ---- node tools/build.js --play <folder>: the test copy, with buttons, everything unlocked and its own saves ----
+if (process.argv[2] === '--play') {
+  const dir = process.argv[3], out = path.join(dir, 'cubes');
+  fs.mkdirSync(out, { recursive: true });
+  for (const c of cubes) fs.writeFileSync(path.join(out, c.f), c.js);
+  const play = fill(page, '<!-- @fonts -->\n', '<script>window.LDTEST=1;</script>\n' + fonts + cubeTags.replace(/\?v=\w+/g, ''));
+  const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Six heroes made of cubes, a crypt, caverns and a forge, ambushes and monster sight. Dark pixel look, keyboard and mouse.';
+  fs.writeFileSync(path.join(dir, 'index.html'), play.replace(/(['"`])ld_/g, '$1ldall_').replace('<title>Lantern Deep<', `<meta name="claude:search" content="${about}">\n<title>Lantern Deep (cube version)<`));
+}
 
 // ---- service worker cache version ----
 const ver = (js.match(/const GAMEVER = '([^']+)'/) || [])[1];

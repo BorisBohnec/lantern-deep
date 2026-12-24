@@ -1,5 +1,18 @@
 const NOTES = [
   {
+    v: '11.0',
+    t: 'Cut from Cubes',
+    l: [
+      '<b>The dungeon is 3D now</b>: all six heroes, every monster and boss down to the Hollow King, the rooms, the objects and the start screen are built from little cubes. Hell keeps its old look for now.',
+      '<b>Everyone looks where they go</b>: heroes and monsters turn to all four sides, and you face your last step or strike.',
+      '<b>Monsters have to see you</b>: a calm one sees only the lit tiles in front of it. In them you have two turns while it wonders (?); on the third it is sure (!). The Rogue has one more.',
+      '<b>Ambush</b>: your first hit on a monster that has not noticed you deals 1.5x damage, from any side and with any attack or ability. The Rogue always crits, and deals 1.25x more.',
+      '<b>The Bone Warden\'s gaze</b>: when his eyes light up, turn away from him before it strikes.',
+      '<b>Walking speeds up</b>: the first steps are slower, then you run. Your hero starts moving the moment you press a key.',
+      '<b>Torches</b> light the Crypt, and everyone in it casts a shadow.'
+    ]
+  },
+  {
     v: '10.2',
     t: "The King's Law",
     l: [

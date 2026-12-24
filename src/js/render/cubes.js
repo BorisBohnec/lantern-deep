@@ -5,7 +5,7 @@ const name3d = n => (art3d && HART[n + '3d'] && heroArt(n + '3d') ? n + '3d' : n
 // The same sheet at a third of the size, for what is drawn pixel by pixel (status effects, a foe bursting).
 for (const k in CUBE_ART.figs) {
   const A = HART[k];
-  HART[k + '_s'] = { ...A, fw: A.fw / 3, src: null };
+  HART[k + '_s'] = { ...A, fw: A.fw / 3, small: 1 };
 }
 const smallName = n => (HART[n + '_s'] ? n + '_s' : n);
 // ---------- sheets at the size they are drawn ----------
@@ -16,16 +16,39 @@ const sheets = [];
 let sheetsDue = [],
   sheetBusy = 0,
   sheetT = 0;
-// The share of its full size at which a sheet is wanted now. s: { src, cols, w, h, tall, done }, tall = tiles a full pixel spans.
+// The share of its full size at which a sheet is wanted now. s: { art, cols, w, h, tall, done }, tall = tiles a full pixel spans.
 // Heroes you do not play and bosses of other floors are big: they stay small until they are needed.
 const sheetIdle = s => s.who && !!RUN && !!P && P.cls !== s.who && !(RUN.mons || []).some(m => m.t === s.who);
 const sheetFit = s =>
   Math.min(sheetIdle(s) ? 0.35 : 1, Math.ceil(s.w * s.tall * TS * DPR * (DPR > 1.5 ? 1.15 : 1.5)) / s.w);
-function sheetBlob(src) {
-  const raw = atob(src.slice(src.indexOf(',') + 1)),
-    a = new Uint8Array(raw.length);
-  for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i);
-  return new Blob([a], { type: src.slice(5, src.indexOf(';')) });
+// The picture file of figure, tile or object sheet A. The page only knows its measures (A.file, tools/build.js): the
+// picture comes as a script when it is first wanted, because a page opened from disk may not read other files.
+function cubeFile(A) {
+  if (A.blob) return A.blob;
+  const blob = src => {
+    const raw = atob(src.slice(src.indexOf(',') + 1)),
+      a = new Uint8Array(raw.length);
+    for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i);
+    return new Blob([a], { type: src.slice(5, src.indexOf(';')) });
+  };
+  if (A.src) return blob(A.src);
+  return (A.blob = new Promise((ok, no) => {
+    const el = document.createElement('script'),
+      name = A.file.match(/(\w+)\.js/)[1];
+    el.onload = () => {
+      const B = window.CUBES[name];
+      window.CUBES[name] = null;
+      el.remove();
+      B && B.src ? ok(blob(B.src)) : no(Error('no picture in ' + A.file));
+    };
+    el.onerror = () => {
+      el.remove();
+      A.blob = null;
+      no(Error('could not load ' + A.file));
+    };
+    el.src = A.file;
+    document.head.append(el);
+  }));
 }
 // Unpacks s and hands the picture to s.done(img, first): cells img.cw x img.ch, first = cell 0 at full size.
 // It is scaled a few rows at a time, with a pause between, so the game never stands still for it.
@@ -35,7 +58,7 @@ async function makeSheet(s) {
     cw = Math.max(1, Math.round(w * fit)),
     ch = Math.max(1, Math.round(h * fit));
   s.fit = fit;
-  const full = await createImageBitmap(sheetBlob(s.src)),
+  const full = await createImageBitmap(await cubeFile(s.art)),
     rows = Math.round(full.height / h),
     img = document.createElement('canvas'),
     x = img.getContext('2d'),
@@ -73,7 +96,11 @@ async function askSheet(s) {
       q = sheetsDue.find(o => (o.hot | 0) === top);
     sheetsDue = sheetsDue.filter(o => o !== q);
     q.hot = 0;
-    await makeSheet(q).catch(e => console.warn('sheet', e));
+    await (q.make ? q.make() : makeSheet(q)).catch(e => {
+      console.warn(e.message);
+      // No connection: the old look stays, and it is tried again now and then.
+      setTimeout(() => askSheet(q), 15000);
+    });
   }
   sheetBusy = 0;
 }
@@ -113,16 +140,20 @@ function inkFrame(img, A, k, col) {
   x.fillRect(0, 0, n, n);
   return inkC;
 }
-// Tiles and objects. The start screen keeps its drawn room.
-const cubeOn = () => art3d && modal !== 'camp';
-const cubeImg = A => {
-  if (!A) return null;
-  if (!A.im) {
-    A.im = new Image();
-    A.im.src = A.src;
+// Tiles and objects.
+const cubeOn = () => art3d;
+function cubeImg(A) {
+  if (A && !A.ask) {
+    A.ask = 1;
+    Promise.resolve(cubeFile(A))
+      .then(createImageBitmap)
+      .then(
+        im => (A.im = im),
+        () => setTimeout(() => (A.ask = 0), 15000)
+      );
   }
-  return A.im.complete && A.im.naturalWidth ? A.im : null;
-};
+  return A && A.im;
+}
 const cubeCrypt = bi => bi === 0 && cubeOn();
 // A cube tile. shade: walls beside a floor (1 above, 2 left, 4 right). lit false = remembered, tinted with mem.
 function cubeTile(k, shade, lit, mem) {
@@ -159,7 +190,7 @@ function propSheet(A) {
   if (!A.ask) {
     A.ask = 1;
     askSheet({
-      src: A.src,
+      art: A,
       cols: A.cols,
       w: 192,
       h: 192,

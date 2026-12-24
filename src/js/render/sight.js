@@ -55,7 +55,6 @@ function drawWonders(t) {
 }
 function drawSight(t, ox, oy) {
   if (RUN.mode === 'arena') return;
-  const eight = cubeCrypt(bioNow()) && !!CUBE_ART.tiles;
   for (const m of RUN.mons) {
     if (!vis[I(m.x, m.y)] || !unaware(m)) continue;
     const r = viewR(),

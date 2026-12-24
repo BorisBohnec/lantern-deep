@@ -124,7 +124,7 @@ function artPixels(name, k) {
 function heroArt(cls) {
   const A = HART[cls];
   if (!A) return null;
-  if (!A.src) return heroArt(cls.slice(0, -2));
+  if (A.small) return heroArt(cls.slice(0, -2));
   let c = artCache[cls];
   if (!c) {
     c = artCache[cls] = { ok: false };
@@ -133,7 +133,7 @@ function heroArt(cls) {
       c.r = cls === 'berserker3d';
       askSheet(
         (c.due = {
-          src: A.src,
+          art: A,
           who: CLASSES[plainName(cls)] || (MON[plainName(cls)] || {}).boss ? plainName(cls) : '',
           cols: A.cols,
           w,
@@ -239,6 +239,7 @@ function icon(name) {
 }
 // Unpacked in this order: objects, monsters, bosses. Cube heroes load when they are chosen (name3d).
 if (CUBE_ART.props) propSheet(CUBE_ART.props);
+cubeImg(CUBE_ART.tiles);
 for (const k in HART)
   if (!(HART[k].cut && (CLASSES[plainName(k)] || (MON[plainName(k)] || {}).boss))) heroArt(k);
 for (const k in HART) if (HART[k].cut && (MON[plainName(k)] || {}).boss) heroArt(k);

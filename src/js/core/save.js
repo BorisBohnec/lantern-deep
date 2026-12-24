@@ -18,13 +18,13 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '10.2';
+const GAMEVER = '11.0';
 function freshMeta() {
   return {
     v: 2,
     tut: 0,
     seenVer: GAMEVER,
-    unlocked: { knight: 1, rogue: 1, pyro: 1, berserker: 1, necro: 1, tamer: 1 },
+    unlocked: { knight: 1 },
     boons: {},
     modes: {},
     prog: {},
@@ -39,7 +39,7 @@ function freshMeta() {
     wonWith: {},
     feats: {},
     load: {},
-    abUn: ['stance', 'hook'],
+    abUn: [],
     stats: { runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 },
     savedAt: 0
   };
@@ -54,7 +54,12 @@ function fixMeta(m) {
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
-  if (!hadTut) m.tut = -1;
+  // The test copy (tools/build.js --play) has everything open.
+  if (window.LDTEST) {
+    for (const k in CLASSES) m.unlocked[k] = 1;
+    m.abUn = [...new Set([...m.abUn, 'stance', 'hook'])];
+  }
+  if (!hadTut) m.tut = m.stats.runs > 0 || window.LDTEST ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);

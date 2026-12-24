@@ -2,6 +2,16 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.0: Cut from Cubes
+
+- **The dungeon is 3D now**: all six heroes, every monster and boss down to the Hollow King, the rooms, the objects and the start screen are built from little cubes. Hell keeps its old look for now.
+- **Everyone looks where they go**: heroes and monsters turn to all four sides, and you face your last step or strike.
+- **Monsters have to see you**: a calm one sees only the lit tiles in front of it. In them you have two turns while it wonders (?); on the third it is sure (!). The Rogue has one more.
+- **Ambush**: your first hit on a monster that has not noticed you deals 1.5x damage, from any side and with any attack or ability. The Rogue always crits, and deals 1.25x more.
+- **The Bone Warden's gaze**: when his eyes light up, turn away from him before it strikes.
+- **Walking speeds up**: the first steps are slower, then you run. Your hero starts moving the moment you press a key.
+- **Torches** light the Crypt, and everyone in it casts a shadow.
+
 ## Version 10.2: The King's Law
 
 - **The Hollow King speaks laws**. Along with an attack he calls one out, and two turns later it counts. Break it and a shadow hand takes a quarter of your max health.
