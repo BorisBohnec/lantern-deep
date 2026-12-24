@@ -177,6 +177,7 @@ let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
   const A = ABIL[id];
+  RUN.did |= 2;
   tutEv('abil');
   artAnim(id, castArt);
   castGlyph(castAt);

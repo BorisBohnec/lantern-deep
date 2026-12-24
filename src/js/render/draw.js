@@ -1018,6 +1018,29 @@ function draw(t, dt) {
         );
     }
   }
+  // The King's law in force: violet crosses on the tiles beside you that would break it.
+  const law = lawNow();
+  if (law)
+    for (const [dx, dy] of [[0, 0], ...DIRS]) {
+      const x = P.x + dx,
+        y = P.y + dy;
+      if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y)) continue;
+      const px = ox + x * TS,
+        py = oy + y * TS,
+        q = TS * 0.27;
+      cx.fillStyle = 'rgba(120,60,190,.42)';
+      cx.fillRect(px, py, TS, TS);
+      cx.strokeStyle = 'rgba(232,212,255,.95)';
+      cx.lineWidth = Math.max(2, TS * 0.09);
+      cx.strokeRect(px + 2, py + 2, TS - 4, TS - 4);
+      if (!dx && !dy) continue;
+      cx.beginPath();
+      cx.moveTo(px + q, py + q);
+      cx.lineTo(px + TS - q, py + TS - q);
+      cx.moveTo(px + TS - q, py + q);
+      cx.lineTo(px + q, py + TS - q);
+      cx.stroke();
+    }
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {

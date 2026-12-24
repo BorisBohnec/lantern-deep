@@ -81,6 +81,11 @@ function showHover() {
       s = `Marked ground: an attack lands here after ${rem === 1 ? 'your next move' : rem + ' more moves'}. Step off it.`;
     }
   }
+  if (!s) {
+    const L = lawNow();
+    if (L && man(P, { x, y }) <= 1 && !solid(i) && !monAt(x, y) && lawForbids(L, x, y))
+      s = `The King's law, ${LAWS[L.id].n}: ${x === P.x && y === P.y ? 'waiting here' : 'stepping here'} breaks it.`;
+  }
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
     if (pc)
@@ -366,6 +371,10 @@ function renderUI() {
         st.classList.toggle('open', open);
         $('#bbSF').style.width =
           (open && bm.stun > 0 ? 100 : clamp((100 * (bm.stag || 0)) / stagMax(bm), 0, 100)) + '%';
+        const law = lawLine(bm);
+        $('#bbLaw').hidden = !law;
+        $('#bbLaw').classList.toggle('now', !!lawNow());
+        setH($('#bbLaw'), law);
         $('#bbX').textContent = bm.stun > 0 ? 'staggered!' : isExposed(bm) ? 'exposed!' : '';
       }
     }
@@ -406,6 +415,7 @@ function renderMobile() {
       `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}</span><span class="n">${A.n}</span>${small ? `<span class="cd">${small}</span>` : ''}`
     );
     b.classList.toggle('ready', st.ready);
+    b.classList.toggle('hush', lawHush());
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
     b.setAttribute('aria-label', `${A.n}, ${st.short}`);
   });

@@ -15,6 +15,7 @@ function openHelp() {
 <h3>The descent</h3>
 <p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
+<p>The Hollow King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>

@@ -122,6 +122,7 @@ function endTurn() {
             }
     }
   }
+  if (RUN.active) lawTurn();
   if (!RUN.active) {
     renderUI();
     return;
@@ -228,7 +229,10 @@ function endTurn() {
     if (c === 20) log('Your last candle burns low: 20 turns of light left.', 'bad');
     if (c === 0) {
       banner('THE CANDLE IS OUT', '25% less damage and almost no light until the next floor.', '#c08cff');
-      log('Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.', 'bad');
+      log(
+        'Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.',
+        'bad'
+      );
     }
   }
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
@@ -390,6 +394,7 @@ function endTurn() {
     }
   }
   monPhase = false;
+  if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
     cancelWalkIfPending();
@@ -446,6 +451,7 @@ function act(dx, dy) {
   const m = monAt(nx, ny);
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
+    RUN.did |= 1;
     attackMon(m, dx, dy);
     endTurn();
     return true;

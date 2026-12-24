@@ -254,9 +254,12 @@ function walkTo(x, y) {
 function stepOk(dx, dy) {
   const x = P.x + dx,
     y = P.y + dy,
-    i = I(x, y);
-  if (!dx && !dy) return tiles[i] === 2 && canDescend() ? -1 : 1;
+    i = I(x, y),
+    law = lawNow();
+  // Walking on by itself never breaks the King's law; a fresh press still can.
+  if (!dx && !dy) return (tiles[i] === 2 && canDescend()) || (law && lawForbids(law, x, y)) ? -1 : 1;
   if (!inb(x, y) || solid(i)) return 0;
+  if (law && lawForbids(law, x, y)) return -1;
   if (monAt(x, y)) return -1;
   const at = go.t && go.t.x === x && go.t.y === y,
     here = I(P.x, P.y),

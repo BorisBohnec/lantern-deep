@@ -159,7 +159,7 @@ const MON = {
     mini: 1,
     sc: 1.5,
     glow: '170,110,255',
-    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. Half damage except from the side that glows. Carries the Key to Hell'
+    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. He speaks laws: obey them, or his shadow strikes you. Half damage except from the side that glows. Carries the Key to Hell'
   },
   damned: {
     n: 'Damned soul',
