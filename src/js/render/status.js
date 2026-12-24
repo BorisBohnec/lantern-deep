@@ -306,7 +306,14 @@ const ST_TICK = 65;
 const stClock = t => (reduced ? 700 : Math.floor(t / ST_TICK) * ST_TICK);
 function stKept(s, b, id, t) {
   const own = s.e._stc || (s.e._stc = {}),
-    key = [t, b.name, b.k, b.flip ? 1 : 0, ...ST_IDS.map(q => (s[q] ? Math.ceil(s[q] * 8) : 0)), s.kind].join();
+    key = [
+      t,
+      b.name,
+      b.k,
+      b.flip ? 1 : 0,
+      ...ST_IDS.map(q => (s[q] ? Math.ceil(s[q] * 8) : 0)),
+      s.kind
+    ].join();
   if (own[id + 'key'] === key) return stLay(b, own[id + b.n]);
   own[id + 'key'] = key;
   return stCanvas(id, b.n, own);
@@ -425,7 +432,7 @@ function statusFront(s, b, t) {
         const x = d < 0 ? b.x0 : b.x1,
           h = b.h * (0.25 + 0.22 * i),
           l = 8 + i * 2;
-        for (let j = 0; j <= h; j++) stBox(g, x + d * (l * j) / h, b.y1 - h + j, 1, 1, '#e9e4f0');
+        for (let j = 0; j <= h; j++) stBox(g, x + (d * (l * j)) / h, b.y1 - h + j, 1, 1, '#e9e4f0');
       }
     stInside(g, b, 0.95 * s.hold, 1, x => {
       stMesh(x, b, 11, '#f4f0ff');
@@ -605,7 +612,14 @@ function statusMarks(m, t) {
         const a = T / 330 + (i * 6.283) / n,
           q = Math.sin(a);
         if (q >= 0 === !front) continue;
-        draw('star', hx + Math.cos(a) * rx, hy - TS * 0.24 + q * TS * 0.09, s.hold * (front ? 1 : 0.75), '', front ? 1 : 0.8);
+        draw(
+          'star',
+          hx + Math.cos(a) * rx,
+          hy - TS * 0.24 + q * TS * 0.09,
+          s.hold * (front ? 1 : 0.75),
+          '',
+          front ? 1 : 0.8
+        );
       }
   }
   const row = [],
@@ -625,6 +639,7 @@ function statusMarks(m, t) {
   add('lost', stK(m, 'lost', !!m.awake && m.ai === 'search' && !m.stun, t));
   if (!row.length) return;
   const gap = z * 10.5,
-    top = hy - TS * 0.12 - z * 7 - (stStarry(s) ? TS * 0.24 : 0) + (reduced ? 0 : Math.sin(T / 380) * TS * 0.025);
+    top =
+      hy - TS * 0.12 - z * 7 - (stStarry(s) ? TS * 0.24 : 0) + (reduced ? 0 : Math.sin(T / 380) * TS * 0.025);
   row.forEach(([id, k], i) => draw(id, X + (i - (row.length - 1) / 2) * gap, top, k));
 }

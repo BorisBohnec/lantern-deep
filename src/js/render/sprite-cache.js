@@ -239,7 +239,9 @@ function icon(name) {
 }
 // Unpacked in this order: objects, monsters, bosses. Cube heroes load when they are chosen (name3d).
 CUBE_ART.props.forEach(propSheet);
-[...CUBE_ART.tiles, CUBE_ART.pools].forEach(cubeImg);
+// The heroes come before the tiles of later areas.
+cubeImg(CUBE_ART.tiles[0]);
+liveReady.then(() => [...CUBE_ART.tiles, CUBE_ART.pools].forEach(cubeImg));
 for (const k in HART)
   if (!(HART[k].cut && (CLASSES[plainName(k)] || (MON[plainName(k)] || {}).boss))) heroArt(k);
 for (const k in HART) if (HART[k].cut && (MON[plainName(k)] || {}).boss) heroArt(k);

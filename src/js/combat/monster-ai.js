@@ -200,7 +200,10 @@ function calmAct(m, B, d) {
   if (st === 'statue') return;
   // Sleepers wake through their sleep level (sleepTick), not here.
   if (st === 'sleep') return;
-  if (wonder(m, d)) return;
+  if (seesP(m, d) && d <= (hasR('veil') && RUN.mode !== 'arena' ? 2 : sightR())) {
+    noticeP(m);
+    return;
+  }
   if (m.ai === 'return') {
     if (m.x === m.hx && m.y === m.hy) {
       m.ai = null;
@@ -232,6 +235,7 @@ function calmAct(m, B, d) {
     }
     return;
   }
+  if (R() < 0.08) faceDir(m, -(m.face || 1), 0);
 }
 function searchAct(m, B, d) {
   m.lost = (m.lost || 0) + 1;
@@ -679,7 +683,7 @@ function hordeHunt(m) {
   m.reached = 0;
 }
 function monAct(m) {
-  if (!heavyTurn(m)) monAct1(m);
+  monAct1(m);
   eyesOnYou(m);
 }
 function monAct1(m) {
@@ -715,11 +719,7 @@ function monAct1(m) {
     return searchAct(m, B, d);
   }
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
-  // Hunting it keeps track of you all round; searching it has to look your way or hear you.
-  const sees =
-    m.ai === 'hunt'
-      ? seesP(m, d)
-      : spots(m, d) || (d <= 2 && P.cls !== 'rogue' && seesP(m, d));
+  const sees = seesP(m, d);
   if (sees) {
     if (m.ai === 'search' && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';

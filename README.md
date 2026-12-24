@@ -23,7 +23,7 @@ A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through 
 
 ## Building from source
 
-The game lives in `src/`, split by topic. Run `node tools/build.js` (or `npm run build`) to rebuild `index.html`, the portable file and `CHANGELOG.md`. No packages need installing. The 3D figures, rooms and objects are pictures of cube models in `cubes/`, put there by `tools/cube-import.js`; the page fetches each one when it needs it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for where everything lives and how to add to it.
+The game lives in `src/`, split by topic. Run `node tools/build.js` (or `npm run build`) to rebuild `index.html`, the portable file and `CHANGELOG.md`. No packages need installing. The 3D figures, rooms and objects are pictures of cube models in `cubes/`, put there by `tools/cube-import.js`; figures are drawn from their models in `live/` by the graphics card, with the pictures as a fallback. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for where everything lives and how to add to it.
 
 ## Patch notes
 

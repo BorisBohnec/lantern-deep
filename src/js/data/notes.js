@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '11.1',
+    t: 'Sharp Edges',
+    l: [
+      '<b>Sharp at any size</b>: your graphics card now draws the heroes and monsters itself, exactly as big as they stand on your screen. Nothing is blurry any more, on the start screen or up close.',
+      '<b>Much faster to load</b>: the game no longer fetches 26 MB of pictures of them. Everyone is there within a moment.',
+      '<b>Monsters notice you as they used to</b>: they sleep, or they see you within 7 tiles. The lit tiles in front of them, the question marks and the blows from behind are gone.',
+      '<b>Ambush</b> now needs a sleeping monster: your first hit on one deals 1.5x damage. The Rogue always crits on it instead.'
+    ]
+  },
+  {
     v: '11.0',
     t: 'Cut from Cubes',
     l: [
@@ -7,7 +17,7 @@ const NOTES = [
       '<b>Everyone looks where they go</b>: heroes and monsters turn to all four sides, and you face your last step or strike.',
       '<b>Monsters have to see you</b>: a calm one sees only the lit tiles in front of it. In them you have two turns while it wonders (?); on the third it is sure (!). The Rogue has one more.',
       '<b>Ambush</b>: your first hit on a monster that has not noticed you deals 1.5x damage, from any side and with any attack or ability. The Rogue always crits, and deals 1.25x more.',
-      '<b>The Bone Warden\'s gaze</b>: when his eyes light up, turn away from him before it strikes.',
+      "<b>The Bone Warden's gaze</b>: when his eyes light up, turn away from him before it strikes.",
       '<b>Walking speeds up</b>: the first steps are slower, then you run. Your hero starts moving the moment you press a key.',
       '<b>Torches</b> light the Crypt, and everyone in it casts a shadow.'
     ]
@@ -26,7 +36,7 @@ const NOTES = [
     v: '10.1',
     t: 'Chosen Paths',
     l: [
-      '<b>Every path has its own ability picture</b>: when you choose Warden, Assassin, Bounty hunter, Death\'s door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.',
+      "<b>Every path has its own ability picture</b>: when you choose Warden, Assassin, Bounty hunter, Death's door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.",
       '<b>Whirlwind</b> has a new picture: a one-headed axe, spinning.',
       '<b>The Forge is built of dark iron</b> now: riveted plates, pipes, and heat glowing through the seams. Its workshops have wooden floors, its flame vents are round grates over the fire, and cooled lava lies in dark slabs.',
       '<b>The Caverns are overgrown</b>: far more moss on the floors and walls, and plants grow out of the cracked walls you can blast open. The <b>Crypt</b> is a little darker.',
@@ -50,7 +60,7 @@ const NOTES = [
       'The <b>wandering merchant</b> is redrawn to match the heroes: longer legs, a smaller head and a face, under the same hat, backpack and lantern.',
       '<b>Perks are plain text</b> in the hero panel: just their names, big ones in gold, with a Roman numeral for the rank. Hover over one to read what it does.',
       '<b>Abilities have a rank</b> too: every perk that improves an ability raises it, so Leap becomes Leap II. Hover over the ability to see which perks.',
-      '<b>Six relics are redrawn</b>: a sharper Butcher\'s cleaver, a bone d20 for Bone dice, thin rising smoke for the Smoke vial, a winged Aegis, a merchant\'s scale for Haggler\'s coin, and a Leech crown whose prongs are leeches wrapped around its base.'
+      "<b>Six relics are redrawn</b>: a sharper Butcher's cleaver, a bone d20 for Bone dice, thin rising smoke for the Smoke vial, a winged Aegis, a merchant's scale for Haggler's coin, and a Leech crown whose prongs are leeches wrapped around its base."
     ]
   },
   {

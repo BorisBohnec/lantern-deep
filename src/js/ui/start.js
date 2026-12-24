@@ -191,6 +191,7 @@ function campPaint(g) {
       const c = j ? 6 : 0;
       const w = wallTex(0, pick(i, j) % 6, 4, false, true),
         q = w.width / TX;
+      x.imageSmoothingEnabled = !!w.fine;
       x.drawImage(
         w,
         0,
@@ -219,21 +220,25 @@ function campProp(name, x, y, t, u) {
   const C = cubeOn() && CUBE_ART.props.find(q => q.at[name]),
     p = C && C.at[name],
     im = p && propSheet(C);
-  if (im) {
+  if (im || (p && camera && campThings[name])) {
     const k = p[0] + (p[1] > 1 && !reduced ? ((t / 130) | 0) % p[1] : 0),
       S = 2.02 * TX * u;
     campX.imageSmoothingEnabled = true;
-    campX.drawImage(
-      im,
-      (k % C.cols) * im.cw,
-      ((k / C.cols) | 0) * im.ch,
-      im.cw,
-      im.ch,
-      x - S / 2,
-      y - (S * 156) / 192,
-      S,
-      S
-    );
+    const c = camera && campThings[name],
+      live = c && campLive(c, c.A, k - p[0], S / 192);
+    if (live) campX.drawImage(live, x - S / 2, y - (S * 156) / 192, S, S);
+    else
+      campX.drawImage(
+        im,
+        (k % C.cols) * im.cw,
+        ((k / C.cols) | 0) * im.ch,
+        im.cw,
+        im.ch,
+        x - S / 2,
+        y - (S * 156) / 192,
+        S,
+        S
+      );
     campX.imageSmoothingEnabled = false;
     return;
   }
@@ -261,7 +266,7 @@ function campCube(k) {
   let c = campCubes[k];
   if (!c) {
     c = campCubes[k] = { A };
-    askSheet({
+    const photo = {
       hot: META.cls === k ? 4 : 3,
       async make() {
         if (campCubes[k] !== c) return;
@@ -282,6 +287,12 @@ function campCube(k) {
         c.ok = true;
         c.t = performance.now();
       }
+    };
+    liveReady.then(() => {
+      if (!camera) return askSheet(photo);
+      c.sheets = {};
+      c.ok = true;
+      c.t = performance.now();
     });
   }
   return c.ok ? c : null;
@@ -293,6 +304,51 @@ function campThere(k, t) {
 }
 // The art figure k is drawn with now.
 const campHart = k => (campCube(k) ? HART[k + '3d'] : HART[k]);
+// Frame k of A, drawn for the start screen. u: canvas pixels a full pixel spans. Two sizes are kept: at the wall, and in
+// front, which also serves the way between.
+function campLive(c, A, k, u) {
+  const g = campGeo(),
+    q = (A.size * TX) / A.full,
+    at = u <= g.u * q * 1.01 ? g.u * q : g.big * q,
+    key = Math.round(at * 1000);
+  if (!c.sheets[key]) {
+    if (Object.keys(c.sheets).length > 3) campFree(c);
+    c.sheets[key] = liveSheet(A, Math.round(A.cut[2] * at), Math.round(A.cut[3] * at));
+  }
+  return c.sheets[key].cell(k);
+}
+function campFree(c) {
+  for (const q in c.sheets) c.sheets[q].free();
+  c.sheets = c.sheets && {};
+}
+function campDrop() {
+  for (const k in campCubes) campFree(campCubes[k]);
+  for (const k in campThings) campFree(campThings[k]);
+  campCubes = {};
+}
+// The candles and bones on the floor.
+const campThings = Object.fromEntries(
+  [
+    ['candle', 4],
+    ['skull', 1],
+    ['bones', 1]
+  ].map(([id, n]) => [
+    id,
+    {
+      sheets: {},
+      A: {
+        id,
+        full: 192,
+        size: 2.02,
+        cut: [0, 0, 192, 192],
+        dirs: [0, n],
+        yaws: [1.25],
+        idle: [...Array(n).keys()],
+        anims: {}
+      }
+    }
+  ])
+);
 function campCubeFig(c, f, x, y, s, left, dark) {
   const { A } = c,
     [a, b, w, h] = A.cut,
@@ -302,6 +358,20 @@ function campCubeFig(c, f, x, y, s, left, dark) {
     k = l ? f + c.from : f,
     X = Math.round(x) - S / 2 + a * u,
     Y = Math.round(y) - S - A.lift * TX * s + b * u;
+  if (c.sheets) {
+    const im = campLive(c, A, left ? f + A.dirs[3] : f, u);
+    if (!im) return;
+    campX.imageSmoothingEnabled = true;
+    campX.drawImage(
+      dark ? c['dark' + left] || (c['dark' + left] = artTint(im, '#a78fbd')) : im,
+      X,
+      Y,
+      w * u,
+      h * u
+    );
+    campX.imageSmoothingEnabled = false;
+    return;
+  }
   let im = l ? c.left : c.right,
     sx = (k % A.cols) * w,
     sy = ((k / A.cols) | 0) * h;

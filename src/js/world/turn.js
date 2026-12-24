@@ -281,7 +281,6 @@ function endTurn() {
     }
     if (isMini(m)) miniTick(m);
     if (!m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena') sleepTick(m);
-    else if (!m.awake && m.st !== 'statue' && !m.stun && !m.dummy && !MON[m.t].boss) earTick(m, man(m, P));
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;

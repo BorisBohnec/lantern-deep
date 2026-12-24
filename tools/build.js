@@ -5,9 +5,9 @@
 //
 // Writes, at the repo root:
 //   index.html                 - the web/PWA build (manifest, icons, service worker), fonts embedded
-//   LanternDeep-portable.html  - one offline file with fonts and models, no PWA bits (too big for git, only the zip is kept)
+//   LanternDeep-portable.html  - one offline file with fonts and models, no PWA bits (only the zip is kept in git)
 //   LanternDeep-portable.zip   - the portable file, zipped
-//   (index.html also loads the pictures in cubes/ as it needs them; the portable file holds them all)
+//   (index.html also loads the pictures in cubes/ as it needs them; the portable file holds the tiles, objects and models)
 //   CHANGELOG.md               - generated from NOTES in src/js/data/notes.js
 // and sets the cache VERSION in sw.js from the game version plus a hash of the build,
 // so installed copies pick up every change. No npm packages needed.
@@ -53,8 +53,12 @@ for (const c of cubes) {
   delete A.src;
   A.file = `cubes/${c.f}?v=${sha(c.js)}`;
 }
-const cubeTags = `<script>window.CUBES=${JSON.stringify(art)};</script>\n`;
-const cubeInline = cubes.map(c => `<script>${c.js}</script>\n`).join('');
+// The models themselves and what draws them (tools/live). The portable file has no photographs of figures, only these.
+const live = ['engine', 'models'].map(f => ({ f: `live/${f}.js`, js: fs.readFileSync(path.join(ROOT, 'live', f + '.js'), 'utf8') }));
+const cubeTags = live.map(l => `<link rel="preload" as="script" href="${l.f}?v=${sha(l.js)}">\n`).join('') + `<script>window.CUBES=${JSON.stringify(art)};window.CUBE_LIVE=${JSON.stringify(live.map(l => `${l.f}?v=${sha(l.js)}`))};</script>\n`;
+const figures = Object.fromEntries(Object.entries(art).filter(([k]) => k.endsWith('3d')));
+const inline = s => `<script>${s.replace(/<\/script/g, '<\\/script')}</script>\n`;
+const cubeInline = inline(`window.CUBES=${JSON.stringify(figures)};`) + cubes.filter(c => !c.f.endsWith('3d.js')).map(c => inline(c.js)).join('') + live.map(l => inline(l.js)).join('');
 
 const pwaHead =
   '<link rel="manifest" href="manifest.webmanifest">\n' +
@@ -74,8 +78,10 @@ if (process.argv[2] === '--play') {
   const dir = process.argv[3], out = path.join(dir, 'cubes');
   fs.mkdirSync(out, { recursive: true });
   for (const c of cubes) fs.writeFileSync(path.join(out, c.f), c.js);
+  fs.mkdirSync(path.join(dir, 'live'), { recursive: true });
+  for (const l of live) fs.writeFileSync(path.join(dir, l.f), l.js);
   const play = fill(page, '<!-- @fonts -->\n', '<script>window.LDTEST=1;</script>\n' + fonts + cubeTags.replace(/\?v=\w+/g, ''));
-  const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Six heroes made of cubes, a crypt, caverns and a forge, ambushes and monster sight. Dark pixel look, keyboard and mouse.';
+  const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Six heroes made of cubes, a crypt, caverns and a forge, ambushes on sleeping monsters. Dark pixel look, keyboard and mouse.';
   fs.writeFileSync(path.join(dir, 'index.html'), play.replace(/(['"`])ld_/g, '$1ldall_').replace('<title>Lantern Deep<', `<meta name="claude:search" content="${about}">\n<title>Lantern Deep (cube version)<`));
 }
 

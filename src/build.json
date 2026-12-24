@@ -19,6 +19,7 @@
     "js/audio/sfx.js",
     "js/audio/game-audio.js",
     "js/core/save.js",
+    "js/render/live.js",
     "js/render/cubes.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",

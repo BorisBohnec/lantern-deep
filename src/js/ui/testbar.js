@@ -5,7 +5,17 @@ if (window.LDTEST) {
     if (modal) closeModal();
     newRun(P && P.cls ? P.cls : 'knight');
     closeModal();
-    Object.assign(RUN, { mons: [], items: [], traps: [], warn: [], corpses: [], clouds: [], decor: [], special: [], rooms: [] });
+    Object.assign(RUN, {
+      mons: [],
+      items: [],
+      traps: [],
+      warn: [],
+      corpses: [],
+      clouds: [],
+      decor: [],
+      special: [],
+      rooms: []
+    });
     tiles.fill(0);
     fstyle.fill(0);
     seen.fill(0);
@@ -18,12 +28,16 @@ if (window.LDTEST) {
       })
     );
     P._dx = P._dy = P._mv = undefined;
-    place((t, x, y, fd, o) => {
-      const m = addMon(t, x0 + x, y0 + y);
-      Object.assign(m, { st: 'guard', still: 1 }, o);
-      faceDir(m, ...SIDES[fd]);
-      return m;
-    }, x0, y0);
+    place(
+      (t, x, y, fd, o) => {
+        const m = addMon(t, x0 + x, y0 + y);
+        Object.assign(m, { st: 'guard', still: 1 }, o);
+        faceDir(m, ...SIDES[fd]);
+        return m;
+      },
+      x0,
+      y0
+    );
     computeFOV();
     flow();
     saveRun();
@@ -31,16 +45,33 @@ if (window.LDTEST) {
   };
   const practice = () => {
     lab(
-      ['######################', '#..........#.........#', '#..........#.........#', '#..........#.........#', '#..@.................#', '#....................#', '#..........#.........#', '#..........#.........#', '#..........#.........#', '######################'],
+      [
+        '######################',
+        '#..........#.........#',
+        '#..........#.........#',
+        '#..........#.........#',
+        '#..@.................#',
+        '#....................#',
+        '#..........#.........#',
+        '#..........#.........#',
+        '#..........#.........#',
+        '######################'
+      ],
       (put, x, y) => {
-        RUN.rooms.push({ x: x + 1, y: y + 1, w: 10, h: 8, n: 'the practice room', seen: 1 }, { x: x + 12, y: y + 1, w: 9, h: 8, n: 'the far room', seen: 1 });
-        put('goblin', 8, 4, 1);
-        put('skel', 8, 7, 0);
+        RUN.rooms.push(
+          { x: x + 1, y: y + 1, w: 10, h: 8, n: 'the practice room', seen: 1 },
+          { x: x + 12, y: y + 1, w: 9, h: 8, n: 'the far room', seen: 1 }
+        );
+        put('goblin', 8, 4, 1, { st: 'sleep' });
+        put('skel', 8, 7, 0, { st: 'sleep' });
         put('orc', 15, 3, 1);
         put('goblin', 16, 7, 3, { st: 'wander', hx: x + 16, hy: y + 6 });
       }
     );
-    log('Practice room. Nobody has noticed you, so your first hit on each is an ambush. The amber tiles are what they see: cross them quickly, or go round. In the next room are a slow orc and a goblin on patrol.', 'info');
+    log(
+      'Practice room. The two next to you sleep, so your first hit on each is an ambush. In the next room are an orc on guard and a goblin on patrol.',
+      'info'
+    );
   };
   // Straight to a boss, about as strong as a hero is by then. Pressed again: the next boss.
   const BOSS_FLOORS = [3, 6, 9, 10];
@@ -62,7 +93,12 @@ if (window.LDTEST) {
     else {
       // The King waits on his floor itself: start a few steps in front of him.
       const k = RUN.mons.find(m => m.t === 'king');
-      for (let d = 6; d > 1; d--) if (k && !solid(I(k.x, k.y + d)) && !monAt(k.x, k.y + d)) { P.x = k.x; P.y = k.y + d; break; }
+      for (let d = 6; d > 1; d--)
+        if (k && !solid(I(k.x, k.y + d)) && !monAt(k.x, k.y + d)) {
+          P.x = k.x;
+          P.y = k.y + d;
+          break;
+        }
       P._dx = P._dy = P._mv = undefined;
     }
     computeFOV();
@@ -76,20 +112,45 @@ if (window.LDTEST) {
     [4, 'the Caverns', ['spider', 'sporeling', 'puffcap', 'orc', 'troll']],
     [7, 'the Forge', ['sapper', 'imp', 'hound', 'golem', 'cultist', 'wraith']]
   ];
-  const SPOTS = [[3, 2, 2], [5, 2, 2], [7, 2, 2], [9, 2, 2], [2, 4, 1], [10, 4, 3], [1, 6, 1], [11, 6, 3]];
+  const SPOTS = [
+    [3, 2, 2],
+    [5, 2, 2],
+    [7, 2, 2],
+    [9, 2, 2],
+    [2, 4, 1],
+    [10, 4, 3],
+    [1, 6, 1],
+    [11, 6, 3]
+  ];
   let area = -1;
   const enemies = () => {
     const [floor, name, kinds] = SHOWN[Math.max(0, area)];
     lab(
-      ['#############', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#.....@.....#', '#...........#', '#############'],
+      [
+        '#############',
+        '#...........#',
+        '#...........#',
+        '#...........#',
+        '#...........#',
+        '#...........#',
+        '#.....@.....#',
+        '#...........#',
+        '#############'
+      ],
       (put, x, y) => {
         RUN.floor = floor;
         RUN.rooms.push({ x: x + 1, y: y + 1, w: 11, h: 7, n: 'the show room', seen: 1 });
         kinds.forEach((k, i) => put(k, ...SPOTS[i], { st: 'sleep' }));
-        if (floor === 1) ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
+        if (floor === 1)
+          ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) =>
+            RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 })
+          );
       }
     );
-    log(`The enemies of ${name}, asleep. They wake when you come close or strike. Press Enemies again for the next area.`, 'info');
+    log(
+      `The enemies of ${name}, asleep. They wake when you come close or strike. Press Enemies again for the next area.`,
+      'info'
+    );
   };
   const nextEnemies = () => {
     area = (area + 1) % SHOWN.length;
@@ -115,7 +176,8 @@ if (window.LDTEST) {
         b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
         b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
       };
-    b.style.cssText = 'border:0;border-radius:7px;padding:5px 8px;cursor:pointer;font:inherit;white-space:nowrap';
+    b.style.cssText =
+      'border:0;border-radius:7px;padding:5px 8px;cursor:pointer;font:inherit;white-space:nowrap';
     b.addEventListener('click', () => {
       f();
       show();
@@ -126,12 +188,15 @@ if (window.LDTEST) {
   };
   btn('Next hero', next);
   // A whole floor of the Crypt, from the stairs down, as a run begins.
-  btn('Crypt floor', go(() => {
-    if (modal) closeModal();
-    newRun(P && P.cls ? P.cls : 'knight');
-    closeModal();
-    renderUI();
-  }));
+  btn(
+    'Crypt floor',
+    go(() => {
+      if (modal) closeModal();
+      newRun(P && P.cls ? P.cls : 'knight');
+      closeModal();
+      renderUI();
+    })
+  );
   btn('Practice', go(practice));
   btn('Enemies', () => {
     where = enemies;
@@ -142,11 +207,21 @@ if (window.LDTEST) {
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
   });
-  btn('Cubes', () => {
-    art3d = !art3d;
-    if (P && P.cls && !modal) renderUI();
-  }, () => art3d);
+  btn(
+    'Cubes',
+    () => {
+      art3d = !art3d;
+      if (P && P.cls && !modal) renderUI();
+    },
+    () => art3d
+  );
   document.body.append(bar);
   // Out of the way of the start screen's own buttons.
-  setInterval(() => (bar.style.top = modal === 'camp' ? 'auto' : '8px', bar.style.bottom = modal === 'camp' ? '8px' : 'auto'), 150);
+  setInterval(
+    () => (
+      (bar.style.top = modal === 'camp' ? 'auto' : '8px'),
+      (bar.style.bottom = modal === 'camp' ? '8px' : 'auto')
+    ),
+    150
+  );
 }

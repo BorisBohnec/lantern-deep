@@ -54,7 +54,7 @@ function showHover() {
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && backstabs(m) ? (m.awake ? ' You are right behind it: a backstab.' : ' Off guard: your first hit deals 1.5x.') : ''}${statusWords(m)}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && asleep(m) ? (P.cls === 'rogue' ? ' Your first hit is a sure critical.' : ' Your first hit deals 1.5x.') : ''}${statusWords(m)}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -396,8 +396,13 @@ function renderMobile() {
   $('#mgd').classList.toggle('full', (P.guard || 0) >= guardCap());
   $('#mrage').hidden = P.cls !== 'berserker';
   if (P.cls === 'berserker') $('#mrageF').style.width = clamp((100 * (P.rage | 0)) / rageCap(), 0, 100) + '%';
-  const pic = (ic, v, n, k) => `<span class="${k || ''}" title="${n}"><img src="${icon(ic)}" alt="${n}">${v}</span>`,
-    l = [`<span>Lv <b>${P.lvl}</b></span>`, pic('ab:s_atk', atkP(), 'Attack'), pic('ab:s_def', defP(), 'Defense')];
+  const pic = (ic, v, n, k) =>
+      `<span class="${k || ''}" title="${n}"><img src="${icon(ic)}" alt="${n}">${v}</span>`,
+    l = [
+      `<span>Lv <b>${P.lvl}</b></span>`,
+      pic('ab:s_atk', atkP(), 'Attack'),
+      pic('ab:s_def', defP(), 'Defense')
+    ];
   if (P.sp) l.push(pic('ab:s_spell', spP(), 'Spell power'));
   l.push(pic('ab:s_gold', P.gold, 'Gold'));
   for (const [ic, v, n, t, k] of heroFx()) l.push(pic(ic, v, attr(`${n}: ${t}`), 'fx ' + k));
@@ -454,7 +459,10 @@ function openHero() {
   openModal(
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${heroStats()
-      .map(([ic, v, n]) => `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`)
+      .map(
+        ([ic, v, n]) =>
+          `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
+      )
       .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
       .join('')}${

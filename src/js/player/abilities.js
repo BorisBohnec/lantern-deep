@@ -1258,7 +1258,15 @@ function cast(id, t) {
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
     const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
-    ghost(P.cls, P.x, P.y, P.face < 0, 0, ice ? 1 : 0.7, ice && { k: ice[ice.length / 3 - 1], dur: 420, hold: 1 });
+    ghost(
+      P.cls,
+      P.x,
+      P.y,
+      P.face < 0,
+      0,
+      ice ? 1 : 0.7,
+      ice && { k: ice[ice.length / 3 - 1], dur: 420, hold: 1 }
+    );
     lookAt(t);
     P.x = t.x;
     P.y = t.y;
@@ -1330,10 +1338,10 @@ function cast(id, t) {
       beat(pull);
       castArt = [30, 60, 60 + out, 60 + out + pull, 120 + out + pull, 180 + out + pull];
     }
-    m.awake = 1;
     lookAt(m);
     const hk = P.perks.barbhook ? (TUNE('hookBarb') ?? 1.25) : (TUNE('hookMul') ?? 0.75);
     damageMon(m, Math.max(1, Math.round(roll(atkP() * hk) * dmgMul(m) * g) - m.def), false, 'ability');
+    m.awake = 1;
     if (!m.dead && P.perks.longchain) stunMon(m, 1);
     const tr2 = trapAt(m.x, m.y);
     if (tr2 && !m.dead) {

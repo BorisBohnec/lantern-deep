@@ -1,0 +1,35 @@
+// Collects the cube models of the art studio into live/models.js.   node tools/live/models.js <art-studio folder>
+'use strict';
+const fs = require('fs'), path = require('path');
+const S = process.argv[2], json = f => JSON.parse(fs.readFileSync(path.join(S, f), 'utf8'));
+const D = json('studio-3d/site/designs.json'), H = json('studio-3d/site/heroes.json'), M = {};
+// What the game draws itself where the target really is: flying shots, marks, bursts. They stay out of the figure.
+const far = f => (Array.isArray(f.at) && typeof f.at[0] === 'number' && Math.abs(f.at[0]) >= 0.9) || f.k === 'aim';
+const until = { missile: 95, coin: 285, tox: 95, ball: 365, dmark: 95 }, whole = ['attack', 'crit', 'leap', 'tame', 'walk', 'idle', 'dodge'];
+function hero(d, moves, fx = {}) {
+  const o = {};
+  for (const n in moves) {
+    const { name, T, fx: own, ...m } = moves[n];
+    let L = fx[n] || own || [];
+    // The game draws the rest of the chain, as far as the foe is.
+    if (n === 'hook') L = L.map(f => (f.k === 'chain' ? { ...f, r: 0.5 } : f));
+    if (!whole.includes(n)) L = L.filter(f => !far(f) && !(until[n] && f.t[0] >= until[n] - 5)).map(f => (until[n] && f.k === 'orb' ? { ...f, t: [f.t[0], Math.min(f.t[1], until[n])] } : f));
+    o[n] = L.length ? { ...m, fx: L } : m;
+  }
+  add(d, { rest: { ...D.hero.rest, ...d.rest }, dim: { ...D.hero.dim, ...d.dim }, moves: o });
+}
+function add(d, more) {
+  const { id, kind, pal, joints, reach } = d;
+  M[id] = { kind, pal, joints, reach, dim: d.dim, rest: d.rest, parts: d.parts.map(({ id, bone, p, r, s, at, v, hide, n }) => ({ id, bone, p, r, s, at, v: Array.isArray(v) ? v.join('') : v, hide, n })), ...more };
+}
+hero(D.designs.find(d => d.id === 'knight'), D.hero.moves, H.knightFx);
+for (const d of H.designs) hero(d, d.moves);
+// Monsters: only the trail of the weapon. Of the objects, those the start screen shows big.
+for (const d of [...json('crypt-3d/out/crypt.json').designs, ...json('mobs-3d/out/mobs.json').designs]) {
+  if (!/enemies|Companions/.test(d.group) && !['candle', 'skull', 'bones'].includes(d.id)) continue;
+  const moves = {};
+  for (const n in d.moves) { const { name, T, fx, frames, ...m } = d.moves[n]; moves[n] = m; }
+  add(d, { moves });
+}
+fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n`);
+console.log(Object.keys(M).length, 'models');

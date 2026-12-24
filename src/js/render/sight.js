@@ -1,72 +1,5 @@
 // What the rules of facing (combat/facing.js) look like on the floor.
-const sightKept = new WeakMap();
-// The tiles a foe can see, as far as you can see them too.
-function sightTiles(m) {
-  const key = `${RUN.turn},${m.x},${m.y},${fdOf(m)},${P.x},${P.y}`;
-  let s = sightKept.get(m);
-  if (s && s.key === key) return s;
-  const r = viewR(),
-    a = [];
-  for (let y = m.y - r; y <= m.y + r; y++)
-    for (let x = m.x - r; x <= m.x + r; x++) {
-      const q = { x, y };
-      if (
-        inb(x, y) &&
-        vis[I(x, y)] &&
-        !solid(I(x, y)) &&
-        man(m, q) &&
-        man(m, q) <= r &&
-        inFront(m, q) &&
-        los(x, y, m.x, m.y)
-      )
-        a.push(q);
-    }
-  sightKept.set(m, (s = { key, a }));
-  return s;
-}
-const unaware = m =>
-  !m.dead && !m.awake && !MON[m.t].boss && !m.dummy && (m.st || 'sleep') !== 'sleep' && m.st !== 'statue';
-// Collected while the floor is drawn, painted over the figures (drawWonders).
-let wonders = [];
-const drawWonder = m => m.spot > 0 && wonders.push(m);
-// A question mark over a foe that thinks it saw you, filling up until it is sure.
-function drawWonders(t) {
-  for (const m of wonders) {
-    const x = OX + (m._dx + 0.5) * TS,
-      y = OY + (m._dy - Math.max(0, figTop(artName(m), 1)) - 0.12) * TS,
-      n = FACEK.sure(),
-      w = TS * 0.16;
-    cx.font = `700 ${Math.round(TS * 0.5)}px Rubik,system-ui,sans-serif`;
-    cx.textAlign = 'center';
-    cx.textBaseline = 'alphabetic';
-    cx.lineWidth = Math.max(2, TS * 0.1);
-    cx.strokeStyle = '#14101b';
-    cx.fillStyle = m.spot >= n - 1 ? '#ff8a4a' : '#ffd166';
-    cx.strokeText('?', x, y - TS * 0.12);
-    cx.fillText('?', x, y - TS * 0.12);
-    for (let i = 0; i < n; i++) {
-      cx.fillStyle = '#14101b';
-      cx.fillRect(x + (i - n / 2) * w - 1, y - TS * 0.05 - 1, w, TS * 0.1 + 2);
-      cx.fillStyle = i < m.spot ? '#ff8a4a' : '#5a4f63';
-      cx.fillRect(x + (i - n / 2) * w, y - TS * 0.05, w - 2, TS * 0.1);
-    }
-  }
-  wonders = [];
-}
-function drawSight(t, ox, oy) {
-  if (RUN.mode === 'arena') return;
-  for (const m of RUN.mons) {
-    if (!vis[I(m.x, m.y)] || !unaware(m)) continue;
-    const r = viewR(),
-      hot = m.spot > 0;
-    drawWonder(m);
-    for (const q of sightTiles(m).a) {
-      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * man(m, q)) / r})`;
-      cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
-    }
-  }
-}
-// A small arrow on the floor at the feet, on the side the figure looks to.
+// While the Warden gathers his gaze: a small arrow on the floor at your feet, on the side you look to.
 function drawFacing(e, px, py) {
   const [sx, sy] = SIDES[fdOf(e)],
     x = px + TS * (0.5 + sx * 0.47),
@@ -81,12 +14,12 @@ function drawFacing(e, px, py) {
   cx.lineWidth = Math.max(2, TS * 0.05);
   cx.strokeStyle = 'rgba(12,7,18,.85)';
   cx.stroke();
-  cx.fillStyle = e === P ? '#ffd9a8' : e.awake ? (e.ai === 'search' ? '#ffd166' : '#ff6b6b') : '#d8cbe0';
+  cx.fillStyle = '#ffd9a8';
   cx.fill();
 }
-// A dagger over a foe in reach that is off guard.
+// A dagger over a sleeper in reach.
 function drawBackMark(m, t) {
-  if (m.dead || man(m, P) !== 1 || !vis[I(m.x, m.y)] || !backstabs(m)) return;
+  if (m.dead || man(m, P) !== 1 || !vis[I(m.x, m.y)] || !asleep(m)) return;
   const u = Math.max(1, TS / 18),
     x = OX + (m._dx + 0.5) * TS,
     y = OY + (m._dy - Math.max(0, figTop(artName(m), 1)) - 0.3) * TS + (reduced ? 0 : Math.sin(t / 150) * u);

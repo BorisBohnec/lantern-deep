@@ -376,7 +376,7 @@ function damageMon(m, d, crit, kind) {
   }
   d = Math.max(0, Math.round(d));
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.6);
-  if (d > 0) d = Math.round(d * backMul(m, kind));
+  if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
   if (MARKK[kind] && d > 0 && hasR('fblood')) {
     if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
@@ -845,12 +845,12 @@ function attackMon(m, dx, dy) {
   artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
-  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP() || backstabs(m));
+  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
   if (P.smoke) P.smoke = 0;
   const unaware = !m.awake,
     // Opportunist (8.8): sleeping foes count too.
     dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
-  if (unaware) m.amb = RUN.turn;
+  if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;

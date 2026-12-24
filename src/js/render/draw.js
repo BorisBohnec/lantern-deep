@@ -591,7 +591,7 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
-  if (!statue && !(e.dummy || e.subdued) && !ghost) drawFacing(e, px, py);
+  if (isP && !ghost && gazer()) drawFacing(e, px, py);
   // Bone armour: the undead you wear looms pale around you.
   if (isP && P.mail) {
     const n = name3d(P.mail.src || 'thrall'),
@@ -784,8 +784,9 @@ function frame() {
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
     else if (RUN && P) {
-      campCubes = {};
+      campDrop();
       draw(t, dt);
+      liveWarm();
     }
   } catch (e) {
     console.error(e);
@@ -864,7 +865,6 @@ function draw(t, dt) {
         tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
       }
   drawTorchlight(t, ox, oy);
-  drawSight(t, ox, oy);
   for (const d of RUN.decor || []) {
     if (d.x < x0 - 1 || d.x > x1 + 1 || d.y < y0 - 1 || d.y > y1 + 1) continue;
     const i = I(d.x, d.y);
@@ -1343,7 +1343,6 @@ function draw(t, dt) {
     if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
-  drawWonders(t);
   drawGaze(t);
   {
     const c0 = ox + (P._dx + 0.5) * TS,

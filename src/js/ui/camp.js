@@ -19,9 +19,9 @@ function openHelp() {
 <h3>Facing</h3>
 <p>You look the way you last moved or struck. When the Bone Warden's eyes flare up, be looking away as they strike.</p>
 <h3>Ambush</h3>
-<p>A foe that has not noticed you is off guard: your first hit on it deals 1.5x damage, from any side and with any attack or ability (the Rogue always crits, and deals 1.25x more). It sees only the lit tiles, 5 ahead of it. In them you have two turns while it wonders (?); on the third it is sure (!). The Rogue has one more. Get out of its sight and it calms down. It does not hear your steps, only fights. An awake foe can be struck from right behind for the same bonus while it is stunned or busy with an ally. Orcs, trolls and other heavy foes lose an action turning round.</p>
+<p>Your first hit on a sleeping foe deals 1.5x damage, with any attack or ability. The Rogue always crits on it instead.</p>
 <h3>Monsters</h3>
-<p>They sleep, wander or guard, and notice you if you stay in their sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
+<p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
 <p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
 <h3>Rooms and puzzles</h3>
@@ -194,7 +194,9 @@ function renderCamp() {
   fixNums(card);
   startScene();
   for (const [q, y] of at) if ($(q)) $(q).scrollTop = y;
-  const b = d && [...card.querySelectorAll(`button[data-${d[0]}]`)].find(q => q.dataset[d[0]] === d[1] && !q.disabled);
+  const b =
+    d &&
+    [...card.querySelectorAll(`button[data-${d[0]}]`)].find(q => q.dataset[d[0]] === d[1] && !q.disabled);
   if (b) b.focus({ preventScroll: true });
 }
 // A gem per hero, in its colour, lit once the hero is free (8.0).

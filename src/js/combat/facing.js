@@ -1,25 +1,11 @@
 // Facing: which way everyone looks, and what follows from it.
 //   fd     the side a figure looks to, an index into SIDES (0 north, 1 east, 2 south, 3 west). Saved.
-// - You face where you last moved, struck or aimed.
-// - A foe that is not hunting you sees VIEW tiles ahead of it in a wedge, and needs a few turns to be sure of you:
-//   it stops, looks and wonders (m.spot) first. Out of its sight that wears off. It does not hear steps, only
-//   fights; sleepers have their own rules (sleepTick). You always see all round.
-// - A foe that has not noticed you is off guard: your first hit on it, from any side and from any range, is an
-//   ambush. So is a blow from right behind one that is awake (stunned, busy with an ally, slow to turn).
-//   Bosses have weak spots instead, so they are left out.
-// - A foe that hunts you turns to you for free as it acts; the heavy ones (HEAVY) lose that action to it.
+// - You face where you last moved, struck or aimed. A foe that hunts you turns to you as it acts.
+// - Foes notice you all round (calmAct), whatever way they look; sleepers have their own rules (sleepTick).
+//   Where you look counts for the Bone Warden's gaze, below.
+// - Your first hit on a sleeper, from any range, is an ambush. Bosses have weak spots instead.
 // Boris sets the numbers; window.__tune overrides them for testing.
-const FACEK = {
-  // Ambush damage, and what the Rogue gets on top of her sure crit.
-  back: () => TUNE('back') ?? 1.5,
-  backRogue: () => TUNE('backRogue') ?? 1.25,
-  // Fighting near a waking foe: how much of it (earTick) makes it turn round.
-  hear: () => TUNE('hear') ?? 3,
-  // How far a foe that is not hunting you sees, and the turns in its sight before it is sure. One more for the Rogue.
-  view: () => (TUNE('view') ?? 5) + (curse('hunters') ? 3 : 0),
-  sure: () => (TUNE('sure') ?? 3) + (P.cls === 'rogue' ? 1 : 0)
-};
-const HEAVY = { orc: 1, troll: 1, golem: 1, glutton: 1, gorger: 1 };
+const ambushMul = () => TUNE('back') ?? 1.5;
 const sideOf = (dx, dy) => (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 2 : 0) : dx < 0 ? 3 : 1);
 // The side e looks to. One that has never turned (a fresh floor, an old save) gets a side with a view.
 function fdOf(e) {
@@ -59,99 +45,22 @@ function ahead(e, q) {
     dy = q.y - e.y;
   return [dx * sx + dy * sy, Math.abs(dx * sy - dy * sx)];
 }
-// In front of e: a wedge as wide as it is long.
-function inFront(e, q) {
-  const [f, s] = ahead(e, q);
-  return f > 0 && s <= f;
-}
-// Right behind e, close enough to strike.
-function isBehind(e, q) {
-  const [f, s] = ahead(e, q);
-  return f === -1 && s === 0;
-}
 // Is e looking straight at q? On an exact diagonal both sides count.
 function looksAt(e, q) {
   const [f, s] = ahead(e, q);
   return f > 0 && f >= s;
 }
-const canBackstab = m => !MON[m.t].boss && !m.dummy && !m.subdued && !(m.st === 'statue' && !m.awake);
-const backstabs = m => canBackstab(m) && (!m.awake || isBehind(m, P));
+const asleep = m => !m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && !m.dummy && !m.subdued;
 // The kinds of hit that count: your own blows, abilities and spells.
 const AMBUSH = { melee: 1, ability: 1, spell: 1, fire: 1 };
-// Damage of a hit of yours on a foe off guard. crit: a melee blow of the Rogue's, which is a crit already.
-function backMul(m, kind) {
+// Damage of a hit of yours on a sleeper. The Rogue's melee blow is left out: it is a sure crit already.
+function ambush(m, kind) {
   // A melee blow wakes it before it lands (attackMon keeps amb).
-  const amb = !m.awake || m.amb === RUN.turn;
-  if (
-    (monPhase && kind !== 'fire') ||
-    !canBackstab(m) ||
-    !(amb ? AMBUSH[kind] : (kind === 'melee' || kind === 'ability') && isBehind(m, P))
-  )
-    return 1;
+  if (!AMBUSH[kind] || (monPhase && kind !== 'fire') || !(asleep(m) || m.amb === RUN.turn)) return 1;
   m.amb = null;
-  addFloat(m.x, m.y - 0.5, amb ? 'ambush' : 'backstab', '#ff9fd0', 1.15);
-  tutEv('backstab');
-  return P.cls === 'rogue' && kind === 'melee' ? FACEK.backRogue() : FACEK.back();
-}
-// Can m, which is not hunting you, see you from here?
-function spots(m, d) {
-  return RUN.mode === 'arena' || (inFront(m, P) && seesP(m, d));
-}
-const viewR = () => (hasR('veil') ? 2 : FACEK.view());
-// A calm foe's turn when it might see you. True if that is what it did with its turn.
-function wonder(m, d) {
-  if (RUN.mode === 'arena') {
-    if (!spots(m, d) || d > sightR()) return false;
-    noticeP(m);
-    return true;
-  }
-  if (!spots(m, d) || d > viewR()) {
-    if (m.spot > 0 && m.spotT !== RUN.turn) m.spot--;
-    m.spotT = RUN.turn;
-    return false;
-  }
-  if (m.spotT !== RUN.turn || !m.spot) m.spot = (m.spot | 0) + 1;
-  m.spotT = RUN.turn;
-  faceDir(m, P.x - m.x, P.y - m.y);
-  if (m.spot >= FACEK.sure()) {
-    m.spot = 0;
-    noticeP(m);
-  }
-  return true;
-}
-// A fight behind its back, once a turn: it turns round to it. Quiet turns wear it off.
-function earTick(m, d) {
-  const c = cheb(m, P),
-    n =
-      hidP() || spots(m, d) || hasR('veil') || !los(P.x, P.y, m.x, m.y)
-        ? 0
-        : RUN.noise === 'fight' || (P.fightT ?? -9) >= RUN.turn - 1
-          ? c <= 3
-            ? 3
-            : c <= 6
-              ? 2
-              : 0
-          : 0;
-  if (!n) {
-    if (m.ear > 0) m.ear--;
-    return;
-  }
-  m.ear = (m.ear | 0) + n;
-  if (m.ear < FACEK.hear()) return;
-  m.ear = 0;
-  // It looks before it is sure.
-  faceDir(m, P.x - m.x, P.y - m.y);
-  m.spot = Math.max(m.spot | 0, 1);
-  m.spotT = RUN.turn;
-}
-// Before a heavy foe acts: with you behind it, it has to turn round first, and that is its action.
-function heavyTurn(m) {
-  if (!HEAVY[m.t] || !m.awake || m.ai !== 'hunt' || m.stun > 0 || m.flee > 0 || hidP()) return false;
-  const [f, s] = ahead(m, P);
-  if (f >= 0 || s >= -f || !seesP(m, man(m, P))) return false;
-  faceDir(m, P.x - m.x, P.y - m.y);
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'turns', '#c9bcc4');
-  return true;
+  if (P.cls === 'rogue' && kind === 'melee') return 1;
+  addFloat(m.x, m.y - 0.5, 'ambush', '#ff9fd0', 1.15);
+  return ambushMul();
 }
 // After a foe has acted: a hunter keeps its eyes on you, unless it is busy with an ally or running away.
 function eyesOnYou(m) {

@@ -634,7 +634,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
         } else if (d > 12) G.col(x, y, TC.black);
         else if (d > 9.5) G.col(x, y, TC[x + y < 27 ? 'ironL' : x + y > 36 ? 'ironD' : 'iron']);
         else if (d > 8.6) G.col(x, y, TC.black);
-        else if (x % 5 === 0 || y === 15 || y === 16) G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
+        else if (x % 5 === 0 || y === 15 || y === 16)
+          G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
         else G.col(x, y, TC[d < 4 ? 'emberL' : d < 6.5 ? 'ember' : 'emberD']);
       }
     for (const [x, y] of [
@@ -731,7 +732,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
     side(0, (x, y) => G.col(x, y, TC.iceL));
     side(1, (x, y) => G.col(x, y, TC.iceD));
   } else FLOORS[S.f](G, v);
-  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1))) texAccent(G, S.a, 0);
+  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1)))
+    texAccent(G, S.a, 0);
   if (fs === 11) {
     for (let k = 0; k < 3; k++)
       for (let i = 0; i < 32; i++) {
@@ -789,7 +791,11 @@ function wallTex(bi, v, m, cr, lit) {
       for (let x = 0; x < 32; x++) {
         // a curtain of moss, with a long strand here and there
         const n =
-          (4 + Math.sin(x * 0.9 + v * 2) * 1.8 + Math.sin(x * 0.37 + v) * 2 + ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) | 0;
+          (4 +
+            Math.sin(x * 0.9 + v * 2) * 1.8 +
+            Math.sin(x * 0.37 + v) * 2 +
+            ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) |
+          0;
         for (let j = 0; j < n; j++)
           G.col(x, y0 + j, TC[j > n - 3 ? 'mossD' : j < 1 || (x + j * 3) % 7 === 0 ? 'mossL' : 'moss']);
       }
@@ -1198,7 +1204,19 @@ const itemProp = o =>
 function altarRelic(o, px, py, t, v) {
   const r = !o.used && RL[o.relic];
   if (!r || r.purse || !canGain(o.relic)) return;
-  if (cubeProp('r_' + r.ic, px, py - TS * 0.5, t, false, v ? 1 : 0.42, 1, reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05)) return;
+  if (
+    cubeProp(
+      'r_' + r.ic,
+      px,
+      py - TS * 0.5,
+      t,
+      false,
+      v ? 1 : 0.42,
+      1,
+      reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05
+    )
+  )
+    return;
   const S = (TS * 22) / 32,
     bob = reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05;
   cx.globalAlpha = v ? 1 : 0.42;

@@ -12,5 +12,8 @@ const CUBE_ART = { figs: {}, props: [], tiles: [], pools: null };
   CUBE_ART.pools = all['tiles-pools'] || null;
   for (const k in all)
     if (k.startsWith('props')) CUBE_ART.props.push(all[k]);
-    else if (!k.startsWith('tiles')) CUBE_ART.figs[k] = all[k];
+    else if (!k.startsWith('tiles')) {
+      CUBE_ART.figs[k] = all[k];
+      all[k].id = k.slice(0, -2);
+    }
 }

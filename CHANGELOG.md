@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.1: Sharp Edges
+
+- **Sharp at any size**: your graphics card now draws the heroes and monsters itself, exactly as big as they stand on your screen. Nothing is blurry any more, on the start screen or up close.
+- **Much faster to load**: the game no longer fetches 26 MB of pictures of them. Everyone is there within a moment.
+- **Monsters notice you as they used to**: they sleep, or they see you within 7 tiles. The lit tiles in front of them, the question marks and the blows from behind are gone.
+- **Ambush** now needs a sleeping monster: your first hit on one deals 1.5x damage. The Rogue always crits on it instead.
+
 ## Version 11.0: Cut from Cubes
 
 - **The dungeon is 3D now**: all six heroes, every monster and boss down to the Hollow King, the rooms, the objects and the start screen are built from little cubes. Hell keeps its old look for now.

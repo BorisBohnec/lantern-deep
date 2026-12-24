@@ -470,8 +470,6 @@ function watchOut(g, m) {
       stop = 1;
       ringIn(e.x, e.y, '#ffd166', 1.3);
     } else if (e !== m && e.awake && g.known.get(e) === false) stop = 1;
-    // It has just caught sight of you and wonders.
-    if (e !== m && !e.awake && e.spot === 1 && e.spotT === RUN.turn - 1) stop = 1;
     g.known.set(e, !!e.awake);
     if (e.awake && !e.stun && man(e, P) === 1 && !g.near.has(e)) {
       g.near.add(e);

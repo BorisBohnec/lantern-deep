@@ -19,8 +19,12 @@ let sheetsDue = [],
 // The share of its full size at which a sheet is wanted now. s: { art, cols, w, h, tall, done }, tall = tiles a full pixel spans.
 // Heroes you do not play and bosses of other floors are big: they stay small until they are needed.
 const sheetIdle = s => s.who && !!RUN && !!P && P.cls !== s.who && !(RUN.mons || []).some(m => m.t === s.who);
+// Is s a figure the graphics card draws? Then it is made for exactly the size on the screen.
+const isLive = s => camera && s.art.idle;
 const sheetFit = s =>
-  Math.min(sheetIdle(s) ? 0.35 : 1, Math.ceil(s.w * s.tall * TS * DPR * (DPR > 1.5 ? 1.15 : 1.5)) / s.w);
+  isLive(s)
+    ? s.tall * TS * DPR
+    : Math.min(sheetIdle(s) ? 0.35 : 1, Math.ceil(s.w * s.tall * TS * DPR * (DPR > 1.5 ? 1.15 : 1.5)) / s.w);
 // The picture file of figure, tile or object sheet A. The page only knows its measures (A.file, tools/build.js): the
 // picture comes as a script when it is first wanted, because a page opened from disk may not read other files.
 function cubeFile(A) {
@@ -32,23 +36,19 @@ function cubeFile(A) {
     return new Blob([a], { type: src.slice(5, src.indexOf(';')) });
   };
   if (A.src) return Promise.resolve(blob(A.src));
-  return (A.blob = new Promise((ok, no) => {
-    const el = document.createElement('script'),
-      name = A.file.match(/([\w-]+)\.js/)[1];
-    el.onload = () => {
-      const B = window.CUBES[name];
+  return (A.blob = getScript(A.file).then(
+    () => {
+      const name = A.file.match(/([\w-]+)\.js/)[1],
+        B = window.CUBES[name];
       window.CUBES[name] = null;
-      el.remove();
-      B && B.src ? ok(blob(B.src)) : no(Error('no picture in ' + A.file));
-    };
-    el.onerror = () => {
-      el.remove();
+      if (!B || !B.src) throw Error('no picture in ' + A.file);
+      return blob(B.src);
+    },
+    e => {
       A.blob = null;
-      no(Error('could not load ' + A.file));
-    };
-    el.src = A.file;
-    document.head.append(el);
-  }));
+      throw e;
+    }
+  ));
 }
 // Unpacks s and hands the picture to s.done(img, first): cells img.cw x img.ch, first = cell 0 at full size.
 // It is scaled a few rows at a time, with a pause between, so the game never stands still for it.
@@ -58,6 +58,15 @@ async function makeSheet(s) {
     cw = Math.max(1, Math.round(w * fit)),
     ch = Math.max(1, Math.round(h * fit));
   s.fit = fit;
+  if (isLive(s)) {
+    const old = [s.live, s.first];
+    s.live = liveSheet(s.art, cw, ch, 1);
+    s.first = liveSheet(s.art, Math.round(w * 1.4), Math.round(h * 1.4));
+    s.done(s.live, s.first);
+    for (const o of old) if (o && o.free) o.free();
+    return;
+  }
+  if (s.first && s.first.free) s.first = null;
   const full = await createImageBitmap(await cubeFile(s.art)),
     rows = Math.round(full.height / h),
     img = document.createElement('canvas'),
@@ -91,6 +100,7 @@ async function askSheet(s) {
   sheetBusy = 1;
   // Wait for the rest of the game to be read.
   await null;
+  await liveReady;
   while (sheetsDue.length) {
     const top = Math.max(...sheetsDue.map(o => o.hot | 0)),
       q = sheetsDue.find(o => (o.hot | 0) === top);
@@ -110,7 +120,7 @@ function sheetsFit() {
     for (const s of sheets) {
       if (!s.fit) continue;
       const f = sheetFit(s) / s.fit;
-      if (f > 1.1 || f < 0.6) askSheet(s);
+      if (isLive(s) ? Math.abs(f - 1) > 0.01 : f > 1.1 || f < 0.6) askSheet(s);
     }
   }, 300);
 }
@@ -125,7 +135,11 @@ function putFrame(x, img, A, k, X, Y, S) {
   x.imageSmoothingEnabled = true;
   // Only much smaller pictures need the slow, careful scaling.
   x.imageSmoothingQuality = x !== cx && cw > 2 * w * u ? 'high' : 'low';
-  x.drawImage(img, (k % A.cols) * cw, ((k / A.cols) | 0) * ch, cw, ch, X + a * u, Y + b * u, w * u, h * u);
+  if (img.cell) {
+    const c = img.cell(k);
+    if (c) x.drawImage(c, X + a * u, Y + b * u, w * u, h * u);
+  } else
+    x.drawImage(img, (k % A.cols) * cw, ((k / A.cols) | 0) * ch, cw, ch, X + a * u, Y + b * u, w * u, h * u);
   x.imageSmoothingEnabled = was;
 }
 // One frame in a single colour, A.fw pixels wide. Always the same canvas: use it at once.
