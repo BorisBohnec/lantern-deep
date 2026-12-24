@@ -8,6 +8,15 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Soulbond**: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. **Maul** gives 15% more attack instead of 30%, and the first bite of **Pounce** deals 1.5x damage instead of double. **Swift** gives 10 speed instead of 25.
 - **Soul tether**: companions and undead deal 30% more instead of 60%.
 - **Dragon heart**: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.
+- **27 new perks**: every ability now has at least two that improve it, every path has its own, and every hero has more that fit any build. You should no longer run out of big perks before the end of a run.
+- **Knight**: Shield slam, Trample, Hold fast, Judgement. **Rogue**: Weak point, Shadow strike, Smoke trail, Ricochet, Counterstep. **Mage**: Arcane force, Runed blade, Convergence, Festering curse, Ice shards.
+- **Berserker**: Blood gale, Crater, Dreadful roar, Blood frenzy. **Necromancer**: Grave rot, Jagged mail, Grave harvest, Death knell. **Beast tamer**: Menagerie, Go for the throat, Trapper, Wild heart, Hunting pair.
+- **Stronger perks**: Brawler and Pyromania have two ranks, Bastion gives 50% more damage, and **Beast whisperer** tames sleeping beasts at any health. With **Pack gear** you pick what your companion gets.
+- **Weaker perks**: Iron will no longer blocks more than Brace, Skyfall no longer stuns longer, Alpha gives 30%, Bloodrage heals only for 2 turns after an ability, Unending stuns only with its first spin. Venom blades needs Toxic vial, and Virulence is gone. Brace always lets at least 1 damage through.
+- **Ten relics are gone**: Whetted edge, Troll heart, Tower shield, Four-leaf clover, Cat's eye, Wanderer's cloak, Owl feather, Golden idol, Second heart and Fleet boots. The small upgrades already give most of that. A run that has them keeps them.
+- **Stronger relics**: Hunter's mark, Frost shard, Piggy bank, Cruel irons, Duelist's glove, Storm charm, Bloodlust totem, Miser's ring, Twin daggers, Alchemist's kit and Ward stone. **Second wind** works once per floor, and **Dragon heart** also protects from vents and lava. Spiked pauldrons, Gold tooth and Blood gem stack to 2.
+- **Cartographer's map** is legendary: it shows everything on every floor, and you can walk through cracked walls. **Scroll case** now often keeps the belt item you use. The **Kinship charm** only appears for heroes with companions.
+- **Cursed relics**: Black cat (you dodge more, but your hits can miss) and Magpie skull (take all three of a boss's relics) work differently. Leech crown gives more, Golden skin costs twice the gold, Glass blade only strengthens your first hit on each foe, and Hungering stone, Loaded die and First blood are harsher.
 
 ## Version 11.1: Sharp Edges
 

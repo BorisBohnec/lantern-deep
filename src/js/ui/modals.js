@@ -100,28 +100,22 @@ function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
-    RUN.took = 0;
     return;
   }
   openModal(
     'relic',
-    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') && ids.length > 1 ? (RUN.took ? 'The magpie skull wants one more. Choose your second relic.' : 'The magpie skull lets you take two. Choose the first.') : RUN.took ? 'The magpie skull takes this one too.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
+    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') ? 'The magpie skull takes them all.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
   );
 }
 function pickRelic(i) {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
-  // Magpie skull: a second pick from what is left.
-  const rest = hasR('magpie') && !RUN.took ? ids.filter((q, k) => k !== i) : [];
-  RUN.relicOpts = rest.length ? rest : null;
-  RUN.took = rest.length ? 1 : 0;
+  RUN.relicOpts = null;
   gainRelic(id);
+  // Magpie skull: the others come along.
+  if (hasR('magpie')) for (const q of ids) if (q !== id && canGain(q)) gainRelic(q);
   saveRun();
-  if (rest.length) {
-    openRelicChoice();
-    if (RUN.relicOpts) return renderUI();
-  }
   closeModal();
 }
 // The Hollow King is dead: free one caged hero for good. META is saved at once.
@@ -262,6 +256,39 @@ function pickKin(i) {
     if (!a.dead) addFloat(a.x, a.y, 'kindred', '#ffd166');
     log(`Your ${petN(a)} takes on your power: ${SBTN[q.t].split(':')[0].toLowerCase()}.`, 'good');
   }
+  saveRun();
+  closeModal();
+}
+// Pack gear: you choose two pieces of your kit for each beast you tame or revive, one at a time.
+const gearPet = () => pets().find(a => a.gearN > 0);
+function openGear() {
+  const a = gearPet();
+  if (!a) return;
+  const left = gearList().filter(q => !(a.gear || []).some(o => o.k === q.k));
+  if (left.length <= a.gearN) {
+    a.gear = (a.gear || []).concat(left);
+    a.gearN = 0;
+    petRestat(a);
+    return openGear();
+  }
+  RUN.gearOpts = left;
+  openModal(
+    'gear',
+    `<h2>Pack gear</h2><p class="mute">Choose the ${a.gearN > 1 ? 'first' : 'second'} of two pieces for your ${petN(a)}. Keys 1 to ${left.length} pick too.</p><div class="choices">${left
+      .map((q, i) => `<button type="button" class="choice" data-gear="${i}"><span class="k">${i + 1}</span><span class="t">${cap(q.n)}</span><span>${gearTxt(q)}</span></button>`)
+      .join('')}</div>`
+  );
+}
+function pickGear(i) {
+  const a = gearPet(),
+    q = RUN.gearOpts && RUN.gearOpts[i];
+  if (!a || !q) return;
+  snd('select', null, null, { now: 1 });
+  a.gear = (a.gear || []).concat(q);
+  a.gearN--;
+  RUN.gearOpts = null;
+  petRestat(a);
+  log(`Your ${petN(a)} gets ${q.n}.`, 'good');
   saveRun();
   closeModal();
 }

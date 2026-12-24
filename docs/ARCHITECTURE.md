@@ -154,7 +154,7 @@ Rules for state:
   `8 + 9l`). Everything that grows with level reads `lvE()` = (level + 1) / 2 (mana cap, vials,
   companions, thralls, champions); level-up rewards are halved or come on odd levels only.
   Each level-up pushes its level onto `RUN.pendQ`; `openPerk()` offers big perks on `bigLv(l)` (every
-  3rd level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
+  4th level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
   from before 7.9 have no level and count as big. Runs saved before 7.9 are migrated once (`RUN.m79`):
   level L becomes 2L-1 with its XP progress kept.
 - Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `endTurn()` lands them in the
@@ -243,9 +243,9 @@ Rules for state:
 | A monster | `MON` entry in `data/monsters.js` (n, hp, atk, def, xp, sp, flags, `note` for the bestiary), plus a spawn pool | Sprite in `SPR` (`data/sprites.js`); special moves in `combat/monster-ai.js` |
 | A picture for an ability | `ABIL_ART` (drawn by art-studio/abilities-v1 in the project files); without one it shows a book | `abIcon` in `ui/panel.js` |
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
-| A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub) | Read it with `P.perks.id` where it matters |
+| A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub, off) and its picture `p_<id>` in the art studio's perks.py | Read it with `P.perks.id` where it matters |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
-| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1) | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
 | A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
@@ -436,7 +436,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   wild outliers, not the final word.
 - Cursed relics carry a real downside, and they're the ones in the cursed pool. Since 9.9 they change how a run is
   played rather than trading stats. State they keep: `RUN.fT` (turn you arrived, Last candle), `RUN.fast` (floors
-  without a flask, Starving sigil), `RUN.took` (Magpie skull's first pick), `m.bled` (First blood). Every flask gained
+  without a flask, Starving sigil), `m.bled` (First blood, Glass blade). Every flask gained
   must go through `leechFlask`. Anything that costs health for power (`inkCost`, Soul tether) takes at least 4, more
   than a slain thrall heals, so nothing can be farmed.
 - **Relic tiers.** Common relics are small and stack (each copy adds the effect again, up to `max`);

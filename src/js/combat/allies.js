@@ -30,6 +30,8 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
+  // Grave rot: the bites of the undead poison.
+  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);

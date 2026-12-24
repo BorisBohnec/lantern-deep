@@ -92,6 +92,7 @@ closeModal = rpAction('closeModal', closeModal);
 pickRelic = rpAction('pickRelic', pickRelic);
 pickFree = rpAction('pickFree', pickFree);
 pickKin = rpAction('pickKin', pickKin);
+pickGear = rpAction('pickGear', pickGear);
 pickPerk = rpAction('pickPerk', pickPerk);
 rerollPerks = rpAction('rerollPerks', rerollPerks);
 pickSub = rpAction('pickSub', pickSub);

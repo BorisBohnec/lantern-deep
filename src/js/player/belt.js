@@ -72,7 +72,7 @@ function usePack(k) {
       `Frost bursts out of the vial. ${t.length} foe${t.length > 1 ? 's freeze' : ' freezes'} solid.`,
       'good'
     );
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -82,7 +82,7 @@ function usePack(k) {
     P.bark = 6;
     addBurst(P.x, P.y, '#8fbf5a', 12);
     log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -92,7 +92,7 @@ function usePack(k) {
     P.oil = 6;
     addBurst(P.x, P.y, '#ff9f5a', 10);
     log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -103,7 +103,7 @@ function usePack(k) {
     shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
     log('You sound the war horn: 40% more damage for 6 turns.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -119,7 +119,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#71e3d6', 14);
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
     log('The ether clears your head. Your abilities are ready.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -142,7 +142,7 @@ function usePack(k) {
     }
     addBurst(P.x, P.y, '#b3bac6', 10);
     log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -250,10 +250,17 @@ function usePack(k) {
     );
   }
   if (k === 'flame' || k === 'blink' || k === 'map') tallyAdd('scroll');
-  RUN.pack[k]--;
+  spend(k);
   packSnd(k);
   beltClean();
   endTurn();
+}
+// A belt item is used up, unless the Scroll case saves it.
+function spend(k) {
+  if (k !== 'potion' && hasR('scrollc') && R() < 0.3 * relN('scrollc')) {
+    addFloat(P.x, P.y - 0.4, 'kept', '#ffd166');
+    log(`Your scroll case keeps the ${PK[k].n.toLowerCase()}: it is not used up.`, 'good');
+  } else RUN.pack[k]--;
 }
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
@@ -323,7 +330,7 @@ function useAimedItem(k, t) {
     damageMon(m, d, kc, 'knife');
     if (!m.dead) afterHit(m, d);
   }
-  RUN.pack[k]--;
+  spend(k);
   beltClean();
   endTurn();
   return true;
@@ -334,6 +341,18 @@ function revealFloor() {
   for (const t of RUN.traps) t.seen = 1;
   for (let i = 0; i < tiles.length; i++) if (tiles[i] === 5 || tiles[i] === 2) seen[i] = 1;
   return tiles.filter(v => v === 5).length;
+}
+// The Cartographer's map (11.2): the insides of hidden rooms too.
+function revealAll() {
+  revealFloor();
+  for (let i = 0; i < tiles.length; i++)
+    if (tiles[i])
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = (i % MW) + dx,
+            y = Math.floor(i / MW) + dy;
+          if (inb(x, y)) seen[I(x, y)] = 1;
+        }
 }
 // The merchant's floor map (8.8). It also shows how a hidden room's cracked wall can be pushed in by
 // hand on this floor (RUN.mapF); the card says no more than "A map of this floor."

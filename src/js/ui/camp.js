@@ -254,10 +254,10 @@ function gemImg(k, lit) {
 }
 // The pages behind the top buttons; the first one, Heroes, is in ui/start.js.
 function relicsHTML() {
-  const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
-    nrm = RELICS.filter(r => !r.cursed).length;
+  const open = RELICS.filter(r => !r.cursed && !r.off && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
+    nrm = RELICS.filter(r => !r.cursed && !r.off).length;
   const tierList = t =>
-    RELICS.filter(r => r.tier === t)
+    RELICS.filter(r => r.tier === t && !r.off)
       .map(r => {
         const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
           f = featFor('relic:' + r.id);
@@ -374,6 +374,7 @@ card.addEventListener('click', e => {
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
   else if ('kin' in ds) pickKin(+ds.kin);
+  else if ('gear' in ds) pickGear(+ds.gear);
   else if ('sub' in ds) pickSub(+ds.sub);
   else if ('relic' in ds) pickRelic(+ds.relic);
   else if ('free' in ds) pickFree(+ds.free);

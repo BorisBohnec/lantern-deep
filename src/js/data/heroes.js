@@ -122,7 +122,7 @@ const ABIL = {
     d: 'A 5x5 blast within 7 that deals 1.0x your spell power ({dmg} damage) and sets enemies on fire for 3 turns. Hurts you as well. Instant. 2 mana.',
     // The number shown for {dmg} in its text.
     dv: () =>
-      Math.round(RUN && RUN.active && P ? spP() * (P.perks.pyromania ? 1.25 : 1) * grim() : CLASSES.pyro.sp),
+      Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
     x: 'Every 3rd kill by the blast or its fire gives 1 mana back.',
     cd: 2,
     tg: 'area',
@@ -229,7 +229,7 @@ const ABIL = {
   stance: {
     n: 'Brace',
     d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
-    x: 'Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
+    x: 'At least 1 damage always gets through. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
     cd: 6,
     tg: 'none'
   },
@@ -488,8 +488,8 @@ const SUBAB = {
   }
 };
 const SUBPERK = {
-  spellblade: 'wildfire',
-  archmage: 'wildfire',
+  spellblade: 'runeblade',
+  archmage: 'converge',
   warden: 'wbast',
   exec: 'headsman',
   assassin: 'deadeye',
@@ -774,7 +774,7 @@ const PERKS = [
     d: 'Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
-  { id: 'brawler', n: 'Brawler', d: '+2 attack while two or more foes are next to you.', max: 1 },
+  { id: 'brawler', n: 'Brawler', d: '+2 attack per rank while two or more foes are next to you.', max: 2 },
   { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
@@ -796,7 +796,7 @@ const PERKS = [
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
   { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
-  { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
+  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under 30% health.', max: 1 },
   {
     id: 'focus',
     n: 'Focus',
@@ -814,7 +814,7 @@ const PERKS = [
     cls: 'knight',
     sub: 'warden',
     n: 'Bastion',
-    d: 'Foes you have stunned take 25% more damage from you.',
+    d: 'Foes you have stunned take 50% more damage from you.',
     max: 1
   },
   {
@@ -833,7 +833,7 @@ const PERKS = [
     d: 'When hit in melee, 30% chance to strike straight back.',
     max: 1
   },
-  { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
+  { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', ab: 'tox', max: 1 },
   {
     id: 'cutthroat',
     cls: 'rogue',
@@ -893,7 +893,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'rampage',
     n: 'Unending',
-    d: 'Rampage spins 5 turns; its first hit on each foe stuns.',
+    d: 'Rampage spins 5 turns; its first hit stuns enemies.',
     max: 1
   },
   {
@@ -918,14 +918,15 @@ const PERKS = [
     id: 'bloodrage',
     cls: 'berserker',
     n: 'Bloodrage',
-    d: 'Heal 1 on every kill per rank; elites heal 2 per rank.',
+    d: 'Kills within 2 turns of using an ability heal 1 per rank; elites heal 2.',
+    x: 'Kills by the ability itself count.',
     max: 3
   },
   {
     id: 'alpha',
     cls: 'tamer',
     n: 'Alpha',
-    d: 'Your companion has 40% more health and attack.',
+    d: 'Your companion has 30% more health and attack.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -941,7 +942,7 @@ const PERKS = [
     id: 'packgear',
     cls: 'tamer',
     n: 'Pack gear',
-    d: 'Each beast you tame or revive gets two pieces of your kit.',
+    d: 'Each beast you tame or revive gets two pieces of your kit (you pick).',
     x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
     max: 1
   },
@@ -951,7 +952,7 @@ const PERKS = [
     sub: 'pack',
     n: 'Pack tactics',
     d: 'Your pack is less weakened by its size: 0.9x strength with two companions, 0.8x with three.',
-    x: 'Without it, two companions fight at 0.8x and three at 0.7x. It gives no extra companions.',
+    x: 'Without it, two companions fight at 0.8x and three at 0.7x.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -981,7 +982,8 @@ const PERKS = [
     cls: 'tamer',
     ab: 'tame',
     n: 'Beast whisperer',
-    d: 'Tame works under 60% health, with 4 tames per floor.',
+    d: 'Tame works on sleeping beasts at any health, with 4 tames per floor.',
+    x: 'Walk up to one before it wakes.',
     max: 1,
     ap: p => {
       p.tameCh = (p.tameCh | 0) + 1;
@@ -1043,7 +1045,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Brace blocks 90%, and your next attack deals 1.5x what you blocked.',
+    d: 'Brace blocks 75%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {
@@ -1052,7 +1054,6 @@ const PERKS = [
     ab: 'hook',
     n: 'Barbed hook',
     d: 'Chain hook hits for 1.25x damage (was 0.75x).',
-    sm: 1,
     max: 1
   },
   {
@@ -1085,6 +1086,7 @@ const PERKS = [
     ab: 'tox',
     n: 'Virulence',
     d: 'Toxic clouds last twice as long and poison twice as hard.',
+    off: 1,
     max: 1
   },
   {
@@ -1116,8 +1118,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'ball',
     n: 'Pyromania',
-    d: 'Fireball hits 25% harder and burns twice as long.',
-    max: 1
+    d: 'Fireball hits 25% harder and burns one turn longer, per rank.',
+    max: 2
   },
   {
     id: 'kindle',
@@ -1149,7 +1151,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'leap',
     n: 'Skyfall',
-    d: 'Leap stuns for 2 turns and recharges 2 turns faster.',
+    d: 'Leap recharges 2 turns faster.',
     max: 1
   },
   {
@@ -1201,5 +1203,228 @@ const PERKS = [
         }
       }
     }
+  },
+  {
+    id: 'slam',
+    cls: 'knight',
+    ab: 'bash',
+    n: 'Shield slam',
+    d: 'Shield bash adds your defense to its damage.',
+    dsub: { exec: 'Execute adds your defense to its damage.' },
+    max: 1
+  },
+  {
+    id: 'trample',
+    cls: 'knight',
+    ab: 'charge',
+    n: 'Trample',
+    d: 'Charge also hits every foe next to the one you strike.',
+    max: 1
+  },
+  {
+    id: 'holdfast',
+    cls: 'knight',
+    ab: 'stance',
+    n: 'Hold fast',
+    d: 'Brace holds for 2 turns instead of 1.',
+    max: 1
+  },
+  {
+    id: 'judge',
+    cls: 'knight',
+    n: 'Judgement',
+    d: 'Your Riposte deals 25% more damage per rank and stuns the foe.',
+    max: 2
+  },
+  {
+    id: 'weakpt',
+    cls: 'rogue',
+    ab: 'mark',
+    n: 'Weak point',
+    d: '+20% critical chance against marked foes, per rank.',
+    max: 2
+  },
+  {
+    id: 'shadow',
+    cls: 'rogue',
+    ab: 'step',
+    n: 'Shadow strike',
+    d: 'Your first melee hit after Shadowstep deals 25% more damage per rank.',
+    max: 2
+  },
+  {
+    id: 'strail',
+    cls: 'rogue',
+    ab: 'step',
+    n: 'Smoke trail',
+    d: 'Shadowstep stuns the foes next to where you stood for 1 turn.',
+    max: 1
+  },
+  {
+    id: 'ricochet',
+    cls: 'rogue',
+    ab: 'coin',
+    n: 'Ricochet',
+    d: 'Coin shot bounces to another foe within 3 tiles for half the damage.',
+    max: 1
+  },
+  {
+    id: 'slip',
+    cls: 'rogue',
+    n: 'Counterstep',
+    d: 'After you dodge, your next melee hit is a critical.',
+    max: 1
+  },
+  {
+    id: 'arcane',
+    cls: 'pyro',
+    ab: 'missile',
+    n: 'Arcane force',
+    d: 'Magic missile deals 20% more damage per rank.',
+    dsub: {
+      spellblade: 'Spellstrike deals 20% more damage per rank.',
+      archmage: 'Arcane barrage deals 20% more damage per rank.'
+    },
+    max: 2
+  },
+  {
+    id: 'runeblade',
+    cls: 'pyro',
+    sub: 'spellblade',
+    ab: 'missile',
+    n: 'Runed blade',
+    d: 'Spellstrike charges your next 5 melee hits instead of 3.',
+    max: 1
+  },
+  {
+    id: 'converge',
+    cls: 'pyro',
+    sub: 'archmage',
+    ab: 'missile',
+    n: 'Convergence',
+    d: 'Arcane barrage hits twice when only one foe is in its reach.',
+    max: 1
+  },
+  {
+    id: 'fester',
+    cls: 'pyro',
+    ab: 'curse',
+    n: 'Festering curse',
+    d: 'Cursed foes lose 15% of your spell power in health every turn.',
+    max: 1
+  },
+  {
+    id: 'iceshard',
+    cls: 'pyro',
+    ab: 'mshield',
+    n: 'Ice shards',
+    d: 'Frost step deals 0.5x your spell power per rank to the foes it freezes.',
+    x: 'With Deep freeze also to those next to where you land.',
+    max: 2
+  },
+  {
+    id: 'gale',
+    cls: 'berserker',
+    ab: 'whirl',
+    n: 'Blood gale',
+    d: 'Whirlwind gives 1 rage for every foe it hits.',
+    dsub: { rampage: 'Rampage gives 1 rage for every foe it hits, each turn.' },
+    max: 1
+  },
+  {
+    id: 'crater',
+    cls: 'berserker',
+    ab: 'leap',
+    n: 'Crater',
+    d: 'Leap also hits every other foe around you where you land, for half the damage.',
+    max: 1
+  },
+  {
+    id: 'dread',
+    cls: 'berserker',
+    ab: 'cry',
+    n: 'Dreadful roar',
+    d: 'Battle cry stuns foes next to you for 1 turn.',
+    max: 1
+  },
+  {
+    id: 'bfrenzy',
+    cls: 'berserker',
+    ab: 'blust',
+    n: 'Blood frenzy',
+    d: 'You deal 25% more damage while Bloodlust lasts.',
+    max: 1
+  },
+  {
+    id: 'plague',
+    cls: 'necro',
+    ab: 'raise',
+    n: 'Grave rot',
+    d: 'Undead you raise poison the foes they hit.',
+    max: 1
+  },
+  {
+    id: 'jagged',
+    cls: 'necro',
+    ab: 'bonearm',
+    n: 'Jagged mail',
+    d: 'While you wear Bone armour, melee attackers take half your spell power.',
+    max: 1
+  },
+  {
+    id: 'harvest',
+    cls: 'necro',
+    ab: 'deton',
+    n: 'Grave harvest',
+    d: 'A detonation that kills gives back 1 bone charge.',
+    max: 1
+  },
+  {
+    id: 'knell',
+    cls: 'necro',
+    ab: 'dmark',
+    n: 'Death knell',
+    d: 'When a death-marked foe dies, the mark jumps to the nearest foe.',
+    max: 1
+  },
+  {
+    id: 'menagerie',
+    cls: 'tamer',
+    ab: 'tame',
+    n: 'Menagerie',
+    d: 'Companions gain 6% health and attack per kind of beast you tamed this run, up to 30%.',
+    ap: () => petsGrow(),
+    max: 1
+  },
+  {
+    id: 'throat',
+    cls: 'tamer',
+    ab: 'sic',
+    n: 'Go for the throat',
+    d: "Sic 'em bites for 2x damage instead of 1.5x.",
+    max: 1
+  },
+  {
+    id: 'trapper',
+    cls: 'tamer',
+    ab: 'snare',
+    n: 'Trapper',
+    d: 'You can have 2 snares out at once.',
+    max: 1
+  },
+  {
+    id: 'trophy',
+    cls: 'tamer',
+    ab: 'sac',
+    n: 'Wild heart',
+    d: 'The ability your trophy gives you recharges 2 turns faster.',
+    max: 1
+  },
+  {
+    id: 'flank',
+    cls: 'tamer',
+    n: 'Hunting pair',
+    d: 'You deal 50% more damage to a foe your companion stands next to, instead of 25%.',
+    max: 1
   }
 ];
