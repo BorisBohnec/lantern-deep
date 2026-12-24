@@ -5,7 +5,7 @@
 //
 // Writes, at the repo root:
 //   index.html                 - the web/PWA build (manifest, icons, service worker), fonts embedded
-//   LanternDeep-portable.html  - one offline file, fonts embedded, no PWA bits
+//   LanternDeep-portable.html  - one offline file with fonts and models, no PWA bits (too big for git, only the zip is kept)
 //   LanternDeep-portable.zip   - the portable file, zipped
 //   (index.html also loads the pictures in cubes/ as it needs them; the portable file holds them all)
 //   CHANGELOG.md               - generated from NOTES in src/js/data/notes.js

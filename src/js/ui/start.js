@@ -216,7 +216,7 @@ function campPaint(g) {
   }
 }
 function campProp(name, x, y, t, u) {
-  const C = cubeOn() && CUBE_ART.props,
+  const C = cubeOn() && CUBE_ART.props.find(q => q.at[name]),
     p = C && C.at[name],
     im = p && propSheet(C);
   if (im) {
@@ -262,10 +262,14 @@ function campCube(k) {
   if (!c) {
     c = campCubes[k] = { A };
     askSheet({
-      hot: META.cls === k ? 4 : 1,
+      hot: META.cls === k ? 4 : 3,
       async make() {
         if (campCubes[k] !== c) return;
-        const full = await createImageBitmap(await cubeFile(A)),
+        const file = await cubeFile(A).catch(e => {
+            c.failed = true;
+            throw e;
+          }),
+          full = await createImageBitmap(file),
           [, , w, h] = A.cut,
           last = Math.max(...A.idle, ...A.walk, ...(k === 'berserker' ? A.anims.leap : [])),
           rows = (a, b) => createImageBitmap(full, 0, a * h, w * A.cols, (b - a) * h),
@@ -276,10 +280,16 @@ function campCube(k) {
         c.last = last;
         full.close();
         c.ok = true;
+        c.t = performance.now();
       }
     });
   }
   return c.ok ? c : null;
+}
+// How far figure k has come out of the dark: 0 while its cubes are on their way. Without a connection the drawn one shows.
+function campThere(k, t) {
+  const c = campCube(k) || campCubes[k];
+  return !c || c.failed ? 1 : c.ok ? clamp((t - c.t) / 350, 0, 1) : 0;
 }
 // The art figure k is drawn with now.
 const campHart = k => (campCube(k) ? HART[k + '3d'] : HART[k]);
@@ -561,7 +571,7 @@ function campCage(k, x, g, t, i) {
   campX.beginPath();
   campX.rect(l, y, w, h);
   campX.clip();
-  campFig(k, 0, x + sw, y + h - u, campCube(k) ? u * 0.86 : u, i > 2, true);
+  if (campThere(k, t)) campFig(k, 0, x + sw, y + h - u, campCube(k) ? u * 0.86 : u, i > 2, true);
   campX.restore();
   for (let b = 0; b < 6; b++) {
     campX.fillStyle = '#7d8290';
@@ -595,7 +605,7 @@ function drawStart(t) {
   }
   const g = campGeo(),
     u = g.u,
-    key = [W, H, u, cubeOn() && !!cubeImg(CUBE_ART.tiles)].join();
+    key = [W, H, u, cubeOn() && !!cubeImg(CUBE_ART.tiles[0])].join();
   if (key !== campKey) {
     campKey = key;
     campPaint(g);
@@ -640,7 +650,9 @@ function drawStart(t) {
   const put = o => {
     // The Rogue: a glimmer on her way, there at once when she steps into the light.
     if (o.k === 'rogue' && o.go) o.a.seen = t;
-    const al = o.k === 'rogue' && o.a.seen ? 0.2 + 0.8 * clamp((t - o.a.seen) / 380, 0, 1) : 1;
+    const al =
+      campThere(o.k, t) * (o.k === 'rogue' && o.a.seen ? 0.2 + 0.8 * clamp((t - o.a.seen) / 380, 0, 1) : 1);
+    if (!al) return;
     campShadow(o.x, o.y, 22 * o.s, Math.max(1, Math.round(o.s)), 0.42 * al * al);
     if (o.a.dust) campDust(o.a.dust, g, o.i, t);
     const up = campRide(o, g, t) || o.a.up || 0;

@@ -3,7 +3,7 @@
 //
 //   node tools/cube-import.js <figures.json>          every figure in it, with <id>.webp beside it
 //   node tools/cube-import.js <id>.json [name]        one figure (a hero), with <id>.webp beside it
-//   node tools/cube-import.js --sheet <props.json>    the objects or the tiles
+//   node tools/cube-import.js --sheet <props.json>    objects or an area's tiles (props*, tiles*)
 //
 // They are scripts and not plain pictures because a page opened from disk may not read the pixels of a picture file.
 'use strict';
@@ -24,7 +24,7 @@ function entry(f) {
 }
 function save(name, art) {
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, name + '.js'), `(window.CUBES = window.CUBES || {}).${name} = ${JSON.stringify(art)};\n`);
+  fs.writeFileSync(path.join(OUT, name + '.js'), `(window.CUBES = window.CUBES || {})['${name}'] = ${JSON.stringify(art)};\n`);
   console.log(name);
 }
 

@@ -480,7 +480,7 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 
 ## The cube look
 
-- `cubes/*.js`: photographed cube models, one per figure plus `props` and `tiles`; the page itself only has their measures, and `cubeFile` (render/cubes.js) fetches a picture when it is first wanted, hero and objects first. Until it is there, or without a connection, the drawn art shows. The addresses carry a hash, and `sw.js` keeps the files across versions, so an update fetches only what changed. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself while `art3d` is on; without one the drawn sprite shows.
+- `cubes/*.js`: photographed cube models, one per figure, a sheet of tiles per area (`tiles*`) and sheets of objects (`props*`); the page itself only has their measures, and `cubeFile` (render/cubes.js) fetches a picture when it is first wanted, hero and objects first. Until it is there, or without a connection, the drawn art shows. The addresses carry a hash, and `sw.js` keeps the files across versions, so an update fetches only what changed. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself while `art3d` is on; without one the drawn sprite shows.
 - `combat/facing.js`: where everyone looks, what monsters see, doubt, ambush and backstab (numbers in `FACEK`). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.

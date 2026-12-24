@@ -31,10 +31,10 @@ function cubeFile(A) {
     for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i);
     return new Blob([a], { type: src.slice(5, src.indexOf(';')) });
   };
-  if (A.src) return blob(A.src);
+  if (A.src) return Promise.resolve(blob(A.src));
   return (A.blob = new Promise((ok, no) => {
     const el = document.createElement('script'),
-      name = A.file.match(/(\w+)\.js/)[1];
+      name = A.file.match(/([\w-]+)\.js/)[1];
     el.onload = () => {
       const B = window.CUBES[name];
       window.CUBES[name] = null;
@@ -145,7 +145,7 @@ const cubeOn = () => art3d;
 function cubeImg(A) {
   if (A && !A.ask) {
     A.ask = 1;
-    Promise.resolve(cubeFile(A))
+    cubeFile(A)
       .then(createImageBitmap)
       .then(
         im => (A.im = im),
@@ -154,13 +154,15 @@ function cubeImg(A) {
   }
   return A && A.im;
 }
-const cubeCrypt = bi => bi === 0 && cubeOn();
-// A cube tile. shade: walls beside a floor (1 above, 2 left, 4 right). lit false = remembered, tinted with mem.
-function cubeTile(k, shade, lit, mem) {
-  const A = CUBE_ART.tiles,
+// Has area bi cube tiles?
+const cubeArea = bi => cubeOn() && !!CUBE_ART.tiles[bi];
+// A cube tile of area bi. shade: walls beside a floor (1 above, 2 left, 4 right). lit false = remembered, tinted with mem.
+function cubeTile(bi, k, shade, lit, mem) {
+  const own = CUBE_ART.tiles[bi],
+    A = own && own.at[k] == null ? CUBE_ART.pools : own,
     im = cubeImg(A),
     n = im && A.at[k],
-    key = `3${k},${shade},${+lit}`;
+    key = `3${bi},${k},${shade},${+lit}`;
   if (!im || n == null) return null;
   if (texCache[key]) return texCache[key];
   const S = A.S,
@@ -186,6 +188,29 @@ function cubeTile(k, shade, lit, mem) {
   }
   return (texCache[key] = c);
 }
+// Lava or water. par: which of the 2 x 2 tiles of its pattern; m: sides with a shore; k: frame.
+function cubePool(bi, lava, par, m, k, lit, mem) {
+  const A = CUBE_ART.pools,
+    im = cubeImg(A),
+    c = lava ? 'l' : 'a',
+    key = `3p${bi},${c},${par},${m},${k},${+lit}`;
+  if (!im || A.at[`+${bi}${c}1`] == null) return null;
+  if (texCache[key]) return texCache[key];
+  const S = A.S,
+    q = document.createElement('canvas'),
+    x = q.getContext('2d'),
+    put = n => x.drawImage(im, (n % A.cols) * S, ((n / A.cols) | 0) * S, S, S, 0, 0, S, S);
+  q.width = q.height = S;
+  q.fine = true;
+  put(A.at[`${c}${par}${k}`]);
+  for (const s of [2, 4, 8, 1]) if (m & s) put(A.at[`+${bi}${c}${s}`]);
+  if (!lit) {
+    x.globalAlpha = 0.6;
+    x.fillStyle = `rgb(${mem.map(Math.round)})`;
+    x.fillRect(0, 0, S, S);
+  }
+  return (texCache[key] = q);
+}
 function propSheet(A) {
   if (!A.ask) {
     A.ask = 1;
@@ -203,7 +228,7 @@ function propSheet(A) {
 }
 // Draws an object; false if it has no cube picture.
 function cubeProp(name, px, py, t, flip, alpha, sc, lift) {
-  const A = cubeOn() && CUBE_ART.props,
+  const A = cubeOn() && CUBE_ART.props.find(q => q.at[name]),
     p = A && A.at[name],
     im = p && propSheet(A);
   if (!im) return false;

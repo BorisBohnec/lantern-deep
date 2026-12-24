@@ -238,8 +238,8 @@ function icon(name) {
   return (iconCache[name] = c.toDataURL());
 }
 // Unpacked in this order: objects, monsters, bosses. Cube heroes load when they are chosen (name3d).
-if (CUBE_ART.props) propSheet(CUBE_ART.props);
-cubeImg(CUBE_ART.tiles);
+CUBE_ART.props.forEach(propSheet);
+[...CUBE_ART.tiles, CUBE_ART.pools].forEach(cubeImg);
 for (const k in HART)
   if (!(HART[k].cut && (CLASSES[plainName(k)] || (MON[plainName(k)] || {}).boss))) heroArt(k);
 for (const k in HART) if (HART[k].cut && (MON[plainName(k)] || {}).boss) heroArt(k);

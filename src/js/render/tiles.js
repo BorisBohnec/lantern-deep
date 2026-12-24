@@ -550,9 +550,14 @@ const texCache = {};
 // style, for borders; sh: walls casting shade (1 above, 2 left, 4 right). lit false = remembered, out of sight.
 function floorTex(bi, v, fs, par, m, sh, lit) {
   const c3 =
-    cubeCrypt(bi) &&
-    (fs < 3 || fs === 5) &&
-    cubeTile(fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v, sh, lit, PALS[bi].mf);
+    cubeArea(bi) &&
+    cubeTile(
+      bi,
+      { 0: 'f' + v, 1: 'c' + m, 2: `k${par}${v & 1}`, 3: 'm' + v, 4: 'p' + v, 5: 'v', 8: 'h' + v }[fs],
+      sh,
+      lit,
+      PALS[bi].mf
+    );
   if (c3) return c3;
   const key = `f${bi},${v},${fs},${par},${m},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -763,7 +768,7 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
 }
 // Wall. m: sides that open on a known floor (1 up, 2 right, 4 down, 8 left); cr: a cracked wall.
 function wallTex(bi, v, m, cr, lit) {
-  const c3 = cubeCrypt(bi) && cubeTile(cr ? 'x' + m : `w${m},${v & 3}`, 0, lit, PALS[bi].mw);
+  const c3 = cubeArea(bi) && cubeTile(bi, cr ? 'x' + m : `w${m},${v & 3}`, 0, lit, PALS[bi].mw);
   if (c3) return c3;
   const key = `w${bi},${v},${m},${+cr},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -902,6 +907,8 @@ function wallTex(bi, v, m, cr, lit) {
 const LAVA = ['#8a2a14', '#b93c18', '#e2641e', '#f79a34', '#ffd56a'].map(hexc),
   WATER = ['#173c5c', '#1f5377', '#2d6f97', '#4b9abd', '#c9efff'].map(hexc);
 function poolTex(bi, lava, par, m, k, lit) {
+  const c3 = cubeArea(bi) && cubePool(bi, lava, par, m, k, lit, PALS[bi].mf);
+  if (c3) return c3;
   const key = `p${bi},${+lava},${par},${m},${k},${+lit}`;
   if (texCache[key]) return texCache[key];
   const G = texNew(par),
@@ -948,7 +955,7 @@ function poolTex(bi, lava, par, m, k, lit) {
   return (texCache[key] = texCanvas(G, (t, c) => (lit ? c : lerp3(pal.mf, c, lava ? 0.42 : 0.4))));
 }
 function stairTex(bi, lit) {
-  const c3 = cubeCrypt(bi) && cubeTile('s', 0, lit, PALS[bi].mf);
+  const c3 = cubeArea(bi) && cubeTile(bi, 's', 0, lit, PALS[bi].mf);
   if (c3) return c3;
   const key = `s${bi},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -986,7 +993,7 @@ function stairTex(bi, lit) {
   ));
 }
 function barsTex(bi, v, sh, lit) {
-  const c3 = cubeCrypt(bi) && cubeTile('b', 0, lit, PALS[bi].mf);
+  const c3 = cubeArea(bi) && cubeTile(bi, 'b', 0, lit, PALS[bi].mf);
   if (c3) return c3;
   const key = `b${bi},${v},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -1183,12 +1190,15 @@ const itemProp = o =>
           ? o.broke
             ? 'forgeBroke'
             : 'forgeCold'
-          : o.k;
+          : o.k === 'relic' && RL[o.id]
+            ? 'r_' + RL[o.id].ic
+            : o.k;
 // The relic an altar offers floats above it. An offer you can no longer take is changed when you walk in
 // (openAltar), so it is not shown.
 function altarRelic(o, px, py, t, v) {
   const r = !o.used && RL[o.relic];
   if (!r || r.purse || !canGain(o.relic)) return;
+  if (cubeProp('r_' + r.ic, px, py - TS * 0.5, t, false, v ? 1 : 0.42, 1, reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05)) return;
   const S = (TS * 22) / 32,
     bob = reduced || !v ? 0 : Math.sin(t / 420 + o.x * 1.7) * TS * 0.05;
   cx.globalAlpha = v ? 1 : 0.42;

@@ -1171,6 +1171,12 @@ function draw(t, dt) {
       cx.moveTo(px + TS / 2, py - TS * 0.5);
       cx.lineTo(qx + TS / 2, py + TS * 0.08);
       cx.stroke();
+      const n3 = name3d(o.cls);
+      if (n3 !== o.cls && cubeProp('cageBack', qx, py, t, false, v ? 1 : 0.45, 1.15, TS * 0.02)) {
+        artSpr(heroArt(n3), n3, HART[n3].dirs[1], qx, py - TS * 0.13, false, v ? 0.9 : 0.4, 0, 0.7);
+        cubeProp('cage', qx, py, t, false, v ? 1 : 0.45, 1.15, TS * 0.02);
+        continue;
+      }
       cx.fillStyle = 'rgba(16,10,22,.6)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
       const ha = heroArt(o.cls);
