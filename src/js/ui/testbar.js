@@ -59,17 +59,30 @@
     flow();
     renderUI();
   };
-  // Every enemy of the Crypt in one room, asleep until you wake them.
+  // The enemies of one area in one room, asleep until you wake them. Pressed again: the next area.
+  const SHOWN = [
+    [1, 'the Crypt', ['goblin', 'skel', 'archer', 'lancer', 'rat', 'slime', 'bat', 'mimic']],
+    [4, 'the Caverns', ['spider', 'sporeling', 'puffcap', 'orc', 'troll']],
+    [7, 'the Forge', ['sapper', 'imp', 'hound', 'golem', 'cultist', 'wraith']]
+  ];
+  const SPOTS = [[3, 2, 2], [5, 2, 2], [7, 2, 2], [9, 2, 2], [2, 4, 1], [10, 4, 3], [1, 6, 1], [11, 6, 3]];
+  let area = -1;
   const enemies = () => {
+    const [floor, name, kinds] = SHOWN[Math.max(0, area)];
     lab(
       ['#############', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#.....@.....#', '#...........#', '#############'],
       (put, x, y) => {
+        RUN.floor = floor;
         RUN.rooms.push({ x: x + 1, y: y + 1, w: 11, h: 7, n: 'the show room', seen: 1 });
-        [['goblin', 3, 2, 2], ['skel', 5, 2, 2], ['archer', 7, 2, 2], ['lancer', 9, 2, 2], ['rat', 2, 4, 1], ['slime', 10, 4, 3], ['bat', 1, 6, 1], ['mimic', 11, 6, 3]].forEach(([k, a, b, f]) => put(k, a, b, f, { st: 'sleep' }));
-        ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
+        kinds.forEach((k, i) => put(k, ...SPOTS[i], { st: 'sleep' }));
+        if (floor === 1) ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
       }
     );
-    log('Every enemy of the Crypt, asleep. They wake when you come close or strike.', 'info');
+    log(`The enemies of ${name}, asleep. They wake when you come close or strike. Press Enemies again for the next area.`, 'info');
+  };
+  const nextEnemies = () => {
+    area = (area + 1) % SHOWN.length;
+    enemies();
   };
   const HEROES = Object.keys(CLASSES);
   // The same room again with the next hero.
@@ -102,7 +115,10 @@
   };
   btn('Next hero', next);
   btn('Practice', go(practice));
-  btn('Enemies', go(enemies));
+  btn('Enemies', () => {
+    where = enemies;
+    nextEnemies();
+  });
   btn('Warden', go(warden));
   btn('Cubes', () => {
     art3d = !art3d;

@@ -483,4 +483,4 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `cubes/*.js`: photographed cube models, one per figure plus `props` and `tiles`; the page loads them before the game. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself while `art3d` is on; without one the drawn sprite shows.
 - `combat/facing.js`: where everyone looks, what monsters see, doubt, ambush and backstab (numbers in `FACEK`). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
-- `ui/testbar.js`: the buttons for trying things out. All heroes are open from the start (`core/save.js`), and the build gives this version its own saves (`ldall_`).
+- `ui/testbar.js`: the buttons for trying things out (Enemies shows the next area each time). All heroes are open from the start (`core/save.js`), and the build gives this version its own saves (`ldall_`).

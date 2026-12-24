@@ -13,22 +13,33 @@
 <script src="cubes/archer3d.js?v=529f15af"></script>
 <script src="cubes/bat3d.js?v=1652ecea"></script>
 <script src="cubes/berserker3d.js?v=e655fd6f"></script>
+<script src="cubes/cultist3d.js?v=be9712b9"></script>
 <script src="cubes/goblin3d.js?v=4138e559"></script>
+<script src="cubes/golem3d.js?v=1821e076"></script>
+<script src="cubes/hound3d.js?v=421b3c08"></script>
+<script src="cubes/imp3d.js?v=3ad7e6df"></script>
 <script src="cubes/knight3d.js?v=31d0d98e"></script>
 <script src="cubes/lancer3d.js?v=7d2f9ccf"></script>
 <script src="cubes/mimic3d.js?v=ba5398e3"></script>
 <script src="cubes/necro3d.js?v=919fc6b9"></script>
+<script src="cubes/orc3d.js?v=6f765e30"></script>
 <script src="cubes/props.js?v=b7549e8b"></script>
+<script src="cubes/puffcap3d.js?v=33ded6ea"></script>
 <script src="cubes/pyro3d.js?v=d6624d56"></script>
 <script src="cubes/rat3d.js?v=b8585e34"></script>
 <script src="cubes/rogue3d.js?v=86fb7ab7"></script>
+<script src="cubes/sapper3d.js?v=4a6d5f6c"></script>
 <script src="cubes/skel3d.js?v=38c32d7b"></script>
 <script src="cubes/slime13d.js?v=733f606a"></script>
 <script src="cubes/slime23d.js?v=6c6b10b3"></script>
 <script src="cubes/slime3d.js?v=e2ca7404"></script>
+<script src="cubes/spider3d.js?v=51a5dc54"></script>
+<script src="cubes/sporeling3d.js?v=45756779"></script>
 <script src="cubes/tamer3d.js?v=59262973"></script>
 <script src="cubes/tiles.js?v=a157b83e"></script>
+<script src="cubes/troll3d.js?v=ef269a74"></script>
 <script src="cubes/warden3d.js?v=c19d397c"></script>
+<script src="cubes/wraith3d.js?v=37f8b6ee"></script>
 <style>
 /* ==== css/game.css ==== */
 /* VOICE occasion: a quiet break-time game, moody and tactile, readable at a glance
@@ -35794,7 +35805,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'ab3ddea431';
+const BUILDID = '6a5b32d6cd';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -36127,17 +36138,30 @@ else boot();
     flow();
     renderUI();
   };
-  // Every enemy of the Crypt in one room, asleep until you wake them.
+  // The enemies of one area in one room, asleep until you wake them. Pressed again: the next area.
+  const SHOWN = [
+    [1, 'the Crypt', ['goblin', 'skel', 'archer', 'lancer', 'rat', 'slime', 'bat', 'mimic']],
+    [4, 'the Caverns', ['spider', 'sporeling', 'puffcap', 'orc', 'troll']],
+    [7, 'the Forge', ['sapper', 'imp', 'hound', 'golem', 'cultist', 'wraith']]
+  ];
+  const SPOTS = [[3, 2, 2], [5, 2, 2], [7, 2, 2], [9, 2, 2], [2, 4, 1], [10, 4, 3], [1, 6, 1], [11, 6, 3]];
+  let area = -1;
   const enemies = () => {
+    const [floor, name, kinds] = SHOWN[Math.max(0, area)];
     lab(
       ['#############', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#.....@.....#', '#...........#', '#############'],
       (put, x, y) => {
+        RUN.floor = floor;
         RUN.rooms.push({ x: x + 1, y: y + 1, w: 11, h: 7, n: 'the show room', seen: 1 });
-        [['goblin', 3, 2, 2], ['skel', 5, 2, 2], ['archer', 7, 2, 2], ['lancer', 9, 2, 2], ['rat', 2, 4, 1], ['slime', 10, 4, 3], ['bat', 1, 6, 1], ['mimic', 11, 6, 3]].forEach(([k, a, b, f]) => put(k, a, b, f, { st: 'sleep' }));
-        ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
+        kinds.forEach((k, i) => put(k, ...SPOTS[i], { st: 'sleep' }));
+        if (floor === 1) ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
       }
     );
-    log('Every enemy of the Crypt, asleep. They wake when you come close or strike.', 'info');
+    log(`The enemies of ${name}, asleep. They wake when you come close or strike. Press Enemies again for the next area.`, 'info');
+  };
+  const nextEnemies = () => {
+    area = (area + 1) % SHOWN.length;
+    enemies();
   };
   const HEROES = Object.keys(CLASSES);
   // The same room again with the next hero.
@@ -36170,7 +36194,10 @@ else boot();
   };
   btn('Next hero', next);
   btn('Practice', go(practice));
-  btn('Enemies', go(enemies));
+  btn('Enemies', () => {
+    where = enemies;
+    nextEnemies();
+  });
   btn('Warden', go(warden));
   btn('Cubes', () => {
     art3d = !art3d;
