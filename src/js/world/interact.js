@@ -85,7 +85,7 @@ function gainRelic(id, quiet) {
         a.hp += g;
       }
   if (id === 'dragon') {
-    P.hp += gainMhp(50);
+    P.hp += gainMhp(30);
     P.burn = 0;
   }
   if (id === 'bpact') loseMhpPct(0.25);

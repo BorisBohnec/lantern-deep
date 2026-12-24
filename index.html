@@ -7077,7 +7077,7 @@ const PERKS = [
   },
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
-  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask (you carry 5 without it).', sm: 1, max: 3 },
+  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
   { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
   {
     id: 'focus',
@@ -13030,7 +13030,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +4 defense and +50 max health; you cannot burn.',
+    d: '+5 attack, +2 defense and +30 max health; you cannot burn.',
     tier: 'l',
     max: 1,
     start: 1
@@ -13967,7 +13967,7 @@ function defP() {
       RUN.allies.filter(a => !a.dead && !a.pet).reduce((v, a) => v + (a.champ ? 2 : 1), 0)
     );
   d += relN('tower');
-  if (hasR('dragon')) d += 4;
+  if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
   return Math.max(0, d);
 }
@@ -25566,7 +25566,7 @@ function gainRelic(id, quiet) {
         a.hp += g;
       }
   if (id === 'dragon') {
-    P.hp += gainMhp(50);
+    P.hp += gainMhp(30);
     P.burn = 0;
   }
   if (id === 'bpact') loseMhpPct(0.25);
@@ -29524,7 +29524,8 @@ const NOTES = [
     l: [
       '<b>Sacrifice</b>: a trophy gives +3 max health instead of +4, still with +1 attack. <b>Blood bond</b> makes that +6 max health and no longer doubles the attack.',
       '<b>Soulbond</b>: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. <b>Maul</b> gives 15% more attack instead of 30%, and the first bite of <b>Pounce</b> deals 1.5x damage instead of double. <b>Swift</b> gives 10 speed instead of 25.',
-      '<b>Soul tether</b>: companions and undead deal 30% more instead of 60%.'
+      '<b>Soul tether</b>: companions and undead deal 30% more instead of 60%.',
+      '<b>Dragon heart</b>: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.'
     ]
   },
   {
@@ -36789,7 +36790,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '0bc9564f95';
+const BUILDID = '2d2056c6ec';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

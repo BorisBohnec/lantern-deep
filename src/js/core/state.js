@@ -175,7 +175,7 @@ function defP() {
       RUN.allies.filter(a => !a.dead && !a.pet).reduce((v, a) => v + (a.champ ? 2 : 1), 0)
     );
   d += relN('tower');
-  if (hasR('dragon')) d += 4;
+  if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
   return Math.max(0, d);
 }
