@@ -38,7 +38,7 @@
 <script src="cubes/spore3d.js?v=73464498"></script>
 <script src="cubes/sporeling3d.js?v=45756779"></script>
 <script src="cubes/tamer3d.js?v=59262973"></script>
-<script src="cubes/tiles.js?v=a157b83e"></script>
+<script src="cubes/tiles.js?v=262541a9"></script>
 <script src="cubes/troll3d.js?v=ef269a74"></script>
 <script src="cubes/tyrant3d.js?v=28600e43"></script>
 <script src="cubes/warden3d.js?v=c19d397c"></script>
@@ -14588,13 +14588,13 @@ function juiceView(t) {
 }
 
 /* ---------- movement (7.6.1, 9.6) ----------
-   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides evenly
-   for a little longer (MOVE.over) than the time to the next one (stepGap, player/walk.js), so while you
-   keep walking the figure never stands still between tiles: it settles into one even speed, a fifth of
-   a tile behind. A step also hops, leans to alternate feet and squashes a touch on landing; the hero
+   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides exactly
+   until the next one may come (stepGap, player/walk.js) and covers most of the way at its start (MOVE.head), so the
+   figure moves in the frame after the press, is on its real tile when the next step begins and never trails more
+   than that one step. While a key waits for a second one (walk.js), the hero already leans into the step (MOVE.lead). A step also hops, leans to alternate feet and squashes a touch on landing; the hero
    kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
    motion turns off shaking, flashes and particles, never the glide. */
-const MOVE = { over: 24, lone: 10, lag: 1.5, hop: 0.07, lean: 0.06 };
+const MOVE = { head: 0.45, lag: 1.1, lead: 0.22, hop: 0.07, lean: 0.06 };
 // Pulls, charges and pounces: call it once the rules have moved e. The picture stays at (or finishes
 // walking to) the old tile (x0, y0) until t, then takes dur ms to the new one. Beat the timeline on by
 // the same dur, so the blow lands as the figure arrives. A new player action hurries it along.
@@ -14673,7 +14673,7 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      dur = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
+      dur = walk ? stepGap : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -14700,15 +14700,28 @@ function moveFig(e, t) {
       ...wayOf(old, at),
       foot,
       amp: chained ? 0.6 : 1,
-      // The hero sets off slowly.
-      ease: e === P && walk && !chained && stepLone ? 1 : 0
+      // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
+      head: chained ? MOVE.head : 1
     };
     if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
-  if (m.done) return;
+  if (m.done) {
+    // The key is down and the step waits a moment for a second key: set off already.
+    const d = e === P && leadDir();
+    if (d) {
+      const n = Math.min(1, (performance.now() - go.downT) / CHORD_MS) * MOVE.lead;
+      e._dx = at.x + d[0] * n;
+      e._dy = at.y + d[1] * n;
+    } else if (e === P && e._lead) {
+      e._dx = at.x;
+      e._dy = at.y;
+    }
+    e._lead = d ? 1 : 0;
+    return;
+  }
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
-    q = m.ease ? p * (0.5 + 0.5 * p) : m.hop ? p : 1 - (1 - p) * (1 - p);
+    q = p * (1 + m.head * (1 - p));
   e._dx = m.fx + (m.tx - m.fx) * q;
   e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {
@@ -16969,15 +16982,97 @@ for (const k in CUBE_ART.figs) {
   HART[k + '_s'] = { ...A, fw: A.fw / 3, src: null };
 }
 const smallName = n => (HART[n + '_s'] ? n + '_s' : n);
+// ---------- sheets at the size they are drawn ----------
+// A sheet unpacked at full size takes 10 to 100 MB, all of them over 1 GB, and the graphics card has to scale every
+// frame of it down again. So each is unpacked once, away from the game's own thread, at a little over the size its
+// frames have on the screen, and the full one is let go. A new zoom makes them again; the old ones serve meanwhile.
+const sheets = [];
+let sheetsDue = [],
+  sheetBusy = 0,
+  sheetT = 0;
+// The share of its full size at which a sheet is wanted now. s: { src, cols, w, h, tall, done }, tall = tiles a full pixel spans.
+// Heroes you do not play and bosses of other floors are big: they stay small until they are needed.
+const sheetIdle = s => s.who && !!RUN && !!P && P.cls !== s.who && !(RUN.mons || []).some(m => m.t === s.who);
+const sheetFit = s =>
+  Math.min(sheetIdle(s) ? 0.35 : 1, Math.ceil(s.w * s.tall * TS * DPR * (DPR > 1.5 ? 1.15 : 1.5)) / s.w);
+function sheetBlob(src) {
+  const raw = atob(src.slice(src.indexOf(',') + 1)),
+    a = new Uint8Array(raw.length);
+  for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i);
+  return new Blob([a], { type: src.slice(5, src.indexOf(';')) });
+}
+// Unpacks s and hands the picture to s.done(img, first): cells img.cw x img.ch, first = cell 0 at full size.
+// It is scaled a few rows at a time, with a pause between, so the game never stands still for it.
+async function makeSheet(s) {
+  const fit = sheetFit(s),
+    { w, h, cols } = s,
+    cw = Math.max(1, Math.round(w * fit)),
+    ch = Math.max(1, Math.round(h * fit));
+  s.fit = fit;
+  const full = await createImageBitmap(sheetBlob(s.src)),
+    rows = Math.round(full.height / h),
+    img = document.createElement('canvas'),
+    x = img.getContext('2d'),
+    few = Math.max(1, Math.floor(600 / h));
+  s.first = s.first || (await createImageBitmap(full, 0, 0, w, h));
+  img.width = cw * cols;
+  img.height = ch * rows;
+  for (let r = 0; r < rows; r += few) {
+    const n = Math.min(few, rows - r),
+      part = await createImageBitmap(full, 0, r * h, w * cols, n * h, {
+        resizeWidth: cw * cols,
+        resizeHeight: ch * n,
+        resizeQuality: 'high'
+      });
+    x.drawImage(part, 0, r * ch);
+    part.close();
+    await new Promise(ok => setTimeout(ok, 4));
+  }
+  full.close();
+  img.cw = cw;
+  img.ch = ch;
+  s.done(img, s.first);
+}
+// One at a time, so that only one is ever there at full size. What the screen is asking for (hot) goes first,
+// your hero before the rest.
+async function askSheet(s) {
+  if (!sheets.includes(s)) sheets.push(s);
+  if (!sheetsDue.includes(s)) sheetsDue.push(s);
+  if (sheetBusy) return;
+  sheetBusy = 1;
+  // Wait for the rest of the game to be read.
+  await null;
+  while (sheetsDue.length) {
+    const top = Math.max(...sheetsDue.map(o => o.hot | 0)),
+      q = sheetsDue.find(o => (o.hot | 0) === top);
+    sheetsDue = sheetsDue.filter(o => o !== q);
+    q.hot = 0;
+    await makeSheet(q).catch(e => console.warn('sheet', e));
+  }
+  sheetBusy = 0;
+}
+function sheetsFit() {
+  clearTimeout(sheetT);
+  sheetT = setTimeout(() => {
+    for (const s of sheets) {
+      if (!s.fit) continue;
+      const f = sheetFit(s) / s.fit;
+      if (f > 1.1 || f < 0.6) askSheet(s);
+    }
+  }, 300);
+}
 // Draws frame k of sheet img, S wide, with its corner at (X, Y).
 function putFrame(x, img, A, k, X, Y, S) {
   if (!A.cut) return x.drawImage(img, k * A.fw, 0, A.fw, A.fw, X, Y, S, S);
   const [a, b, w, h] = A.cut,
     u = S / A.full,
+    cw = img.cw || w,
+    ch = img.ch || h,
     was = x.imageSmoothingEnabled;
   x.imageSmoothingEnabled = true;
-  x.imageSmoothingQuality = 'high';
-  x.drawImage(img, (k % A.cols) * w, ((k / A.cols) | 0) * h, w, h, X + a * u, Y + b * u, w * u, h * u);
+  // Only much smaller pictures need the slow, careful scaling.
+  x.imageSmoothingQuality = x !== cx && cw > 2 * w * u ? 'high' : 'low';
+  x.drawImage(img, (k % A.cols) * cw, ((k / A.cols) | 0) * ch, cw, ch, X + a * u, Y + b * u, w * u, h * u);
   x.imageSmoothingEnabled = was;
 }
 // One frame in a single colour, A.fw pixels wide. Always the same canvas: use it at once.
@@ -17034,11 +17129,90 @@ function cubeTile(k, shade, lit, mem) {
   }
   return (texCache[key] = c);
 }
+function propSheet(A) {
+  if (!A.ask) {
+    A.ask = 1;
+    askSheet({
+      src: A.src,
+      cols: A.cols,
+      w: 192,
+      h: 192,
+      tall: 2.02 / 192,
+      hot: 3,
+      done: img => (A.im = img)
+    });
+  }
+  return A.im;
+}
+// Angled corners. Where two walls meet, the inner corner is filled as far as the eight-sided slabs are cut; an outer
+// corner loses a little of its edge. Looks only: the grid stays square, and all of this lies where nobody can step.
+// Returns which pieces lie over tile (x, y), two bits a piece (left, right), in the order of CORNER_BITS; 0 for none.
+const CORNER_BITS = 'abcdeghi';
+const isWall = (x, y) => !inb(x, y) || tiles[I(x, y)] === 0 || tiles[I(x, y)] === 5;
+function cornersOf(x, y) {
+  let b = 0;
+  const up = isWall(x, y - 1),
+    down = isWall(x, y + 1);
+  if (!isWall(x, y)) {
+    if (up || down)
+      for (const s of [0, 1]) if (isWall(x + 2 * s - 1, y)) b |= ((up ? 1 : 0) | (down ? 16 : 0)) << s;
+    return b;
+  }
+  const openUp = isKnownOpen(x, y - 1),
+    openDown = isKnownOpen(x, y + 1);
+  for (const s of [0, 1]) {
+    const i = x + 2 * s - 1,
+      open = isKnownOpen(i, y);
+    if (!openUp && !openDown && !open) continue;
+    if (openDown) b |= isWall(i, y + 1) ? 4 << s : open && isKnownOpen(i, y + 1) ? 64 << s : 0;
+    if (open && !openDown && isWall(i, y + 1)) b |= 1024 << s;
+    if (open && isWall(i, y - 1)) b |= 4096 << s;
+    if (openUp) b |= isWall(i, y - 1) ? 16384 << s : open && isKnownOpen(i, y - 1) ? 256 << s : 0;
+  }
+  return b;
+}
+// Tile c with these pieces laid over it, kept with c. lit and mem as in cubeTile.
+function withCorners(c, bits, lit, mem) {
+  const A = CUBE_ART.tiles,
+    im = cubeImg(A),
+    key = bits * 2 + +lit;
+  if (!im || A.at['+a0'] == null) return c;
+  const kept = (c.cor = c.cor || {});
+  if (kept[key]) return kept[key];
+  const S = A.S,
+    make = () => {
+      const q = document.createElement('canvas');
+      q.width = q.height = S;
+      return q;
+    },
+    over = make(),
+    x = over.getContext('2d');
+  [...CORNER_BITS].forEach((k, i) => {
+    for (const s of [0, 1]) {
+      const n = A.at['+' + k + s];
+      if (bits & (1 << (2 * i + s)))
+        x.drawImage(im, (n % A.cols) * S, ((n / A.cols) | 0) * S, S, S, 0, 0, S, S);
+    }
+  });
+  if (!lit) {
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = 0.74;
+    x.fillStyle = `rgb(${mem.map(Math.round)})`;
+    x.fillRect(0, 0, S, S);
+  }
+  const out = make(),
+    o = out.getContext('2d');
+  o.imageSmoothingEnabled = !!c.fine;
+  o.drawImage(c, 0, 0, S, S);
+  o.drawImage(over, 0, 0);
+  out.fine = true;
+  return (kept[key] = out);
+}
 // Draws an object; false if it has no cube picture.
 function cubeProp(name, px, py, t, flip, alpha, sc, lift) {
   const A = cubeOn() && CUBE_ART.props,
     p = A && A.at[name],
-    im = p && cubeImg(A);
+    im = p && propSheet(A);
   if (!im) return false;
   const who = name === 'merchant' || name === 'peddler',
     flat = FLATP[name] || name.startsWith('rune'),
@@ -17047,10 +17221,19 @@ function cubeProp(name, px, py, t, flip, alpha, sc, lift) {
   cx.save();
   cx.globalAlpha = alpha;
   cx.imageSmoothingEnabled = true;
-  cx.imageSmoothingQuality = 'high';
   cx.translate(px + TS / 2, flat ? py + TS / 2 : py + TS * (who ? 0.848 : 0.72) - (lift || 0));
   if (flip) cx.scale(-1, 1);
-  cx.drawImage(im, (k % A.cols) * 192, ((k / A.cols) | 0) * 192, 192, 192, -S / 2, flat ? -S / 2 : (-S * 156) / 192, S, S);
+  cx.drawImage(
+    im,
+    (k % A.cols) * im.cw,
+    ((k / A.cols) | 0) * im.ch,
+    im.cw,
+    im.ch,
+    -S / 2,
+    flat ? -S / 2 : (-S * 156) / 192,
+    S,
+    S
+  );
   cx.restore();
   return true;
 }
@@ -17186,27 +17369,41 @@ function heroArt(cls) {
   let c = artCache[cls];
   if (!c) {
     c = artCache[cls] = { ok: false };
+    if (A.cut) {
+      const [, , w, h] = A.cut;
+      c.r = cls === 'berserker3d';
+      askSheet(
+        (c.due = {
+          src: A.src,
+          who: CLASSES[plainName(cls)] || (MON[plainName(cls)] || {}).boss ? plainName(cls) : '',
+          cols: A.cols,
+          w,
+          h,
+          tall: A.size / A.full,
+          done(img, first) {
+            const was = c.ok;
+            c.img = img;
+            c.first = first;
+            c.ok = true;
+            if (!was && RUN && P && P.cls === plainName(cls) && !modal) renderUI();
+          }
+        })
+      );
+      return null;
+    }
     const img = new Image();
     img.onload = () => {
       // A red copy, laid over the Berserker as rage builds.
       if (cls === 'berserker') c.r = artTint(img, '#ff2d1f');
       c.img = img;
-      // A cube sheet is unpacked before its first use, off the main thread, so the game never waits for it.
-      if (A.cut) {
-        c.r = cls === 'berserker3d';
-        createImageBitmap(img).then(b => {
-          c.img = b;
-          c.ok = true;
-          if (RUN && P && P.cls === plainName(cls) && !modal) renderUI();
-        });
-        return;
-      }
       c.ok = true;
       // Portraits put on screen before the art had loaded.
       if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
     };
     img.src = A.src;
   }
+  // Asked for again before it is there: something wants to show it.
+  if (!c.ok && c.due) c.due.hot = P && P.cls === c.due.who ? 2 : 1;
   return c.ok ? c : null;
 }
 // Old sprite name -> the dungeon picture (PROPS) that menus show for it.
@@ -17241,7 +17438,7 @@ function icon(name) {
       [ix, iy, iw] = A.icon,
       u = 120 / iw;
     c.width = c.height = 120;
-    putFrame(c.getContext('2d'), heroArt(n3).img, A, 0, -ix * u, -iy * u, A.full * u);
+    putFrame(c.getContext('2d'), heroArt(n3).first, A, 0, -ix * u, -iy * u, A.full * u);
     return (iconCache[n3] = c.toDataURL());
   }
   if (iconCache[name]) return iconCache[name];
@@ -17281,11 +17478,15 @@ function icon(name) {
   } else x.drawImage(sprite(name).c, 0, 0, S, S);
   return (iconCache[name] = c.toDataURL());
 }
-// Cube heroes load when they are chosen (name3d): each unpacks to about 90 MB.
-for (const k in HART) if (!(HART[k].cut && CLASSES[plainName(k)])) heroArt(k);
+// Unpacked in this order: objects, monsters, bosses. Cube heroes load when they are chosen (name3d).
+if (CUBE_ART.props) propSheet(CUBE_ART.props);
+for (const k in HART)
+  if (!(HART[k].cut && (CLASSES[plainName(k)] || (MON[plainName(k)] || {}).boss))) heroArt(k);
+for (const k in HART) if (HART[k].cut && (MON[plainName(k)] || {}).boss) heroArt(k);
 
 /* ---------- map ---------- */
 function genNoise() {
+  sheetsFit();
   for (let i = 0; i < noise.length; i++) {
     let h = Math.imul(i + 1, 374761393) ^ Math.imul(RUN.floor + 7, 668265263);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -27969,7 +28170,15 @@ function pathTo(tx, ty, risk, flat) {
             sy = cy2 + dy;
           if (!inb(sx, sy)) break;
           const q = I(sx, sy);
-          if (solid(q) || cut(cx2, cy2, dx, dy) || tiles[q] === 3 || tiles[q] === 4 || blockAt(sx, sy) || !seen[q]) break;
+          if (
+            solid(q) ||
+            cut(cx2, cy2, dx, dy) ||
+            tiles[q] === 3 ||
+            tiles[q] === 4 ||
+            blockAt(sx, sy) ||
+            !seen[q]
+          )
+            break;
           cx2 = sx;
           cy2 = sy;
           k++;
@@ -28057,11 +28266,13 @@ function nearTile(tx, ty) {
      - when one of two keys goes up, the next step waits UP_MS for the other, so letting go adds no stray step.
    The numpad and Y U B N are diagonals in one key and wait for nothing. */
 const STEP_MS = 100,
-  RAMP = [220, 180, 150, 128, 112],
+  RAMP = [170, 145, 125, 110],
   BLOW_MS = 110,
   FIRST_MS = 160,
   STRIKE_MS = 150,
   WAIT_MS = 180,
+  // A new press never waits longer than this after the step before it, however slow that one was.
+  PRESS_MS = 100,
   CHORD_MS = 50,
   LATE_MS = 120,
   UP_MS = 70,
@@ -28070,6 +28281,8 @@ const STEP_MS = 100,
 let go = null,
   goT = 0,
   paceAt = 0,
+  // When the last plain step was taken; 0 after anything else.
+  wentAt = 0,
   againAt = 0,
   stepGap = STEP_MS,
   // Steps taken in one go, for the speed; stepLone: this one starts from standing.
@@ -28116,6 +28329,7 @@ function goSoon() {
       [x, y] = [P.x + go.fresh[0], P.y + go.fresh[1]];
     if (monAt(x, y)) at = Math.min(at, blowAt);
     if (s && s.i === I(x, y)) at = Math.max(at, s.until);
+    if (wentAt) at = Math.min(at, wentAt + PRESS_MS);
     at = Math.max(at, go.chordT | 0);
   } else {
     if (go.last) at = Math.max(at, againAt);
@@ -28140,6 +28354,11 @@ const canChord = ([x, y]) =>
       i = I(P.x + dx, P.y + dy);
     return inb(P.x + dx, P.y + dy) && !solid(i) && !cut(P.x, P.y, dx, dy);
   });
+// The way the hero already leans while a press waits for its second key (moveFig).
+const leadDir = () => {
+  const d = go && go.fresh && go.chordT && canWalk() && go.fresh;
+  return d && (d[0] || d[1]) && stepOk(d[0], d[1]) > 0 ? d : null;
+};
 // A key or pad arrow went down. d: [dx, dy], or [0, 0] to wait.
 function pressDir(d) {
   if (!canWalk()) return;
@@ -28155,6 +28374,7 @@ function pressDir(d) {
   const h = heading(go.held),
     late = h !== d && go.lone && go.prev && t - go.at < LATE_MS;
   go.fresh = late ? d : h;
+  go.downT = t;
   go.chordT = from && canChord(d) ? t + CHORD_MS : 0;
   go.upT = 0;
   // The other half follows at once, not after the first.
@@ -28306,7 +28526,8 @@ function goStep() {
     // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
     beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0,
     // How far this step turns from the last: 1 straight on, 0 a right angle, less is back.
-    on = g.prev && !wait ? (d[0] * g.prev[0] + d[1] * g.prev[1]) / Math.hypot(...d) / Math.hypot(...g.prev) : 1;
+    on =
+      g.prev && !wait ? (d[0] * g.prev[0] + d[1] * g.prev[1]) / Math.hypot(...d) / Math.hypot(...g.prev) : 1;
   g.last = fresh && heading(g.held) === g.held[0] ? d : null;
   if (wait || m || now0 - paceAt > 90 || on < -0.1) ran = 0;
   else if (on < 0.1) ran = Math.max(0, ran - 2);
@@ -28322,16 +28543,11 @@ function goStep() {
   else act(d[0], d[1]);
   // A slide or a long push takes its picture longer to play.
   const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
-    ms = m
-      ? STRIKE_MS
-      : wait && !fresh
-        ? WAIT_MS
-        : far > 1
-          ? Math.min(220, 70 + 30 * far)
-          : gap;
+    ms = m ? STRIKE_MS : wait && !fresh ? WAIT_MS : far > 1 ? Math.min(220, 70 + 30 * far) : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   blowAt = now0 + BLOW_MS;
   ran = far && !m ? ran + 1 : 0;
+  wentAt = far === 1 && !m ? now0 : 0;
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
   if (m) {
@@ -32166,7 +32382,12 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
   const c3 =
     cubeCrypt(bi) &&
     (fs < 3 || fs === 5) &&
-    cubeTile(fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v, sh, lit, PALS[bi].mf);
+    cubeTile(
+      fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v,
+      sh,
+      lit,
+      PALS[bi].mf
+    );
   if (c3) return c3;
   const key = `f${bi},${v},${fs},${par},${m},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -32243,7 +32464,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
         } else if (d > 12) G.col(x, y, TC.black);
         else if (d > 9.5) G.col(x, y, TC[x + y < 27 ? 'ironL' : x + y > 36 ? 'ironD' : 'iron']);
         else if (d > 8.6) G.col(x, y, TC.black);
-        else if (x % 5 === 0 || y === 15 || y === 16) G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
+        else if (x % 5 === 0 || y === 15 || y === 16)
+          G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
         else G.col(x, y, TC[d < 4 ? 'emberL' : d < 6.5 ? 'ember' : 'emberD']);
       }
     for (const [x, y] of [
@@ -32340,7 +32562,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
     side(0, (x, y) => G.col(x, y, TC.iceL));
     side(1, (x, y) => G.col(x, y, TC.iceD));
   } else FLOORS[S.f](G, v);
-  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1))) texAccent(G, S.a, 0);
+  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1)))
+    texAccent(G, S.a, 0);
   if (fs === 11) {
     for (let k = 0; k < 3; k++)
       for (let i = 0; i < 32; i++) {
@@ -32398,7 +32621,11 @@ function wallTex(bi, v, m, cr, lit) {
       for (let x = 0; x < 32; x++) {
         // a curtain of moss, with a long strand here and there
         const n =
-          (4 + Math.sin(x * 0.9 + v * 2) * 1.8 + Math.sin(x * 0.37 + v) * 2 + ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) | 0;
+          (4 +
+            Math.sin(x * 0.9 + v * 2) * 1.8 +
+            Math.sin(x * 0.37 + v) * 2 +
+            ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) |
+          0;
         for (let j = 0; j < n; j++)
           G.col(x, y0 + j, TC[j > n - 3 ? 'mossD' : j < 1 || (x + j * 3) % 7 === 0 ? 'mossL' : 'moss']);
       }
@@ -32628,6 +32855,11 @@ function barsTex(bi, v, sh, lit) {
 // Which picture tile (x, y) shows.
 const isKnownOpen = (x, y) => inb(x, y) && seen[I(x, y)] && !solid(I(x, y));
 function tileTex(x, y, bi, t, lit) {
+  const c = tileTex0(x, y, bi, t, lit),
+    b = cubeCrypt(bi) ? cornersOf(x, y) : 0;
+  return b ? withCorners(c, b, lit, isWall(x, y) ? PALS[bi].mw : PALS[bi].mf) : c;
+}
+function tileTex0(x, y, bi, t, lit) {
   const i = I(x, y),
     tt = tiles[i],
     v = (noise[i] * 8) | 0;
@@ -32727,7 +32959,23 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
               ? 'rgba(63,207,156,.8)'
               : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
-        cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
+        if (cubeCrypt(bi)) {
+          // Round the eight-sided hole.
+          cx.beginPath();
+          for (const [a, b] of [
+            [0.34, 0.08],
+            [0.66, 0.08],
+            [0.92, 0.34],
+            [0.92, 0.66],
+            [0.66, 0.92],
+            [0.34, 0.92],
+            [0.08, 0.66],
+            [0.08, 0.34]
+          ])
+            cx.lineTo(ox + (x + a) * TS, oy + (y + b) * TS);
+          cx.closePath();
+          cx.stroke();
+        } else cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
       }
     }
 }
@@ -33537,7 +33785,8 @@ function torches() {
     for (let x = r.x + 1 + ((r.x + r.y) & 1), n = 0; x < r.x + r.w - 1; x++) {
       const y = r.y - 1;
       if (n > 0 && x - n < 5) continue;
-      if (!inb(x, y) || tiles[I(x, y)] !== 0 || !inb(x, y + 1) || solid(I(x, y + 1)) || blockAt(x, y + 1)) continue;
+      if (!inb(x, y) || tiles[I(x, y)] !== 0 || !inb(x, y + 1) || solid(I(x, y + 1)) || blockAt(x, y + 1))
+        continue;
       n = x;
       const lit = [];
       for (let ly = y; ly <= y + 5; ly++)
@@ -33547,28 +33796,40 @@ function torches() {
     }
   return torchList;
 }
-const flick = (o, t) => (reduced ? 1 : 1 + 0.07 * Math.sin(t / 90 + o.x * 3) + 0.05 * Math.sin(t / 37 + o.y * 5));
+const flick = (o, t) =>
+  reduced ? 1 : 1 + 0.07 * Math.sin(t / 90 + o.x * 3) + 0.05 * Math.sin(t / 37 + o.y * 5);
+// One torch's pool on the tiles you can see, 11 x 6 tiles with the torch in the middle of the top row. Kept until the
+// view changes: cutting it out anew in every frame is dear.
+function poolPic(o) {
+  let key = TS + ',' + DPR;
+  for (const [x, y] of o.lit) key += vis[I(x, y)] ? 1 : 0;
+  if (o.key === key) return o.pic;
+  o.key = key;
+  const c = (o.pic = o.pic || document.createElement('canvas')),
+    s = Math.round(TS * DPR);
+  c.width = 11 * s;
+  c.height = 6 * s;
+  const x = c.getContext('2d'),
+    r = TORCH_R * s,
+    g = x.createRadialGradient(5.5 * s, 0.9 * s, 0, 5.5 * s, 0.9 * s, r);
+  g.addColorStop(0, 'rgba(255,170,80,.48)');
+  g.addColorStop(0.35, 'rgba(255,130,50,.23)');
+  g.addColorStop(1, 'rgba(255,110,40,0)');
+  x.fillStyle = g;
+  for (const [lx, ly] of o.lit) if (vis[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
+  return c;
+}
 // Pools of torchlight on what you can see, over a slightly darker room.
 function drawTorchlight(t, ox, oy) {
   const L = torches().filter(o => o.lit.some(([x, y]) => vis[I(x, y)]));
   if (!L.length) return;
   cx.save();
   for (const o of L) {
-    const px = ox + (o.x + 0.5) * TS,
-      py = oy + (o.y + 0.9) * TS,
-      r = TORCH_R * TS * flick(o, t),
-      g = cx.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, 'rgba(255,170,80,.42)');
-    g.addColorStop(0.35, 'rgba(255,130,50,.2)');
-    g.addColorStop(1, 'rgba(255,110,40,0)');
-    cx.save();
-    cx.beginPath();
-    for (const [x, y] of o.lit) if (vis[I(x, y)]) cx.rect(ox + x * TS, oy + y * TS, TS, TS);
-    cx.clip();
     cx.globalCompositeOperation = 'lighter';
-    cx.fillStyle = g;
-    cx.fillRect(px - r, py - r, 2 * r, 2 * r);
-    cx.restore();
+    cx.globalAlpha = Math.min(1, 0.88 * flick(o, t));
+    cx.drawImage(poolPic(o), ox + (o.x - 5) * TS, oy + o.y * TS, 11 * TS, 6 * TS);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
     if (vis[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
   }
   cx.restore();
@@ -33664,13 +33925,22 @@ function sightTiles(m) {
   for (let y = m.y - r; y <= m.y + r; y++)
     for (let x = m.x - r; x <= m.x + r; x++) {
       const q = { x, y };
-      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && crow(m, q) && crow(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
+      if (
+        inb(x, y) &&
+        vis[I(x, y)] &&
+        !solid(I(x, y)) &&
+        crow(m, q) &&
+        crow(m, q) <= r &&
+        inFront(m, q) &&
+        los(x, y, m.x, m.y)
+      )
         a.push(q);
     }
   sightKept.set(m, (s = { key, a }));
   return s;
 }
-const unaware = m => !m.dead && !m.awake && !MON[m.t].boss && !m.dummy && (m.st || 'sleep') !== 'sleep' && m.st !== 'statue';
+const unaware = m =>
+  !m.dead && !m.awake && !MON[m.t].boss && !m.dummy && (m.st || 'sleep') !== 'sleep' && m.st !== 'statue';
 // Collected while the floor is drawn, painted over the figures (drawWonders).
 let wonders = [];
 const drawWonder = m => m.spot > 0 && wonders.push(m);
@@ -33700,6 +33970,7 @@ function drawWonders(t) {
 }
 function drawSight(t, ox, oy) {
   if (RUN.mode === 'arena') return;
+  const eight = cubeCrypt(bioNow()) && !!CUBE_ART.tiles;
   for (const m of RUN.mons) {
     if (!vis[I(m.x, m.y)] || !unaware(m)) continue;
     const r = viewR(),
@@ -33707,7 +33978,24 @@ function drawSight(t, ox, oy) {
     drawWonder(m);
     for (const q of sightTiles(m).a) {
       cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * crow(m, q)) / r})`;
-      cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
+      if (!eight) {
+        cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
+        continue;
+      }
+      // Eight-sided like the slabs of the Crypt.
+      const x = ox + q.x * TS,
+        y = oy + q.y * TS,
+        c = (TS * 9) / 32;
+      cx.beginPath();
+      cx.moveTo(x + c, y);
+      cx.lineTo(x + TS - c, y);
+      cx.lineTo(x + TS, y + c);
+      cx.lineTo(x + TS, y + TS - c);
+      cx.lineTo(x + TS - c, y + TS);
+      cx.lineTo(x + c, y + TS);
+      cx.lineTo(x, y + TS - c);
+      cx.lineTo(x, y + c);
+      cx.fill();
     }
   }
 }
@@ -33751,7 +34039,10 @@ function drawBackMark(m, t) {
 // The Warden's gaze: his eyes gather light, a beam runs to you, and an eye over your head is open and red while
 // you look into it, shut and green while you look away. Then it strikes.
 function drawGaze(t) {
-  const eye = m => [OX + (m._dx + 0.5) * TS, OY + (m._dy - Math.max(0, figTop(artName(m), MON[m.t].sc)) * 0.72 + 0.1) * TS],
+  const eye = m => [
+      OX + (m._dx + 0.5) * TS,
+      OY + (m._dy - Math.max(0, figTop(artName(m), MON[m.t].sc)) * 0.72 + 0.1) * TS
+    ],
     beam = (m, col, w, a) => {
       const [x, y] = eye(m);
       cx.globalAlpha = a;
@@ -33831,6 +34122,7 @@ function resize() {
   cv.height = Math.max(1, Math.round(H * DPR));
   const fit = Math.floor(Math.min(W / MW, H / MH));
   TS = clamp(Math.max(fit, W < 600 ? 24 : 30) + zoom * 4, 12, 60);
+  sheetsFit();
 }
 function setZoom(z) {
   const o = zoom;
@@ -35834,7 +36126,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '984c412e1f';
+const BUILDID = 'f22e2ada13';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

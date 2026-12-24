@@ -77,7 +77,15 @@ function pathTo(tx, ty, risk, flat) {
             sy = cy2 + dy;
           if (!inb(sx, sy)) break;
           const q = I(sx, sy);
-          if (solid(q) || cut(cx2, cy2, dx, dy) || tiles[q] === 3 || tiles[q] === 4 || blockAt(sx, sy) || !seen[q]) break;
+          if (
+            solid(q) ||
+            cut(cx2, cy2, dx, dy) ||
+            tiles[q] === 3 ||
+            tiles[q] === 4 ||
+            blockAt(sx, sy) ||
+            !seen[q]
+          )
+            break;
           cx2 = sx;
           cy2 = sy;
           k++;
@@ -165,11 +173,13 @@ function nearTile(tx, ty) {
      - when one of two keys goes up, the next step waits UP_MS for the other, so letting go adds no stray step.
    The numpad and Y U B N are diagonals in one key and wait for nothing. */
 const STEP_MS = 100,
-  RAMP = [220, 180, 150, 128, 112],
+  RAMP = [170, 145, 125, 110],
   BLOW_MS = 110,
   FIRST_MS = 160,
   STRIKE_MS = 150,
   WAIT_MS = 180,
+  // A new press never waits longer than this after the step before it, however slow that one was.
+  PRESS_MS = 100,
   CHORD_MS = 50,
   LATE_MS = 120,
   UP_MS = 70,
@@ -178,6 +188,8 @@ const STEP_MS = 100,
 let go = null,
   goT = 0,
   paceAt = 0,
+  // When the last plain step was taken; 0 after anything else.
+  wentAt = 0,
   againAt = 0,
   stepGap = STEP_MS,
   // Steps taken in one go, for the speed; stepLone: this one starts from standing.
@@ -224,6 +236,7 @@ function goSoon() {
       [x, y] = [P.x + go.fresh[0], P.y + go.fresh[1]];
     if (monAt(x, y)) at = Math.min(at, blowAt);
     if (s && s.i === I(x, y)) at = Math.max(at, s.until);
+    if (wentAt) at = Math.min(at, wentAt + PRESS_MS);
     at = Math.max(at, go.chordT | 0);
   } else {
     if (go.last) at = Math.max(at, againAt);
@@ -248,6 +261,11 @@ const canChord = ([x, y]) =>
       i = I(P.x + dx, P.y + dy);
     return inb(P.x + dx, P.y + dy) && !solid(i) && !cut(P.x, P.y, dx, dy);
   });
+// The way the hero already leans while a press waits for its second key (moveFig).
+const leadDir = () => {
+  const d = go && go.fresh && go.chordT && canWalk() && go.fresh;
+  return d && (d[0] || d[1]) && stepOk(d[0], d[1]) > 0 ? d : null;
+};
 // A key or pad arrow went down. d: [dx, dy], or [0, 0] to wait.
 function pressDir(d) {
   if (!canWalk()) return;
@@ -263,6 +281,7 @@ function pressDir(d) {
   const h = heading(go.held),
     late = h !== d && go.lone && go.prev && t - go.at < LATE_MS;
   go.fresh = late ? d : h;
+  go.downT = t;
   go.chordT = from && canChord(d) ? t + CHORD_MS : 0;
   go.upT = 0;
   // The other half follows at once, not after the first.
@@ -414,7 +433,8 @@ function goStep() {
     // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
     beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0,
     // How far this step turns from the last: 1 straight on, 0 a right angle, less is back.
-    on = g.prev && !wait ? (d[0] * g.prev[0] + d[1] * g.prev[1]) / Math.hypot(...d) / Math.hypot(...g.prev) : 1;
+    on =
+      g.prev && !wait ? (d[0] * g.prev[0] + d[1] * g.prev[1]) / Math.hypot(...d) / Math.hypot(...g.prev) : 1;
   g.last = fresh && heading(g.held) === g.held[0] ? d : null;
   if (wait || m || now0 - paceAt > 90 || on < -0.1) ran = 0;
   else if (on < 0.1) ran = Math.max(0, ran - 2);
@@ -430,16 +450,11 @@ function goStep() {
   else act(d[0], d[1]);
   // A slide or a long push takes its picture longer to play.
   const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
-    ms = m
-      ? STRIKE_MS
-      : wait && !fresh
-        ? WAIT_MS
-        : far > 1
-          ? Math.min(220, 70 + 30 * far)
-          : gap;
+    ms = m ? STRIKE_MS : wait && !fresh ? WAIT_MS : far > 1 ? Math.min(220, 70 + 30 * far) : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   blowAt = now0 + BLOW_MS;
   ran = far && !m ? ran + 1 : 0;
+  wentAt = far === 1 && !m ? now0 : 0;
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
   if (m) {

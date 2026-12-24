@@ -552,7 +552,12 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
   const c3 =
     cubeCrypt(bi) &&
     (fs < 3 || fs === 5) &&
-    cubeTile(fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v, sh, lit, PALS[bi].mf);
+    cubeTile(
+      fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v,
+      sh,
+      lit,
+      PALS[bi].mf
+    );
   if (c3) return c3;
   const key = `f${bi},${v},${fs},${par},${m},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -629,7 +634,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
         } else if (d > 12) G.col(x, y, TC.black);
         else if (d > 9.5) G.col(x, y, TC[x + y < 27 ? 'ironL' : x + y > 36 ? 'ironD' : 'iron']);
         else if (d > 8.6) G.col(x, y, TC.black);
-        else if (x % 5 === 0 || y === 15 || y === 16) G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
+        else if (x % 5 === 0 || y === 15 || y === 16)
+          G.col(x, y, TC[x % 5 === 0 && y !== 16 ? 'iron' : 'ironD']);
         else G.col(x, y, TC[d < 4 ? 'emberL' : d < 6.5 ? 'ember' : 'emberD']);
       }
     for (const [x, y] of [
@@ -726,7 +732,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
     side(0, (x, y) => G.col(x, y, TC.iceL));
     side(1, (x, y) => G.col(x, y, TC.iceD));
   } else FLOORS[S.f](G, v);
-  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1))) texAccent(G, S.a, 0);
+  if (S.a && !fs && (v === 7 || (v === 5 && S.a !== 'ember' && S.a !== 'heat') || (S.a === 'moss' && v > 1)))
+    texAccent(G, S.a, 0);
   if (fs === 11) {
     for (let k = 0; k < 3; k++)
       for (let i = 0; i < 32; i++) {
@@ -784,7 +791,11 @@ function wallTex(bi, v, m, cr, lit) {
       for (let x = 0; x < 32; x++) {
         // a curtain of moss, with a long strand here and there
         const n =
-          (4 + Math.sin(x * 0.9 + v * 2) * 1.8 + Math.sin(x * 0.37 + v) * 2 + ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) | 0;
+          (4 +
+            Math.sin(x * 0.9 + v * 2) * 1.8 +
+            Math.sin(x * 0.37 + v) * 2 +
+            ((x * 7 + v * 5) % 13 < 2 ? 5 : 0)) |
+          0;
         for (let j = 0; j < n; j++)
           G.col(x, y0 + j, TC[j > n - 3 ? 'mossD' : j < 1 || (x + j * 3) % 7 === 0 ? 'mossL' : 'moss']);
       }
@@ -1014,6 +1025,11 @@ function barsTex(bi, v, sh, lit) {
 // Which picture tile (x, y) shows.
 const isKnownOpen = (x, y) => inb(x, y) && seen[I(x, y)] && !solid(I(x, y));
 function tileTex(x, y, bi, t, lit) {
+  const c = tileTex0(x, y, bi, t, lit),
+    b = cubeCrypt(bi) ? cornersOf(x, y) : 0;
+  return b ? withCorners(c, b, lit, isWall(x, y) ? PALS[bi].mw : PALS[bi].mf) : c;
+}
+function tileTex0(x, y, bi, t, lit) {
   const i = I(x, y),
     tt = tiles[i],
     v = (noise[i] * 8) | 0;
@@ -1113,7 +1129,23 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
               ? 'rgba(63,207,156,.8)'
               : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
-        cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
+        if (cubeCrypt(bi)) {
+          // Round the eight-sided hole.
+          cx.beginPath();
+          for (const [a, b] of [
+            [0.34, 0.08],
+            [0.66, 0.08],
+            [0.92, 0.34],
+            [0.92, 0.66],
+            [0.66, 0.92],
+            [0.34, 0.92],
+            [0.08, 0.66],
+            [0.08, 0.34]
+          ])
+            cx.lineTo(ox + (x + a) * TS, oy + (y + b) * TS);
+          cx.closePath();
+          cx.stroke();
+        } else cx.strokeRect(ox + (x + 0.11) * TS, oy + (y + 0.11) * TS, TS * 0.78, TS * 0.78);
       }
     }
 }

@@ -557,13 +557,13 @@ function juiceView(t) {
 }
 
 /* ---------- movement (7.6.1, 9.6) ----------
-   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides evenly
-   for a little longer (MOVE.over) than the time to the next one (stepGap, player/walk.js), so while you
-   keep walking the figure never stands still between tiles: it settles into one even speed, a fifth of
-   a tile behind. A step also hops, leans to alternate feet and squashes a touch on landing; the hero
+   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides exactly
+   until the next one may come (stepGap, player/walk.js) and covers most of the way at its start (MOVE.head), so the
+   figure moves in the frame after the press, is on its real tile when the next step begins and never trails more
+   than that one step. While a key waits for a second one (walk.js), the hero already leans into the step (MOVE.lead). A step also hops, leans to alternate feet and squashes a touch on landing; the hero
    kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
    motion turns off shaking, flashes and particles, never the glide. */
-const MOVE = { over: 24, lone: 10, lag: 1.5, hop: 0.07, lean: 0.06 };
+const MOVE = { head: 0.45, lag: 1.1, lead: 0.22, hop: 0.07, lean: 0.06 };
 // Pulls, charges and pounces: call it once the rules have moved e. The picture stays at (or finishes
 // walking to) the old tile (x0, y0) until t, then takes dur ms to the new one. Beat the timeline on by
 // the same dur, so the blow lands as the figure arrives. A new player action hurries it along.
@@ -642,7 +642,7 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      dur = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
+      dur = walk ? stepGap : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -669,15 +669,28 @@ function moveFig(e, t) {
       ...wayOf(old, at),
       foot,
       amp: chained ? 0.6 : 1,
-      // The hero sets off slowly.
-      ease: e === P && walk && !chained && stepLone ? 1 : 0
+      // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
+      head: chained ? MOVE.head : 1
     };
     if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
-  if (m.done) return;
+  if (m.done) {
+    // The key is down and the step waits a moment for a second key: set off already.
+    const d = e === P && leadDir();
+    if (d) {
+      const n = Math.min(1, (performance.now() - go.downT) / CHORD_MS) * MOVE.lead;
+      e._dx = at.x + d[0] * n;
+      e._dy = at.y + d[1] * n;
+    } else if (e === P && e._lead) {
+      e._dx = at.x;
+      e._dy = at.y;
+    }
+    e._lead = d ? 1 : 0;
+    return;
+  }
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
-    q = m.ease ? p * (0.5 + 0.5 * p) : m.hop ? p : 1 - (1 - p) * (1 - p);
+    q = p * (1 + m.head * (1 - p));
   e._dx = m.fx + (m.tx - m.fx) * q;
   e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {

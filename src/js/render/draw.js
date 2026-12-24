@@ -8,6 +8,7 @@ function resize() {
   cv.height = Math.max(1, Math.round(H * DPR));
   const fit = Math.floor(Math.min(W / MW, H / MH));
   TS = clamp(Math.max(fit, W < 600 ? 24 : 30) + zoom * 4, 12, 60);
+  sheetsFit();
 }
 function setZoom(z) {
   const o = zoom;

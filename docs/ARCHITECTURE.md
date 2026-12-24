@@ -485,3 +485,7 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - Eight directions: `WAYS` (core/util.js) are the ways everyone moves and strikes; `DIRS` stays four, for building floors and drawing. `man(a, b)` counts steps with diagonals (1 = in reach), `taxi` without, `crow` as the crow flies; `cut()` (core/state.js) is true where the corner of a wall shuts a diagonal.
 - `player/walk.js`: walking speeds up (`RAMP`); two keys make a diagonal (`CHORD_MS`, `LATE_MS`, `UP_MS`).
 - `ui/testbar.js`: the buttons for trying things out (Enemies and Bosses go to the next one each time). All heroes are open from the start (`core/save.js`), and the build gives this version its own saves (`ldall_`).
+
+**What costs drawing time.** A sheet unpacks to 10 to 100 MB, so `makeSheet` (render/cubes.js) keeps each only a little
+larger than it is drawn and makes it again after a zoom. Never draw a full sheet in a frame, and keep clips, gradients
+and shadows that do not change in a small canvas (`poolPic`, `withCorners`).

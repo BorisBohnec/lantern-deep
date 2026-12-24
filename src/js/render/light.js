@@ -15,7 +15,8 @@ function torches() {
     for (let x = r.x + 1 + ((r.x + r.y) & 1), n = 0; x < r.x + r.w - 1; x++) {
       const y = r.y - 1;
       if (n > 0 && x - n < 5) continue;
-      if (!inb(x, y) || tiles[I(x, y)] !== 0 || !inb(x, y + 1) || solid(I(x, y + 1)) || blockAt(x, y + 1)) continue;
+      if (!inb(x, y) || tiles[I(x, y)] !== 0 || !inb(x, y + 1) || solid(I(x, y + 1)) || blockAt(x, y + 1))
+        continue;
       n = x;
       const lit = [];
       for (let ly = y; ly <= y + 5; ly++)
@@ -25,28 +26,40 @@ function torches() {
     }
   return torchList;
 }
-const flick = (o, t) => (reduced ? 1 : 1 + 0.07 * Math.sin(t / 90 + o.x * 3) + 0.05 * Math.sin(t / 37 + o.y * 5));
+const flick = (o, t) =>
+  reduced ? 1 : 1 + 0.07 * Math.sin(t / 90 + o.x * 3) + 0.05 * Math.sin(t / 37 + o.y * 5);
+// One torch's pool on the tiles you can see, 11 x 6 tiles with the torch in the middle of the top row. Kept until the
+// view changes: cutting it out anew in every frame is dear.
+function poolPic(o) {
+  let key = TS + ',' + DPR;
+  for (const [x, y] of o.lit) key += vis[I(x, y)] ? 1 : 0;
+  if (o.key === key) return o.pic;
+  o.key = key;
+  const c = (o.pic = o.pic || document.createElement('canvas')),
+    s = Math.round(TS * DPR);
+  c.width = 11 * s;
+  c.height = 6 * s;
+  const x = c.getContext('2d'),
+    r = TORCH_R * s,
+    g = x.createRadialGradient(5.5 * s, 0.9 * s, 0, 5.5 * s, 0.9 * s, r);
+  g.addColorStop(0, 'rgba(255,170,80,.48)');
+  g.addColorStop(0.35, 'rgba(255,130,50,.23)');
+  g.addColorStop(1, 'rgba(255,110,40,0)');
+  x.fillStyle = g;
+  for (const [lx, ly] of o.lit) if (vis[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
+  return c;
+}
 // Pools of torchlight on what you can see, over a slightly darker room.
 function drawTorchlight(t, ox, oy) {
   const L = torches().filter(o => o.lit.some(([x, y]) => vis[I(x, y)]));
   if (!L.length) return;
   cx.save();
   for (const o of L) {
-    const px = ox + (o.x + 0.5) * TS,
-      py = oy + (o.y + 0.9) * TS,
-      r = TORCH_R * TS * flick(o, t),
-      g = cx.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, 'rgba(255,170,80,.42)');
-    g.addColorStop(0.35, 'rgba(255,130,50,.2)');
-    g.addColorStop(1, 'rgba(255,110,40,0)');
-    cx.save();
-    cx.beginPath();
-    for (const [x, y] of o.lit) if (vis[I(x, y)]) cx.rect(ox + x * TS, oy + y * TS, TS, TS);
-    cx.clip();
     cx.globalCompositeOperation = 'lighter';
-    cx.fillStyle = g;
-    cx.fillRect(px - r, py - r, 2 * r, 2 * r);
-    cx.restore();
+    cx.globalAlpha = Math.min(1, 0.88 * flick(o, t));
+    cx.drawImage(poolPic(o), ox + (o.x - 5) * TS, oy + o.y * TS, 11 * TS, 6 * TS);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
     if (vis[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
   }
   cx.restore();

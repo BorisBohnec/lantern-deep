@@ -128,27 +128,41 @@ function heroArt(cls) {
   let c = artCache[cls];
   if (!c) {
     c = artCache[cls] = { ok: false };
+    if (A.cut) {
+      const [, , w, h] = A.cut;
+      c.r = cls === 'berserker3d';
+      askSheet(
+        (c.due = {
+          src: A.src,
+          who: CLASSES[plainName(cls)] || (MON[plainName(cls)] || {}).boss ? plainName(cls) : '',
+          cols: A.cols,
+          w,
+          h,
+          tall: A.size / A.full,
+          done(img, first) {
+            const was = c.ok;
+            c.img = img;
+            c.first = first;
+            c.ok = true;
+            if (!was && RUN && P && P.cls === plainName(cls) && !modal) renderUI();
+          }
+        })
+      );
+      return null;
+    }
     const img = new Image();
     img.onload = () => {
       // A red copy, laid over the Berserker as rage builds.
       if (cls === 'berserker') c.r = artTint(img, '#ff2d1f');
       c.img = img;
-      // A cube sheet is unpacked before its first use, off the main thread, so the game never waits for it.
-      if (A.cut) {
-        c.r = cls === 'berserker3d';
-        createImageBitmap(img).then(b => {
-          c.img = b;
-          c.ok = true;
-          if (RUN && P && P.cls === plainName(cls) && !modal) renderUI();
-        });
-        return;
-      }
       c.ok = true;
       // Portraits put on screen before the art had loaded.
       if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
     };
     img.src = A.src;
   }
+  // Asked for again before it is there: something wants to show it.
+  if (!c.ok && c.due) c.due.hot = P && P.cls === c.due.who ? 2 : 1;
   return c.ok ? c : null;
 }
 // Old sprite name -> the dungeon picture (PROPS) that menus show for it.
@@ -183,7 +197,7 @@ function icon(name) {
       [ix, iy, iw] = A.icon,
       u = 120 / iw;
     c.width = c.height = 120;
-    putFrame(c.getContext('2d'), heroArt(n3).img, A, 0, -ix * u, -iy * u, A.full * u);
+    putFrame(c.getContext('2d'), heroArt(n3).first, A, 0, -ix * u, -iy * u, A.full * u);
     return (iconCache[n3] = c.toDataURL());
   }
   if (iconCache[name]) return iconCache[name];
@@ -223,11 +237,15 @@ function icon(name) {
   } else x.drawImage(sprite(name).c, 0, 0, S, S);
   return (iconCache[name] = c.toDataURL());
 }
-// Cube heroes load when they are chosen (name3d): each unpacks to about 90 MB.
-for (const k in HART) if (!(HART[k].cut && CLASSES[plainName(k)])) heroArt(k);
+// Unpacked in this order: objects, monsters, bosses. Cube heroes load when they are chosen (name3d).
+if (CUBE_ART.props) propSheet(CUBE_ART.props);
+for (const k in HART)
+  if (!(HART[k].cut && (CLASSES[plainName(k)] || (MON[plainName(k)] || {}).boss))) heroArt(k);
+for (const k in HART) if (HART[k].cut && (MON[plainName(k)] || {}).boss) heroArt(k);
 
 /* ---------- map ---------- */
 function genNoise() {
+  sheetsFit();
   for (let i = 0; i < noise.length; i++) {
     let h = Math.imul(i + 1, 374761393) ^ Math.imul(RUN.floor + 7, 668265263);
     h = Math.imul(h ^ (h >>> 13), 1274126177);

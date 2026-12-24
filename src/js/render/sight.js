@@ -10,13 +10,22 @@ function sightTiles(m) {
   for (let y = m.y - r; y <= m.y + r; y++)
     for (let x = m.x - r; x <= m.x + r; x++) {
       const q = { x, y };
-      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && crow(m, q) && crow(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
+      if (
+        inb(x, y) &&
+        vis[I(x, y)] &&
+        !solid(I(x, y)) &&
+        crow(m, q) &&
+        crow(m, q) <= r &&
+        inFront(m, q) &&
+        los(x, y, m.x, m.y)
+      )
         a.push(q);
     }
   sightKept.set(m, (s = { key, a }));
   return s;
 }
-const unaware = m => !m.dead && !m.awake && !MON[m.t].boss && !m.dummy && (m.st || 'sleep') !== 'sleep' && m.st !== 'statue';
+const unaware = m =>
+  !m.dead && !m.awake && !MON[m.t].boss && !m.dummy && (m.st || 'sleep') !== 'sleep' && m.st !== 'statue';
 // Collected while the floor is drawn, painted over the figures (drawWonders).
 let wonders = [];
 const drawWonder = m => m.spot > 0 && wonders.push(m);
@@ -46,6 +55,7 @@ function drawWonders(t) {
 }
 function drawSight(t, ox, oy) {
   if (RUN.mode === 'arena') return;
+  const eight = cubeCrypt(bioNow()) && !!CUBE_ART.tiles;
   for (const m of RUN.mons) {
     if (!vis[I(m.x, m.y)] || !unaware(m)) continue;
     const r = viewR(),
@@ -53,7 +63,24 @@ function drawSight(t, ox, oy) {
     drawWonder(m);
     for (const q of sightTiles(m).a) {
       cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * crow(m, q)) / r})`;
-      cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
+      if (!eight) {
+        cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
+        continue;
+      }
+      // Eight-sided like the slabs of the Crypt.
+      const x = ox + q.x * TS,
+        y = oy + q.y * TS,
+        c = (TS * 9) / 32;
+      cx.beginPath();
+      cx.moveTo(x + c, y);
+      cx.lineTo(x + TS - c, y);
+      cx.lineTo(x + TS, y + c);
+      cx.lineTo(x + TS, y + TS - c);
+      cx.lineTo(x + TS - c, y + TS);
+      cx.lineTo(x + c, y + TS);
+      cx.lineTo(x, y + TS - c);
+      cx.lineTo(x, y + c);
+      cx.fill();
     }
   }
 }
@@ -97,7 +124,10 @@ function drawBackMark(m, t) {
 // The Warden's gaze: his eyes gather light, a beam runs to you, and an eye over your head is open and red while
 // you look into it, shut and green while you look away. Then it strikes.
 function drawGaze(t) {
-  const eye = m => [OX + (m._dx + 0.5) * TS, OY + (m._dy - Math.max(0, figTop(artName(m), MON[m.t].sc)) * 0.72 + 0.1) * TS],
+  const eye = m => [
+      OX + (m._dx + 0.5) * TS,
+      OY + (m._dy - Math.max(0, figTop(artName(m), MON[m.t].sc)) * 0.72 + 0.1) * TS
+    ],
     beam = (m, col, w, a) => {
       const [x, y] = eye(m);
       cx.globalAlpha = a;
