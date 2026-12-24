@@ -301,7 +301,8 @@ const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [30, 60, 200, 290,
 const CRIT_T = [60, 130, 300, 400, 490, 570],
   CRIT_UP = 70;
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
-const artName = e =>
+const artName = e => name3d(artName0(e));
+const artName0 = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
 // A slime is smaller each time it has split (gen), once the picture has got that far.
 const slimeArt = e => 'slime' + (e.gen - (splitting(e) ? 1 : 0) || '');
@@ -352,6 +353,12 @@ function artOn(e, t) {
   return a;
 }
 function artFrame(e, t) {
+  const A = HART[artName(e)],
+    k = artFrame0(e, t);
+  // Tearing in two is only photographed from the side.
+  return A && A.dirs && !(splitting(e) && t >= e._split.t) ? k + headView(A, e) : k;
+}
+function artFrame0(e, t) {
   const A = HART[artName(e)];
   if (!A) return 0;
   if (splitting(e) && t >= e._split.t) return A.anims[e._split.dy ? 'splitup' : 'split'][splitK(e, t)];
@@ -363,9 +370,21 @@ function artFrame(e, t) {
   }
   const a = artOn(e, t),
     f = a && A.anims[a.id];
+  // The Warden keeps his eyes on you until the gaze strikes.
+  if (e.gz && A.anims.gaze && !(a && a.id === 'gaze' && t < a.t + 400)) return A.anims.gaze[5 + (((t / 160) | 0) % 2)];
   if (!f || t < a.t) return artLoop(A, e, t);
-  const q = t - a.t,
-    T = [a.T, A.T && A.T[a.id], ART_T[f.length]].find(l => l && l.length === f.length),
+  let q = t - a.t;
+  // Art with more frames keeps the plain strip's timing, so blows land when the game expects them. A move timed by
+  // distance (Chain hook) stretches its frames the same way.
+  const old =
+    (A.dirs && HART[plainName(artName(e))]?.T?.[a.id]) ||
+    (a.id === 'crit' ? CRIT_T : a.id === 'dodge' ? DODGE_T : ART_T[6]);
+  if (A.dirs && a.T && a.T.length === 6 && f.length !== 6) {
+    const i = a.T.findIndex(end => q < end),
+      s = (L, i) => L[i - 1] || 0;
+    q = i < 0 ? 1e9 : s(old, i) + ((q - s(a.T, i)) / (a.T[i] - s(a.T, i))) * (old[i] - s(old, i));
+  }
+  const T = [a.T, A.T && A.T[a.id], ART_T[f.length]].find(l => l && l.length === f.length),
     k = T.findIndex(end => q < end);
   if (k < 0) {
     if (a === e._art) e._art = null;
@@ -373,7 +392,7 @@ function artFrame(e, t) {
   }
   // Already walking on: the legs take over once the blow has landed.
   const m = e._mv;
-  if (k > (f.length > 4 ? 2 : 1) && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
+  if ((A.dirs && f.length > 6 ? q >= old[old.length > 4 ? 2 : 1] : k > (f.length > 4 ? 2 : 1)) && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
   return f[k];
 }
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
@@ -409,6 +428,7 @@ function dodgeAnim(m) {
     t: Math.max(n, fxT() - DODGE_T[1]),
     T: DODGE_T,
     face: Math.sign(m.x - P.x) || P.face,
+    hd: ring8(m.x - P.x, m.y - P.y),
     prev: a && a.t <= n ? { ...a, prev: null } : a
   };
 }
@@ -426,7 +446,7 @@ const shotAnim = B => (B.lob ? 'throw' : B.caster ? 'cast' : B.fire ? 'fire' : '
 const BOSS_T = [140, 420, 640, 820],
   BOSS_UP = BOSS_T[0];
 // Boss strips are drawn at full size, so MON's sc (for the old sprites) does not apply to them.
-const figSc = (name, sc) => (HART[name] && MON[name] && MON[name].boss ? 1 : sc);
+const figSc = (name, sc) => (HART[name] && MON[plainName(name)] && MON[plainName(name)].boss ? 1 : sc);
 // How far the top of a resting figure stands above the top edge of its tile (tiles).
 const figTop = (name, sc) => (HART[name] && HART[name].top ? HART[name].top * figSc(name, sc) - 0.9 : 0);
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
@@ -440,16 +460,18 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
-  cx.drawImage(c.img, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+  putFrame(cx, c.img, A, k, -H / 2, -H, H);
   const rl = c.r ? rageLook() : '';
   if (rl) {
     cx.globalAlpha = alpha * 0.08 * +rl.slice(2);
-    cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+    if (A.cut) cx.drawImage(inkFrame(c.img, A, k, '#ff2d1f'), -H / 2, -H, H, H);
+    else cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
     cx.globalAlpha = alpha;
   }
   if (flash > 0) {
     cx.globalAlpha = alpha * Math.min(1, flash);
-    cx.drawImage(artWhite(c), k * fw, 0, fw, fw, -H / 2, -H, H, H);
+    if (A.cut) cx.drawImage(inkFrame(c.img, A, k, '#fff'), -H / 2, -H, H, H);
+    else cx.drawImage(artWhite(c), k * fw, 0, fw, fw, -H / 2, -H, H, H);
   }
   cx.restore();
 }
@@ -514,7 +536,13 @@ function ent(e, t) {
   // Tearing in two: it faces the way it stretches. Downward it is drawn from the lower half.
   const tear = !isP && splitting(e) && t >= e._split.t ? e._split : null,
     act = isP && artOn(e, t),
-    flip = tear && tear.dx ? tear.dx < 0 : ((act && t >= act.t && act.face) || e.face) < 0;
+    A3 = HART[artName(e)],
+    flip =
+      tear && tear.dx
+        ? tear.dx < 0
+        : A3 && A3.dirs
+          ? !!e._hf
+          : ((act && t >= act.t && act.face) || e.face) < 0;
   if (tear && tear.dy > 0) py += SPLIT_Y[splitK(e, t)] * TS;
   const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
@@ -556,9 +584,15 @@ function ent(e, t) {
     });
     cx.globalAlpha = 1;
   }
+  if (!statue && !(e.dummy || e.subdued) && !ghost) drawFacing(e, px, py);
   // Bone armour: the undead you wear looms pale around you.
   if (isP && P.mail)
-    spr(P.mail.src || 'thrall', px, py - TS * 0.12 - jh, e.face < 0, 0.6, Math.max(0.55, fl), 1.35);
+    {
+      const n = name3d(P.mail.src || 'thrall'),
+        B = HART[n],
+        cube = B && B.dirs;
+      spr(n, px, py - TS * 0.12 - jh, cube ? !!e._hf : e.face < 0, 0.6, Math.max(0.55, fl), 1.35, 0, 0, cube ? headView(B, e) : 0);
+    }
   const fig = artName(e),
     art = HART[fig] && heroArt(fig);
   const pose = [
@@ -708,7 +742,7 @@ function entAlly(a, t) {
   const ssc = shr ? 0.72 : 1;
   const fig = artName(a),
     k = artFrame(a, t),
-    f = a.face < 0,
+    f = HART[fig] && HART[fig].dirs ? !!a._hf : a.face < 0,
     asc = (a.kind === 'troll' && !HART.troll ? 1.1 : 1) * ssc;
   if (a.src && !a.pet) spr(fig, px, py, f, 0.92, Math.max(0.38, fl * 0.85), ssc, 0, 0, k);
   else spr(fig, px, py, f, 1, fl * 0.85, asc, 0, 0, k);
@@ -759,7 +793,10 @@ function draw(t, dt) {
     pal = PALS[bi];
   // Figures glide to their tiles (moveFig, render/juice.js); the camera springs after the hero.
   // Foes killed by a blow that has yet to land still finish their move.
-  for (const e of new Set([P, ...RUN.mons, ...(RUN.allies || []), ...FX.dead.map(d => d.e)])) moveFig(e, t);
+  for (const e of new Set([P, ...RUN.mons, ...(RUN.allies || []), ...FX.dead.map(d => d.e)])) {
+    moveFig(e, t);
+    turnHead(e, t);
+  }
   camFollow(dt);
   // The floor moves in whole screen pixels. The hero is placed from the exact view instead, or they
   // would tremble by a pixel while the camera runs along.
@@ -806,6 +843,8 @@ function draw(t, dt) {
         if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
         tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
       }
+  drawTorchlight(t, ox, oy);
+  drawSight(t, ox, oy);
   for (const d of RUN.decor || []) {
     if (d.x < x0 - 1 || d.x > x1 + 1 || d.y < y0 - 1 || d.y > y1 + 1) continue;
     const i = I(d.x, d.y);
@@ -1256,6 +1295,7 @@ function draw(t, dt) {
       0.75
     );
   juiceUnder(t, ox, oy);
+  castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
   for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
     ent(m, t);
@@ -1264,7 +1304,10 @@ function draw(t, dt) {
   ent(P, t);
   for (const m of RUN.mons) {
     if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
+    drawBackMark(m, t);
   }
+  drawWonders(t);
+  drawGaze(t);
   {
     const c0 = ox + (P._dx + 0.5) * TS,
       c1 = oy + (P._dy + 0.5) * TS;

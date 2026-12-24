@@ -83,6 +83,7 @@ function rpExport() {
 
 act = rpAction('act', act);
 waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
+turnTo = rpAction('turnTo', turnTo);
 useSlot = rpAction('useSlot', useSlot);
 usePack = rpAction('usePack', usePack);
 useAbility = rpAction('useAbility', useAbility);

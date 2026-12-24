@@ -292,7 +292,7 @@ function useAimedItem(k, t) {
     snd('snare', m.x, m.y, { vol: 0.7, pitch: 1.2 });
     ringIn(m.x, m.y, '#e9d6a4', 1);
     hitReact(m, null, 0.6);
-    if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     m.awake = 1;
     if (MON[m.t].rooted || m.inv) {
       log(`The net does nothing to ${nm(m)}.`, 'info');
@@ -310,7 +310,7 @@ function useAimedItem(k, t) {
     if (!m) return false;
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 150, c: '#d9dde6', big: 1 });
     beat(150);
-    if (P.x !== m.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
     if (kc) P.smoke = 0;
     const d = Math.max(

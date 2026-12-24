@@ -1,4 +1,12 @@
-# Lantern Deep
+# Lantern Deep: the cube version
+
+**This is a side version, on the branch `cubes`.** The main game is on [`main`](https://github.com/BorisBohnec/lantern-deep/tree/main) and does not change with it. Here the heroes and monsters are cube models, and there are new rules: ambushes, monsters that look where they face, the Bone Warden's gaze, walking that speeds up. It keeps its own saves.
+
+**To play it:** [download this branch](https://github.com/BorisBohnec/lantern-deep/archive/refs/heads/cubes.zip), unzip it and open `index.html`. Keep the `cubes` folder beside it. The links under Play below are for the main game.
+
+**The art** is in `cubes/`, put there by `tools/cube-import.js`. To bring in changes from the main game, merge it and run `node tools/build.js`.
+
+# The main game
 
 A turn-based roguelite dungeon crawler. Pick one of six heroes, descend through a crypt, fungal caverns and an ember forge to the Hollow King, and spend embers at camp to unlock upgrades, heroes and relics. After the King you can take the Endless Deep, or use the Key to Hell he drops: nine circles of Hell, each with its own rules, and Satan waiting at the bottom. The Arena is a quick wave-survival mode. Each of the six heroes has a signature ability and three flex abilities to choose from at camp. Heat levels 1 to 10 add curses for harder runs.
 

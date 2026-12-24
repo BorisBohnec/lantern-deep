@@ -118,12 +118,13 @@ function artPixels(name, k) {
     p = document.createElement('canvas');
   p.width = p.height = n;
   const x = p.getContext('2d');
-  x.drawImage(c.img, -k * n, 0);
+  putFrame(x, c.img, HART[name], k, 0, 0, n);
   return x.getImageData(0, 0, n, n).data;
 }
 function heroArt(cls) {
   const A = HART[cls];
   if (!A) return null;
+  if (!A.src) return heroArt(cls.slice(0, -2));
   let c = artCache[cls];
   if (!c) {
     c = artCache[cls] = { ok: false };
@@ -132,6 +133,16 @@ function heroArt(cls) {
       // A red copy, laid over the Berserker as rage builds.
       if (cls === 'berserker') c.r = artTint(img, '#ff2d1f');
       c.img = img;
+      // A cube sheet is unpacked before its first use, off the main thread, so the game never waits for it.
+      if (A.cut) {
+        c.r = cls === 'berserker3d';
+        createImageBitmap(img).then(b => {
+          c.img = b;
+          c.ok = true;
+          if (RUN && P && P.cls === plainName(cls) && !modal) renderUI();
+        });
+        return;
+      }
       c.ok = true;
       // Portraits put on screen before the art had loaded.
       if (c.old) for (const i of document.querySelectorAll('img')) if (i.src === c.old) i.src = icon(cls);
@@ -164,6 +175,17 @@ const ICON_PROP = {
   keg: 'keg'
 };
 function icon(name) {
+  const n3 = name3d(name);
+  if (n3 !== name) {
+    if (iconCache[n3]) return iconCache[n3];
+    const c = document.createElement('canvas'),
+      A = HART[n3],
+      [ix, iy, iw] = A.icon,
+      u = 120 / iw;
+    c.width = c.height = 120;
+    putFrame(c.getContext('2d'), heroArt(n3).img, A, 0, -ix * u, -iy * u, A.full * u);
+    return (iconCache[n3] = c.toDataURL());
+  }
   if (iconCache[name]) return iconCache[name];
   // Relics are 22 pixels wide, so 44 keeps every pixel the same size.
   const S = drawn(name) ? 44 : 40,
@@ -201,7 +223,8 @@ function icon(name) {
   } else x.drawImage(sprite(name).c, 0, 0, S, S);
   return (iconCache[name] = c.toDataURL());
 }
-for (const k in HART) heroArt(k);
+// Cube heroes load when they are chosen (name3d): each unpacks to about 90 MB.
+for (const k in HART) if (!(HART[k].cut && CLASSES[plainName(k)])) heroArt(k);
 
 /* ---------- map ---------- */
 function genNoise() {

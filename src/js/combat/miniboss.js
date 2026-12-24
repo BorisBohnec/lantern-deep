@@ -191,6 +191,15 @@ const MINI_PAT = {
     );
     return 4;
   },
+  // Gaze: no tile is marked. Whoever looks at him when it strikes is hit (facing.js): turn away, or put a
+  // pillar in between.
+  gaze(m) {
+    m.gz = { t: RUN.turn + 1, d: Math.round(m.atk * 2.2) };
+    faceDir(m, P.x - m.x, P.y - m.y);
+    snd('b_wardShield', m.x, m.y);
+    log("The Bone Warden's empty eyes flare up. Look away before they strike!", 'bad');
+    return 4;
+  },
   // Bone cage: the ring around the Warden and four diagonal spears. Step straight away from it.
   cage(m) {
     const pts = ringP(m, 1);
@@ -356,7 +365,7 @@ Object.assign(MINI_PAT, {
 const MINI_CYCLE = {
   king: ['decree', 'sweep', 'hands'],
   king2: ['crown', 'shade', 'sweep', 'hands', 'decree'],
-  warden: ['spears', 'rows', 'cage'],
+  warden: ['spears', 'gaze', 'rows', 'cage'],
   spore: ['pulse', 'lances', 'blooms'],
   tyrant: ['rain', 'quake', 'star']
 };
@@ -410,13 +419,15 @@ function miniAct(m, d) {
   if (m.knelt === RUN.turn) return;
   const law = m.law && RUN.turn >= m.law.at ? m.law.id : null;
   if (m.cool > 0) m.cool--;
+  // He holds still while his eyes gather.
+  if (m.gz) return;
   if (m.cool <= 0 && d <= 9 && !m.law) {
     const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
     if (m.t === 'tyrant' && d > 4) k = 'quake';
-    if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
-    monAnim(m, PAT_ANIM[k] || 'spell', BOSS_T);
+    faceDir(m, P.x - m.x, P.y - m.y);
+    monAnim(m, PAT_ANIM[k] || (HART[artName(m)]?.anims[k] ? k : 'spell'), BOSS_T);
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);

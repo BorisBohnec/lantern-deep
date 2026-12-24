@@ -302,6 +302,7 @@ function hurtAlly(a, d) {
 function hitAlly(m, a, landed) {
   if (landed) return allyHurt(m, a);
   bump(m, a.x - m.x, a.y - m.y);
+  m.busyT = RUN.turn;
   aside(FXC.lunge, () => allyHurt(m, a));
 }
 function allyHurt(m, a) {

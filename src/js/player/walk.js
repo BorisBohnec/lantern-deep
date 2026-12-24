@@ -138,9 +138,11 @@ function nearTile(tx, ty) {
 }
 /* ---------- walking ----------
    Keys, clicks, the held mouse button and the touch pad all walk through here, at one pace that is the
-   same on every device: STEP_MS a tile. It never comes from the keyboard's own repeat rate, the frame
+   same on every device: it starts slow and speeds up over the first tiles (RAMP) to STEP_MS a tile. It never comes from the keyboard's own repeat rate, the frame
    rate or a setting. A new press acts at once, or as soon as the step before it is done, so mashing is
    never faster than holding. A held key takes its second step after FIRST_MS, so a tap is one step.
+   Stopping, striking or turning back starts the speed afresh; a corner costs some of it. Only the pace is slow:
+   a step counts the moment you press, and a blow never waits for the glide before it.
 
    go is the walk under way:
      fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
@@ -158,6 +160,8 @@ function nearTile(tx, ty) {
    the picture glides straight through the middle of the stairs (stepDiag, moveFig in render/juice.js).
    Two keys pressed within CHORD_MS of each other count as one press: a tap is one diagonal tile. */
 const STEP_MS = 100,
+  RAMP = [220, 180, 150, 128, 112],
+  BLOW_MS = 110,
   FIRST_MS = 160,
   STRIKE_MS = 150,
   WAIT_MS = 180,
@@ -169,6 +173,10 @@ let go = null,
   againAt = 0,
   stepGap = STEP_MS,
   stepDiag = 0,
+  // Steps taken in one go, for the speed; stepLone: this one starts from standing.
+  ran = 0,
+  stepLone = 1,
+  blowAt = 0,
   mouse = null,
   shy = null,
   // Counts the walks that were cut short, so the mouse knows not to pick one up again.
@@ -203,6 +211,7 @@ function goSoon() {
   if (go.fresh) {
     // Just killed what stood there: a key still being mashed must not carry you into its place.
     const s = shy;
+    if (monAt(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.min(at, blowAt);
     if (s && s.i === I(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.max(at, s.until);
   } else if (go.last && go.held[0] === go.last) at = Math.max(at, againAt);
   const ms = at - performance.now();
@@ -260,6 +269,8 @@ function stepOk(dx, dy) {
   if (!dx && !dy) return (tiles[i] === 2 && canDescend()) || (law && lawForbids(law, x, y)) ? -1 : 1;
   if (!inb(x, y) || solid(i)) return 0;
   if (law && lawForbids(law, x, y)) return -1;
+  // Nor does it look into the Warden's gaze.
+  if (gazeForbids(dx, dy)) return -1;
   if (monAt(x, y)) return -1;
   const at = go.t && go.t.x === x && go.t.y === y,
     here = I(P.x, P.y),
@@ -381,7 +392,11 @@ function goStep() {
     // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
     beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0;
   stepDiag = across(d, g.prev) && !chord && (g.t ? g.zig && !fresh : pair) ? 1 : 0;
-  stepGap = stepDiag ? DIAG_MS : g.last && g.held[0] === d ? FIRST_MS : STEP_MS;
+  if (wait || m || (!chord && now0 - paceAt > 90) || (g.prev && !wait && d[0] === -g.prev[0] && d[1] === -g.prev[1])) ran = 0;
+  else if (across(d, g.prev) && !stepDiag && !chord) ran = Math.max(0, ran - 2);
+  stepLone = ran ? 0 : 1;
+  const gap = RAMP[ran] ?? STEP_MS;
+  stepGap = stepDiag ? (gap * DIAG_MS) / STEP_MS : g.last && g.held[0] === d ? Math.max(FIRST_MS, gap) : gap;
   g.at = now0;
   g.fight = m && g.t;
   RUN.pulled = 0;
@@ -396,9 +411,11 @@ function goStep() {
         : far > 1
           ? Math.min(220, 70 + 30 * far)
           : stepDiag
-            ? DIAG_MS
-            : STEP_MS;
+            ? stepGap
+            : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
+  blowAt = now0 + BLOW_MS;
+  ran = far && !m ? ran + 1 : 0;
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
   if (m) {
@@ -441,6 +458,8 @@ function watchOut(g, m) {
       stop = 1;
       ringIn(e.x, e.y, '#ffd166', 1.3);
     } else if (e !== m && e.awake && g.known.get(e) === false) stop = 1;
+    // It has just caught sight of you and wonders.
+    if (e !== m && !e.awake && e.spot === 1 && e.spotT === RUN.turn - 1) stop = 1;
     g.known.set(e, !!e.awake);
     if (e.awake && !e.stun && man(e, P) === 1 && !g.near.has(e)) {
       g.near.add(e);

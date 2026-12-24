@@ -549,6 +549,11 @@ const texCache = {};
 // Floor. fs: the floor style (carpet, marble, ice, ...); m: which sides (1 up, 2 right, 4 down, 8 left) end the
 // style, for borders; sh: walls casting shade (1 above, 2 left, 4 right). lit false = remembered, out of sight.
 function floorTex(bi, v, fs, par, m, sh, lit) {
+  const c3 =
+    cubeCrypt(bi) &&
+    (fs < 3 || fs === 5) &&
+    cubeTile(fs === 5 ? 'v' : fs === 1 ? 'c' + m : fs === 2 ? `k${par}${v & 1}` : 'f' + v, sh, lit, PALS[bi].mf);
+  if (c3) return c3;
   const key = `f${bi},${v},${fs},${par},${m},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
   const pal = PALS[bi],
@@ -758,6 +763,8 @@ function floorTex(bi, v, fs, par, m, sh, lit) {
 }
 // Wall. m: sides that open on a known floor (1 up, 2 right, 4 down, 8 left); cr: a cracked wall.
 function wallTex(bi, v, m, cr, lit) {
+  const c3 = cubeCrypt(bi) && cubeTile(cr ? 'x' + m : `w${m},${v & 3}`, 0, lit, PALS[bi].mw);
+  if (c3) return c3;
   const key = `w${bi},${v},${m},${+cr},${+lit}`;
   if (texCache[key]) return texCache[key];
   const pal = PALS[bi],
@@ -941,6 +948,8 @@ function poolTex(bi, lava, par, m, k, lit) {
   return (texCache[key] = texCanvas(G, (t, c) => (lit ? c : lerp3(pal.mf, c, lava ? 0.42 : 0.4))));
 }
 function stairTex(bi, lit) {
+  const c3 = cubeCrypt(bi) && cubeTile('s', 0, lit, PALS[bi].mf);
+  if (c3) return c3;
   const key = `s${bi},${+lit}`;
   if (texCache[key]) return texCache[key];
   const G = texNew(3),
@@ -977,6 +986,8 @@ function stairTex(bi, lit) {
   ));
 }
 function barsTex(bi, v, sh, lit) {
+  const c3 = cubeCrypt(bi) && cubeTile('b', 0, lit, PALS[bi].mf);
+  if (c3) return c3;
   const key = `b${bi},${v},${sh},${+lit}`;
   if (texCache[key]) return texCache[key];
   const c = document.createElement('canvas');
@@ -1045,7 +1056,8 @@ function sized(c, w, h) {
   d.width = w;
   d.height = h;
   const x = d.getContext('2d', { alpha: false });
-  x.imageSmoothingEnabled = false;
+  x.imageSmoothingEnabled = !!c.fine;
+  x.imageSmoothingQuality = 'high';
   x.drawImage(c, 0, 0, w, h);
   return d;
 }
@@ -1121,6 +1133,7 @@ if (TILE_ART) {
 // The floor line sits 0.1 tile above the tile's lower edge, like the figures'; flat ones fill their tile.
 const FLATP = { trap: 1, plate: 1, plateOn: 1, raiseRing: 1, caltropsOut: 1 };
 function prop(name, px, py, t, flip, alpha, sc, lift) {
+  if (cubeProp(name, px, py, t, flip, alpha, sc, lift)) return true;
   const A = PROPS.at[name];
   if (!A || !propImg.ok) return false;
   const k =

@@ -345,6 +345,8 @@ function campLitter(o, up) {
   campX.restore();
 }
 function campFrame(k, a, t) {
+  // Has the chosen hero's cube figure ready by the time the run begins.
+  if (k === META.cls) name3d(k);
   const A = HART[k];
   if (!A) return 0;
   if (a.show) {

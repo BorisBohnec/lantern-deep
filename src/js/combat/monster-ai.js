@@ -13,7 +13,7 @@ const poisonStep = () => Math.max(1, Math.round(1 + atkP() * 0.15));
 function moveMon(m, dx, dy) {
   m.x += dx;
   m.y += dy;
-  if (dx) m.face = dx < 0 ? -1 : 1;
+  faceDir(m, dx, dy);
   if (RUN.traps && RUN.traps.length) monTrap(m);
   // Rogue (9.2): every step hurts a poisoned foe. psT is the turn its poison last ticked, so the turn
   // the poison runs out on still counts.
@@ -200,10 +200,7 @@ function calmAct(m, B, d) {
   if (st === 'statue') return;
   // Sleepers wake through their sleep level (sleepTick), not here.
   if (st === 'sleep') return;
-  if (seesP(m, d) && d <= (hasR('veil') && RUN.mode !== 'arena' ? 2 : sightR())) {
-    noticeP(m);
-    return;
-  }
+  if (wonder(m, d)) return;
   if (m.ai === 'return') {
     if (m.x === m.hx && m.y === m.hy) {
       m.ai = null;
@@ -235,7 +232,6 @@ function calmAct(m, B, d) {
     }
     return;
   }
-  if (R() < 0.08) m.face = -m.face;
 }
 function searchAct(m, B, d) {
   m.lost = (m.lost || 0) + 1;
@@ -269,7 +265,7 @@ function fireFan(m) {
     dir = Math.abs(ddx) >= Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)],
     perp = [dir[1], dir[0]],
     dmg = Math.round(m.atk * 0.9);
-  if (dir[0]) m.face = dir[0];
+  faceDir(m, dir[0], dir[1]);
   monAnim(m, 'breath', BOSS_T);
   for (let k = 1; k <= 5; k++) {
     const hw = Math.floor((k + 1) / 2);
@@ -662,7 +658,7 @@ function bossAct(m, d, seenM) {
             poison: 0,
             burst: 0
           });
-        m.face = dx < 0 ? -1 : dx > 0 ? 1 : m.face;
+        faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);
         log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad');
         return;
@@ -683,6 +679,10 @@ function hordeHunt(m) {
   m.reached = 0;
 }
 function monAct(m) {
+  if (!heavyTurn(m)) monAct1(m);
+  eyesOnYou(m);
+}
+function monAct1(m) {
   const B = MON[m.t];
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
@@ -715,7 +715,11 @@ function monAct(m) {
     return searchAct(m, B, d);
   }
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
-  const sees = seesP(m, d);
+  // Hunting it keeps track of you all round; searching it has to look your way or hear you.
+  const sees =
+    m.ai === 'hunt'
+      ? seesP(m, d)
+      : spots(m, d) || (d <= 2 && P.cls !== 'rogue' && seesP(m, d));
   if (sees) {
     if (m.ai === 'search' && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';

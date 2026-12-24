@@ -135,7 +135,8 @@ function stMask(x, b, dx, dy) {
     x.translate(n, 0);
     x.scale(-1, 1);
   }
-  x.drawImage(artWhite(b.art), b.k * n, 0, n, n, 0, 0, n, n);
+  if (HART[b.name].cut) x.drawImage(inkFrame(b.art.img, HART[b.name], b.k, '#fff'), 0, 0);
+  else x.drawImage(artWhite(b.art), b.k * n, 0, n, n, 0, 0, n, n);
   x.restore();
 }
 // Paints f only where the figure is (grown by r pixels), then lays it on g.
@@ -282,6 +283,7 @@ function stOval(g, x, y, rx, ry, z, col) {
 }
 // b: how artSpr was asked to draw the figure. Returns null while its strip is not there.
 function stBody(name, k, px, py, flip, alpha, scale, sq, rot) {
+  name = smallName(name);
   const art = HART[name] && heroArt(name),
     g = art && stGeo(name);
   return g ? { ...stFlip(g, flip), name, art, k, px, py, flip, alpha, scale: scale || 1, sq, rot } : null;

@@ -7,6 +7,7 @@
 //   index.html                 - the web/PWA build (manifest, icons, service worker), fonts embedded
 //   LanternDeep-portable.html  - one offline file, fonts embedded, no PWA bits
 //   LanternDeep-portable.zip   - the portable file, zipped
+//   (this branch, the cube version: the portable files are not kept in git, and the page also loads cubes/*.js)
 //   CHANGELOG.md               - generated from NOTES in src/js/data/notes.js
 // and sets the cache VERSION in sw.js from the game version plus a hash of the build,
 // so installed copies pick up every change. No npm packages needed.
@@ -42,6 +43,13 @@ page = fill(page, '/* @css */\n', css);
 page = fill(page, '/* @js */\n', js);
 const fonts = read('fonts.html');
 
+// ---- the cube version: its own saves, and its art from cubes/ (see tools/cube-import.js) ----
+page = page.replace(/(['"`])ld_/g, '$1ldall_');
+const cubes = fs.readdirSync(path.join(ROOT, 'cubes')).filter(f => f.endsWith('.js')).sort().map(f => ({ f, js: fs.readFileSync(path.join(ROOT, 'cubes', f), 'utf8') }));
+const sha = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
+const cubeTags = cubes.map(c => `<script src="cubes/${c.f}?v=${sha(c.js)}"></script>\n`).join('');
+const cubeInline = cubes.map(c => `<script>${c.js}</script>\n`).join('');
+
 const pwaHead =
   '<link rel="manifest" href="manifest.webmanifest">\n' +
   '<meta name="theme-color" content="#1b1420">\n' +
@@ -49,8 +57,8 @@ const pwaHead =
   '<link rel="apple-touch-icon" href="icon-192.png">\n\n';
 const swTag = '<script>if("serviceWorker" in navigator&&location.protocol!=="file:"&&location.hash!=="#ldtest")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>\n';
 
-const index = fill(fill(page, '<!-- @fonts -->\n', pwaHead + fonts), '</script>\n</body>', '</script>\n' + swTag + '</body>');
-const portable = fill(page, '<!-- @fonts -->\n', fonts);
+const index = fill(fill(page, '<!-- @fonts -->\n', pwaHead + fonts + cubeTags), '</script>\n</body>', '</script>\n' + swTag + '</body>');
+const portable = fill(page, '<!-- @fonts -->\n', fonts + cubeInline);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index);
 fs.writeFileSync(path.join(ROOT, 'LanternDeep-portable.html'), portable);
 fs.writeFileSync(path.join(ROOT, 'LanternDeep-portable.zip'), zip('LanternDeep-portable.html', Buffer.from(portable)));

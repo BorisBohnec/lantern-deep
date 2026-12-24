@@ -169,6 +169,11 @@ const artWait = (id, k) => {
   const A = HART[P.cls];
   return (A && A.T && A.T[id] && A.T[id][k]) || 0;
 };
+// Where a shot leaves the hero, out tiles ahead and up tiles above. The drawn heroes only ever point left or right.
+function fromHand(out, up) {
+  const [sx, sy] = HART[name3d(P.cls)]?.dirs ? SIDES[fdOf(P)] : [P.face, 0];
+  return { x0: P.x + out * sx, y0: P.y - up + out * sy * 0.6 };
+}
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
 let castArt = null;
 let inkPay = 0,
@@ -388,7 +393,7 @@ function essCast(k, t, g) {
       bump(P, Math.sign(m.x - P.x), Math.sign(m.y - P.y));
       beat(40);
     }
-    if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     essHit(m, k === 'boar' ? 2 : 1.5, g);
     if (k === 'boar' && !m.dead) stunMon(m, 1);
     shake(5);
@@ -1083,7 +1088,7 @@ function cast(id, t) {
       sy = P.y;
     P.x = x;
     P.y = y;
-    if (dx) P.face = dx < 0 ? -1 : 1;
+    faceDir(P, dx, dy);
     if (path.length) slideTo(P, sx, sy, fxT(), run);
     beat(run);
     pickup();
@@ -1121,7 +1126,7 @@ function cast(id, t) {
     addBurst(P.x, P.y, '#8d8296', 12);
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
     ringIn(P.x, P.y, '#71e3d6', 0.9);
-    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    lookAt(t);
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -1187,7 +1192,7 @@ function cast(id, t) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#9fc4ff', big: 1 });
     beat(200);
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
-    if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
     damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
@@ -1252,9 +1257,9 @@ function cast(id, t) {
       n = P.perks.award ? 3 : 2;
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
-    const ice = HART[P.cls] && HART[P.cls].anims.mshield;
-    ghost(P.cls, P.x, P.y, P.face < 0, 0, ice ? 1 : 0.7, ice && { k: ice[1], dur: 420, hold: 1 });
-    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, ice ? 1 : 0.7, ice && { k: ice[ice.length / 3 - 1], dur: 420, hold: 1 });
+    lookAt(t);
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -1326,7 +1331,7 @@ function cast(id, t) {
       castArt = [30, 60, 60 + out, 60 + out + pull, 120 + out + pull, 180 + out + pull];
     }
     m.awake = 1;
-    if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     const hk = P.perks.barbhook ? (TUNE('hookBarb') ?? 1.25) : (TUNE('hookMul') ?? 0.75);
     damageMon(m, Math.max(1, Math.round(roll(atkP() * hk) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead && P.perks.longchain) stunMon(m, 1);
@@ -1369,13 +1374,12 @@ function cast(id, t) {
     const th = Math.min(P.gold, 8 + 3 * RUN.floor);
     if (th < 1) return false;
     P.gold -= th;
-    if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
     const cf = HART[P.cls] && HART[P.cls].coinAt,
       wait = cf ? cf[2] : 0;
     FX.proj.push({
-      x0: P.x + (cf ? cf[0] * P.face : 0),
-      y0: P.y - (cf ? cf[1] : 0),
+      ...(cf ? fromHand(cf[0], cf[1]) : { x0: P.x, y0: P.y }),
       x1: m.x,
       y1: m.y,
       t: fxT() + wait,
@@ -1413,7 +1417,7 @@ function cast(id, t) {
     ring(t.x, t.y, '#7ee06a', cr + 0.6, { w: 0.14, dur: 380 });
     ring(t.x, t.y, '#7ee06a', cr + 0.3, { gnd: 1, dur: 480 });
     spark(t.x, t.y, '#b8f0a0', 0);
-    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    lookAt(t);
     for (let dy = -cr; dy <= cr; dy++)
       for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
@@ -1612,7 +1616,7 @@ function cast(id, t) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 220, c: '#ff9f5a', big: 1 });
     beat(220);
     ring(m.x, m.y, '#ff9f5a', 1.1, { w: 0.14, dur: 300 });
-    if (m.x !== P.x) P.face = m.x < P.x ? -1 : 1;
+    lookAt(m);
     log(`Your firebolt engulfs ${nm(m)}.`, 'good');
     damageMon(
       m,
@@ -1639,12 +1643,11 @@ function cast(id, t) {
   }
   if (id === 'ball') {
     // The Mage gathers it over her head first, then hurls it from there.
-    if (t.x !== P.x) P.face = t.x < P.x ? -1 : 1;
+    lookAt(t);
     const up = artWait('ball', 2);
     beat(up);
     FX.proj.push({
-      x0: P.x + (up ? 0.76 * P.face : 0),
-      y0: P.y - (up ? 0.7 : 0),
+      ...(up ? fromHand(0.76, 0.7) : { x0: P.x, y0: P.y }),
       x1: t.x,
       y1: t.y,
       t: fxT(),
@@ -1694,7 +1697,7 @@ function cast(id, t) {
     if (land.x !== P.x || land.y !== P.y) {
       addBurst(P.x, P.y, '#c9bcc4', 8);
       // Fly in an arc from the old tile; the blow lands as you come down.
-      if (land.x !== P.x) P.face = land.x < P.x ? -1 : 1;
+      lookAt(land);
       jumpP(land, 0.9);
       pickup();
     }

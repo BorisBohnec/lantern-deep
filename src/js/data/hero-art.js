@@ -25,5 +25,6 @@ const HERO_ART = {
 const HART = Object.assign(
   {},
   HERO_ART_SET === 'anim' ? HERO_ANIM : HERO_ART_SET === 'drawn' ? HERO_ART : {},
-  MON_ANIM
+  MON_ANIM,
+  CUBE_ART.figs
 );

@@ -6,6 +6,7 @@
     "js/data/prop-art.js",
     "js/data/hero-anim.js",
     "js/data/mon-anim.js",
+    "js/data/cube-art.js",
     "js/data/hero-art.js",
     "js/data/monsters.js",
     "js/data/heroes.js",
@@ -18,6 +19,7 @@
     "js/audio/sfx.js",
     "js/audio/game-audio.js",
     "js/core/save.js",
+    "js/render/cubes.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",
     "js/world/companions.js",
@@ -29,6 +31,7 @@
     "js/combat/monster-ai.js",
     "js/combat/miniboss.js",
     "js/combat/laws.js",
+    "js/combat/facing.js",
     "js/world/turn.js",
     "js/world/interact.js",
     "js/player/abilities.js",
@@ -44,9 +47,13 @@
     "js/ui/hud.js",
     "js/render/tiles.js",
     "js/render/status.js",
+    "js/render/heading.js",
+    "js/render/light.js",
+    "js/render/sight.js",
     "js/render/draw.js",
     "js/ui/input.js",
     "js/core/replay.js",
-    "js/boot.js"
+    "js/boot.js",
+    "js/ui/testbar.js"
   ]
 }

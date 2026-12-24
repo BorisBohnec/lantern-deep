@@ -269,7 +269,7 @@ function pushObj(o, dx, dy) {
     sp = o.sp ? (RUN.special || []).find(q => q.id === o.sp) : null,
     inRoom = !sp || (bx >= sp.x && by >= sp.y && bx < sp.x + sp.w && by < sp.y + sp.h);
   bump(P, dx, dy);
-  if (dx) P.face = dx < 0 ? -1 : 1;
+  faceDir(P, dx, dy);
   if (o.k === 'keg' && o.lit) {
     log('The fuse is burning. Get away from it!', 'bad');
     return;
@@ -413,7 +413,7 @@ function interact(o, dx, dy) {
     o.y = by;
     P.x += dx;
     P.y += dy;
-    if (dx) P.face = dx < 0 ? -1 : 1;
+    faceDir(P, dx, dy);
     addBurst(bx, by, '#b3bac6', 5);
     const sp = (RUN.special || []).find(q => q.id === o.sp);
     if (sp && !sp.done && bx === sp.plate.x && by === sp.plate.y)

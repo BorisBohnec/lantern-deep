@@ -344,7 +344,7 @@ function satanAct(m, d) {
     const k = pick(opts.length ? opts : pool);
     m.lastPat = k;
     snd('b_satanCast', m.x, m.y);
-    if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+    faceDir(m, P.x - m.x, P.y - m.y);
     monAnim(m, k === 'cross' ? 'point' : 'spell', BOSS_T);
     log(PAT[k](), 'bad');
   };

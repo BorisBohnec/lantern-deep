@@ -24,9 +24,9 @@ function addBurst(x, y, c, n) {
 }
 function bump(e, dx, dy) {
   startBump(e, dx, dy);
+  faceDir(e, dx, dy);
   // The hero's own moves are started where they are used (artAnim).
   if (e !== P) monAnim(e, 'attack');
-  if (dx) e.face = dx < 0 ? -1 : 1;
 }
 // Guard meter: damage you avoid from real enemy attacks (dodged, blocked by defense, soaked by Aegis,
 // Brace and the like) fills it by half its amount (9.4, was all of it). Full, your next hit adds the
@@ -376,6 +376,7 @@ function damageMon(m, d, crit, kind) {
   }
   d = Math.max(0, Math.round(d));
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.6);
+  if (d > 0) d = Math.round(d * backMul(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
   if (MARKK[kind] && d > 0 && hasR('fblood')) {
     if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
@@ -844,11 +845,12 @@ function attackMon(m, dx, dy) {
   artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
-  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
+  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP() || backstabs(m));
   if (P.smoke) P.smoke = 0;
   const unaware = !m.awake,
     // Opportunist (8.8): sleeping foes count too.
     dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
+  if (unaware) m.amb = RUN.turn;
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
   let last = 1;
@@ -1031,7 +1033,7 @@ function lobAt(m) {
   const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(P.x, P.y)] !== 3;
   if (onYou) pts.unshift({ x: P.x, y: P.y });
   m.cd = B.lcd;
-  if (ddx) m.face = ddx > 0 ? -1 : 1;
+  faceDir(m, -ddx, -ddy);
   monAnim(m, 'throw');
   const dmg = Math.max(2, Math.round(m.atk * 1.3)),
     src = nm(m),
@@ -1073,7 +1075,7 @@ function lobAt(m) {
   return true;
 }
 function shootP(m, kind) {
-  if (P.x !== m.x) m.face = P.x < m.x ? -1 : 1;
+  faceDir(m, P.x - m.x, P.y - m.y);
   monAnim(m, { arrow: 'shoot', hex: 'cast', fire: 'fire' }[kind]);
   beat(FXC.lunge);
   FX.proj.push({

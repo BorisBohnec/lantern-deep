@@ -1,0 +1,115 @@
+/* ---------- cube version only: buttons for trying things out ---------- */
+{
+  // An empty floor with figures placed by hand. The hero keeps nothing from the run before.
+  const lab = (rows, place) => {
+    if (modal) closeModal();
+    newRun(P && P.cls ? P.cls : 'knight');
+    closeModal();
+    Object.assign(RUN, { mons: [], items: [], traps: [], warn: [], corpses: [], clouds: [], decor: [], special: [], rooms: [] });
+    tiles.fill(0);
+    fstyle.fill(0);
+    seen.fill(0);
+    const x0 = 10,
+      y0 = 6;
+    rows.forEach((r, y) =>
+      [...r].forEach((c, x) => {
+        if (c !== '#') tiles[I(x0 + x, y0 + y)] = 1;
+        if (c === '@') [P.x, P.y] = [x0 + x, y0 + y];
+      })
+    );
+    P._dx = P._dy = P._mv = undefined;
+    place((t, x, y, fd, o) => {
+      const m = addMon(t, x0 + x, y0 + y);
+      Object.assign(m, { st: 'guard', still: 1 }, o);
+      faceDir(m, ...SIDES[fd]);
+      return m;
+    }, x0, y0);
+    computeFOV();
+    flow();
+    saveRun();
+    renderUI();
+  };
+  const practice = () => {
+    lab(
+      ['######################', '#..........#.........#', '#..........#.........#', '#..........#.........#', '#..@.................#', '#....................#', '#..........#.........#', '#..........#.........#', '#..........#.........#', '######################'],
+      (put, x, y) => {
+        RUN.rooms.push({ x: x + 1, y: y + 1, w: 10, h: 8, n: 'the practice room', seen: 1 }, { x: x + 12, y: y + 1, w: 9, h: 8, n: 'the far room', seen: 1 });
+        put('goblin', 8, 4, 1);
+        put('skel', 8, 7, 0);
+        put('orc', 15, 3, 1);
+        put('goblin', 16, 7, 3, { st: 'wander', hx: x + 16, hy: y + 6 });
+      }
+    );
+    log('Practice room. Nobody has noticed you, so your first hit on each is an ambush. The amber tiles are what they see: cross them quickly, or go round. In the next room are a slow orc and a goblin on patrol.', 'info');
+  };
+  const warden = () => {
+    if (modal) closeModal();
+    newRun(P && P.cls ? P.cls : 'knight');
+    closeModal();
+    // About what a hero has by floor 3.
+    P.mhp += 14;
+    P.hp = P.mhp;
+    P.atk += 2;
+    P.def += 1;
+    RUN.pack.potion = 3;
+    enterFloor(3);
+    closeModal();
+    enterLair();
+    computeFOV();
+    flow();
+    renderUI();
+  };
+  // Every enemy of the Crypt in one room, asleep until you wake them.
+  const enemies = () => {
+    lab(
+      ['#############', '#...........#', '#...........#', '#...........#', '#...........#', '#...........#', '#.....@.....#', '#...........#', '#############'],
+      (put, x, y) => {
+        RUN.rooms.push({ x: x + 1, y: y + 1, w: 11, h: 7, n: 'the show room', seen: 1 });
+        [['goblin', 3, 2, 2], ['skel', 5, 2, 2], ['archer', 7, 2, 2], ['lancer', 9, 2, 2], ['rat', 2, 4, 1], ['slime', 10, 4, 3], ['bat', 1, 6, 1], ['mimic', 11, 6, 3]].forEach(([k, a, b, f]) => put(k, a, b, f, { st: 'sleep' }));
+        ['brazier', 'bones', 'books', 'skull', 'candle', 'chain', 'barrel', 'tomb'].forEach((k, i) => RUN.decor.push({ k, x: x + 1 + i + (i > 3 ? 2 : 0), y: y + 1 }));
+      }
+    );
+    log('Every enemy of the Crypt, asleep. They wake when you come close or strike.', 'info');
+  };
+  const HEROES = Object.keys(CLASSES);
+  // The same room again with the next hero.
+  let where = practice;
+  const go = f => () => (where = f)();
+  const next = () => {
+    if (modal) closeModal();
+    newRun(HEROES[(HEROES.indexOf(P && P.cls) + 1) % HEROES.length]);
+    closeModal();
+    where();
+  };
+  const bar = document.createElement('div');
+  bar.style.cssText =
+    'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(16,10,22,.88);border:1px solid #5a4a66;font:600 12px Rubik,system-ui,sans-serif';
+  const btn = (name, f, on) => {
+    const b = document.createElement('button'),
+      show = () => {
+        b.textContent = on ? `${name}: ${on() ? 'on' : 'off'}` : name;
+        b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
+        b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
+      };
+    b.style.cssText = 'border:0;border-radius:7px;padding:5px 8px;cursor:pointer;font:inherit;white-space:nowrap';
+    b.addEventListener('click', () => {
+      f();
+      show();
+      b.blur();
+    });
+    show();
+    bar.append(b);
+  };
+  btn('Next hero', next);
+  btn('Practice', go(practice));
+  btn('Enemies', go(enemies));
+  btn('Warden', go(warden));
+  btn('Cubes', () => {
+    art3d = !art3d;
+    if (P && P.cls && !modal) renderUI();
+  }, () => art3d);
+  btn('Torches', () => (torchesOn = !torchesOn), () => torchesOn);
+  document.body.append(bar);
+  // Out of the way of the start screen's own buttons.
+  setInterval(() => (bar.style.top = modal === 'camp' ? 'auto' : '8px', bar.style.bottom = modal === 'camp' ? '8px' : 'auto'), 150);
+}

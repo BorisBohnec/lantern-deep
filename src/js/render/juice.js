@@ -118,6 +118,16 @@ function spinFx(x, y, c) {
 // o.k: strip frame to show, o.dur: how long, o.hold: stays solid, then breaks up at the end.
 function ghost(name, x, y, flip, delay, a, o) {
   if (reduced || !onScreen(x, y)) return;
+  // A cube figure's ghost looks the way the figure does.
+  const n3 = name3d(plainName(name));
+  if (HART[n3] && HART[n3].dirs) {
+    const e = [P, ...RUN.mons, ...(RUN.allies || [])].find(e => e._hd != null && artName(e) === n3);
+    name = n3;
+    if (e) {
+      flip = e._hf;
+      o = { ...o, k: ((o && o.k) || 0) + headView(HART[n3], e) };
+    }
+  }
   FX.ghost.push({ n: name, x, y, f: flip ? 1 : 0, t: fxT() + (delay || 0), a: a == null ? 0.55 : a, ...o });
 }
 function trail(name, path, flip) {
@@ -171,7 +181,7 @@ function shatter(m) {
     k,
     x: m.x,
     y: m.y,
-    f: m.face < 0 ? 1 : 0,
+    f: (art && HART[fig].dirs && m._hf != null ? m._hf : m.face < 0) ? 1 : 0,
     sc: figSc(fig, sc),
     t0,
     t,
@@ -193,10 +203,10 @@ function shatter(m) {
       life: 420 + RC() * 420,
       s
     });
-  const px = art && artPixels(fig, k);
+  const px = art && artPixels(smallName(fig), k);
   if (px) {
     // Every other pixel each way is a piece two pixels wide, thinned out to about 70 (160 for a boss).
-    const n = HART[fig].fw,
+    const n = HART[smallName(fig)].fw,
       one = (HART[fig].size * figSc(fig, sc)) / n,
       at = [];
     for (let j = 0; j < n; j += 2)
@@ -601,6 +611,12 @@ function slideFig(e, t) {
   if (p >= 1) e._slide = null;
   return true;
 }
+function wayOf(old, at, on) {
+  const sx = Math.sign(at.x - (old ? old.tx : at.x)),
+    sy = Math.sign(at.y - (old ? old.ty : at.y)),
+    corner = on && ((sx && old.sy && !old.sx) || (sy && old.sx && !old.sy));
+  return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
+}
 function moveFig(e, t) {
   if (e._slide && slideFig(e, t)) return;
   // Waiting to be dragged: still at the old tile, as far as the picture goes.
@@ -630,7 +646,7 @@ function moveFig(e, t) {
       // On a diagonal the hero heads for the middle between the last tile and this one: those points lie
       // on one straight line. Only if no step follows does the glide go on to the tile (dur).
       diag = e === P && walk && m && stepDiag,
-      mid = walk ? stepGap + (stepGap > STEP_MS ? MOVE.lone : MOVE.over) : 0,
+      mid = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : 0,
       dur = walk ? mid + (diag ? stepGap : 0) : Math.min(220, 70 + 30 * dist),
       // Two steps of a diagonal are one stride.
       half = diag && m.half === 0 && chained ? 1 : diag ? 0 : null;
@@ -660,15 +676,19 @@ function moveFig(e, t) {
       h0: half ? old.h0 : t0,
       hopT: walk ? stepGap * (diag ? 2 : 1) : dur,
       hop: walk ? 1 : 0,
+      // The way of this step, with the one before it on a diagonal (heading.js).
+      ...wayOf(old, at, chained && walk),
       foot,
-      amp: chained ? 0.6 : 1
+      amp: chained ? 0.6 : 1,
+      // The hero sets off slowly.
+      ease: e === P && walk && !chained && stepLone ? 1 : 0
     };
     if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
-    q = m.hop ? p : 1 - (1 - p) * (1 - p);
+    q = m.ease ? p * (0.5 + 0.5 * p) : m.hop ? p : 1 - (1 - p) * (1 - p);
   if (m.mid) {
     const w = t - m.t0,
       two = w >= m.mid,

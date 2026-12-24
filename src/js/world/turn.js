@@ -123,6 +123,7 @@ function endTurn() {
     }
   }
   if (RUN.active) lawTurn();
+  if (RUN.active) gazeTurn();
   if (!RUN.active) {
     renderUI();
     return;
@@ -280,6 +281,7 @@ function endTurn() {
     }
     if (isMini(m)) miniTick(m);
     if (!m.awake && (m.st || 'sleep') === 'sleep' && !MON[m.t].boss && RUN.mode !== 'arena') sleepTick(m);
+    else if (!m.awake && m.st !== 'statue' && !m.stun && !m.dummy && !MON[m.t].boss) earTick(m, man(m, P));
     if (m.subdued) {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
@@ -445,7 +447,7 @@ function resumePending() {
 function act(dx, dy) {
   if (!RUN || !RUN.active || P.dead || modal || aim) return false;
   fxStart();
-  if (dx) P.face = dx < 0 ? -1 : 1;
+  faceDir(P, dx, dy);
   const nx = P.x + dx,
     ny = P.y + dy;
   const m = monAt(nx, ny);
