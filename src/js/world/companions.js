@@ -76,7 +76,7 @@ function petStats(kind, a) {
   const B = BEAST[kind] || BEAST.wolf,
     m =
       (P.perks.alpha ? 1.4 : 1) *
-      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.9 : 1),
+      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
   let mhp = Math.round((14 + 4 * lvE()) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
@@ -87,14 +87,14 @@ function petStats(kind, a) {
     else if (q.k === 'hide') def += q.v;
     else if (q.k === 'collar') mhp = Math.round(mhp * 1.15);
   }
-  if (tr.indexOf('maul') >= 0) atk = Math.round(atk * 1.3);
+  if (tr.indexOf('maul') >= 0) atk = Math.round(atk * 1.15);
   if (tr.indexOf('tough') >= 0) mhp = Math.round(mhp * 1.3);
   if (tr.indexOf('hide') >= 0) def += 2;
   const u = (a && a.ups) || {};
-  if (u.hp) mhp = Math.max(mhp + 3 * u.hp, Math.round(mhp * (1 + 0.08 * u.hp)));
-  if (u.atk) atk = Math.max(atk + u.atk, Math.round(atk * (1 + 0.08 * u.atk)));
+  if (u.hp) mhp = Math.max(mhp + 3 * u.hp, Math.round(mhp * (1 + 0.05 * u.hp)));
+  if (u.atk) atk = Math.max(atk + u.atk, Math.round(atk * (1 + 0.05 * u.atk)));
   if (u.def) def += u.def;
-  return { mhp, atk, def, sp: B.sp + (tr.indexOf('swift') >= 0 ? 25 : 0) };
+  return { mhp, atk, def, sp: B.sp + (tr.indexOf('swift') >= 0 ? 10 : 0) };
 }
 const SBT = {
   wolf: ['pounce', 'maul', 'swift', 'guard'],
@@ -113,8 +113,8 @@ const SBT = {
   cerbpup: ['burn', 'maul', 'guard', 'twin']
 };
 const SBTN = {
-  pounce: 'Pounce: its first bite on each new foe deals double',
-  maul: 'Maul: 30% more attack',
+  pounce: 'Pounce: its first bite on each new foe deals 1.5x damage',
+  maul: 'Maul: 15% more attack',
   swift: 'Swift: it moves and bites faster',
   guard: 'Guardian: foes next to it attack it first',
   venom: 'Venom: its bites poison',
@@ -155,7 +155,7 @@ function kinApply() {
   RUN.kinPend = 1;
   RUN.kinOpts = null;
 }
-const PUPN = { hp: '+8% health', atk: '+8% attack', def: '+1 defense' };
+const PUPN = { hp: '+5% health', atk: '+5% attack', def: '+1 defense' };
 const upsN = a => {
   const u = (a && a.ups) || {};
   return (u.hp | 0) + (u.atk | 0) + (u.def | 0);

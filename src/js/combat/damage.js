@@ -375,7 +375,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
-  if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.6);
+  if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
   if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
   if (MARKK[kind] && d > 0 && hasR('fblood')) {
