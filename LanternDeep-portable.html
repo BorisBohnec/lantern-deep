@@ -532,6 +532,23 @@ img.t-x,
 #bossbar .bbst.open #bbSF {
   background: #fff1a8;
 }
+/* The Hollow King's law: on its way, then in force. */
+#bbLaw {
+  grid-column: 1 / -1;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(106, 63, 160, 0.3);
+  color: #e6d4ff;
+  font-size: 13px;
+  text-align: center;
+}
+#bossbar #bbLaw b {
+  color: #fff;
+}
+#bbLaw.now {
+  background: #6a3fa0;
+  color: #fff;
+}
 #banner {
   position: absolute;
   left: 0;
@@ -2665,6 +2682,10 @@ h1.ldtitle {
   height: calc(var(--u) * 26);
   margin: var(--u);
 }
+.hush .pic {
+  box-shadow: 0 0 0 2px #a26bf0;
+  filter: grayscale(0.8) brightness(0.65);
+}
 .hab .pic img {
   width: calc(var(--u) * 22);
 }
@@ -3770,7 +3791,7 @@ h1.ldtitle {
 </header>
 <div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
 <div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
-<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em><div id="bbLaw" hidden></div></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
 <div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
 <ol id="mlog" aria-hidden="true"></ol>
 <div id="mctl">
@@ -5544,7 +5565,7 @@ const MON = {
     mini: 1,
     sc: 1.5,
     glow: '170,110,255',
-    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. Half damage except from the side that glows. Carries the Key to Hell'
+    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. He speaks laws: obey them, or his shadow strikes you. Half damage except from the side that glows. Carries the Key to Hell'
   },
   damned: {
     n: 'Damned soul',
@@ -16764,7 +16785,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '10.1';
+const GAMEVER = '10.2';
 function freshMeta() {
   return {
     v: 2,
@@ -23649,8 +23670,11 @@ function miniAct(m, d) {
       return;
     }
   }
+  // His own law binds him: he kneels with you, and starts no attack until it has ended.
+  if (m.knelt === RUN.turn) return;
+  const law = m.law && RUN.turn >= m.law.at ? m.law.id : null;
   if (m.cool > 0) m.cool--;
-  if (m.cool <= 0 && d <= 9) {
+  if (m.cool <= 0 && d <= 9 && !m.law) {
     const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
@@ -23660,13 +23684,15 @@ function miniAct(m, d) {
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
+    if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
   if (d === 1) return hitP(m);
-  if (B.rooted) return;
+  // Face me: he stands his ground.
+  if (B.rooted || law === 'face') return;
   // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0 || m.enraged) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
 }
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
@@ -23727,6 +23753,162 @@ function bossSees(m, d) {
   }
   if (m.ai === 'return' && m.hx != null) stepTo(m, m.hx, m.hy);
   return false;
+}
+
+// ==== js/combat/laws.js ====
+// The Hollow King's laws (10.2). Along with an attack he speaks a law that comes into force two turns
+// later. Break it and a shadow hand strikes you. It binds him too: until it ends he starts no new attack.
+// Every fight uses two of the four, in turn. The one in force (or on its way) is m.law on the King:
+//   id     which law            at, to  the first and last turn (RUN.turn before your move) it counts
+//   px,py  where you stood      qx,qy   where you stood the turn before (-1: you did not step)
+//   kx,ky  where he stood
+// Two turns' notice and never with the royal decree: with less, obeying can cost you the dodge.
+const LAWS = {
+  kneel: { n: 'KNEEL', len: 1, d: 'Wait in place when the bell rings', w: 'Wait in place, strike nothing' },
+  march: {
+    n: 'MARCH',
+    len: 4,
+    d: 'Step or strike every turn, never straight back',
+    w: 'Step or strike, never straight back'
+  },
+  face: { n: 'FACE ME', len: 4, d: 'Do not step away from the King', w: 'Do not step away from the King' },
+  silence: { n: 'SILENCE', len: 4, d: 'Use no abilities', w: 'Use no abilities' }
+};
+// Boris sets the numbers; window.__tune overrides them for testing.
+const LAWK = {
+  // Turns between hearing a law and having to obey it.
+  notice: () => TUNE('lawNotice') ?? 2,
+  // What breaking it costs, as a share of your max health.
+  hit: () => TUNE('lawHit') ?? 0.25,
+  // Turns after a law ends before he may speak the next.
+  rest: () => TUNE('lawRest') ?? 2,
+  // Turns his guard stays open after you both knelt.
+  open: () => TUNE('lawOpen') ?? 1
+};
+const lawKing = () => RUN && RUN.mons.find(m => m.law && !m.dead);
+// The law your next move must obey, if any.
+function lawNow() {
+  const m = lawKing();
+  return m && RUN.turn >= m.law.at ? m.law : null;
+}
+// Would using an ability break the law now?
+const lawHush = () => {
+  const L = lawNow();
+  return !!L && (L.id === 'silence' || (L.id === 'kneel' && !L.nw));
+};
+// Something that makes standing still impossible. Kneel and Face me could not always be obeyed then, so
+// he does not speak them, and one already spoken does not count on such a turn (L.nw).
+const cantWait = n => hasR('bell') || (P.blust > 0 && blustLeft() > n) || P.spin > n;
+const NEEDW = { kneel: 1, face: 1 };
+const lawDist = (L, x, y) => Math.abs(x - L.kx) + Math.abs(y - L.ky);
+// Would stepping from where you are to x, y break the law? (Your own tile: would waiting?)
+function lawForbids(L, x, y) {
+  const still = x === L.px && y === L.py;
+  if (L.nw && NEEDW[L.id]) return false;
+  if (L.id === 'kneel') return !still;
+  if (L.id === 'march') return still || (x === L.qx && y === L.qy);
+  if (L.id === 'face') return lawDist(L, x, y) > lawDist(L, L.px, L.py);
+  return false;
+}
+function lawSpeak(m) {
+  if (!m.laws) m.laws = shuffle(Object.keys(LAWS).filter(k => !NEEDW[k] || !hasR('bell'))).slice(0, 2);
+  let id = m.laws[(m.lawN | 0) % 2];
+  if (NEEDW[id] && cantWait(LAWK.notice())) id = m.laws.find(k => !NEEDW[k]) || 'march';
+  const A = LAWS[id],
+    n = LAWK.notice();
+  m.lawN = (m.lawN | 0) + 1;
+  m.law = { id, at: RUN.turn + n, to: RUN.turn + n + A.len - 1 };
+  lawSnap();
+  cancelWalk();
+  // The word alone: what it asks stands under his health, and the marks stay readable.
+  banner(A.n, '', '#d9b8ff');
+  bossSnd(m, { force: 1 });
+  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad');
+  if (!RUN.lawTold) {
+    RUN.lawTold = 1;
+    log('His laws bind him too: until one ends, he starts no new attack.', 'info');
+  }
+}
+// Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
+function lawSnap() {
+  const m = lawKing();
+  RUN.did = 0;
+  if (!m) return;
+  const L = m.law,
+    moved = L.px != null && (L.px !== P.x || L.py !== P.y);
+  Object.assign(L, {
+    qx: moved ? L.px : -1,
+    qy: moved ? L.py : -1,
+    px: P.x,
+    py: P.y,
+    kx: m.x,
+    ky: m.y,
+    nw: cantWait(0) ? 1 : 0
+  });
+  if (RUN.turn !== L.at) return;
+  cancelWalk();
+  addFloat(P.x, P.y - 0.9, LAWS[L.id].n, '#d9b8ff', 1.3);
+  ring(m.x, m.y, '#c9a7ff', 2, { gnd: 1, dur: 520 });
+  snd('b_seal', m.x, m.y);
+}
+// Did the move you just made keep the law? RUN.did: 1 you struck, 2 you used an ability.
+function lawBroken(L) {
+  const still = P.x === L.px && P.y === L.py;
+  if (L.id === 'silence') return !!(RUN.did & 2);
+  if (L.id === 'march') return still ? !RUN.did : lawForbids(L, P.x, P.y);
+  if (L.id === 'kneel') return !L.nw && (!still || !!RUN.did);
+  return lawForbids(L, P.x, P.y);
+}
+// Called once a turn, right after marked tiles land and before anyone answers.
+function lawTurn() {
+  const m = lawKing();
+  if (!m) return;
+  const L = m.law,
+    a = RUN.turn - 1;
+  if (m.stun > 0) {
+    lawEnd(m);
+    addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
+    log('The King reels, and his law is forgotten.', 'good');
+    return;
+  }
+  if (a < L.at) return;
+  if (lawBroken(L)) {
+    lawEnd(m);
+    addFloat(P.x, P.y - 0.9, 'you broke the law', '#ff8f8f', 1.2);
+    addBurst(P.x, P.y, '#6a3fa0', 20);
+    ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
+    shake(9);
+    snd('b_dark', P.x, P.y);
+    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
+    hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
+    return;
+  }
+  if (a < L.to) return;
+  lawEnd(m);
+  if (L.id !== 'kneel') {
+    log('You kept the law. The King is free to attack again.', 'good');
+    return;
+  }
+  if (L.nw) return;
+  // He kneels as well: no move this turn, and his guard is open on your next.
+  m.knelt = RUN.turn;
+  miniOpen(m, LAWK.open());
+  log('You kneel, and so must he. His guard is open: strike!', 'good');
+}
+function lawEnd(m) {
+  m.law = null;
+  m.lawT = RUN.turn + LAWK.rest();
+}
+// The line under the King's stagger bar.
+function lawLine(m) {
+  const L = m.law;
+  if (!L) return '';
+  const A = LAWS[L.id],
+    wait = L.at - RUN.turn,
+    left = L.to - RUN.turn + 1;
+  return wait > 0
+    ? `<b>${A.n}</b> in ${wait} turn${wait > 1 ? 's' : ''}: ${A.d.toLowerCase().replace('king', 'King')}`
+    : `<b>${A.n}</b> now${A.len > 1 ? `, ${left} turn${left > 1 ? 's' : ''} left` : ''}: ${A.w.toLowerCase().replace('king', 'King')}`;
 }
 
 // ==== js/world/turn.js ====
@@ -23854,6 +24036,7 @@ function endTurn() {
             }
     }
   }
+  if (RUN.active) lawTurn();
   if (!RUN.active) {
     renderUI();
     return;
@@ -23960,7 +24143,10 @@ function endTurn() {
     if (c === 20) log('Your last candle burns low: 20 turns of light left.', 'bad');
     if (c === 0) {
       banner('THE CANDLE IS OUT', '25% less damage and almost no light until the next floor.', '#c08cff');
-      log('Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.', 'bad');
+      log(
+        'Your last candle goes out. You deal 25% less damage and see almost nothing until the next floor.',
+        'bad'
+      );
     }
   }
   if (hasR('hunger') && RUN.turn % 4 === 0 && P.hp > 1) {
@@ -24122,6 +24308,7 @@ function endTurn() {
     }
   }
   monPhase = false;
+  if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
     cancelWalkIfPending();
@@ -24178,6 +24365,7 @@ function act(dx, dy) {
   const m = monAt(nx, ny);
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
+    RUN.did |= 1;
     attackMon(m, dx, dy);
     endTurn();
     return true;
@@ -25149,6 +25337,7 @@ let freeCast = false,
   castRefund = false;
 function finishCast(slot, id) {
   const A = ABIL[id];
+  RUN.did |= 2;
   tutEv('abil');
   artAnim(id, castArt);
   castGlyph(castAt);
@@ -27530,9 +27719,12 @@ function walkTo(x, y) {
 function stepOk(dx, dy) {
   const x = P.x + dx,
     y = P.y + dy,
-    i = I(x, y);
-  if (!dx && !dy) return tiles[i] === 2 && canDescend() ? -1 : 1;
+    i = I(x, y),
+    law = lawNow();
+  // Walking on by itself never breaks the King's law; a fresh press still can.
+  if (!dx && !dy) return (tiles[i] === 2 && canDescend()) || (law && lawForbids(law, x, y)) ? -1 : 1;
   if (!inb(x, y) || solid(i)) return 0;
+  if (law && lawForbids(law, x, y)) return -1;
   if (monAt(x, y)) return -1;
   const at = go.t && go.t.x === x && go.t.y === y,
     here = I(P.x, P.y),
@@ -28412,6 +28604,16 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '10.2',
+    t: "The King's Law",
+    l: [
+      '<b>The Hollow King speaks laws</b>. Along with an attack he calls one out, and two turns later it counts. Break it and a shadow hand takes a quarter of your max health.',
+      '<b>Kneel</b>: wait in place on the turn the bell rings. <b>March</b>: step or strike every turn for 4 turns, never straight back. <b>Face me</b>: do not step away from him for 4 turns. <b>Silence</b>: no abilities for 4 turns.',
+      '<b>His laws bind him too</b>: until one ends he starts no new attack. When you kneel he kneels as well, and his guard is open on your next turn. During Face me he stands his ground. Stagger him and the law is forgotten.',
+      'Each fight uses two of the four laws. The one that counts stands under his health, and violet crosses mark the steps that would break it.'
+    ]
+  },
+  {
     v: '10.1',
     t: 'Chosen Paths',
     l: [
@@ -29268,6 +29470,7 @@ function openHelp() {
 <h3>The descent</h3>
 <p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
+<p>The Hollow King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
 <h3>Monsters</h3>
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
@@ -29887,7 +30090,7 @@ function renderPanel() {
       cd = (P.cds || [0, 0])[slot] || 0,
       b = $('#ab' + slot),
       small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
-    b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}`;
+    b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}${lawHush() ? ' hush' : ''}`;
     b.dataset.n = name;
     b.dataset.t = `${fullD(A)}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
     b.setAttribute('aria-label', `${name}, ${s.txt}`);
@@ -30537,6 +30740,11 @@ function showHover() {
       s = `Marked ground: an attack lands here after ${rem === 1 ? 'your next move' : rem + ' more moves'}. Step off it.`;
     }
   }
+  if (!s) {
+    const L = lawNow();
+    if (L && man(P, { x, y }) <= 1 && !solid(i) && !monAt(x, y) && lawForbids(L, x, y))
+      s = `The King's law, ${LAWS[L.id].n}: ${x === P.x && y === P.y ? 'waiting here' : 'stepping here'} breaks it.`;
+  }
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
     if (pc)
@@ -30822,6 +31030,10 @@ function renderUI() {
         st.classList.toggle('open', open);
         $('#bbSF').style.width =
           (open && bm.stun > 0 ? 100 : clamp((100 * (bm.stag || 0)) / stagMax(bm), 0, 100)) + '%';
+        const law = lawLine(bm);
+        $('#bbLaw').hidden = !law;
+        $('#bbLaw').classList.toggle('now', !!lawNow());
+        setH($('#bbLaw'), law);
         $('#bbX').textContent = bm.stun > 0 ? 'staggered!' : isExposed(bm) ? 'exposed!' : '';
       }
     }
@@ -30862,6 +31074,7 @@ function renderMobile() {
       `<span class="pic"><img src="${abIcon(id)}" alt=""><i style="height:${st.ready ? 0 : 100 - clamp(st.fill, 0, 100)}%"></i>${cd ? `<em>${cd}</em>` : ''}</span><span class="n">${A.n}</span>${small ? `<span class="cd">${small}</span>` : ''}`
     );
     b.classList.toggle('ready', st.ready);
+    b.classList.toggle('hush', lawHush());
     b.classList.toggle('aiming', !!aim && aim.slot === slot);
     b.setAttribute('aria-label', `${A.n}, ${st.short}`);
   });
@@ -33774,6 +33987,29 @@ function draw(t, dt) {
         );
     }
   }
+  // The King's law in force: violet crosses on the tiles beside you that would break it.
+  const law = lawNow();
+  if (law)
+    for (const [dx, dy] of [[0, 0], ...DIRS]) {
+      const x = P.x + dx,
+        y = P.y + dy;
+      if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y)) continue;
+      const px = ox + x * TS,
+        py = oy + y * TS,
+        q = TS * 0.27;
+      cx.fillStyle = 'rgba(120,60,190,.42)';
+      cx.fillRect(px, py, TS, TS);
+      cx.strokeStyle = 'rgba(232,212,255,.95)';
+      cx.lineWidth = Math.max(2, TS * 0.09);
+      cx.strokeRect(px + 2, py + 2, TS - 4, TS - 4);
+      if (!dx && !dy) continue;
+      cx.beginPath();
+      cx.moveTo(px + q, py + q);
+      cx.lineTo(px + TS - q, py + TS - q);
+      cx.moveTo(px + TS - q, py + q);
+      cx.lineTo(px + q, py + TS - q);
+      cx.stroke();
+    }
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
@@ -34685,7 +34921,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '39eab69378';
+const BUILDID = '5b18f95374';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

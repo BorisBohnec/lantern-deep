@@ -406,8 +406,11 @@ function miniAct(m, d) {
       return;
     }
   }
+  // His own law binds him: he kneels with you, and starts no attack until it has ended.
+  if (m.knelt === RUN.turn) return;
+  const law = m.law && RUN.turn >= m.law.at ? m.law.id : null;
   if (m.cool > 0) m.cool--;
-  if (m.cool <= 0 && d <= 9) {
+  if (m.cool <= 0 && d <= 9 && !m.law) {
     const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
     // The Tyrant answers a far-off foe with the quake, which reaches furthest.
@@ -417,13 +420,15 @@ function miniAct(m, d) {
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
+    if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
   if (d === 1) return hitP(m);
-  if (B.rooted) return;
+  // Face me: he stands his ground.
+  if (B.rooted || law === 'face') return;
   // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0 || m.enraged) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
 }
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];

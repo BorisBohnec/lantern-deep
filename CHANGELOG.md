@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 10.2: The King's Law
+
+- **The Hollow King speaks laws**. Along with an attack he calls one out, and two turns later it counts. Break it and a shadow hand takes a quarter of your max health.
+- **Kneel**: wait in place on the turn the bell rings. **March**: step or strike every turn for 4 turns, never straight back. **Face me**: do not step away from him for 4 turns. **Silence**: no abilities for 4 turns.
+- **His laws bind him too**: until one ends he starts no new attack. When you kneel he kneels as well, and his guard is open on your next turn. During Face me he stands his ground. Stagger him and the law is forgotten.
+- Each fight uses two of the four laws. The one that counts stands under his health, and violet crosses mark the steps that would break it.
+
 ## Version 10.1: Chosen Paths
 
 - **Every path has its own ability picture**: when you choose Warden, Assassin, Bounty hunter, Death's door, Horde, Packmaster or Soulbond, the picture of the ability it changes now changes too.

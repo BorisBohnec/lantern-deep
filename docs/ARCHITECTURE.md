@@ -70,6 +70,7 @@ src/
     world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
     combat/allies.js     companion and thrall movement, targeting and attacks
     combat/damage.js     floating text, healing, damage to the player and to monsters, kills, XP and levels, melee
+    combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
     player/belt.js       flasks and belt items
@@ -185,6 +186,12 @@ Rules for state:
   `king` (decree, sweep, hands), then at half health `king2` (crown, shade, sweep, hands, decree) with
   full speed and one turn less rest. Guards: 2 skeletons at 75%, 2 hounds at half. The sweep is a wall
   of marks crossing the hall from the far end, 3 columns a turn, with a 2-row gap within 3 rows of you.
+- The King's laws (10.2, `combat/laws.js`): from his second pattern on, any pattern but the decree comes
+  with a law (`m.law`, two of `LAWS` per fight in `m.laws`), in force 2 turns later (`LAWK.notice`).
+  Until it ends `miniAct` starts no pattern. `lawTurn` judges your move right after marks land,
+  `lawSnap` stores where everyone stands at the end of each turn, `RUN.did` says whether you struck (1)
+  or used an ability (2). Keep the 2 turns and the decree rule: a solver found that with less notice, or
+  under the decree, obeying can cost the dodge. A new free move for the player must respect `lawForbids`.
 - Execute (8.9): a kill's refund is held for 6 turns (`P.exHold`); unused, `endTurn` puts Execute on
   its normal cooldown.
 - Bosses lose you (8.8): `bossSees` (miniboss.js) runs before `bossAct` for every boss but Satan

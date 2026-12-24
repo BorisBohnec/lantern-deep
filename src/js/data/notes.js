@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '10.2',
+    t: "The King's Law",
+    l: [
+      '<b>The Hollow King speaks laws</b>. Along with an attack he calls one out, and two turns later it counts. Break it and a shadow hand takes a quarter of your max health.',
+      '<b>Kneel</b>: wait in place on the turn the bell rings. <b>March</b>: step or strike every turn for 4 turns, never straight back. <b>Face me</b>: do not step away from him for 4 turns. <b>Silence</b>: no abilities for 4 turns.',
+      '<b>His laws bind him too</b>: until one ends he starts no new attack. When you kneel he kneels as well, and his guard is open on your next turn. During Face me he stands his ground. Stagger him and the law is forgotten.',
+      'Each fight uses two of the four laws. The one that counts stands under his health, and violet crosses mark the steps that would break it.'
+    ]
+  },
+  {
     v: '10.1',
     t: 'Chosen Paths',
     l: [

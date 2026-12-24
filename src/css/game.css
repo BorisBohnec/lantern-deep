@@ -523,6 +523,23 @@ img.t-x,
 #bossbar .bbst.open #bbSF {
   background: #fff1a8;
 }
+/* The Hollow King's law: on its way, then in force. */
+#bbLaw {
+  grid-column: 1 / -1;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(106, 63, 160, 0.3);
+  color: #e6d4ff;
+  font-size: 13px;
+  text-align: center;
+}
+#bossbar #bbLaw b {
+  color: #fff;
+}
+#bbLaw.now {
+  background: #6a3fa0;
+  color: #fff;
+}
 #banner {
   position: absolute;
   left: 0;
