@@ -146,7 +146,7 @@ const ABIL = {
   raise: {
     n: 'Raise dead',
     d: 'Raise a corpse within 5 as a thrall. The stronger the foe was, the stronger the thrall. 1 charge.',
-    x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free.',
+    x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free. A thrall that falls is gone for good.',
     cd: 1,
     tg: 'corpse',
     r: 5,

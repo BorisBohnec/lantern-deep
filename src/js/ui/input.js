@@ -34,7 +34,9 @@ function flushStep() {
   go.held = [];
   goSoon();
 }
-const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge settings log camp'.split(' ');
+const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge settings log camp defeat'.split(
+  ' '
+);
 const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;

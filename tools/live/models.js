@@ -6,6 +6,8 @@ const D = json('studio-3d/site/designs.json'), H = json('studio-3d/site/heroes.j
 // What the game draws itself where the target really is: flying shots, marks, bursts. They stay out of the figure.
 const far = f => (Array.isArray(f.at) && typeof f.at[0] === 'number' && Math.abs(f.at[0]) >= 0.9) || f.k === 'aim';
 const until = { missile: 95, coin: 285, tox: 95, ball: 365, dmark: 95 }, whole = ['attack', 'crit', 'leap', 'tame', 'walk', 'idle', 'dodge'];
+// Without these keys in the resting pose a move cannot use them (EXTRA in rig.js).
+const EXTRA = { cape: 0, spin: 0, two: 0, grip: 0.3, open: 0, bite: 0, drop: 0, bones: 0 };
 function hero(d, moves, fx = {}) {
   const o = {};
   for (const n in moves) {
@@ -16,7 +18,7 @@ function hero(d, moves, fx = {}) {
     if (!whole.includes(n)) L = L.filter(f => !far(f) && !(until[n] && f.t[0] >= until[n] - 5)).map(f => (until[n] && f.k === 'orb' ? { ...f, t: [f.t[0], Math.min(f.t[1], until[n])] } : f));
     o[n] = L.length ? { ...m, fx: L } : m;
   }
-  add(d, { rest: { ...D.hero.rest, ...d.rest }, dim: { ...D.hero.dim, ...d.dim }, moves: o });
+  add(d, { rest: { ...EXTRA, ...D.hero.rest, ...d.rest }, dim: { ...D.hero.dim, ...d.dim }, moves: o });
 }
 function add(d, more) {
   const { id, kind, pal, joints, reach } = d;
@@ -31,5 +33,7 @@ for (const d of [...json('crypt-3d/out/crypt.json').designs, ...json('mobs-3d/ou
   for (const n in d.moves) { const { name, T, fx, frames, ...m } = d.moves[n]; moves[n] = m; }
   add(d, { moves });
 }
-fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n`);
+// The Necromancer in his bone armour: necro with more parts (mail.js), stored as what is added.
+const mail = require('./mail.js');
+fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n`);
 console.log(Object.keys(M).length, 'models');

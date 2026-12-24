@@ -232,7 +232,8 @@ function loadRun(r) {
   if (RUN.P && RUN.P.cls === 'tamer' && RUN.P.tameCh == null) RUN.P.tameCh = 3;
   RUN.mode = RUN.mode || 'normal';
   RUN.allies = RUN.allies || [];
-  RUN.corpses = RUN.corpses || [];
+  // Fallen thralls left corpses until 11.1.
+  RUN.corpses = (RUN.corpses || []).filter(c => c.t);
   RUN.decor = RUN.decor || [];
   for (const d of RUN.decor) if (d.k === 'anvil') d.k = 'coal'; // saves from before 9.9
   RUN.traps = RUN.traps || [];

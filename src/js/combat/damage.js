@@ -257,7 +257,7 @@ function hurtP(d, src, kind) {
     P.hp = 0;
     P.dead = 1;
     addBurst(P.x, P.y, '#e5414f', 18);
-    endRun('dead', causeOf(src));
+    endRun('dead', causeOf(src), src);
     return;
   }
   if (hasR('smokev') && !RUN.smokeUsed && P.hp < P.mhp * 0.3) {

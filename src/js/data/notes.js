@@ -6,7 +6,9 @@ const NOTES = [
       '<b>Sharp at any size</b>: your graphics card now draws the heroes and monsters itself, exactly as big as they stand on your screen. Nothing is blurry any more, on the start screen or up close.',
       '<b>Much faster to load</b>: the game no longer fetches 26 MB of pictures of them. Everyone is there within a moment.',
       '<b>Monsters notice you as they used to</b>: they sleep, or they see you within 7 tiles. The lit tiles in front of them, the question marks and the blows from behind are gone.',
-      '<b>Ambush</b> now needs a sleeping monster: your first hit on one deals 1.5x damage. The Rogue always crits on it instead.'
+      '<b>Ambush</b> now needs a sleeping monster: your first hit on one deals 1.5x damage. The Rogue always crits on it instead.',
+      '<b>A defeat screen</b>: who got you, how deep you came, what you carried, and a button to try again at once.',
+      '<b>Necromancer</b>: a thrall that falls is gone for good and can no longer be raised again. While <b>Bone armour</b> holds he wears its bones, and it has a new picture.'
     ]
   },
   {

@@ -16,4 +16,7 @@ const CUBE_ART = { figs: {}, props: [], tiles: [], pools: null };
       CUBE_ART.figs[k] = all[k];
       all[k].id = k.slice(0, -2);
     }
+  // The Necromancer wearing his bones: only the graphics card draws him (boned in render/draw.js). His horns need room.
+  const N = CUBE_ART.figs.necro3d;
+  if (N) CUBE_ART.figs.necro_mail3d = { ...N, id: 'necro_mail', cut: [0, 30, 240, 200], top: 1.3 };
 }

@@ -75,7 +75,9 @@
 }
 .st-news h2 {
   margin: 0;
-  font: 700 22px/1.2 Rubik, sans-serif;
+  font:
+    700 22px/1.2 Rubik,
+    sans-serif;
 }
 .st-news p {
   margin: 2px 0 0;
@@ -286,7 +288,9 @@
   border-radius: 0;
   background: var(--lit);
   color: #1b1320;
-  font: 700 13px/18px Rubik, sans-serif;
+  font:
+    700 13px/18px Rubik,
+    sans-serif;
 }
 .st-ab .tx {
   display: block;
@@ -407,7 +411,9 @@
   border: 0;
   background: var(--lit);
   color: #1b1320;
-  font: 700 20px Rubik, sans-serif;
+  font:
+    700 20px Rubik,
+    sans-serif;
 }
 .st-bar .go:hover:not(:disabled) {
   background: #ffcb88;
@@ -688,5 +694,194 @@
   }
   .st-ab .d {
     font-size: 15px;
+  }
+}
+
+/* ---------- defeat screen (ui/defeat.js) ---------- */
+#modal[data-k='defeat'] {
+  padding: 0;
+  background: #0b0610;
+}
+#modal[data-k='defeat'] > .card {
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #0b0610;
+  box-shadow: none;
+}
+.df {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(440px, 40%);
+  height: 100%;
+}
+.df-stage {
+  position: relative;
+  overflow: hidden;
+  animation: dfIn 0.9s ease-out both;
+}
+.df-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.df-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 70%, #0b0610);
+}
+.df-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  min-height: 0;
+  padding: 32px clamp(24px, 4vw, 72px) 32px 32px;
+  overflow: auto;
+}
+.df-side > * {
+  flex: none;
+  margin: 0;
+}
+.card .df h2 {
+  margin: 0;
+  font-size: clamp(48px, 6vw, 96px);
+  line-height: 0.9;
+  color: #ff6b5e;
+}
+.card .df-how {
+  margin: 0;
+  font-size: 18px;
+  max-width: 46ch;
+}
+.df-way {
+  display: flex;
+  align-items: center;
+  max-width: 520px;
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+.df-way li {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+.df-way li:first-child {
+  flex: none;
+  width: 30px;
+}
+.df-way li + li::before {
+  content: '';
+  position: absolute;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: #2f2238;
+}
+.df-way li:nth-child(2)::before {
+  width: calc(50% + 15px);
+  right: 50%;
+}
+.df-way li.done::before,
+.df-way li.here::before {
+  background: #8c3a3f;
+}
+.df-way span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #2f2238;
+  color: #8d7f95;
+  font-size: 13px;
+  font-weight: 600;
+}
+.df-way .big span {
+  width: 30px;
+  height: 30px;
+}
+.df-way .done span {
+  background: #8c3a3f;
+  color: #ffe3d2;
+}
+.df-way .here span {
+  background: #ff6b5e;
+  color: #1c0a10;
+  box-shadow: 0 0 0 4px rgba(255, 107, 94, 0.28);
+}
+.card .df-best {
+  color: var(--mute);
+}
+.card .df-best b {
+  color: var(--hi);
+}
+.df-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+.df-sum span {
+  display: grid;
+  font-size: 14px;
+  color: var(--mute);
+}
+.df-sum b {
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.df-relics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.df-relics img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.card .df-unl {
+  color: #bdf3dc;
+}
+.df-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+.df-acts button {
+  min-height: 52px;
+  padding: 0 22px;
+}
+.df-acts .go {
+  width: auto;
+  margin: 0;
+  font-size: 20px;
+}
+@keyframes dfIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 860px) {
+  .df {
+    grid-template-columns: 1fr;
+    grid-template-rows: 38% 1fr;
+  }
+  .df-side {
+    justify-content: flex-start;
+    padding: 16px;
   }
 }

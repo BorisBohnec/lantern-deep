@@ -388,6 +388,8 @@ card.addEventListener('click', e => {
   else if ('setback' in ds) shutModal();
   else if ('reroll' in ds) rerollPerks();
   else if ('export' in ds) rpExport();
+  else if ('again' in ds) leaveDefeat(1);
+  else if ('tocamp' in ds) leaveDefeat();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('restock' in ds) restock();

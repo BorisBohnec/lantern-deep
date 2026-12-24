@@ -373,6 +373,6 @@ function allyDies(a) {
     addBurst(a.x, a.y, '#d8e4ff', 12);
     log(a.champ ? 'Your champion falls apart into bone.' : 'Your thrall crumbles to bone dust.', 'bad');
     if (P.cls === 'necro') healP(3);
-    dropCorpse({ x: a.x, y: a.y });
+    // Raised once: it leaves nothing to raise again (Boris, 11.1).
   }
 }

@@ -175,8 +175,8 @@ function campGeo() {
     front: Math.round(wall + (H - wall) * 0.76)
   };
 }
-// Wall and floor, drawn once per size.
-function campPaint(g) {
+// Wall and floor of area bi, drawn once per size.
+function campPaint(g, bi = 0) {
   campBg.width = g.W;
   campBg.height = g.H;
   const x = campBg.getContext('2d'),
@@ -189,7 +189,7 @@ function campPaint(g) {
     // Only the lowest course ends in the shade at the foot of a wall; the ones above are cut before it.
     for (let j = 0, y = g.wall - fh; y > -fh; j++, y -= fh - 6 * g.u) {
       const c = j ? 6 : 0;
-      const w = wallTex(0, pick(i, j) % 6, 4, false, true),
+      const w = wallTex(bi, pick(i, j) % 6, 4, false, true),
         q = w.width / TX;
       x.imageSmoothingEnabled = !!w.fine;
       x.drawImage(
@@ -207,7 +207,7 @@ function campPaint(g) {
     for (let j = 0; g.wall + j * T < g.H; j++) {
       const v = pick(i, j + 3);
       x.drawImage(
-        floorTex(0, v > 7 ? v - 4 : v % 4, 0, (i + j) & 1, 0, j ? 0 : 1, true),
+        floorTex(bi, v > 7 ? v - 4 : v % 4, 0, (i + j) & 1, 0, j ? 0 : 1, true),
         x0 + i * T,
         g.wall + j * T,
         T,

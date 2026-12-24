@@ -61,6 +61,7 @@ function leaveCamp() {
   abandonArm = false;
 }
 function closeModal() {
+  if (modal === 'defeat') return leaveDefeat();
   // With no run under way, camp is home: it cannot be closed, only left by starting a run.
   if (modal === 'camp' && !(RUN && RUN.active)) return;
   if (modal === 'forge' && forgeObj && (forgeObj.n | 0) > 0 && !forgeObj.used && !forgeObj.broke) {

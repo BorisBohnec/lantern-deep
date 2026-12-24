@@ -95,7 +95,7 @@ function winRewards() {
   if (RUN.turn < 1500) feat('speed');
   saveMeta();
 }
-function endRun(kind, cause) {
+function endRun(kind, cause, src) {
   if (!RUN.active) return;
   if (RUN.mode === 'tutorial') {
     endTutorial(false);
@@ -103,10 +103,22 @@ function endRun(kind, cause) {
   }
   cancelWalk();
   cancelAim();
-  if (kind === 'win' || kind === 'death')
+  if (kind === 'win' || kind === 'dead')
     snd(kind === 'win' ? 'victory' : 'death', null, null, { now: 1, at: 0.3 });
   if (kind === 'win') winRewards();
-  const arena = RUN.mode === 'arena';
+  const arena = RUN.mode === 'arena',
+    c0 = hellC();
+  fell = kind === 'dead' && {
+    cls: P.cls,
+    mail: !!P.mail,
+    by: killerOf(src),
+    bi: bioNow(),
+    arena,
+    floor: RUN.floor,
+    circle: c0,
+    record: c0 ? c0 > (META.bestCircle || 0) : RUN.floor > META.stats.best,
+    relics: relicIds()
+  };
   RUN.active = 0;
   META.stats.runs++;
   META.stats.kills += RUN.kills;
@@ -144,6 +156,7 @@ function endRun(kind, cause) {
     title = `Fallen on floor ${RUN.floor}`;
     line = `${cause} after ${RUN.turn} turns.`;
   }
+  if (fell) fell.best = arena ? META.bestWave[P.cls] : c0 ? META.bestCircle : META.stats.best;
   const fe = (RUN.newFeats || []).map(id => FEATS.find(q => q.id === id).n);
   campSummary = {
     gem: RUN.freedNow || null,
@@ -177,7 +190,8 @@ function endRun(kind, cause) {
     () => {
       campTab = 'heroes';
       armNext = kind !== 'abandon';
-      openCamp();
+      if (fell) openDefeat();
+      else openCamp();
     },
     kind === 'abandon' ? 0 : kind === 'win' ? 1400 : 900
   );

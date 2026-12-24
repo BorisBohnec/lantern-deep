@@ -8,6 +8,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Much faster to load**: the game no longer fetches 26 MB of pictures of them. Everyone is there within a moment.
 - **Monsters notice you as they used to**: they sleep, or they see you within 7 tiles. The lit tiles in front of them, the question marks and the blows from behind are gone.
 - **Ambush** now needs a sleeping monster: your first hit on one deals 1.5x damage. The Rogue always crits on it instead.
+- **A defeat screen**: who got you, how deep you came, what you carried, and a button to try again at once.
+- **Necromancer**: a thrall that falls is gone for good and can no longer be raised again. While **Bone armour** holds he wears its bones, and it has a new picture.
 
 ## Version 11.0: Cut from Cubes
 

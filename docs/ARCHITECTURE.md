@@ -80,6 +80,7 @@ src/
     ui/tutorial.js       the practice floor
     ui/camp.js           Help, Settings, the Unlocks and Relics pages, camp's buttons
     ui/start.js          the start screen (camp): heroes in the dungeon, abilities with their perks
+    ui/defeat.js         the defeat screen: the killer over the fallen hero, how the run went
     ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, perks (perkList), ability ranks (abRank), tooltips
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
     ui/hud.js            message log, ability state, mobile HUD, hero screen
@@ -484,6 +485,8 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `live/engine.js`, `live/models.js` (11.1): the models themselves and a small three.js camera. `render/live.js` lets the player's graphics card draw each frame of a figure once, when it is first wanted, at exactly the size on the screen, and keeps the most recent 220 MB. The photographs of figures in `cubes/` are only fetched when there is no usable graphics card (a test picture takes over 40 ms, or the card was lost three times). Made from `tools/live`: `build.sh` for the engine, `node tools/live/models.js <art-studio folder>` for the models. New or changed figures need both: the models here and the photographs. Tiles and objects are still pictures. `window.LIVE3D = 1` before the game starts forces it in a browser without a graphics card.
 - `combat/facing.js`: where everyone looks, the ambush on sleepers (1.5x, `ambushMul`) and the Bone Warden's gaze. Foes notice all round, as before the cubes; the sight cones, doubt and backstabs of 11.0 are gone since 11.1 (Boris). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
+- `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
+- `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.
 - `ui/testbar.js`: buttons for trying things out. Only in the test copy, `node tools/build.js --play <folder>`, which also opens all heroes and has its own saves (`ldall_`).
 

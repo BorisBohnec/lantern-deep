@@ -93,7 +93,7 @@ class Camera {
   }
   /* Model id in its move (or at rest) at ms, turned by yaw. The picture shows the part cut [x, y, w, h] of a frame
      full x full pixels, 60 to a unit, with the ground `ground` pixels above its lower edge; it is W x H pixels. */
-  shoot(id, move, ms, yaw, full, ground, cut, W, H) {
+  shoot(id, move, ms, yaw, full, ground, cut, W, H, down) {
     const { gl, turn, cam } = this, d = window.CUBE_MODELS[id], f = this.fig(id), m = d.moves && d.moves[move], [x, y, w, h] = cut;
     if (this.shown !== f) {
       if (this.shown) turn.remove(this.shown.root);
@@ -115,9 +115,17 @@ class Camera {
     cam.position.copy(mid).add(V(0, Math.sin(PITCH), Math.cos(PITCH)).multiplyScalar(14));
     cam.lookAt(mid);
     cam.updateMatrixWorld();
+    // down: it lies on its back.
+    f.root.rotation.z = down ? Math.PI / 2 : 0;
+    f.root.position.set(down ? 0.8 : 0, down ? 0.2 : 0, 0);
     turn.rotation.y = -yaw;
     turn.updateMatrixWorld(true);
-    const pose = t => f.pose(m ? poseAt(d.rest, m, t) : d.rest);
+    // Bone armour that is worn (mail) is there all the time, except before it is put on in the move of that name.
+    const pose = t => {
+      const p = m ? poseAt(d.rest, m, t) : d.rest;
+      f.pose(p);
+      for (const q of d.parts) if (q.mail) f.mesh[q.id].visible = move !== 'bonearm' || p.bones > 0.5;
+    };
     if (d.rest) pose(ms);
     this.fx.draw(m && m.fx, ms, f, pose, () => anchors(f, d.reach));
     const look = this.fx.look, un = this.quad.material.uniforms;

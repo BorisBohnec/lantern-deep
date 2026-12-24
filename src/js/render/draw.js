@@ -302,7 +302,9 @@ const ART_T = { 3: [90, 230, 380], 4: [60, 200, 300, 420], 6: [30, 60, 200, 290,
 const CRIT_T = [60, 130, 300, 400, 490, 570],
   CRIT_UP = 70;
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
-const artName = e => name3d(artName0(e));
+// The Necromancer in his bone armour has a figure of his own, if the graphics card draws them.
+const boned = e => e === P && P.mail && P.cls === 'necro' && camera && heroArt('necro_mail3d');
+const artName = e => (boned(e) ? 'necro_mail3d' : name3d(artName0(e)));
 const artName0 = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
 // A slime is smaller each time it has split (gen), once the picture has got that far.
@@ -592,8 +594,8 @@ function ent(e, t) {
     cx.globalAlpha = 1;
   }
   if (isP && !ghost && gazer()) drawFacing(e, px, py);
-  // Bone armour: the undead you wear looms pale around you.
-  if (isP && P.mail) {
+  // Bone armour without its own figure: the undead you wear looms pale around you.
+  if (isP && P.mail && !boned(e)) {
     const n = name3d(P.mail.src || 'thrall'),
       B = HART[n],
       cube = B && B.dirs;
@@ -783,6 +785,7 @@ function frame() {
   try {
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
+    else if (modal === 'defeat') drawDefeat(performance.now());
     else if (RUN && P) {
       campDrop();
       draw(t, dt);
