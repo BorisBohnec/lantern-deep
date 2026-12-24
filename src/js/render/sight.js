@@ -10,7 +10,7 @@ function sightTiles(m) {
   for (let y = m.y - r; y <= m.y + r; y++)
     for (let x = m.x - r; x <= m.x + r; x++) {
       const q = { x, y };
-      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && man(m, q) && man(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
+      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && crow(m, q) && crow(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
         a.push(q);
     }
   sightKept.set(m, (s = { key, a }));
@@ -52,18 +52,21 @@ function drawSight(t, ox, oy) {
       hot = m.spot > 0;
     drawWonder(m);
     for (const q of sightTiles(m).a) {
-      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * man(m, q)) / r})`;
+      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * crow(m, q)) / r})`;
       cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
     }
   }
 }
 // A small arrow on the floor at the feet, on the side the figure looks to.
 function drawFacing(e, px, py) {
-  const [sx, sy] = SIDES[fdOf(e)],
+  const [dx, dy] = FDS[fdOf(e)],
+    n = Math.hypot(dx, dy),
+    sx = dx / n,
+    sy = dy / n,
     x = px + TS * (0.5 + sx * 0.47),
     y = py + TS * (0.86 + (sy < 0 ? -0.2 : sy * 0.19)),
     a = TS * 0.1,
-    b = TS * (sy ? 0.13 : 0.09);
+    b = TS * (0.09 + 0.04 * Math.abs(sy));
   cx.beginPath();
   cx.moveTo(x + sx * a * 1.3, y + sy * a);
   cx.lineTo(x - sx * a * 0.4 - sy * b, y - sy * a * 0.5 - sx * b);

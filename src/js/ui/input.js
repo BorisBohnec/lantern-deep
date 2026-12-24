@@ -11,9 +11,25 @@ const KEYS = {
   k: [0, -1],
   j: [0, 1],
   h: [-1, 0],
-  l: [1, 0]
+  l: [1, 0],
+  y: [-1, -1],
+  u: [1, -1],
+  b: [-1, 1],
+  n: [1, 1]
 };
 const WAIT = [0, 0];
+// The numpad, whatever Num Lock says.
+const PAD = {
+  Numpad7: [-1, -1],
+  Numpad8: [0, -1],
+  Numpad9: [1, -1],
+  Numpad4: [-1, 0],
+  Numpad5: WAIT,
+  Numpad6: [1, 0],
+  Numpad1: [-1, 1],
+  Numpad2: [0, 1],
+  Numpad3: [1, 1]
+};
 // The direction each key that is down stands for, by physical key.
 const keyDown = {};
 window.addEventListener('keyup', e => {
@@ -38,7 +54,8 @@ const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge sett
 const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key,
+    dir = PAD[e.code] || KEYS[key];
   if (aim && !modal) {
     if (key === 'Escape' || key === 'Backspace') {
       e.preventDefault();
@@ -46,9 +63,9 @@ window.addEventListener('keydown', e => {
       toast('Cancelled.');
       return;
     }
-    if (KEYS[key]) {
+    if (dir && dir !== WAIT) {
       e.preventDefault();
-      aimMove(KEYS[key][0], KEYS[key][1]);
+      aimMove(dir[0], dir[1]);
       return;
     }
     if (key === 'Tab') {
@@ -130,11 +147,11 @@ window.addEventListener('keydown', e => {
     return;
   }
   // Held keys walk at the game's own pace (player/walk.js), never at the keyboard's repeat rate.
-  if (KEYS[key]) {
+  if (dir) {
     e.preventDefault();
     if (e.repeat) return;
-    keyDown[e.code] = KEYS[key];
-    pressDir(KEYS[key]);
+    keyDown[e.code] = dir;
+    pressDir(dir);
     return;
   }
   if (key === ' ' || key === 'Enter' || key === '.' || key === '>') {
@@ -263,36 +280,7 @@ stage.addEventListener('click', e => {
   if (x === P.x && y === P.y) tapDir(WAIT);
   else walkTo(x, y);
 });
-// Standing still, the hero looks to the mouse as you move it; walking and striking turn them as always. now: a
-// right click, which turns at once.
-let lookX = 0,
-  lookY = 0;
-function lookToMouse(e, now) {
-  if (e.pointerType === 'touch' || coarse.matches || !canWalk() || mouse) return;
-  const r = stage.getBoundingClientRect(),
-    dx = (e.clientX - r.left - OX) / TS - P._dx - 0.5,
-    dy = (e.clientY - r.top - OY) / TS - P._dy - 0.5;
-  if (!now) {
-    // Not while walking, not for a nudge of the mouse, and not with it on the hero.
-    if (go || performance.now() < paceAt + 120) {
-      lookX = e.clientX;
-      lookY = e.clientY;
-      return;
-    }
-    if (Math.hypot(e.clientX - lookX, e.clientY - lookY) < 8 || Math.hypot(dx, dy) < 0.8) return;
-  }
-  lookX = e.clientX;
-  lookY = e.clientY;
-  const k = sideOf(dx, dy),
-    big = Math.max(Math.abs(dx), Math.abs(dy)),
-    small = Math.min(Math.abs(dx), Math.abs(dy));
-  // Near a diagonal the side stays as it is, so the hero does not flicker between two.
-  if (k !== fdOf(P) && (now || big > small * 1.15 || ahead(P, { x: P.x + dx, y: P.y + dy })[0] <= 0)) turnTo(...SIDES[k]);
-  // The picture follows in eight steps.
-  if (Math.abs(((FD_RING[fdOf(P)] - ring8(dx, dy) + 12) & 7) - 4) <= 1) P._look = ring8(dx, dy);
-}
 stage.addEventListener('mousemove', e => {
-  lookToMouse(e);
   if (mouse && (mouse.x !== e.clientX || mouse.y !== e.clientY)) {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
@@ -312,10 +300,7 @@ stage.addEventListener('contextmenu', e => {
     cancelAim();
     return;
   }
-  if (canWalk()) {
-    cancelWalk();
-    lookToMouse(e, true);
-  }
+  cancelWalk();
 });
 stage.addEventListener('mouseleave', () => {
   hoverT = null;
@@ -326,7 +311,6 @@ $('#pad').addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.d) tapDir(b.dataset.d.split(',').map(Number));
   else if ('wait' in b.dataset) tapDir(WAIT);
-  else if ('ab' in b.dataset) useAbility(0);
 });
 $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();

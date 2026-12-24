@@ -43,7 +43,7 @@ function pageFor(build) {
 
 // '<name:arg,arg>' or one character per step.
 const ops = run.moves.match(/<[^>]*>|./g).map(t => {
-  if (t[0] !== '<') return t === '.' ? ['waitOrDescend'] : ['act', ...{ U: [0, -1], R: [1, 0], D: [0, 1], L: [-1, 0] }[t]];
+  if (t[0] !== '<') return t === '.' ? ['waitOrDescend'] : ['act', ...{ U: [0, -1], R: [1, 0], D: [0, 1], L: [-1, 0], 7: [-1, -1], 9: [1, -1], 1: [-1, 1], 3: [1, 1] }[t]];
   const k = t.indexOf(':');
   if (k < 0) return [t.slice(1, -1)];
   const args = t.slice(k + 1, -1).split(',');
@@ -71,11 +71,11 @@ const inPage = `(() => {
     return r;
   };
   healP = function (n) { const g = he0.apply(this, arguments); if (g > 0) { T.healed += g; T.ev.push('  you +' + g + ' health'); } return g; };
-  const fns = { act, waitOrDescend, turnTo, useSlot, usePack, useAbility, confirmAim, cancelAim, closeModal, pickRelic, pickFree, pickKin, pickPerk, rerollPerks, pickSub, forgeStrike, forgeStop, buy, buyRelic, buyCursed, restock, gamble, offerShrine, acceptAltar, doSwap, claimWin, enterHell, endRun, devUnlockAll, saveRun };
+  const fns = { act, waitOrDescend, useSlot, usePack, useAbility, confirmAim, cancelAim, closeModal, pickRelic, pickFree, pickKin, pickPerk, rerollPerks, pickSub, forgeStrike, forgeStop, buy, buyRelic, buyCursed, restock, gamble, offerShrine, acceptAltar, doSwap, claimWin, enterHell, endRun, devUnlockAll, saveRun };
   const st = () => ({ turn: RUN.turn, floor: RUN.floor, lair: !!RUN.inLair, wave: RUN.wave, hp: P.hp, mhp: P.mhp, lvl: P.lvl, gold: P.gold, x: P.x, y: P.y, kills: RUN.kills, s: RUN.rp.s, active: RUN.active });
   const label = (n, a) => {
     const xy = i => (i % MW) + ',' + Math.floor(i / MW);
-    if (n === 'act') return 'move ' + { '0,-1': 'up', '1,0': 'right', '0,1': 'down', '-1,0': 'left' }[a.join()];
+    if (n === 'act') return 'move ' + { '0,-1': 'up', '1,0': 'right', '0,1': 'down', '-1,0': 'left', '-1,-1': 'up left', '1,-1': 'up right', '-1,1': 'down left', '1,1': 'down right' }[a.join()];
     if (n === 'waitOrDescend') return 'wait';
     if (n === 'useAbility') return 'ability ' + ABIL[pAbs()[a[0]]].n;
     if (n === 'useSlot') return 'use ' + (a[0] ? RUN.belt[a[0] - 1] || 'empty slot' : 'potion');
@@ -120,7 +120,7 @@ const inPage = `(() => {
   // Nothing leaves the machine: the page is served from here and every other request is dropped.
   await page.route('**/*', r => (r.request().url() === 'http://replay.test/' ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort()));
   page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
-  await page.addInitScript(m => { if (!localStorage.ld_meta) localStorage.ld_meta = m; }, JSON.stringify(run.meta));
+  await page.addInitScript(m => { for (const k of ['ld_meta', 'ldall_meta']) if (!localStorage[k]) localStorage[k] = m; }, JSON.stringify(run.meta));
   await page.goto('http://replay.test/');
   await page.evaluate(s => window.__ev(s), inPage);
   await page.evaluate(() => window.__start());

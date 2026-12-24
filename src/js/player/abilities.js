@@ -171,7 +171,7 @@ const artWait = (id, k) => {
 };
 // Where a shot leaves the hero, out tiles ahead and up tiles above. The drawn heroes only ever point left or right.
 function fromHand(out, up) {
-  const [sx, sy] = HART[name3d(P.cls)]?.dirs ? SIDES[fdOf(P)] : [P.face, 0];
+  const [sx, sy] = HART[name3d(P.cls)]?.dirs ? FDS[fdOf(P)] : [P.face, 0];
   return { x0: P.x + out * sx, y0: P.y - up + out * sy * 0.6 };
 }
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
@@ -414,7 +414,7 @@ function essCast(k, t, g) {
       for (let s2 = 0; s2 < 2; s2++) {
         const nx = o.x + sx,
           ny = o.y + sy;
-        if (!canStep(nx, ny) || itemAt(nx, ny)) break;
+        if (!canStep(nx, ny, o) || itemAt(nx, ny)) break;
         o.x = nx;
         o.y = ny;
       }
@@ -519,7 +519,7 @@ function hookSpot(m) {
       )
         continue;
       if (!los(P.x, P.y, x, y)) continue;
-      const v = man({ x, y }, m);
+      const v = Math.hypot(x - m.x, y - m.y);
       if (v < bd) {
         bd = v;
         best = { x, y };
@@ -576,11 +576,11 @@ function baitAct(m) {
   }
   let best = null,
     bd = 1e9;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!canStep(x, y) || (x === P.x && y === P.y) || blockAt(x, y)) continue;
-    const v = cheb({ x, y }, b) * 10 + man({ x, y }, b);
+    if (!canStep(x, y, m) || (x === P.x && y === P.y) || blockAt(x, y)) continue;
+    const v = toward(cheb({ x, y }, b), x, y, b);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -606,16 +606,16 @@ function jumpP(q, h) {
 function leapSpot(m) {
   let best = null,
     bd = 99;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!inb(x, y)) continue;
+    if (!inb(x, y) || cut(m.x, m.y, dx, dy)) continue;
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || allyAt(x, y) || blockAt(x, y)) continue;
     // 9.0: against a miniboss you come down on its glowing side when there is room.
     const v =
-      Math.abs(x - P.x) + Math.abs(y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
+      Math.hypot(x - P.x, y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -697,13 +697,13 @@ function targets(id) {
         out.push(i);
       }
   } else if (A.tg === 'line') {
-    for (const [dx, dy] of DIRS)
+    for (const [dx, dy] of WAYS)
       for (let k = 1; k <= A.r; k++) {
         const x = P.x + dx * k,
           y = P.y + dy * k;
         if (!inb(x, y)) break;
         const i = I(x, y);
-        if (solid(i) || tiles[i] === 3 || blockAt(x, y) || allyAt(x, y)) break;
+        if (solid(i) || cut(x - dx, y - dy, dx, dy) || tiles[i] === 3 || blockAt(x, y) || allyAt(x, y)) break;
         out.push(i);
         if (monAt(x, y)) break;
       }
@@ -1109,7 +1109,7 @@ function cast(id, t) {
       if (!hit.dead) {
         const bx = hit.x + dx,
           by = hit.y + dy;
-        if (canStep(bx, by)) {
+        if (canStep(bx, by, hit)) {
           hit._hold = fxT();
           hit.x = bx;
           hit.y = by;
@@ -1168,7 +1168,7 @@ function cast(id, t) {
       if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
         const bx = m.x + Math.sign(m.x - P.x),
           by = m.y + Math.sign(m.y - P.y);
-        if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
+        if ((bx !== m.x || by !== m.y) && canStep(bx, by, m) && !itemAt(bx, by)) {
           m._hold = fxCur;
           m.x = bx;
           m.y = by;

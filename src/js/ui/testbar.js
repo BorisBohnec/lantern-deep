@@ -125,6 +125,13 @@
     bar.append(b);
   };
   btn('Next hero', next);
+  // A whole floor of the Crypt, from the stairs down, as a run begins.
+  btn('Crypt floor', go(() => {
+    if (modal) closeModal();
+    newRun(P && P.cls ? P.cls : 'knight');
+    closeModal();
+    renderUI();
+  }));
   btn('Practice', go(practice));
   btn('Enemies', () => {
     where = enemies;
@@ -139,7 +146,6 @@
     art3d = !art3d;
     if (P && P.cls && !modal) renderUI();
   }, () => art3d);
-  btn('Torches', () => (torchesOn = !torchesOn), () => torchesOn);
   document.body.append(bar);
   // Out of the way of the start screen's own buttons.
   setInterval(() => (bar.style.top = modal === 'camp' ? 'auto' : '8px', bar.style.bottom = modal === 'camp' ? '8px' : 'auto'), 150);

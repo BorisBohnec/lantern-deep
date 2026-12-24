@@ -8,7 +8,9 @@ const MW = 48,
     [1, 0],
     [0, 1],
     [-1, 0]
-  ];
+  ],
+  // The eight ways everyone moves and strikes. DIRS stays for building floors and drawing.
+  WAYS = [...DIRS, [1, -1], [1, 1], [-1, 1], [-1, -1]];
 // RC is for looks only. R is for the rules: while a player action resolves it draws from the run's own
 // seeded sequence (core/replay.js), so a recorded run plays out the same again.
 let rpDeep = 0;
@@ -35,8 +37,16 @@ const shuffle = a => {
 };
 const I = (x, y) => y * MW + x,
   inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
-  cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
+  // Steps from a to b with nothing in the way. 1 is within reach: round the corner of a wall is not.
+  man = (a, b) => {
+    const d = cheb(a, b);
+    return d === 1 && cut(a.x, a.y, b.x - a.x, b.y - a.y) ? 2 : d;
+  },
+  // Without diagonals, for building floors.
+  taxi = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
+  // As the crow flies: how far a foe sees.
+  crow = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y)),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const cap = s => s[0].toUpperCase() + s.slice(1),
   pct = v => Math.round(v * 100) + '%';

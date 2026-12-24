@@ -478,7 +478,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   if (MON[m.t].split && m.hp >= 2 && m.gen < 2) {
-    const sp = DIRS.map(([dx, dy]) => [m.x + dx, m.y + dy]).find(
+    const sp = WAYS.map(([dx, dy]) => [m.x + dx, m.y + dy]).find(
       ([x, y]) => inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y)
     );
     if (sp) {

@@ -3829,22 +3829,22 @@ h1.ldtitle {
 </header>
 <div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
 <div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
-<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em><div id="bbLaw" hidden></div></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move, two at once for a diagonal. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em><div id="bbLaw" hidden></div></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
 <div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
 <ol id="mlog" aria-hidden="true"></ol>
 <div id="mctl">
 <div class="dpad">
-<span></span><button type="button" data-md="0,-1" aria-label="Move up">&#8593;</button><span></span>
+<button type="button" data-md="-1,-1" aria-label="Move up and left">&#8598;</button><button type="button" data-md="0,-1" aria-label="Move up">&#8593;</button><button type="button" data-md="1,-1" aria-label="Move up and right">&#8599;</button>
 <button type="button" data-md="-1,0" aria-label="Move left">&#8592;</button><button type="button" id="mwait" data-mwait>Wait</button><button type="button" data-md="1,0" aria-label="Move right">&#8594;</button>
-<span></span><button type="button" data-md="0,1" aria-label="Move down">&#8595;</button><span></span>
+<button type="button" data-md="-1,1" aria-label="Move down and left">&#8601;</button><button type="button" data-md="0,1" aria-label="Move down">&#8595;</button><button type="button" data-md="1,1" aria-label="Move down and right">&#8600;</button>
 </div>
 <div class="acts"><div class="mabs"><button type="button" id="mab0" class="mab"></button><button type="button" id="mab1" class="mab"></button></div><div class="mpack" id="mpack"></div></div>
 </div>
 <aside id="hud" aria-label="Hero">
 <div id="pad">
-<span></span><button type="button" data-d="0,-1" aria-label="Move up">&#8593;</button><button type="button" data-ab aria-label="Use ability" class="w">Q</button>
+<button type="button" data-d="-1,-1" aria-label="Move up and left">&#8598;</button><button type="button" data-d="0,-1" aria-label="Move up">&#8593;</button><button type="button" data-d="1,-1" aria-label="Move up and right">&#8599;</button>
 <button type="button" data-d="-1,0" aria-label="Move left">&#8592;</button><button type="button" data-wait class="w">Wait</button><button type="button" data-d="1,0" aria-label="Move right">&#8594;</button>
-<span></span><button type="button" data-d="0,1" aria-label="Move down">&#8595;</button><span></span>
+<button type="button" data-d="-1,1" aria-label="Move down and left">&#8601;</button><button type="button" data-d="0,1" aria-label="Move down">&#8595;</button><button type="button" data-d="1,1" aria-label="Move down and right">&#8600;</button>
 </div>
 <div id="hudin"></div>
 </aside>
@@ -3864,7 +3864,9 @@ const MW = 48,
     [1, 0],
     [0, 1],
     [-1, 0]
-  ];
+  ],
+  // The eight ways everyone moves and strikes. DIRS stays for building floors and drawing.
+  WAYS = [...DIRS, [1, -1], [1, 1], [-1, 1], [-1, -1]];
 // RC is for looks only. R is for the rules: while a player action resolves it draws from the run's own
 // seeded sequence (core/replay.js), so a recorded run plays out the same again.
 let rpDeep = 0;
@@ -3891,8 +3893,16 @@ const shuffle = a => {
 };
 const I = (x, y) => y * MW + x,
   inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
-  cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)),
+  // Steps from a to b with nothing in the way. 1 is within reach: round the corner of a wall is not.
+  man = (a, b) => {
+    const d = cheb(a, b);
+    return d === 1 && cut(a.x, a.y, b.x - a.x, b.y - a.y) ? 2 : d;
+  },
+  // Without diagonals, for building floors.
+  taxi = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
+  // As the crow flies: how far a foe sees.
+  crow = (a, b) => Math.round(Math.hypot(a.x - b.x, a.y - b.y)),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const cap = s => s[0].toUpperCase() + s.slice(1),
   pct = v => Math.round(v * 100) + '%';
@@ -13700,6 +13710,8 @@ const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
 const trapAt = (x, y) => (RUN.traps || []).find(t => t.x === x && t.y === y);
 const solid = i => tiles[i] === 0 || tiles[i] === 5 || tiles[i] === 6;
+// Is the diagonal step (dx, dy) from (x, y) shut by the corner of a wall? Nobody moves or strikes past one.
+const cut = (x, y, dx, dy) => !!(dx && dy) && (solid(I(x + dx, y)) || solid(I(x, y + dy)));
 const opq = i => tiles[i] === 0 || tiles[i] === 5;
 const bioNow = () =>
   RUN && RUN.mode === 'arena'
@@ -14630,11 +14642,10 @@ function slideFig(e, t) {
   if (p >= 1) e._slide = null;
   return true;
 }
-function wayOf(old, at, on) {
+function wayOf(old, at) {
   const sx = Math.sign(at.x - (old ? old.tx : at.x)),
-    sy = Math.sign(at.y - (old ? old.ty : at.y)),
-    corner = on && ((sx && old.sy && !old.sx) || (sy && old.sx && !old.sy));
-  return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
+    sy = Math.sign(at.y - (old ? old.ty : at.y));
+  return { vx: sx, vy: sy };
 }
 function moveFig(e, t) {
   if (e._slide && slideFig(e, t)) return;
@@ -14662,13 +14673,7 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      // On a diagonal the hero heads for the middle between the last tile and this one: those points lie
-      // on one straight line. Only if no step follows does the glide go on to the tile (dur).
-      diag = e === P && walk && m && stepDiag,
-      mid = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : 0,
-      dur = walk ? mid + (diag ? stepGap : 0) : Math.min(220, 70 + 30 * dist),
-      // Two steps of a diagonal are one stride.
-      half = diag && m.half === 0 && chained ? 1 : diag ? 0 : null;
+      dur = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -14676,7 +14681,7 @@ function moveFig(e, t) {
       fx = at.x + ((e._dx - at.x) * MOVE.lag) / dist;
       fy = at.y + ((e._dy - at.y) * MOVE.lag) / dist;
     }
-    const foot = m ? (half ? m.foot : 1 - (m.foot || 0)) : 0,
+    const foot = m ? 1 - (m.foot || 0) : 0,
       old = m,
       t0 = chained ? Math.max(t - 40, Math.min(t, e._mt)) : t;
     e._mv = m = {
@@ -14687,37 +14692,25 @@ function moveFig(e, t) {
       // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
       t0,
       dur,
-      mid: diag ? mid : 0,
-      mx: diag ? (old.tx + at.x) / 2 : 0,
-      my: diag ? (old.ty + at.y) / 2 : 0,
-      half,
       // When this stride began and how long it lasts, for the hop and the walk frames.
-      h0: half ? old.h0 : t0,
-      hopT: walk ? stepGap * (diag ? 2 : 1) : dur,
+      h0: t0,
+      hopT: walk ? stepGap : dur,
       hop: walk ? 1 : 0,
-      // The way of this step, with the one before it on a diagonal (heading.js).
-      ...wayOf(old, at, chained && walk),
+      // The way of this step (heading.js).
+      ...wayOf(old, at),
       foot,
       amp: chained ? 0.6 : 1,
       // The hero sets off slowly.
       ease: e === P && walk && !chained && stepLone ? 1 : 0
     };
-    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
     q = m.ease ? p * (0.5 + 0.5 * p) : m.hop ? p : 1 - (1 - p) * (1 - p);
-  if (m.mid) {
-    const w = t - m.t0,
-      two = w >= m.mid,
-      k = two ? Math.min(1, (w - m.mid) / (m.dur - m.mid)) : Math.max(0, w / m.mid);
-    e._dx = two ? m.mx + (m.tx - m.mx) * k : m.fx + (m.mx - m.fx) * k;
-    e._dy = two ? m.my + (m.ty - m.my) * k : m.fy + (m.my - m.fy) * k;
-  } else {
-    e._dx = m.fx + (m.tx - m.fx) * q;
-    e._dy = m.fy + (m.ty - m.fy) * q;
-  }
+  e._dx = m.fx + (m.tx - m.fx) * q;
+  e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {
     m.done = 1;
     m.land = t;
@@ -17312,12 +17305,12 @@ function bfs(sx, sy, limit, mon, out) {
     if (limit && v >= limit) continue;
     const x = i % MW,
       y = (i - x) / MW;
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const nx = x + dx,
         ny = y + dy;
       if (!inb(nx, ny)) continue;
       const j = I(nx, ny);
-      if (d[j] >= 0 || solid(j)) continue;
+      if (d[j] >= 0 || solid(j) || cut(x, y, dx, dy)) continue;
       if (mon && (tiles[j] === 3 || blockAt(nx, ny))) continue;
       d[j] = v + 1;
       q.push(j);
@@ -17818,7 +17811,7 @@ function genFloor(f) {
       let b = 0,
         bd = 1e9;
       for (let j = 0; j < i; j++) {
-        const d = man(C(rooms[i]), C(rooms[j]));
+        const d = taxi(C(rooms[i]), C(rooms[j]));
         if (d < bd) {
           bd = d;
           b = j;
@@ -18159,7 +18152,7 @@ function genFloor(f) {
             r.w >= 5 &&
             r.h >= 5 &&
             !hasStair(r) &&
-            man(C(r), P) >= 8 &&
+            taxi(C(r), P) >= 8 &&
             !RUN.mons.some(m => MON[m.t].boss && cheb(m, C(r)) <= Math.max(r.w, r.h))
         )
       );
@@ -18271,7 +18264,7 @@ function genFloor(f) {
             const x = c.x + ri(-2, 2),
               y = c.y + ri(-2, 2);
             if (
-              man({ x, y }, c) < 2 ||
+              taxi({ x, y }, c) < 2 ||
               !inRm(r, x, y) ||
               tiles[I(x, y)] !== 1 ||
               occupied(x, y) ||
@@ -19420,17 +19413,17 @@ function sicSpot(a, m) {
   if (man(a, m) === 1) return { x: a.x, y: a.y };
   let best = null,
     bd = 1e9;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!inb(x, y)) continue;
+    if (!inb(x, y) || cut(m.x, m.y, dx, dy)) continue;
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || blockAt(x, y)) continue;
     const o = allyAt(x, y);
     if (o && o !== a) continue;
     if (x === P.x && y === P.y && (!canShare(a) || (sharerAtP() && sharerAtP() !== a))) continue;
-    const v = man({ x, y }, a);
+    const v = Math.hypot(x - a.x, y - a.y);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -20135,7 +20128,7 @@ function hellDress(rooms, st) {
           rad = ri(1, 3);
         for (let y = cy0 - rad; y <= cy0 + rad; y++)
           for (let x = cx0 - rad; x <= cx0 + rad; x++)
-            if (man({ x, y }, { x: cx0, y: cy0 }) <= rad + R() * 0.8 && ok(x, y)) fstyle[I(x, y)] = 9;
+            if (taxi({ x, y }, { x: cx0, y: cy0 }) <= rad + R() * 0.8 && ok(x, y)) fstyle[I(x, y)] = 9;
       }
     }
   if (c === 9)
@@ -20399,7 +20392,7 @@ function hellTurn() {
     if (rowOk) opts.push(1);
     if (colOk) opts.push(0);
     if (!opts.length) {
-      if (DIRS.some(([dx, dy]) => free(P.x + dx, P.y + dy))) pts.push({ x: P.x, y: P.y });
+      if (WAYS.some(([dx, dy]) => free(P.x + dx, P.y + dy))) pts.push({ x: P.x, y: P.y });
     } else {
       const horiz = pick(opts) === 1;
       for (const sgn of [-1, 1])
@@ -20742,7 +20735,7 @@ function satanAct(m, d) {
       for (let y = P.y - 3; y <= P.y + 3; y++)
         for (let x = P.x - 3; x <= P.x + 3; x++)
           if (inb(x, y) && !solid(I(x, y)) && !(x === P.x && y === P.y)) cand.push({ x, y });
-      const esc = pick(DIRS.filter(([dx, dy]) => free(P.x + dx, P.y + dy))) || [0, 0];
+      const esc = pick(WAYS.filter(([dx, dy]) => free(P.x + dx, P.y + dy) && !cut(P.x, P.y, dx, dy))) || [0, 0];
       add(P.x, P.y, T, dmg(0.65), 'hellfire', 1);
       for (const q of shuffle(cand)
         .filter(q => !(q.x === P.x + esc[0] && q.y === P.y + esc[1]))
@@ -21108,7 +21101,7 @@ function spawnWave() {
     for (let t = 0; t < 300; t++) {
       const x = ri(7, 40),
         y = ri(4, 25);
-      if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y) && man({ x, y }, P) >= 6) return { x, y };
+      if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y) && taxi({ x, y }, P) >= 6) return { x, y };
     }
     return null;
   };
@@ -21248,24 +21241,24 @@ function allyGo(a, g, isMon) {
   if (isMon) {
     // 9.0: undead and beasts go for a miniboss's glowing side when they can reach it.
     const ws = isMini(g) && g.ws != null && !isExposed(g);
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const x = g.x + dx,
         y = g.y + dy;
-      if (ws && !onWeak(g, { x, y })) continue;
+      if (cut(g.x, g.y, dx, dy) || (ws && !onWeak(g, { x, y }))) continue;
       if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
     }
     if (ws && !q.length)
-      for (const [dx, dy] of DIRS) {
+      for (const [dx, dy] of WAYS) {
         const x = g.x + dx,
           y = g.y + dy;
-        if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
+        if (!cut(g.x, g.y, dx, dy) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
       }
   } else {
     if (!(g.x === P.x && g.y === P.y) && allyPass(a, g.x, g.y)) add(g.x, g.y);
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const x = g.x + dx,
         y = g.y + dy;
-      if (!(x === P.x && y === P.y) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
+      if (!cut(g.x, g.y, dx, dy) && !(x === P.x && y === P.y) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
     }
   }
   if (!q.length) return false;
@@ -21275,7 +21268,7 @@ function allyGo(a, g, isMon) {
     if (v >= 40) continue;
     const x = i % MW,
       y = (i - x) / MW;
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const nx = x + dx,
         ny = y + dy;
       if (!inb(nx, ny)) continue;
@@ -21283,6 +21276,7 @@ function allyGo(a, g, isMon) {
       if (
         goBuf[j] >= 0 ||
         solid(j) ||
+        cut(x, y, dx, dy) ||
         (tiles[j] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') ||
         blockAt(nx, ny)
       )
@@ -21294,13 +21288,14 @@ function allyGo(a, g, isMon) {
   const cur = goBuf[I(a.x, a.y)];
   if (cur === 0) return true;
   let best = null,
-    bv = cur < 0 ? 1e9 : cur;
-  for (const [dx, dy] of DIRS) {
+    bv = 1e9;
+  for (const [dx, dy] of WAYS) {
     const x = a.x + dx,
       y = a.y + dy;
-    if (!allyPass(a, x, y)) continue;
-    const v = goBuf[I(x, y)];
-    if (v < 0) continue;
+    if (cut(a.x, a.y, dx, dy) || !allyPass(a, x, y)) continue;
+    const s = goBuf[I(x, y)],
+      v = toward(s, x, y, g);
+    if (s < 0 || (cur >= 0 && s >= cur)) continue;
     if (v < bv) {
       bv = v;
       best = [dx, dy];
@@ -21375,8 +21370,8 @@ function allyAct(a) {
   if (tgt && a.champ && MON[a.src] && MON[a.src].blink && bd > 2) {
     a.bk = (a.bk | 0) + 1;
     if (a.bk >= 5) {
-      const sp = DIRS.map(([dx, dy]) => ({ x: tgt.x + dx, y: tgt.y + dy })).find(
-        q => allyPass(a, q.x, q.y) && !(q.x === P.x && q.y === P.y)
+      const sp = WAYS.map(([dx, dy]) => ({ x: tgt.x + dx, y: tgt.y + dy })).find(
+        q => allyPass(a, q.x, q.y) && man(q, tgt) === 1 && !(q.x === P.x && q.y === P.y)
       );
       if (sp) {
         a.bk = 0;
@@ -21999,7 +21994,7 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   if (MON[m.t].split && m.hp >= 2 && m.gen < 2) {
-    const sp = DIRS.map(([dx, dy]) => [m.x + dx, m.y + dy]).find(
+    const sp = WAYS.map(([dx, dy]) => [m.x + dx, m.y + dy]).find(
       ([x, y]) => inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y)
     );
     if (sp) {
@@ -22643,7 +22638,8 @@ function shootP(m, kind) {
 }
 
 // ==== js/combat/monster-ai.js ====
-function canStep(x, y) {
+// from: who steps there from the next tile, so that the corner of a wall stops a diagonal.
+function canStep(x, y, from) {
   return (
     inb(x, y) &&
     !solid(I(x, y)) &&
@@ -22651,9 +22647,12 @@ function canStep(x, y) {
     !monAt(x, y) &&
     !allyAt(x, y) &&
     !(P.x === x && P.y === y) &&
-    !blockAt(x, y)
+    !blockAt(x, y) &&
+    !(from && cut(from.x, from.y, x - from.x, y - from.y))
   );
 }
+// Orders tiles by the steps left (s) and then by the straightest line to q, so figures make straight for it.
+const toward = (s, x, y, q) => s + Math.hypot(x - q.x, y - q.y) / 1000;
 const poisonStep = () => Math.max(1, Math.round(1 + atkP() * 0.15));
 function moveMon(m, dx, dy) {
   m.x += dx;
@@ -22665,23 +22664,37 @@ function moveMon(m, dx, dy) {
   if (!m.dead && P.cls === 'rogue' && (m.poison > 0 || m.psT === RUN.turn))
     damageMon(m, poisonStep(), false, 'poison');
 }
+// Two steps from you with others in front: a step round them, if that gets it to a free tile beside you.
+function stepRound(m) {
+  const open = (x, y, from) => canStep(x, y, from) && dist[I(x, y)] > 0,
+    ways = WAYS.map(([dx, dy]) => [dx, dy, m.x + dx, m.y + dy]).filter(
+      ([, , x, y]) =>
+        open(x, y, m) &&
+        dist[I(x, y)] === 2 &&
+        WAYS.some(([ex, ey]) => open(x + ex, y + ey, { x, y }) && dist[I(x + ex, y + ey)] === 1)
+    );
+  ways.sort((a, b) => Math.hypot(a[2] - P.x, a[3] - P.y) - Math.hypot(b[2] - P.x, b[3] - P.y));
+  return ways[0];
+}
 function stepToward(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = cur < 0 ? 1e9 : cur;
-  for (const [dx, dy] of DIRS) {
+    bd = 1e9;
+  for (const [dx, dy] of WAYS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const v = dist[I(nx, ny)];
-    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
+    const s = dist[I(nx, ny)],
+      v = toward(s, nx, ny, P);
+    if (s < 0 || (cur >= 0 && s >= cur) || v >= bd || !canStep(nx, ny, m)) continue;
     bd = v;
     best = [dx, dy];
   }
+  if (!best && cur === 2) best = stepRound(m);
   if (!best && cur < 0) {
-    const d0 = man(m, P);
-    for (const [dx, dy] of DIRS) {
-      if (man({ x: m.x + dx, y: m.y + dy }, P) < d0 && canStep(m.x + dx, m.y + dy)) {
+    const d0 = taxi(m, P);
+    for (const [dx, dy] of WAYS) {
+      if (taxi({ x: m.x + dx, y: m.y + dy }, P) < d0 && canStep(m.x + dx, m.y + dy, m)) {
         best = [dx, dy];
         break;
       }
@@ -22692,13 +22705,14 @@ function stepToward(m) {
 function stepAway(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = cur;
-  for (const [dx, dy] of DIRS) {
+    bd = 0;
+  for (const [dx, dy] of WAYS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const v = dist[I(nx, ny)];
-    if (v > bd && canStep(nx, ny)) {
+    const s = dist[I(nx, ny)],
+      v = toward(s, nx, ny, P);
+    if (s > cur && v > bd && canStep(nx, ny, m)) {
       bd = v;
       best = [dx, dy];
     }
@@ -22710,24 +22724,24 @@ function stepAway(m) {
   return false;
 }
 function randomStep(m) {
-  const ds = shuffle(DIRS.slice());
+  const ds = shuffle(WAYS.slice());
   for (const [dx, dy] of ds)
-    if (canStep(m.x + dx, m.y + dy)) {
+    if (canStep(m.x + dx, m.y + dy, m)) {
       moveMon(m, dx, dy);
       return;
     }
 }
 function phaseStep(m, tx, ty) {
   const T = { x: tx == null ? P.x : tx, y: ty == null ? P.y : ty },
-    d0 = man(m, T);
+    d0 = Math.hypot(m.x - T.x, m.y - T.y);
   let best = null,
     bd = d0;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (nx < 1 || ny < 1 || nx > MW - 2 || ny > MH - 2) continue;
     if (monAt(nx, ny) || (P.x === nx && P.y === ny) || blockAt(nx, ny)) continue;
-    const v = man({ x: nx, y: ny }, T);
+    const v = Math.hypot(nx - T.x, ny - T.y);
     if (v < bd) {
       bd = v;
       best = [dx, dy];
@@ -22747,13 +22761,14 @@ function stepTo(m, tx, ty) {
   const cur = pathBuf[I(m.x, m.y)];
   if (cur < 0) return false;
   let best = null,
-    bd = cur;
-  for (const [dx, dy] of DIRS) {
+    bd = 1e9;
+  for (const [dx, dy] of WAYS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const v = pathBuf[I(nx, ny)];
-    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
+    const s = pathBuf[I(nx, ny)],
+      v = toward(s, nx, ny, { x: tx, y: ty });
+    if (s < 0 || s >= cur || v >= bd || !canStep(nx, ny, m)) continue;
     bd = v;
     best = [dx, dy];
   }
@@ -23412,9 +23427,9 @@ function monAct1(m) {
   if (B.blink) {
     m.bk = (m.bk | 0) + 1;
     if (d > 2 && m.bk >= 5 && seesP(m, d)) {
-      const sp = shuffle(DIRS.slice())
+      const sp = shuffle(WAYS.slice())
         .map(([dx, dy]) => ({ x: P.x + dx, y: P.y + dy }))
-        .find(q => canStep(q.x, q.y) && !itemAt(q.x, q.y));
+        .find(q => canStep(q.x, q.y, P) && !itemAt(q.x, q.y));
       if (sp) {
         m.bk = 0;
         snd('blink', sp.x, sp.y);
@@ -23903,13 +23918,14 @@ function miniAct(m, d) {
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = cur < 0 ? 1e9 : cur;
-  for (const [dx, dy] of DIRS) {
+    bd = 1e9;
+  for (const [dx, dy] of WAYS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
-    const v = dist[I(nx, ny)];
-    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
+    const s = dist[I(nx, ny)],
+      v = toward(s, nx, ny, P);
+    if (s < 0 || (cur >= 0 && s >= cur) || v >= bd || !canStep(nx, ny, m)) continue;
     bd = v;
     best = [dx, dy];
   }
@@ -24006,7 +24022,7 @@ const lawHush = () => {
 // he does not speak them, and one already spoken does not count on such a turn (L.nw).
 const cantWait = n => hasR('bell') || (P.blust > 0 && blustLeft() > n) || P.spin > n;
 const NEEDW = { kneel: 1, face: 1 };
-const lawDist = (L, x, y) => Math.abs(x - L.kx) + Math.abs(y - L.ky);
+const lawDist = (L, x, y) => cheb({ x, y }, { x: L.kx, y: L.ky });
 // Would stepping from where you are to x, y break the law? (Your own tile: would waiting?)
 function lawForbids(L, x, y) {
   const still = x === L.px && y === L.py;
@@ -24119,9 +24135,8 @@ function lawLine(m) {
 
 // ==== js/combat/facing.js ====
 // Facing: which way everyone looks, and what follows from it.
-//   fd     the side a figure looks to, an index into SIDES (0 north, 1 east, 2 south, 3 west). Saved.
-// - Turning never costs you a turn: you face where you last moved, struck or aimed, and standing still you look
-//   to the mouse (lookToMouse in ui/input.js, turnTo here).
+//   fd     the way a figure looks, an index into FDS (0 north, 1 east, 2 south, 3 west, then the diagonals). Saved.
+// - You face where you last moved, struck or aimed.
 // - A foe that is not hunting you sees VIEW tiles ahead of it in a wedge, and needs a few turns to be sure of you:
 //   it stops, looks and wonders (m.spot) first. Out of its sight that wears off. It does not hear steps, only
 //   fights; sleepers have their own rules (sleepTick). You always see all round.
@@ -24141,7 +24156,8 @@ const FACEK = {
   sure: () => (TUNE('sure') ?? 3) + (P.cls === 'rogue' ? 1 : 0)
 };
 const HEAVY = { orc: 1, troll: 1, golem: 1, glutton: 1, gorger: 1 };
-const sideOf = (dx, dy) => (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 2 : 0) : dx < 0 ? 3 : 1);
+const FDS = [...SIDES, ...WAYS.slice(4)];
+const sideOf = (dx, dy) => FD_RING.indexOf(ring8(dx, dy));
 // The side e looks to. One that has never turned (a fresh floor, an old save) gets a side with a view.
 function fdOf(e) {
   if (e.fd == null) {
@@ -24171,7 +24187,7 @@ function faceDir(e, dx, dy) {
 const lookAt = q => faceDir(P, q.x - P.x, q.y - P.y);
 // How far q lies ahead of e, and to the side of that line.
 function ahead(e, q) {
-  const [sx, sy] = SIDES[fdOf(e)],
+  const [sx, sy] = FDS[fdOf(e)],
     dx = q.x - e.x,
     dy = q.y - e.y;
   return [dx * sx + dy * sy, Math.abs(dx * sy - dy * sx)];
@@ -24183,10 +24199,10 @@ function inFront(e, q) {
 }
 // Right behind e, close enough to strike.
 function isBehind(e, q) {
-  const [f, s] = ahead(e, q);
-  return f === -1 && s === 0;
+  const [sx, sy] = FDS[fdOf(e)];
+  return q.x === e.x - sx && q.y === e.y - sy;
 }
-// Is e looking straight at q? On an exact diagonal both sides count.
+// Is e looking at q? The edges of the wedge count.
 function looksAt(e, q) {
   const [f, s] = ahead(e, q);
   return f > 0 && f >= s;
@@ -24205,13 +24221,6 @@ function backMul(m, kind) {
   tutEv('backstab');
   return P.cls === 'rogue' && kind === 'melee' ? FACEK.backRogue() : FACEK.back();
 }
-// Turn on the spot. Costs nothing, not even a turn.
-function turnTo(dx, dy) {
-  if (!RUN || !RUN.active || P.dead || modal || aim) return;
-  faceDir(P, dx, dy);
-  saveRun();
-  renderUI();
-}
 // Can m, which is not hunting you, see you from here?
 function spots(m, d) {
   return RUN.mode === 'arena' || (inFront(m, P) && seesP(m, d));
@@ -24224,7 +24233,7 @@ function wonder(m, d) {
     noticeP(m);
     return true;
   }
-  if (!spots(m, d) || d > viewR()) {
+  if (!spots(m, d) || crow(m, P) > viewR()) {
     if (m.spot > 0 && m.spotT !== RUN.turn) m.spot--;
     m.spotT = RUN.turn;
     return false;
@@ -24768,12 +24777,15 @@ function resumePending() {
 }
 
 /* ---------- player actions ---------- */
+// Crates, kegs and boulders are pushed straight, never on a diagonal.
+const isPushed = o => !!o && (o.k === 'crate' || o.k === 'keg' || o.k === 'boulder');
 function act(dx, dy) {
   if (!RUN || !RUN.active || P.dead || modal || aim) return false;
-  fxStart();
-  faceDir(P, dx, dy);
   const nx = P.x + dx,
     ny = P.y + dy;
+  if (!inb(nx, ny) || cut(P.x, P.y, dx, dy) || (dx && dy && isPushed(itemAt(nx, ny)))) return false;
+  fxStart();
+  faceDir(P, dx, dy);
   const m = monAt(nx, ny);
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
@@ -24869,7 +24881,7 @@ function act(dx, dy) {
     while (!first && k < 8 && RUN.active) {
       const sx = P.x + dx,
         sy = P.y + dy;
-      if (!inb(sx, sy) || fstyle[I(P.x, P.y)] !== 10) break;
+      if (!inb(sx, sy) || cut(P.x, P.y, dx, dy) || fstyle[I(P.x, P.y)] !== 10) break;
       const j = I(sx, sy),
         al2 = allyAt(sx, sy);
       if (
@@ -25743,7 +25755,7 @@ const artWait = (id, k) => {
 };
 // Where a shot leaves the hero, out tiles ahead and up tiles above. The drawn heroes only ever point left or right.
 function fromHand(out, up) {
-  const [sx, sy] = HART[name3d(P.cls)]?.dirs ? SIDES[fdOf(P)] : [P.face, 0];
+  const [sx, sy] = HART[name3d(P.cls)]?.dirs ? FDS[fdOf(P)] : [P.face, 0];
   return { x0: P.x + out * sx, y0: P.y - up + out * sy * 0.6 };
 }
 // When each frame of the hero's animation ends, if the ability sets it (artAnim).
@@ -25986,7 +25998,7 @@ function essCast(k, t, g) {
       for (let s2 = 0; s2 < 2; s2++) {
         const nx = o.x + sx,
           ny = o.y + sy;
-        if (!canStep(nx, ny) || itemAt(nx, ny)) break;
+        if (!canStep(nx, ny, o) || itemAt(nx, ny)) break;
         o.x = nx;
         o.y = ny;
       }
@@ -26091,7 +26103,7 @@ function hookSpot(m) {
       )
         continue;
       if (!los(P.x, P.y, x, y)) continue;
-      const v = man({ x, y }, m);
+      const v = Math.hypot(x - m.x, y - m.y);
       if (v < bd) {
         bd = v;
         best = { x, y };
@@ -26148,11 +26160,11 @@ function baitAct(m) {
   }
   let best = null,
     bd = 1e9;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!canStep(x, y) || (x === P.x && y === P.y) || blockAt(x, y)) continue;
-    const v = cheb({ x, y }, b) * 10 + man({ x, y }, b);
+    if (!canStep(x, y, m) || (x === P.x && y === P.y) || blockAt(x, y)) continue;
+    const v = toward(cheb({ x, y }, b), x, y, b);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -26178,16 +26190,16 @@ function jumpP(q, h) {
 function leapSpot(m) {
   let best = null,
     bd = 99;
-  for (const [dx, dy] of DIRS) {
+  for (const [dx, dy] of WAYS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!inb(x, y)) continue;
+    if (!inb(x, y) || cut(m.x, m.y, dx, dy)) continue;
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || allyAt(x, y) || blockAt(x, y)) continue;
     // 9.0: against a miniboss you come down on its glowing side when there is room.
     const v =
-      Math.abs(x - P.x) + Math.abs(y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
+      Math.hypot(x - P.x, y - P.y) + (isMini(m) && m.ws != null && !onWeak(m, { x, y }) ? 50 : 0);
     if (v < bd) {
       bd = v;
       best = { x, y };
@@ -26269,13 +26281,13 @@ function targets(id) {
         out.push(i);
       }
   } else if (A.tg === 'line') {
-    for (const [dx, dy] of DIRS)
+    for (const [dx, dy] of WAYS)
       for (let k = 1; k <= A.r; k++) {
         const x = P.x + dx * k,
           y = P.y + dy * k;
         if (!inb(x, y)) break;
         const i = I(x, y);
-        if (solid(i) || tiles[i] === 3 || blockAt(x, y) || allyAt(x, y)) break;
+        if (solid(i) || cut(x - dx, y - dy, dx, dy) || tiles[i] === 3 || blockAt(x, y) || allyAt(x, y)) break;
         out.push(i);
         if (monAt(x, y)) break;
       }
@@ -26681,7 +26693,7 @@ function cast(id, t) {
       if (!hit.dead) {
         const bx = hit.x + dx,
           by = hit.y + dy;
-        if (canStep(bx, by)) {
+        if (canStep(bx, by, hit)) {
           hit._hold = fxT();
           hit.x = bx;
           hit.y = by;
@@ -26740,7 +26752,7 @@ function cast(id, t) {
       if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
         const bx = m.x + Math.sign(m.x - P.x),
           by = m.y + Math.sign(m.y - P.y);
-        if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
+        if ((bx !== m.x || by !== m.y) && canStep(bx, by, m) && !itemAt(bx, by)) {
           m._hold = fxCur;
           m.x = bx;
           m.y = by;
@@ -27882,7 +27894,7 @@ function floorMap() {
 function pathTo(tx, ty, risk, flat) {
   const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
   const N = MW * MH,
-    dist = new Int32Array(N).fill(1e9),
+    dist = new Float64Array(N).fill(1e9),
     prev = new Int32Array(N).fill(-1),
     s0 = I(P.x, P.y),
     g = I(tx, ty);
@@ -27926,13 +27938,15 @@ function pathTo(tx, ty, risk, flat) {
     if (i === g) break;
     const x = i % MW,
       y = (i - x) / MW;
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const nx = x + dx,
         ny = y + dy;
       if (!inb(nx, ny)) continue;
       let j = I(nx, ny);
-      if (!seen[j] || solid(j)) continue;
-      let w = 1;
+      if (!seen[j] || solid(j) || cut(x, y, dx, dy)) continue;
+      if (dx && dy && isPushed(itemAt(nx, ny))) continue;
+      // Of two ways as short, the one with fewer diagonals.
+      let w = dx && dy ? 1.001 : 1;
       if (j !== g) {
         if (blockAt(nx, ny) || (tiles[j] === 3 && !risk)) continue;
         const tr = trapAt(nx, ny);
@@ -27955,7 +27969,7 @@ function pathTo(tx, ty, risk, flat) {
             sy = cy2 + dy;
           if (!inb(sx, sy)) break;
           const q = I(sx, sy);
-          if (solid(q) || tiles[q] === 3 || tiles[q] === 4 || blockAt(sx, sy) || !seen[q]) break;
+          if (solid(q) || cut(cx2, cy2, dx, dy) || tiles[q] === 3 || tiles[q] === 4 || blockAt(sx, sy) || !seen[q]) break;
           cx2 = sx;
           cy2 = sy;
           k++;
@@ -27999,11 +28013,11 @@ function nearTile(tx, ty) {
   let best = null,
     bd = away(P.x, P.y);
   for (let k = 0; k < q.length; k++)
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const x = q[k][0] + dx,
         y = q[k][1] + dy,
         i = I(x, y);
-      if (!inb(x, y) || done.has(i)) continue;
+      if (!inb(x, y) || done.has(i) || cut(q[k][0], q[k][1], dx, dy)) continue;
       done.add(i);
       if (!seen[i] || solid(i) || tiles[i] === 3 || blockAt(x, y)) continue;
       const tr = trapAt(x, y);
@@ -28026,8 +28040,8 @@ function nearTile(tx, ty) {
 
    go is the walk under way:
      fresh   a press not carried out yet. It may do anything act() does: strike, open, step on a trap.
-     held    directions held down, newest first. Two at right angles take turns, which walks a
-             diagonal; one that is against a wall lets the other run and joins in when its way opens.
+     held    directions held down, newest first. Two at right angles are one diagonal step (heading());
+             where a wall shuts that, you slide along it.
      prev    the direction of the last step.
      t       the tile a click walks to (goal: the nearest one in reach, if that is a wall); follow: the mouse is still down.
      foe     the monster the mouse was pressed on. Only that one is struck by holding the button.
@@ -28035,28 +28049,35 @@ function nearTile(tx, ty) {
    known trap, lava or thorns. watchOut() ends the walk when something happens that you should see.
    cancelWalk() ends any walk, and what is held stays dead until it is pressed again.
 
-   Diagonals: a turn is still one tile up, down, left or right, for you and for monsters. On a diagonal
-   the steps alternate at DIAG_MS each, so you cross the screen about as fast as in a straight line, and
-   the picture glides straight through the middle of the stairs (stepDiag, moveFig in render/juice.js).
-   Two keys pressed within CHORD_MS of each other count as one press: a tap is one diagonal tile. */
+   Diagonals (8 ways): a diagonal step is one turn, for you and for monsters. Two keys never go down or up at
+   exactly the same time, so:
+     - from standing, a direction key waits up to CHORD_MS for a second one, but only where a diagonal is open
+       and never once the key is up again. The hero turns at once, so the wait does not show.
+     - a second key that comes a little later still (LATE_MS) makes up the other half of the diagonal alone.
+     - when one of two keys goes up, the next step waits UP_MS for the other, so letting go adds no stray step.
+   The numpad and Y U B N are diagonals in one key and wait for nothing. */
 const STEP_MS = 100,
   RAMP = [220, 180, 150, 128, 112],
   BLOW_MS = 110,
   FIRST_MS = 160,
   STRIKE_MS = 150,
   WAIT_MS = 180,
-  DIAG_MS = 75,
-  CHORD_MS = 70;
+  CHORD_MS = 50,
+  LATE_MS = 120,
+  UP_MS = 70,
+  // A diagonal is a longer way on the screen, so it takes a little longer.
+  SLANT = 1.25;
 let go = null,
   goT = 0,
   paceAt = 0,
   againAt = 0,
   stepGap = STEP_MS,
-  stepDiag = 0,
   // Steps taken in one go, for the speed; stepLone: this one starts from standing.
   ran = 0,
   stepLone = 1,
   blowAt = 0,
+  // Keys still down after a blow: with one pressed again they make the same diagonal.
+  kept = [],
   mouse = null,
   shy = null,
   // Counts the walks that were cut short, so the mouse knows not to pick one up again.
@@ -28068,6 +28089,7 @@ function endGo() {
 function cancelWalk() {
   cuts++;
   mouse = null;
+  kept = [];
   endGo();
 }
 // What you know when a walk begins; anything new after that stops it.
@@ -28090,29 +28112,63 @@ function goSoon() {
   let at = paceAt;
   if (go.fresh) {
     // Just killed what stood there: a key still being mashed must not carry you into its place.
-    const s = shy;
-    if (monAt(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.min(at, blowAt);
-    if (s && s.i === I(P.x + go.fresh[0], P.y + go.fresh[1])) at = Math.max(at, s.until);
-  } else if (go.last && go.held[0] === go.last) at = Math.max(at, againAt);
+    const s = shy,
+      [x, y] = [P.x + go.fresh[0], P.y + go.fresh[1]];
+    if (monAt(x, y)) at = Math.min(at, blowAt);
+    if (s && s.i === I(x, y)) at = Math.max(at, s.until);
+    at = Math.max(at, go.chordT | 0);
+  } else {
+    if (go.last) at = Math.max(at, againAt);
+    at = Math.max(at, go.upT | 0);
+  }
   const ms = at - performance.now();
   if (ms > 1) goT = setTimeout(goStep, ms);
   else goStep();
 }
+// What the held keys add up to: two at right angles are a diagonal.
+function heading(held) {
+  const a = held[0],
+    b = a && held.find(h => across(h, a) && !(a[0] && a[1]) && !(h[0] && h[1]));
+  return b ? [a[0] + b[0], a[1] + b[1]] : a;
+}
+// Could a second key turn d into a diagonal step here?
+const canChord = ([x, y]) =>
+  !!x !== !!y &&
+  [-1, 1].some(k => {
+    const dx = x || k,
+      dy = y || k,
+      i = I(P.x + dx, P.y + dy);
+    return inb(P.x + dx, P.y + dy) && !solid(i) && !cut(P.x, P.y, dx, dy);
+  });
 // A key or pad arrow went down. d: [dx, dy], or [0, 0] to wait.
 function pressDir(d) {
   if (!canWalk()) return;
-  if (!go || go.t) newGo({});
-  go.held = [d, ...go.held.filter(h => h !== d)];
-  if (go.last && go.prev === go.last && across(d, go.prev) && performance.now() - go.at < CHORD_MS) {
-    go.chord = 1;
-    paceAt = 0;
+  const t = performance.now(),
+    again = kept;
+  if (!go || go.t) {
+    newGo({});
+    go.held = again;
+    kept = [];
   }
-  go.fresh = d;
+  const from = !go.held.length;
+  go.held = [d, ...go.held.filter(h => h !== d)];
+  const h = heading(go.held),
+    late = h !== d && go.lone && go.prev && t - go.at < LATE_MS;
+  go.fresh = late ? d : h;
+  go.chordT = from && canChord(d) ? t + CHORD_MS : 0;
+  go.upT = 0;
+  // The other half follows at once, not after the first.
+  if (late) paceAt = 0;
+  if (go.chordT) P._look = ring8(d[0], d[1]);
   goSoon();
 }
 function releaseDir(d) {
+  kept = kept.filter(h => h !== d);
   if (!go || go.held.indexOf(d) < 0) return;
+  const was = heading(go.held);
   go.held = go.held.filter(h => h !== d);
+  go.chordT = 0;
+  if (go.held.length && was[0] && was[1] && was !== d) go.upT = performance.now() + UP_MS;
   if (go.fresh === d) {
     const s = shy;
     if (s && s.i === I(P.x + d[0], P.y + d[1]) && s.until > performance.now()) go.fresh = null;
@@ -28147,7 +28203,8 @@ function stepOk(dx, dy) {
     law = lawNow();
   // Walking on by itself never breaks the King's law; a fresh press still can.
   if (!dx && !dy) return (tiles[i] === 2 && canDescend()) || (law && lawForbids(law, x, y)) ? -1 : 1;
-  if (!inb(x, y) || solid(i)) return 0;
+  if (!inb(x, y) || solid(i) || cut(P.x, P.y, dx, dy)) return 0;
+  if (dx && dy && isPushed(itemAt(x, y))) return 0;
   if (law && lawForbids(law, x, y)) return -1;
   // Nor does it look into the Warden's gaze.
   if (gazeForbids(dx, dy)) return -1;
@@ -28168,20 +28225,28 @@ function stepOk(dx, dy) {
   const tr = trapAt(x, y);
   return tr && tr.seen && !tr.own ? -1 : 1;
 }
+// A diagonal shut by a wall: the half of it that is open, going on the way you came if both are.
+function slide(d, g) {
+  if (!d[0] || !d[1] || stepOk(d[0], d[1])) return null;
+  const both = [
+    [d[0], 0],
+    [0, d[1]]
+  ];
+  if (g.prev && g.prev[1] && !g.prev[0]) both.reverse();
+  return both.find(h => stepOk(h[0], h[1]) > 0) || null;
+}
 // The next step, or null when the walk is over.
 function goNext() {
   const g = go;
-  if (g.fresh) return g.fresh;
+  if (g.fresh) return slide(g.fresh, g) || g.fresh;
   if (!g.t) {
-    // Of two directions at right angles, the one the last step did not take goes next.
-    const a = g.held[0],
-      b = g.held.find(h => across(h, a)),
-      order = b && across(b, g.prev) ? [b, ...g.held.filter(h => h !== b)] : g.held;
+    const h = heading(g.held);
     g.stay = 0;
-    for (const h of order) {
-      const ok = stepOk(h[0], h[1]);
-      if (ok) return ok > 0 ? h : null;
-    }
+    if (!h) return null;
+    const ok = stepOk(h[0], h[1]);
+    if (ok) return ok > 0 ? h : null;
+    const s = slide(h, g);
+    if (s) return s;
     // Walls all round. The keys stay live.
     g.stay = 1;
     return null;
@@ -28207,37 +28272,10 @@ function goNext() {
   // The way there closed and the new one is a long detour: ask again instead of marching off.
   if (g.len != null && p.length > g.len + 8) return null;
   g.len = p.length;
-  const d = g.first ? [p[0][0], p[0][1]] : zigzag(p, g);
+  const d = [p[0][0], p[0][1]];
   if (g.first) return monAt(P.x + d[0], P.y + d[1]) ? null : d;
   if (g.follow && g.foe && !g.foe.dead && monAt(P.x + d[0], P.y + d[1]) === g.foe) return d;
   return stepOk(d[0], d[1]) > 0 ? d : null;
-}
-// The first step of path p, taking turns between its two directions where the floor is open, so a click
-// walks a diagonal too. The way stays as short as it was.
-const plain = (x, y) => {
-  const i = I(x, y),
-    tr = trapAt(x, y);
-  return (
-    inb(x, y) &&
-    seen[i] &&
-    tiles[i] === 1 &&
-    [5, 9, 10, 11].indexOf(fstyle[i]) < 0 &&
-    !blockAt(x, y) &&
-    !(tr && tr.seen) &&
-    !(vis[i] && monAt(x, y)) &&
-    !RUN.warn.some(w => w.x === x && w.y === y)
-  );
-};
-function zigzag(p, g) {
-  const d = [p[0][0], p[0][1]],
-    k = p.findIndex(q => across(q, d));
-  g.zig = 0;
-  if (k < 0) return d;
-  const o = [p[k][0], p[k][1]];
-  for (let i = 0; i < k; i++) if (!plain(P.x + o[0] + i * d[0], P.y + o[1] + i * d[1])) return d;
-  if (!plain(P.x + d[0], P.y + d[1])) return d;
-  g.zig = 1;
-  return across(o, g.prev) ? o : d;
 }
 function goStep() {
   const g = go;
@@ -28259,10 +28297,6 @@ function goStep() {
   g.fresh = null;
   g.idle = 0;
   g.first = 0;
-  const chord = g.chord,
-    pair = !g.t && !chord && g.held.some(h => across(h, d));
-  g.chord = 0;
-  g.last = fresh && !pair ? d : null;
   const x0 = P.x,
     y0 = P.y,
     t0 = RUN.turn,
@@ -28270,13 +28304,17 @@ function goStep() {
     m = wait ? null : monAt(x0 + d[0], y0 + d[1]),
     now0 = performance.now(),
     // Steps keep to the beat when a slow computer is late for one: the next comes sooner to make up.
-    beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0;
-  stepDiag = across(d, g.prev) && !chord && (g.t ? g.zig && !fresh : pair) ? 1 : 0;
-  if (wait || m || (!chord && now0 - paceAt > 90) || (g.prev && !wait && d[0] === -g.prev[0] && d[1] === -g.prev[1])) ran = 0;
-  else if (across(d, g.prev) && !stepDiag && !chord) ran = Math.max(0, ran - 2);
+    beat0 = now0 - paceAt < STEP_MS ? Math.min(paceAt, now0) : now0,
+    // How far this step turns from the last: 1 straight on, 0 a right angle, less is back.
+    on = g.prev && !wait ? (d[0] * g.prev[0] + d[1] * g.prev[1]) / Math.hypot(...d) / Math.hypot(...g.prev) : 1;
+  g.last = fresh && heading(g.held) === g.held[0] ? d : null;
+  if (wait || m || now0 - paceAt > 90 || on < -0.1) ran = 0;
+  else if (on < 0.1) ran = Math.max(0, ran - 2);
   stepLone = ran ? 0 : 1;
-  const gap = RAMP[ran] ?? STEP_MS;
-  stepGap = stepDiag ? (gap * DIAG_MS) / STEP_MS : g.last && g.held[0] === d ? Math.max(FIRST_MS, gap) : gap;
+  // A lone straight step, whose second key may still be on its way.
+  g.lone = fresh && stepLone && !(d[0] && d[1]);
+  const gap = Math.round((RAMP[ran] ?? STEP_MS) * (d[0] && d[1] ? SLANT : 1));
+  stepGap = g.last && g.held[0] ? Math.max(FIRST_MS, gap) : gap;
   g.at = now0;
   g.fight = m && g.t;
   RUN.pulled = 0;
@@ -28290,9 +28328,7 @@ function goStep() {
         ? WAIT_MS
         : far > 1
           ? Math.min(220, 70 + 30 * far)
-          : stepDiag
-            ? stepGap
-            : gap;
+          : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   blowAt = now0 + BLOW_MS;
   ran = far && !m ? ran + 1 : 0;
@@ -28302,7 +28338,11 @@ function goStep() {
     if (m.dead) shy = { i: I(x0 + d[0], y0 + d[1]), until: now0 + 260 };
     // One press, one blow. Only the mouse, held on its target, strikes again.
     if (m.dead || !g.t) {
-      if (go === g) cancelWalk();
+      if (go === g) {
+        const held = g.held;
+        cancelWalk();
+        kept = held;
+      }
     } else if (go === g) paceAt = beat0 + 230;
   }
   g.prev = far && !m ? d : null;
@@ -29893,7 +29933,7 @@ function openHelp() {
     `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
 <h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Hold to keep walking, two at once for a diagonal; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Two at once step diagonally, in one turn; so do <kbd>7</kbd> <kbd>9</kbd> <kbd>1</kbd> <kbd>3</kbd> on the numpad. Hold to keep walking; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
 <span><kbd>Click</kbd></span><span>Walk to any tile you have seen. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
@@ -29905,8 +29945,10 @@ function openHelp() {
 <p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
 <p>The Hollow King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
+<h3>Eight ways</h3>
+<p>You and your foes move and strike in all eight directions, but never past the corner of a wall: in a doorway or a corridor only one can reach you from each side. In the open eight can. Distances count steps, so a diagonal is one. Crates and boulders are pushed straight only.</p>
 <h3>Facing</h3>
-<p>Standing still, you look to the mouse; walking and striking turn you too. It never costs a turn. When the Bone Warden's eyes flare up, be looking away as they strike.</p>
+<p>You look the way you last moved or struck. When the Bone Warden's eyes flare up, be looking away as they strike.</p>
 <h3>Ambush</h3>
 <p>A foe that has not noticed you is off guard: your first hit on it deals 1.5x damage, from any side and with any attack or ability (the Rogue always crits, and deals 1.25x more). It sees only the lit tiles, 5 ahead of it. In them you have two turns while it wonders (?); on the third it is sure (!). The Rogue has one more. Get out of its sight and it calms down. It does not hear your steps, only fights. An awake foe can be struck from right behind for the same bonus while it is stunned or busy with an ally. Orcs, trolls and other heavy foes lose an action turning round.</p>
 <h3>Monsters</h3>
@@ -33423,16 +33465,15 @@ function statusMarks(m, t) {
 
 // ==== js/render/heading.js ====
 // The way a figure is turned on screen, for art photographed from several sides (HART entries with `dirs`).
-// The rules know four sides (fd, combat/facing.js); the picture knows eight headings, a ring from east round
-// by south: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE. It never jumps from one to another but turns through those
-// between, TURN_MS each. That is what keeps a figure from flickering between its side and its front on a diagonal,
-// where the steps go sideways and down by turns.
+// The headings are a ring from east round by south: 0 E, 1 SE, 2 S, 3 SW, 4 W, 5 NW, 6 N, 7 NE. A figure never
+// jumps from one to another but turns through those between, TURN_MS each.
 //
 // A `dirs` entry says at which frame each view begins: [side, front, back, front quarter, back quarter]. The views
 // look right; for the left they are mirrored. The entry's name is the plain figure's with '3d' behind it, and it is
 // used instead of the plain one while art3d is on.
 const TURN_MS = 24;
-const FD_RING = [6, 0, 2, 4];
+// The headings of FDS (combat/facing.js).
+const FD_RING = [6, 0, 2, 4, 7, 1, 3, 5];
 // Heading -> view, mirrored (null: as it was, so front and back keep the sword in the same hand while turning).
 const RING_VIEW = [
   [0, 0],
@@ -33623,7 +33664,7 @@ function sightTiles(m) {
   for (let y = m.y - r; y <= m.y + r; y++)
     for (let x = m.x - r; x <= m.x + r; x++) {
       const q = { x, y };
-      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && man(m, q) && man(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
+      if (inb(x, y) && vis[I(x, y)] && !solid(I(x, y)) && crow(m, q) && crow(m, q) <= r && inFront(m, q) && los(x, y, m.x, m.y))
         a.push(q);
     }
   sightKept.set(m, (s = { key, a }));
@@ -33665,18 +33706,21 @@ function drawSight(t, ox, oy) {
       hot = m.spot > 0;
     drawWonder(m);
     for (const q of sightTiles(m).a) {
-      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * man(m, q)) / r})`;
+      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * crow(m, q)) / r})`;
       cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
     }
   }
 }
 // A small arrow on the floor at the feet, on the side the figure looks to.
 function drawFacing(e, px, py) {
-  const [sx, sy] = SIDES[fdOf(e)],
+  const [dx, dy] = FDS[fdOf(e)],
+    n = Math.hypot(dx, dy),
+    sx = dx / n,
+    sy = dy / n,
     x = px + TS * (0.5 + sx * 0.47),
     y = py + TS * (0.86 + (sy < 0 ? -0.2 : sy * 0.19)),
     a = TS * 0.1,
-    b = TS * (sy ? 0.13 : 0.09);
+    b = TS * (0.09 + 0.04 * Math.abs(sy));
   cx.beginPath();
   cx.moveTo(x + sx * a * 1.3, y + sy * a);
   cx.lineTo(x - sx * a * 0.4 - sy * b, y - sy * a * 0.5 - sx * b);
@@ -34839,7 +34883,7 @@ function draw(t, dt) {
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
-    for (const [dx, dy] of [[0, 0], ...DIRS]) {
+    for (const [dx, dy] of [[0, 0], ...WAYS]) {
       const x = P.x + dx,
         y = P.y + dy;
       if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y)) continue;
@@ -34860,7 +34904,7 @@ function draw(t, dt) {
       cx.stroke();
     }
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
-  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
+  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all round.
   for (const m of RUN.mons) {
     if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
@@ -34873,12 +34917,10 @@ function draw(t, dt) {
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
         }
-    const sides = ex ? [0, 1, 2, 3] : [m.ws | 0];
-    for (const k of sides) {
-      const [wx, wy] = SIDES[k],
-        x = m.x + wx,
+    for (const [wx, wy] of WAYS) {
+      const x = m.x + wx,
         y = m.y + wy;
-      if (!inb(x, y) || solid(I(x, y))) continue;
+      if (!inb(x, y) || solid(I(x, y)) || man(m, { x, y }) > 1 || !(ex || onWeak(m, { x, y }))) continue;
       const px = ox + x * TS,
         py = oy + y * TS;
       cx.fillStyle = `rgba(255,214,90,${0.4 + 0.2 * pz})`;
@@ -34890,8 +34932,8 @@ function draw(t, dt) {
       const cxp = px + TS / 2,
         cyp = py + TS / 2,
         a = TS * 0.26,
-        bx = -wx,
-        by = -wy;
+        bx = -wx / Math.hypot(wx, wy),
+        by = -wy / Math.hypot(wx, wy);
       cx.fillStyle = 'rgba(90,60,10,.9)';
       cx.beginPath();
       cx.moveTo(cxp + bx * a * 1.3, cyp + by * a * 1.3);
@@ -35340,9 +35382,25 @@ const KEYS = {
   k: [0, -1],
   j: [0, 1],
   h: [-1, 0],
-  l: [1, 0]
+  l: [1, 0],
+  y: [-1, -1],
+  u: [1, -1],
+  b: [-1, 1],
+  n: [1, 1]
 };
 const WAIT = [0, 0];
+// The numpad, whatever Num Lock says.
+const PAD = {
+  Numpad7: [-1, -1],
+  Numpad8: [0, -1],
+  Numpad9: [1, -1],
+  Numpad4: [-1, 0],
+  Numpad5: WAIT,
+  Numpad6: [1, 0],
+  Numpad1: [-1, 1],
+  Numpad2: [0, 1],
+  Numpad3: [1, 1]
+};
 // The direction each key that is down stands for, by physical key.
 const keyDown = {};
 window.addEventListener('keyup', e => {
@@ -35367,7 +35425,8 @@ const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge sett
 const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key,
+    dir = PAD[e.code] || KEYS[key];
   if (aim && !modal) {
     if (key === 'Escape' || key === 'Backspace') {
       e.preventDefault();
@@ -35375,9 +35434,9 @@ window.addEventListener('keydown', e => {
       toast('Cancelled.');
       return;
     }
-    if (KEYS[key]) {
+    if (dir && dir !== WAIT) {
       e.preventDefault();
-      aimMove(KEYS[key][0], KEYS[key][1]);
+      aimMove(dir[0], dir[1]);
       return;
     }
     if (key === 'Tab') {
@@ -35459,11 +35518,11 @@ window.addEventListener('keydown', e => {
     return;
   }
   // Held keys walk at the game's own pace (player/walk.js), never at the keyboard's repeat rate.
-  if (KEYS[key]) {
+  if (dir) {
     e.preventDefault();
     if (e.repeat) return;
-    keyDown[e.code] = KEYS[key];
-    pressDir(KEYS[key]);
+    keyDown[e.code] = dir;
+    pressDir(dir);
     return;
   }
   if (key === ' ' || key === 'Enter' || key === '.' || key === '>') {
@@ -35592,36 +35651,7 @@ stage.addEventListener('click', e => {
   if (x === P.x && y === P.y) tapDir(WAIT);
   else walkTo(x, y);
 });
-// Standing still, the hero looks to the mouse as you move it; walking and striking turn them as always. now: a
-// right click, which turns at once.
-let lookX = 0,
-  lookY = 0;
-function lookToMouse(e, now) {
-  if (e.pointerType === 'touch' || coarse.matches || !canWalk() || mouse) return;
-  const r = stage.getBoundingClientRect(),
-    dx = (e.clientX - r.left - OX) / TS - P._dx - 0.5,
-    dy = (e.clientY - r.top - OY) / TS - P._dy - 0.5;
-  if (!now) {
-    // Not while walking, not for a nudge of the mouse, and not with it on the hero.
-    if (go || performance.now() < paceAt + 120) {
-      lookX = e.clientX;
-      lookY = e.clientY;
-      return;
-    }
-    if (Math.hypot(e.clientX - lookX, e.clientY - lookY) < 8 || Math.hypot(dx, dy) < 0.8) return;
-  }
-  lookX = e.clientX;
-  lookY = e.clientY;
-  const k = sideOf(dx, dy),
-    big = Math.max(Math.abs(dx), Math.abs(dy)),
-    small = Math.min(Math.abs(dx), Math.abs(dy));
-  // Near a diagonal the side stays as it is, so the hero does not flicker between two.
-  if (k !== fdOf(P) && (now || big > small * 1.15 || ahead(P, { x: P.x + dx, y: P.y + dy })[0] <= 0)) turnTo(...SIDES[k]);
-  // The picture follows in eight steps.
-  if (Math.abs(((FD_RING[fdOf(P)] - ring8(dx, dy) + 12) & 7) - 4) <= 1) P._look = ring8(dx, dy);
-}
 stage.addEventListener('mousemove', e => {
-  lookToMouse(e);
   if (mouse && (mouse.x !== e.clientX || mouse.y !== e.clientY)) {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
@@ -35641,10 +35671,7 @@ stage.addEventListener('contextmenu', e => {
     cancelAim();
     return;
   }
-  if (canWalk()) {
-    cancelWalk();
-    lookToMouse(e, true);
-  }
+  cancelWalk();
 });
 stage.addEventListener('mouseleave', () => {
   hoverT = null;
@@ -35655,7 +35682,6 @@ $('#pad').addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.d) tapDir(b.dataset.d.split(',').map(Number));
   else if ('wait' in b.dataset) tapDir(WAIT);
-  else if ('ab' in b.dataset) useAbility(0);
 });
 $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();
@@ -35808,15 +35834,16 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '7a54c13619';
+const BUILDID = '984c412e1f';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
   return { v: 1, ver: GAMEVER, b: BUILDID, seed: s, s, n: 0, o: '', meta: JSON.parse(JSON.stringify(META)) };
 }
 const rpOn = () => !!(RUN && RUN.active && RUN.rp);
-const RP_DIR = { '0,-1': 'U', '1,0': 'R', '0,1': 'D', '-1,0': 'L' };
-// One move: U R D L to step or strike, '.' to wait, <name:arg,arg> for the rest.
+// The diagonals are written as on a numpad.
+const RP_DIR = { '0,-1': 'U', '1,0': 'R', '0,1': 'D', '-1,0': 'L', '-1,-1': '7', '1,-1': '9', '-1,1': '1', '1,1': '3' };
+// One move: U R D L 7 9 1 3 to step or strike, '.' to wait, <name:arg,arg> for the rest.
 function rpAdd(name, args) {
   const r = RUN.rp;
   // A checkpoint now and then, so a replay that drifts says where.
@@ -35883,7 +35910,6 @@ function rpExport() {
 
 act = rpAction('act', act);
 waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
-turnTo = rpAction('turnTo', turnTo);
 useSlot = rpAction('useSlot', useSlot);
 usePack = rpAction('usePack', usePack);
 useAbility = rpAction('useAbility', useAbility);
@@ -36207,6 +36233,13 @@ else boot();
     bar.append(b);
   };
   btn('Next hero', next);
+  // A whole floor of the Crypt, from the stairs down, as a run begins.
+  btn('Crypt floor', go(() => {
+    if (modal) closeModal();
+    newRun(P && P.cls ? P.cls : 'knight');
+    closeModal();
+    renderUI();
+  }));
   btn('Practice', go(practice));
   btn('Enemies', () => {
     where = enemies;
@@ -36221,7 +36254,6 @@ else boot();
     art3d = !art3d;
     if (P && P.cls && !modal) renderUI();
   }, () => art3d);
-  btn('Torches', () => (torchesOn = !torchesOn), () => torchesOn);
   document.body.append(bar);
   // Out of the way of the start screen's own buttons.
   setInterval(() => (bar.style.top = modal === 'camp' ? 'auto' : '8px', bar.style.bottom = modal === 'camp' ? '8px' : 'auto'), 150);

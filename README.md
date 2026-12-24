@@ -1,6 +1,6 @@
 # Lantern Deep: the cube version
 
-**This is a side version, on the branch `cubes`.** The main game is on [`main`](https://github.com/BorisBohnec/lantern-deep/tree/main) and does not change with it. Here the heroes and monsters are cube models, and there are new rules: ambushes, monsters that look where they face, the Bone Warden's gaze, walking that speeds up. It keeps its own saves.
+**This is a side version, on the branch `cubes`.** The main game is on [`main`](https://github.com/BorisBohnec/lantern-deep/tree/main) and does not change with it. Here the heroes and monsters are cube models, and there are new rules: everyone moves and strikes in eight directions, ambushes, monsters that look where they face, the Bone Warden's gaze, walking that speeds up. It keeps its own saves.
 
 **To play it:** [download this branch](https://github.com/BorisBohnec/lantern-deep/archive/refs/heads/cubes.zip), unzip it and open `index.html`. Keep the `cubes` folder beside it. The links under Play below are for the main game.
 

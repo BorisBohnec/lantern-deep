@@ -42,7 +42,7 @@ const lawHush = () => {
 // he does not speak them, and one already spoken does not count on such a turn (L.nw).
 const cantWait = n => hasR('bell') || (P.blust > 0 && blustLeft() > n) || P.spin > n;
 const NEEDW = { kneel: 1, face: 1 };
-const lawDist = (L, x, y) => Math.abs(x - L.kx) + Math.abs(y - L.ky);
+const lawDist = (L, x, y) => cheb({ x, y }, { x: L.kx, y: L.ky });
 // Would stepping from where you are to x, y break the law? (Your own tile: would waiting?)
 function lawForbids(L, x, y) {
   const still = x === L.px && y === L.py;

@@ -611,11 +611,10 @@ function slideFig(e, t) {
   if (p >= 1) e._slide = null;
   return true;
 }
-function wayOf(old, at, on) {
+function wayOf(old, at) {
   const sx = Math.sign(at.x - (old ? old.tx : at.x)),
-    sy = Math.sign(at.y - (old ? old.ty : at.y)),
-    corner = on && ((sx && old.sy && !old.sx) || (sy && old.sx && !old.sy));
-  return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
+    sy = Math.sign(at.y - (old ? old.ty : at.y));
+  return { vx: sx, vy: sy };
 }
 function moveFig(e, t) {
   if (e._slide && slideFig(e, t)) return;
@@ -643,13 +642,7 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      // On a diagonal the hero heads for the middle between the last tile and this one: those points lie
-      // on one straight line. Only if no step follows does the glide go on to the tile (dur).
-      diag = e === P && walk && m && stepDiag,
-      mid = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : 0,
-      dur = walk ? mid + (diag ? stepGap : 0) : Math.min(220, 70 + 30 * dist),
-      // Two steps of a diagonal are one stride.
-      half = diag && m.half === 0 && chained ? 1 : diag ? 0 : null;
+      dur = walk ? stepGap + (stepLone ? MOVE.lone : MOVE.over) : Math.min(220, 70 + 30 * dist);
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -657,7 +650,7 @@ function moveFig(e, t) {
       fx = at.x + ((e._dx - at.x) * MOVE.lag) / dist;
       fy = at.y + ((e._dy - at.y) * MOVE.lag) / dist;
     }
-    const foot = m ? (half ? m.foot : 1 - (m.foot || 0)) : 0,
+    const foot = m ? 1 - (m.foot || 0) : 0,
       old = m,
       t0 = chained ? Math.max(t - 40, Math.min(t, e._mt)) : t;
     e._mv = m = {
@@ -668,37 +661,25 @@ function moveFig(e, t) {
       // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
       t0,
       dur,
-      mid: diag ? mid : 0,
-      mx: diag ? (old.tx + at.x) / 2 : 0,
-      my: diag ? (old.ty + at.y) / 2 : 0,
-      half,
       // When this stride began and how long it lasts, for the hop and the walk frames.
-      h0: half ? old.h0 : t0,
-      hopT: walk ? stepGap * (diag ? 2 : 1) : dur,
+      h0: t0,
+      hopT: walk ? stepGap : dur,
       hop: walk ? 1 : 0,
-      // The way of this step, with the one before it on a diagonal (heading.js).
-      ...wayOf(old, at, chained && walk),
+      // The way of this step (heading.js).
+      ...wayOf(old, at),
       foot,
       amp: chained ? 0.6 : 1,
       // The hero sets off slowly.
       ease: e === P && walk && !chained && stepLone ? 1 : 0
     };
-    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
     q = m.ease ? p * (0.5 + 0.5 * p) : m.hop ? p : 1 - (1 - p) * (1 - p);
-  if (m.mid) {
-    const w = t - m.t0,
-      two = w >= m.mid,
-      k = two ? Math.min(1, (w - m.mid) / (m.dur - m.mid)) : Math.max(0, w / m.mid);
-    e._dx = two ? m.mx + (m.tx - m.mx) * k : m.fx + (m.mx - m.fx) * k;
-    e._dy = two ? m.my + (m.ty - m.my) * k : m.fy + (m.my - m.fy) * k;
-  } else {
-    e._dx = m.fx + (m.tx - m.fx) * q;
-    e._dy = m.fy + (m.ty - m.fy) * q;
-  }
+  e._dx = m.fx + (m.tx - m.fx) * q;
+  e._dy = m.fy + (m.ty - m.fy) * q;
   if (p >= 1) {
     m.done = 1;
     m.land = t;

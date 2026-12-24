@@ -15,8 +15,9 @@ function rpNew(seed) {
   return { v: 1, ver: GAMEVER, b: BUILDID, seed: s, s, n: 0, o: '', meta: JSON.parse(JSON.stringify(META)) };
 }
 const rpOn = () => !!(RUN && RUN.active && RUN.rp);
-const RP_DIR = { '0,-1': 'U', '1,0': 'R', '0,1': 'D', '-1,0': 'L' };
-// One move: U R D L to step or strike, '.' to wait, <name:arg,arg> for the rest.
+// The diagonals are written as on a numpad.
+const RP_DIR = { '0,-1': 'U', '1,0': 'R', '0,1': 'D', '-1,0': 'L', '-1,-1': '7', '1,-1': '9', '-1,1': '1', '1,1': '3' };
+// One move: U R D L 7 9 1 3 to step or strike, '.' to wait, <name:arg,arg> for the rest.
 function rpAdd(name, args) {
   const r = RUN.rp;
   // A checkpoint now and then, so a replay that drifts says where.
@@ -83,7 +84,6 @@ function rpExport() {
 
 act = rpAction('act', act);
 waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
-turnTo = rpAction('turnTo', turnTo);
 useSlot = rpAction('useSlot', useSlot);
 usePack = rpAction('usePack', usePack);
 useAbility = rpAction('useAbility', useAbility);

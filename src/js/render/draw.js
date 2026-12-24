@@ -1060,7 +1060,7 @@ function draw(t, dt) {
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
-    for (const [dx, dy] of [[0, 0], ...DIRS]) {
+    for (const [dx, dy] of [[0, 0], ...WAYS]) {
       const x = P.x + dx,
         y = P.y + dy;
       if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y)) continue;
@@ -1081,7 +1081,7 @@ function draw(t, dt) {
       cx.stroke();
     }
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
-  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
+  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all round.
   for (const m of RUN.mons) {
     if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
@@ -1094,12 +1094,10 @@ function draw(t, dt) {
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
         }
-    const sides = ex ? [0, 1, 2, 3] : [m.ws | 0];
-    for (const k of sides) {
-      const [wx, wy] = SIDES[k],
-        x = m.x + wx,
+    for (const [wx, wy] of WAYS) {
+      const x = m.x + wx,
         y = m.y + wy;
-      if (!inb(x, y) || solid(I(x, y))) continue;
+      if (!inb(x, y) || solid(I(x, y)) || man(m, { x, y }) > 1 || !(ex || onWeak(m, { x, y }))) continue;
       const px = ox + x * TS,
         py = oy + y * TS;
       cx.fillStyle = `rgba(255,214,90,${0.4 + 0.2 * pz})`;
@@ -1111,8 +1109,8 @@ function draw(t, dt) {
       const cxp = px + TS / 2,
         cyp = py + TS / 2,
         a = TS * 0.26,
-        bx = -wx,
-        by = -wy;
+        bx = -wx / Math.hypot(wx, wy),
+        by = -wy / Math.hypot(wx, wy);
       cx.fillStyle = 'rgba(90,60,10,.9)';
       cx.beginPath();
       cx.moveTo(cxp + bx * a * 1.3, cyp + by * a * 1.3);

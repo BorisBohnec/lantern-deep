@@ -9,12 +9,12 @@ function bfs(sx, sy, limit, mon, out) {
     if (limit && v >= limit) continue;
     const x = i % MW,
       y = (i - x) / MW;
-    for (const [dx, dy] of DIRS) {
+    for (const [dx, dy] of WAYS) {
       const nx = x + dx,
         ny = y + dy;
       if (!inb(nx, ny)) continue;
       const j = I(nx, ny);
-      if (d[j] >= 0 || solid(j)) continue;
+      if (d[j] >= 0 || solid(j) || cut(x, y, dx, dy)) continue;
       if (mon && (tiles[j] === 3 || blockAt(nx, ny))) continue;
       d[j] = v + 1;
       q.push(j);
@@ -515,7 +515,7 @@ function genFloor(f) {
       let b = 0,
         bd = 1e9;
       for (let j = 0; j < i; j++) {
-        const d = man(C(rooms[i]), C(rooms[j]));
+        const d = taxi(C(rooms[i]), C(rooms[j]));
         if (d < bd) {
           bd = d;
           b = j;
@@ -856,7 +856,7 @@ function genFloor(f) {
             r.w >= 5 &&
             r.h >= 5 &&
             !hasStair(r) &&
-            man(C(r), P) >= 8 &&
+            taxi(C(r), P) >= 8 &&
             !RUN.mons.some(m => MON[m.t].boss && cheb(m, C(r)) <= Math.max(r.w, r.h))
         )
       );
@@ -968,7 +968,7 @@ function genFloor(f) {
             const x = c.x + ri(-2, 2),
               y = c.y + ri(-2, 2);
             if (
-              man({ x, y }, c) < 2 ||
+              taxi({ x, y }, c) < 2 ||
               !inRm(r, x, y) ||
               tiles[I(x, y)] !== 1 ||
               occupied(x, y) ||

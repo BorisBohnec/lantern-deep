@@ -1,7 +1,6 @@
 // Facing: which way everyone looks, and what follows from it.
-//   fd     the side a figure looks to, an index into SIDES (0 north, 1 east, 2 south, 3 west). Saved.
-// - Turning never costs you a turn: you face where you last moved, struck or aimed, and standing still you look
-//   to the mouse (lookToMouse in ui/input.js, turnTo here).
+//   fd     the way a figure looks, an index into FDS (0 north, 1 east, 2 south, 3 west, then the diagonals). Saved.
+// - You face where you last moved, struck or aimed.
 // - A foe that is not hunting you sees VIEW tiles ahead of it in a wedge, and needs a few turns to be sure of you:
 //   it stops, looks and wonders (m.spot) first. Out of its sight that wears off. It does not hear steps, only
 //   fights; sleepers have their own rules (sleepTick). You always see all round.
@@ -21,7 +20,8 @@ const FACEK = {
   sure: () => (TUNE('sure') ?? 3) + (P.cls === 'rogue' ? 1 : 0)
 };
 const HEAVY = { orc: 1, troll: 1, golem: 1, glutton: 1, gorger: 1 };
-const sideOf = (dx, dy) => (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 2 : 0) : dx < 0 ? 3 : 1);
+const FDS = [...SIDES, ...WAYS.slice(4)];
+const sideOf = (dx, dy) => FD_RING.indexOf(ring8(dx, dy));
 // The side e looks to. One that has never turned (a fresh floor, an old save) gets a side with a view.
 function fdOf(e) {
   if (e.fd == null) {
@@ -51,7 +51,7 @@ function faceDir(e, dx, dy) {
 const lookAt = q => faceDir(P, q.x - P.x, q.y - P.y);
 // How far q lies ahead of e, and to the side of that line.
 function ahead(e, q) {
-  const [sx, sy] = SIDES[fdOf(e)],
+  const [sx, sy] = FDS[fdOf(e)],
     dx = q.x - e.x,
     dy = q.y - e.y;
   return [dx * sx + dy * sy, Math.abs(dx * sy - dy * sx)];
@@ -63,10 +63,10 @@ function inFront(e, q) {
 }
 // Right behind e, close enough to strike.
 function isBehind(e, q) {
-  const [f, s] = ahead(e, q);
-  return f === -1 && s === 0;
+  const [sx, sy] = FDS[fdOf(e)];
+  return q.x === e.x - sx && q.y === e.y - sy;
 }
-// Is e looking straight at q? On an exact diagonal both sides count.
+// Is e looking at q? The edges of the wedge count.
 function looksAt(e, q) {
   const [f, s] = ahead(e, q);
   return f > 0 && f >= s;
@@ -85,13 +85,6 @@ function backMul(m, kind) {
   tutEv('backstab');
   return P.cls === 'rogue' && kind === 'melee' ? FACEK.backRogue() : FACEK.back();
 }
-// Turn on the spot. Costs nothing, not even a turn.
-function turnTo(dx, dy) {
-  if (!RUN || !RUN.active || P.dead || modal || aim) return;
-  faceDir(P, dx, dy);
-  saveRun();
-  renderUI();
-}
 // Can m, which is not hunting you, see you from here?
 function spots(m, d) {
   return RUN.mode === 'arena' || (inFront(m, P) && seesP(m, d));
@@ -104,7 +97,7 @@ function wonder(m, d) {
     noticeP(m);
     return true;
   }
-  if (!spots(m, d) || d > viewR()) {
+  if (!spots(m, d) || crow(m, P) > viewR()) {
     if (m.spot > 0 && m.spotT !== RUN.turn) m.spot--;
     m.spotT = RUN.turn;
     return false;

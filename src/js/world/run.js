@@ -494,7 +494,7 @@ function hellDress(rooms, st) {
           rad = ri(1, 3);
         for (let y = cy0 - rad; y <= cy0 + rad; y++)
           for (let x = cx0 - rad; x <= cx0 + rad; x++)
-            if (man({ x, y }, { x: cx0, y: cy0 }) <= rad + R() * 0.8 && ok(x, y)) fstyle[I(x, y)] = 9;
+            if (taxi({ x, y }, { x: cx0, y: cy0 }) <= rad + R() * 0.8 && ok(x, y)) fstyle[I(x, y)] = 9;
       }
     }
   if (c === 9)
@@ -758,7 +758,7 @@ function hellTurn() {
     if (rowOk) opts.push(1);
     if (colOk) opts.push(0);
     if (!opts.length) {
-      if (DIRS.some(([dx, dy]) => free(P.x + dx, P.y + dy))) pts.push({ x: P.x, y: P.y });
+      if (WAYS.some(([dx, dy]) => free(P.x + dx, P.y + dy))) pts.push({ x: P.x, y: P.y });
     } else {
       const horiz = pick(opts) === 1;
       for (const sgn of [-1, 1])
