@@ -312,7 +312,7 @@ function enterFloor(f) {
   healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
-      g = Math.min(100 * n, Math.round(P.gold * 0.05 * n));
+      g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
     P.gold += g;
     log(`Your piggy bank pays ${g} gold of interest.`, 'gold');
   }

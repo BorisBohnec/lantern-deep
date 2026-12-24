@@ -100,7 +100,7 @@ function gainRelic(id, quiet) {
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
-    if (id === 'mapr') revealMap();
+    if (id === 'mapr') revealAll();
     if (id === 'cat' && relN('cat') >= 3)
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();

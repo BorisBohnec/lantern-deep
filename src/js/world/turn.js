@@ -39,9 +39,10 @@ function endTurn() {
           if (!P.poison) log('Spores fill your lungs.', 'bad');
           P.poison = Math.max(P.poison, hit.poison);
         }
-        const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
+        const vent = hit.src === 'a flame vent' ? ventMul() : 1,
+          hd = vent && Math.max(1, Math.round((hit.d - Math.floor(defP() / 2)) * vent));
         if (msOk(hit.src)) addGuard(hit.d - hd);
-        hurtP(hd, hit.src);
+        if (vent) hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
@@ -79,7 +80,7 @@ function endTurn() {
             }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
             if (w.fb && !o.dead) {
-              o.burn = Math.max(o.burn || 0, P.perks.pyromania ? 6 : 3);
+              o.burn = Math.max(o.burn || 0, 3 + (P.perks.pyromania | 0));
               o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
             }
           }
@@ -211,6 +212,14 @@ function endTurn() {
   if (P.acid > 0) {
     P.acid--;
     if (!P.acid) log('The acid on your weapon dries up.', 'info');
+  }
+  // Festering: a cursed foe loses health each turn.
+  if (P.perks.fester)
+    for (const m of RUN.mons.slice())
+      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+  if (!RUN.active) {
+    renderUI();
+    return;
   }
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
@@ -435,6 +444,10 @@ function resumePending() {
     openKin();
     if (modal) return;
   }
+  if (P.perks.packgear) {
+    openGear();
+    if (modal) return;
+  }
   if (RUN.relicOpts && RUN.relicOpts.length) {
     openRelicChoice();
     if (modal) return;
@@ -498,7 +511,7 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor)) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor || hasR('mapr'))) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     shake(6);
@@ -533,9 +546,10 @@ function act(dx, dy) {
   const tr = trapAt(nx, ny);
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
-    log('The lava sears you!', 'bad');
+    if (!hasR('dragon')) log('The lava sears you!', 'bad');
     if (!fireproof()) P.burn = Math.max(P.burn, 2);
-    hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
+    if (!hasR('dragon'))
+      hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !essB('frostfang')) {
     let k = 0;

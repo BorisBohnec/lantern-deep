@@ -138,7 +138,7 @@ function useAbility(slot) {
   const vt = targets(id);
   if (!vt.length && id === 'tame') {
     say(
-      `Tame needs an adjacent beast under ${P.perks.whisper ? 60 : 40}% health, or your companion's remains.`
+      `Tame needs an adjacent beast under 40% health${P.perks.whisper ? ' or asleep' : ''}, or your companion's remains.`
     );
     return;
   }
@@ -183,6 +183,7 @@ let freeCast = false,
 function finishCast(slot, id) {
   const A = ABIL[id];
   RUN.did |= 2;
+  P.abT = RUN.turn;
   tutEv('abil');
   artAnim(id, castArt);
   castGlyph(castAt);
@@ -469,7 +470,14 @@ function essCast(k, t, g) {
   }
   return false;
 }
-function spinHit() {
+// Blood gale: rage for every foe the axe hits.
+function spinRage(n) {
+  if (!P.perks.gale || !n || P.rage >= rageCap()) return;
+  P.rage = Math.min(rageCap(), (P.rage | 0) + n);
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
+}
+function spinHit(first) {
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
   spinFx(P.x, P.y, '#e9dcc0');
   snd('whirl', null, null, { now: 1 });
@@ -493,11 +501,10 @@ function spinHit() {
   if (adj.length) shake(5);
   for (const m of adj) {
     damageMon(m, Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * grim()) - m.def), false, 'ability');
-    if (!m.dead && P.perks.unend && m.spun !== P.spinId) {
-      m.spun = P.spinId;
-      stunMon(m, 1);
-    }
+    // Unending: only the first of the five turns stuns.
+    if (!m.dead && P.perks.unend && first) stunMon(m, 1);
   }
+  spinRage(adj.length);
   // One Whirlwind spin counts its kills over all its turns.
   P.spinK = (P.spinKid === P.spinId ? P.spinK | 0 : 0) + adj.filter(m => m.dead).length;
   P.spinKid = P.spinId;
@@ -912,9 +919,11 @@ function cast(id, t) {
   castSnd = 0;
   castArt = null;
   castAt = { t: now(), x: P.x, y: P.y };
-  const g = grim();
+  const g = grim(),
+    arc = 1 + 0.2 * (P.perks.arcane | 0);
   if (id === 'bash') {
     const sb = P.sub,
+      slam = P.perks.slam ? defP() : 0,
       adj = RUN.mons.filter(m => !m.dead && (sb === 'warden' ? cheb(m, P) : man(m, P)) === 1);
     if (!adj.length) {
       log('No foe is close enough to bash.', 'info');
@@ -939,7 +948,7 @@ function cast(id, t) {
       // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
       const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
-        damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5) * dmgMul(m) * g) - m.def), false, 'ability');
+        damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
           addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a', 1.3);
           addBurst(m.x, m.y, '#e5414f', 16);
@@ -974,7 +983,7 @@ function cast(id, t) {
       }
     } else
       adj.forEach(m => {
-        damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(m) * g) - m.def), false, 'ability');
+        damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
     // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
@@ -1003,7 +1012,7 @@ function cast(id, t) {
     P.spin = (P.perks.unend ? 5 : 3) - 1;
     P.spinFrom = RUN.turn + 1;
     log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good');
-    spinHit();
+    spinHit(1);
     return true;
   }
   if (id === 'whirl') {
@@ -1057,6 +1066,7 @@ function cast(id, t) {
     adj.forEach(m => {
       damageMon(m, Math.max(1, Math.round(roll(atkP() * wm) * dmgMul(m) * g) - m.def), false, 'ability');
     });
+    spinRage(adj.length);
     tallySet('whirl', adj.filter(m => m.dead).length);
     if (P.sub === 'deathsdoor' && P.perks.lastb && adj.length >= 3) healP(Math.round(P.mhp * 0.1));
     return true;
@@ -1100,6 +1110,11 @@ function cast(id, t) {
       hitStop(100);
       ring(hit.x, hit.y, '#c9ccd6', 1.2, { w: 0.16 });
       kick(dx, dy, 5);
+      // Trample: everyone beside the foe you strike is hit as well.
+      if (P.perks.trample)
+        for (const o of RUN.mons.slice())
+          if (o !== hit && !o.dead && o.st !== 'statue' && cheb(o, hit) <= 1)
+            damageMon(o, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(o) * g) - o.def), false, 'ability');
       damageMon(
         hit,
         Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(hit) * g) - hit.def),
@@ -1127,6 +1142,11 @@ function cast(id, t) {
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
     ringIn(P.x, P.y, '#71e3d6', 0.9);
     lookAt(t);
+    // Smoke trail: whoever stood next to you chokes in it.
+    if (P.perks.strail) {
+      smokePuff();
+      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunMon(m, 1);
+    }
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -1174,7 +1194,15 @@ function cast(id, t) {
           m.y = by;
         }
       }
-      damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8) + 2) * dmgMul(m) * g)), false, 'spell');
+      const bolt = () => damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
+      bolt();
+      // Convergence: a lone foe takes a second bolt.
+      if (P.perks.converge && tg.length === 1 && !m.dead) {
+        FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + 90, dur: fly, c: '#9fc4ff', big: 1 });
+        fxCur += 90;
+        end = fxCur;
+        bolt();
+      }
       if (P.perks.wildfire && !m.dead) {
         m.burn = Math.max(m.burn || 0, 2);
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
@@ -1194,9 +1222,9 @@ function cast(id, t) {
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
-    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85) + 2) * dmgMul(m) * g)), false, 'spell');
+    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
-      P.sbl = 3;
+      P.sbl = P.perks.runeblade ? 5 : 3;
       addFloat(P.x, P.y - 0.4, 'charged', '#9fc4ff');
       addBurst(P.x, P.y, '#9fc4ff', 10);
     }
@@ -1292,6 +1320,12 @@ function cast(id, t) {
         m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
+    // Ice shards: the ice cuts everyone it reaches.
+    if (P.perks.iceshard)
+      for (const m of RUN.mons.slice())
+        if (!m.dead && m.st !== 'statue' && (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)))
+          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.5 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
+    if (!RUN.active) return true;
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -1304,7 +1338,7 @@ function cast(id, t) {
   // Brace (9.2, id 'stance'): covers the foes' next turn; hurtP stores what it blocks in P.brp and
   // damageMon spends it on your next hit. Bracing again starts from zero.
   if (id === 'stance') {
-    P.brT = RUN.turn + 1;
+    P.brT = RUN.turn + (P.perks.holdfast ? 2 : 1);
     P.brp = 0;
     addBurst(P.x, P.y, '#c9bcc4', 14);
     bump(P, 0, 1);
@@ -1406,6 +1440,16 @@ function cast(id, t) {
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
     damageMon(m, d, false, 'ability');
+    // Ricochet: on to a second foe for half the damage.
+    if (P.perks.ricochet) {
+      const o = nextFoe(m, 3);
+      if (o && vis[I(o.x, o.y)]) {
+        FX.proj.push({ x0: mx, y0: my, x1: o.x, y1: o.y, t: fxT(), dur: 120, c: '#f5d04a', big: 1 });
+        beat(120);
+        addBurst(o.x, o.y, '#f5d04a', 8);
+        damageMon(o, Math.max(1, Math.round(d / 2)), false, 'ability');
+      }
+    }
     const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
@@ -1435,8 +1479,9 @@ function cast(id, t) {
   }
   if (id === 'snare') {
     RUN.snares = RUN.snares || [];
-    if (RUN.snares.length) log('Your old snare comes loose.', 'info');
-    RUN.snares = [{ x: t.x, y: t.y, t: RUN.turn + SNARE_T }];
+    const max = P.perks.trapper ? 2 : 1;
+    if (RUN.snares.length >= max) log('Your old snare comes loose.', 'info');
+    RUN.snares = RUN.snares.concat({ x: t.x, y: t.y, t: RUN.turn + SNARE_T }).slice(-max);
     addBurst(t.x, t.y, '#c9bcc4', 6);
     ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
     log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
@@ -1474,6 +1519,8 @@ function cast(id, t) {
     ring(P.x, P.y, '#b8a894', 2.6, { gnd: 1, dur: 560 });
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
+    // Dreadful roar: the ones next to you freeze in fear.
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 1);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -1528,6 +1575,7 @@ function cast(id, t) {
     a.dead = 1;
     shake(8);
     FX.flash = { t: fxT(), c: '#a8e070' };
+    const k0 = RUN.kills;
     ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
     ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
     ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
@@ -1558,6 +1606,10 @@ function cast(id, t) {
     fxFrom = null;
     RUN.allies = RUN.allies.filter(q => !q.dead);
     log('Your thrall bursts apart in a spray of bone.', 'good');
+    if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 charge', '#a8e070');
+    }
     return true;
   }
   if (id === 'bonearm') {
@@ -1666,7 +1718,7 @@ function cast(id, t) {
     });
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
-    const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
+    const dmg = Math.max(2, Math.round(roll(spP() * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
     let n = 0,
       fid = 0;
     for (let dy = -2; dy <= 2; dy++)
@@ -1717,7 +1769,12 @@ function cast(id, t) {
     ring(m.x, m.y, '#ff6b4a', 1.1, { w: 0.14 });
     log(`You leap onto ${nm(m)}!`, 'good');
     damageMon(m, Math.max(1, Math.round(roll(atkP() * lm) * dmgMul(m) * g) - m.def), false, 'ability');
-    if (!m.dead) stunMon(m, P.perks.skyfall ? 2 : 1);
+    if (!m.dead) stunMon(m, 1);
+    // Crater: the landing shakes everyone else around you.
+    if (P.perks.crater)
+      for (const o of RUN.mons.slice())
+        if (o !== m && !o.dead && o.st !== 'statue' && cheb(o, P) <= 1)
+          damageMon(o, Math.max(1, Math.round(roll(atkP() * lm * 0.5) * dmgMul(o) * g) - o.def), false, 'ability');
     if (lm > 2.2) addFloat(P.x, P.y, 'fury', '#ff6b4a');
     return true;
   }
@@ -1812,7 +1869,7 @@ function cast(id, t) {
       fxFrom = a;
       beat(FXC.lunge);
       allyTgt.set(a, m);
-      biteHit(a, m, 1.5);
+      biteHit(a, m, P.perks.throat ? 2 : 1.5);
       n++;
     }
     fxFrom = null;
@@ -1876,7 +1933,7 @@ function cast(id, t) {
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
       const a = makePet(pc.kind, pc.x, pc.y, {
         weak: (pc.weak || 0) + 1,
-        gear: pc.gear || (P.perks.packgear ? rollGear() : null)
+        gear: pc.gear
       });
       a.hp = Math.ceil(a.mhp * 0.5);
       RUN.allies.push(a);
@@ -1906,7 +1963,7 @@ function cast(id, t) {
       m.dead = 1;
       RUN.mons = RUN.mons.filter(q => q !== m);
       RUN.bossAlive = 0;
-      const a = makePet('cerbpup', m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
+      const a = makePet('cerbpup', m.x, m.y, null);
       RUN.allies.push(a);
       addBurst(m.x, m.y, '#ffd166', 40);
       shake(12);
@@ -1929,18 +1986,19 @@ function cast(id, t) {
     RUN.petDown = [];
     m.dead = 1;
     RUN.mons = RUN.mons.filter(q => q !== m);
-    const a = makePet(m.t, m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
+    const a = makePet(m.t, m.x, m.y, null);
     RUN.allies.push(a);
     addBurst(m.x, m.y, '#7ee06a', 16);
     ringIn(m.x, m.y, '#7ee06a', 1.4, { w: 0.12, dur: 340 });
     ring(m.x, m.y, '#7ee06a', 1.2, { gnd: 1, dur: 500, delay: 200 });
     motes(m.x, m.y, '#b8f0a0', 12);
     log(
-      `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear ? ` It carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`,
+      `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}`,
       'good'
     );
     if (m.t === 'puffcap') feat('bigfriend');
     RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
+    if (P.perks.menagerie) petsGrow();
     tallySet('tame', RUN.tamed.length);
     return true;
   }

@@ -75,7 +75,8 @@ const petN = a => (BEAST[a.kind] ? BEAST[a.kind].n : 'companion');
 function petStats(kind, a) {
   const B = BEAST[kind] || BEAST.wolf,
     m =
-      (P.perks.alpha ? 1.4 : 1) *
+      (P.perks.alpha ? 1.3 : 1) *
+      (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
@@ -227,6 +228,7 @@ function makePet(kind, x, y, o) {
     weak: (o && o.weak) || 0,
     gear: (o && o.gear) || null
   };
+  if (P.perks.packgear && !a.gear) a.gearN = 2;
   if (P.sub === 'soul') {
     if (P.perks.kindred) {
       RUN.kinPend = 1;
@@ -265,17 +267,26 @@ function petsGrow() {
     a.hp = Math.min(a.mhp, a.hp + Math.max(0, g));
   }
 }
-function rollGear() {
+// The pieces of your kit a companion can carry (Pack gear).
+function gearList() {
   const o = [];
   if (P.weapon > 0) o.push({ k: 'blade', v: Math.max(1, Math.ceil(P.weapon / 2)), n: 'part of your weapon' });
   if (P.armor > 0) o.push({ k: 'hide', v: Math.max(1, Math.ceil(P.armor / 2)), n: 'scraps of your armour' });
   if (hasR('ember')) o.push({ k: 'ember', n: 'burning bites' });
   if (hasR('fang')) o.push({ k: 'fang', n: 'bites that heal it' });
   if (P.perks.venom) o.push({ k: 'venom', n: 'poisoned bites' });
-  if (hasR('whet')) o.push({ k: 'blade', v: 1, n: 'whetted claws' });
   o.push({ k: 'collar', n: 'a sturdy collar' });
-  return shuffle(o).slice(0, 2);
+  return o;
 }
+const gearTxt = q =>
+  ({
+    blade: `+${q.v} attack.`,
+    hide: `+${q.v} defense.`,
+    ember: 'Its bites set foes burning.',
+    fang: 'Each bite heals it 2.',
+    venom: 'Its bites poison foes.',
+    collar: '15% more health.'
+  })[q.k];
 const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
@@ -341,7 +352,8 @@ const TAMEABLE = {
   boar: 1,
   frostfang: 1
 };
-const tameTh = m => Math.max(P.perks.whisper ? 0.6 : 0.4, m && m.fed ? 0.6 : 0);
+// Beast whisperer: a sleeping beast can be tamed at any health.
+const tameTh = m => (P.perks.whisper && m && asleep(m) ? 1 : m && m.fed ? 0.6 : 0.4);
 const canTame = m =>
   m &&
   !m.dead &&

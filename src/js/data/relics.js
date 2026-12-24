@@ -1,12 +1,14 @@
 // Relics. Normal relics come in three tiers: common (small, stack up to `max` copies), rare (build-shaping,
 // up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
-// Cursed relics sit outside the tiers: one copy each, sold by the peddler.
+// Cursed relics sit outside the tiers: one copy each, sold by the peddler. `cls`: only these heroes find it.
+// `off`: no longer in the game (11.2); a run that already carries one keeps it.
 const RELICS = [
   {
     id: 'whet',
     n: 'Whetted edge',
     ic: 'sword',
     d: '+1 attack per copy.',
+    off: 1,
     tier: 'c',
     max: 5,
     start: 1
@@ -16,6 +18,7 @@ const RELICS = [
     n: 'Troll heart',
     ic: 'heart',
     d: '+10 max health per copy.',
+    off: 1,
     tier: 'c',
     max: 5,
     start: 1
@@ -25,6 +28,7 @@ const RELICS = [
     n: 'Tower shield',
     ic: 'shield',
     d: '+1 defense per copy.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -44,6 +48,7 @@ const RELICS = [
     ic: 'clover',
     d: '+1 luck per copy.',
     x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -63,6 +68,7 @@ const RELICS = [
     n: "Cat's eye",
     ic: 'eye',
     d: '+1 lantern radius per copy. With 3, see the stairs on arrival.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -72,6 +78,7 @@ const RELICS = [
     n: "Wanderer's cloak",
     ic: 'cloak',
     d: '+6% dodge chance per copy while you are above half health.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -81,6 +88,7 @@ const RELICS = [
     n: 'Owl feather',
     ic: 'owlf',
     d: '+25% damage per copy to foes that have not noticed you.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -89,7 +97,7 @@ const RELICS = [
     id: 'hunter',
     n: "Hunter's mark",
     ic: 'amulet',
-    d: '+20% damage per copy against elites and bosses.',
+    d: '+25% damage per copy against elites and bosses.',
     tier: 'c',
     max: 4,
     start: 1
@@ -100,14 +108,14 @@ const RELICS = [
     ic: 'spikes',
     d: 'Melee attackers take half your defense in damage, per copy.',
     tier: 'c',
-    max: 3,
+    max: 2,
     start: 1
   },
   {
     id: 'shard',
     n: 'Frost shard',
     ic: 'shard',
-    d: '8% chance per copy that a melee hit freezes the foe.',
+    d: '15% chance per copy that a melee hit freezes the foe.',
     x: 'Frozen for 1 turn.',
     tier: 'c',
     max: 4,
@@ -128,7 +136,7 @@ const RELICS = [
     ic: 'tooth',
     d: 'Every pile of gold you pick up heals you 1 per copy.',
     tier: 'c',
-    max: 3,
+    max: 2,
     start: 1
   },
   {
@@ -136,6 +144,7 @@ const RELICS = [
     n: 'Golden idol',
     ic: 'idol',
     d: '+25% gold per copy, and merchants charge 5% less per copy.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -155,7 +164,7 @@ const RELICS = [
     id: 'piggy',
     n: 'Piggy bank',
     ic: 'piggy',
-    d: 'Each new floor, gain 5% of your gold per copy as interest.',
+    d: 'Each new floor, gain 10% of your gold per copy as interest.',
     x: 'Up to 100 gold per copy.',
     tier: 'c',
     max: 3,
@@ -167,7 +176,7 @@ const RELICS = [
     ic: 'gem2',
     d: 'Criticals heal you 2 per copy.',
     tier: 'c',
-    max: 3
+    max: 2
   },
   {
     id: 'chalice',
@@ -189,7 +198,8 @@ const RELICS = [
     id: 'scrollc',
     n: 'Scroll case',
     ic: 'tome2',
-    d: 'An extra belt item every other floor; every floor with 2 copies.',
+    d: '30% chance per copy that a belt item you use is not used up.',
+    x: 'Healing flasks do not count.',
     tier: 'c',
     max: 2
   },
@@ -198,6 +208,7 @@ const RELICS = [
     n: 'Second heart',
     ic: 'heart2',
     d: 'Heal 12% of your health per copy on every new floor.',
+    off: 1,
     tier: 'c',
     max: 3
   },
@@ -214,7 +225,7 @@ const RELICS = [
     id: 'irons',
     n: 'Cruel irons',
     ic: 'irons',
-    d: '+10% damage per copy against stunned or frozen foes.',
+    d: '+15% damage per copy against stunned or frozen foes.',
     tier: 'c',
     max: 3,
     start: 1
@@ -223,7 +234,7 @@ const RELICS = [
     id: 'duel',
     n: "Duelist's glove",
     ic: 'glove',
-    d: '+10% damage per copy while only one foe is next to you.',
+    d: '+15% damage per copy while only one foe is next to you.',
     tier: 'c',
     max: 3,
     start: 1
@@ -270,6 +281,7 @@ const RELICS = [
     n: 'Fleet boots',
     ic: 'boots',
     d: 'Foes never lunge after you.',
+    off: 1,
     tier: 'c',
     max: 1,
     start: 1
@@ -278,8 +290,9 @@ const RELICS = [
     id: 'mapr',
     n: "Cartographer's map",
     ic: 'scrollM',
-    d: 'Every floor starts fully mapped.',
-    tier: 'c',
+    d: 'You see every floor whole, and can walk through cracked walls.',
+    x: 'Rooms, items, stairs, traps and hidden rooms.',
+    tier: 'l',
     max: 1
   },
   {
@@ -294,7 +307,7 @@ const RELICS = [
     id: 'twin',
     n: 'Twin daggers',
     ic: 'sword',
-    d: '20% chance per copy to strike twice.',
+    d: '25% chance per copy to strike twice.',
     tier: 'r',
     max: 2
   },
@@ -302,7 +315,7 @@ const RELICS = [
     id: 'storm',
     n: 'Storm charm',
     ic: 'ring2',
-    d: 'Every 7th hit calls lightning on all foes in sight (4th with 2).',
+    d: 'Every 6th hit calls lightning on all foes in sight (3rd with 2).',
     tier: 'r',
     max: 2
   },
@@ -353,7 +366,7 @@ const RELICS = [
     id: 'bloodlust',
     n: 'Bloodlust totem',
     ic: 'idol2',
-    d: '+1 attack per kill on this floor, up to +4 per copy.',
+    d: '+1 attack per kill on this floor, up to +5 per copy.',
     tier: 'r',
     max: 2
   },
@@ -386,7 +399,7 @@ const RELICS = [
     id: 'kit',
     n: "Alchemist's kit",
     ic: 'vial',
-    d: 'Flasks heal +20% per copy; 2 copies add a flask every floor.',
+    d: 'Flasks heal +25% per copy; 2 copies add a flask every floor.',
     tier: 'r',
     max: 2,
     start: 1
@@ -395,7 +408,7 @@ const RELICS = [
     id: 'ward',
     n: 'Ward stone',
     ic: 'gem',
-    d: 'Immune to poison and burning.',
+    d: 'Immune to poison and burning; flame vents hurt you half as much.',
     tier: 'r',
     max: 1
   },
@@ -420,7 +433,7 @@ const RELICS = [
     id: 'vengeance',
     n: 'Vengeance idol',
     ic: 'idol3',
-    d: 'After a hit costs you 15% health or more, your next hit deals +50% per copy.',
+    d: 'If you lose 15% health or more in a single hit, your next hit deals +50% per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -429,7 +442,7 @@ const RELICS = [
     id: 'miser',
     n: "Miser's ring",
     ic: 'ring4',
-    d: '+1 attack per 100 gold you carry, up to +3 per copy.',
+    d: '+1 attack per 100 gold you carry, up to +5 per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -492,7 +505,7 @@ const RELICS = [
     n: "Executioner's coin",
     ic: 'coin2',
     d: 'Foes at 25% health or less die to any hit of yours.',
-    x: "Bosses take double damage instead. Stacks with the Knight's Execute: it kills foes left under 55% (65% with Headsman).",
+    x: 'Bosses take double damage instead.',
     tier: 'l',
     max: 1,
     start: 1
@@ -501,7 +514,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +2 defense and +30 max health; you cannot burn.',
+    d: '+5 attack, +2 defense and +30 max health; burning, vents and lava never hurt you.',
     tier: 'l',
     max: 1,
     start: 1
@@ -529,8 +542,8 @@ const RELICS = [
     id: 'blackcat',
     n: 'Black cat',
     ic: 'blackcat',
-    d: 'Cursed. +10% dodge chance; -4 luck, which never lowers your dodge.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
+    d: 'Cursed. Bad luck for everyone: +20% dodge chance, but 15% of your hits miss.',
+    x: 'Melee, abilities, spells and knives can miss. Burning, poison and allies never do.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -549,8 +562,7 @@ const RELICS = [
     id: 'hunger',
     n: 'Hungering stone',
     ic: 'gem2',
-    d: 'Cursed. Kills heal 10% and add +1 attack this floor; -1 health every 4 turns.',
-    x: 'Up to +6 attack.',
+    d: 'Cursed. Kills heal 10%; -1 health every 4 turns.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -569,7 +581,7 @@ const RELICS = [
     id: 'wildfire',
     n: 'Wild ember',
     ic: 'vial3',
-    d: 'Cursed. Your hits set foes on fire; each hit singes you for 1.',
+    d: 'Cursed. Your hits set foes on fire; each hit hurts you for 1, whatever protects you.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -578,7 +590,7 @@ const RELICS = [
     id: 'leech',
     n: 'Leech crown',
     ic: 'crown2',
-    d: "Cursed. Each flask you find gives +3 max health instead; you can't drink or buy flasks.",
+    d: "Cursed. Each flask you find gives +5 max health instead; you can't drink or buy flasks.",
     x: 'Flasks you already carry are turned into max health too. It never heals you.',
     cursed: 1,
     tier: 'x',
@@ -588,7 +600,7 @@ const RELICS = [
     id: 'die',
     n: 'Loaded die',
     ic: 'ring3',
-    d: 'Cursed. +25% crit chance; hits that are not critical deal 20% less.',
+    d: 'Cursed. +25% crit chance; hits that are not critical deal 35% less.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -608,7 +620,7 @@ const RELICS = [
     n: 'Horde banner',
     ic: 'hbanner',
     d: 'Cursed. Elites drop relics 3x as often; every foe hunts you from the start.',
-    x: 'They always know where you are, unless you are unseen. Bosses and stone guards stay put.',
+    x: 'They always know where you are, unless you are unseen.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -617,7 +629,7 @@ const RELICS = [
     id: 'glass',
     n: 'Glass blade',
     ic: 'blade2',
-    d: 'Cursed. +60% damage; 25% less max health.',
+    d: 'Cursed. Your first hit on each foe deals 60% more damage; 25% less max health.',
     x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
@@ -637,7 +649,7 @@ const RELICS = [
     n: 'Thorn crown',
     ic: 'crown2',
     d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
-    x: 'Counts the blow before your defense. Abilities keep their full damage.',
+    x: 'Counts the blow before your defense.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -684,7 +696,7 @@ const RELICS = [
     id: 'gskin',
     n: 'Golden skin',
     ic: 'coin2',
-    d: 'Cursed. Hits cost 5 gold per damage, not health; with no gold you take 50% more.',
+    d: 'Cursed. Hits cost 10 gold per damage, not health; with no gold you take 50% more.',
     x: 'Without gold left, hits cost 50% more health. Poison, burning, lava and thorns always cost health.',
     cursed: 1,
     tier: 'x',
@@ -703,7 +715,7 @@ const RELICS = [
     id: 'fblood',
     n: 'First blood',
     ic: 'fang',
-    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 40% less.',
+    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 50% less.',
     x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
     cursed: 1,
     tier: 'x',
@@ -723,7 +735,7 @@ const RELICS = [
     id: 'magpie',
     n: 'Magpie skull',
     ic: 'feather',
-    d: "Cursed. Take two of a boss's three relics; none from merchants or altars.",
+    d: "Cursed. Take all three of a boss's relics; none from merchants or altars.",
     x: 'The hooded peddler still trades with you, and the altar of fortune still works.',
     cursed: 1,
     tier: 'x',
@@ -733,7 +745,7 @@ const RELICS = [
     id: 'wind',
     n: 'Second wind',
     ic: 'heart2',
-    d: 'Once per run, at a quarter of your health, heal 25%.',
+    d: 'Once per floor, at a quarter of your health, heal 25%.',
     tier: 'r',
     max: 1
   },
@@ -742,6 +754,8 @@ const RELICS = [
     n: 'Kinship charm',
     ic: 'amulet2',
     d: 'Your companions and thralls have 30% more health.',
+    x: 'Only the Beast tamer and the Necromancer can find it.',
+    cls: ['tamer', 'necro'],
     tier: 'r',
     max: 1
   }
@@ -795,7 +809,7 @@ const BOONS = [];
 // p: a counted goal { k: tally key, n: target, cls: only as this hero, life: counts across runs };
 // progress is checked in one place (tallySet in world/run-end.js) and the best value is kept in META.prog.
 const FEATS = [
-  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.', u: 'relic:heart2' },
+  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.' },
   { id: 'warden', n: 'Grave robber', d: 'Defeat the Bone Warden.', u: 'relic:smokev' },
   { id: 'spore', n: 'Weed killer', d: 'Defeat the Mother Spore.', u: 'relic:ward' },
   { id: 'tyrant', n: 'Forge breaker', d: 'Defeat the Forge Tyrant.', u: 'relic:censer' },

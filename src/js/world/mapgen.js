@@ -704,7 +704,7 @@ function genFloor(f) {
     if (relN('kit') >= 2) pots++;
     for (let i = pots; i > 0; i--) put({ k: 'potion' });
     for (
-      let i = ri(0, 1) + (f % 2 ? 0 : 1) + (relN('scrollc') >= 2 || (hasR('scrollc') && f % 2 === 0) ? 1 : 0);
+      let i = ri(0, 1) + (f % 2 ? 0 : 1);
       i > 0;
       i--
     ) {
@@ -1749,7 +1749,7 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealMap();
+  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();

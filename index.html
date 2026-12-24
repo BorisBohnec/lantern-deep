@@ -6404,7 +6404,7 @@ const ABIL = {
     d: 'A 5x5 blast within 7 that deals 1.0x your spell power ({dmg} damage) and sets enemies on fire for 3 turns. Hurts you as well. Instant. 2 mana.',
     // The number shown for {dmg} in its text.
     dv: () =>
-      Math.round(RUN && RUN.active && P ? spP() * (P.perks.pyromania ? 1.25 : 1) * grim() : CLASSES.pyro.sp),
+      Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
     x: 'Every 3rd kill by the blast or its fire gives 1 mana back.',
     cd: 2,
     tg: 'area',
@@ -6511,7 +6511,7 @@ const ABIL = {
   stance: {
     n: 'Brace',
     d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
-    x: 'Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
+    x: 'At least 1 damage always gets through. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
     cd: 6,
     tg: 'none'
   },
@@ -6770,8 +6770,8 @@ const SUBAB = {
   }
 };
 const SUBPERK = {
-  spellblade: 'wildfire',
-  archmage: 'wildfire',
+  spellblade: 'runeblade',
+  archmage: 'converge',
   warden: 'wbast',
   exec: 'headsman',
   assassin: 'deadeye',
@@ -7056,7 +7056,7 @@ const PERKS = [
     d: 'Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
-  { id: 'brawler', n: 'Brawler', d: '+2 attack while two or more foes are next to you.', max: 1 },
+  { id: 'brawler', n: 'Brawler', d: '+2 attack per rank while two or more foes are next to you.', max: 2 },
   { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
@@ -7078,7 +7078,7 @@ const PERKS = [
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
   { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
-  { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
+  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under 30% health.', max: 1 },
   {
     id: 'focus',
     n: 'Focus',
@@ -7096,7 +7096,7 @@ const PERKS = [
     cls: 'knight',
     sub: 'warden',
     n: 'Bastion',
-    d: 'Foes you have stunned take 25% more damage from you.',
+    d: 'Foes you have stunned take 50% more damage from you.',
     max: 1
   },
   {
@@ -7115,7 +7115,7 @@ const PERKS = [
     d: 'When hit in melee, 30% chance to strike straight back.',
     max: 1
   },
-  { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', max: 1 },
+  { id: 'venom', cls: 'rogue', n: 'Venom blades', d: 'Your hits poison foes for 3 turns.', ab: 'tox', max: 1 },
   {
     id: 'cutthroat',
     cls: 'rogue',
@@ -7175,7 +7175,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'rampage',
     n: 'Unending',
-    d: 'Rampage spins 5 turns; its first hit on each foe stuns.',
+    d: 'Rampage spins 5 turns; its first hit stuns enemies.',
     max: 1
   },
   {
@@ -7200,14 +7200,15 @@ const PERKS = [
     id: 'bloodrage',
     cls: 'berserker',
     n: 'Bloodrage',
-    d: 'Heal 1 on every kill per rank; elites heal 2 per rank.',
+    d: 'Kills within 2 turns of using an ability heal 1 per rank; elites heal 2.',
+    x: 'Kills by the ability itself count.',
     max: 3
   },
   {
     id: 'alpha',
     cls: 'tamer',
     n: 'Alpha',
-    d: 'Your companion has 40% more health and attack.',
+    d: 'Your companion has 30% more health and attack.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -7223,7 +7224,7 @@ const PERKS = [
     id: 'packgear',
     cls: 'tamer',
     n: 'Pack gear',
-    d: 'Each beast you tame or revive gets two pieces of your kit.',
+    d: 'Each beast you tame or revive gets two pieces of your kit (you pick).',
     x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
     max: 1
   },
@@ -7233,7 +7234,7 @@ const PERKS = [
     sub: 'pack',
     n: 'Pack tactics',
     d: 'Your pack is less weakened by its size: 0.9x strength with two companions, 0.8x with three.',
-    x: 'Without it, two companions fight at 0.8x and three at 0.7x. It gives no extra companions.',
+    x: 'Without it, two companions fight at 0.8x and three at 0.7x.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -7263,7 +7264,8 @@ const PERKS = [
     cls: 'tamer',
     ab: 'tame',
     n: 'Beast whisperer',
-    d: 'Tame works under 60% health, with 4 tames per floor.',
+    d: 'Tame works on sleeping beasts at any health, with 4 tames per floor.',
+    x: 'Walk up to one before it wakes.',
     max: 1,
     ap: p => {
       p.tameCh = (p.tameCh | 0) + 1;
@@ -7325,7 +7327,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Brace blocks 90%, and your next attack deals 1.5x what you blocked.',
+    d: 'Brace blocks 75%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {
@@ -7334,7 +7336,6 @@ const PERKS = [
     ab: 'hook',
     n: 'Barbed hook',
     d: 'Chain hook hits for 1.25x damage (was 0.75x).',
-    sm: 1,
     max: 1
   },
   {
@@ -7367,6 +7368,7 @@ const PERKS = [
     ab: 'tox',
     n: 'Virulence',
     d: 'Toxic clouds last twice as long and poison twice as hard.',
+    off: 1,
     max: 1
   },
   {
@@ -7398,8 +7400,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'ball',
     n: 'Pyromania',
-    d: 'Fireball hits 25% harder and burns twice as long.',
-    max: 1
+    d: 'Fireball hits 25% harder and burns one turn longer, per rank.',
+    max: 2
   },
   {
     id: 'kindle',
@@ -7431,7 +7433,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'leap',
     n: 'Skyfall',
-    d: 'Leap stuns for 2 turns and recharges 2 turns faster.',
+    d: 'Leap recharges 2 turns faster.',
     max: 1
   },
   {
@@ -7483,6 +7485,229 @@ const PERKS = [
         }
       }
     }
+  },
+  {
+    id: 'slam',
+    cls: 'knight',
+    ab: 'bash',
+    n: 'Shield slam',
+    d: 'Shield bash adds your defense to its damage.',
+    dsub: { exec: 'Execute adds your defense to its damage.' },
+    max: 1
+  },
+  {
+    id: 'trample',
+    cls: 'knight',
+    ab: 'charge',
+    n: 'Trample',
+    d: 'Charge also hits every foe next to the one you strike.',
+    max: 1
+  },
+  {
+    id: 'holdfast',
+    cls: 'knight',
+    ab: 'stance',
+    n: 'Hold fast',
+    d: 'Brace holds for 2 turns instead of 1.',
+    max: 1
+  },
+  {
+    id: 'judge',
+    cls: 'knight',
+    n: 'Judgement',
+    d: 'Your Riposte deals 25% more damage per rank and stuns the foe.',
+    max: 2
+  },
+  {
+    id: 'weakpt',
+    cls: 'rogue',
+    ab: 'mark',
+    n: 'Weak point',
+    d: '+20% critical chance against marked foes, per rank.',
+    max: 2
+  },
+  {
+    id: 'shadow',
+    cls: 'rogue',
+    ab: 'step',
+    n: 'Shadow strike',
+    d: 'Your first melee hit after Shadowstep deals 25% more damage per rank.',
+    max: 2
+  },
+  {
+    id: 'strail',
+    cls: 'rogue',
+    ab: 'step',
+    n: 'Smoke trail',
+    d: 'Shadowstep stuns the foes next to where you stood for 1 turn.',
+    max: 1
+  },
+  {
+    id: 'ricochet',
+    cls: 'rogue',
+    ab: 'coin',
+    n: 'Ricochet',
+    d: 'Coin shot bounces to another foe within 3 tiles for half the damage.',
+    max: 1
+  },
+  {
+    id: 'slip',
+    cls: 'rogue',
+    n: 'Counterstep',
+    d: 'After you dodge, your next melee hit is a critical.',
+    max: 1
+  },
+  {
+    id: 'arcane',
+    cls: 'pyro',
+    ab: 'missile',
+    n: 'Arcane force',
+    d: 'Magic missile deals 20% more damage per rank.',
+    dsub: {
+      spellblade: 'Spellstrike deals 20% more damage per rank.',
+      archmage: 'Arcane barrage deals 20% more damage per rank.'
+    },
+    max: 2
+  },
+  {
+    id: 'runeblade',
+    cls: 'pyro',
+    sub: 'spellblade',
+    ab: 'missile',
+    n: 'Runed blade',
+    d: 'Spellstrike charges your next 5 melee hits instead of 3.',
+    max: 1
+  },
+  {
+    id: 'converge',
+    cls: 'pyro',
+    sub: 'archmage',
+    ab: 'missile',
+    n: 'Convergence',
+    d: 'Arcane barrage hits twice when only one foe is in its reach.',
+    max: 1
+  },
+  {
+    id: 'fester',
+    cls: 'pyro',
+    ab: 'curse',
+    n: 'Festering curse',
+    d: 'Cursed foes lose 15% of your spell power in health every turn.',
+    max: 1
+  },
+  {
+    id: 'iceshard',
+    cls: 'pyro',
+    ab: 'mshield',
+    n: 'Ice shards',
+    d: 'Frost step deals 0.5x your spell power per rank to the foes it freezes.',
+    x: 'With Deep freeze also to those next to where you land.',
+    max: 2
+  },
+  {
+    id: 'gale',
+    cls: 'berserker',
+    ab: 'whirl',
+    n: 'Blood gale',
+    d: 'Whirlwind gives 1 rage for every foe it hits.',
+    dsub: { rampage: 'Rampage gives 1 rage for every foe it hits, each turn.' },
+    max: 1
+  },
+  {
+    id: 'crater',
+    cls: 'berserker',
+    ab: 'leap',
+    n: 'Crater',
+    d: 'Leap also hits every other foe around you where you land, for half the damage.',
+    max: 1
+  },
+  {
+    id: 'dread',
+    cls: 'berserker',
+    ab: 'cry',
+    n: 'Dreadful roar',
+    d: 'Battle cry stuns foes next to you for 1 turn.',
+    max: 1
+  },
+  {
+    id: 'bfrenzy',
+    cls: 'berserker',
+    ab: 'blust',
+    n: 'Blood frenzy',
+    d: 'You deal 25% more damage while Bloodlust lasts.',
+    max: 1
+  },
+  {
+    id: 'plague',
+    cls: 'necro',
+    ab: 'raise',
+    n: 'Grave rot',
+    d: 'Undead you raise poison the foes they hit.',
+    max: 1
+  },
+  {
+    id: 'jagged',
+    cls: 'necro',
+    ab: 'bonearm',
+    n: 'Jagged mail',
+    d: 'While you wear Bone armour, melee attackers take half your spell power.',
+    max: 1
+  },
+  {
+    id: 'harvest',
+    cls: 'necro',
+    ab: 'deton',
+    n: 'Grave harvest',
+    d: 'A detonation that kills gives back 1 bone charge.',
+    max: 1
+  },
+  {
+    id: 'knell',
+    cls: 'necro',
+    ab: 'dmark',
+    n: 'Death knell',
+    d: 'When a death-marked foe dies, the mark jumps to the nearest foe.',
+    max: 1
+  },
+  {
+    id: 'menagerie',
+    cls: 'tamer',
+    ab: 'tame',
+    n: 'Menagerie',
+    d: 'Companions gain 6% health and attack per kind of beast you tamed this run, up to 30%.',
+    ap: () => petsGrow(),
+    max: 1
+  },
+  {
+    id: 'throat',
+    cls: 'tamer',
+    ab: 'sic',
+    n: 'Go for the throat',
+    d: "Sic 'em bites for 2x damage instead of 1.5x.",
+    max: 1
+  },
+  {
+    id: 'trapper',
+    cls: 'tamer',
+    ab: 'snare',
+    n: 'Trapper',
+    d: 'You can have 2 snares out at once.',
+    max: 1
+  },
+  {
+    id: 'trophy',
+    cls: 'tamer',
+    ab: 'sac',
+    n: 'Wild heart',
+    d: 'The ability your trophy gives you recharges 2 turns faster.',
+    max: 1
+  },
+  {
+    id: 'flank',
+    cls: 'tamer',
+    n: 'Hunting pair',
+    d: 'You deal 50% more damage to a foe your companion stands next to, instead of 25%.',
+    max: 1
   }
 ];
 
@@ -12523,19 +12748,669 @@ const ABIL_ART = {
     '...kk....kRRk.....kk..',
     '..........kk..........',
     '......................'
+  ],
+  p_slam: [
+    '......................',
+    '......................',
+    '......................',
+    '.Y..........kk........',
+    '..Y...kkkkkkwgkkkkkk..',
+    '...Y.kwwwwwwWWwwwwwgk.',
+    '....YkwWWWWWcuWWWWWgk.',
+    'kkkkkkwWcccccuuuuuWgk.',
+    'yyyyyOkWcccccuuuuuWgk.',
+    'yooooOkWcccccuuuuuWgk.',
+    'yooooOkWcccccuuuuuWgk.',
+    'yooooOkWcccccuuuuuWgk.',
+    'yooooOkWcccccuuuuuWgk.',
+    'OOOOOOkWWccccuuuuWWgk.',
+    'kkkkkkkgWWcccuuuWWgk..',
+    '....Y..kgWWccuuWWgk...',
+    '...Y....kgWWcuWWgk....',
+    '..Y......kgWWWWgk.....',
+    '.Y........kgWWgk......',
+    '...........kggk.......',
+    '............kk........',
+    '......................'
+  ],
+  p_trample: [
+    '......................',
+    '....kkk...............',
+    '..kkWWGkk........YYYY.',
+    '.kWWgkgWGk............',
+    '.kWgggggGk............',
+    'kWkgggggkGk...........',
+    'kWggGGGggGk...kkk.....',
+    'kGgGkkkWgGk.kkWWGkk...',
+    '.kWGk.kWGk.kWWgkgWGk..',
+    '.kGGk.kGGk.kWgggggGk..',
+    '..kk...kk.kWkgggggkGk.',
+    '....kkk...kWggGGGggGk.',
+    '..kkWWGkk.kGgGkkkWgGk.',
+    '.kWWgkgWGk.kWGk.kWGk..',
+    '.kWgggggGk.kGGk.kGGk..',
+    'kWkgggggkGk.kk...kk...',
+    'kWggGGGggGk...........',
+    'kGgGkkkWgGk...........',
+    '.kWGk.kWGk......YYYYY.',
+    '.kGGk.kGGk............',
+    '..kk...kk.............',
+    '......................'
+  ],
+  p_holdfast: [
+    '......................',
+    '......................',
+    '.........kk...........',
+    '...kkkkkkwgkkkkkk.....',
+    '..kwwwwwwWWwwwwwgk....',
+    '..kwWWWWWrRWWWWWgk....',
+    '..kwWrrrrrRRRRRWgk....',
+    '..kwWrrrrrRRRRRWgk....',
+    '..kwWrrrrrRRRRRWgk....',
+    '..kwWrrrrrRRRRRWgk....',
+    '..kwWrrrrrRRRRRkkk....',
+    '..kwWrrrrrRRRkkwwEkk..',
+    '..kgWWrrrrRRkwwwwwwEk.',
+    '...kgWWrrrRkwwwwkwwwEk',
+    '....kgWWrrRkwwwwkwwwEk',
+    '.....kgWWrkwwwwwkwwwwE',
+    '......kgWWkwwwwwkkwwwE',
+    '.......kgWkEwwwwwwwwwE',
+    '........kggkwwwwwwwwEk',
+    '.........kkkEwwwwwwwEk',
+    '............kEEwwwEEk.',
+    '.............kkEEEkk..'
+  ],
+  p_judge: [
+    '......................',
+    '...kkkkkkkkkkkkkkkk...',
+    '.kkkWWWWWWWWWWWWWWkkk.',
+    'kYYakggggggggggggkYYak',
+    'kYyakggggggggggggkYyak',
+    'kYyakggggggggggggkYyak',
+    'kYyakggggggggggggkYyak',
+    'kYyakggggggggggggkYyak',
+    'kYyakggggggggggggkYyak',
+    'kaaakggggggggggggkaaak',
+    '.kkkGGGGGGGGGGGGGGkkk.',
+    '...kkkkkkkkkkkkkkkk...',
+    '.........kBdk.........',
+    '.........kBdk.........',
+    '...k.....kBdk.....k...',
+    '..kYk....kBdk....kYk..',
+    '.kYYYk...kBdk...kYYYk.',
+    '..kYk....kBdk....kYk..',
+    '...k.....kBdk.....k...',
+    '.........kBdk.........',
+    '.........kBdk.........',
+    '.........kddk.........'
+  ],
+  p_weakpt: [
+    '................kYakkS',
+    '................kayakB',
+    '.................kayak',
+    '....kkkkk....kkkkkkaya',
+    '...kggggzk..kgggkwWkay',
+    '..kgGGGGGzkkgGGkwWWkka',
+    '.kgGGGGGqqqqqqkwWWkzkk',
+    '.kgGGGGqqGGGGkwWWkGzk.',
+    '.kgGGGGqGGGGkwWWkGGzk.',
+    '.kgGGGqqGGqkwWWkGGGzk.',
+    '.kzGGGqGGqqkWWkqGGGzk.',
+    '..kzGGqqGGqqkkqqGGzk..',
+    '...kgGGqGGGGGGqGGzk...',
+    '...kzGGqqGGGGqqGGzk...',
+    '....kzGGqqqqqqGGzk....',
+    '.....kzGGGGGGGGzk.....',
+    '......kzGGGGGGzk......',
+    '.......kzGGGGzk.......',
+    '........kzGGzk........',
+    '.........kzzk.........',
+    '..........kk..........',
+    '......................'
+  ],
+  p_shadow: [
+    '......................',
+    '......................',
+    '......kkkkkk..........',
+    '.....kpppppzk.........',
+    '....kpPPPPPPzk........',
+    '....kpPPPPPPzk........',
+    '...kpPPPPPPPPzk.......',
+    '..kpPPPPPPPPPPzk...kk.',
+    '..kpPPqqPPqqPPzk..kwWk',
+    '.kpPPPqqPPqqPPPzkkwWWk',
+    '.kpPPPPPPPPPPPPzkwWWk.',
+    '.kpPPPPPPPPPPPPzkwWk..',
+    '.kpPPPPPPPPPPPPkwWWk..',
+    '.kpPPPPPPPPPPPkwWWk...',
+    '.kpPPPPPPPPPPkwWWk....',
+    '.kpPPPPPPkkPkwWWk.....',
+    '.kpPPPPPkYakkwWkk.....',
+    '.kpPPPPPkayakWWkk.....',
+    '.kpPPPPPPkayakkzk.....',
+    '.kpPPPPPPkkayakzk.....',
+    '.kzzzzzzkSBkayakk.....',
+    '..kkkkkkSBdkkaak......'
+  ],
+  p_strail: [
+    '...................k..',
+    '..................kYk.',
+    '....k........kkk.kYYYk',
+    '...kYk.....kkwwgkkkYk.',
+    '..kYYYk...kwwWWWwgkk..',
+    '...kYkkkk.kwWWWWWgk...',
+    '....kkWWGkwWWWWWWWgk..',
+    '...kWWggkwWWWWWWWWWgk.',
+    '..kWgggkwWWWWWWWWWWWgk',
+    '..kWgggkwWWWWWWWWWWWgk',
+    'kkWggggkgWWWWWWWWWWWgk',
+    'WWggggggkggWWWWWWWggk.',
+    'gggggggggkkggWWWggkk..',
+    'gggggggggggkkgggkk....',
+    'gggggggggggggkkkk.....',
+    'gggggggggggggggGk.....',
+    'gggggggggggggggGkk....',
+    'GgggggggggggggGkkYk...',
+    'kGGGgggggggGGGkkYYYk..',
+    '.kkkGgggggGkkk..kYk...',
+    '....kGGGGGk......k....',
+    '.....kkkkk............'
+  ],
+  p_ricochet: [
+    '......................',
+    '..............kkkkk...',
+    '.............kYYYYak..',
+    '............kYyyyyyak.',
+    '.Y.........kYyyyOyyyak',
+    '..Y........kYyyyOyyyak',
+    '..Y........kYyyyOyyyak',
+    '...Y.......kYyyyOyyyak',
+    '....Y......kayyyOyyyak',
+    '....Y.......kayyyyyak.',
+    '.....Y.......kaaaaak..',
+    '......Y......Ykkkkk...',
+    '......Y.....Y.........',
+    '.......Y...Y..........',
+    '........Y.Y...........',
+    '........Y.Y...........',
+    '.........Y............',
+    '....kkkkkkkkkkk.......',
+    '...kWWWWWWWWWWGk......',
+    '...kWgggggggggGk......',
+    '...kGGGGGGGGGGGk......',
+    '....kkkkkkkkkkk.......'
+  ],
+  p_slip: [
+    '......................',
+    '......................',
+    '......kkkkk...........',
+    '....kkwwwwukk......kk.',
+    '...kwwccuuuuuk....kwWk',
+    '..kwcccukkkkk....kwWWk',
+    '.kwcccuk........kwWWk.',
+    'kwcccuk.........kwWk..',
+    'kwcccuk........kwWWk..',
+    'kwccuk........kwWWk...',
+    'kwccuk.......kwWWk....',
+    'kwccuk......kwWWk.....',
+    'kwccuk..kk.kwWWk......',
+    'kkkkkkkkYakkwWk.......',
+    'kuwwwwwkayakWWk.......',
+    '.kwccccckayakk.....k..',
+    '.kuccccukkayak....kYk.',
+    '..kuccckSBkayak..kYYYk',
+    '...kwckSBdkkaak...kYk.',
+    '...kuckddkk.kk.....k..',
+    '....kukkk.............',
+    '.....k................'
+  ],
+  p_arcane: [
+    '......................',
+    '...........kkkkk......',
+    '..........kwwwwuk.....',
+    '.........kwcccccuk....',
+    '........kwcccccccuk...',
+    '.......kwcccccccccuk..',
+    '......kwcccwwwwwcccuk.',
+    '......kwcccwwwwwcccuk.',
+    '......kwcccwwwwwcccuk.',
+    '......kwcccwwwwwcccuk.',
+    '......kucccwwwwwcccuk.',
+    '.......kucccccccckkk..',
+    '...k....kucccccckvPk..',
+    '..kUk....kucccckvppPk.',
+    '..kcUk....kuuukvppppPk',
+    '.kcuuUk....kkkvppppppP',
+    '.kcuuuUk....kPPPppppPP',
+    '.kcuuuuUk....kkkvppPkk',
+    '.kcuuuUUUk.....kvppPk.',
+    'kcUUUUkkk......kvppPk.',
+    'kUkkkk.........kvppPk.',
+    '.k.............kPPPPk.'
+  ],
+  p_runeblade: [
+    '......................',
+    '..........k...........',
+    '.........kYk..........',
+    '....k...kYYYk....kk...',
+    '...kYk...kYk....kcuk..',
+    '..kYYYk...k....kcuuk..',
+    '...kYk........kwuuk...',
+    '....k........kcuuk....',
+    '............kcuuk.....',
+    '...........kwuuk......',
+    '..........kcuuk.......',
+    '.........kcuuk........',
+    '........kwuuk.........',
+    '...kk..kcuuk..........',
+    '..kgzkkcuuk......k....',
+    '..kzGzkuuk......kYk...',
+    '...kzGzkk......kYYYk..',
+    '...kkzGzk.......kYk...',
+    '..kSBkzGzk.......k....',
+    '.kSBdkkzzk............',
+    '.kddk..kk.............',
+    '..kk..................'
+  ],
+  p_converge: [
+    '.kk.................kk',
+    'kwuk...............kwu',
+    'kucuk.............kwcu',
+    '.kucuk...........kwcuk',
+    '..kucuk.........kwcuk.',
+    '...kucuk.......kwcuk..',
+    '....kucukkkkkkkwcuk...',
+    '.....kukvvvvvPkcuk....',
+    '......kvppppppPkk.....',
+    '......kvppwwppPk......',
+    '......kvpwwwwpPk......',
+    '......kvpwwwwpPk......',
+    '......kvppwwppPk......',
+    '......kPppppppPk......',
+    '......kkPPPPPPkuk.....',
+    '.....kwckkkkkkucuk....',
+    '....kwcuk.....kucuk...',
+    '...kwcuk.......kucuk..',
+    '..kwcuk.........kucuk.',
+    '.kwcuk...........kucuk',
+    'kwcuk.............kucu',
+    'kuuk...............kuu'
+  ],
+  p_fester: [
+    '......................',
+    '......................',
+    '......kkkkkkkkk.......',
+    '.....kwwwwwwwwEk......',
+    '....kweeeeeeeeeEk.....',
+    '....kweeeeeeeeeEk.....',
+    '....kwevvvevvveEk.....',
+    '....kwevvvevvveEk.....',
+    '....kwevvvevvveEk.....',
+    '....kEeeeekeeeeEk.....',
+    '.....kEeeeeeeeEk......',
+    '......kweeeeeEk.......',
+    '......kwekekeEk.......',
+    '.....kkEEkEkEEk..k....',
+    '....kPkkkkkkkk..kPk...',
+    '....kPk....k....kPk...',
+    '...kvpPk..kPk..kvpPk..',
+    '..kvpppPkkvpPkkvpppPk.',
+    '..kPpppPkkvpPkkPpppPk.',
+    '...kPpPk.kvpPk.kPpPk..',
+    '....kPk..kPPPk..kPk...',
+    '.....k....kkk....k....'
+  ],
+  p_iceshard: [
+    '.........kuk....kDk...',
+    '.........kuk....kDk...',
+    '.........kuk...kqQDk..',
+    '.........kuk...kqQDk..',
+    '.........kwuk..kqQDk..',
+    '........kwwuk..kDDDk..',
+    '..k.....kwwuk...kkkk..',
+    '.kuk....kwwuk.....kuk.',
+    '.kuk....kwwuk.....kuk.',
+    '.kwuk...kwwuk....kwuk.',
+    '.kwuk...kwwcuk...kwuk.',
+    '.kwcuk..kwwcuk..kwcuk.',
+    '.kwcuk..kwwcuk..kwcuk.',
+    '.kwcuk..kwwcuk..kwcuk.',
+    '.kwccuk.kwwcuk.kwccuk.',
+    '.kwccukkwcwcuk.kwccuk.',
+    '.kwccukkwcwcuk.kwccuk.',
+    '.kwcccukwcwccukwcccuk.',
+    '.kwcccukwccccukwcccuk.',
+    '.kwccccukcccckwccccuk.',
+    '.kuuuuuukuuuukuuuuuuk.',
+    '..kkkkkkkkkkkkkkkkkk..'
+  ],
+  p_gale: [
+    '............kRkk......',
+    '.......kkkkkkqqRkkk...',
+    '.....kkqqqqqkqrrqqRkk.',
+    '....kqqrrRRRkqrrrrrqRk',
+    '...kqrrRRkkkkRrrrrrRk.',
+    '..kqrrRkkkDk.kqrrRRk..',
+    '..kqrRk..kqDkkqrRkk...',
+    '.kqrRk...kqDkkqRkkkk..',
+    '.kqrRk..kqQQDkRkkRqRk.',
+    '.kqRk...kqQQDkk..kqRk.',
+    '.kqRk..kqQQQQDk..kqRk.',
+    '.kqRk..kqQQQQDk..kqRk.',
+    '.kqRk..kqQQQQDk..kqRk.',
+    '.kRRRkkkqQQQQDk.kqrRk.',
+    '..kkkkqkDDQQDDk.kqrRk.',
+    '...kkqrRkkDDkk.kqrRk..',
+    '..kqqrrRk.kk.kkqrrRk..',
+    '.kqrrrrrRkkkkqqrrRk...',
+    'kRRrrrrrRkqqqrrRRk....',
+    '.kkRRRrrRkRRRRRkk.....',
+    '...kkkRRRkkkkkk.......',
+    '......kkRk............'
+  ],
+  p_crater: [
+    '........kkkkkk........',
+    '.......kyyyyyOk.......',
+    '.......kyooooOk.......',
+    '.......kyooooOk.......',
+    '.......kyooooOk.......',
+    '.......kyooooOk.......',
+    '.......kyooooOk.......',
+    '.....kkkyooooOkkk.....',
+    '....kOyyooooooyyOk....',
+    '.....kOooooooooOk.....',
+    '....kkkyooooooOkkk....',
+    '..kkeekOoooooOkeeBkk..',
+    '.keeSSSkOoooOkSSSSeBk.',
+    'keSSSSddkOoOkdddSSSSBk',
+    'keSSSddddkOkdddddSSSBk',
+    'keSSddddddkdddddddSSBk',
+    'keSSSddddddddddddSSSBk',
+    'kBSSSSddddddddddSSSSBk',
+    '.kBBSSSSSSSSSSSSSSBBk.',
+    '..kkBBBSSSSSSSSBBBkk..',
+    '....kkkBBBBBBBBkkk....',
+    '.......kkkkkkkk.......'
+  ],
+  p_dread: [
+    '......................',
+    '......................',
+    '......kkkkkkk.......Y.',
+    '.....kwwwwwwEk.....Y..',
+    '....kweeeeeeeEk...Y...',
+    '...kweeeeeeeeeEk......',
+    '..kweekeeeeekeeEk.....',
+    '.kweekkkeeekkkeeEk....',
+    '.kwekkkkkekkkkkeEk....',
+    '.kweekkkeeekkkeeEk....',
+    '.kweeekeeeeekeeeEkYYYY',
+    '.kweeeeeeeeeeeeeEk....',
+    '.kweeeeekkkeeeeeEk....',
+    '.kweeeekkkkkeeeeEk....',
+    '.kEeeeekkkkkeeeeEk....',
+    '..kEeeekkkkkeeeEk.....',
+    '...kEeekkkkkeeEk..Y...',
+    '....kEekkkkkeEk....Y..',
+    '.....kEEkkkEEk......Y.',
+    '......kkkkkkk.........',
+    '......................',
+    '......................'
+  ],
+  p_bfrenzy: [
+    '......................',
+    '.......k..............',
+    '......kDk..........kk.',
+    '.....kqQDk........kqrk',
+    '.....kqQDk.......kqrrk',
+    '....kqQQQDk......kqrk.',
+    '....kqQQQDk.....kqrrk.',
+    '...kqQQQQQDk...kqrrk..',
+    '...kqQQQQQDk...kqrk...',
+    '..kqQQQQQQQDk.kqrrk...',
+    '..kqQQQQQQQDkkqrrk....',
+    '.kqQQjQQQQQQkqrrk.....',
+    '.kqQjjjQQQQQkqrk......',
+    '.kqQQjQQkkQkqrrk......',
+    '.kDQQQQkgzkqrrk.......',
+    '..kqQQQkzGzkrk........',
+    '..kDQQQQkzGzkk........',
+    '...kDDQQkkzGzk........',
+    '....kkDkSBkzGzk.......',
+    '......kSBdkkzzk.......',
+    '......kddk..kk........',
+    '.......kk.............'
+  ],
+  p_plague: [
+    '......................',
+    '........kkk....kkk....',
+    '.......kllmk..kllmk...',
+    '......klLLLmkklLLLmk..',
+    '......klLLLmklLLLLLmk.',
+    '......kmLLLmklLLLLLmk.',
+    '.......kmmmkkmLLLLLmk.',
+    '........kkk.kkmLLLmk..',
+    '............kwkmmmk...',
+    '...........kweEkkk....',
+    '..........kweEk.......',
+    '.........kweEk..kkk...',
+    '........kweEk..kllmk..',
+    '.......kweEkk.klLLLmk.',
+    '......kweEkkmkklLLLmk.',
+    '.....kweEk.kmkkmLLLmk.',
+    '..kkkweEk.klLmkkmmmk..',
+    '.kwwweEk.klLLLmkkkk...',
+    '.kweeEk..kmLLLmk......',
+    '.kEEEk....kmLmk.......',
+    '..kkk......kmk........',
+    '............k.........'
+  ],
+  p_jagged: [
+    '...kEk...kEk...kEk....',
+    '...kEk...kEk...kEk....',
+    '..kweEk.kweEk.kweEk...',
+    '..kweEk.kweEk.kweEk...',
+    '..kweEk.kweEk.kweEk...',
+    '..kkkkkkkkkkkkkkkkk...',
+    '.kwwwwwwwwwwwwwwwwEk..',
+    '.kweeeeeeeSeeeeeeeEk..',
+    '.kweeeeeeeSeeeeeeeEk..',
+    '.kEeeeeeeeSeeeeeeeEk..',
+    '..kwekkkkkSkkkkkeEk...',
+    '..kweeeeeeSeeeeeeEk...',
+    '..kweeeeeeSeeeeeeEk...',
+    '..kwekkkkkSkkkkkeEk...',
+    '..kweeeeeeSeeeeeeEk...',
+    '..kEeeeeeeSeeeeeeEk...',
+    '...kwkkkkkSkkkkkEk....',
+    '...kweeeeeSeeeeeEk....',
+    '...kweeeeeSeeeeeEk....',
+    '...kEEEEEEEEEEEEEk....',
+    '....kkkkkkkkkkkkk.....',
+    '......................'
+  ],
+  p_harvest: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '..kkkkkkkkk.....kk....',
+    '.kwwwwwwwwEk...klmk...',
+    'kweeeeeeeeeEk.klLLmk..',
+    'kweeeeeeeeeEkklLLLLmk.',
+    'kweLLLeLLLeEklLLLLLLmk',
+    'kweLLLeLLLekmmmLLLLmmm',
+    'kweLLLeLLLeEkkklLLmkkk',
+    'kEeeeekeeeeEk.klLLmk..',
+    '.kEeeeeeeeEk..klLLmk..',
+    '..kweeeeeEk...klLLmk..',
+    '..kwekekeEk...kmmmmk..',
+    '..kEEkEkEEk....kkkk...',
+    '...kkkkkkk............',
+    '......................',
+    '......................',
+    '......................'
+  ],
+  p_knell: [
+    '.........kkkk.........',
+    '........kYYYak........',
+    '........kYyyak........',
+    '.......kkaaaakk.......',
+    '......kYYkkkkYak......',
+    '......kYyyyyyyak......',
+    '.....kYyyyyyyyyak.....',
+    '.....kYwyyyyyyyak.....',
+    '.....kYwyyyyyyyak.....',
+    '.....kYwyyyyyyyak.....',
+    '....kYywyyyyyyyyak....',
+    '....kYwyyyyyyyyyak....',
+    '....kYwyyyyyyyyyak....',
+    '....kYwyyyyyyyyyak....',
+    '...kOOOOOOOOOOOOOOk...',
+    '..kkYyyyyyyyyyyyyakk..',
+    '.kYYyyyyyykkyyyyyyYak.',
+    'kaaaaaaaakOOkaaaaaaaak',
+    '.kkkkkkkkOOOOkkkkkkkk.',
+    '........kOOOOk........',
+    '........kOOOOk........',
+    '.........kOOk.........'
+  ],
+  p_menagerie: [
+    '......................',
+    '....k...k.............',
+    '...kBk.kBk............',
+    '..keSBkeSBk...........',
+    '.kkeSBkeSBkk..........',
+    'kBkBSBkBSBkBk.........',
+    'eSBkBkkkBkeSBk........',
+    'eSBkkkBkkkeSBk........',
+    'BSBkeeSeekBSkk..k.....',
+    'kBkeSSSSSBkkBk.kBk....',
+    '.keSSSSSSSkeSBkeSBk...',
+    '.kBSSSSSSkkeSBkeSBkk..',
+    '..keSSSSkBkBSBkBSBkBk.',
+    '..kBBBSkeSBkBkkkBkeSBk',
+    '...kkkBkeSBkkkBkkkeSBk',
+    '......kkBSBkeeSeekBSBk',
+    '........kBkeSSSSSBkBk.',
+    '.........keSSSSSSSBk..',
+    '.........kBSSSSSSSBk..',
+    '..........keSSSSSBk...',
+    '..........kBBBSBBBk...',
+    '...........kkkBkkk....'
+  ],
+  p_throat: [
+    '......................',
+    '.kkkkkkkkkkkkkkkkkkkk.',
+    'kqqqqqqqqqqqqqqqqqqqRk',
+    'kRrrrrrrrrrrrrrrrrrrRk',
+    '.kqrrrrrrrrrrrrrrrrRk.',
+    '.kqrrrrrrrrrrrrrrrrRk.',
+    '.kRkkkkkrrrrrrkkkkkRk.',
+    '..kwwwwEkrrrrkwwwwEk..',
+    '..kEeeeEkRRRRkEeeeEk..',
+    '...kweEkkkkkkkkweEk...',
+    '...kEeEkEk..kEkEeEk...',
+    '....kEkkEk..kEkkEk....',
+    '....kEkweEkkweEkEk....',
+    '...kkkkweEkkweEkkkk...',
+    '..kqqkweeekweeeEkqRk..',
+    '..kqrkEEEEkEEEEEkrRk..',
+    '.kqrrrkkkkkkkkkkrrrRk.',
+    '.kqrrrrrrrrrrrrrrrrRk.',
+    'kqrrrrrrrrrrrrrrrrrrRk',
+    'kRRRRRRRRRRRRRRRRRRRRk',
+    '.kkkkkkkkkkkkkkkkkkkk.',
+    '......................'
+  ],
+  p_trapper: [
+    '...kkkkkkk............',
+    '..kWWWWWWGk...........',
+    '.kWggGwGggGk..........',
+    'kWggGkkkGggGk.........',
+    'kWgGk...kGgGk.........',
+    'kWGk.....kWGk.........',
+    'kWwk.....kwGk.........',
+    'kWGk.....kWGk.........',
+    'kWgGk...kWgkkkkkkk....',
+    'kGggGkkkWgkWWWWWWGk...',
+    '.kGggWwWgkWggGwGggGk..',
+    '..kGGGGGkWggGkkkGggGk.',
+    '...kkkkkkWgGk...kGgGk.',
+    '........kWGk.....kWGk.',
+    '........kWwk.....kwGk.',
+    '........kWGk.....kWGk.',
+    '........kWgGk...kWgGk.',
+    '........kGggGkkkWggGk.',
+    '.........kGggWwWggGk..',
+    '..........kGGGGGGGk...',
+    '...........kkkkkkk....',
+    '......................'
+  ],
+  p_trophy: [
+    'kEk................kEk',
+    'kEEkk............kkEk.',
+    '.kwwEk..........kwwEk.',
+    '.kEeeEkk......kkweEk..',
+    '..kweewEk....kwweeEk..',
+    '..kEeeeEEk..kEeeeEk...',
+    '...kwEEkk....kEEeEk...',
+    '...kEkkqRk..kqkkEk....',
+    '...kkqrrrRkkqrrrkRk...',
+    '...kqrrrrrqqrrrrrRk...',
+    '..kqrrrrrrwwrrrrrrRk..',
+    '..kRrrrrrrwwrrrrrrRk..',
+    '...kqrrrwwwwwwrrrRk...',
+    '...kRrrrwwwwwwrrrRk...',
+    '....kRrrrrwwrrrrRk....',
+    '.....kRrrrwwrrrRk.....',
+    '......kRrrwwrrRk......',
+    '.......kRrrrrRk.......',
+    '........kRrrRk........',
+    '.........kRRk.........',
+    '..........kk..........',
+    '......................'
+  ],
+  p_flank: [
+    '......................',
+    '......................',
+    '...................kk.',
+    '..................kwWk',
+    '.................kwWWk',
+    '.................kwWk.',
+    '................kwWWk.',
+    '....k...k......kwWWk..',
+    '...kBk.kBk....kwWWk...',
+    '..keSBkeSBk...kwWk....',
+    '.kkeSBkeSBkk.kwWWk....',
+    'kBkBSBkBSkkBkwWWk.....',
+    'eSBkBkkkkYakwWWk......',
+    'eSBkkkBkkayakWk.......',
+    'BSBkeeSeekayakk.......',
+    'kBkeSSSSSkkayak.......',
+    '.keSSSSSkSBkayak......',
+    '.kBSSSSkSBdkkaak......',
+    '..keSSSkddk..kk.......',
+    '..kBBBSBkkk...........',
+    '...kkkBkkk............',
+    '......k...............'
   ]
 };
 
 // ==== js/data/relics.js ====
 // Relics. Normal relics come in three tiers: common (small, stack up to `max` copies), rare (build-shaping,
 // up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
-// Cursed relics sit outside the tiers: one copy each, sold by the peddler.
+// Cursed relics sit outside the tiers: one copy each, sold by the peddler. `cls`: only these heroes find it.
+// `off`: no longer in the game (11.2); a run that already carries one keeps it.
 const RELICS = [
   {
     id: 'whet',
     n: 'Whetted edge',
     ic: 'sword',
     d: '+1 attack per copy.',
+    off: 1,
     tier: 'c',
     max: 5,
     start: 1
@@ -12545,6 +13420,7 @@ const RELICS = [
     n: 'Troll heart',
     ic: 'heart',
     d: '+10 max health per copy.',
+    off: 1,
     tier: 'c',
     max: 5,
     start: 1
@@ -12554,6 +13430,7 @@ const RELICS = [
     n: 'Tower shield',
     ic: 'shield',
     d: '+1 defense per copy.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -12573,6 +13450,7 @@ const RELICS = [
     ic: 'clover',
     d: '+1 luck per copy.',
     x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -12592,6 +13470,7 @@ const RELICS = [
     n: "Cat's eye",
     ic: 'eye',
     d: '+1 lantern radius per copy. With 3, see the stairs on arrival.',
+    off: 1,
     tier: 'c',
     max: 3,
     start: 1
@@ -12601,6 +13480,7 @@ const RELICS = [
     n: "Wanderer's cloak",
     ic: 'cloak',
     d: '+6% dodge chance per copy while you are above half health.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -12610,6 +13490,7 @@ const RELICS = [
     n: 'Owl feather',
     ic: 'owlf',
     d: '+25% damage per copy to foes that have not noticed you.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -12618,7 +13499,7 @@ const RELICS = [
     id: 'hunter',
     n: "Hunter's mark",
     ic: 'amulet',
-    d: '+20% damage per copy against elites and bosses.',
+    d: '+25% damage per copy against elites and bosses.',
     tier: 'c',
     max: 4,
     start: 1
@@ -12629,14 +13510,14 @@ const RELICS = [
     ic: 'spikes',
     d: 'Melee attackers take half your defense in damage, per copy.',
     tier: 'c',
-    max: 3,
+    max: 2,
     start: 1
   },
   {
     id: 'shard',
     n: 'Frost shard',
     ic: 'shard',
-    d: '8% chance per copy that a melee hit freezes the foe.',
+    d: '15% chance per copy that a melee hit freezes the foe.',
     x: 'Frozen for 1 turn.',
     tier: 'c',
     max: 4,
@@ -12657,7 +13538,7 @@ const RELICS = [
     ic: 'tooth',
     d: 'Every pile of gold you pick up heals you 1 per copy.',
     tier: 'c',
-    max: 3,
+    max: 2,
     start: 1
   },
   {
@@ -12665,6 +13546,7 @@ const RELICS = [
     n: 'Golden idol',
     ic: 'idol',
     d: '+25% gold per copy, and merchants charge 5% less per copy.',
+    off: 1,
     tier: 'c',
     max: 4,
     start: 1
@@ -12684,7 +13566,7 @@ const RELICS = [
     id: 'piggy',
     n: 'Piggy bank',
     ic: 'piggy',
-    d: 'Each new floor, gain 5% of your gold per copy as interest.',
+    d: 'Each new floor, gain 10% of your gold per copy as interest.',
     x: 'Up to 100 gold per copy.',
     tier: 'c',
     max: 3,
@@ -12696,7 +13578,7 @@ const RELICS = [
     ic: 'gem2',
     d: 'Criticals heal you 2 per copy.',
     tier: 'c',
-    max: 3
+    max: 2
   },
   {
     id: 'chalice',
@@ -12718,7 +13600,8 @@ const RELICS = [
     id: 'scrollc',
     n: 'Scroll case',
     ic: 'tome2',
-    d: 'An extra belt item every other floor; every floor with 2 copies.',
+    d: '30% chance per copy that a belt item you use is not used up.',
+    x: 'Healing flasks do not count.',
     tier: 'c',
     max: 2
   },
@@ -12727,6 +13610,7 @@ const RELICS = [
     n: 'Second heart',
     ic: 'heart2',
     d: 'Heal 12% of your health per copy on every new floor.',
+    off: 1,
     tier: 'c',
     max: 3
   },
@@ -12743,7 +13627,7 @@ const RELICS = [
     id: 'irons',
     n: 'Cruel irons',
     ic: 'irons',
-    d: '+10% damage per copy against stunned or frozen foes.',
+    d: '+15% damage per copy against stunned or frozen foes.',
     tier: 'c',
     max: 3,
     start: 1
@@ -12752,7 +13636,7 @@ const RELICS = [
     id: 'duel',
     n: "Duelist's glove",
     ic: 'glove',
-    d: '+10% damage per copy while only one foe is next to you.',
+    d: '+15% damage per copy while only one foe is next to you.',
     tier: 'c',
     max: 3,
     start: 1
@@ -12799,6 +13683,7 @@ const RELICS = [
     n: 'Fleet boots',
     ic: 'boots',
     d: 'Foes never lunge after you.',
+    off: 1,
     tier: 'c',
     max: 1,
     start: 1
@@ -12807,8 +13692,9 @@ const RELICS = [
     id: 'mapr',
     n: "Cartographer's map",
     ic: 'scrollM',
-    d: 'Every floor starts fully mapped.',
-    tier: 'c',
+    d: 'You see every floor whole, and can walk through cracked walls.',
+    x: 'Rooms, items, stairs, traps and hidden rooms.',
+    tier: 'l',
     max: 1
   },
   {
@@ -12823,7 +13709,7 @@ const RELICS = [
     id: 'twin',
     n: 'Twin daggers',
     ic: 'sword',
-    d: '20% chance per copy to strike twice.',
+    d: '25% chance per copy to strike twice.',
     tier: 'r',
     max: 2
   },
@@ -12831,7 +13717,7 @@ const RELICS = [
     id: 'storm',
     n: 'Storm charm',
     ic: 'ring2',
-    d: 'Every 7th hit calls lightning on all foes in sight (4th with 2).',
+    d: 'Every 6th hit calls lightning on all foes in sight (3rd with 2).',
     tier: 'r',
     max: 2
   },
@@ -12882,7 +13768,7 @@ const RELICS = [
     id: 'bloodlust',
     n: 'Bloodlust totem',
     ic: 'idol2',
-    d: '+1 attack per kill on this floor, up to +4 per copy.',
+    d: '+1 attack per kill on this floor, up to +5 per copy.',
     tier: 'r',
     max: 2
   },
@@ -12915,7 +13801,7 @@ const RELICS = [
     id: 'kit',
     n: "Alchemist's kit",
     ic: 'vial',
-    d: 'Flasks heal +20% per copy; 2 copies add a flask every floor.',
+    d: 'Flasks heal +25% per copy; 2 copies add a flask every floor.',
     tier: 'r',
     max: 2,
     start: 1
@@ -12924,7 +13810,7 @@ const RELICS = [
     id: 'ward',
     n: 'Ward stone',
     ic: 'gem',
-    d: 'Immune to poison and burning.',
+    d: 'Immune to poison and burning; flame vents hurt you half as much.',
     tier: 'r',
     max: 1
   },
@@ -12949,7 +13835,7 @@ const RELICS = [
     id: 'vengeance',
     n: 'Vengeance idol',
     ic: 'idol3',
-    d: 'After a hit costs you 15% health or more, your next hit deals +50% per copy.',
+    d: 'If you lose 15% health or more in a single hit, your next hit deals +50% per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -12958,7 +13844,7 @@ const RELICS = [
     id: 'miser',
     n: "Miser's ring",
     ic: 'ring4',
-    d: '+1 attack per 100 gold you carry, up to +3 per copy.',
+    d: '+1 attack per 100 gold you carry, up to +5 per copy.',
     tier: 'r',
     max: 2,
     start: 1
@@ -13021,7 +13907,7 @@ const RELICS = [
     n: "Executioner's coin",
     ic: 'coin2',
     d: 'Foes at 25% health or less die to any hit of yours.',
-    x: "Bosses take double damage instead. Stacks with the Knight's Execute: it kills foes left under 55% (65% with Headsman).",
+    x: 'Bosses take double damage instead.',
     tier: 'l',
     max: 1,
     start: 1
@@ -13030,7 +13916,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +2 defense and +30 max health; you cannot burn.',
+    d: '+5 attack, +2 defense and +30 max health; burning, vents and lava never hurt you.',
     tier: 'l',
     max: 1,
     start: 1
@@ -13058,8 +13944,8 @@ const RELICS = [
     id: 'blackcat',
     n: 'Black cat',
     ic: 'blackcat',
-    d: 'Cursed. +10% dodge chance; -4 luck, which never lowers your dodge.',
-    x: 'Bad luck: worse anvil odds, bets and relic rarity, and -1% critical chance per point.',
+    d: 'Cursed. Bad luck for everyone: +20% dodge chance, but 15% of your hits miss.',
+    x: 'Melee, abilities, spells and knives can miss. Burning, poison and allies never do.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13078,8 +13964,7 @@ const RELICS = [
     id: 'hunger',
     n: 'Hungering stone',
     ic: 'gem2',
-    d: 'Cursed. Kills heal 10% and add +1 attack this floor; -1 health every 4 turns.',
-    x: 'Up to +6 attack.',
+    d: 'Cursed. Kills heal 10%; -1 health every 4 turns.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13098,7 +13983,7 @@ const RELICS = [
     id: 'wildfire',
     n: 'Wild ember',
     ic: 'vial3',
-    d: 'Cursed. Your hits set foes on fire; each hit singes you for 1.',
+    d: 'Cursed. Your hits set foes on fire; each hit hurts you for 1, whatever protects you.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13107,7 +13992,7 @@ const RELICS = [
     id: 'leech',
     n: 'Leech crown',
     ic: 'crown2',
-    d: "Cursed. Each flask you find gives +3 max health instead; you can't drink or buy flasks.",
+    d: "Cursed. Each flask you find gives +5 max health instead; you can't drink or buy flasks.",
     x: 'Flasks you already carry are turned into max health too. It never heals you.',
     cursed: 1,
     tier: 'x',
@@ -13117,7 +14002,7 @@ const RELICS = [
     id: 'die',
     n: 'Loaded die',
     ic: 'ring3',
-    d: 'Cursed. +25% crit chance; hits that are not critical deal 20% less.',
+    d: 'Cursed. +25% crit chance; hits that are not critical deal 35% less.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13137,7 +14022,7 @@ const RELICS = [
     n: 'Horde banner',
     ic: 'hbanner',
     d: 'Cursed. Elites drop relics 3x as often; every foe hunts you from the start.',
-    x: 'They always know where you are, unless you are unseen. Bosses and stone guards stay put.',
+    x: 'They always know where you are, unless you are unseen.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13146,7 +14031,7 @@ const RELICS = [
     id: 'glass',
     n: 'Glass blade',
     ic: 'blade2',
-    d: 'Cursed. +60% damage; 25% less max health.',
+    d: 'Cursed. Your first hit on each foe deals 60% more damage; 25% less max health.',
     x: 'Every later max health gain is 25% smaller.',
     cursed: 1,
     tier: 'x',
@@ -13166,7 +14051,7 @@ const RELICS = [
     n: 'Thorn crown',
     ic: 'crown2',
     d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
-    x: 'Counts the blow before your defense. Abilities keep their full damage.',
+    x: 'Counts the blow before your defense.',
     cursed: 1,
     tier: 'x',
     max: 1
@@ -13213,7 +14098,7 @@ const RELICS = [
     id: 'gskin',
     n: 'Golden skin',
     ic: 'coin2',
-    d: 'Cursed. Hits cost 5 gold per damage, not health; with no gold you take 50% more.',
+    d: 'Cursed. Hits cost 10 gold per damage, not health; with no gold you take 50% more.',
     x: 'Without gold left, hits cost 50% more health. Poison, burning, lava and thorns always cost health.',
     cursed: 1,
     tier: 'x',
@@ -13232,7 +14117,7 @@ const RELICS = [
     id: 'fblood',
     n: 'First blood',
     ic: 'fang',
-    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 40% less.',
+    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 50% less.',
     x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
     cursed: 1,
     tier: 'x',
@@ -13252,7 +14137,7 @@ const RELICS = [
     id: 'magpie',
     n: 'Magpie skull',
     ic: 'feather',
-    d: "Cursed. Take two of a boss's three relics; none from merchants or altars.",
+    d: "Cursed. Take all three of a boss's relics; none from merchants or altars.",
     x: 'The hooded peddler still trades with you, and the altar of fortune still works.',
     cursed: 1,
     tier: 'x',
@@ -13262,7 +14147,7 @@ const RELICS = [
     id: 'wind',
     n: 'Second wind',
     ic: 'heart2',
-    d: 'Once per run, at a quarter of your health, heal 25%.',
+    d: 'Once per floor, at a quarter of your health, heal 25%.',
     tier: 'r',
     max: 1
   },
@@ -13271,6 +14156,8 @@ const RELICS = [
     n: 'Kinship charm',
     ic: 'amulet2',
     d: 'Your companions and thralls have 30% more health.',
+    x: 'Only the Beast tamer and the Necromancer can find it.',
+    cls: ['tamer', 'necro'],
     tier: 'r',
     max: 1
   }
@@ -13324,7 +14211,7 @@ const BOONS = [];
 // p: a counted goal { k: tally key, n: target, cls: only as this hero, life: counts across runs };
 // progress is checked in one place (tallySet in world/run-end.js) and the best value is kept in META.prog.
 const FEATS = [
-  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.', u: 'relic:heart2' },
+  { id: 'first', n: 'Into the dark', d: 'Reach the Fungal Caverns.' },
   { id: 'warden', n: 'Grave robber', d: 'Defeat the Bone Warden.', u: 'relic:smokev' },
   { id: 'spore', n: 'Weed killer', d: 'Defeat the Mother Spore.', u: 'relic:ward' },
   { id: 'tyrant', n: 'Forge breaker', d: 'Defeat the Forge Tyrant.', u: 'relic:censer' },
@@ -13916,17 +14803,19 @@ const loseMhp = n => {
 };
 // Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank.
 const potCap = () => 5 + ((P && P.perks.slots) | 0);
+// Damage from flame vents: none with the Dragon heart, half with the Ward stone.
+const ventMul = () => (hasR('dragon') ? 0 : hasR('ward') ? 0.5 : 1);
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit'))
+    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.25 * relN('kit'))
   );
-// Cursed relics (9.9). Leech crown: a flask is +3 max health, no healing. Returns false without the crown.
+// Cursed relics (9.9). Leech crown: a flask is +5 max health, no healing. Returns false without the crown.
 const leechFlask = n => {
   if (!hasR('leech')) return false;
   let g = 0;
-  for (let i = 0; i < n; i++) g += gainMhp(3);
+  for (let i = 0; i < n; i++) g += gainMhp(5);
   if (g) {
     addFloat(P.x, P.y, `+${g} max health`, '#c08cff');
     log(`The leech crown drinks the flask${n > 1 ? 's' : ''}: +${g} max health.`, 'good');
@@ -13977,22 +14866,21 @@ function atkP() {
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
   if (hasR('dragon')) a += 5;
-  if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
+  if (hasR('miser')) a += Math.min(5 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
-  if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
   const df = defP();
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
   if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
-  if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
+  if (hasR('bloodlust')) a += Math.min(5 * relN('bloodlust'), RUN.floorKills || 0);
   if (hasR('famine')) a += fastAtk();
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
     const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
     if (hasR('banner')) a += adj * relN('banner');
-    if (P.perks.brawler && adj >= 2) a += 2;
+    if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }
   return a;
 }
@@ -14022,12 +14910,12 @@ const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
   (wkOn(m) ? 1 + (m.wkB || 0.2) : 1) *
-  (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
+  (P && P.perks.wbast && m && m.stun > 0 ? 1.5 : 1) *
+  (P && P.perks.bfrenzy && P.blust > 0 ? 1.25 : 1) *
   wrathM() *
-  (hasR('glass') ? 1.6 : 1) *
   (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
-  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
-  (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
+  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.25 * relN('hunter') : 1) *
+  (hasR('irons') && m && m.stun > 0 ? 1 + 0.15 * relN('irons') : 1) *
   ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
   (P && P.reborn > (RUN ? RUN.turn : 0) ? 2 : 1) *
   (P &&
@@ -14035,12 +14923,14 @@ const dmgMul = m =>
   m &&
   RUN &&
   (RUN.allies || []).some(a => a.pet && !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y))
-    ? 1.25
+    ? P.perks.flank
+      ? 1.5
+      : 1.25
     : 1);
 // Duelist's glove (one foe next to you) and Berserk mask (two or more).
 const adjMul = () => {
   const n = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue' && !m.subdued).length;
-  return (n === 1 ? 1 + 0.1 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
+  return (n === 1 ? 1 + 0.15 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
 };
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
@@ -14056,9 +14946,9 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
+      (TUNE('luckDodge') ?? 0.01) * luckN() +
       0.05 * relN('lucky') +
-      0.1 * relN('blackcat') +
+      0.2 * relN('blackcat') +
       (hasR('bell') ? 0.2 : 0) +
       (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
@@ -14114,7 +15004,8 @@ const abilCd = a => {
     (P.perks.focus || 0) -
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
     (P.perks.ghost && a === 'step' ? 2 : 0) -
-    (P.perks.feral && a === 'sic' ? 1 : 0);
+    (P.perks.feral && a === 'sic' ? 1 : 0) -
+    (P.perks.trophy && a === 'sac' && P.ess ? 2 : 0);
   if (hasR('hourglass')) c = Math.ceil(c / 2);
   return Math.max(2, c);
 };
@@ -14141,24 +15032,21 @@ const relicPool = t =>
   RELICS.filter(
     r =>
       !r.cursed &&
+      !r.off &&
+      (!r.cls || (P && r.cls.indexOf(P.cls) >= 0)) &&
       (!t || r.tier === t) &&
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-// 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
-// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance
-// and, since 9.2, +1% dodge chance.
+// 9.0: the Rabbit's foot adds luck too. Each point is also +1% critical chance and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
-const luckCat = () => (TUNE('luckCat') ?? 4) * relN('blackcat');
 const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit') - luckCat();
+  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit');
 const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
 const luckN = () => luckOf(luckRel());
-// The luck that counts for dodge: the Black cat gives dodge, so the luck it takes doesn't count here (9.9).
-const luckDodgeN = () => luckOf(luckRel() + luckCat());
 // The fortune altar only counts luck it gave you toward its cap.
 const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
@@ -14192,7 +15080,7 @@ const offerRelics = (n, ex, o) => {
   }
   return out;
 };
-const BLOOD_NO = ['troll', 'glass', 'chalice', 'sandals', 'dragon'];
+const BLOOD_NO = ['glass', 'chalice', 'sandals', 'dragon'];
 const mkAltar = () => {
   const kind = R() < 0.5 ? 'blood' : 'gold';
   return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0] };
@@ -18545,7 +19433,7 @@ function genFloor(f) {
     if (relN('kit') >= 2) pots++;
     for (let i = pots; i > 0; i--) put({ k: 'potion' });
     for (
-      let i = ri(0, 1) + (f % 2 ? 0 : 1) + (relN('scrollc') >= 2 || (hasR('scrollc') && f % 2 === 0) ? 1 : 0);
+      let i = ri(0, 1) + (f % 2 ? 0 : 1);
       i > 0;
       i--
     ) {
@@ -19590,7 +20478,7 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealMap();
+  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
@@ -19724,7 +20612,8 @@ const petN = a => (BEAST[a.kind] ? BEAST[a.kind].n : 'companion');
 function petStats(kind, a) {
   const B = BEAST[kind] || BEAST.wolf,
     m =
-      (P.perks.alpha ? 1.4 : 1) *
+      (P.perks.alpha ? 1.3 : 1) *
+      (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
     w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
@@ -19876,6 +20765,7 @@ function makePet(kind, x, y, o) {
     weak: (o && o.weak) || 0,
     gear: (o && o.gear) || null
   };
+  if (P.perks.packgear && !a.gear) a.gearN = 2;
   if (P.sub === 'soul') {
     if (P.perks.kindred) {
       RUN.kinPend = 1;
@@ -19914,17 +20804,26 @@ function petsGrow() {
     a.hp = Math.min(a.mhp, a.hp + Math.max(0, g));
   }
 }
-function rollGear() {
+// The pieces of your kit a companion can carry (Pack gear).
+function gearList() {
   const o = [];
   if (P.weapon > 0) o.push({ k: 'blade', v: Math.max(1, Math.ceil(P.weapon / 2)), n: 'part of your weapon' });
   if (P.armor > 0) o.push({ k: 'hide', v: Math.max(1, Math.ceil(P.armor / 2)), n: 'scraps of your armour' });
   if (hasR('ember')) o.push({ k: 'ember', n: 'burning bites' });
   if (hasR('fang')) o.push({ k: 'fang', n: 'bites that heal it' });
   if (P.perks.venom) o.push({ k: 'venom', n: 'poisoned bites' });
-  if (hasR('whet')) o.push({ k: 'blade', v: 1, n: 'whetted claws' });
   o.push({ k: 'collar', n: 'a sturdy collar' });
-  return shuffle(o).slice(0, 2);
+  return o;
 }
+const gearTxt = q =>
+  ({
+    blade: `+${q.v} attack.`,
+    hide: `+${q.v} defense.`,
+    ember: 'Its bites set foes burning.',
+    fang: 'Each bite heals it 2.',
+    venom: 'Its bites poison foes.',
+    collar: '15% more health.'
+  })[q.k];
 const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
@@ -19990,7 +20889,8 @@ const TAMEABLE = {
   boar: 1,
   frostfang: 1
 };
-const tameTh = m => Math.max(P.perks.whisper ? 0.6 : 0.4, m && m.fed ? 0.6 : 0);
+// Beast whisperer: a sleeping beast can be tamed at any health.
+const tameTh = m => (P.perks.whisper && m && asleep(m) ? 1 : m && m.fed ? 0.6 : 0.4);
 const canTame = m =>
   m &&
   !m.dead &&
@@ -20491,7 +21391,7 @@ function enterFloor(f) {
   healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
-      g = Math.min(100 * n, Math.round(P.gold * 0.05 * n));
+      g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
     P.gold += g;
     log(`Your piggy bank pays ${g} gold of interest.`, 'gold');
   }
@@ -21724,6 +22624,8 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
+  // Grave rot: the bites of the undead poison.
+  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -22234,17 +23136,14 @@ function hurtP(d, src, kind) {
     d = h;
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
-  if (kind !== 'dot' && P.brT === RUN.turn && monPhase && d > 0 && msOk(src)) {
-    const bl = Math.min(d, Math.max(1, Math.round(d * (P.perks.ironwill ? 0.9 : 0.75))));
+  if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 1 && msOk(src)) {
+    // It never takes a blow below 1 damage (11.2).
+    const bl = Math.min(d - 1, Math.round(d * 0.75));
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
     addBurst(P.x, P.y, '#ffd166', 6);
     addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
-    if (d <= 0) {
-      snd('block');
-      return;
-    }
   }
   // Bone armour takes the hit first; what it cannot hold goes through.
   if (P.mail && kind !== 'dot' && d > 0) {
@@ -22262,12 +23161,12 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
-  // Golden skin: gold takes the hit, 5 a point. What it cannot pay for hurts 50% more.
+  // Golden skin: gold takes the hit, 10 a point (5 before 11.2). What it cannot pay for hurts 50% more.
   if (hasR('gskin') && kind !== 'dot' && d > 0 && RUN.mode !== 'tutorial') {
-    const pay = Math.min(d, Math.floor(P.gold / 5));
+    const pay = Math.min(d, Math.floor(P.gold / 10));
     if (pay) {
-      P.gold -= pay * 5;
-      addFloat(P.x, P.y - 0.4, `-${pay * 5} gold`, '#f5d04a');
+      P.gold -= pay * 10;
+      addFloat(P.x, P.y - 0.4, `-${pay * 10} gold`, '#f5d04a');
       addBurst(P.x, P.y, '#f5d04a', 8);
       snd('gold', null, null, { pitch: 0.75 });
     }
@@ -22294,8 +23193,8 @@ function hurtP(d, src, kind) {
     if (from) kick(P.x - from.x, P.y - from.y, heavy ? 5 : 3);
     hitStop(heavy ? 95 : 50);
   }
-  if (hasR('wind') && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
-    P.windUsed = 1;
+  if (hasR('wind') && P.windF !== RUN.floor && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
+    P.windF = RUN.floor;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
     log('Second wind! You catch your breath.', 'good');
@@ -22390,8 +23289,9 @@ function stunMon(m, n, kind) {
   return true;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
+const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
 function riposte(m) {
-  const b = Math.round(P.guard) + 5 * relN('gauntlet');
+  const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
   RUN.ripN = (RUN.ripN | 0) + 1;
   RUN.ripD = (RUN.ripD | 0) + b;
@@ -22405,6 +23305,7 @@ function riposte(m) {
   ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
   addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
   log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  if (P.perks.judge && m.hp > b) stunMon(m, 1);
   if (hasR('breaker'))
     for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
       damageMon(o, b, false, 'blast');
@@ -22449,12 +23350,22 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  // Black cat: your own hits can miss too.
+  if (MARKK[kind] && d > 0 && hasR('blackcat') && R() < 0.15) {
+    m.awake = 1;
+    addFloat(m.x, m.y, 'miss', '#c9bcc4');
+    return;
+  }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
   if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
-  if (MARKK[kind] && d > 0 && hasR('fblood')) {
-    if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
-    d = Math.max(1, Math.round(d * (m.bled ? 0.6 : 2.5)));
+  // First blood and Glass blade: your first hit on each foe.
+  if (MARKK[kind] && d > 0) {
+    if (hasR('glass') && !m.bled) d = Math.round(d * 1.6);
+    if (hasR('fblood')) {
+      if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
+      d = Math.max(1, Math.round(d * (m.bled ? 0.5 : 2.5)));
+    }
     m.bled = 1;
   }
   m._lk = kind;
@@ -22599,6 +23510,13 @@ function explode(m, spores) {
       'bad'
     );
 }
+// Bloodrage: the kill was an ability's, or came within 2 turns of using one.
+const rageFed = m => m._lk === 'ability' || (P.abT != null && RUN.turn - P.abT <= 2);
+// The nearest foe a mark can jump to when m falls.
+const nextFoe = (m, r) =>
+  RUN.mons
+    .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= r)
+    .sort((a, b) => man(a, m) - man(b, m))[0];
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
@@ -22722,9 +23640,7 @@ function killMon(m) {
           P.gold += gg;
           addFloat(m.x, m.y, `+${gg} gold`, '#f5d04a');
         }
-        const nx = RUN.mons
-          .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= (pr ? 6 : 4))
-          .sort((a, b) => man(a, m) - man(b, m))[0];
+        const nx = nextFoe(m, pr ? 6 : 4);
         if (nx) {
           nx.mark = RUN.turn + 4;
           nx.markB = 1;
@@ -22760,6 +23676,17 @@ function killMon(m) {
     }
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
+  // Death knell: the mark goes on to the nearest foe in sight.
+  if (P.perks.knell && m.dmark >= RUN.turn) {
+    const nx = nextFoe(m, 6);
+    if (nx && vis[I(nx.x, nx.y)]) {
+      nx.dmark = RUN.turn + 6;
+      for (const o of RUN.mons) o.foc = 0;
+      nx.foc = 1;
+      zapFx(m.x, m.y, nx.x, nx.y, 'rgba(168,224,112,.6)', 180);
+      addFloat(nx.x, nx.y, 'doomed', '#a8e070');
+    }
+  }
   if (!B.boss && tiles[I(m.x, m.y)] === 1) {
     dropCorpse({
       x: m.x,
@@ -22787,7 +23714,7 @@ function killMon(m) {
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
-  if (sumK && P.perks.bloodrage) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
+  if (sumK && P.perks.bloodrage && rageFed(m)) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
@@ -22891,13 +23818,13 @@ function afterHit(m, d) {
   if (!m.dead) {
     if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1, 'ice'))
+    if (hasR('shard') && R() < 0.15 * relN('shard') && stunMon(m, 1, 'ice'))
       addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
   if (hasR('storm') && RUN.active) {
     RUN.hitN = (RUN.hitN || 0) + 1;
-    if (RUN.hitN % (relN('storm') >= 2 ? 4 : 7) === 0) {
+    if (RUN.hitN % (relN('storm') >= 2 ? 3 : 6) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
         log('Lightning answers your strike!', 'good');
@@ -22919,20 +23846,23 @@ function attackMon(m, dx, dy) {
   artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
-  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
+  // Counterstep: the hit after a dodge is a sure critical.
+  const back = (P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP())) || P.slip > 0,
+    shade = P.smoke > 0 ? P.perks.shadow | 0 : 0;
   if (P.smoke) P.smoke = 0;
+  P.slip = 0;
   const unaware = !m.awake,
     // Opportunist (8.8): sleeping foes count too.
     dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
   if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
-  const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
+  const hits = hasR('twin') && R() < 0.25 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
     // Rogue (9.2): the first melee hit on a poisoned foe always crits, once per poisoning.
     const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
     if (ven) m.psn = 1;
-    const crit = back || ven || R() < critP();
+    const crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -22945,10 +23875,11 @@ function attackMon(m, dx, dy) {
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
+    if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
-    if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
+    if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.65));
     let oiled = false;
     if (P.oil > 0) {
       d += 3;
@@ -23011,6 +23942,7 @@ function liftFloat(x, y, up) {
   if (f && f.x === x && f.y0 === y) f.y -= up;
 }
 function dodgeFloat() {
+  if (P.perks.slip) P.slip = 1;
   addFloat(P.x, P.y, 'dodge', '#c9bcc4');
   liftFloat(P.x, P.y, 0.6);
 }
@@ -23040,6 +23972,7 @@ function hitP(m) {
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
+  const mail = !!P.mail;
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;
   if (B.thief && P.gold > 0 && !m.flee) {
@@ -23062,6 +23995,7 @@ function hitP(m) {
   if (P.perks.thorns) back += P.perks.thorns;
   if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += raw * 2;
+  if (P.perks.jagged && mail) back += Math.round(spP() / 2);
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
     log('Counter!', 'good');
@@ -24826,9 +25760,10 @@ function endTurn() {
           if (!P.poison) log('Spores fill your lungs.', 'bad');
           P.poison = Math.max(P.poison, hit.poison);
         }
-        const hd = Math.max(1, hit.d - Math.floor(defP() / 2));
+        const vent = hit.src === 'a flame vent' ? ventMul() : 1,
+          hd = vent && Math.max(1, Math.round((hit.d - Math.floor(defP() / 2)) * vent));
         if (msOk(hit.src)) addGuard(hit.d - hd);
-        hurtP(hd, hit.src);
+        if (vent) hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
         log('You slip clear of the blast.', 'info');
@@ -24866,7 +25801,7 @@ function endTurn() {
             }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
             if (w.fb && !o.dead) {
-              o.burn = Math.max(o.burn || 0, P.perks.pyromania ? 6 : 3);
+              o.burn = Math.max(o.burn || 0, 3 + (P.perks.pyromania | 0));
               o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
             }
           }
@@ -24998,6 +25933,14 @@ function endTurn() {
   if (P.acid > 0) {
     P.acid--;
     if (!P.acid) log('The acid on your weapon dries up.', 'info');
+  }
+  // Festering: a cursed foe loses health each turn.
+  if (P.perks.fester)
+    for (const m of RUN.mons.slice())
+      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+  if (!RUN.active) {
+    renderUI();
+    return;
   }
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
@@ -25222,6 +26165,10 @@ function resumePending() {
     openKin();
     if (modal) return;
   }
+  if (P.perks.packgear) {
+    openGear();
+    if (modal) return;
+  }
   if (RUN.relicOpts && RUN.relicOpts.length) {
     openRelicChoice();
     if (modal) return;
@@ -25285,7 +26232,7 @@ function act(dx, dy) {
     interact(o, dx, dy);
     return true;
   }
-  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor)) {
+  if (inb(nx, ny) && tiles[I(nx, ny)] === 5 && (essB('troll') || RUN.mapF === RUN.floor || hasR('mapr'))) {
     bump(P, dx, dy);
     openSecret(nx, ny);
     shake(6);
@@ -25320,9 +26267,10 @@ function act(dx, dy) {
   const tr = trapAt(nx, ny);
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
-    log('The lava sears you!', 'bad');
+    if (!hasR('dragon')) log('The lava sears you!', 'bad');
     if (!fireproof()) P.burn = Math.max(P.burn, 2);
-    hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
+    if (!hasR('dragon'))
+      hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 10 && !essB('frostfang')) {
     let k = 0;
@@ -25581,7 +26529,7 @@ function gainRelic(id, quiet) {
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
-    if (id === 'mapr') revealMap();
+    if (id === 'mapr') revealAll();
     if (id === 'cat' && relN('cat') >= 3)
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
@@ -26172,7 +27120,7 @@ function useAbility(slot) {
   const vt = targets(id);
   if (!vt.length && id === 'tame') {
     say(
-      `Tame needs an adjacent beast under ${P.perks.whisper ? 60 : 40}% health, or your companion's remains.`
+      `Tame needs an adjacent beast under 40% health${P.perks.whisper ? ' or asleep' : ''}, or your companion's remains.`
     );
     return;
   }
@@ -26217,6 +27165,7 @@ let freeCast = false,
 function finishCast(slot, id) {
   const A = ABIL[id];
   RUN.did |= 2;
+  P.abT = RUN.turn;
   tutEv('abil');
   artAnim(id, castArt);
   castGlyph(castAt);
@@ -26503,7 +27452,14 @@ function essCast(k, t, g) {
   }
   return false;
 }
-function spinHit() {
+// Blood gale: rage for every foe the axe hits.
+function spinRage(n) {
+  if (!P.perks.gale || !n || P.rage >= rageCap()) return;
+  P.rage = Math.min(rageCap(), (P.rage | 0) + n);
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
+}
+function spinHit(first) {
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
   spinFx(P.x, P.y, '#e9dcc0');
   snd('whirl', null, null, { now: 1 });
@@ -26527,11 +27483,10 @@ function spinHit() {
   if (adj.length) shake(5);
   for (const m of adj) {
     damageMon(m, Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * grim()) - m.def), false, 'ability');
-    if (!m.dead && P.perks.unend && m.spun !== P.spinId) {
-      m.spun = P.spinId;
-      stunMon(m, 1);
-    }
+    // Unending: only the first of the five turns stuns.
+    if (!m.dead && P.perks.unend && first) stunMon(m, 1);
   }
+  spinRage(adj.length);
   // One Whirlwind spin counts its kills over all its turns.
   P.spinK = (P.spinKid === P.spinId ? P.spinK | 0 : 0) + adj.filter(m => m.dead).length;
   P.spinKid = P.spinId;
@@ -26946,9 +27901,11 @@ function cast(id, t) {
   castSnd = 0;
   castArt = null;
   castAt = { t: now(), x: P.x, y: P.y };
-  const g = grim();
+  const g = grim(),
+    arc = 1 + 0.2 * (P.perks.arcane | 0);
   if (id === 'bash') {
     const sb = P.sub,
+      slam = P.perks.slam ? defP() : 0,
       adj = RUN.mons.filter(m => !m.dead && (sb === 'warden' ? cheb(m, P) : man(m, P)) === 1);
     if (!adj.length) {
       log('No foe is close enough to bash.', 'info');
@@ -26973,7 +27930,7 @@ function cast(id, t) {
       // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
       const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
-        damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5) * dmgMul(m) * g) - m.def), false, 'ability');
+        damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
           addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a', 1.3);
           addBurst(m.x, m.y, '#e5414f', 16);
@@ -27008,7 +27965,7 @@ function cast(id, t) {
       }
     } else
       adj.forEach(m => {
-        damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(m) * g) - m.def), false, 'ability');
+        damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
     // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
@@ -27037,7 +27994,7 @@ function cast(id, t) {
     P.spin = (P.perks.unend ? 5 : 3) - 1;
     P.spinFrom = RUN.turn + 1;
     log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good');
-    spinHit();
+    spinHit(1);
     return true;
   }
   if (id === 'whirl') {
@@ -27091,6 +28048,7 @@ function cast(id, t) {
     adj.forEach(m => {
       damageMon(m, Math.max(1, Math.round(roll(atkP() * wm) * dmgMul(m) * g) - m.def), false, 'ability');
     });
+    spinRage(adj.length);
     tallySet('whirl', adj.filter(m => m.dead).length);
     if (P.sub === 'deathsdoor' && P.perks.lastb && adj.length >= 3) healP(Math.round(P.mhp * 0.1));
     return true;
@@ -27134,6 +28092,11 @@ function cast(id, t) {
       hitStop(100);
       ring(hit.x, hit.y, '#c9ccd6', 1.2, { w: 0.16 });
       kick(dx, dy, 5);
+      // Trample: everyone beside the foe you strike is hit as well.
+      if (P.perks.trample)
+        for (const o of RUN.mons.slice())
+          if (o !== hit && !o.dead && o.st !== 'statue' && cheb(o, hit) <= 1)
+            damageMon(o, Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(o) * g) - o.def), false, 'ability');
       damageMon(
         hit,
         Math.max(1, Math.round(roll(atkP() * 1.5) * dmgMul(hit) * g) - hit.def),
@@ -27161,6 +28124,11 @@ function cast(id, t) {
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
     ringIn(P.x, P.y, '#71e3d6', 0.9);
     lookAt(t);
+    // Smoke trail: whoever stood next to you chokes in it.
+    if (P.perks.strail) {
+      smokePuff();
+      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunMon(m, 1);
+    }
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -27208,7 +28176,15 @@ function cast(id, t) {
           m.y = by;
         }
       }
-      damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8) + 2) * dmgMul(m) * g)), false, 'spell');
+      const bolt = () => damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
+      bolt();
+      // Convergence: a lone foe takes a second bolt.
+      if (P.perks.converge && tg.length === 1 && !m.dead) {
+        FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + 90, dur: fly, c: '#9fc4ff', big: 1 });
+        fxCur += 90;
+        end = fxCur;
+        bolt();
+      }
       if (P.perks.wildfire && !m.dead) {
         m.burn = Math.max(m.burn || 0, 2);
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
@@ -27228,9 +28204,9 @@ function cast(id, t) {
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
-    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85) + 2) * dmgMul(m) * g)), false, 'spell');
+    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
-      P.sbl = 3;
+      P.sbl = P.perks.runeblade ? 5 : 3;
       addFloat(P.x, P.y - 0.4, 'charged', '#9fc4ff');
       addBurst(P.x, P.y, '#9fc4ff', 10);
     }
@@ -27326,6 +28302,12 @@ function cast(id, t) {
         m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
+    // Ice shards: the ice cuts everyone it reaches.
+    if (P.perks.iceshard)
+      for (const m of RUN.mons.slice())
+        if (!m.dead && m.st !== 'statue' && (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)))
+          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.5 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
+    if (!RUN.active) return true;
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
@@ -27338,7 +28320,7 @@ function cast(id, t) {
   // Brace (9.2, id 'stance'): covers the foes' next turn; hurtP stores what it blocks in P.brp and
   // damageMon spends it on your next hit. Bracing again starts from zero.
   if (id === 'stance') {
-    P.brT = RUN.turn + 1;
+    P.brT = RUN.turn + (P.perks.holdfast ? 2 : 1);
     P.brp = 0;
     addBurst(P.x, P.y, '#c9bcc4', 14);
     bump(P, 0, 1);
@@ -27440,6 +28422,16 @@ function cast(id, t) {
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
     damageMon(m, d, false, 'ability');
+    // Ricochet: on to a second foe for half the damage.
+    if (P.perks.ricochet) {
+      const o = nextFoe(m, 3);
+      if (o && vis[I(o.x, o.y)]) {
+        FX.proj.push({ x0: mx, y0: my, x1: o.x, y1: o.y, t: fxT(), dur: 120, c: '#f5d04a', big: 1 });
+        beat(120);
+        addBurst(o.x, o.y, '#f5d04a', 8);
+        damageMon(o, Math.max(1, Math.round(d / 2)), false, 'ability');
+      }
+    }
     const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
@@ -27469,8 +28461,9 @@ function cast(id, t) {
   }
   if (id === 'snare') {
     RUN.snares = RUN.snares || [];
-    if (RUN.snares.length) log('Your old snare comes loose.', 'info');
-    RUN.snares = [{ x: t.x, y: t.y, t: RUN.turn + SNARE_T }];
+    const max = P.perks.trapper ? 2 : 1;
+    if (RUN.snares.length >= max) log('Your old snare comes loose.', 'info');
+    RUN.snares = RUN.snares.concat({ x: t.x, y: t.y, t: RUN.turn + SNARE_T }).slice(-max);
     addBurst(t.x, t.y, '#c9bcc4', 6);
     ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
     log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
@@ -27508,6 +28501,8 @@ function cast(id, t) {
     ring(P.x, P.y, '#b8a894', 2.6, { gnd: 1, dur: 560 });
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
+    // Dreadful roar: the ones next to you freeze in fear.
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 1);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -27562,6 +28557,7 @@ function cast(id, t) {
     a.dead = 1;
     shake(8);
     FX.flash = { t: fxT(), c: '#a8e070' };
+    const k0 = RUN.kills;
     ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
     ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
     ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
@@ -27592,6 +28588,10 @@ function cast(id, t) {
     fxFrom = null;
     RUN.allies = RUN.allies.filter(q => !q.dead);
     log('Your thrall bursts apart in a spray of bone.', 'good');
+    if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 charge', '#a8e070');
+    }
     return true;
   }
   if (id === 'bonearm') {
@@ -27700,7 +28700,7 @@ function cast(id, t) {
     });
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
-    const dmg = Math.max(2, Math.round(roll(spP() * (P.perks.pyromania ? 1.25 : 1)) * g));
+    const dmg = Math.max(2, Math.round(roll(spP() * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
     let n = 0,
       fid = 0;
     for (let dy = -2; dy <= 2; dy++)
@@ -27751,7 +28751,12 @@ function cast(id, t) {
     ring(m.x, m.y, '#ff6b4a', 1.1, { w: 0.14 });
     log(`You leap onto ${nm(m)}!`, 'good');
     damageMon(m, Math.max(1, Math.round(roll(atkP() * lm) * dmgMul(m) * g) - m.def), false, 'ability');
-    if (!m.dead) stunMon(m, P.perks.skyfall ? 2 : 1);
+    if (!m.dead) stunMon(m, 1);
+    // Crater: the landing shakes everyone else around you.
+    if (P.perks.crater)
+      for (const o of RUN.mons.slice())
+        if (o !== m && !o.dead && o.st !== 'statue' && cheb(o, P) <= 1)
+          damageMon(o, Math.max(1, Math.round(roll(atkP() * lm * 0.5) * dmgMul(o) * g) - o.def), false, 'ability');
     if (lm > 2.2) addFloat(P.x, P.y, 'fury', '#ff6b4a');
     return true;
   }
@@ -27846,7 +28851,7 @@ function cast(id, t) {
       fxFrom = a;
       beat(FXC.lunge);
       allyTgt.set(a, m);
-      biteHit(a, m, 1.5);
+      biteHit(a, m, P.perks.throat ? 2 : 1.5);
       n++;
     }
     fxFrom = null;
@@ -27910,7 +28915,7 @@ function cast(id, t) {
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
       const a = makePet(pc.kind, pc.x, pc.y, {
         weak: (pc.weak || 0) + 1,
-        gear: pc.gear || (P.perks.packgear ? rollGear() : null)
+        gear: pc.gear
       });
       a.hp = Math.ceil(a.mhp * 0.5);
       RUN.allies.push(a);
@@ -27940,7 +28945,7 @@ function cast(id, t) {
       m.dead = 1;
       RUN.mons = RUN.mons.filter(q => q !== m);
       RUN.bossAlive = 0;
-      const a = makePet('cerbpup', m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
+      const a = makePet('cerbpup', m.x, m.y, null);
       RUN.allies.push(a);
       addBurst(m.x, m.y, '#ffd166', 40);
       shake(12);
@@ -27963,18 +28968,19 @@ function cast(id, t) {
     RUN.petDown = [];
     m.dead = 1;
     RUN.mons = RUN.mons.filter(q => q !== m);
-    const a = makePet(m.t, m.x, m.y, { gear: P.perks.packgear ? rollGear() : null });
+    const a = makePet(m.t, m.x, m.y, null);
     RUN.allies.push(a);
     addBurst(m.x, m.y, '#7ee06a', 16);
     ringIn(m.x, m.y, '#7ee06a', 1.4, { w: 0.12, dur: 340 });
     ring(m.x, m.y, '#7ee06a', 1.2, { gnd: 1, dur: 500, delay: 200 });
     motes(m.x, m.y, '#b8f0a0', 12);
     log(
-      `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}${a.gear ? ` It carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`,
+      `The ${petN(a)} bows its head. It is yours now. ${BEAST[a.kind].tr}`,
       'good'
     );
     if (m.t === 'puffcap') feat('bigfriend');
     RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
+    if (P.perks.menagerie) petsGrow();
     tallySet('tame', RUN.tamed.length);
     return true;
   }
@@ -28075,7 +29081,7 @@ function usePack(k) {
       `Frost bursts out of the vial. ${t.length} foe${t.length > 1 ? 's freeze' : ' freezes'} solid.`,
       'good'
     );
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28085,7 +29091,7 @@ function usePack(k) {
     P.bark = 6;
     addBurst(P.x, P.y, '#8fbf5a', 12);
     log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28095,7 +29101,7 @@ function usePack(k) {
     P.oil = 6;
     addBurst(P.x, P.y, '#ff9f5a', 10);
     log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28106,7 +29112,7 @@ function usePack(k) {
     shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
     log('You sound the war horn: 40% more damage for 6 turns.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28122,7 +29128,7 @@ function usePack(k) {
     addBurst(P.x, P.y, '#71e3d6', 14);
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
     log('The ether clears your head. Your abilities are ready.', 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28145,7 +29151,7 @@ function usePack(k) {
     }
     addBurst(P.x, P.y, '#b3bac6', 10);
     log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
-    RUN.pack[k]--;
+    spend(k);
     packSnd(k);
     beltClean();
     endTurn();
@@ -28253,10 +29259,17 @@ function usePack(k) {
     );
   }
   if (k === 'flame' || k === 'blink' || k === 'map') tallyAdd('scroll');
-  RUN.pack[k]--;
+  spend(k);
   packSnd(k);
   beltClean();
   endTurn();
+}
+// A belt item is used up, unless the Scroll case saves it.
+function spend(k) {
+  if (k !== 'potion' && hasR('scrollc') && R() < 0.3 * relN('scrollc')) {
+    addFloat(P.x, P.y - 0.4, 'kept', '#ffd166');
+    log(`Your scroll case keeps the ${PK[k].n.toLowerCase()}: it is not used up.`, 'good');
+  } else RUN.pack[k]--;
 }
 function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
@@ -28326,7 +29339,7 @@ function useAimedItem(k, t) {
     damageMon(m, d, kc, 'knife');
     if (!m.dead) afterHit(m, d);
   }
-  RUN.pack[k]--;
+  spend(k);
   beltClean();
   endTurn();
   return true;
@@ -28337,6 +29350,18 @@ function revealFloor() {
   for (const t of RUN.traps) t.seen = 1;
   for (let i = 0; i < tiles.length; i++) if (tiles[i] === 5 || tiles[i] === 2) seen[i] = 1;
   return tiles.filter(v => v === 5).length;
+}
+// The Cartographer's map (11.2): the insides of hidden rooms too.
+function revealAll() {
+  revealFloor();
+  for (let i = 0; i < tiles.length; i++)
+    if (tiles[i])
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = (i % MW) + dx,
+            y = Math.floor(i / MW) + dy;
+          if (inb(x, y)) seen[I(x, y)] = 1;
+        }
 }
 // The merchant's floor map (8.8). It also shows how a hidden room's cracked wall can be pushed in by
 // hand on this floor (RUN.mapF); the card says no more than "A map of this floor."
@@ -28936,28 +29961,22 @@ function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
   if (!ids.length) {
     RUN.relicOpts = null;
-    RUN.took = 0;
     return;
   }
   openModal(
     'relic',
-    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') && ids.length > 1 ? (RUN.took ? 'The magpie skull wants one more. Choose your second relic.' : 'The magpie skull lets you take two. Choose the first.') : RUN.took ? 'The magpie skull takes this one too.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
+    `<h2>${RUN.turn === 0 && RUN.floor === 1 ? 'Choose your heirloom' : 'A relic for the victor'}</h2><p class="mute">${hasR('magpie') ? 'The magpie skull takes them all.' : 'Choose one to carry for the rest of the run.'} Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids.map((id, i) => relicCard(id, i, 'data-relic')).join('')}</div>`
   );
 }
 function pickRelic(i) {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id)),
     id = ids[i];
   if (!id) return;
-  // Magpie skull: a second pick from what is left.
-  const rest = hasR('magpie') && !RUN.took ? ids.filter((q, k) => k !== i) : [];
-  RUN.relicOpts = rest.length ? rest : null;
-  RUN.took = rest.length ? 1 : 0;
+  RUN.relicOpts = null;
   gainRelic(id);
+  // Magpie skull: the others come along.
+  if (hasR('magpie')) for (const q of ids) if (q !== id && canGain(q)) gainRelic(q);
   saveRun();
-  if (rest.length) {
-    openRelicChoice();
-    if (RUN.relicOpts) return renderUI();
-  }
   closeModal();
 }
 // The Hollow King is dead: free one caged hero for good. META is saved at once.
@@ -29098,6 +30117,39 @@ function pickKin(i) {
     if (!a.dead) addFloat(a.x, a.y, 'kindred', '#ffd166');
     log(`Your ${petN(a)} takes on your power: ${SBTN[q.t].split(':')[0].toLowerCase()}.`, 'good');
   }
+  saveRun();
+  closeModal();
+}
+// Pack gear: you choose two pieces of your kit for each beast you tame or revive, one at a time.
+const gearPet = () => pets().find(a => a.gearN > 0);
+function openGear() {
+  const a = gearPet();
+  if (!a) return;
+  const left = gearList().filter(q => !(a.gear || []).some(o => o.k === q.k));
+  if (left.length <= a.gearN) {
+    a.gear = (a.gear || []).concat(left);
+    a.gearN = 0;
+    petRestat(a);
+    return openGear();
+  }
+  RUN.gearOpts = left;
+  openModal(
+    'gear',
+    `<h2>Pack gear</h2><p class="mute">Choose the ${a.gearN > 1 ? 'first' : 'second'} of two pieces for your ${petN(a)}. Keys 1 to ${left.length} pick too.</p><div class="choices">${left
+      .map((q, i) => `<button type="button" class="choice" data-gear="${i}"><span class="k">${i + 1}</span><span class="t">${cap(q.n)}</span><span>${gearTxt(q)}</span></button>`)
+      .join('')}</div>`
+  );
+}
+function pickGear(i) {
+  const a = gearPet(),
+    q = RUN.gearOpts && RUN.gearOpts[i];
+  if (!a || !q) return;
+  snd('select', null, null, { now: 1 });
+  a.gear = (a.gear || []).concat(q);
+  a.gearN--;
+  RUN.gearOpts = null;
+  petRestat(a);
+  log(`Your ${petN(a)} gets ${q.n}.`, 'good');
   saveRun();
   closeModal();
 }
@@ -29525,7 +30577,16 @@ const NOTES = [
       '<b>Sacrifice</b>: a trophy gives +3 max health instead of +4, still with +1 attack. <b>Blood bond</b> makes that +6 max health and no longer doubles the attack.',
       '<b>Soulbond</b>: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. <b>Maul</b> gives 15% more attack instead of 30%, and the first bite of <b>Pounce</b> deals 1.5x damage instead of double. <b>Swift</b> gives 10 speed instead of 25.',
       '<b>Soul tether</b>: companions and undead deal 30% more instead of 60%.',
-      '<b>Dragon heart</b>: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.'
+      '<b>Dragon heart</b>: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.',
+      '<b>27 new perks</b>: every ability now has at least two that improve it, every path has its own, and every hero has more that fit any build. You should no longer run out of big perks before the end of a run.',
+      '<b>Knight</b>: Shield slam, Trample, Hold fast, Judgement. <b>Rogue</b>: Weak point, Shadow strike, Smoke trail, Ricochet, Counterstep. <b>Mage</b>: Arcane force, Runed blade, Convergence, Festering curse, Ice shards.',
+      '<b>Berserker</b>: Blood gale, Crater, Dreadful roar, Blood frenzy. <b>Necromancer</b>: Grave rot, Jagged mail, Grave harvest, Death knell. <b>Beast tamer</b>: Menagerie, Go for the throat, Trapper, Wild heart, Hunting pair.',
+      '<b>Stronger perks</b>: Brawler and Pyromania have two ranks, Bastion gives 50% more damage, and <b>Beast whisperer</b> tames sleeping beasts at any health. With <b>Pack gear</b> you pick what your companion gets.',
+      '<b>Weaker perks</b>: Iron will no longer blocks more than Brace, Skyfall no longer stuns longer, Alpha gives 30%, Bloodrage heals only for 2 turns after an ability, Unending stuns only with its first spin. Venom blades needs Toxic vial, and Virulence is gone. Brace always lets at least 1 damage through.',
+      '<b>Ten relics are gone</b>: Whetted edge, Troll heart, Tower shield, Four-leaf clover, Cat\'s eye, Wanderer\'s cloak, Owl feather, Golden idol, Second heart and Fleet boots. The small upgrades already give most of that. A run that has them keeps them.',
+      '<b>Stronger relics</b>: Hunter\'s mark, Frost shard, Piggy bank, Cruel irons, Duelist\'s glove, Storm charm, Bloodlust totem, Miser\'s ring, Twin daggers, Alchemist\'s kit and Ward stone. <b>Second wind</b> works once per floor, and <b>Dragon heart</b> also protects from vents and lava. Spiked pauldrons, Gold tooth and Blood gem stack to 2.',
+      '<b>Cartographer\'s map</b> is legendary: it shows everything on every floor, and you can walk through cracked walls. <b>Scroll case</b> now often keeps the belt item you use. The <b>Kinship charm</b> only appears for heroes with companions.',
+      '<b>Cursed relics</b>: Black cat (you dodge more, but your hits can miss) and Magpie skull (take all three of a boss\'s relics) work differently. Leech crown gives more, Golden skin costs twice the gold, Glass blade only strengthens your first hit on each foe, and Hungering stone, Loaded die and First blood are harsher.'
     ]
   },
   {
@@ -30659,10 +31720,10 @@ function gemImg(k, lit) {
 }
 // The pages behind the top buttons; the first one, Heroes, is in ui/start.js.
 function relicsHTML() {
-  const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
-    nrm = RELICS.filter(r => !r.cursed).length;
+  const open = RELICS.filter(r => !r.cursed && !r.off && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
+    nrm = RELICS.filter(r => !r.cursed && !r.off).length;
   const tierList = t =>
-    RELICS.filter(r => r.tier === t)
+    RELICS.filter(r => r.tier === t && !r.off)
       .map(r => {
         const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
           f = featFor('relic:' + r.id);
@@ -30779,6 +31840,7 @@ card.addEventListener('click', e => {
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
   else if ('kin' in ds) pickKin(+ds.kin);
+  else if ('gear' in ds) pickGear(+ds.gear);
   else if ('sub' in ds) pickSub(+ds.sub);
   else if ('relic' in ds) pickRelic(+ds.relic);
   else if ('free' in ds) pickFree(+ds.free);
@@ -30895,6 +31957,8 @@ function heroFx() {
   if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'You hit every foe around you each turn.', 'gold');
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
+  if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
+  if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');
   if (P.bbite) add('bat', '', 'Blood bite', 'Your next melee hit heals half its damage.', 'gold');
   if (P.acid > 0) add('slime', P.acid, 'Acid touch', 'Each hit you land strips 1 armour.', 'gold');
@@ -30945,7 +32009,7 @@ function heroStats() {
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
   st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical${hasR('blackcat') ? '' : ' and dodge'} per point.`]);
+  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical and dodge per point.`]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
@@ -30956,16 +32020,19 @@ function relicTile(id) {
   // Relics with a state of their own show it on their picture.
   const wait = id === 'aegis' && !P.aegis ? P.aegisT || 1 : 0,
     off = wait || (id === 'phoenix' && P.phoenixUsed),
+    spent = id === 'wind' && P.windF === RUN.floor,
     dark = id === 'candle' && !candleLeft(),
     cnt = id === 'candle' && !dark ? candleLeft() : id === 'famine' ? '+' + fastAtk() : '',
-    note = dark
+    note = spent
+      ? ' Used on this floor.'
+      : dark
       ? ' It is out until the next floor.'
       : id === 'candle'
         ? ` ${cnt} turns of light left.`
         : id === 'famine'
           ? ` Now ${cnt}.`
           : '';
-  return `<span class="hr t-${r.tier}${off || dark ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
+  return `<span class="hr t-${r.tier}${off || dark || spent ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
 // Every perk by name, the big ones first, then the Beast tamer's trophies. Hovering says what they do.
 function perkList() {
@@ -31022,10 +32089,10 @@ function renderPanel() {
         'ab:s_def',
         g,
         gc,
-        g >= gc ? `Riposte +${g + 5 * relN('gauntlet')}` : `${g} / ${gc}`,
+        g >= gc ? `Riposte +${ripPow()}` : `${g} / ${gc}`,
         'Riposte',
         g >= gc
-          ? `Ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
+          ? `Ready: your next hit deals +${ripPow()} damage. A full meter never drains.`
           : `Half the damage you block or dodge fills it. When full, your next hit adds it as bonus damage. After ${guardIdle()} turns with no fight it drains 1 a turn.`,
         g >= gc ? 'full' : ''
       ) +
@@ -36460,6 +37527,9 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'kin' && /^[1-5]$/.test(key)) {
       e.preventDefault();
       pickKin(+key - 1);
+    } else if (modal === 'gear' && /^[1-7]$/.test(key)) {
+      e.preventDefault();
+      pickGear(+key - 1);
     } else if (modal === 'relic' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickRelic(+key - 1);
@@ -36790,7 +37860,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '2d2056c6ec';
+const BUILDID = '2c2a2190ba';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -36874,6 +37944,7 @@ closeModal = rpAction('closeModal', closeModal);
 pickRelic = rpAction('pickRelic', pickRelic);
 pickFree = rpAction('pickFree', pickFree);
 pickKin = rpAction('pickKin', pickKin);
+pickGear = rpAction('pickGear', pickGear);
 pickPerk = rpAction('pickPerk', pickPerk);
 rerollPerks = rpAction('rerollPerks', rerollPerks);
 pickSub = rpAction('pickSub', pickSub);

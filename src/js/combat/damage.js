@@ -160,17 +160,14 @@ function hurtP(d, src, kind) {
     d = h;
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
-  if (kind !== 'dot' && P.brT === RUN.turn && monPhase && d > 0 && msOk(src)) {
-    const bl = Math.min(d, Math.max(1, Math.round(d * (P.perks.ironwill ? 0.9 : 0.75))));
+  if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 1 && msOk(src)) {
+    // It never takes a blow below 1 damage (11.2).
+    const bl = Math.min(d - 1, Math.round(d * 0.75));
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
     addBurst(P.x, P.y, '#ffd166', 6);
     addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
-    if (d <= 0) {
-      snd('block');
-      return;
-    }
   }
   // Bone armour takes the hit first; what it cannot hold goes through.
   if (P.mail && kind !== 'dot' && d > 0) {
@@ -188,12 +185,12 @@ function hurtP(d, src, kind) {
     }
   }
   if (RUN.mode === 'tutorial' && P.hp - d < 1) d = Math.max(0, P.hp - 1);
-  // Golden skin: gold takes the hit, 5 a point. What it cannot pay for hurts 50% more.
+  // Golden skin: gold takes the hit, 10 a point (5 before 11.2). What it cannot pay for hurts 50% more.
   if (hasR('gskin') && kind !== 'dot' && d > 0 && RUN.mode !== 'tutorial') {
-    const pay = Math.min(d, Math.floor(P.gold / 5));
+    const pay = Math.min(d, Math.floor(P.gold / 10));
     if (pay) {
-      P.gold -= pay * 5;
-      addFloat(P.x, P.y - 0.4, `-${pay * 5} gold`, '#f5d04a');
+      P.gold -= pay * 10;
+      addFloat(P.x, P.y - 0.4, `-${pay * 10} gold`, '#f5d04a');
       addBurst(P.x, P.y, '#f5d04a', 8);
       snd('gold', null, null, { pitch: 0.75 });
     }
@@ -220,8 +217,8 @@ function hurtP(d, src, kind) {
     if (from) kick(P.x - from.x, P.y - from.y, heavy ? 5 : 3);
     hitStop(heavy ? 95 : 50);
   }
-  if (hasR('wind') && !P.windUsed && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
-    P.windUsed = 1;
+  if (hasR('wind') && P.windF !== RUN.floor && P.hp > 0 && P.hp <= P.mhp / 4 && hp0 > P.mhp / 4) {
+    P.windF = RUN.floor;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
     log('Second wind! You catch your breath.', 'good');
@@ -316,8 +313,9 @@ function stunMon(m, n, kind) {
   return true;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
+const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
 function riposte(m) {
-  const b = Math.round(P.guard) + 5 * relN('gauntlet');
+  const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
   RUN.ripN = (RUN.ripN | 0) + 1;
   RUN.ripD = (RUN.ripD | 0) + b;
@@ -331,6 +329,7 @@ function riposte(m) {
   ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
   addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
   log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  if (P.perks.judge && m.hp > b) stunMon(m, 1);
   if (hasR('breaker'))
     for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
       damageMon(o, b, false, 'blast');
@@ -375,12 +374,22 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   d = Math.max(0, Math.round(d));
+  // Black cat: your own hits can miss too.
+  if (MARKK[kind] && d > 0 && hasR('blackcat') && R() < 0.15) {
+    m.awake = 1;
+    addFloat(m.x, m.y, 'miss', '#c9bcc4');
+    return;
+  }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
   if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
-  if (MARKK[kind] && d > 0 && hasR('fblood')) {
-    if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
-    d = Math.max(1, Math.round(d * (m.bled ? 0.6 : 2.5)));
+  // First blood and Glass blade: your first hit on each foe.
+  if (MARKK[kind] && d > 0) {
+    if (hasR('glass') && !m.bled) d = Math.round(d * 1.6);
+    if (hasR('fblood')) {
+      if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
+      d = Math.max(1, Math.round(d * (m.bled ? 0.5 : 2.5)));
+    }
     m.bled = 1;
   }
   m._lk = kind;
@@ -525,6 +534,13 @@ function explode(m, spores) {
       'bad'
     );
 }
+// Bloodrage: the kill was an ability's, or came within 2 turns of using one.
+const rageFed = m => m._lk === 'ability' || (P.abT != null && RUN.turn - P.abT <= 2);
+// The nearest foe a mark can jump to when m falls.
+const nextFoe = (m, r) =>
+  RUN.mons
+    .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= r)
+    .sort((a, b) => man(a, m) - man(b, m))[0];
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
@@ -648,9 +664,7 @@ function killMon(m) {
           P.gold += gg;
           addFloat(m.x, m.y, `+${gg} gold`, '#f5d04a');
         }
-        const nx = RUN.mons
-          .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= (pr ? 6 : 4))
-          .sort((a, b) => man(a, m) - man(b, m))[0];
+        const nx = nextFoe(m, pr ? 6 : 4);
         if (nx) {
           nx.mark = RUN.turn + 4;
           nx.markB = 1;
@@ -686,6 +700,17 @@ function killMon(m) {
     }
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
+  // Death knell: the mark goes on to the nearest foe in sight.
+  if (P.perks.knell && m.dmark >= RUN.turn) {
+    const nx = nextFoe(m, 6);
+    if (nx && vis[I(nx.x, nx.y)]) {
+      nx.dmark = RUN.turn + 6;
+      for (const o of RUN.mons) o.foc = 0;
+      nx.foc = 1;
+      zapFx(m.x, m.y, nx.x, nx.y, 'rgba(168,224,112,.6)', 180);
+      addFloat(nx.x, nx.y, 'doomed', '#a8e070');
+    }
+  }
   if (!B.boss && tiles[I(m.x, m.y)] === 1) {
     dropCorpse({
       x: m.x,
@@ -713,7 +738,7 @@ function killMon(m) {
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
-  if (sumK && P.perks.bloodrage) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
+  if (sumK && P.perks.bloodrage && rageFed(m)) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
   if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
@@ -817,13 +842,13 @@ function afterHit(m, d) {
   if (!m.dead) {
     if (hasR('ember') && R() < 0.25 * relN('ember')) m.burn = Math.max(m.burn, 2);
     if (P.perks.venom) m.poison = Math.max(m.poison || 0, 3);
-    if (hasR('shard') && R() < 0.08 * relN('shard') && stunMon(m, 1, 'ice'))
+    if (hasR('shard') && R() < 0.15 * relN('shard') && stunMon(m, 1, 'ice'))
       addFloat(m.x, m.y - 0.4, 'frozen', '#a8f0ff');
   }
   if (m.afx && m.afx.indexOf('thorned') >= 0 && RUN.active) hurtP(Math.max(1, Math.ceil(d * 0.25)), 'thorns');
   if (hasR('storm') && RUN.active) {
     RUN.hitN = (RUN.hitN || 0) + 1;
-    if (RUN.hitN % (relN('storm') >= 2 ? 4 : 7) === 0) {
+    if (RUN.hitN % (relN('storm') >= 2 ? 3 : 6) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
         log('Lightning answers your strike!', 'good');
@@ -845,20 +870,23 @@ function attackMon(m, dx, dy) {
   artAnim('attack');
   beat(FXC.lunge);
   tutEv('hit');
-  const back = P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP());
+  // Counterstep: the hit after a dodge is a sure critical.
+  const back = (P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP())) || P.slip > 0,
+    shade = P.smoke > 0 ? P.perks.shadow | 0 : 0;
   if (P.smoke) P.smoke = 0;
+  P.slip = 0;
   const unaware = !m.awake,
     // Opportunist (8.8): sleeping foes count too.
     dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
   if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
-  const hits = hasR('twin') && R() < 0.2 * relN('twin') ? 2 : 1;
+  const hits = hasR('twin') && R() < 0.25 * relN('twin') ? 2 : 1;
   let last = 1;
   for (let h = 0; h < hits && !m.dead && RUN.active; h++) {
     // Rogue (9.2): the first melee hit on a poisoned foe always crits, once per poisoning.
     const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
     if (ven) m.psn = 1;
-    const crit = back || ven || R() < critP();
+    const crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -871,10 +899,11 @@ function attackMon(m, dx, dy) {
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
     if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
+    if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
     if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
-    if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.8));
+    if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.65));
     let oiled = false;
     if (P.oil > 0) {
       d += 3;
@@ -937,6 +966,7 @@ function liftFloat(x, y, up) {
   if (f && f.x === x && f.y0 === y) f.y -= up;
 }
 function dodgeFloat() {
+  if (P.perks.slip) P.slip = 1;
   addFloat(P.x, P.y, 'dodge', '#c9bcc4');
   liftFloat(P.x, P.y, 0.6);
 }
@@ -966,6 +996,7 @@ function hitP(m) {
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
   log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
+  const mail = !!P.mail;
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;
   if (B.thief && P.gold > 0 && !m.flee) {
@@ -988,6 +1019,7 @@ function hitP(m) {
   if (P.perks.thorns) back += P.perks.thorns;
   if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
   if (hasR('thornc')) back += raw * 2;
+  if (P.perks.jagged && mail) back += Math.round(spP() / 2);
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
     log('Counter!', 'good');

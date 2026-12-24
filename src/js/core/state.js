@@ -124,17 +124,19 @@ const loseMhp = n => {
 };
 // Flasks you can carry: 5 (8.8, was 9), +1 per Flask belt rank.
 const potCap = () => 5 + ((P && P.perks.slots) | 0);
+// Damage from flame vents: none with the Dragon heart, half with the Ward stone.
+const ventMul = () => (hasR('dragon') ? 0 : hasR('ward') ? 0.5 : 1);
 // Ward stone and Dragon heart keep you from catching fire.
 const fireproof = () => hasR('ward') || hasR('dragon');
 const flaskHeal = () =>
   Math.round(
-    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.2 * relN('kit'))
+    (P.mhp * 0.28 + 4) * (1 + 0.05 * (P.perks.alch | 0)) * (1 + 0.25 * relN('kit'))
   );
-// Cursed relics (9.9). Leech crown: a flask is +3 max health, no healing. Returns false without the crown.
+// Cursed relics (9.9). Leech crown: a flask is +5 max health, no healing. Returns false without the crown.
 const leechFlask = n => {
   if (!hasR('leech')) return false;
   let g = 0;
-  for (let i = 0; i < n; i++) g += gainMhp(3);
+  for (let i = 0; i < n; i++) g += gainMhp(5);
   if (g) {
     addFloat(P.x, P.y, `+${g} max health`, '#c08cff');
     log(`The leech crown drinks the flask${n > 1 ? 's' : ''}: +${g} max health.`, 'good');
@@ -185,22 +187,21 @@ function atkP() {
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
   if (hasR('dragon')) a += 5;
-  if (hasR('miser')) a += Math.min(3 * relN('miser'), Math.floor((P.gold | 0) / 100));
+  if (hasR('miser')) a += Math.min(5 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
-  if (hasR('hunger')) a += Math.min(6, RUN.floorKills || 0);
   const df = defP();
   a += Math.floor(df * (P.cls === 'knight' ? 0.5 : 0)) + Math.floor(df / 3) * relN('bulwark');
   const miss = Math.max(0, 1 - P.hp / P.mhp);
   if (P.cls === 'berserker') a += P.rage | 0;
   if (hasR('torc')) a += Math.floor((miss * 100) / 15) * relN('torc');
-  if (hasR('bloodlust')) a += Math.min(4 * relN('bloodlust'), RUN.floorKills || 0);
+  if (hasR('bloodlust')) a += Math.min(5 * relN('bloodlust'), RUN.floorKills || 0);
   if (hasR('famine')) a += fastAtk();
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
     const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
     if (hasR('banner')) a += adj * relN('banner');
-    if (P.perks.brawler && adj >= 2) a += 2;
+    if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }
   return a;
 }
@@ -230,12 +231,12 @@ const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
   (wkOn(m) ? 1 + (m.wkB || 0.2) : 1) *
-  (P && P.perks.wbast && m && m.stun > 0 ? 1.25 : 1) *
+  (P && P.perks.wbast && m && m.stun > 0 ? 1.5 : 1) *
+  (P && P.perks.bfrenzy && P.blust > 0 ? 1.25 : 1) *
   wrathM() *
-  (hasR('glass') ? 1.6 : 1) *
   (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
-  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.2 * relN('hunter') : 1) *
-  (hasR('irons') && m && m.stun > 0 ? 1 + 0.1 * relN('irons') : 1) *
+  (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.25 * relN('hunter') : 1) *
+  (hasR('irons') && m && m.stun > 0 ? 1 + 0.15 * relN('irons') : 1) *
   ((hasR('duel') || hasR('mask')) && RUN && RUN.mons ? adjMul() : 1) *
   (P && P.reborn > (RUN ? RUN.turn : 0) ? 2 : 1) *
   (P &&
@@ -243,12 +244,14 @@ const dmgMul = m =>
   m &&
   RUN &&
   (RUN.allies || []).some(a => a.pet && !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y))
-    ? 1.25
+    ? P.perks.flank
+      ? 1.5
+      : 1.25
     : 1);
 // Duelist's glove (one foe next to you) and Berserk mask (two or more).
 const adjMul = () => {
   const n = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && m.st !== 'statue' && !m.subdued).length;
-  return (n === 1 ? 1 + 0.1 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
+  return (n === 1 ? 1 + 0.15 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
 };
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
@@ -264,9 +267,9 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckDodgeN() +
+      (TUNE('luckDodge') ?? 0.01) * luckN() +
       0.05 * relN('lucky') +
-      0.1 * relN('blackcat') +
+      0.2 * relN('blackcat') +
       (hasR('bell') ? 0.2 : 0) +
       (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
   );
@@ -322,7 +325,8 @@ const abilCd = a => {
     (P.perks.focus || 0) -
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
     (P.perks.ghost && a === 'step' ? 2 : 0) -
-    (P.perks.feral && a === 'sic' ? 1 : 0);
+    (P.perks.feral && a === 'sic' ? 1 : 0) -
+    (P.perks.trophy && a === 'sac' && P.ess ? 2 : 0);
   if (hasR('hourglass')) c = Math.ceil(c / 2);
   return Math.max(2, c);
 };
@@ -349,24 +353,21 @@ const relicPool = t =>
   RELICS.filter(
     r =>
       !r.cursed &&
+      !r.off &&
+      (!r.cls || (P && r.cls.indexOf(P.cls) >= 0)) &&
       (!t || r.tier === t) &&
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
 // Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
 // tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-// 9.0: relics add luck too (Four-leaf clover, Rabbit's foot) and the cursed Black cat takes it away, so
-// luck can go below 0 and make all of the above worse. Each point is also +1% critical chance
-// and, since 9.2, +1% dodge chance.
+// 9.0: the Rabbit's foot adds luck too. Each point is also +1% critical chance and, since 9.2, +1% dodge chance.
 const LUCK_MAX = 10,
   LUCK_MIN = -5;
-const luckCat = () => (TUNE('luckCat') ?? 4) * relN('blackcat');
 const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit') - luckCat();
+  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit');
 const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
 const luckN = () => luckOf(luckRel());
-// The luck that counts for dodge: the Black cat gives dodge, so the luck it takes doesn't count here (9.9).
-const luckDodgeN = () => luckOf(luckRel() + luckCat());
 // The fortune altar only counts luck it gave you toward its cap.
 const altarLuck = () => (RUN && RUN.luck) | 0;
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
@@ -400,7 +401,7 @@ const offerRelics = (n, ex, o) => {
   }
   return out;
 };
-const BLOOD_NO = ['troll', 'glass', 'chalice', 'sandals', 'dragon'];
+const BLOOD_NO = ['glass', 'chalice', 'sandals', 'dragon'];
 const mkAltar = () => {
   const kind = R() < 0.5 ? 'blood' : 'gold';
   return { k: 'altar', kind, relic: offerRelics(1, kind === 'blood' ? BLOOD_NO : [], { noPurse: 1 })[0] };

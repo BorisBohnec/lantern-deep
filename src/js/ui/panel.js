@@ -51,6 +51,8 @@ function heroFx() {
   if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'You hit every foe around you each turn.', 'gold');
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
+  if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
+  if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');
   if (P.bbite) add('bat', '', 'Blood bite', 'Your next melee hit heals half its damage.', 'gold');
   if (P.acid > 0) add('slime', P.acid, 'Acid touch', 'Each hit you land strips 1 armour.', 'gold');
@@ -101,7 +103,7 @@ function heroStats() {
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
   st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical${hasR('blackcat') ? '' : ' and dodge'} per point.`]);
+  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical and dodge per point.`]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
@@ -112,16 +114,19 @@ function relicTile(id) {
   // Relics with a state of their own show it on their picture.
   const wait = id === 'aegis' && !P.aegis ? P.aegisT || 1 : 0,
     off = wait || (id === 'phoenix' && P.phoenixUsed),
+    spent = id === 'wind' && P.windF === RUN.floor,
     dark = id === 'candle' && !candleLeft(),
     cnt = id === 'candle' && !dark ? candleLeft() : id === 'famine' ? '+' + fastAtk() : '',
-    note = dark
+    note = spent
+      ? ' Used on this floor.'
+      : dark
       ? ' It is out until the next floor.'
       : id === 'candle'
         ? ` ${cnt} turns of light left.`
         : id === 'famine'
           ? ` Now ${cnt}.`
           : '';
-  return `<span class="hr t-${r.tier}${off || dark ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
+  return `<span class="hr t-${r.tier}${off || dark || spent ? ' off' : ''}" tabindex="0" ${tip(r.n + (n > 1 ? ` x${n}` : ''), `${TIER[r.tier].n}. ${fullD(r)}${wait ? ` Back in ${wait}.` : off ? ' Used up.' : note}`)}><img src="${icon(r.ic)}" alt="${attr(r.n)}">${wait ? `<b class="w">${wait}</b>` : cnt ? `<b>${cnt}</b>` : n > 1 ? `<b>${n}</b>` : ''}</span>`;
 }
 // Every perk by name, the big ones first, then the Beast tamer's trophies. Hovering says what they do.
 function perkList() {
@@ -178,10 +183,10 @@ function renderPanel() {
         'ab:s_def',
         g,
         gc,
-        g >= gc ? `Riposte +${g + 5 * relN('gauntlet')}` : `${g} / ${gc}`,
+        g >= gc ? `Riposte +${ripPow()}` : `${g} / ${gc}`,
         'Riposte',
         g >= gc
-          ? `Ready: your next hit deals +${g + 5 * relN('gauntlet')} damage. A full meter never drains.`
+          ? `Ready: your next hit deals +${ripPow()} damage. A full meter never drains.`
           : `Half the damage you block or dodge fills it. When full, your next hit adds it as bonus damage. After ${guardIdle()} turns with no fight it drains 1 a turn.`,
         g >= gc ? 'full' : ''
       ) +

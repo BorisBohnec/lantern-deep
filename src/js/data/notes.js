@@ -6,7 +6,16 @@ const NOTES = [
       '<b>Sacrifice</b>: a trophy gives +3 max health instead of +4, still with +1 attack. <b>Blood bond</b> makes that +6 max health and no longer doubles the attack.',
       '<b>Soulbond</b>: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. <b>Maul</b> gives 15% more attack instead of 30%, and the first bite of <b>Pounce</b> deals 1.5x damage instead of double. <b>Swift</b> gives 10 speed instead of 25.',
       '<b>Soul tether</b>: companions and undead deal 30% more instead of 60%.',
-      '<b>Dragon heart</b>: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.'
+      '<b>Dragon heart</b>: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.',
+      '<b>27 new perks</b>: every ability now has at least two that improve it, every path has its own, and every hero has more that fit any build. You should no longer run out of big perks before the end of a run.',
+      '<b>Knight</b>: Shield slam, Trample, Hold fast, Judgement. <b>Rogue</b>: Weak point, Shadow strike, Smoke trail, Ricochet, Counterstep. <b>Mage</b>: Arcane force, Runed blade, Convergence, Festering curse, Ice shards.',
+      '<b>Berserker</b>: Blood gale, Crater, Dreadful roar, Blood frenzy. <b>Necromancer</b>: Grave rot, Jagged mail, Grave harvest, Death knell. <b>Beast tamer</b>: Menagerie, Go for the throat, Trapper, Wild heart, Hunting pair.',
+      '<b>Stronger perks</b>: Brawler and Pyromania have two ranks, Bastion gives 50% more damage, and <b>Beast whisperer</b> tames sleeping beasts at any health. With <b>Pack gear</b> you pick what your companion gets.',
+      '<b>Weaker perks</b>: Iron will no longer blocks more than Brace, Skyfall no longer stuns longer, Alpha gives 30%, Bloodrage heals only for 2 turns after an ability, Unending stuns only with its first spin. Venom blades needs Toxic vial, and Virulence is gone. Brace always lets at least 1 damage through.',
+      '<b>Ten relics are gone</b>: Whetted edge, Troll heart, Tower shield, Four-leaf clover, Cat\'s eye, Wanderer\'s cloak, Owl feather, Golden idol, Second heart and Fleet boots. The small upgrades already give most of that. A run that has them keeps them.',
+      '<b>Stronger relics</b>: Hunter\'s mark, Frost shard, Piggy bank, Cruel irons, Duelist\'s glove, Storm charm, Bloodlust totem, Miser\'s ring, Twin daggers, Alchemist\'s kit and Ward stone. <b>Second wind</b> works once per floor, and <b>Dragon heart</b> also protects from vents and lava. Spiked pauldrons, Gold tooth and Blood gem stack to 2.',
+      '<b>Cartographer\'s map</b> is legendary: it shows everything on every floor, and you can walk through cracked walls. <b>Scroll case</b> now often keeps the belt item you use. The <b>Kinship charm</b> only appears for heroes with companions.',
+      '<b>Cursed relics</b>: Black cat (you dodge more, but your hits can miss) and Magpie skull (take all three of a boss\'s relics) work differently. Leech crown gives more, Golden skin costs twice the gold, Glass blade only strengthens your first hit on each foe, and Hungering stone, Loaded die and First blood are harsher.'
     ]
   },
   {
