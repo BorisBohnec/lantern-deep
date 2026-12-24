@@ -272,7 +272,7 @@ const ABIL = {
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Sacrifice an adjacent companion for good and keep a trophy: +4 max health, +1 attack, its gift, and its essence ability.',
+    d: 'Sacrifice an adjacent companion for good and keep a trophy: +3 max health, +1 attack, its gift, and its essence ability.',
     x: "Trophies add up, one per kind of beast: you can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
     cd: 4,
     tg: 'pet',
@@ -397,7 +397,7 @@ const SUBS = {
       n: 'Soulbond',
       tag: 'One bond',
       d: 'One bond: a single companion that gets back up when it falls.',
-      x: '10% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
+      x: '20% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -482,7 +482,7 @@ const SUBAB = {
   },
   soul: {
     tame: {
-      d: 'One companion at 0.9x strength that gets back up 15 turns after it falls.',
+      d: 'One companion at 0.8x strength that gets back up 15 turns after it falls.',
       x: 'It returns at 40% health. Tame it twice to release it forever.'
     }
   }
@@ -502,7 +502,9 @@ const SUBPERK = {
   soul: 'kindred'
 };
 // What every sacrificed beast gives, on top of its kind's gift (st).
-const TROPHY = { hp: 4, atk: 1 };
+// Blood bond adds BONDT to each one. 11.2: 4 and 1 before, and Blood bond doubled both.
+const TROPHY = { hp: 3, atk: 1 };
+const BONDT = { hp: 3, atk: 0 };
 const ESS = {
   rat: {
     n: 'Scurry',
@@ -1187,15 +1189,15 @@ const PERKS = [
     cls: 'tamer',
     ab: 'sac',
     n: 'Blood bond',
-    d: 'Each trophy, old and new, gives +8 max health and +2 attack instead of +4 and +1.',
+    d: 'Each trophy, old and new, gives +6 max health instead of +3.',
     max: 1,
     ap: p => {
       for (const k in p.essB || {}) {
-        p.mhp += TROPHY.hp;
-        p.atk += TROPHY.atk;
+        p.mhp += BONDT.hp;
+        p.atk += BONDT.atk;
         if (typeof p.essB[k] === 'object') {
-          p.essB[k].hp += TROPHY.hp;
-          p.essB[k].atk += TROPHY.atk;
+          p.essB[k].hp += BONDT.hp;
+          p.essB[k].atk += BONDT.atk;
         }
       }
     }

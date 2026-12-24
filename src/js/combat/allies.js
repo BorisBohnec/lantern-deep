@@ -17,7 +17,7 @@ function biteHit(a, tgt, mult) {
     has = t => tr.indexOf(t) >= 0;
   let mm = (mult || 1) * (a.pet ? 1 : dmarkMul(tgt));
   if (has('pounce') && a.lastT !== tgt) {
-    mm *= 2;
+    mm *= 1.5;
     addFloat(a.x, a.y - 0.4, 'pounce', '#a8e070');
   }
   a.lastT = tgt;

@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '11.2',
+    t: 'Shorter Leash',
+    l: [
+      '<b>Sacrifice</b>: a trophy gives +3 max health instead of +4, still with +1 attack. <b>Blood bond</b> makes that +6 max health and no longer doubles the attack.',
+      '<b>Soulbond</b>: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. <b>Maul</b> gives 15% more attack instead of 30%, and the first bite of <b>Pounce</b> deals 1.5x damage instead of double. <b>Swift</b> gives 10 speed instead of 25.',
+      '<b>Soul tether</b>: companions and undead deal 30% more instead of 60%.'
+    ]
+  },
+  {
     v: '11.1',
     t: 'Sharp Edges',
     l: [

@@ -713,7 +713,7 @@ const RELICS = [
     id: 'tether',
     n: 'Soul tether',
     ic: 'amulet2',
-    d: 'Cursed. Companions and undead deal 60% more; each one that falls costs you 10% health.',
+    d: 'Cursed. Companions and undead deal 30% more; each one that falls costs you 10% health.',
     x: '10% of your max health, at least 4. It cannot kill you. Ones you use up yourself cost nothing.',
     cursed: 1,
     tier: 'x',

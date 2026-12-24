@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.2: Shorter Leash
+
+- **Sacrifice**: a trophy gives +3 max health instead of +4, still with +1 attack. **Blood bond** makes that +6 max health and no longer doubles the attack.
+- **Soulbond**: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. **Maul** gives 15% more attack instead of 30%, and the first bite of **Pounce** deals 1.5x damage instead of double. **Swift** gives 10 speed instead of 25.
+- **Soul tether**: companions and undead deal 30% more instead of 60%.
+
 ## Version 11.1: Sharp Edges
 
 - **Sharp at any size**: your graphics card now draws the heroes and monsters itself, exactly as big as they stand on your screen. Nothing is blurry any more, on the start screen or up close.

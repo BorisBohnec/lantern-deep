@@ -227,10 +227,10 @@ function finishCast(slot, id) {
 // A trophy is the same for every beast, plus its kind's gift: it never scales with the beast's stats.
 function sacGain(a) {
   const e = ESS[a.kind] || ESS.wolf,
-    k = P.perks.bond ? 2 : 1;
+    b = P.perks.bond ? BONDT : { hp: 0, atk: 0 };
   return {
-    hp: TROPHY.hp * k + (e.st.hp || 0),
-    atk: TROPHY.atk * k + (e.st.atk || 0),
+    hp: TROPHY.hp + b.hp + (e.st.hp || 0),
+    atk: TROPHY.atk + b.atk + (e.st.atk || 0),
     def: e.st.def || 0,
     crit: e.st.crit || 0,
     dodge: e.st.dodge || 0
