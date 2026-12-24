@@ -444,15 +444,12 @@ function resumePending() {
 }
 
 /* ---------- player actions ---------- */
-// Crates, kegs and boulders are pushed straight, never on a diagonal.
-const isPushed = o => !!o && (o.k === 'crate' || o.k === 'keg' || o.k === 'boulder');
 function act(dx, dy) {
   if (!RUN || !RUN.active || P.dead || modal || aim) return false;
-  const nx = P.x + dx,
-    ny = P.y + dy;
-  if (!inb(nx, ny) || cut(P.x, P.y, dx, dy) || (dx && dy && isPushed(itemAt(nx, ny)))) return false;
   fxStart();
   faceDir(P, dx, dy);
+  const nx = P.x + dx,
+    ny = P.y + dy;
   const m = monAt(nx, ny);
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
@@ -548,7 +545,7 @@ function act(dx, dy) {
     while (!first && k < 8 && RUN.active) {
       const sx = P.x + dx,
         sy = P.y + dy;
-      if (!inb(sx, sy) || cut(P.x, P.y, dx, dy) || fstyle[I(P.x, P.y)] !== 10) break;
+      if (!inb(sx, sy) || fstyle[I(P.x, P.y)] !== 10) break;
       const j = I(sx, sy),
         al2 = allyAt(sx, sy);
       if (

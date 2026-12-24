@@ -372,7 +372,8 @@ function artFrame0(e, t) {
   const a = artOn(e, t),
     f = a && A.anims[a.id];
   // The Warden keeps his eyes on you until the gaze strikes.
-  if (e.gz && A.anims.gaze && !(a && a.id === 'gaze' && t < a.t + 400)) return A.anims.gaze[5 + (((t / 160) | 0) % 2)];
+  if (e.gz && A.anims.gaze && !(a && a.id === 'gaze' && t < a.t + 400))
+    return A.anims.gaze[5 + (((t / 160) | 0) % 2)];
   if (!f || t < a.t) return artLoop(A, e, t);
   let q = t - a.t;
   // Art with more frames keeps the plain strip's timing, so blows land when the game expects them. A move timed by
@@ -393,7 +394,15 @@ function artFrame0(e, t) {
   }
   // Already walking on: the legs take over once the blow has landed.
   const m = e._mv;
-  if ((A.dirs && f.length > 6 ? q >= old[old.length > 4 ? 2 : 1] : k > (f.length > 4 ? 2 : 1)) && A.walk && m && m.hop && !m.done && m.t0 > a.t) return artLoop(A, e, t);
+  if (
+    (A.dirs && f.length > 6 ? q >= old[old.length > 4 ? 2 : 1] : k > (f.length > 4 ? 2 : 1)) &&
+    A.walk &&
+    m &&
+    m.hop &&
+    !m.done &&
+    m.t0 > a.t
+  )
+    return artLoop(A, e, t);
   return f[k];
 }
 // No attack or ability playing: half the walk cycle per step (the other half on the other foot), else breathing.
@@ -408,7 +417,8 @@ function artLoop(A, e, t) {
   if (e.stun > 0 || (e !== P && e.st === 'statue' && !e.awake)) return A.idle[0];
   if (e !== P && e._ph == null) e._ph = (RC() * 960) | 0;
   // A breath takes about a second, twice that asleep.
-  const beatT = (e !== P && MON[e.t] && !e.awake && (e.st || 'sleep') === 'sleep' ? 1920 : 960) / A.idle.length;
+  const beatT =
+    (e !== P && MON[e.t] && !e.awake && (e.st || 'sleep') === 'sleep' ? 1920 : 960) / A.idle.length;
   return A.idle[(((t + (e._ph || 0)) / beatT) | 0) % A.idle.length];
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
@@ -429,7 +439,7 @@ function dodgeAnim(m) {
     t: Math.max(n, fxT() - DODGE_T[1]),
     T: DODGE_T,
     face: Math.sign(m.x - P.x) || P.face,
-    hd: ring8(m.x - P.x, m.y - P.y),
+    hd: ring4(m.x - P.x, m.y - P.y),
     prev: a && a.t <= n ? { ...a, prev: null } : a
   };
 }
@@ -539,11 +549,7 @@ function ent(e, t) {
     act = isP && artOn(e, t),
     A3 = HART[artName(e)],
     flip =
-      tear && tear.dx
-        ? tear.dx < 0
-        : A3 && A3.dirs
-          ? !!e._hf
-          : ((act && t >= act.t && act.face) || e.face) < 0;
+      tear && tear.dx ? tear.dx < 0 : A3 && A3.dirs ? false : ((act && t >= act.t && act.face) || e.face) < 0;
   if (tear && tear.dy > 0) py += SPLIT_Y[splitK(e, t)] * TS;
   const fl = flashK(e._flash, t);
   const ghost = isP && hidP();
@@ -587,13 +593,23 @@ function ent(e, t) {
   }
   if (!statue && !(e.dummy || e.subdued) && !ghost) drawFacing(e, px, py);
   // Bone armour: the undead you wear looms pale around you.
-  if (isP && P.mail)
-    {
-      const n = name3d(P.mail.src || 'thrall'),
-        B = HART[n],
-        cube = B && B.dirs;
-      spr(n, px, py - TS * 0.12 - jh, cube ? !!e._hf : e.face < 0, 0.6, Math.max(0.55, fl), 1.35, 0, 0, cube ? headView(B, e) : 0);
-    }
+  if (isP && P.mail) {
+    const n = name3d(P.mail.src || 'thrall'),
+      B = HART[n],
+      cube = B && B.dirs;
+    spr(
+      n,
+      px,
+      py - TS * 0.12 - jh,
+      !cube && e.face < 0,
+      0.6,
+      Math.max(0.55, fl),
+      1.35,
+      0,
+      0,
+      cube ? headView(B, e) : 0
+    );
+  }
   const fig = artName(e),
     art = HART[fig] && heroArt(fig);
   const pose = [
@@ -743,7 +759,7 @@ function entAlly(a, t) {
   const ssc = shr ? 0.72 : 1;
   const fig = artName(a),
     k = artFrame(a, t),
-    f = HART[fig] && HART[fig].dirs ? !!a._hf : a.face < 0,
+    f = !(HART[fig] && HART[fig].dirs) && a.face < 0,
     asc = (a.kind === 'troll' && !HART.troll ? 1.1 : 1) * ssc;
   if (a.src && !a.pet) spr(fig, px, py, f, 0.92, Math.max(0.38, fl * 0.85), ssc, 0, 0, k);
   else spr(fig, px, py, f, 1, fl * 0.85, asc, 0, 0, k);
@@ -1006,7 +1022,17 @@ function draw(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
-    if (TILE_ART && prop(tr.own ? 'caltropsOut' : 'trap', ox + tr.x * TS, oy + tr.y * TS, t, false, vis[I(tr.x, tr.y)] ? 1 : 0.45))
+    if (
+      TILE_ART &&
+      prop(
+        tr.own ? 'caltropsOut' : 'trap',
+        ox + tr.x * TS,
+        oy + tr.y * TS,
+        t,
+        false,
+        vis[I(tr.x, tr.y)] ? 1 : 0.45
+      )
+    )
       continue;
     spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
@@ -1061,10 +1087,11 @@ function draw(t, dt) {
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
-    for (const [dx, dy] of [[0, 0], ...WAYS]) {
+    for (const [dx, dy] of [[0, 0], ...DIRS]) {
       const x = P.x + dx,
         y = P.y + dy;
-      if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y)) continue;
+      if (!inb(x, y) || solid(I(x, y)) || (monAt(x, y) && law.id !== 'kneel') || !lawForbids(law, x, y))
+        continue;
       const px = ox + x * TS,
         py = oy + y * TS,
         q = TS * 0.27;
@@ -1082,7 +1109,7 @@ function draw(t, dt) {
       cx.stroke();
     }
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
-  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all round.
+  // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
     if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
@@ -1095,10 +1122,12 @@ function draw(t, dt) {
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
         }
-    for (const [wx, wy] of WAYS) {
-      const x = m.x + wx,
+    const sides = ex ? [0, 1, 2, 3] : [m.ws | 0];
+    for (const k of sides) {
+      const [wx, wy] = SIDES[k],
+        x = m.x + wx,
         y = m.y + wy;
-      if (!inb(x, y) || solid(I(x, y)) || man(m, { x, y }) > 1 || !(ex || onWeak(m, { x, y }))) continue;
+      if (!inb(x, y) || solid(I(x, y))) continue;
       const px = ox + x * TS,
         py = oy + y * TS;
       cx.fillStyle = `rgba(255,214,90,${0.4 + 0.2 * pz})`;
@@ -1110,8 +1139,8 @@ function draw(t, dt) {
       const cxp = px + TS / 2,
         cyp = py + TS / 2,
         a = TS * 0.26,
-        bx = -wx / Math.hypot(wx, wy),
-        by = -wy / Math.hypot(wx, wy);
+        bx = -wx,
+        by = -wy;
       cx.fillStyle = 'rgba(90,60,10,.9)';
       cx.beginPath();
       cx.moveTo(cxp + bx * a * 1.3, cyp + by * a * 1.3);

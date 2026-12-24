@@ -444,14 +444,13 @@ function miniAct(m, d) {
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = 1e9;
-  for (const [dx, dy] of WAYS) {
+    bd = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
-    const s = dist[I(nx, ny)],
-      v = toward(s, nx, ny, P);
-    if (s < 0 || (cur >= 0 && s >= cur) || v >= bd || !canStep(nx, ny, m)) continue;
+    const v = dist[I(nx, ny)];
+    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
     bd = v;
     best = [dx, dy];
   }

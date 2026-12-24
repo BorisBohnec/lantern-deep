@@ -257,7 +257,7 @@ function spawnWave() {
     for (let t = 0; t < 300; t++) {
       const x = ri(7, 40),
         y = ri(4, 25);
-      if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y) && taxi({ x, y }, P) >= 6) return { x, y };
+      if (tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y) && man({ x, y }, P) >= 6) return { x, y };
     }
     return null;
   };

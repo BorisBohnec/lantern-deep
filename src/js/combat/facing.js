@@ -1,5 +1,5 @@
 // Facing: which way everyone looks, and what follows from it.
-//   fd     the way a figure looks, an index into FDS (0 north, 1 east, 2 south, 3 west, then the diagonals). Saved.
+//   fd     the side a figure looks to, an index into SIDES (0 north, 1 east, 2 south, 3 west). Saved.
 // - You face where you last moved, struck or aimed.
 // - A foe that is not hunting you sees VIEW tiles ahead of it in a wedge, and needs a few turns to be sure of you:
 //   it stops, looks and wonders (m.spot) first. Out of its sight that wears off. It does not hear steps, only
@@ -20,8 +20,7 @@ const FACEK = {
   sure: () => (TUNE('sure') ?? 3) + (P.cls === 'rogue' ? 1 : 0)
 };
 const HEAVY = { orc: 1, troll: 1, golem: 1, glutton: 1, gorger: 1 };
-const FDS = [...SIDES, ...WAYS.slice(4)];
-const sideOf = (dx, dy) => FD_RING.indexOf(ring8(dx, dy));
+const sideOf = (dx, dy) => (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 2 : 0) : dx < 0 ? 3 : 1);
 // The side e looks to. One that has never turned (a fresh floor, an old save) gets a side with a view.
 function fdOf(e) {
   if (e.fd == null) {
@@ -37,21 +36,25 @@ function fdOf(e) {
 // Open tiles in front of e if it looked to side k, up to 4.
 function viewLen(e, k) {
   let n = 0;
-  while (n < 4 && inb(e.x + SIDES[k][0] * (n + 1), e.y + SIDES[k][1] * (n + 1)) && !opq(I(e.x + SIDES[k][0] * (n + 1), e.y + SIDES[k][1] * (n + 1)))) n++;
+  while (
+    n < 4 &&
+    inb(e.x + SIDES[k][0] * (n + 1), e.y + SIDES[k][1] * (n + 1)) &&
+    !opq(I(e.x + SIDES[k][0] * (n + 1), e.y + SIDES[k][1] * (n + 1)))
+  )
+    n++;
   return n;
 }
 function faceDir(e, dx, dy) {
   if (!dx && !dy) return;
   e.fd = sideOf(dx, dy);
-  // The exact way, for the picture (render/heading.js).
-  e._aim = ring8(dx, dy);
-  if (e._look != null) e._look = null;
+  // For the picture (render/heading.js).
+  e._aim = ring4(dx, dy);
   if (dx) e.face = dx < 0 ? -1 : 1;
 }
 const lookAt = q => faceDir(P, q.x - P.x, q.y - P.y);
 // How far q lies ahead of e, and to the side of that line.
 function ahead(e, q) {
-  const [sx, sy] = FDS[fdOf(e)],
+  const [sx, sy] = SIDES[fdOf(e)],
     dx = q.x - e.x,
     dy = q.y - e.y;
   return [dx * sx + dy * sy, Math.abs(dx * sy - dy * sx)];
@@ -63,10 +66,10 @@ function inFront(e, q) {
 }
 // Right behind e, close enough to strike.
 function isBehind(e, q) {
-  const [sx, sy] = FDS[fdOf(e)];
-  return q.x === e.x - sx && q.y === e.y - sy;
+  const [f, s] = ahead(e, q);
+  return f === -1 && s === 0;
 }
-// Is e looking at q? The edges of the wedge count.
+// Is e looking straight at q? On an exact diagonal both sides count.
 function looksAt(e, q) {
   const [f, s] = ahead(e, q);
   return f > 0 && f >= s;
@@ -79,7 +82,12 @@ const AMBUSH = { melee: 1, ability: 1, spell: 1, fire: 1 };
 function backMul(m, kind) {
   // A melee blow wakes it before it lands (attackMon keeps amb).
   const amb = !m.awake || m.amb === RUN.turn;
-  if ((monPhase && kind !== 'fire') || !canBackstab(m) || !(amb ? AMBUSH[kind] : (kind === 'melee' || kind === 'ability') && isBehind(m, P))) return 1;
+  if (
+    (monPhase && kind !== 'fire') ||
+    !canBackstab(m) ||
+    !(amb ? AMBUSH[kind] : (kind === 'melee' || kind === 'ability') && isBehind(m, P))
+  )
+    return 1;
   m.amb = null;
   addFloat(m.x, m.y - 0.5, amb ? 'ambush' : 'backstab', '#ff9fd0', 1.15);
   tutEv('backstab');
@@ -97,7 +105,7 @@ function wonder(m, d) {
     noticeP(m);
     return true;
   }
-  if (!spots(m, d) || crow(m, P) > viewR()) {
+  if (!spots(m, d) || d > viewR()) {
     if (m.spot > 0 && m.spotT !== RUN.turn) m.spot--;
     m.spotT = RUN.turn;
     return false;

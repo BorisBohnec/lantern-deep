@@ -107,24 +107,24 @@ function allyGo(a, g, isMon) {
   if (isMon) {
     // 9.0: undead and beasts go for a miniboss's glowing side when they can reach it.
     const ws = isMini(g) && g.ws != null && !isExposed(g);
-    for (const [dx, dy] of WAYS) {
+    for (const [dx, dy] of DIRS) {
       const x = g.x + dx,
         y = g.y + dy;
-      if (cut(g.x, g.y, dx, dy) || (ws && !onWeak(g, { x, y }))) continue;
+      if (ws && !onWeak(g, { x, y })) continue;
       if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
     }
     if (ws && !q.length)
-      for (const [dx, dy] of WAYS) {
+      for (const [dx, dy] of DIRS) {
         const x = g.x + dx,
           y = g.y + dy;
-        if (!cut(g.x, g.y, dx, dy) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
+        if ((x === a.x && y === a.y) || allyPass(a, x, y)) add(x, y);
       }
   } else {
     if (!(g.x === P.x && g.y === P.y) && allyPass(a, g.x, g.y)) add(g.x, g.y);
-    for (const [dx, dy] of WAYS) {
+    for (const [dx, dy] of DIRS) {
       const x = g.x + dx,
         y = g.y + dy;
-      if (!cut(g.x, g.y, dx, dy) && !(x === P.x && y === P.y) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
+      if (!(x === P.x && y === P.y) && ((x === a.x && y === a.y) || allyPass(a, x, y))) add(x, y);
     }
   }
   if (!q.length) return false;
@@ -134,7 +134,7 @@ function allyGo(a, g, isMon) {
     if (v >= 40) continue;
     const x = i % MW,
       y = (i - x) / MW;
-    for (const [dx, dy] of WAYS) {
+    for (const [dx, dy] of DIRS) {
       const nx = x + dx,
         ny = y + dy;
       if (!inb(nx, ny)) continue;
@@ -142,7 +142,6 @@ function allyGo(a, g, isMon) {
       if (
         goBuf[j] >= 0 ||
         solid(j) ||
-        cut(x, y, dx, dy) ||
         (tiles[j] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') ||
         blockAt(nx, ny)
       )
@@ -154,14 +153,13 @@ function allyGo(a, g, isMon) {
   const cur = goBuf[I(a.x, a.y)];
   if (cur === 0) return true;
   let best = null,
-    bv = 1e9;
-  for (const [dx, dy] of WAYS) {
+    bv = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
     const x = a.x + dx,
       y = a.y + dy;
-    if (cut(a.x, a.y, dx, dy) || !allyPass(a, x, y)) continue;
-    const s = goBuf[I(x, y)],
-      v = toward(s, x, y, g);
-    if (s < 0 || (cur >= 0 && s >= cur)) continue;
+    if (!allyPass(a, x, y)) continue;
+    const v = goBuf[I(x, y)];
+    if (v < 0) continue;
     if (v < bv) {
       bv = v;
       best = [dx, dy];
@@ -236,8 +234,8 @@ function allyAct(a) {
   if (tgt && a.champ && MON[a.src] && MON[a.src].blink && bd > 2) {
     a.bk = (a.bk | 0) + 1;
     if (a.bk >= 5) {
-      const sp = WAYS.map(([dx, dy]) => ({ x: tgt.x + dx, y: tgt.y + dy })).find(
-        q => allyPass(a, q.x, q.y) && man(q, tgt) === 1 && !(q.x === P.x && q.y === P.y)
+      const sp = DIRS.map(([dx, dy]) => ({ x: tgt.x + dx, y: tgt.y + dy })).find(
+        q => allyPass(a, q.x, q.y) && !(q.x === P.x && q.y === P.y)
       );
       if (sp) {
         a.bk = 0;

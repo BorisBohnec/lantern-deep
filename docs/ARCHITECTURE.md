@@ -482,10 +482,12 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 
 - `cubes/*.js`: photographed cube models, one per figure plus `props` and `tiles`; the page loads them before the game. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself while `art3d` is on; without one the drawn sprite shows.
 - `combat/facing.js`: where everyone looks, what monsters see, doubt, ambush and backstab (numbers in `FACEK`). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
-- Eight directions: `WAYS` (core/util.js) are the ways everyone moves and strikes; `DIRS` stays four, for building floors and drawing. `man(a, b)` counts steps with diagonals (1 = in reach), `taxi` without, `crow` as the crow flies; `cut()` (core/state.js) is true where the corner of a wall shuts a diagonal.
-- `player/walk.js`: walking speeds up (`RAMP`); two keys make a diagonal (`CHORD_MS`, `LATE_MS`, `UP_MS`).
+- `player/walk.js`: walking speeds up (`RAMP`).
 - `ui/testbar.js`: the buttons for trying things out (Enemies and Bosses go to the next one each time). All heroes are open from the start (`core/save.js`), and the build gives this version its own saves (`ldall_`).
 
 **What costs drawing time.** A sheet unpacks to 10 to 100 MB, so `makeSheet` (render/cubes.js) keeps each only a little
 larger than it is drawn and makes it again after a zoom. Never draw a full sheet in a frame, and keep clips, gradients
-and shadows that do not change in a small canvas (`poolPic`, `withCorners`).
+and shadows that do not change in a small canvas (`poolPic`).
+
+Figures look and move in four directions; the left view is photographed, never mirrored. The version with eight
+directions and the eight-sided Crypt is commit 2fc6876 of this branch.

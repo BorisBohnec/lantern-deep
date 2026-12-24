@@ -1,5 +1,4 @@
-// from: who steps there from the next tile, so that the corner of a wall stops a diagonal.
-function canStep(x, y, from) {
+function canStep(x, y) {
   return (
     inb(x, y) &&
     !solid(I(x, y)) &&
@@ -7,12 +6,9 @@ function canStep(x, y, from) {
     !monAt(x, y) &&
     !allyAt(x, y) &&
     !(P.x === x && P.y === y) &&
-    !blockAt(x, y) &&
-    !(from && cut(from.x, from.y, x - from.x, y - from.y))
+    !blockAt(x, y)
   );
 }
-// Orders tiles by the steps left (s) and then by the straightest line to q, so figures make straight for it.
-const toward = (s, x, y, q) => s + Math.hypot(x - q.x, y - q.y) / 1000;
 const poisonStep = () => Math.max(1, Math.round(1 + atkP() * 0.15));
 function moveMon(m, dx, dy) {
   m.x += dx;
@@ -24,37 +20,23 @@ function moveMon(m, dx, dy) {
   if (!m.dead && P.cls === 'rogue' && (m.poison > 0 || m.psT === RUN.turn))
     damageMon(m, poisonStep(), false, 'poison');
 }
-// Two steps from you with others in front: a step round them, if that gets it to a free tile beside you.
-function stepRound(m) {
-  const open = (x, y, from) => canStep(x, y, from) && dist[I(x, y)] > 0,
-    ways = WAYS.map(([dx, dy]) => [dx, dy, m.x + dx, m.y + dy]).filter(
-      ([, , x, y]) =>
-        open(x, y, m) &&
-        dist[I(x, y)] === 2 &&
-        WAYS.some(([ex, ey]) => open(x + ex, y + ey, { x, y }) && dist[I(x + ex, y + ey)] === 1)
-    );
-  ways.sort((a, b) => Math.hypot(a[2] - P.x, a[3] - P.y) - Math.hypot(b[2] - P.x, b[3] - P.y));
-  return ways[0];
-}
 function stepToward(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = 1e9;
-  for (const [dx, dy] of WAYS) {
+    bd = cur < 0 ? 1e9 : cur;
+  for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const s = dist[I(nx, ny)],
-      v = toward(s, nx, ny, P);
-    if (s < 0 || (cur >= 0 && s >= cur) || v >= bd || !canStep(nx, ny, m)) continue;
+    const v = dist[I(nx, ny)];
+    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
     bd = v;
     best = [dx, dy];
   }
-  if (!best && cur === 2) best = stepRound(m);
   if (!best && cur < 0) {
-    const d0 = taxi(m, P);
-    for (const [dx, dy] of WAYS) {
-      if (taxi({ x: m.x + dx, y: m.y + dy }, P) < d0 && canStep(m.x + dx, m.y + dy, m)) {
+    const d0 = man(m, P);
+    for (const [dx, dy] of DIRS) {
+      if (man({ x: m.x + dx, y: m.y + dy }, P) < d0 && canStep(m.x + dx, m.y + dy)) {
         best = [dx, dy];
         break;
       }
@@ -65,14 +47,13 @@ function stepToward(m) {
 function stepAway(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
-    bd = 0;
-  for (const [dx, dy] of WAYS) {
+    bd = cur;
+  for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const s = dist[I(nx, ny)],
-      v = toward(s, nx, ny, P);
-    if (s > cur && v > bd && canStep(nx, ny, m)) {
+    const v = dist[I(nx, ny)];
+    if (v > bd && canStep(nx, ny)) {
       bd = v;
       best = [dx, dy];
     }
@@ -84,24 +65,24 @@ function stepAway(m) {
   return false;
 }
 function randomStep(m) {
-  const ds = shuffle(WAYS.slice());
+  const ds = shuffle(DIRS.slice());
   for (const [dx, dy] of ds)
-    if (canStep(m.x + dx, m.y + dy, m)) {
+    if (canStep(m.x + dx, m.y + dy)) {
       moveMon(m, dx, dy);
       return;
     }
 }
 function phaseStep(m, tx, ty) {
   const T = { x: tx == null ? P.x : tx, y: ty == null ? P.y : ty },
-    d0 = Math.hypot(m.x - T.x, m.y - T.y);
+    d0 = man(m, T);
   let best = null,
     bd = d0;
-  for (const [dx, dy] of WAYS) {
+  for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (nx < 1 || ny < 1 || nx > MW - 2 || ny > MH - 2) continue;
     if (monAt(nx, ny) || (P.x === nx && P.y === ny) || blockAt(nx, ny)) continue;
-    const v = Math.hypot(nx - T.x, ny - T.y);
+    const v = man({ x: nx, y: ny }, T);
     if (v < bd) {
       bd = v;
       best = [dx, dy];
@@ -121,14 +102,13 @@ function stepTo(m, tx, ty) {
   const cur = pathBuf[I(m.x, m.y)];
   if (cur < 0) return false;
   let best = null,
-    bd = 1e9;
-  for (const [dx, dy] of WAYS) {
+    bd = cur;
+  for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny)) continue;
-    const s = pathBuf[I(nx, ny)],
-      v = toward(s, nx, ny, { x: tx, y: ty });
-    if (s < 0 || s >= cur || v >= bd || !canStep(nx, ny, m)) continue;
+    const v = pathBuf[I(nx, ny)];
+    if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
     bd = v;
     best = [dx, dy];
   }
@@ -787,9 +767,9 @@ function monAct1(m) {
   if (B.blink) {
     m.bk = (m.bk | 0) + 1;
     if (d > 2 && m.bk >= 5 && seesP(m, d)) {
-      const sp = shuffle(WAYS.slice())
+      const sp = shuffle(DIRS.slice())
         .map(([dx, dy]) => ({ x: P.x + dx, y: P.y + dy }))
-        .find(q => canStep(q.x, q.y, P) && !itemAt(q.x, q.y));
+        .find(q => canStep(q.x, q.y) && !itemAt(q.x, q.y));
       if (sp) {
         m.bk = 0;
         snd('blink', sp.x, sp.y);

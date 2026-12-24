@@ -309,17 +309,17 @@ function sicSpot(a, m) {
   if (man(a, m) === 1) return { x: a.x, y: a.y };
   let best = null,
     bd = 1e9;
-  for (const [dx, dy] of WAYS) {
+  for (const [dx, dy] of DIRS) {
     const x = m.x + dx,
       y = m.y + dy;
-    if (!inb(x, y) || cut(m.x, m.y, dx, dy)) continue;
+    if (!inb(x, y)) continue;
     const t = tiles[I(x, y)];
     if (t !== 1 && t !== 2 && t !== 4) continue;
     if (monAt(x, y) || blockAt(x, y)) continue;
     const o = allyAt(x, y);
     if (o && o !== a) continue;
     if (x === P.x && y === P.y && (!canShare(a) || (sharerAtP() && sharerAtP() !== a))) continue;
-    const v = Math.hypot(x - a.x, y - a.y);
+    const v = man({ x, y }, a);
     if (v < bd) {
       bd = v;
       best = { x, y };

@@ -90,8 +90,6 @@ const blockAt = (x, y) => isBlock(itemAt(x, y));
 const allyAt = (x, y) => (RUN.allies || []).find(a => !a.dead && a.x === x && a.y === y);
 const trapAt = (x, y) => (RUN.traps || []).find(t => t.x === x && t.y === y);
 const solid = i => tiles[i] === 0 || tiles[i] === 5 || tiles[i] === 6;
-// Is the diagonal step (dx, dy) from (x, y) shut by the corner of a wall? Nobody moves or strikes past one.
-const cut = (x, y, dx, dy) => !!(dx && dy) && (solid(I(x + dx, y)) || solid(I(x, y + dy)));
 const opq = i => tiles[i] === 0 || tiles[i] === 5;
 const bioNow = () =>
   RUN && RUN.mode === 'arena'

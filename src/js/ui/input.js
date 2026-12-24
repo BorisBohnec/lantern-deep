@@ -11,25 +11,9 @@ const KEYS = {
   k: [0, -1],
   j: [0, 1],
   h: [-1, 0],
-  l: [1, 0],
-  y: [-1, -1],
-  u: [1, -1],
-  b: [-1, 1],
-  n: [1, 1]
+  l: [1, 0]
 };
 const WAIT = [0, 0];
-// The numpad, whatever Num Lock says.
-const PAD = {
-  Numpad7: [-1, -1],
-  Numpad8: [0, -1],
-  Numpad9: [1, -1],
-  Numpad4: [-1, 0],
-  Numpad5: WAIT,
-  Numpad6: [1, 0],
-  Numpad1: [-1, 1],
-  Numpad2: [0, 1],
-  Numpad3: [1, 1]
-};
 // The direction each key that is down stands for, by physical key.
 const keyDown = {};
 window.addEventListener('keyup', e => {
@@ -54,8 +38,7 @@ const CLOSES = 'swap peddler shop help notes tablet altar shrine hero forge sett
 const canClose = () => CLOSES.includes(modal) && (modal !== 'camp' || !!(RUN && RUN.active));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key,
-    dir = PAD[e.code] || KEYS[key];
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (aim && !modal) {
     if (key === 'Escape' || key === 'Backspace') {
       e.preventDefault();
@@ -63,9 +46,9 @@ window.addEventListener('keydown', e => {
       toast('Cancelled.');
       return;
     }
-    if (dir && dir !== WAIT) {
+    if (KEYS[key]) {
       e.preventDefault();
-      aimMove(dir[0], dir[1]);
+      aimMove(KEYS[key][0], KEYS[key][1]);
       return;
     }
     if (key === 'Tab') {
@@ -147,11 +130,11 @@ window.addEventListener('keydown', e => {
     return;
   }
   // Held keys walk at the game's own pace (player/walk.js), never at the keyboard's repeat rate.
-  if (dir) {
+  if (KEYS[key]) {
     e.preventDefault();
     if (e.repeat) return;
-    keyDown[e.code] = dir;
-    pressDir(dir);
+    keyDown[e.code] = KEYS[key];
+    pressDir(KEYS[key]);
     return;
   }
   if (key === ' ' || key === 'Enter' || key === '.' || key === '>') {
@@ -311,6 +294,7 @@ $('#pad').addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.d) tapDir(b.dataset.d.split(',').map(Number));
   else if ('wait' in b.dataset) tapDir(WAIT);
+  else if ('ab' in b.dataset) useAbility(0);
 });
 $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();

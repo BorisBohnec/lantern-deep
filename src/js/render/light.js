@@ -122,7 +122,7 @@ function castShadows(t, ox, oy) {
     const A = HART[n],
       c = at.length && shadePic(n, artFrame(e, t)),
       H = TS * A.size,
-      left = A.dirs ? e._hf : e.face < 0;
+      left = !A.dirs && e.face < 0;
     for (const [dx, dy, d, a] of at.slice(0, 2)) {
       if (a <= 0.03 || d < 0.1) continue;
       // The floor is seen from above and in front: a shadow that falls up or down the screen is shorter.

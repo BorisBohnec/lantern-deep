@@ -4,7 +4,7 @@ function openHelp() {
     `<h2>How to play</h2><p class="mute">Turn-based: nothing moves until you do. Your run saves itself.</p>
 <h3>Keys</h3>
 <div class="keys">
-<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Two at once step diagonally, in one turn; so do <kbd>7</kbd> <kbd>9</kbd> <kbd>1</kbd> <kbd>3</kbd> on the numpad. Hold to keep walking; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
+<span><kbd>Arrows</kbd> <kbd>WASD</kbd></span><span>Move. Hold to keep walking, two at once for a diagonal; you stop by yourself when a new foe appears, one reaches you or you are hit. Walk into a foe to attack, into a chest, altar or merchant to use it.</span>
 <span><kbd>Click</kbd></span><span>Walk to any tile you have seen. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
@@ -16,8 +16,6 @@ function openHelp() {
 <p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
 <p>The Hollow King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
-<h3>Eight ways</h3>
-<p>You and your foes move and strike in all eight directions, but never past the corner of a wall: in a doorway or a corridor only one can reach you from each side. In the open eight can. Distances count steps, so a diagonal is one. Crates and boulders are pushed straight only.</p>
 <h3>Facing</h3>
 <p>You look the way you last moved or struck. When the Bone Warden's eyes flare up, be looking away as they strike.</p>
 <h3>Ambush</h3>

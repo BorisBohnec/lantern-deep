@@ -19,7 +19,7 @@ function entry(f) {
   const size = round((fw * 2.02) / 192, 4), w = Math.min(fw, Math.max(x1 - x0, Math.min(y1 - y0, 70)) + 10);
   return {
     fw, full: fw, cols: f.cols, cut: f.cut || [0, 0, fw, fw], size, lift: f.lift ?? -0.327, top: f.top ?? round(((fw - 36 - y0) * size) / fw, 2),
-    icon: f.icon || [Math.max(0, (x0 + x1 - w) >> 1), Math.max(0, y0 - 5), w], dirs: [0, 1, 2, 3, 4].map(i => i * f.n), T: f.T, idle, walk, anims
+    icon: f.icon || [Math.max(0, (x0 + x1 - w) >> 1), Math.max(0, y0 - 5), w], dirs: [0, 1, 2, 3].map(i => i * f.n), T: f.T, idle, walk, anims
   };
 }
 function save(name, art) {

@@ -279,7 +279,7 @@ function satanAct(m, d) {
       for (let y = P.y - 3; y <= P.y + 3; y++)
         for (let x = P.x - 3; x <= P.x + 3; x++)
           if (inb(x, y) && !solid(I(x, y)) && !(x === P.x && y === P.y)) cand.push({ x, y });
-      const esc = pick(WAYS.filter(([dx, dy]) => free(P.x + dx, P.y + dy) && !cut(P.x, P.y, dx, dy))) || [0, 0];
+      const esc = pick(DIRS.filter(([dx, dy]) => free(P.x + dx, P.y + dy))) || [0, 0];
       add(P.x, P.y, T, dmg(0.65), 'hellfire', 1);
       for (const q of shuffle(cand)
         .filter(q => !(q.x === P.x + esc[0] && q.y === P.y + esc[1]))

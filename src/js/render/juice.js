@@ -124,7 +124,7 @@ function ghost(name, x, y, flip, delay, a, o) {
     const e = [P, ...RUN.mons, ...(RUN.allies || [])].find(e => e._hd != null && artName(e) === n3);
     name = n3;
     if (e) {
-      flip = e._hf;
+      flip = false;
       o = { ...o, k: ((o && o.k) || 0) + headView(HART[n3], e) };
     }
   }
@@ -181,7 +181,7 @@ function shatter(m) {
     k,
     x: m.x,
     y: m.y,
-    f: (art && HART[fig].dirs && m._hf != null ? m._hf : m.face < 0) ? 1 : 0,
+    f: !(art && HART[fig].dirs) && m.face < 0 ? 1 : 0,
     sc: figSc(fig, sc),
     t0,
     t,
@@ -557,13 +557,14 @@ function juiceView(t) {
 }
 
 /* ---------- movement (7.6.1, 9.6) ----------
-   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides exactly
-   until the next one may come (stepGap, player/walk.js) and covers most of the way at its start (MOVE.head), so the
-   figure moves in the frame after the press, is on its real tile when the next step begins and never trails more
-   than that one step. While a key waits for a second one (walk.js), the hero already leans into the step (MOVE.lead). A step also hops, leans to alternate feet and squashes a touch on landing; the hero
+   Rules move a figure to its new tile at once; the picture glides there. A one-tile step glides
+   until the next one may come (stepGap, player/walk.js) and covers more of the way at its start (MOVE.head),
+   so the figure moves in the frame after the press and trails by one step at the most. MOVE.over keeps it
+   moving if the next step is a frame late.
+   A step also hops, leans to alternate feet and squashes a touch on landing; the hero
    kicks up a little dust. The camera follows on a soft spring. This is the same for everyone: reduced
    motion turns off shaking, flashes and particles, never the glide. */
-const MOVE = { head: 0.45, lag: 1.1, lead: 0.22, hop: 0.07, lean: 0.06 };
+const MOVE = { head: 0.25, over: 12, lag: 1.1, hop: 0.07, lean: 0.06 };
 // Pulls, charges and pounces: call it once the rules have moved e. The picture stays at (or finishes
 // walking to) the old tile (x0, y0) until t, then takes dur ms to the new one. Beat the timeline on by
 // the same dur, so the blow lands as the figure arrives. A new player action hurries it along.
@@ -611,10 +612,11 @@ function slideFig(e, t) {
   if (p >= 1) e._slide = null;
   return true;
 }
-function wayOf(old, at) {
+function wayOf(old, at, on) {
   const sx = Math.sign(at.x - (old ? old.tx : at.x)),
-    sy = Math.sign(at.y - (old ? old.ty : at.y));
-  return { vx: sx, vy: sy };
+    sy = Math.sign(at.y - (old ? old.ty : at.y)),
+    corner = on && ((sx && old.sy && !old.sx) || (sy && old.sx && !old.sy));
+  return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
 }
 function moveFig(e, t) {
   if (e._slide && slideFig(e, t)) return;
@@ -642,7 +644,12 @@ function moveFig(e, t) {
     }
     const walk = step === 1,
       chained = !!(m && !m.done && walk),
-      dur = walk ? stepGap : Math.min(220, 70 + 30 * dist);
+      // On a diagonal the hero heads for the middle between the last tile and this one: those points lie
+      // on one straight line. Only if no step follows does the glide go on to the tile (dur).
+      diag = e === P && walk && m && stepDiag,
+      dur = walk ? stepGap * (diag ? 2 : 1) + (stepLone ? 0 : MOVE.over) : Math.min(220, 70 + 30 * dist),
+      // Two steps of a diagonal are one stride.
+      half = diag && m.half === 0 && chained ? 1 : diag ? 0 : null;
     // Keep the picture within MOVE.lag tiles of the tile it is heading for.
     let fx = e._dx,
       fy = e._dy;
@@ -650,7 +657,7 @@ function moveFig(e, t) {
       fx = at.x + ((e._dx - at.x) * MOVE.lag) / dist;
       fy = at.y + ((e._dy - at.y) * MOVE.lag) / dist;
     }
-    const foot = m ? 1 - (m.foot || 0) : 0,
+    const foot = m ? (half ? m.foot : 1 - (m.foot || 0)) : 0,
       old = m,
       t0 = chained ? Math.max(t - 40, Math.min(t, e._mt)) : t;
     e._mv = m = {
@@ -661,38 +668,37 @@ function moveFig(e, t) {
       // Walking on, the new glide starts where the last frame left off, so no frame is lost between.
       t0,
       dur,
+      mid: diag ? stepGap : 0,
+      mx: diag ? (old.tx + at.x) / 2 : 0,
+      my: diag ? (old.ty + at.y) / 2 : 0,
+      half,
       // When this stride began and how long it lasts, for the hop and the walk frames.
-      h0: t0,
-      hopT: walk ? stepGap : dur,
+      h0: half ? old.h0 : t0,
+      hopT: walk ? stepGap * (diag ? 2 : 1) : dur,
       hop: walk ? 1 : 0,
-      // The way of this step (heading.js).
-      ...wayOf(old, at),
+      // The way of this step, with the one before it on a diagonal (heading.js).
+      ...wayOf(old, at, chained && walk),
       foot,
       amp: chained ? 0.6 : 1,
       // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
       head: chained ? MOVE.head : 1
     };
-    if (e === P && walk && foot && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
-  if (m.done) {
-    // The key is down and the step waits a moment for a second key: set off already.
-    const d = e === P && leadDir();
-    if (d) {
-      const n = Math.min(1, (performance.now() - go.downT) / CHORD_MS) * MOVE.lead;
-      e._dx = at.x + d[0] * n;
-      e._dy = at.y + d[1] * n;
-    } else if (e === P && e._lead) {
-      e._dx = at.x;
-      e._dy = at.y;
-    }
-    e._lead = d ? 1 : 0;
-    return;
-  }
+  if (m.done) return;
   const p = Math.min(1, Math.max(0, (t - m.t0) / m.dur)),
     q = p * (1 + m.head * (1 - p));
-  e._dx = m.fx + (m.tx - m.fx) * q;
-  e._dy = m.fy + (m.ty - m.fy) * q;
+  if (m.mid) {
+    const w = t - m.t0,
+      two = w >= m.mid,
+      k = two ? Math.min(1, (w - m.mid) / (m.dur - m.mid)) : Math.max(0, w / m.mid);
+    e._dx = two ? m.mx + (m.tx - m.mx) * k : m.fx + (m.mx - m.fx) * k;
+    e._dy = two ? m.my + (m.ty - m.my) * k : m.fy + (m.my - m.fy) * k;
+  } else {
+    e._dx = m.fx + (m.tx - m.fx) * q;
+    e._dy = m.fy + (m.ty - m.fy) * q;
+  }
   if (p >= 1) {
     m.done = 1;
     m.land = t;

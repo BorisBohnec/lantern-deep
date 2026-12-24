@@ -14,8 +14,8 @@ function sightTiles(m) {
         inb(x, y) &&
         vis[I(x, y)] &&
         !solid(I(x, y)) &&
-        crow(m, q) &&
-        crow(m, q) <= r &&
+        man(m, q) &&
+        man(m, q) <= r &&
         inFront(m, q) &&
         los(x, y, m.x, m.y)
       )
@@ -62,38 +62,18 @@ function drawSight(t, ox, oy) {
       hot = m.spot > 0;
     drawWonder(m);
     for (const q of sightTiles(m).a) {
-      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * crow(m, q)) / r})`;
-      if (!eight) {
-        cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
-        continue;
-      }
-      // Eight-sided like the slabs of the Crypt.
-      const x = ox + q.x * TS,
-        y = oy + q.y * TS,
-        c = (TS * 9) / 32;
-      cx.beginPath();
-      cx.moveTo(x + c, y);
-      cx.lineTo(x + TS - c, y);
-      cx.lineTo(x + TS, y + c);
-      cx.lineTo(x + TS, y + TS - c);
-      cx.lineTo(x + TS - c, y + TS);
-      cx.lineTo(x + c, y + TS);
-      cx.lineTo(x, y + TS - c);
-      cx.lineTo(x, y + c);
-      cx.fill();
+      cx.fillStyle = `rgba(${hot ? '255,120,70' : '255,196,84'},${(hot ? 0.26 : 0.17) - (0.1 * man(m, q)) / r})`;
+      cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
     }
   }
 }
 // A small arrow on the floor at the feet, on the side the figure looks to.
 function drawFacing(e, px, py) {
-  const [dx, dy] = FDS[fdOf(e)],
-    n = Math.hypot(dx, dy),
-    sx = dx / n,
-    sy = dy / n,
+  const [sx, sy] = SIDES[fdOf(e)],
     x = px + TS * (0.5 + sx * 0.47),
     y = py + TS * (0.86 + (sy < 0 ? -0.2 : sy * 0.19)),
     a = TS * 0.1,
-    b = TS * (0.09 + 0.04 * Math.abs(sy));
+    b = TS * (sy ? 0.13 : 0.09);
   cx.beginPath();
   cx.moveTo(x + sx * a * 1.3, y + sy * a);
   cx.lineTo(x - sx * a * 0.4 - sy * b, y - sy * a * 0.5 - sx * b);
