@@ -795,7 +795,7 @@ const PERKS = [
   },
   { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
-  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask (you carry 5 without it).', sm: 1, max: 3 },
+  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
   { id: 'exec', n: 'Finisher', d: '1.5x damage against foes under 30% health.', max: 1 },
   {
     id: 'focus',
