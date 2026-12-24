@@ -42,21 +42,32 @@
     );
     log('Practice room. Nobody has noticed you, so your first hit on each is an ambush. The amber tiles are what they see: cross them quickly, or go round. In the next room are a slow orc and a goblin on patrol.', 'info');
   };
-  const warden = () => {
+  // Straight to a boss, about as strong as a hero is by then. Pressed again: the next boss.
+  const BOSS_FLOORS = [3, 6, 9, 10];
+  let bossN = -1;
+  const boss = () => {
+    const floor = BOSS_FLOORS[Math.max(0, bossN)],
+      n = Math.ceil(floor / 3);
     if (modal) closeModal();
     newRun(P && P.cls ? P.cls : 'knight');
     closeModal();
-    // About what a hero has by floor 3.
-    P.mhp += 14;
+    P.mhp += 14 * n;
     P.hp = P.mhp;
-    P.atk += 2;
-    P.def += 1;
-    RUN.pack.potion = 3;
-    enterFloor(3);
+    P.atk += 2 * n;
+    P.def += n;
+    RUN.pack.potion = 2 + n;
+    enterFloor(floor);
     closeModal();
-    enterLair();
+    if (floor < 10) enterLair();
+    else {
+      // The King waits on his floor itself: start a few steps in front of him.
+      const k = RUN.mons.find(m => m.t === 'king');
+      for (let d = 6; d > 1; d--) if (k && !solid(I(k.x, k.y + d)) && !monAt(k.x, k.y + d)) { P.x = k.x; P.y = k.y + d; break; }
+      P._dx = P._dy = P._mv = undefined;
+    }
     computeFOV();
     flow();
+    saveRun();
     renderUI();
   };
   // The enemies of one area in one room, asleep until you wake them. Pressed again: the next area.
@@ -119,7 +130,11 @@
     where = enemies;
     nextEnemies();
   });
-  btn('Warden', go(warden));
+  btn('Bosses', () => {
+    where = boss;
+    bossN = (bossN + 1) % BOSS_FLOORS.length;
+    boss();
+  });
   btn('Cubes', () => {
     art3d = !art3d;
     if (P && P.cls && !modal) renderUI();

@@ -18,6 +18,7 @@
 <script src="cubes/golem3d.js?v=1821e076"></script>
 <script src="cubes/hound3d.js?v=421b3c08"></script>
 <script src="cubes/imp3d.js?v=3ad7e6df"></script>
+<script src="cubes/king3d.js?v=f1241a4f"></script>
 <script src="cubes/knight3d.js?v=31d0d98e"></script>
 <script src="cubes/lancer3d.js?v=7d2f9ccf"></script>
 <script src="cubes/mimic3d.js?v=ba5398e3"></script>
@@ -34,10 +35,12 @@
 <script src="cubes/slime23d.js?v=6c6b10b3"></script>
 <script src="cubes/slime3d.js?v=e2ca7404"></script>
 <script src="cubes/spider3d.js?v=51a5dc54"></script>
+<script src="cubes/spore3d.js?v=73464498"></script>
 <script src="cubes/sporeling3d.js?v=45756779"></script>
 <script src="cubes/tamer3d.js?v=59262973"></script>
 <script src="cubes/tiles.js?v=a157b83e"></script>
 <script src="cubes/troll3d.js?v=ef269a74"></script>
+<script src="cubes/tyrant3d.js?v=28600e43"></script>
 <script src="cubes/warden3d.js?v=c19d397c"></script>
 <script src="cubes/wraith3d.js?v=37f8b6ee"></script>
 <style>
@@ -35805,7 +35808,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '6a5b32d6cd';
+const BUILDID = '7a54c13619';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -36121,21 +36124,32 @@ else boot();
     );
     log('Practice room. Nobody has noticed you, so your first hit on each is an ambush. The amber tiles are what they see: cross them quickly, or go round. In the next room are a slow orc and a goblin on patrol.', 'info');
   };
-  const warden = () => {
+  // Straight to a boss, about as strong as a hero is by then. Pressed again: the next boss.
+  const BOSS_FLOORS = [3, 6, 9, 10];
+  let bossN = -1;
+  const boss = () => {
+    const floor = BOSS_FLOORS[Math.max(0, bossN)],
+      n = Math.ceil(floor / 3);
     if (modal) closeModal();
     newRun(P && P.cls ? P.cls : 'knight');
     closeModal();
-    // About what a hero has by floor 3.
-    P.mhp += 14;
+    P.mhp += 14 * n;
     P.hp = P.mhp;
-    P.atk += 2;
-    P.def += 1;
-    RUN.pack.potion = 3;
-    enterFloor(3);
+    P.atk += 2 * n;
+    P.def += n;
+    RUN.pack.potion = 2 + n;
+    enterFloor(floor);
     closeModal();
-    enterLair();
+    if (floor < 10) enterLair();
+    else {
+      // The King waits on his floor itself: start a few steps in front of him.
+      const k = RUN.mons.find(m => m.t === 'king');
+      for (let d = 6; d > 1; d--) if (k && !solid(I(k.x, k.y + d)) && !monAt(k.x, k.y + d)) { P.x = k.x; P.y = k.y + d; break; }
+      P._dx = P._dy = P._mv = undefined;
+    }
     computeFOV();
     flow();
+    saveRun();
     renderUI();
   };
   // The enemies of one area in one room, asleep until you wake them. Pressed again: the next area.
@@ -36198,7 +36212,11 @@ else boot();
     where = enemies;
     nextEnemies();
   });
-  btn('Warden', go(warden));
+  btn('Bosses', () => {
+    where = boss;
+    bossN = (bossN + 1) % BOSS_FLOORS.length;
+    boss();
+  });
   btn('Cubes', () => {
     art3d = !art3d;
     if (P && P.cls && !modal) renderUI();
