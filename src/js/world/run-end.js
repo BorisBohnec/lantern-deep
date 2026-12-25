@@ -85,7 +85,12 @@ function winRewards() {
     RUN.newHeat = META.heatMax;
   }
   META.wonWith[P.cls] = 1;
-  META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.heat);
+  const plain = !goldWon(P.cls);
+  META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.mode === 'arena' ? 0 : RUN.heat);
+  if (plain && goldWon(P.cls)) {
+    RUN.goldNow = 1;
+    goldFresh(P.cls);
+  }
   feat('win');
   tallySet('wins', Object.keys(CLASSES).filter(k => META.wonWith[k]).length);
   if (RUN.heat >= 5) feat('heat5');
@@ -141,7 +146,7 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = `Run abandoned on floor ${RUN.floor}.`;

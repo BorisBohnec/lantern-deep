@@ -255,7 +255,7 @@ function loadRun(r) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
     } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
-  RUN.curses = RUN.curses || [];
+  RUN.curses = (RUN.curses || []).map(id => CURSE_WAS[id] || id);
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
     e._dx = e.x;

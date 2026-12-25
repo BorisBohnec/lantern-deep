@@ -431,7 +431,7 @@ function miniAct(m, d) {
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
     if (m.pc % 2 === 0) miniShift(m);
-    if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
+    if (mayLaw(m, k) && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
   if (d === 1) return hitP(m);

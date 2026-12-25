@@ -70,6 +70,7 @@ src/
     world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
     combat/allies.js     companion and thrall movement, targeting and attacks
     combat/damage.js     floating text, healing, damage to the player and to monsters, kills, XP and levels, melee
+    combat/heat.js       the heat curses that change play: hunters, alarm, restless dead, the King rising, gold heroes
     combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences

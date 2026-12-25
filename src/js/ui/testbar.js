@@ -172,7 +172,7 @@ if (window.LDTEST) {
   const btn = (name, f, on) => {
     const b = document.createElement('button'),
       show = () => {
-        b.textContent = on ? `${name}: ${on() ? 'on' : 'off'}` : name;
+        b.textContent = name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
         b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
         b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
       };
@@ -207,6 +207,31 @@ if (window.LDTEST) {
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
   });
+  // The same rooms and bosses at any heat (0, 1, 7, 8, 9, 10), and the gold look.
+  const HEATS = [0, 1, 7, 8, 9, 10];
+  btn(
+    'Heat',
+    () => {
+      META.heatMax = 10;
+      META.heat = HEATS[(HEATS.indexOf(META.heat) + 1) % HEATS.length];
+      if (modal === 'camp') renderCamp();
+      else where();
+    },
+    () => META.heat > 0
+  );
+  btn(
+    'Gold',
+    () => {
+      const k = modal === 'camp' ? META.cls : P.cls,
+        on = isGold(k);
+      META.best[k] = on ? 0 : 10;
+      META.plain = {};
+      goldFig(HART[k + '3d']);
+      goldFresh(k);
+      if (modal === 'camp') renderCamp();
+    },
+    () => isGold(modal === 'camp' || !P ? META.cls : P.cls)
+  );
   btn(
     'Cubes',
     () => {

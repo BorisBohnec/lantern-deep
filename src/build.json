@@ -32,6 +32,7 @@
     "js/combat/monster-ai.js",
     "js/combat/miniboss.js",
     "js/combat/laws.js",
+    "js/combat/heat.js",
     "js/combat/facing.js",
     "js/world/turn.js",
     "js/world/interact.js",

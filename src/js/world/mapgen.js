@@ -26,14 +26,14 @@ const flow = () => bfs(P.x, P.y, 60, true, dist);
 function addMon(t, x, y, awake) {
   const B = MON[t],
     f = RUN.route === 'hell' && RUN.floor > 10 ? 10 + (RUN.floor - 10) * 0.6 : RUN.floor;
-  let hp = B.boss ? B.hp * 1.1 * (curse('tyrant') ? 1.5 : 1) : B.hp * (1 + 0.3 * (f - 1)),
+  let hp = B.boss ? B.hp * 1.1 : B.hp * (1 + 0.3 * (f - 1)),
     atk = B.atk + (B.boss ? 0 : Math.round((f - 1) * 0.92));
   if (f > 10) {
     hp *= Math.pow(1.1, f - 10);
     atk += Math.round((f - 10) * 0.6);
   }
   if (curse('hard')) hp *= 1.4;
-  if (curse('sharp')) atk += 3;
+  if (curse('sharp')) atk += sharpA();
   if (hasR('crown')) atk += 1;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
@@ -68,28 +68,20 @@ function addMon(t, x, y, awake) {
       ? 'guard'
       : B.erratic
         ? 'wander'
-        : curse('hunters')
-          ? rs < 0.7
+        : rs < 0.2
+          ? 'sleep'
+          : rs < 0.72
             ? 'wander'
-            : 'guard'
-          : rs < 0.2
-            ? 'sleep'
-            : rs < 0.72
-              ? 'wander'
-              : 'guard';
+            : 'guard';
   if (awake) {
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
   }
-  let sp = B.sp;
-  if (B.boss && curse('tyrant')) sp *= 1.25;
-  if (curse('frenzy')) sp *= 1.25;
-  if (sp !== B.sp) m.sp = Math.round(sp);
   RUN.mons.push(m);
   return m;
 }
 function makeElite(m, n) {
-  const keys = Object.keys(AFX).filter(k => !(k === 'volatile' && curse('volatile')));
+  const keys = Object.keys(AFX);
   m.afx = [];
   while (m.afx.length < n) {
     const k = pick(keys);
@@ -799,7 +791,7 @@ function genFloor(f) {
           const p = spotIn([r], 2);
           if (p) {
             const o = addMon(wp(), p.x, p.y);
-            if (!curse('hunters')) o.st = 'sleep';
+            o.st = 'sleep';
           }
         }
         putIn(r, { k: 'chest' }, 1);

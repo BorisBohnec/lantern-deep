@@ -126,7 +126,7 @@ function pickNear(cx0, cy0, r) {
   }
   return null;
 }
-const sightR = () => 7 + (curse('hunters') ? 3 : 0);
+const sightR = () => 7;
 function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
   return d <= sightR() && los(P.x, P.y, m.x, m.y);
@@ -145,6 +145,7 @@ function noticeP(m) {
   alertMon(m);
   monSnd(m, 'alert');
   if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+  shoutStart(m);
   for (const o of RUN.mons)
     if (
       o !== m &&
@@ -245,7 +246,7 @@ function searchAct(m, B, d) {
   if (!m.reached) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
-    m.srch = ri(6, 10) * (curse('hunters') ? 2 : 1);
+    m.srch = ri(6, 10);
     if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   }
   if (--m.srch <= 0) return giveUp(m);
@@ -690,9 +691,10 @@ function monAct1(m) {
   const B = MON[m.t];
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
-  if (m.stun > 0) return;
+  if (m.stun > 0) return shoutOff(m);
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
-  if (hasR('horde')) hordeHunt(m);
+  if (hasR('horde') || m.hunter) hordeHunt(m);
+  if (shoutAct(m)) return;
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {

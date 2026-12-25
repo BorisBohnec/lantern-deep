@@ -279,7 +279,6 @@ const visP = () =>
     (hasR('candle') && !candleLeft() ? -99 : P.vis) +
       (essB('bat') ? 1 : 0) +
       relN('cat') -
-      (curse('dim') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);

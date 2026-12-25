@@ -218,6 +218,18 @@
 .st-won {
   color: #7fe0b8;
 }
+.st-won.gold {
+  color: #ffcf5a;
+}
+.st-gold {
+  padding: 4px 12px;
+  color: #ffcf5a;
+  background: #3a2a22;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
 .st-stats {
   display: flex;
   flex-wrap: wrap;
@@ -450,8 +462,8 @@
   position: absolute;
   right: 0;
   bottom: calc(100% + 12px);
-  width: min(420px, calc(100vw - 24px));
-  max-height: 60vh;
+  width: min(600px, calc(100vw - 24px));
+  max-height: 78vh;
   overflow: auto;
   padding: 14px 18px;
   background: #2b1d2a;
@@ -464,7 +476,7 @@
   list-style: none;
 }
 .st-curses li {
-  padding: 6px 0;
+  padding: 4px 0;
   color: var(--mute);
 }
 .st-curses li b {

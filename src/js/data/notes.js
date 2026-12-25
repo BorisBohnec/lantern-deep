@@ -3,7 +3,11 @@ const NOTES = [
     v: '11.4',
     t: 'Softer Landing',
     l: [
-      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
+      '<b>Heat has five new curses</b>, in place of Dim lantern, Hunters, Frenzy, Unstable and Tyrants. <b>Heat 1, Burning low</b>: after 300 turns on a floor an elite that carries nothing hunts you down, then another every 150 turns.',
+      '<b>Heat 7, Alarm</b>: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. <b>Heat 8, Restless dead</b>: slain monsters get up once more after 8 turns with half their health, unless you step on them.',
+      "<b>Heat 9, The King's reach</b>: the Bone Warden, the Mother Spore and the Forge Tyrant speak the King's laws. <b>Heat 10, The King rises</b>: slain, the Hollow King gets up again with full health and all four laws. Beat him there and that hero wears gold.",
+      '<b>Sharpened</b> (heat 6) starts at +1 attack and grows to +3 by floor 7, instead of +3 from the start. With <b>Swarm</b> (heat 3) each monster gives a little less experience, so it no longer makes a run easier.'
     ]
   },
   {

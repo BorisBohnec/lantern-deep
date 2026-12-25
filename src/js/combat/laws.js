@@ -4,6 +4,7 @@
 //   id     which law            at, to  the first and last turn (RUN.turn before your move) it counts
 //   px,py  where you stood      qx,qy   where you stood the turn before (-1: you did not step)
 //   kx,ky  where he stood
+// At heat 9 the three minibosses speak laws too: read "the King" below as whoever spoke.
 // Two turns' notice and never with the royal decree: with less, obeying can cost you the dodge.
 const LAWS = {
   kneel: { n: 'KNEEL', len: 1, d: 'Wait in place when the bell rings', w: 'Wait in place, strike nothing' },
@@ -13,7 +14,7 @@ const LAWS = {
     d: 'Step or strike every turn, never straight back',
     w: 'Step or strike, never straight back'
   },
-  face: { n: 'FACE ME', len: 4, d: 'Do not step away from the King', w: 'Do not step away from the King' },
+  face: { n: 'FACE ME', len: 4, d: 'Do not step away from $', w: 'Do not step away from $' },
   silence: { n: 'SILENCE', len: 4, d: 'Use no abilities', w: 'Use no abilities' }
 };
 // Boris sets the numbers; window.__tune overrides them for testing.
@@ -52,9 +53,18 @@ function lawForbids(L, x, y) {
   if (L.id === 'face') return lawDist(L, x, y) > lawDist(L, L.px, L.py);
   return false;
 }
+// May m speak a law together with attack k? Never when the attack still lands once the law counts, nor
+// during the gaze: obeying could cost you the dodge. The King's sweep leaves time for both.
+const mayLaw = (m, k) =>
+  m.t === 'king'
+    ? k !== 'decree'
+    : curse('reach') && isMini(m) && !m.gz && !RUN.warn.some(w => w.t >= RUN.turn + LAWK.notice());
+// A law's text, with whoever spoke it for the $.
+const lawTxt = (s, m) => s.replace('$', nm(m));
 function lawSpeak(m) {
-  if (!m.laws) m.laws = shuffle(Object.keys(LAWS).filter(k => !NEEDW[k] || !hasR('bell'))).slice(0, 2);
-  let id = m.laws[(m.lawN | 0) % 2];
+  if (!m.laws)
+    m.laws = shuffle(Object.keys(LAWS).filter(k => !NEEDW[k] || !hasR('bell'))).slice(0, m.risen ? 4 : 2);
+  let id = m.laws[(m.lawN | 0) % m.laws.length];
   if (NEEDW[id] && cantWait(LAWK.notice())) id = m.laws.find(k => !NEEDW[k]) || 'march';
   const A = LAWS[id],
     n = LAWK.notice();
@@ -65,10 +75,13 @@ function lawSpeak(m) {
   // The word alone: what it asks stands under his health, and the marks stay readable.
   banner(A.n, '', '#d9b8ff');
   bossSnd(m, { force: 1 });
-  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad');
+  log(
+    `${cap(nm(m))} speaks a law: ${A.n}. ${lawTxt(A.d, m)}, or a shadow strikes you. It counts in ${n} turns.`,
+    'bad'
+  );
   if (!RUN.lawTold) {
     RUN.lawTold = 1;
-    log('His laws bind him too: until one ends, he starts no new attack.', 'info');
+    log('The law binds both of you: until it ends, no new attack begins.', 'info');
   }
 }
 // Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
@@ -110,7 +123,7 @@ function lawTurn() {
   if (m.stun > 0) {
     lawEnd(m);
     addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
-    log('The King reels, and his law is forgotten.', 'good');
+    log(`${cap(nm(m))} reels, and the law is forgotten.`, 'good');
     return;
   }
   if (a < L.at) return;
@@ -121,25 +134,25 @@ function lawTurn() {
     ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
     shake(9);
     snd('b_dark', P.x, P.y);
-    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
+    log(`You broke the law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
     hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
     return;
   }
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log('You kept the law. The King is free to attack again.', 'good');
+    log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good');
     return;
   }
   if (L.nw) return;
   // He kneels as well: no move this turn, and his guard is open on your next.
   m.knelt = RUN.turn;
   miniOpen(m, LAWK.open());
-  log('You kneel, and so must he. His guard is open: strike!', 'good');
+  log(`You kneel, and so must ${nm(m)}. The guard is open: strike!`, 'good');
 }
 function lawEnd(m) {
   m.law = null;
-  m.lawT = RUN.turn + LAWK.rest();
+  m.lawT = RUN.turn + (m.risen ? 0 : LAWK.rest());
 }
 // The line under the King's stagger bar.
 function lawLine(m) {
@@ -149,6 +162,6 @@ function lawLine(m) {
     wait = L.at - RUN.turn,
     left = L.to - RUN.turn + 1;
   return wait > 0
-    ? `<b>${A.n}</b> in ${wait} turn${wait > 1 ? 's' : ''}: ${A.d.toLowerCase().replace('king', 'King')}`
-    : `<b>${A.n}</b> now${A.len > 1 ? `, ${left} turn${left > 1 ? 's' : ''} left` : ''}: ${A.w.toLowerCase().replace('king', 'King')}`;
+    ? `<b>${A.n}</b> in ${wait} turn${wait > 1 ? 's' : ''}: ${lawTxt(A.d.toLowerCase(), m)}`
+    : `<b>${A.n}</b> now${A.len > 1 ? `, ${left} turn${left > 1 ? 's' : ''} left` : ''}: ${lawTxt(A.w.toLowerCase(), m)}`;
 }

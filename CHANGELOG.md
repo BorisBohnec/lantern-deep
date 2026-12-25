@@ -5,6 +5,10 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
+- **Heat has five new curses**, in place of Dim lantern, Hunters, Frenzy, Unstable and Tyrants. **Heat 1, Burning low**: after 300 turns on a floor an elite that carries nothing hunts you down, then another every 150 turns.
+- **Heat 7, Alarm**: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. **Heat 8, Restless dead**: slain monsters get up once more after 8 turns with half their health, unless you step on them.
+- **Heat 9, The King's reach**: the Bone Warden, the Mother Spore and the Forge Tyrant speak the King's laws. **Heat 10, The King rises**: slain, the Hollow King gets up again with full health and all four laws. Beat him there and that hero wears gold.
+- **Sharpened** (heat 6) starts at +1 attack and grows to +3 by floor 7, instead of +3 from the start. With **Swarm** (heat 3) each monster gives a little less experience, so it no longer makes a run easier.
 
 ## Version 11.3: Blood Price
 

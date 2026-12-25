@@ -313,7 +313,8 @@ function stunMon(m, n, kind) {
   return true;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
-const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
+const ripPow = () =>
+  Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
 function riposte(m) {
   const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
@@ -544,6 +545,7 @@ const nextFoe = (m, r) =>
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
+  if (kingRises(m)) return;
   m.dead = 1;
   m.hp = 0;
   RUN.kills++;
@@ -633,7 +635,7 @@ function killMon(m) {
   }
   if (B.mimic && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y))
     RUN.items.push({ k: 'chest', x: m.x, y: m.y });
-  else if ((m.afx && m.afx.indexOf('volatile') >= 0) || curse('volatile')) explode(m, false);
+  else if (m.afx && m.afx.indexOf('volatile') >= 0) explode(m, false);
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
@@ -719,7 +721,8 @@ function killMon(m) {
       mhp: m.mhp,
       atk: m.atk,
       def: m.def || 0,
-      el: isElite(m) ? 1 : 0
+      el: isElite(m) ? 1 : 0,
+      ...restless(m)
     });
   }
   if (B.boss) {
@@ -730,9 +733,10 @@ function killMon(m) {
     xB = m.sum && MON[m.xb] ? MON[m.xb].xp : B.xp;
   if (sumK)
     gainXP(
-      Math.max(1, Math.round((xB + Math.floor((RUN.floor - 1) / 2)) * (el && !m.norew ? 2.5 : 1) * sumK))
+      Math.max(1, Math.round((xB + Math.floor((RUN.floor - 1) / 2)) * (el && !m.norew ? 2.5 : 1) * sumK)) /
+        (curse('swarm') && !m.sum ? (TUNE('swarmXp') ?? 1.2) : 1)
     );
-  else if (m.sum && vis[I(m.x, m.y)] && !RUN.noXpTold) {
+  else if (m.sum && !m.heat && vis[I(m.x, m.y)] && !RUN.noXpTold) {
     RUN.noXpTold = 1;
     log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
   }
@@ -796,7 +800,11 @@ function bossDown(m) {
   }
 }
 function gainXP(n) {
-  P.xp += Math.round(n * (hasR('crown') ? 1.4 : 1));
+  // What rounding leaves over counts next time (Swarm makes small fractions).
+  const x = n * (hasR('crown') ? 1.4 : 1) + (P.xpF || 0),
+    got = Math.round(x);
+  P.xpF = x - got;
+  P.xp += got;
   while (P.xp >= need(P.lvl)) {
     P.xp -= need(P.lvl);
     const tm0 = toxMax();

@@ -1048,6 +1048,7 @@ function draw(t, dt) {
       if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
+  drawRestless(t, ox, oy);
   if (RUN.clouds && RUN.clouds.length) {
     for (const c of RUN.clouds)
       for (let dy = -(c.r || 1); dy <= (c.r || 1); dy++)
@@ -1346,6 +1347,7 @@ function draw(t, dt) {
     if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
+  drawShouts(t, ox, oy);
   drawGaze(t);
   {
     const c0 = ox + (P._dx + 0.5) * TS,
