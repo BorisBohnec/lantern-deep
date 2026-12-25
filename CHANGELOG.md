@@ -12,6 +12,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **The Forge Tyrant fights differently**. He **charges** down a lane three tiles wide: get out of it and he stands winded with his back glowing. He **leaps** onto the spot where you stood, and a ring of fire bursts around him a turn later. At half health he turns white-hot: he keeps pace with you, rests less, adds his fire cracks and hammer quake, and his charge leaves fire behind. Stun him before he moves and his charge or leap is off.
 - **The Forge Tyrant and the Hollow King are tougher**: 50% more health, and they hit about 25% harder.
 - **Rogue**: her hits on stunned or staggered guardians and the King are no longer sure criticals. Her other sure criticals stay, and so do those on any other stunned foe.
+- **First blood** (cursed relic): your first hit on each foe deals 1.75x damage, was 2.5x. Later hits deal 30% less, was 50% less.
 
 ## Version 11.6: Firm Footing
 
