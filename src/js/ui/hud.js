@@ -460,8 +460,8 @@ function openHero() {
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${heroStats()
       .map(
-        ([ic, v, n]) =>
-          `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
+        ([ic, v, n, t]) =>
+          `<div title="${attr(t ? n + ': ' + t : n)}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
       )
       .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)

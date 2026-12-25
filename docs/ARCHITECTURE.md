@@ -212,10 +212,11 @@ Rules for state:
   the merchant's relic x0.95 (`mdisc()`); not the peddler or altars. It replaced the Friendly haggler
   boon (the Arena wave-20 feat now unlocks nothing). Merchants carry at most 3 belt items (Wider
   wares: always 3); Restock rerolls the relic until it is bought.
-- Luck (8.8): `RUN.luck` / `luckN()` (max 10) from fortune altars (`k: 'shrine'`, `ui/shop.js`
-  `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it): +3% anvil odds
-  (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`),
-  +1% crit (`critP`) and +1% dodge (`dodgeP`, softened past 30% by `softDodge`).
+- Luck (11.4): `luckN()` = the hero's own `CLASSES[k].luck` + `RUN.luck` from fortune altars (`k: 'shrine'`,
+  `ui/shop.js` `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it) + relics. No
+  cap. Everything luck touches asks `luckUp(max)` = max * luck / (luck + 20) with its maximum from `LUCK_UP`:
+  crit (`critP`), dodge (`dodgeP`, softened past 30% by `softDodge`), anvils (`forgeOdds`), the merchant's flip
+  (`gambleOdds`), relic tiers (`rollTier`) and spotting traps (`trapSpot`). TUNE `luckBase`, `luckHalf`.
 - Rune chambers (8.6): each rune's 8 neighbours are open floor in the room (no wall, water, bars,
   blocking object or trap; the tablet keeps off them too), and a rune already lit in this attempt
   (`sp.lit`) does nothing when crossed again.
