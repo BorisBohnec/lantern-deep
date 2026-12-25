@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.4: Softer Landing
+
+- **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
+
 ## Version 11.3: Blood Price
 
 - **Brace** blocks 50% of the damage instead of 75%. With **Iron will** it blocks 75%.

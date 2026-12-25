@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '11.4',
+    t: 'Softer Landing',
+    l: [
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+    ]
+  },
+  {
     v: '11.3',
     t: 'Blood Price',
     l: [
