@@ -330,6 +330,10 @@ function essCast(k, t, g) {
   }
   if (k === 'spider') {
     if (!m) return false;
+    if (isMini(m)) {
+      say(`A web cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
     m.sres = 0;
     stunLook(m, 'web');
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
@@ -436,9 +440,9 @@ function essCast(k, t, g) {
     return true;
   }
   if (k === 'frostfang') {
-    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue');
+    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue' && !isMini(o));
     if (!adj.length) {
-      say('No foe around you to freeze.');
+      say('No foe around you to freeze. Guardians and the King cannot be frozen.');
       return false;
     }
     for (const o of adj) {
@@ -997,9 +1001,9 @@ function cast(id, t) {
     return true;
   }
   if (id === 'smoke') {
-    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)]);
+    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)] && !isMini(m));
     if (!tg.length) {
-      log('No foe is close enough for smoke.', 'info');
+      log('No foe close enough that smoke can stun. Guardians and the King shrug it off.', 'info');
       return false;
     }
     tg.forEach(m => {
@@ -1151,7 +1155,7 @@ function cast(id, t) {
     // Smoke trail: whoever stood next to you chokes in it.
     if (P.perks.strail) {
       smokePuff();
-      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunMon(m, 1);
+      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunDry(m, 1);
     }
     P.x = t.x;
     P.y = t.y;
@@ -1319,7 +1323,7 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, m.frz ? 1 : n, 'ice')
+        stunDry(m, m.frz ? 1 : n, 'ice')
       ) {
         k++;
         m.awake = 1;
@@ -1533,7 +1537,7 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     // Dreadful roar: the ones next to you freeze in fear.
-    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 2);
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunDry(m, 2);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -1867,7 +1871,8 @@ function cast(id, t) {
   if (id === 'sic') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    let n = 0;
+    let n = 0,
+      lit = 0;
     for (const a of pets()) {
       if (m.dead) break;
       const sp = sicSpot(a, m);
@@ -1889,6 +1894,7 @@ function cast(id, t) {
       beat(FXC.lunge);
       allyTgt.set(a, m);
       biteHit(a, m, P.perks.throat ? 2 : 1.5);
+      lit |= m.lit;
       n++;
     }
     fxFrom = null;
@@ -1898,6 +1904,8 @@ function cast(id, t) {
       n > 1 ? `Your companions lunge at ${nm(m)} together!` : `Your ${petN(pets()[0])} lunges at ${nm(m)}!`,
       'good'
     );
+    // One bite on a guardian's glowing side is enough.
+    m.lit = lit;
     if (P.perks.feral && !m.dead) stunMon(m, 1);
     shake(4);
     return true;

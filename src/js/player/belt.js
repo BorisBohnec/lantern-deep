@@ -65,9 +65,9 @@ function usePack(k) {
     return;
   }
   if (k === 'frost') {
-    const t = RUN.mons.filter(m => !m.dead && Math.max(Math.abs(m.x - P.x), Math.abs(m.y - P.y)) <= 2);
+    const t = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 2 && !isMini(m));
     if (!t.length) {
-      say('No foe within 2 tiles to freeze.');
+      say('No foe within 2 tiles to freeze. Guardians and the King cannot be frozen.');
       return;
     }
     FX.flash = { t: fxT(), c: '#71e3d6' };
@@ -306,6 +306,10 @@ function useAimedItem(k, t) {
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
+    if (isMini(m)) {
+      say(`A net cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
     beat(200);
     snd('snare', m.x, m.y, { vol: 0.7, pitch: 1.2 });

@@ -6580,7 +6580,7 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. So do bosses.',
+    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. Guardians and the Hollow King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
@@ -14632,6 +14632,7 @@ const BELT = {
   frost: {
     n: 'Frost vial',
     d: 'Freeze every foe within 2 for 2 turns.',
+    x: 'Not guardians or the Hollow King.',
     x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
@@ -14665,7 +14666,7 @@ const BELT = {
   net: {
     n: 'Weighted net',
     d: 'Tangle a foe within 4: it cannot act for 3 turns.',
-    x: 'Bosses for 1 turn.',
+    x: 'Not guardians or the Hollow King. Other bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',
@@ -23437,7 +23438,7 @@ function hurtP(d, src, kind) {
     RUN.smokeUsed = 1;
     let k = 0;
     RUN.mons.forEach(m => {
-      if (!m.dead && cheb(m, P) <= 2 && stunMon(m, 2)) k++;
+      if (!m.dead && cheb(m, P) <= 2 && stunDry(m, 2)) k++;
     });
     smokePuff();
     log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
@@ -23474,8 +23475,10 @@ function smokePuff() {
 }
 const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
 // kind: how it is held, for the picture (stunLook, render/status.js).
+// A guardian or the King is only stunned by a blow that hurt it on its glowing side (11.5, m.lit).
 function stunMon(m, n, kind) {
   if (m.dead || MON[m.t].rooted) return false;
+  if (isMini(m) && !m.lit) return false;
   if (m.sres > 0) {
     addFloat(m.x, m.y, 'resists', '#c9bcc4');
     return false;
@@ -23487,6 +23490,12 @@ function stunMon(m, n, kind) {
   m.sres = MON[m.t].boss ? 8 : 4;
   if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
+}
+// A stun that comes without a blow (smoke, frost, fear) does nothing to a guardian or the King (11.5).
+function stunDry(m, n, kind) {
+  if (!isMini(m)) return stunMon(m, n, kind);
+  if (!m.dead) addFloat(m.x, m.y, 'resists', '#c9bcc4');
+  return false;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
 const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
@@ -23531,6 +23540,7 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  m.lit = 0;
   P.fightT = RUN.turn;
   if (m.inv) {
     m._flash = fxT();
@@ -25171,9 +25181,8 @@ const WSK = {
   stagCap: () => TUNE('stagCap') ?? 0.3,
   // Each break makes the next bar this much bigger (0.5 = +50%).
   stagGrow: () => TUNE('stagGrow') ?? 0.5,
-  // Stagger fill per point of damage: weak spot (or exposed) hits, and guarded hits (already halved).
+  // Stagger fill per point of damage dealt to the glowing side. Nothing else fills it (11.5).
   stagWeak: () => TUNE('stagWeak') ?? 1.5,
-  stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
   // Share of the Riposte bar a break fills (9.4, was all of it).
@@ -25196,24 +25205,24 @@ function onWeak(m, q) {
 // Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
 let dmgFrom = null;
 // Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
-// poison always do half. Every other hit fills the stagger bar, weak spot hits faster.
+// poison always do half. Only hits on the glowing side fill the stagger bar and can stun (11.5, m.lit),
+// also while the boss is exposed.
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
   const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
     dot = kind === 'burn' || kind === 'poison';
-  if (!dot && (isExposed(m) || onWeak(m, src))) {
+  m.lit = !dot && onWeak(m, src) ? 1 : 0;
+  if (m.lit || (!dot && isExposed(m))) {
     if (MARKK[kind] || kind === 'ally')
       addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
-    miniStagger(m, d * WSK.stagWeak());
+    if (m.lit) miniStagger(m, d * WSK.stagWeak());
     return d;
   }
   if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
     addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
   }
-  const h = Math.max(1, Math.round(d / 2));
-  if (!dot) miniStagger(m, h * WSK.stagGuard());
-  return h;
+  return Math.max(1, Math.round(d / 2));
 }
 const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
 // Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
@@ -25267,7 +25276,7 @@ function miniInit(m) {
   if (!RUN.miniTold) {
     RUN.miniTold = 1;
     log(
-      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Every blow fills its stagger bar; full, it breaks.`,
+      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Only blows on the glowing side fill its stagger bar and stun it.`,
       'info'
     );
   }
@@ -27542,6 +27551,10 @@ function essCast(k, t, g) {
   }
   if (k === 'spider') {
     if (!m) return false;
+    if (isMini(m)) {
+      say(`A web cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
     m.sres = 0;
     stunLook(m, 'web');
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
@@ -27648,9 +27661,9 @@ function essCast(k, t, g) {
     return true;
   }
   if (k === 'frostfang') {
-    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue');
+    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue' && !isMini(o));
     if (!adj.length) {
-      say('No foe around you to freeze.');
+      say('No foe around you to freeze. Guardians and the King cannot be frozen.');
       return false;
     }
     for (const o of adj) {
@@ -28209,9 +28222,9 @@ function cast(id, t) {
     return true;
   }
   if (id === 'smoke') {
-    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)]);
+    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)] && !isMini(m));
     if (!tg.length) {
-      log('No foe is close enough for smoke.', 'info');
+      log('No foe close enough that smoke can stun. Guardians and the King shrug it off.', 'info');
       return false;
     }
     tg.forEach(m => {
@@ -28363,7 +28376,7 @@ function cast(id, t) {
     // Smoke trail: whoever stood next to you chokes in it.
     if (P.perks.strail) {
       smokePuff();
-      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunMon(m, 1);
+      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunDry(m, 1);
     }
     P.x = t.x;
     P.y = t.y;
@@ -28531,7 +28544,7 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, m.frz ? 1 : n, 'ice')
+        stunDry(m, m.frz ? 1 : n, 'ice')
       ) {
         k++;
         m.awake = 1;
@@ -28745,7 +28758,7 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     // Dreadful roar: the ones next to you freeze in fear.
-    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 2);
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunDry(m, 2);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -29079,7 +29092,8 @@ function cast(id, t) {
   if (id === 'sic') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    let n = 0;
+    let n = 0,
+      lit = 0;
     for (const a of pets()) {
       if (m.dead) break;
       const sp = sicSpot(a, m);
@@ -29101,6 +29115,7 @@ function cast(id, t) {
       beat(FXC.lunge);
       allyTgt.set(a, m);
       biteHit(a, m, P.perks.throat ? 2 : 1.5);
+      lit |= m.lit;
       n++;
     }
     fxFrom = null;
@@ -29110,6 +29125,8 @@ function cast(id, t) {
       n > 1 ? `Your companions lunge at ${nm(m)} together!` : `Your ${petN(pets()[0])} lunges at ${nm(m)}!`,
       'good'
     );
+    // One bite on a guardian's glowing side is enough.
+    m.lit = lit;
     if (P.perks.feral && !m.dead) stunMon(m, 1);
     shake(4);
     return true;
@@ -29323,9 +29340,9 @@ function usePack(k) {
     return;
   }
   if (k === 'frost') {
-    const t = RUN.mons.filter(m => !m.dead && Math.max(Math.abs(m.x - P.x), Math.abs(m.y - P.y)) <= 2);
+    const t = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 2 && !isMini(m));
     if (!t.length) {
-      say('No foe within 2 tiles to freeze.');
+      say('No foe within 2 tiles to freeze. Guardians and the King cannot be frozen.');
       return;
     }
     FX.flash = { t: fxT(), c: '#71e3d6' };
@@ -29564,6 +29581,10 @@ function useAimedItem(k, t) {
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
+    if (isMini(m)) {
+      say(`A net cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
     beat(200);
     snd('snare', m.x, m.y, { vol: 0.7, pitch: 1.2 });
@@ -30897,6 +30918,7 @@ const NOTES = [
     t: 'Show, Don\'t Tell',
     l: [
       '<b>The tutorial is up to date</b>. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.',
+      '<b>Guardians and the Hollow King are harder to stun</b>. Only damage on the <b>glowing side</b> fills the stagger bar now. Abilities, perks and relics that stun with a blow work on them only from that side too, and stuns without a blow (frost, smoke, nets, webs, a roar) do nothing to them.',
       '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.',
       'New rare relic, the <b>Bandolier</b>: your belt holds 1 more kind of item. You can carry two, for 5 belt slots instead of 3. The new slots use the keys <b>5</b> and <b>6</b>.',
       '<b>Drag the items on your belt</b> to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.'
@@ -31718,7 +31740,7 @@ const TUT = [
     id: 'weak',
     ev: 'stagger',
     t: 'Guardians and weak spots',
-    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Your hits fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
+    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Only hits on the glowing side fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
   },
   {
     id: 'gaze',
@@ -31901,7 +31923,7 @@ const TIPS = [
     now: 1,
     t: 'Weak spots',
     when: () => RUN.mons.some(m => !m.dead && m.awake && m.ws != null && isMini(m) && vis[I(m.x, m.y)]),
-    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Your hits fill the bar under its health. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
+    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Only hits on the glowing side fill the bar under its health and can stun. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
   },
   {
     id: 'sneak',
@@ -38494,7 +38516,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '47817d3396';
+const BUILDID = 'be14a3b82f';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
