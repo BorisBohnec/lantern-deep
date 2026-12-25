@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.6: Firm Footing
+
+- **Brace** now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.
+
 ## Version 11.5: Show, Don't Tell
 
 - **The tutorial is up to date**. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.

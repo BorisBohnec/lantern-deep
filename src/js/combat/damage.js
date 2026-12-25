@@ -160,14 +160,19 @@ function hurtP(d, src, kind) {
     d = h;
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
-  if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 1 && msOk(src)) {
-    // It never takes a blow below 1 damage (11.2).
-    const bl = Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5)));
+  if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 0 && msOk(src)) {
+    // A blow of 1 is blocked whole (11.6); of a bigger one at least 1 damage gets through (11.2).
+    const bl = d === 1 ? 1 : Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5)));
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
     addBurst(P.x, P.y, '#ffd166', 6);
     addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
+    if (d <= 0) {
+      snd('block');
+      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
+      return;
+    }
   }
   // Bone armour takes the hit first; what it cannot hold goes through.
   if (P.mail && kind !== 'dot' && d > 0) {
