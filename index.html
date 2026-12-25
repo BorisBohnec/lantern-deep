@@ -6288,6 +6288,7 @@ const CLASSES = {
     def: 2,
     crit: 0.05,
     dodge: 0,
+    luck: 3,
     vis: 6,
     abs: ['bash', 'charge'],
     sig: 'bash',
@@ -6301,6 +6302,7 @@ const CLASSES = {
     def: 1,
     crit: 0.2,
     dodge: 0.15,
+    luck: 8,
     vis: 7,
     abs: ['mark', 'step'],
     sig: 'mark',
@@ -6315,6 +6317,7 @@ const CLASSES = {
     def: 1,
     crit: 0.05,
     dodge: 0.05,
+    luck: 4,
     vis: 6,
     abs: ['missile', 'ball'],
     sig: 'missile',
@@ -6330,6 +6333,7 @@ const CLASSES = {
     def: 0,
     crit: 0.05,
     dodge: 0,
+    luck: 2,
     vis: 6,
     abs: ['whirl', 'leap'],
     sig: 'whirl',
@@ -6344,6 +6348,7 @@ const CLASSES = {
     def: 1,
     crit: 0.05,
     dodge: 0.05,
+    luck: 1,
     vis: 6,
     abs: ['raise', 'dmark'],
     sig: 'raise',
@@ -6359,6 +6364,7 @@ const CLASSES = {
     def: 1,
     crit: 0.05,
     dodge: 0.08,
+    luck: 5,
     vis: 6,
     abs: ['tame', 'sic'],
     sig: 'tame',
@@ -13404,6 +13410,9 @@ const ABIL_ART = {
 // up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
 // Cursed relics sit outside the tiers: one copy each, sold by the peddler. `cls`: only these heroes find it.
 // `off`: no longer in the game (11.2); a run that already carries one keeps it.
+// The numbers are in LUCK_UP (core/state.js).
+const LUCK_TXT =
+  'Luck raises critical and dodge chance, anvil and coin flip odds, relic rarity and spotting traps. Each point helps a little less than the one before.';
 const RELICS = [
   {
     id: 'whet',
@@ -13449,7 +13458,7 @@ const RELICS = [
     n: 'Four-leaf clover',
     ic: 'clover',
     d: '+1 luck per copy.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    x: LUCK_TXT,
     off: 1,
     tier: 'c',
     max: 3,
@@ -13459,8 +13468,8 @@ const RELICS = [
     id: 'rabbit',
     n: "Rabbit's foot",
     ic: 'rabbit',
-    d: '+3 luck.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    d: '+5 luck.',
+    x: LUCK_TXT,
     tier: 'r',
     max: 1,
     start: 1
@@ -14935,7 +14944,7 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
-  (TUNE('luckCrit') ?? 0.01) * luckN() +
+  luckUp(LUCK_UP.crit) +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
@@ -14946,7 +14955,7 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckN() +
+      luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +
       (hasR('bell') ? 0.2 : 0) +
@@ -15038,22 +15047,26 @@ const relicPool = t =>
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
-// Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
-// tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-// 9.0: the Rabbit's foot adds luck too. Each point is also +1% critical chance and, since 9.2, +1% dodge chance.
-const LUCK_MAX = 10,
-  LUCK_MIN = -5;
-const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit');
-const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
-const luckN = () => luckOf(luckRel());
-// The fortune altar only counts luck it gave you toward its cap.
-const altarLuck = () => (RUN && RUN.luck) | 0;
+// Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
+// It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
+// 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
+const LUCK_HALF = 20;
+const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
+const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
+const luckBase = () => TUNE('luckBase') ?? ((P && CLASSES[P.cls].luck) || 0);
+const luckRel = () => relN('clover') + (TUNE('luckFoot') ?? 5) * relN('rabbit');
+const luckN = () => (RUN && P ? Math.max(0, luckBase() + (RUN.luck | 0) + luckRel()) : 0);
+const luckUp = max => luckAt(max, luckN());
+// What luck l gives hero k, for tooltips. The Rogue sees every trap anyway.
+const luckD = (l, k) => {
+  const p = u => '+' + Math.round(luckAt(LUCK_UP[u], l) * 100) + '%';
+  return `${p('crit')} critical, ${p('dodge')} dodge, ${p('anvil')} on anvils, ${p('bet')} on a merchant's coin flip, ${p('rare')} rare relics, +${(luckAt(LUCK_UP.leg, l) * 100).toFixed(1)}% legendary ones${k === 'rogue' ? '' : `, ${p('trap')} to spot traps`}. Each point helps a little less than the one before.`;
+};
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + 0.005 * luckN(),
-    r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + luckUp(LUCK_UP.leg),
+    r = (o && o.boss ? 0.45 : 0.25) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>
@@ -26363,7 +26376,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat'));
+    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;
@@ -30041,7 +30054,7 @@ const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
 const forgeOdds = k =>
-  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
+  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + luckUp(LUCK_UP.anvil)));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {
@@ -30339,9 +30352,9 @@ function restock() {
   renderUI();
 }
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
-// comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
+// comes back doubled, lose and it is gone. 45% to win, better with luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + 0.03 * luckN()));
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + luckUp(LUCK_UP.bet)));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
@@ -30548,7 +30561,7 @@ function acceptAltar() {
   closeModal();
 }
 // Fortune altar (8.8): a quiet room with one altar by the wall. Each offering buys 1 luck; the price
-// rises by half each time, 3 offerings per altar, 10 luck at most.
+// rises by half each time, 3 offerings per altar.
 let shrineObj = null;
 const SHRINE_MAX = 3;
 // 9.0: dearer. (40 + 10 per floor), then +75% for each offering at the same altar.
@@ -30562,23 +30575,22 @@ function openShrine(o) {
   shrineObj = o;
   const n = o.n | 0,
     c = shrineCost(o),
-    full = luckN() >= LUCK_MAX,
     done = n >= SHRINE_MAX;
   openModal(
     'shrine',
-    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics, your critical hits and your dodges go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Your luck gives you ${luckD(luckN(), P.cls)}</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : `Offer ${c} gold: +1 luck`}</button></div>`
   );
 }
 function offerShrine() {
   const o = shrineObj;
-  if (!o || (o.n | 0) >= SHRINE_MAX || luckN() >= LUCK_MAX) return;
+  if (!o || (o.n | 0) >= SHRINE_MAX) return;
   const c = shrineCost(o);
   if (P.gold < c) return snd('denied', null, null, { now: 1 });
   P.gold -= c;
   tallyAdd('spend', c);
   o.n = (o.n | 0) + 1;
   if (o.n >= SHRINE_MAX) o.used = 1;
-  RUN.luck = altarLuck() + 1;
+  RUN.luck = (RUN.luck | 0) + 1;
   snd('relic', null, null, { now: 1 });
   addBurst(o.x, o.y, '#6cc04a', 14);
   log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');
@@ -30593,7 +30605,9 @@ const NOTES = [
     v: '11.4',
     t: 'Softer Landing',
     l: [
-      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
+      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before.',
+      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.'
     ]
   },
   {
@@ -32046,7 +32060,7 @@ function heroStats() {
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
   st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical and dodge per point.`]);
+  st.push(['s_luck', luckN(), 'Luck', luckD(luckN(), P.cls)]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
@@ -32252,11 +32266,12 @@ function heroTop(k) {
       ['ab:s_def', C.def, 'Defense']
     ];
   if (C.sp) st.push(['ab:s_spell', C.sp, 'Spell power']);
-  st.push(['ab:s_crit', pct(C.crit), 'Critical chance'], ['ab:s_dodge', pct(C.dodge), 'Dodge chance']);
+  // As in the hero panel, luck's share is already in them.
+  st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance'], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
   const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
     wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
   return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won">${won}</span>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
-<div class="st-stats">${st.map(([ic, v, n]) => `<span ${tip(n)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
+<div class="st-stats">${st.map(([ic, v, n, d]) => `<span ${tip(n, d)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
 }
 // Q, the hero's passive and the three choices for E, each with its own perks on the right.
 function heroKit(k) {
@@ -33655,8 +33670,8 @@ function openHero() {
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${heroStats()
       .map(
-        ([ic, v, n]) =>
-          `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
+        ([ic, v, n, t]) =>
+          `<div title="${attr(t ? n + ': ' + t : n)}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
       )
       .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
       .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
@@ -37896,7 +37911,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '5c11ed681b';
+const BUILDID = 'cf2106890b';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

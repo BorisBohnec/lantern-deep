@@ -2,6 +2,9 @@
 // up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
 // Cursed relics sit outside the tiers: one copy each, sold by the peddler. `cls`: only these heroes find it.
 // `off`: no longer in the game (11.2); a run that already carries one keeps it.
+// The numbers are in LUCK_UP (core/state.js).
+const LUCK_TXT =
+  'Luck raises critical and dodge chance, anvil and coin flip odds, relic rarity and spotting traps. Each point helps a little less than the one before.';
 const RELICS = [
   {
     id: 'whet',
@@ -47,7 +50,7 @@ const RELICS = [
     n: 'Four-leaf clover',
     ic: 'clover',
     d: '+1 luck per copy.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    x: LUCK_TXT,
     off: 1,
     tier: 'c',
     max: 3,
@@ -57,8 +60,8 @@ const RELICS = [
     id: 'rabbit',
     n: "Rabbit's foot",
     ic: 'rabbit',
-    d: '+3 luck.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    d: '+5 luck.',
+    x: LUCK_TXT,
     tier: 'r',
     max: 1,
     start: 1

@@ -256,7 +256,7 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
-  (TUNE('luckCrit') ?? 0.01) * luckN() +
+  luckUp(LUCK_UP.crit) +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
@@ -267,7 +267,7 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckN() +
+      luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +
       (hasR('bell') ? 0.2 : 0) +
@@ -359,22 +359,26 @@ const relicPool = t =>
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
-// Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
-// tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-// 9.0: the Rabbit's foot adds luck too. Each point is also +1% critical chance and, since 9.2, +1% dodge chance.
-const LUCK_MAX = 10,
-  LUCK_MIN = -5;
-const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit');
-const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
-const luckN = () => luckOf(luckRel());
-// The fortune altar only counts luck it gave you toward its cap.
-const altarLuck = () => (RUN && RUN.luck) | 0;
+// Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
+// It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
+// 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
+const LUCK_HALF = 20;
+const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
+const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
+const luckBase = () => TUNE('luckBase') ?? ((P && CLASSES[P.cls].luck) || 0);
+const luckRel = () => relN('clover') + (TUNE('luckFoot') ?? 5) * relN('rabbit');
+const luckN = () => (RUN && P ? Math.max(0, luckBase() + (RUN.luck | 0) + luckRel()) : 0);
+const luckUp = max => luckAt(max, luckN());
+// What luck l gives hero k, for tooltips. The Rogue sees every trap anyway.
+const luckD = (l, k) => {
+  const p = u => '+' + Math.round(luckAt(LUCK_UP[u], l) * 100) + '%';
+  return `${p('crit')} critical, ${p('dodge')} dodge, ${p('anvil')} on anvils, ${p('bet')} on a merchant's coin flip, ${p('rare')} rare relics, +${(luckAt(LUCK_UP.leg, l) * 100).toFixed(1)}% legendary ones${k === 'rogue' ? '' : `, ${p('trap')} to spot traps`}. Each point helps a little less than the one before.`;
+};
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + 0.005 * luckN(),
-    r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + luckUp(LUCK_UP.leg),
+    r = (o && o.boss ? 0.45 : 0.25) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>

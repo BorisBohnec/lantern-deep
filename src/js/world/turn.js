@@ -642,7 +642,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat'));
+    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;

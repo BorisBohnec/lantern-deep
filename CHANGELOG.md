@@ -5,6 +5,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
+- **Luck is a stat now**, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before.
+- Luck raises your critical and dodge chance, the odds of anvils and of a merchant's coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. **Rabbit's foot** gives +5 luck instead of +3.
 
 ## Version 11.3: Blood Price
 
