@@ -197,7 +197,7 @@ const ABIL = {
   },
   snare: {
     n: 'Snare',
-    d: 'Hide a snare within 4: the first foe to step on it takes 0.5x damage and is stunned 3 turns. (does not take a turn)',
+    d: 'Hide a snare within 4: the first foe to step on it and all foes next to it take 1.0x damage and are stunned 3 turns. (does not take a turn)',
     x: 'One snare at a time. It falls apart after 10 turns.',
     cd: 5,
     tg: 'tile',
@@ -221,8 +221,8 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'A foe you have frozen before freezes for 1 turn only. So do bosses.',
-    cd: 10,
+    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. So do bosses.',
+    cd: 7,
     tg: 'tile',
     r: 3
   },
@@ -1110,7 +1110,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'snare',
     n: 'Barbed snares',
-    d: 'Snares hit for 1.0x your attack and stun for 4 turns.',
+    d: 'Snares hit for 1.5x your attack and stun for 4 turns.',
     max: 1
   },
   {
@@ -1125,7 +1125,7 @@ const PERKS = [
     id: 'kindle',
     cls: 'pyro',
     ab: 'ball',
-    n: 'Kindling',
+    n: 'Afterglow',
     d: 'Fireball gives 1 mana back for every 2 kills instead of 3.',
     max: 1
   },

@@ -7,7 +7,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Sacrifice**: a trophy gives +3 max health instead of +4, still with +1 attack. **Blood bond** makes that +6 max health and no longer doubles the attack.
 - **Soulbond**: your companion is 20% weaker instead of 10%, and its level-up bonuses are 5% instead of 8%. **Maul** gives 15% more attack instead of 30%, and the first bite of **Pounce** deals 1.5x damage instead of double. **Swift** gives 10 speed instead of 25.
 - **Soul tether**: companions and undead deal 30% more instead of 60%.
-- **Dragon heart**: +30 max health and +2 defense instead of +50 and +4. It still gives +5 attack.
+- **Dragon heart**: +30 max health and +2 defense instead of +50 and +4, and +3 attack instead of +5.
+- **Frost step** recharges in 7 turns instead of 10, and freezing a foe for the first time gives you 1 mana. The Fireball perk Kindling is now called **Afterglow**.
+- **Snare** deals 1.0x damage instead of 0.5x (1.5x with Barbed snares), and it also catches every foe next to the one that steps on it.
 - **27 new perks**: every ability now has at least two that improve it, every path has its own, and every hero has more that fit any build. You should no longer run out of big perks before the end of a run.
 - **Knight**: Shield slam, Trample, Hold fast, Judgement. **Rogue**: Weak point, Shadow strike, Smoke trail, Ricochet, Counterstep. **Mage**: Arcane force, Runed blade, Convergence, Festering curse, Ice shards.
 - **Berserker**: Blood gale, Crater, Dreadful roar, Blood frenzy. **Necromancer**: Grave rot, Jagged mail, Grave harvest, Death knell. **Beast tamer**: Menagerie, Go for the throat, Trapper, Wild heart, Hunting pair.
