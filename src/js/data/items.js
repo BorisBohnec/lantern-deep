@@ -203,12 +203,15 @@ const randBelt = () =>
     'ether',
     'net'
   ]);
+// Belt slots besides the flask: 3, and one more per Bandolier (11.5).
+const beltN = () => 3 + relN('bandolier');
 function beltIdx(k) {
   return (RUN.belt || []).indexOf(k);
 }
 function beltClean() {
   RUN.belt = RUN.belt || [null, null, null];
-  for (let i = 0; i < 3; i++) {
+  while (RUN.belt.length < beltN()) RUN.belt.push(null);
+  for (let i = 0; i < RUN.belt.length; i++) {
     const k = RUN.belt[i];
     if (k && !((RUN.pack[k] | 0) > 0)) RUN.belt[i] = null;
   }

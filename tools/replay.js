@@ -74,6 +74,7 @@ const inPage = `(() => {
   const fns = { act, waitOrDescend, useSlot, usePack, useAbility, confirmAim, cancelAim, closeModal, pickRelic, pickFree, pickKin, pickPerk, rerollPerks, pickSub, forgeStrike, forgeStop, buy, buyRelic, buyCursed, restock, gamble, offerShrine, acceptAltar, doSwap, claimWin, enterHell, endRun, devUnlockAll, saveRun };
   // Moves that older builds don't have.
   if (typeof pickGear === 'function') fns.pickGear = pickGear;
+  if (typeof moveBelt === 'function') fns.moveBelt = moveBelt;
   if (typeof buyTraining === 'function') Object.assign(fns, { buyTraining, buyCase });
   const st = () => ({ turn: RUN.turn, floor: RUN.floor, lair: !!RUN.inLair, wave: RUN.wave, hp: P.hp, mhp: P.mhp, lvl: P.lvl, gold: P.gold, x: P.x, y: P.y, kills: RUN.kills, s: RUN.rp.s, active: RUN.active });
   const label = (n, a) => {

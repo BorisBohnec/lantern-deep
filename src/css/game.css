@@ -703,6 +703,9 @@ body.aiming #coach {
   place-items: center;
   min-height: 0;
 }
+.slot[hidden] {
+  display: none;
+}
 .slot img {
   width: 60%;
   image-rendering: pixelated;

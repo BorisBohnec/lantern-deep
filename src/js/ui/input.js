@@ -62,7 +62,7 @@ window.addEventListener('keydown', e => {
       showAimBar();
       return;
     }
-    if (key >= '1' && key <= '4') {
+    if (key >= '1' && key <= '6') {
       e.preventDefault();
       if (aim.item && key === aim.key) {
         confirmAim(aim.cur);
@@ -163,7 +163,7 @@ window.addEventListener('keydown', e => {
     useAbility(1);
     return;
   }
-  if (/^[1-4]$/.test(key)) {
+  if (/^[1-6]$/.test(key)) {
     e.preventDefault();
     useSlot(+key - 1);
     return;
@@ -342,6 +342,71 @@ mctl.addEventListener('click', e => {
   else if (b.id === 'mab1') useAbility(1);
   else if (b.classList.contains('slot')) useSlot(+b.dataset.i);
 });
+// Drag a belt item onto another belt slot, with the mouse or a finger. A press that hardly moves stays a click.
+for (const root of [$('#pack'), $('#mpack')]) {
+  let d = null;
+  const slotAt = e => {
+      const el = document.elementFromPoint(e.clientX, e.clientY),
+        b = el && el.closest('.slot');
+      return b && root.contains(b) && +b.dataset.i > 0 ? b : null;
+    },
+    mark = b => root.querySelectorAll('.slot').forEach(s => s.classList.toggle('drop', s === b)),
+    stop = () => {
+      if (d && d.g) d.g.remove();
+      if (d) d.b.classList.remove('dragged');
+      mark(null);
+      d = null;
+    };
+  root.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.slot'),
+      i = b ? +b.dataset.i : 0;
+    stop();
+    root.noClick = false;
+    if (e.button || modal || !i || !RUN || !RUN.belt[i - 1]) return;
+    d = { b, i, x: e.clientX, y: e.clientY, k: RUN.belt[i - 1], id: e.pointerId };
+  });
+  addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.g) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+      const im = d.b.querySelector('img');
+      d.g = im.cloneNode();
+      d.g.className = 'dragitem';
+      d.g.style.width = im.getBoundingClientRect().width + 'px';
+      document.body.appendChild(d.g);
+      d.b.classList.add('dragged');
+    }
+    d.g.style.left = e.clientX + 'px';
+    d.g.style.top = e.clientY + 'px';
+    mark(slotAt(e));
+  });
+  addEventListener('pointerup', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const { i, k, g } = d,
+      t = g && slotAt(e);
+    stop();
+    if (!g) return;
+    root.noClick = true;
+    setTimeout(() => (root.noClick = false));
+    // The item may have been used up or moved meanwhile.
+    if (t && RUN && RUN.belt[i - 1] === k) moveBelt(i, +t.dataset.i);
+  });
+  addEventListener('pointercancel', e => d && e.pointerId === d.id && stop());
+  root.addEventListener('dragstart', e => e.preventDefault());
+  // While dragging, the browser must not read the finger as a scroll: it can swallow the next tap.
+  for (const ev of ['touchmove', 'touchend'])
+    root.addEventListener(ev, e => d && d.g && e.cancelable && e.preventDefault(), { passive: false });
+  root.addEventListener(
+    'click',
+    e => {
+      if (!root.noClick) return;
+      root.noClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true
+  );
+}
 $('#mhud').addEventListener('click', e => {
   if (!modal && (e.target.closest('#mhero') || e.target.closest('[data-hero]'))) openHero();
 });

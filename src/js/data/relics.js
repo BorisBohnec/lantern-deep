@@ -262,6 +262,16 @@ const RELICS = [
     start: 1
   },
   {
+    id: 'bandolier',
+    n: 'Bandolier',
+    ic: 'knives',
+    d: 'Your belt holds 1 more kind of item per copy.',
+    x: 'Use the new slots with the keys 5 and 6.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
     id: 'gambeson',
     n: 'Padded gambeson',
     ic: 'gambeson',

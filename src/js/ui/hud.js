@@ -148,7 +148,9 @@ $('#mpack').innerHTML = beltHTML;
 function paintSlots(root) {
   if (!RUN) return;
   beltClean();
+  root.classList.toggle('more', RUN.belt.length > 3);
   root.querySelectorAll('.slot').forEach(b => {
+    b.hidden = +b.dataset.i > RUN.belt.length;
     const i = +b.dataset.i,
       k = i === 0 ? 'potion' : RUN.belt[i - 1],
       it = k ? PK[k] : null,
