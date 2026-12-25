@@ -3,7 +3,8 @@ const NOTES = [
     v: '11.6',
     t: 'Firm Footing',
     l: [
-      '<b>Brace</b> now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.'
+      '<b>Brace</b> now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.',
+      '<b>Bounty hunter</b>: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk <b>Ricochet</b>.'
     ]
   },
   {

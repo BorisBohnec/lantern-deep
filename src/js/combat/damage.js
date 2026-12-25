@@ -469,7 +469,6 @@ function damageMon(m, d, crit, kind) {
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
   if (m.prac) d = Math.min(d, m.hp - 1);
-  m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
   if (fxT() > now() && !(m._hpT > now())) {
     m._hp0 = m.hp;
     m._hpT = fxT();
@@ -673,8 +672,7 @@ function killMon(m) {
         log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
       }
       if (P.sub === 'bounty') {
-        const pr = P.perks.price,
-          ov = m._over | 0;
+        const pr = P.perks.price;
         if (!m.sum) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
@@ -687,12 +685,6 @@ function killMon(m) {
           FX.proj.push({ x0: m.x, y0: m.y, x1: nx.x, y1: nx.y, t: fxT(), dur: 140, c: '#ff5a5a' });
           beat(140);
           addFloat(nx.x, nx.y, 'marked', '#ff5a5a');
-          // Leftover damage from the killing hit lands on the new mark (and can chain).
-          if (ov > 0 && RUN.active) {
-            addBurst(nx.x, nx.y, '#ff5a5a', 10);
-            damageMon(nx, ov, false, 'blast');
-            if (!RUN.active) return;
-          }
         }
       }
     }

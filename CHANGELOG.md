@@ -5,6 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 11.6: Firm Footing
 
 - **Brace** now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.
+- **Bounty hunter**: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk **Ricochet**.
 
 ## Version 11.5: Show, Don't Tell
 

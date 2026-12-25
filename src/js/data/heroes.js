@@ -339,8 +339,8 @@ const SUBS = {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'Marked foes take 1.3x damage; when one dies, the mark and the extra damage jump on.',
-      x: "The mark jumps to the nearest foe within 4 and it takes the killing hit's leftover damage. A marked kill drops extra gold and readies your other ability."
+      d: 'Marked foes take 1.3x damage; when one dies, the mark jumps on.',
+      x: 'The mark jumps to the nearest foe within 4. A marked kill drops extra gold and readies your other ability.'
     }
   ],
   pyro: [
@@ -433,7 +433,7 @@ const SUBAB = {
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: 1.3x damage, 1.5x from poison. If it dies, the mark and any extra damage jump to a nearby enemy within 4 tiles.'
+      d: 'Mark a foe within 7 for 4 turns: 1.3x damage, 1.5x from poison. If it dies, the mark jumps to a nearby enemy within 4 tiles.'
     }
   },
   spellblade: {
