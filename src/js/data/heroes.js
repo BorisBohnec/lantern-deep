@@ -196,9 +196,9 @@ const ABIL = {
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw gold at a foe within 5: your attack + 0.6x the gold thrown, ignoring armour.',
-    x: 'Throws up to 8 gold, +3 per floor. The gold is gone.',
-    cd: 3,
+    d: 'Throw gold at a foe within 5: your attack + 0.6x the base price, ignoring armour.',
+    x: 'Base price: 8 gold, +3 per floor. Each throw on the same floor costs 5% more. With too little gold you throw all you have, for less damage. Its kills pay no bounty gold.',
+    cd: 4,
     tg: 'foe',
     r: 5
   },
@@ -340,7 +340,7 @@ const SUBS = {
       n: 'Bounty hunter',
       tag: 'Crowds',
       d: 'Marked foes take 1.3x damage; when one dies, the mark jumps on.',
-      x: 'The mark jumps to the nearest foe within 4. A marked kill drops extra gold and readies your other ability.'
+      x: 'The mark jumps to the nearest foe within 4. A marked kill drops extra gold (not with Coin shot) and readies your other ability.'
     }
   ],
   pyro: [
@@ -1119,7 +1119,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: '25% of the gold you throw with Coin shot lands where the foe stood, per rank.',
+    d: '25% of the base price of Coin shot lands where the foe stood, per rank. Nothing raises it.',
     max: 2
   },
   {

@@ -6,6 +6,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Brace** now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.
 - **Bounty hunter**: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk **Ricochet**.
+- **Coin shot** costs you now: it recharges in 4 turns instead of 3, and each throw on the same floor costs 5% more. The ability shows the price. The damage does not climb with it.
+- At most half the base price of a Coin shot comes back, with 2 ranks of **Heavy purse**. Scavenger and gold relics no longer raise that gold, and Coin shot kills pay no bounty gold.
 
 ## Version 11.5: Show, Don't Tell
 

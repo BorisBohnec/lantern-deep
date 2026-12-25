@@ -27,7 +27,7 @@ function itemName(o) {
   if (o.k === 'potion') return 'A healing flask. Heals about a third of your health.';
   if (BELT[o.k])
     return `${o.n > 1 ? o.n + ' ' : ''}${BELT[o.k].n}${o.n > 1 && o.k === 'knives' ? '' : ''}. ${BELT[o.k].d}`;
-  if (o.k === 'gold') return `${o.v} gold.`;
+  if (o.k === 'gold') return `${o.v + (o.back | 0)} gold.`;
   if (o.k === 'weapon') return `${WN[o.v]}, +${o.v} attack.`;
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
   if (o.k === 'forge')
@@ -119,7 +119,7 @@ function gainRelic(id, quiet) {
 }
 function take(o) {
   if (o.k === 'gold') {
-    const v = Math.round(
+    const v = (o.back | 0) + Math.round(
       o.v *
         (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *

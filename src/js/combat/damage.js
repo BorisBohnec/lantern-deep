@@ -556,6 +556,8 @@ const nextFoe = (m, r) =>
   RUN.mons
     .filter(o => !o.dead && o !== m && !o.subdued && o.st !== 'statue' && man(o, m) <= r)
     .sort((a, b) => man(a, m) - man(b, m))[0];
+// True while a Coin shot lands: its kills pay no bounty gold.
+let coinHit = false;
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
@@ -673,7 +675,7 @@ function killMon(m) {
       }
       if (P.sub === 'bounty') {
         const pr = P.perks.price;
-        if (!m.sum) {
+        if (!m.sum && !coinHit) {
           const gg = (4 + RUN.floor * 2) * (pr ? 2 : 1);
           P.gold += gg;
           addFloat(m.x, m.y, `+${gg} gold`, '#f5d04a');

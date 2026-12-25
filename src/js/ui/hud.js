@@ -260,6 +260,15 @@ function abState0(slot) {
       ready: ch >= A.ch && !cd
     };
   }
+  if (id === 'coin') {
+    const c = coinCost();
+    return {
+      txt: `Costs ${c} gold${P.gold < c ? `, you have ${P.gold}` : ''}${cd ? `, ready in ${cd}` : ''}`,
+      short: `${c} gold${cd ? `, ${cd}` : ''}`,
+      fill: 100 * (1 - cd / (abilCd(id) + 1)),
+      ready: !cd && P.gold > 0
+    };
+  }
   const mx = abilCd(id) + 1;
   return {
     txt: cd ? `Recharging: ${cd} turn${cd > 1 ? 's' : ''}` : 'Ready',
