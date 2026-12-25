@@ -14244,7 +14244,7 @@ const RELICS = [
     id: 'fblood',
     n: 'First blood',
     ic: 'fang',
-    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 50% less.',
+    d: 'Cursed. Your first hit on each foe deals 1.75x damage; every later one deals 30% less.',
     x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
     cursed: 1,
     tier: 'x',
@@ -23891,7 +23891,7 @@ function damageMon(m, d, crit, kind) {
     if (hasR('glass') && !m.bled) d = Math.round(d * 1.6);
     if (hasR('fblood')) {
       if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
-      d = Math.max(1, Math.round(d * (m.bled ? 0.5 : 2.5)));
+      d = Math.max(1, Math.round(d * (m.bled ? 0.7 : 1.75)));
     }
     m.bled = 1;
   }
@@ -31313,7 +31313,8 @@ const NOTES = [
       'A crate pushed into lava now visibly goes under before the crust forms, and one pushed at a foe is driven into it before it bursts.',
       '<b>Every item has its own animation</b>, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.',
       'The <b>Scroll of mapping</b> uncovers the floor outward from you as you read it.',
-      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.'
+      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.',
+      '<b>First blood</b> (cursed relic): your first hit on each foe deals 1.75x damage, was 2.5x. Later hits deal 30% less, was 50% less.'
     ]
   },
   {
@@ -39031,7 +39032,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '7580f85752';
+const BUILDID = '73efbbbc8e';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

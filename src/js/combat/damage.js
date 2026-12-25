@@ -404,7 +404,7 @@ function damageMon(m, d, crit, kind) {
     if (hasR('glass') && !m.bled) d = Math.round(d * 1.6);
     if (hasR('fblood')) {
       if (!m.bled) addFloat(m.x, m.y - 0.4, 'first blood', '#ff5a5a');
-      d = Math.max(1, Math.round(d * (m.bled ? 0.5 : 2.5)));
+      d = Math.max(1, Math.round(d * (m.bled ? 0.7 : 1.75)));
     }
     m.bled = 1;
   }

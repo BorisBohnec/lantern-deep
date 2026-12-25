@@ -9,6 +9,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Every item has its own animation**, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.
 - The **Scroll of mapping** uncovers the floor outward from you as you read it.
 - **Bombs stay on the ground** with a burning fuse until they explode, yours and the Sapper's. A lit keg also stays until its blast.
+- **First blood** (cursed relic): your first hit on each foe deals 1.75x damage, was 2.5x. Later hits deal 30% less, was 50% less.
 
 ## Version 11.6: Firm Footing
 

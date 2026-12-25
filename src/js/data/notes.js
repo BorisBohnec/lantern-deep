@@ -7,7 +7,8 @@ const NOTES = [
       'A crate pushed into lava now visibly goes under before the crust forms, and one pushed at a foe is driven into it before it bursts.',
       '<b>Every item has its own animation</b>, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.',
       'The <b>Scroll of mapping</b> uncovers the floor outward from you as you read it.',
-      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.'
+      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.',
+      '<b>First blood</b> (cursed relic): your first hit on each foe deals 1.75x damage, was 2.5x. Later hits deal 30% less, was 50% less.'
     ]
   },
   {
