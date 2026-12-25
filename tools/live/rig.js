@@ -53,7 +53,7 @@ function geometry(P, pal) {
 
 const SIDE = { pad: 'Shoulder', ua: 'Upper arm', fa: 'Forearm', hand: 'Hand', tl: 'Upper leg', sl: 'Lower leg', foot: 'Foot' };
 export const JOINTS = {
-  hero: { head: 'Head', crest: 'Head, sways', torso: 'Chest', pelvis: 'Hips', clothF: 'Cloth, front', clothB: 'Cloth, back', skirt: 'Long skirt, middle', skirtF: 'Long skirt, front', skirtB: 'Long skirt, back', cape: 'Cloak', capeL: 'Cloak, lower half', jaw: 'Jaw', armour: 'Bone armour (Bone armour move only)', itemR: 'Held in right hand', itemL: 'Held in left hand', bite: 'Jaw of what the right hand holds', ...Object.fromEntries(['R', 'L'].flatMap(s => Object.entries(SIDE).map(([b, n]) => [s + b, n + (s === 'R' ? ', right' : ', left')]))) },
+  hero: { head: 'Head', crest: 'Head, sways', torso: 'Chest', pelvis: 'Hips', clothF: 'Cloth, front', clothB: 'Cloth, back', skirt: 'Long skirt, middle', skirtF: 'Long skirt, front', skirtB: 'Long skirt, back', cape: 'Cloak', capeL: 'Cloak, lower half', jaw: 'Jaw', armour: 'Bone armour (Bone armour move only)', itemR: 'Held in right hand', itemL: 'Held in left hand', bite: 'Jaw of what the right hand holds', prop: 'Item in use, in the left hand', rodR: 'Scroll, right rod', rodL: 'Scroll, left rod', sheet: 'Scroll, its sheet', ...Object.fromEntries(['R', 'L'].flatMap(s => Object.entries(SIDE).map(([b, n]) => [s + b, n + (s === 'R' ? ', right' : ', left')]))) },
   still: { base: 'On the ground' },
   rig: { base: 'On the ground' }
 };
@@ -71,7 +71,7 @@ export class Figure {
     this.joints = joints; for (const b in joints) B[b] = new T.Group(); for (const b in joints) { (B[joints[b].up] || this.body).add(B[b]); B[b].position.set(...joints[b].p).multiplyScalar(PX); }
   }
   build(P, pal) {
-    let m = this.mesh[P.id]; const g = geometry(P, pal);
+    let m = this.mesh[P.id]; const g = geometry(P, P.pal || pal);
     if (!m) { m = this.mesh[P.id] = new T.Mesh(g, material); m.castShadow = m.receiveShadow = true; } else { if (!m.userData.keep) m.geometry.dispose(); m.geometry = g; }
     const b = this.bone[P.bone] || Object.values(this.bone)[0]; if (m.parent !== b) b.add(m);
     m.userData.id = P.id; m.position.set(...P.p).multiplyScalar(PX); m.rotation.set(...P.r.map(v => (v * Math.PI) / 180)); m.visible = !P.hide; return m;
@@ -115,6 +115,7 @@ export class Figure {
     const flat = V(0.15, 0.1, 1), x = d.clone().cross(flat).normalize(); B.itemR.position.copy(wrists[0]); B.itemR.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, d, x.clone().cross(d)));
     const n = V(...p.hn); if (n.lengthSq() < 1e-4) n.set(0, 0, 1); n.normalize(); const u = V(...p.hu).addScaledVector(n, -V(...p.hu).dot(n)); if (u.lengthSq() < 1e-4) u.set(-1, 0, 0); u.normalize();
     B.itemL.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u.clone().cross(n), u, n)); B.itemL.position.copy(wrists[1]).addScaledVector(n, D.off ?? 0.13); B.itemL.visible = !p.noShield;
+    this.held(p, wrists, waist, tq);
     if (p.drop) { const f = V(0.62, 0.06, -0.42).add(O); f.y -= p.y; B.itemR.position.lerp(f, p.drop); B.itemR.quaternion.slerp(new T.Quaternion().setFromAxisAngle(Z, -1.55), p.drop); } // let go, it lies on the floor
     B.jaw.rotation.z = -0.5 * (p.open || 0); B.jaw.position.y = -0.05 * (p.open || 0); B.bite.rotation.z = -0.75 * (p.bite || 0); B.armour.visible = p.bones > 0.5;
     // A cloak hangs straight down unless the back is in its way. A long skirt opens as far as the legs reach, and gives way to the floor.
@@ -127,10 +128,26 @@ export class Figure {
   }
 }
 
+// While the hands are needed, the weapon (stow) and the shield or second blade (sling) hang on the back. What is used
+// instead is in the left hand (prop), or a scroll between both. ps: its size, pu and pf: its up and its front.
+Figure.prototype.held = function (p, wrists, waist, tq) {
+  const B = this.bone, basis = (y, f) => { y = V(...y).normalize(); const x = V(...f).addScaledVector(y, -V(...f).dot(y)); if (x.lengthSq() < 1e-3) x.set(0, 1, 0).addScaledVector(y, -y.y); x.normalize(); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, x.clone().cross(y))); };
+  const back = (b, q, z, turn) => { if (!q) return; b.position.lerp(waist.clone().add(V(-0.34, 0.2, z).applyQuaternion(tq)), q); b.quaternion.slerp(tq.clone().multiply(turn), q); };
+  back(B.itemR, p.stow, 0.02, new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -0.6));
+  back(B.itemL, p.sling, 0, new T.Quaternion().setFromAxisAngle(V(1, 0, 0), 0.6).multiply(new T.Quaternion().setFromAxisAngle(UP, -Math.PI / 2)));
+  const s = p.ps || 0, up = p.pu || [0, 1, 0], [r, l] = wrists, wide = l.clone().sub(r), k = Math.max(s, 0.001);
+  for (const b of ['prop', 'rodR', 'rodL', 'sheet']) B[b].visible = s > 0.02;
+  B.prop.position.copy(l); B.prop.quaternion.copy(basis(up, p.pf || [1, 0, 0])); B.prop.scale.setScalar(k);
+  const u = V(...up), z = wide.clone().normalize(); u.addScaledVector(z, -u.dot(z)).normalize(); const q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(u.clone().cross(z), u, z));
+  B.rodR.position.copy(r); B.rodL.position.copy(l); B.sheet.position.copy(r).lerp(l, 0.5);
+  for (const b of ['rodR', 'rodL', 'sheet']) { B[b].quaternion.copy(q); B[b].scale.setScalar(k); }
+  B.sheet.scale.z = Math.max(0.05, wide.length() / (11 * PX));
+};
+
 const E = { l: q => q, i: q => q * q, o: q => 1 - (1 - q) ** 2, io: q => q * q * (3 - 2 * q) };
 // Keys hold only what differs from the resting pose.
 const SNAP = { noShield: 1, bones: 1 }; // there or not, nothing in between
-export const EXTRA = { cape: 0, spin: 0, two: 0, grip: 0.3, open: 0, bite: 0, drop: 0, bones: 0 }; // what every resting pose has besides the Knight's
+export const EXTRA = { cape: 0, spin: 0, two: 0, grip: 0.3, open: 0, bite: 0, drop: 0, bones: 0, stow: 0, sling: 0, ps: 0, pu: [0, 1, 0], pf: [1, 0, 0] }; // what every resting pose has besides the Knight's
 export function poseAt(rest, m, ms) {
   const ks = m.keys, full = k => ({ ...rest, ...k[1] }); if (m.loop) ms = ((ms % m.len) + m.len) % m.len;
   const i = ks.findIndex(k => k[0] >= ms); if (i < 0) return full(ks.at(-1)); if (!i) return full(ks[0]);
@@ -143,5 +160,5 @@ export function poseAt(rest, m, ms) {
 export function anchors(fig, reach = {}) {
   const B = fig.bone, o = {}, on = (b, x, y, z) => V(x, y, z).applyQuaternion(B[b].quaternion).add(B[b].position).applyQuaternion(fig.body.quaternion);
   for (const s of ['R', 'L']) { const [mid, tip] = reach[s] || (s === 'R' ? [0.3, 0.86] : [0, 0.1]); o[s] = on('item' + s, 0, 0, 0); o['mid' + s] = on('item' + s, 0, mid, 0); o['tip' + s] = on('item' + s, 0, tip, 0); }
-  o.mouth = on('head', 0.26, -0.14, 0); o.head = on('head', 0, 0, 0); o.chest = on('torso', 0, 0.28, 0); o.out = on('itemL', 0, 0.35, 0.05); o.in = on('itemL', 0, -0.35, 0.05); return o;
+  o.mouth = on('head', 0.26, -0.14, 0); o.head = on('head', 0, 0, 0); if (B.sheet) o.prop = B.sheet.parent && fig.scroll ? on('sheet', 0, 0, 0) : on('prop', 0, 0.35, 0); o.chest = on('torso', 0, 0.28, 0); o.out = on('itemL', 0, 0.35, 0.05); o.in = on('itemL', 0, -0.35, 0.05); return o;
 }

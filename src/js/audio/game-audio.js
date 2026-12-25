@@ -108,7 +108,7 @@ const PACKSND = {
 function packSnd(k) {
   if (k === 'potion') return;
   const q = PACKSND[k] || ['pickup', { pitch: 0.8 }];
-  snd(q[0], null, null, Object.assign({ now: 1 }, q[1]));
+  snd(q[0], null, null, q[1]);
 }
 // Each monster's voice: [kind, pitch]. A kind has three sounds: m_<kind>_alert (it spots you),
 // _atk (under its blow) and _die (under the kill). Bosses have their own roar, b_<type>.

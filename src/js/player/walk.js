@@ -406,7 +406,9 @@ function goStep() {
     ran = 0;
   else if (across(d, g.prev) && !stepDiag && !chord) ran = Math.max(0, ran - 2);
   stepLone = ran ? 0 : 1;
-  const gap = RAMP[ran] ?? STEP_MS;
+  // Pushing has its own, slower pace (render/hands.js).
+  const heavy = !wait && !m && pushing(itemAt(x0 + d[0], y0 + d[1]));
+  const gap = heavy ? PUSH.ms : (RAMP[ran] ?? STEP_MS);
   stepGap = stepDiag ? (gap * DIAG_MS) / STEP_MS : g.last && g.held[0] === d ? Math.max(FIRST_MS, gap) : gap;
   g.at = now0;
   g.fight = m && g.t;
@@ -415,19 +417,22 @@ function goStep() {
   else act(d[0], d[1]);
   // A slide or a long push takes its picture longer to play.
   const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
-    ms = m
-      ? STRIKE_MS
-      : wait && !fresh
-        ? WAIT_MS
-        : far > 1
-          ? Math.min(220, 70 + 30 * far)
-          : stepDiag
-            ? stepGap
-            : gap;
+    ms =
+      heavy && far
+        ? PUSH.ms + (P._push ? P._push.lead : 0)
+        : m
+          ? STRIKE_MS
+          : wait && !fresh
+            ? WAIT_MS
+            : far > 1
+              ? Math.min(220, 70 + 30 * far)
+              : stepDiag
+                ? stepGap
+                : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   blowAt = now0 + BLOW_MS;
   ran = far && !m ? ran + 1 : 0;
-  wentAt = far === 1 && !m ? now0 : 0;
+  wentAt = far === 1 && !m && !heavy ? now0 : 0;
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
   if (m) {

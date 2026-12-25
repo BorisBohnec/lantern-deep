@@ -50,9 +50,23 @@ function aside(ms, f) {
 }
 // A new floor (or a test) starts with no effects in flight and the clock running.
 function fxClear() {
-  for (const k of ['float', 'parts', 'proj', 'slash', 'shq', 'spark', 'ring', 'spin', 'ghost', 'dead', 'zap'])
+  for (const k of [
+    'float',
+    'parts',
+    'proj',
+    'slash',
+    'shq',
+    'spark',
+    'ring',
+    'spin',
+    'ghost',
+    'dead',
+    'zap',
+    'gone'
+  ])
     FX[k] = [];
-  FX.kick = null;
+  FX.kick = FX.fog = null;
+  if (P) P._push = null;
   vStops.length = 0;
   fxCur = fxSplit = 0;
   fxFrom = null;
@@ -619,6 +633,7 @@ function wayOf(old, at, on) {
   return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
 }
 function moveFig(e, t) {
+  if (e === P && e._push && pushFig(t)) return;
   if (e._slide && slideFig(e, t)) return;
   // Waiting to be dragged: still at the old tile, as far as the picture goes.
   const at = e._slide ? { x: e._slide.x0, y: e._slide.y0 } : e;
