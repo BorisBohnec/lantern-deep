@@ -6510,7 +6510,7 @@ const ABIL = {
   },
   stance: {
     n: 'Brace',
-    d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
+    d: 'Block 50% of all enemy damage until your next turn. Your next attack deals that much more.',
     x: 'At least 1 damage always gets through. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
     cd: 6,
     tg: 'none'
@@ -6532,7 +6532,7 @@ const ABIL = {
   },
   blust: {
     n: 'Bloodlust',
-    d: "For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    d: "Costs 5% of your current health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
     x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
@@ -7327,7 +7327,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Brace blocks 75%, and your next attack deals 1.5x what you blocked.',
+    d: 'Brace blocks 75% instead of 50%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {
@@ -17923,7 +17923,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.2';
+const GAMEVER = '11.3';
 function freshMeta() {
   return {
     v: 2,
@@ -23138,7 +23138,7 @@ function hurtP(d, src, kind) {
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 1 && msOk(src)) {
     // It never takes a blow below 1 damage (11.2).
-    const bl = Math.min(d - 1, Math.round(d * 0.75));
+    const bl = Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5)));
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);
@@ -28544,6 +28544,12 @@ function cast(id, t) {
     return true;
   }
   if (id === 'blust') {
+    // It costs 5% of your current health, at least 1 but never your last, and gives no rage for it (11.3).
+    const c = Math.min(P.hp - 1, Math.max(1, Math.round(P.hp * 0.05)));
+    if (c > 0) {
+      P.hp -= c;
+      addFloat(P.x, P.y, '-' + c, '#ff6b6b');
+    }
     P.blust = P.perks.redthirst ? 9 : 6;
     P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
     // He curls in while the blood rushes to him, then it bursts out with the roar (10.0).
@@ -30584,6 +30590,15 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '11.3',
+    t: 'Blood Price',
+    l: [
+      '<b>Brace</b> blocks 50% of the damage instead of 75%. With <b>Iron will</b> it blocks 75%.',
+      '<b>Bloodlust</b> costs 5% of your current health. It can never kill you.',
+      'On the start screen, perks that only one path can take now stand beside that path: <b>Runed blade</b> (Spellblade), <b>Convergence</b> (Archmage) and <b>Ghost</b> (Bounty hunter).'
+    ]
+  },
+  {
     v: '11.2',
     t: 'Shorter Leash',
     l: [
@@ -32212,14 +32227,13 @@ $('#hud').addEventListener('click', e => {
 // drawStart), beside them the chosen hero's abilities with the perks that improve each one. The other pages
 // (Unlocks, Relics, Patch notes) come from ui/camp.js.
 let cursesOpen = false;
-// The ability a perk improves; a path's own perks stay with their path.
-const campOn = p => (p.sub ? p.ab : p.ab || PERK_AB[p.id]);
+// The ability a perk improves; a path's own perks always stand beside their path instead.
+const campOn = p => (p.sub ? null : p.ab || PERK_AB[p.id]);
 const heroPerks = k => PERKS.filter(p => p.cls === k && !p.off);
 // A perk's picture; its name and text are the tooltip.
 function perkPic(p) {
-  const s = p.sub && p.ab ? `${subInfo(p.sub).n} only. ` : '',
-    n = p.max > 1 ? ` Up to ${p.max} times.` : '';
-  return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${s}${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
+  const n = p.max > 1 ? ` Up to ${p.max} times.` : '';
+  return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
 }
 const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
 const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
@@ -32250,7 +32264,7 @@ function heroKit(k) {
   const paths = (SUBS[k] || [])
     .map(
       q =>
-        `<div class="st-path"><span ${tip(q.n, `${q.tag}. ${q.d}${q.x ? ' ' + q.x : ''}`)} tabindex="0"><img src="${abPic(C.sig, q.id)}" alt=""><b>${q.n}</b></span>${perkCell(L.filter(p => p.sub === q.id && !p.ab))}</div>`
+        `<div class="st-path"><span ${tip(q.n, `${q.tag}. ${q.d}${q.x ? ' ' + q.x : ''}`)} tabindex="0"><img src="${abPic(C.sig, q.id)}" alt=""><b>${q.n}</b></span>${perkCell(L.filter(p => p.sub === q.id))}</div>`
     )
     .join('');
   const flex = C.flex
@@ -37875,7 +37889,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '1b3099908c';
+const BUILDID = 'dd12a8425d';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

@@ -3,14 +3,13 @@
 // drawStart), beside them the chosen hero's abilities with the perks that improve each one. The other pages
 // (Unlocks, Relics, Patch notes) come from ui/camp.js.
 let cursesOpen = false;
-// The ability a perk improves; a path's own perks stay with their path.
-const campOn = p => (p.sub ? p.ab : p.ab || PERK_AB[p.id]);
+// The ability a perk improves; a path's own perks always stand beside their path instead.
+const campOn = p => (p.sub ? null : p.ab || PERK_AB[p.id]);
 const heroPerks = k => PERKS.filter(p => p.cls === k && !p.off);
 // A perk's picture; its name and text are the tooltip.
 function perkPic(p) {
-  const s = p.sub && p.ab ? `${subInfo(p.sub).n} only. ` : '',
-    n = p.max > 1 ? ` Up to ${p.max} times.` : '';
-  return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${s}${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
+  const n = p.max > 1 ? ` Up to ${p.max} times.` : '';
+  return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
 }
 const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
 const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
@@ -41,7 +40,7 @@ function heroKit(k) {
   const paths = (SUBS[k] || [])
     .map(
       q =>
-        `<div class="st-path"><span ${tip(q.n, `${q.tag}. ${q.d}${q.x ? ' ' + q.x : ''}`)} tabindex="0"><img src="${abPic(C.sig, q.id)}" alt=""><b>${q.n}</b></span>${perkCell(L.filter(p => p.sub === q.id && !p.ab))}</div>`
+        `<div class="st-path"><span ${tip(q.n, `${q.tag}. ${q.d}${q.x ? ' ' + q.x : ''}`)} tabindex="0"><img src="${abPic(C.sig, q.id)}" alt=""><b>${q.n}</b></span>${perkCell(L.filter(p => p.sub === q.id))}</div>`
     )
     .join('');
   const flex = C.flex

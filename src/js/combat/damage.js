@@ -162,7 +162,7 @@ function hurtP(d, src, kind) {
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 1 && msOk(src)) {
     // It never takes a blow below 1 damage (11.2).
-    const bl = Math.min(d - 1, Math.round(d * 0.75));
+    const bl = Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5)));
     d -= bl;
     P.brp = (P.brp | 0) + bl;
     addGuard(bl);

@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '11.3',
+    t: 'Blood Price',
+    l: [
+      '<b>Brace</b> blocks 50% of the damage instead of 75%. With <b>Iron will</b> it blocks 75%.',
+      '<b>Bloodlust</b> costs 5% of your current health. It can never kill you.',
+      'On the start screen, perks that only one path can take now stand beside that path: <b>Runed blade</b> (Spellblade), <b>Convergence</b> (Archmage) and <b>Ghost</b> (Bounty hunter).'
+    ]
+  },
+  {
     v: '11.2',
     t: 'Shorter Leash',
     l: [
