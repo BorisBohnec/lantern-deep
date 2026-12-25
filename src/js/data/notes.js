@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '11.6',
+    t: 'Firm Footing',
+    l: [
+      '<b>Brace</b> now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.'
+    ]
+  },
+  {
     v: '11.5',
     t: 'Show, Don\'t Tell',
     l: [
