@@ -55,6 +55,7 @@ src/
                          derived player stats (atkP, defP, critP, dodgeP), TUNE()
     render/juice.js      game feel (7.6): the effect timeline (fxT, beat), hit stop, shake, kick, sparks,
                          rings, afterimages, pixel shatters, and the drawing for them
+    render/hands.js      pushing (pushFx), item moves (useArt), lit bombs and thrown things, the map unrolling (11.7)
     audio/sfx.js         sound engine (7.7): every sound's recipe (SND), synthesis, reverb, limiter,
                          volumes (VOL); the sound test page in the dev repo plays this same file
     audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
@@ -494,6 +495,7 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `combat/facing.js`: where everyone looks, the ambush on sleepers (1.5x, `ambushMul`) and the Bone Warden's gaze. Foes notice all round, as before the cubes; the sight cones, doubt and backstabs of 11.0 are gone since 11.1 (Boris). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
+- `tools/live/use.js` (11.7): pushing and using items, one set of poses for all six heroes, plus the things they hold. A new belt item: add its part and a `use_<item>` move there, rebuild the models, give it a time in `USE_AT` (`render/hands.js`: when it takes effect) and start its effect with `fxStart(); beat(useArt(k))`. These moves have no photographs: without a graphics card there is no pose and the effect comes at once.
 - `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.
 - `ui/testbar.js`: buttons for trying things out. Only in the test copy, `node tools/build.js --play <folder>`, which also opens all heroes and has its own saves (`ldall_`).

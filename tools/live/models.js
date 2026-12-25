@@ -7,7 +7,7 @@ const D = json('studio-3d/site/designs.json'), H = json('studio-3d/site/heroes.j
 const far = f => (Array.isArray(f.at) && typeof f.at[0] === 'number' && Math.abs(f.at[0]) >= 0.9) || f.k === 'aim';
 const until = { missile: 95, coin: 285, tox: 95, ball: 365, dmark: 95 }, whole = ['attack', 'crit', 'leap', 'tame', 'walk', 'idle', 'dodge'];
 // Without these keys in the resting pose a move cannot use them (EXTRA in rig.js).
-const EXTRA = { cape: 0, spin: 0, two: 0, grip: 0.3, open: 0, bite: 0, drop: 0, bones: 0 };
+const EXTRA = { cape: 0, spin: 0, two: 0, grip: 0.3, open: 0, bite: 0, drop: 0, bones: 0, stow: 0, sling: 0, ps: 0, pu: [0, 1, 0], pf: [1, 0, 0] };
 function hero(d, moves, fx = {}) {
   const o = {};
   for (const n in moves) {
@@ -33,7 +33,11 @@ for (const d of [...json('crypt-3d/out/crypt.json').designs, ...json('mobs-3d/ou
   for (const n in d.moves) { const { name, T, fx, frames, ...m } = d.moves[n]; moves[n] = m; }
   add(d, { moves });
 }
+// Pushing things and using items: the same moves and held things for every hero (use.js), stored once.
+const use = require('./use.js'), heroes = ['knight', ...H.designs.map(d => d.id)];
+for (const id of heroes) M[id].moves.push = use.pushWalk(M[id].moves.walk);
+const shared = `for (const k of ${JSON.stringify(heroes)}) { const h = CUBE_MODELS[k]; h.moves = { ...h.moves, ...U.moves }; h.parts = [...h.parts, ...U.parts]; }`;
 // The Necromancer in his bone armour: necro with more parts (mail.js), stored as what is added.
 const mail = require('./mail.js');
-fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n`);
+fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const U = ${JSON.stringify({ parts: use.parts, moves: use.moves })}; ${shared} }\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n`);
 console.log(Object.keys(M).length, 'models');

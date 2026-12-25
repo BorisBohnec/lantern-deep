@@ -373,6 +373,7 @@ function artFrame0(e, t) {
   }
   const a = artOn(e, t),
     f = a && A.anims[a.id];
+  if (e === P && P._push && !(f && t >= a.t)) return pushFrame(A, t);
   // The Warden keeps his eyes on you until the gaze strikes.
   if (e.gz && A.anims.gaze && !(a && a.id === 'gaze' && t < a.t + 400))
     return A.anims.gaze[5 + (((t / 160) | 0) % 2)];
@@ -425,7 +426,7 @@ function artLoop(A, e, t) {
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
 function artAnim(id, T) {
-  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now(), T };
+  if ((HART[name3d(P.cls)] || HART[P.cls] || { anims: {} }).anims[id] != null) P._art = { id, t: now(), T };
 }
 // The hero gets out of the way of m's blow or shot, on the timeline: crouched just before it lands and gone
 // as it does. Turned to m while it lasts (face), so the hop always goes away from it. Several dodges can wait
@@ -815,7 +816,15 @@ const inView = e => {
     y = OY + (e._dy + 0.5) * TS;
   return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
 };
+// The merchant's map is read once his window is closed.
 function draw(t, dt) {
+  if (P && P._reads && !modal) {
+    P._reads = 0;
+    useArt('map');
+  }
+  withFog(t, () => drawAll(t, dt));
+}
+function drawAll(t, dt) {
   coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
     H = stage.clientHeight,
@@ -863,7 +872,7 @@ function draw(t, dt) {
     x1 = Math.min(MW - 1, Math.ceil((W - ox) / TS)),
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
-  if (TILE_ART) drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr);
+  if (TILE_ART) withLava(t, () => drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr));
   else
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
@@ -1033,7 +1042,7 @@ function draw(t, dt) {
       }
   }
   for (const tr of RUN.traps || []) {
-    if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
+    if (t < tr._at || !tr.seen || !seen[I(tr.x, tr.y)]) continue;
     if (
       TILE_ART &&
       prop(
@@ -1081,6 +1090,7 @@ function draw(t, dt) {
       cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
       if (
         TS >= 18 &&
+        !w.bomb &&
         !monAt(w.x, w.y) &&
         !itemAt(w.x, w.y) &&
         tiles[I(w.x, w.y)] !== 2 &&
@@ -1129,7 +1139,13 @@ function draw(t, dt) {
     if (!ex)
       for (let y = m.y - 5; y <= m.y + 5; y++)
         for (let x = m.x - 5; x <= m.x + 5; x++) {
-          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+          if (
+            !inb(x, y) ||
+            !show[I(x, y)] ||
+            solid(I(x, y)) ||
+            cheb(m, { x, y }) <= 1 ||
+            !onWeak(m, { x, y })
+          )
             continue;
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
@@ -1163,7 +1179,7 @@ function draw(t, dt) {
     }
   }
   // Loot first, so a crate or keg pushed onto it is drawn on top.
-  for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
+  for (const o of [...RUN.items.filter(q => !isBlock(q)), ...floorExtras(t), ...RUN.items.filter(isBlock)]) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
     const v = show[i];
@@ -1209,10 +1225,14 @@ function draw(t, dt) {
             ? RL[o.id].ic
             : 'relic'
           : ISPR[o.k];
-    const small = !isBlock(o),
+    const sink = o._sink || 0,
+      small = !isBlock(o) && !o.lit && !FLATP[o.k],
       bob = !reduced && v && small ? Math.sin(t / 320 + o.x * 1.7) * TS * 0.05 : 0,
-      px = ox + o.x * TS,
-      py = oy + o.y * TS;
+      // Pushed: where the hands have got it to (render/hands.js).
+      dx = o._dx === undefined ? o.x : o._dx,
+      dy = o._dx === undefined ? o.y : o._dy,
+      px = ox + dx * TS,
+      py = oy + dy * TS;
     if (v && (o.k === 'relic' || o.k === 'lockchest' || ((o.k === 'altar' || o.k === 'shrine') && !o.used))) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.9);
       g.addColorStop(0, 'rgba(245,208,74,.35)');
@@ -1228,8 +1248,8 @@ function draw(t, dt) {
       cx.fill();
       if (!reduced && RC() < 0.5)
         FX.parts.push({
-          x: o.x + 0.5 + (RC() - 0.5) * 0.3,
-          y: o.y + 0.15,
+          x: dx + 0.5 + (RC() - 0.5) * 0.3,
+          y: dy + 0.15,
           vx: (RC() - 0.5) * 1.5,
           vy: -1.5 - RC(),
           c: RC() < 0.5 ? '#ffd166' : '#ff8a3d',
@@ -1238,7 +1258,30 @@ function draw(t, dt) {
           g: 0
         });
     }
-    if (v) shadow(px, py, small ? 0.7 : 1);
+    if (sink) {
+      // Going under: cut off at the surface.
+      cx.save();
+      cx.beginPath();
+      cx.rect(px - TS, py - TS * 2, TS * 3, TS * 2.8);
+      cx.clip();
+      prop(o.k, px, py, 0, false, 1, 1, -sink * sink * TS * 1.1);
+      cx.restore();
+      continue;
+    }
+    if (v && o.k === 'bomb' && o.lit) {
+      // A lit bomb throbs, and stays until it blows.
+      const q = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 55);
+      cx.fillStyle = `rgba(255,110,40,${0.16 + 0.2 * q})`;
+      cx.beginPath();
+      cx.ellipse(px + TS / 2, py + TS * 0.78, TS * 0.42, TS * 0.2, 0, 0, 6.3);
+      cx.fill();
+      shadow(px, py, 0.7);
+      if (!(TILE_ART && prop('bomb', px, py, 0, false, 1, 1 + 0.07 * q)))
+        spr('bomb', px, py, false, 1, 0.4 * q, 0.82);
+      fuse(o.x, o.y, 0.62);
+      continue;
+    }
+    if (v && !FLATP[o.k]) shadow(px, py, small ? 0.7 : 1);
     if (
       TILE_ART &&
       prop(
@@ -1343,7 +1386,9 @@ function draw(t, dt) {
   juiceUnder(t, ox, oy);
   castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && inView(q) && !budding(q)).sort((a, b) => a.y - b.y))
+  for (const m of RUN.mons
+    .filter(q => !q.dead && show[I(q.x, q.y)] && inView(q) && !budding(q))
+    .sort((a, b) => a.y - b.y))
     ent(m, t);
   juiceDead(t, ox, oy);
   for (const a of RUN.allies || []) if (!a.dead && show[I(a.x, a.y)] && inView(a)) entAlly(a, t);
@@ -1475,6 +1520,11 @@ function draw(t, dt) {
     };
     const [x, y] = at(q),
       [tx, ty] = at(Math.max(0, q - (p.arc ? 0.08 : 0.15)));
+    if (p.pic) {
+      thrown(p, x, y, q);
+      if (p.pic === 'bomb') fuse((x - ox) / TS - 0.5, (y - oy) / TS - 0.72, 0.2);
+      return true;
+    }
     cx.strokeStyle = p.c;
     cx.lineWidth = Math.max(2, TS * (p.big ? 0.22 : 0.1));
     cx.lineCap = 'round';

@@ -50,6 +50,8 @@ function endTurn() {
       }
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
+      // The bomb or keg is seen until then.
+      for (const w of due) if (w.bomb) goneFx({ k: 'bomb', x: w.x, y: w.y, lit: 1 });
       for (const c of booms) {
         snd(c.fb ? 'fireBlast' : 'explosion', c.x, c.y);
         const big = c.fb ? 2.6 : 1.7,
@@ -103,6 +105,7 @@ function endTurn() {
         }
         if (it.k === 'keg') {
           if (w.keg && it.lit) {
+            goneFx(it);
             removeItem(it);
             addBurst(it.x, it.y, '#ffb347', 26);
             shake(10);
@@ -216,7 +219,8 @@ function endTurn() {
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
     for (const m of RUN.mons.slice())
-      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
+      if (!m.dead && wkOn(m) && m.st !== 'statue')
+        damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
   if (!RUN.active) {
     renderUI();
     return;
@@ -415,7 +419,8 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend)
+    cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;

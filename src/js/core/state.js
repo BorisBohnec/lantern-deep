@@ -33,6 +33,8 @@ const FX = {
   ghost: [],
   dead: [],
   zap: [],
+  gone: [],
+  fog: null,
   kick: null
 };
 let banT = 0;

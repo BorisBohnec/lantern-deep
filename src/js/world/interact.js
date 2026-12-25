@@ -119,13 +119,15 @@ function gainRelic(id, quiet) {
 }
 function take(o) {
   if (o.k === 'gold') {
-    const v = (o.back | 0) + Math.round(
-      o.v *
-        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
-        (hasR('gchain') ? 1.75 : 1) *
-        (hasR('crown') ? 1.4 : 1) *
-        (1 + 0.25 * relN('idol'))
-    );
+    const v =
+      (o.back | 0) +
+      Math.round(
+        o.v *
+          (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
+          (hasR('gchain') ? 1.75 : 1) *
+          (hasR('crown') ? 1.4 : 1) *
+          (1 + 0.25 * relN('idol'))
+      );
     P.gold += v;
     snd('gold', null, null, { now: 1 });
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
@@ -267,14 +269,15 @@ function pushObj(o, dx, dy) {
     by = o.y + dy,
     sp = o.sp ? (RUN.special || []).find(q => q.id === o.sp) : null,
     inRoom = !sp || (bx >= sp.x && by >= sp.y && bx < sp.x + sp.w && by < sp.y + sp.h);
-  bump(P, dx, dy);
-  faceDir(P, dx, dy);
   if (o.k === 'keg' && o.lit) {
+    bump(P, dx, dy);
     log('The fuse is burning. Get away from it!', 'bad');
     return;
   }
   const m = inb(bx, by) ? monAt(bx, by) : null;
   if (m && !m.dead) {
+    shoveFx(dx, dy);
+    beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
       log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good');
@@ -283,6 +286,10 @@ function pushObj(o, dx, dy) {
     }
     const d = 3 + RUN.floor;
     log(`The crate slams into ${nm(m)} and bursts apart!`, 'good');
+    // It is driven into the foe first.
+    const t0 = fxT();
+    beat(90);
+    goneFx(o, { jolt: [dx, dy], t0 });
     smashObj(o, true);
     damageMon(m, d, false, 'slam');
     if (!m.dead) stunMon(m, 1);
@@ -291,6 +298,8 @@ function pushObj(o, dx, dy) {
   }
   const t = inb(bx, by) ? tiles[I(bx, by)] : 0;
   if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || isBlock(itemAt(bx, by))) {
+    shoveFx(dx, dy);
+    beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
       log('The keg will not budge, so you light the fuse. Run!', 'bad');
@@ -299,6 +308,7 @@ function pushObj(o, dx, dy) {
     }
     o.cr = (o.cr || 0) + 1;
     if (o.cr >= 2) {
+      goneFx(o);
       smashObj(o);
       log('You smash the stuck crate to splinters.', 'info');
     } else {
@@ -313,8 +323,12 @@ function pushObj(o, dx, dy) {
   o.x = bx;
   o.y = by;
   o.cr = 0;
+  const px0 = P.x,
+    py0 = P.y;
   P.x = ox0;
   P.y = oy0;
+  // What comes of it waits until the thing has got there.
+  beat(pushFx(o, px0, py0));
   pickup();
   addBurst(bx, by, '#9a8676', 4);
   if (t === 3) {
@@ -322,6 +336,7 @@ function pushObj(o, dx, dy) {
       tiles[I(bx, by)] = 1;
       fstyle[I(bx, by)] = 8;
       removeItem(o);
+      P._push.o = pushedGone(o, { sink: 420, lava: I(bx, by) });
       addBurst(bx, by, '#ff8a3d', 16);
       log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good');
       flow();
@@ -333,6 +348,8 @@ function pushObj(o, dx, dy) {
     const tr = trapAt(bx, by);
     if (tr && o.k === 'crate') {
       RUN.traps.splice(RUN.traps.indexOf(tr), 1);
+      if (tr.seen) goneFx({ k: tr.own ? 'caltropsOut' : 'trap', x: bx, y: by });
+      P._push.o = pushedGone(o);
       smashObj(o, true);
       log('The crate crushes the spike trap flat.', 'good');
     } else {
@@ -404,7 +421,7 @@ function interact(o, dx, dy) {
       trapAt(bx, by) ||
       (bsp && (bx < bsp.x || by < bsp.y || bx >= bsp.x + bsp.w || by >= bsp.y + bsp.h))
     ) {
-      bump(P, dx, dy);
+      shoveFx(dx, dy);
       log('The boulder will not budge that way.', 'info');
       return;
     }
@@ -413,6 +430,7 @@ function interact(o, dx, dy) {
     P.x += dx;
     P.y += dy;
     faceDir(P, dx, dy);
+    beat(pushFx(o, P.x - dx, P.y - dy));
     addBurst(bx, by, '#b3bac6', 5);
     const sp = (RUN.special || []).find(q => q.id === o.sp);
     if (sp && !sp.done && bx === sp.plate.x && by === sp.plate.y)

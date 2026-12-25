@@ -326,7 +326,8 @@ function stunDry(m, n, kind) {
   return false;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
-const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
+const ripPow = () =>
+  Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
 function riposte(m) {
   const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
@@ -1101,6 +1102,16 @@ function lobAt(m) {
         snd: B.lob === 'pair' ? 'explosion' : B.lob === 'line' ? 'slam' : 'sporeBurst'
       });
   const mid = pts[Math.floor(pts.length / 2)];
+  // The Sapper's bomb lies there until it blows.
+  if (B.lob === 'pair') {
+    const w = RUN.warn.find(
+      w => w.x === mid.x && w.y === mid.y && w.src === src && w.t === RUN.turn && !w.bomb
+    );
+    if (w) {
+      w.bomb = 1;
+      w._at = fxT() + FXC.lunge + 240;
+    }
+  }
   // It leaves the hand once the arm comes round.
   FX.proj.push({
     x0: m.x,
@@ -1109,7 +1120,8 @@ function lobAt(m) {
     y1: mid.y,
     t: fxT() + FXC.lunge,
     dur: 240,
-    c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6'
+    c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6',
+    ...(B.lob === 'pair' ? { pic: 'bomb', arc: 1 } : {})
   });
   if (vis[I(m.x, m.y)])
     log(

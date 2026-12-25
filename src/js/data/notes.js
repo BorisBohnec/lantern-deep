@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '11.7',
+    t: 'Hands On',
+    l: [
+      '<b>Pushing looks like pushing</b>. Your hero leans in, puts both hands on the crate, keg or boulder and walks it along, instead of it floating off by itself. Pushing is a little slower than walking. If it will not move, your hero shoves against it.',
+      'A crate pushed into lava now visibly goes under before the crust forms, and one pushed at a foe is driven into it before it bursts.',
+      '<b>Every item has its own animation</b>, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.',
+      'The <b>Scroll of mapping</b> uncovers the floor outward from you as you read it.',
+      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.'
+    ]
+  },
+  {
     v: '11.6',
     t: 'Firm Footing',
     l: [
