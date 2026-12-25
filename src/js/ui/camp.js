@@ -393,6 +393,8 @@ card.addEventListener('click', e => {
   else if ('tocamp' in ds) leaveDefeat();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
+  else if ('train' in ds) buyTraining();
+  else if ('case' in ds) buyCase(ds.case);
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
   else if ('shrine' in ds) offerShrine();

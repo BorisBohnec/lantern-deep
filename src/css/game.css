@@ -1493,6 +1493,9 @@ body.aiming #coach {
 .foot .restock:disabled {
   opacity: 0.5;
 }
+.shcase {
+  padding-top: 16px;
+}
 .srow.sold {
   opacity: 0.5;
 }

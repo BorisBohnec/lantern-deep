@@ -471,7 +471,7 @@ function specialTurn() {
               RUN.items.push(
                 id
                   ? { k: 'relic', id, x: spots[1].x, y: spots[1].y }
-                  : { k: 'gold', v: 15 + RUN.floor * 3, x: spots[1].x, y: spots[1].y }
+                  : { k: 'gold', v: goldFor(15 + RUN.floor * 3), x: spots[1].x, y: spots[1].y }
               );
             }
             log("The bars grind open. The chamber's hoard is yours.", 'gold');

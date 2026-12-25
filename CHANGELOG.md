@@ -11,6 +11,10 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Toughness** can be taken 3 times in a run instead of 8.
 - **Weaker perks**: **Ice shards** deals 0.4x your spell power per rank instead of 0.5x, **Festering curse** takes 5% of your spell power each turn instead of 15%, and **Bone lord** gives 40% more health and attack instead of 50%.
 - **Cartographer's map** now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.
+- **Gold** comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.
+- **Merchants** sell **training**: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.
+- From floor 5, merchants have a **locked case** with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.
+- A merchant now also waits on floor 9, your last chance to spend before the Hollow King.
 
 ## Version 11.3: Blood Price
 

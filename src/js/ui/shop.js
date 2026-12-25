@@ -115,6 +115,40 @@ function stockOf() {
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
+// Paid training (11.4): a small upgrade for gold. Each one costs 150 more than the last, all run long.
+const trainPrice = () => Math.round((TUNE('train') ?? 150) * (1 + (RUN.trained | 0)) * mdisc());
+const canTrain = () => PERKS.some(p => p.sm && perkOk(p));
+function buyTraining() {
+  const c = trainPrice();
+  if (!shopObj || RUN.paidUp || !canTrain() || P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  RUN.trained = (RUN.trained | 0) + 1;
+  RUN.paidUp = 1;
+  RUN.perkOpts = null;
+  log(`You pay ${c} gold for training.`, 'gold');
+  // The choices are rolled before the save, so a reload shows the same ones.
+  openPerk();
+  saveRun();
+  renderUI();
+}
+// Locked case (11.4): one relic out of it at 1.5x the usual price, then it stays shut.
+const casePrice = id => Math.round(relicPrice(id) * (TUNE('case') ?? 1.5));
+const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
+function buyCase(id) {
+  if (!caseIds().includes(id) || shopObj.csSold || P.gold < casePrice(id))
+    return snd('denied', null, null, { now: 1 });
+  const c = casePrice(id);
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  shopObj.csSold = id;
+  gainRelic(id);
+  saveRun();
+  renderShop();
+  renderUI();
+}
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -122,6 +156,24 @@ function openShop(o) {
   if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
+}
+function shopExtras() {
+  const cs = caseIds(),
+    c = trainPrice(),
+    left = canTrain();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${
+    shopObj.csSold
+      ? '<p class="shcase mute">The locked case is empty.</p>'
+      : cs.length
+        ? `<p class="shcase"><b>Locked case</b> <span class="mute">You can buy only one of these.</span></p>${cs
+            .map(id => {
+              const r = RL[id],
+                p = casePrice(id);
+              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-case="${id}" ${P.gold < p ? 'disabled' : ''}>${p} gold</button></div>`;
+            })
+            .join('')}<p class="shcase"><b>Wares</b></p>`
+        : ''
+  }`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(
@@ -134,7 +186,7 @@ function renderShop() {
         left = relLeft(id);
       return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
-    .join('')}${SHOP.map((s, i) => {
+    .join('')}${shopExtras()}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
     if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';

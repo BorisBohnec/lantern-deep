@@ -298,24 +298,25 @@ const pickLv = () => {
   return q.length >= RUN.pending && q.length ? q[0] : null;
 };
 const pickBig = () => {
+  if (RUN.paidUp) return false;
   const l = pickLv();
   return l == null || bigLv(l);
 };
+const perkOk = p =>
+  !p.off &&
+  (!p.cls || p.cls === P.cls) &&
+  (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+  (!p.sub || p.sub === P.sub) &&
+  // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+  !(p.id === 'slots' && hasR('leech')) &&
+  (P.perks[p.id] || 0) < p.max;
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
     RUN.pupOpts = null;
-    const ok = p =>
-      !p.off &&
-      (!p.cls || p.cls === P.cls) &&
-      (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
-      (!p.sub || p.sub === P.sub) &&
-      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('leech')) &&
-      (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
-    let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
-    if (!pool.length) pool = shuffle(PERKS.filter(ok));
+    let pool = shuffle(PERKS.filter(p => perkOk(p) && !p.sm === big));
+    if (!pool.length) pool = shuffle(PERKS.filter(perkOk));
     const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
@@ -327,13 +328,13 @@ function openPerk() {
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
   const pl = pickLv();
-  if (P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
+  if (!RUN.paidUp && P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
     if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
       RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>${RUN.paidUp ? 'Paid training: small upgrade' : `Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}`}</h2><p class="mute">${RUN.paidUp ? 'Choose an upgrade.' : big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
@@ -358,8 +359,12 @@ function pickPerk(i) {
   snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
-  if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
-  RUN.pending = Math.max(0, RUN.pending - 1);
+  const paid = RUN.paidUp;
+  RUN.paidUp = 0;
+  if (!paid) {
+    if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
+    RUN.pending = Math.max(0, RUN.pending - 1);
+  }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
   log(`Perk gained: ${p.n}.`, 'good');
@@ -367,4 +372,6 @@ function pickPerk(i) {
   computeFOV();
   saveRun();
   closeModal();
+  // Bought from a merchant: back to her wares (after a reload she has to be walked into again).
+  if (paid && shopObj && !modal) openShop(shopObj);
 }

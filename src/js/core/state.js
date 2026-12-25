@@ -383,10 +383,15 @@ const rollTier = o => {
     r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
+// How much richer or poorer gold is by floor (11.4): plenty on the first floors, so the merchant on floor 2
+// is worth a visit, and less from floor 6 on. The Arena keeps its own pace.
+const GOLDMUL = [2.5, 2, 1.5, 1.2, 1, 0.8];
+const goldFor = v =>
+  Math.round(v * (RUN.mode === 'normal' ? (GOLDMUL[RUN.floor - 1] ?? TUNE('goldLate') ?? 0.7) : 1));
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
-        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
+        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? (o.relics || []).concat(o.cs || []) : []
       )
     : [];
 // n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
@@ -404,6 +409,21 @@ const offerRelics = (n, ex, o) => {
       }
     if (pool.length) out.push(pool[0]);
     else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
+};
+// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+const mkCase = ex => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < 3; k++) {
+    const t = R() < 0.25 ? 'l' : 'r';
+    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+      const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
+      if (!pool.length) continue;
+      out.push(pick(pool));
+      break;
+    }
   }
   return out;
 };
