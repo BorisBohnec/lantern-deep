@@ -1092,7 +1092,7 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (!seen[i] || !vis[i]) continue;
+      if (!seen[i] || !show[i]) continue;
       put(x, y, true);
       if (fstyle[i] === 5 && tiles[i] === 1) {
         // A flame vent breathes.
@@ -1111,18 +1111,17 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
   gr.addColorStop(0.86, `rgba(${r},${g},${b},.46)`);
   gr.addColorStop(1, `rgba(${r},${g},${b},.5)`);
   cx.fillStyle = gr;
-  const far = (visP() + 3) * TS;
-  cx.fillRect(c0 - far, c1 - far, far * 2, far * 2);
+  cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (seen[i] && !vis[i]) put(x, y, false);
+      if (seen[i] && !show[i]) put(x, y, false);
       if (seen[i] && tiles[i] === 2) {
         cx.strokeStyle = RUN.bossAlive
           ? 'rgba(229,65,79,.8)'
           : RUN.lair
             ? 'rgba(255,138,90,.8)'
-            : vis[i]
+            : show[i]
               ? 'rgba(63,207,156,.8)'
               : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
@@ -1230,13 +1229,13 @@ function drawCorpses(t, ox, oy, souls) {
   if (P.cls !== 'necro') return;
   for (const c of RUN.corpses || []) {
     const i = I(c.x, c.y),
-      v = vis[i];
+      v = show[i];
     if (v) corpseSeen.add(c);
     else if (!corpseSeen.has(c)) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
       busy = occupied(c.x, c.y),
-      near = v && !busy && man(c, P) <= ABIL.raise.r,
+      near = vis[i] && !busy && man(c, P) <= ABIL.raise.r,
       w = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 300 + c.x + c.y);
     if (!souls) {
       if (near) prop('raiseRing', px, py, t, false, 0.55 + 0.45 * w);

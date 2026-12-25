@@ -229,7 +229,7 @@ stage.addEventListener('pointerdown', e => {
     if (mouse !== h || !canWalk()) return;
     const foe = monAt(t.x, t.y);
     if (!go) {
-      newGo({ t, foe: foe && vis[I(t.x, t.y)] ? foe : null });
+      newGo({ t, foe: foe && show[I(t.x, t.y)] ? foe : null });
       mouse = h;
     }
     go.follow = 1;

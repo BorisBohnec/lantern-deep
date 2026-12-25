@@ -84,7 +84,7 @@ function kick(dx, dy, n) {
   FX.kick = { dx: Math.sign(dx), dy: Math.sign(dy), n: n || 3, t: fxT() };
 }
 function onScreen(x, y) {
-  return inb(x, y) && (vis[I(x, y)] || (P && x === P.x && y === P.y));
+  return inb(x, y) && (show[I(x, y)] || (P && x === P.x && y === P.y));
 }
 function spark(x, y, c, big) {
   if (reduced || !onScreen(x, y)) return;
@@ -167,7 +167,7 @@ function hitReact(e, from, p) {
 }
 // A slain foe: it holds its pose until the blow lands (finishing any drag or step first, moveFig), flashes white, then bursts into its pixels.
 function shatter(m) {
-  if (!vis[I(m.x, m.y)]) return;
+  if (!show[I(m.x, m.y)]) return;
   const B = MON[m.t],
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT(),
@@ -683,7 +683,7 @@ function moveFig(e, t) {
       // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
       head: chained ? MOVE.head : 1
     };
-    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && !half && show[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;

@@ -144,7 +144,7 @@ function alertMon(m) {
 function noticeP(m) {
   alertMon(m);
   monSnd(m, 'alert');
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
   for (const o of RUN.mons)
     if (
       o !== m &&
@@ -156,7 +156,7 @@ function noticeP(m) {
       cheb(o, m) <= 3
     ) {
       alertMon(o);
-      if (vis[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
+      if (show[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
     }
 }
 // Sleep level (7.8): noise near a sleeper raises it, a quiet turn lowers it by 1; at SLEEP_WAKE it wakes.
@@ -182,7 +182,7 @@ function sleepTick(m) {
       noticeP(m);
       return;
     }
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   } else if (m.slp > 0) m.slp--;
 }
 function giveUp(m) {
@@ -193,7 +193,7 @@ function giveUp(m) {
   m.sp2 = null;
   m.rt = 0;
   if (m.st === 'sleep') m.st = 'guard';
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
 }
 function calmAct(m, B, d) {
   const st = m.st || 'sleep';
@@ -246,7 +246,7 @@ function searchAct(m, B, d) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
     m.srch = ri(6, 10) * (curse('hunters') ? 2 : 1);
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   }
   if (--m.srch <= 0) return giveUp(m);
   const c = m.lkp || { x: m.x, y: m.y };
@@ -471,7 +471,7 @@ function specialTurn() {
               RUN.items.push(
                 id
                   ? { k: 'relic', id, x: spots[1].x, y: spots[1].y }
-                  : { k: 'gold', v: 15 + RUN.floor * 3, x: spots[1].x, y: spots[1].y }
+                  : { k: 'gold', v: goldFor(15 + RUN.floor * 3), x: spots[1].x, y: spots[1].y }
               );
             }
             log("The bars grind open. The chamber's hoard is yours.", 'gold');
@@ -721,7 +721,7 @@ function monAct1(m) {
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
   const sees = seesP(m, d);
   if (sees) {
-    if (m.ai === 'search' && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    if (m.ai === 'search' && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;

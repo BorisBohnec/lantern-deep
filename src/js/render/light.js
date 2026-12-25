@@ -32,7 +32,7 @@ const flick = (o, t) =>
 // view changes: cutting it out anew in every frame is dear.
 function poolPic(o) {
   let key = TS + ',' + DPR;
-  for (const [x, y] of o.lit) key += vis[I(x, y)] ? 1 : 0;
+  for (const [x, y] of o.lit) key += show[I(x, y)] ? 1 : 0;
   if (o.key === key) return o.pic;
   o.key = key;
   const c = (o.pic = o.pic || document.createElement('canvas')),
@@ -46,12 +46,12 @@ function poolPic(o) {
   g.addColorStop(0.35, 'rgba(255,130,50,.23)');
   g.addColorStop(1, 'rgba(255,110,40,0)');
   x.fillStyle = g;
-  for (const [lx, ly] of o.lit) if (vis[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
+  for (const [lx, ly] of o.lit) if (show[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
   return c;
 }
 // Pools of torchlight on what you can see, over a slightly darker room.
 function drawTorchlight(t, ox, oy) {
-  const L = torches().filter(o => o.lit.some(([x, y]) => vis[I(x, y)]));
+  const L = torches().filter(o => o.lit.some(([x, y]) => show[I(x, y)]));
   if (!L.length) return;
   cx.save();
   for (const o of L) {
@@ -60,7 +60,7 @@ function drawTorchlight(t, ox, oy) {
     cx.drawImage(poolPic(o), ox + (o.x - 5) * TS, oy + o.y * TS, 11 * TS, 6 * TS);
     cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
-    if (vis[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
+    if (show[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
   }
   cx.restore();
 }
@@ -105,7 +105,7 @@ function castShadows(t, ox, oy) {
   const L = torches();
   if (!L.length) return;
   for (const e of [...RUN.mons, ...(RUN.allies || []), P]) {
-    if (e.dead || (e !== P && (!vis[I(e.x, e.y)] || budding(e))) || (e === P && hidP())) continue;
+    if (e.dead || (e !== P && (!show[I(e.x, e.y)] || budding(e))) || (e === P && hidP())) continue;
     const n = artName(e);
     if (!HART[n] || !heroArt(n)) continue;
     const at = [];

@@ -100,7 +100,6 @@ function gainRelic(id, quiet) {
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
-    if (id === 'mapr') revealAll();
     if (id === 'cat' && relN('cat') >= 3)
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
@@ -122,7 +121,7 @@ function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
       o.v *
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol'))
@@ -219,7 +218,7 @@ function smashObj(o, noLoot) {
     o.loot ||
     (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
-  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
+  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: goldFor(ri(8, 16) + RUN.floor * 2) });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
@@ -493,7 +492,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
-    const g = 20 + RUN.floor * 4;
+    const g = goldFor(20 + RUN.floor * 4);
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
@@ -525,11 +524,11 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
-      g0 = ri(6, 12) + RUN.floor * 2,
+      g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();

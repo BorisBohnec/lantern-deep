@@ -49,7 +49,7 @@ function showHover() {
   const { x, y } = hoverT,
     i = I(x, y);
   let s = '';
-  if (vis[i]) {
+  if (show[i]) {
     const m = monAt(x, y);
     if (m) {
       const B = MON[m.t],
@@ -91,7 +91,7 @@ function showHover() {
     if (pc)
       s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
   }
-  if (!s && vis[i]) {
+  if (!s && show[i]) {
     const a = allyAt(x, y);
     if (a)
       s = a.pet
@@ -125,7 +125,7 @@ function showHover() {
         'Slick ice. Step onto it and you slide until something stops you: a wall, a foe, or anything lying on the ice.';
     else if (fstyle[i] === 11) s = 'Thorns. Walking through them cuts you.';
     else if (fstyle[i] === 5) s = 'A flame vent. It flares every third turn: watch for the marked tiles.';
-    else if (tiles[i] === 5 && vis[i])
+    else if (tiles[i] === 5 && show[i])
       s =
         P && P.cls === 'pyro' && pAbs().indexOf('ball') >= 0
           ? 'This wall is cracked. Blast it open with a fireball, a fire bomb or a keg.'

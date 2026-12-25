@@ -12,7 +12,10 @@ let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
+// vis: the tiles in the hero's line of sight; every rule reads this one. show: the tiles drawn live, which is
+// the same unless the Cartographer's map lays the whole floor open. Both are set by computeFOV.
 const vis = new Uint8Array(MW * MH),
+  show = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
 // Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
@@ -44,7 +47,7 @@ function banner(title, sub, color) {
   FX.flash = { t: now(), c: color };
 }
 function slash(x, y, dx, dy, c, big) {
-  if (reduced || !vis[I(x, y)]) return;
+  if (reduced || !show[I(x, y)]) return;
   FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),
@@ -164,6 +167,8 @@ const curse = id => !!(RUN && RUN.curses && RUN.curses.indexOf(id) >= 0);
 const heatOf = list => list.reduce((a, id) => a + ((CURSES.find(c => c.id === id) || {}).h || 0), 0);
 const isElite = m => !!(m.afx && m.afx.length);
 const isBoss = m => !!MON[m.t].boss;
+// Foes next to you, not counting the diagonals.
+const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
@@ -179,6 +184,7 @@ function defP() {
   d += relN('tower');
   if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
+  if (P.perks.brawler && RUN && RUN.mons && crowded() >= 2) d += 2 * P.perks.brawler;
   return Math.max(0, d);
 }
 function atkP() {
@@ -199,7 +205,7 @@ function atkP() {
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
-    const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
+    const adj = crowded();
     if (hasR('banner')) a += adj * relN('banner');
     if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }
@@ -361,8 +367,8 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
 // It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
-// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 // 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
+// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 const LUCK_HALF = 20;
 const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
 const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
@@ -382,10 +388,15 @@ const rollTier = o => {
     r = (o && o.boss ? 0.4 : 0.2) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
+// How much richer or poorer gold is by floor (11.4): plenty on the first floors, so the merchant on floor 2
+// is worth a visit, and less from floor 6 on. The Arena keeps its own pace.
+const GOLDMUL = [2.5, 2, 1.5, 1.2, 1, 0.8];
+const goldFor = v =>
+  Math.round(v * (RUN.mode === 'normal' ? (GOLDMUL[RUN.floor - 1] ?? TUNE('goldLate') ?? 0.7) : 1));
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
-        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
+        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? (o.relics || []).concat(o.cs || []) : []
       )
     : [];
 // n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
@@ -403,6 +414,21 @@ const offerRelics = (n, ex, o) => {
       }
     if (pool.length) out.push(pool[0]);
     else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
+};
+// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+const mkCase = ex => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < 3; k++) {
+    const t = R() < 0.2 + luckUp(LUCK_UP.rare) ? 'l' : 'r';
+    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+      const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
+      if (!pool.length) continue;
+      out.push(pick(pool));
+      break;
+    }
   }
   return out;
 };

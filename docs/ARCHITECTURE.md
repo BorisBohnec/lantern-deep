@@ -117,6 +117,7 @@ That means:
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
+| `vis`, `show` | `vis`: tiles in the hero's line of sight, for every rule (targets, automatic hits). `show`: tiles drawn live, the whole floor with the Cartographer's map. Only drawing and hover text read `show` | rebuilt by `computeFOV` |
 
 Rules for state:
 - A new field must work on old saves. Read it with a default (`P.toxCh == null ? 2 : P.toxCh`,
@@ -203,6 +204,10 @@ Rules for state:
   walk into it this floor; the card doesn't say so, Boris's call), `akit` (`RUN.akit`, mends a cracked
   or cold anvil you walk into) and `token` (+1 `RUN.rerolls`). One relic, one copy; Restock leaves it.
   `o.gamble` (40% of merchants): one "Try your luck?" bet of half your gold.
+- Gold (11.4): `goldFor(v)` (state.js) scales every pile and chest by floor (`GOLDMUL`, 2.5x on floor 1
+  down to 0.7x from floor 7; not in the Arena). Use it for any new gold. Merchants stand on floors 2, 5,
+  8, 9, then 12, 15, 18. They sell training (`buyTraining`: a paid small upgrade through the perk window,
+  `RUN.paidUp`, 150 x (1 + `RUN.trained`)) and, from floor 5, a locked case (`mkCase`, `o.cs`, one sale).
 - Haggler's coin (8.9, rare relic `haggler`): first restock free, restocks x0.75, merchant goods and
   the merchant's relic x0.95 (`mdisc()`); not the peddler or altars. It replaced the Friendly haggler
   boon (the Arena wave-20 feat now unlocks nothing). Merchants carry at most 3 belt items (Wider

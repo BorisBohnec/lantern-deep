@@ -570,7 +570,7 @@ function baitAct(m) {
   if (m.eat > 0) {
     m.eat--;
     m.fed = 1;
-    if (!m.eat && vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
+    if (!m.eat && show[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
     return true;
   }
   if (m.ate) return false;
@@ -584,7 +584,7 @@ function baitAct(m) {
     m.eat = 3;
     m.ate = 1;
     m.fed = 1;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
     return true;
   }
   let best = null,
@@ -1337,7 +1337,7 @@ function cast(id, t) {
     if (P.perks.iceshard)
       for (const m of RUN.mons.slice())
         if (!m.dead && m.st !== 'statue' && (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)))
-          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.5 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
+          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.4 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
     if (!RUN.active) return true;
     pickup();
     const tr = trapAt(P.x, P.y);
@@ -1533,7 +1533,7 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     // Dreadful roar: the ones next to you freeze in fear.
-    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 1);
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 2);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;

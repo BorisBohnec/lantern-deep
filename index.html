@@ -1510,6 +1510,9 @@ body.aiming #coach {
 .foot .restock:disabled {
   opacity: 0.5;
 }
+.shcase {
+  padding-top: 16px;
+}
 .srow.sold {
   opacity: 0.5;
 }
@@ -7003,7 +7006,7 @@ const PERKS = [
     n: 'Toughness',
     d: '+1 defense.',
     sm: 1,
-    max: 8,
+    max: 3,
     ap: p => {
       p.def++;
     }
@@ -7011,11 +7014,11 @@ const PERKS = [
   {
     id: 'keen',
     n: 'Keen edge',
-    d: '+5% critical chance.',
+    d: '+8% critical chance.',
     sm: 1,
     max: 4,
     ap: p => {
-      p.crit += 0.05;
+      p.crit += 0.08;
     }
   },
   {
@@ -7060,15 +7063,15 @@ const PERKS = [
   {
     id: 'scav',
     n: 'Scavenger',
-    d: 'Foes drop gold twice as often, and every crate holds a reward.',
+    d: '+50% gold from every pile. Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
-  { id: 'brawler', n: 'Brawler', d: '+2 attack per rank while two or more foes are next to you.', max: 2 },
-  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
+  { id: 'brawler', n: 'Brawler', d: '+2 attack and +2 defense per rank while two or more foes are next to you.', max: 2 },
+  { id: 'mend', n: 'Mending', d: 'Heal 12% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
     n: 'Opportunist',
-    d: 'Your melee hits deal 50% more damage to stunned, frozen or sleeping foes.',
+    d: 'Your melee hits deal 50% more damage to foes that are stunned, frozen, asleep, poisoned, burning, cursed or marked.',
     max: 1
   },
   { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', sm: 1, max: 1 },
@@ -7082,10 +7085,20 @@ const PERKS = [
       if (!leechFlask(1)) RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
-  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
+  // No longer offered (11.4): Scavenger gives the gold now. Runs that have it keep it.
+  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3, off: 1 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
-  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
-  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under 30% health.', max: 1 },
+  {
+    id: 'slots',
+    n: 'Flask belt',
+    d: 'Carry 1 more healing flask. Gain a flask now.',
+    sm: 1,
+    max: 3,
+    ap: () => {
+      RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
+    }
+  },
+  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under half health.', max: 1 },
   {
     id: 'focus',
     n: 'Focus',
@@ -7298,7 +7311,7 @@ const PERKS = [
     id: 'bonelord',
     cls: 'necro',
     n: 'Bone lord',
-    d: 'Thralls you raise have 50% more health and attack.',
+    d: 'Thralls you raise have 40% more health and attack.',
     max: 1
   },
   {
@@ -7599,7 +7612,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'curse',
     n: 'Festering curse',
-    d: 'Cursed foes lose 15% of your spell power in health every turn.',
+    d: 'Cursed foes lose 5% of your spell power in health every turn (at least 1).',
     max: 1
   },
   {
@@ -7607,7 +7620,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Ice shards',
-    d: 'Frost step deals 0.5x your spell power per rank to the foes it freezes.',
+    d: 'Frost step deals 0.4x your spell power per rank to the foes it freezes.',
     x: 'With Deep freeze also to those next to where you land.',
     max: 2
   },
@@ -7633,7 +7646,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'cry',
     n: 'Dreadful roar',
-    d: 'Battle cry stuns foes next to you for 1 turn.',
+    d: 'Battle cry stuns foes next to you for 2 turns.',
     max: 1
   },
   {
@@ -13702,8 +13715,8 @@ const RELICS = [
     id: 'mapr',
     n: "Cartographer's map",
     ic: 'scrollM',
-    d: 'You see every floor whole, and can walk through cracked walls.',
-    x: 'Rooms, items, stairs, traps and hidden rooms.',
+    d: 'You see the whole floor and everyone on it, live, and can walk through cracked walls.',
+    x: 'Monsters, items, stairs, traps and hidden rooms. Abilities still need a clear line to their target.',
     tier: 'l',
     max: 1
   },
@@ -14701,7 +14714,10 @@ let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
+// vis: the tiles in the hero's line of sight; every rule reads this one. show: the tiles drawn live, which is
+// the same unless the Cartographer's map lays the whole floor open. Both are set by computeFOV.
 const vis = new Uint8Array(MW * MH),
+  show = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
 // Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
@@ -14733,7 +14749,7 @@ function banner(title, sub, color) {
   FX.flash = { t: now(), c: color };
 }
 function slash(x, y, dx, dy, c, big) {
-  if (reduced || !vis[I(x, y)]) return;
+  if (reduced || !show[I(x, y)]) return;
   FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),
@@ -14853,6 +14869,8 @@ const curse = id => !!(RUN && RUN.curses && RUN.curses.indexOf(id) >= 0);
 const heatOf = list => list.reduce((a, id) => a + ((CURSES.find(c => c.id === id) || {}).h || 0), 0);
 const isElite = m => !!(m.afx && m.afx.length);
 const isBoss = m => !!MON[m.t].boss;
+// Foes next to you, not counting the diagonals.
+const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
@@ -14868,6 +14886,7 @@ function defP() {
   d += relN('tower');
   if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
+  if (P.perks.brawler && RUN && RUN.mons && crowded() >= 2) d += 2 * P.perks.brawler;
   return Math.max(0, d);
 }
 function atkP() {
@@ -14888,7 +14907,7 @@ function atkP() {
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
-    const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
+    const adj = crowded();
     if (hasR('banner')) a += adj * relN('banner');
     if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }
@@ -15050,8 +15069,8 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
 // It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
-// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 // 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
+// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 const LUCK_HALF = 20;
 const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
 const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
@@ -15071,10 +15090,15 @@ const rollTier = o => {
     r = (o && o.boss ? 0.4 : 0.2) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
+// How much richer or poorer gold is by floor (11.4): plenty on the first floors, so the merchant on floor 2
+// is worth a visit, and less from floor 6 on. The Arena keeps its own pace.
+const GOLDMUL = [2.5, 2, 1.5, 1.2, 1, 0.8];
+const goldFor = v =>
+  Math.round(v * (RUN.mode === 'normal' ? (GOLDMUL[RUN.floor - 1] ?? TUNE('goldLate') ?? 0.7) : 1));
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
-        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
+        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? (o.relics || []).concat(o.cs || []) : []
       )
     : [];
 // n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
@@ -15092,6 +15116,21 @@ const offerRelics = (n, ex, o) => {
       }
     if (pool.length) out.push(pool[0]);
     else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
+};
+// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+const mkCase = ex => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < 3; k++) {
+    const t = R() < 0.2 + luckUp(LUCK_UP.rare) ? 'l' : 'r';
+    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+      const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
+      if (!pool.length) continue;
+      out.push(pick(pool));
+      break;
+    }
   }
   return out;
 };
@@ -15188,7 +15227,7 @@ function kick(dx, dy, n) {
   FX.kick = { dx: Math.sign(dx), dy: Math.sign(dy), n: n || 3, t: fxT() };
 }
 function onScreen(x, y) {
-  return inb(x, y) && (vis[I(x, y)] || (P && x === P.x && y === P.y));
+  return inb(x, y) && (show[I(x, y)] || (P && x === P.x && y === P.y));
 }
 function spark(x, y, c, big) {
   if (reduced || !onScreen(x, y)) return;
@@ -15271,7 +15310,7 @@ function hitReact(e, from, p) {
 }
 // A slain foe: it holds its pose until the blow lands (finishing any drag or step first, moveFig), flashes white, then bursts into its pixels.
 function shatter(m) {
-  if (!vis[I(m.x, m.y)]) return;
+  if (!show[I(m.x, m.y)]) return;
   const B = MON[m.t],
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT(),
@@ -15787,7 +15826,7 @@ function moveFig(e, t) {
       // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
       head: chained ? MOVE.head : 1
     };
-    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && !half && show[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;
@@ -18189,7 +18228,7 @@ function liveWarm() {
   liveSpent = 0;
   liveSeen = liveMade;
   if (!camera || busy) return;
-  const soon = [P, ...RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)])];
+  const soon = [P, ...RUN.mons.filter(m => !m.dead && show[I(m.x, m.y)] && inView(m))];
   let left = 2;
   for (const e of soon) {
     const n = artName(e),
@@ -19455,7 +19494,7 @@ function genFloor(f) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
-    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
+    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: goldFor(ri(4, 9) + f * 2) });
     // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
     // row and never three without one.
     if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
@@ -19468,8 +19507,9 @@ function genFloor(f) {
     if (R() < 0.3) put({ k: 'chest' }, 1);
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
-    if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
+    if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
+      if (f >= 5) mo.cs = mkCase(mo.relics);
       const sr = shuffle(
         rooms
           .slice(1)
@@ -19550,7 +19590,7 @@ function genFloor(f) {
         fill(r, ['bones', 'skull'], 3);
       } else if (th === 'ossuary') {
         fill(r, ['bones', 'skull', 'bones'], ri(6, 9));
-        if (R() < 0.6) putIn(r, { k: 'gold', v: ri(6, 12) + f * 2 });
+        if (R() < 0.6) putIn(r, { k: 'gold', v: goldFor(ri(6, 12) + f * 2) });
       } else if (th === 'library') {
         fill(r, ['books', 'candle', 'books', 'books'], ri(4, 6));
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
@@ -19559,12 +19599,12 @@ function genFloor(f) {
         if (R() < 0.3) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
-        putIn(r, { k: 'gold', v: ri(8, 14) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
       } else if (th === 'workshop') {
         fill(r, ['coal', 'chain', 'coal'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: goldFor(ri(10, 16) + f * 3) });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
@@ -19577,7 +19617,7 @@ function genFloor(f) {
             RUN.traps.push({ x: p.x, y: p.y, seen: 0 });
         }
         fill(r, 'bones', 2);
-        putIn(r, { k: 'gold', v: ri(10, 18) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 2) });
       }
     });
     if (f >= 2)
@@ -20036,7 +20076,7 @@ function genFloor(f) {
               break;
             }
           }
-          putIn(r, { k: 'gold', v: ri(10, 18) + f * 3 });
+          putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 3) });
           RUN.rooms.push({
             x: r.x,
             y: r.y,
@@ -20347,7 +20387,7 @@ function genFloor(f) {
           add({ k, n: BELT[k].pick || 1 });
           add({ k: 'potion' });
         }
-        add({ k: 'gold', v: ri(15, 25) + f * 3 });
+        add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {
           const p = at();
           if (p) deco(p.x, p.y, 'candle');
@@ -20493,7 +20533,6 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
@@ -21047,7 +21086,7 @@ function champShoot(a, tgt, bd) {
 }
 function thrallStats(c) {
   // All raised undead are 25% weaker (9.7): the Necromancer won far more than any other hero.
-  const m = 0.75 * (P.perks.bonelord ? 1.5 : 1),
+  const m = 0.75 * (P.perks.bonelord ? 1.4 : 1),
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);
@@ -21150,6 +21189,12 @@ function computeFOV() {
         }
     }
   for (let i = 0; i < vis.length; i++) if (vis[i]) seen[i] = 1;
+  show.set(vis);
+  // The Cartographer's map (11.4) shows the whole floor live, but reaches no further with abilities.
+  if (hasR('mapr')) {
+    revealAll();
+    show.fill(1);
+  }
 }
 
 /* ---------- run flow ---------- */
@@ -21348,7 +21393,10 @@ function loadRun(r) {
     if (o.k === 'relic' && !RL[o.id]) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
-    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
+    } else if (o.k === 'merchant' && o.relics) {
+      o.relics = o.relics.filter(id => RL[id]);
+      if (o.cs) o.cs = o.cs.filter(id => RL[id]);
+    }
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -21403,7 +21451,7 @@ function enterFloor(f) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.12 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
@@ -21710,7 +21758,7 @@ function hellDress(rooms, st) {
         const x = ri(r.x, r.x + r.w - 1),
           y = ri(r.y, r.y + r.h - 1);
         if (ok(x, y) && !itemAt(x, y) && !occupied(x, y)) {
-          RUN.items.push({ k: 'gold', x, y, v: ri(8, 14) + RUN.floor * 2 });
+          RUN.items.push({ k: 'gold', x, y, v: goldFor(ri(8, 14) + RUN.floor * 2) });
           break;
         }
       }
@@ -22992,16 +23040,16 @@ function allyDies(a) {
 /* ---------- combat ---------- */
 // z sizes the text: crits and heavy blows show bigger numbers (7.6).
 function addFloat(x, y, s, c, z) {
-  if (!vis[I(x, y)] && !(x === P.x && y === P.y)) return;
+  if (!show[I(x, y)] && !(x === P.x && y === P.y)) return;
   const t = fxT(),
     n = FX.float.filter(f => f.x === x && f.y0 === y && Math.abs(t - f.t) < 350).length;
   FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t, z: z || 1 });
 }
 function addBurst(x, y, c, n) {
-  if (!vis[I(x, y)]) return;
+  if (!show[I(x, y)]) return;
   for (let i = 0; i < n; i++) {
-    const a = R() * 6.28,
-      v = 1.5 + R() * 3;
+    const a = RC() * 6.28,
+      v = 1.5 + RC() * 3;
     FX.parts.push({
       x: x + 0.5,
       y: y + 0.5,
@@ -23009,7 +23057,7 @@ function addBurst(x, y, c, n) {
       vy: Math.sin(a) * v - 1.5,
       c,
       t: fxT(),
-      life: 400 + R() * 450
+      life: 400 + RC() * 450
     });
   }
 }
@@ -23736,10 +23784,10 @@ function killMon(m) {
     if (R() < (hasR('horde') ? 0.36 : 0.12)) {
       const id = offerRelics(1)[0];
       if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
-      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
-    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
+      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
+    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
   } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
-    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: ri(2, 5) + RUN.floor });
+    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(ri(2, 5) + RUN.floor) });
   log(`You slay ${nm(m)}.`, 'good');
 }
 function bossDown(m) {
@@ -23867,8 +23915,14 @@ function attackMon(m, dx, dy) {
   if (P.smoke) P.smoke = 0;
   P.slip = 0;
   const unaware = !m.awake,
-    // Opportunist (8.8): sleeping foes count too.
-    dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
+    // Opportunist (8.8): sleeping foes count too; 11.4: and poisoned, burning, cursed or marked ones.
+    dazed =
+      m.stun > 0 ||
+      (!m.awake && (m.st || 'sleep') === 'sleep') ||
+      m.poison > 0 ||
+      m.burn > 0 ||
+      wkOn(m) ||
+      m.mark >= RUN.turn;
   if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.25 * relN('twin') ? 2 : 1;
@@ -23888,7 +23942,7 @@ function attackMon(m, dx, dy) {
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
-    if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
+    if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
@@ -24291,7 +24345,7 @@ function alertMon(m) {
 function noticeP(m) {
   alertMon(m);
   monSnd(m, 'alert');
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
   for (const o of RUN.mons)
     if (
       o !== m &&
@@ -24303,7 +24357,7 @@ function noticeP(m) {
       cheb(o, m) <= 3
     ) {
       alertMon(o);
-      if (vis[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
+      if (show[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
     }
 }
 // Sleep level (7.8): noise near a sleeper raises it, a quiet turn lowers it by 1; at SLEEP_WAKE it wakes.
@@ -24329,7 +24383,7 @@ function sleepTick(m) {
       noticeP(m);
       return;
     }
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   } else if (m.slp > 0) m.slp--;
 }
 function giveUp(m) {
@@ -24340,7 +24394,7 @@ function giveUp(m) {
   m.sp2 = null;
   m.rt = 0;
   if (m.st === 'sleep') m.st = 'guard';
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
 }
 function calmAct(m, B, d) {
   const st = m.st || 'sleep';
@@ -24393,7 +24447,7 @@ function searchAct(m, B, d) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
     m.srch = ri(6, 10) * (curse('hunters') ? 2 : 1);
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   }
   if (--m.srch <= 0) return giveUp(m);
   const c = m.lkp || { x: m.x, y: m.y };
@@ -24618,7 +24672,7 @@ function specialTurn() {
               RUN.items.push(
                 id
                   ? { k: 'relic', id, x: spots[1].x, y: spots[1].y }
-                  : { k: 'gold', v: 15 + RUN.floor * 3, x: spots[1].x, y: spots[1].y }
+                  : { k: 'gold', v: goldFor(15 + RUN.floor * 3), x: spots[1].x, y: spots[1].y }
               );
             }
             log("The bars grind open. The chamber's hoard is yours.", 'gold');
@@ -24868,7 +24922,7 @@ function monAct1(m) {
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
   const sees = seesP(m, d);
   if (sees) {
-    if (m.ai === 'search' && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    if (m.ai === 'search' && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;
@@ -25081,7 +25135,7 @@ function miniShift(m) {
   const opts = [0, 1, 2, 3].filter(k => k !== m.ws);
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -25423,7 +25477,7 @@ function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
   const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
-    if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    if ((m.ai === 'search' || m.ai === 'return') && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;
@@ -25457,7 +25511,7 @@ function bossSees(m, d) {
     }
     m.ai = 'return';
     m.lkp = null;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
   }
   if (m.ai === 'return' && m.hx != null) stepTo(m, m.hx, m.hy);
   return false;
@@ -25761,8 +25815,8 @@ function endTurn() {
           FX.parts.push({
             x: w.x + 0.5,
             y: w.y + 0.5,
-            vx: (R() - 0.5) * 2,
-            vy: -1 - R() * 2,
+            vx: (RC() - 0.5) * 2,
+            vy: -1 - RC() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
             t: fxT(),
             life: 500
@@ -25952,7 +26006,7 @@ function endTurn() {
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
     for (const m of RUN.mons.slice())
-      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
   if (!RUN.active) {
     renderUI();
     return;
@@ -26069,7 +26123,7 @@ function endTurn() {
       if (m.shieldT <= 0) {
         m.shield = 1;
         m.shieldT = 0;
-        if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
+        if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
       }
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
@@ -26150,7 +26204,7 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
@@ -26188,7 +26242,7 @@ function resumePending() {
     openRelicChoice();
     if (modal) return;
   }
-  if (RUN.pending > 0) openPerk();
+  if (RUN.paidUp || RUN.pending > 0) openPerk();
 }
 
 /* ---------- player actions ---------- */
@@ -26378,7 +26432,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
+    : Math.min(0.9, Math.max(0, 0.07 * (visP() - 4) - 0.02) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;
@@ -26544,7 +26598,6 @@ function gainRelic(id, quiet) {
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
-    if (id === 'mapr') revealAll();
     if (id === 'cat' && relN('cat') >= 3)
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
@@ -26566,7 +26619,7 @@ function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
       o.v *
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol'))
@@ -26663,7 +26716,7 @@ function smashObj(o, noLoot) {
     o.loot ||
     (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
-  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
+  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: goldFor(ri(8, 16) + RUN.floor * 2) });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
@@ -26937,7 +26990,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
-    const g = 20 + RUN.floor * 4;
+    const g = goldFor(20 + RUN.floor * 4);
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
@@ -26969,11 +27022,11 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
-      g0 = ri(6, 12) + RUN.floor * 2,
+      g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();
@@ -27567,7 +27620,7 @@ function baitAct(m) {
   if (m.eat > 0) {
     m.eat--;
     m.fed = 1;
-    if (!m.eat && vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
+    if (!m.eat && show[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
     return true;
   }
   if (m.ate) return false;
@@ -27581,7 +27634,7 @@ function baitAct(m) {
     m.eat = 3;
     m.ate = 1;
     m.fed = 1;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
     return true;
   }
   let best = null,
@@ -28334,7 +28387,7 @@ function cast(id, t) {
     if (P.perks.iceshard)
       for (const m of RUN.mons.slice())
         if (!m.dead && m.st !== 'statue' && (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)))
-          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.5 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
+          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.4 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
     if (!RUN.active) return true;
     pickup();
     const tr = trapAt(P.x, P.y);
@@ -28530,7 +28583,7 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     // Dreadful roar: the ones next to you freeze in fear.
-    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 1);
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 2);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -29468,7 +29521,7 @@ function pathTo(tx, ty, risk, flat) {
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
         if (warned.has(j)) w += 6;
         // Go around a monster you can see where there is room.
-        if (vis[j] && monAt(nx, ny)) w += 12;
+        if (show[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
         if (fstyle[j] === 9) w += 3;
         if (fstyle[j] === 11) w += 8;
@@ -29662,7 +29715,7 @@ function tapDir(d) {
 function walkTo(x, y) {
   // Only to tiles you have seen: a click into the fog does nothing and gives nothing away.
   if (!canWalk() || !inb(x, y) || !seen[I(x, y)]) return;
-  newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
+  newGo({ t: { x, y }, foe: show[I(x, y)] ? monAt(x, y) : null, first: 1 });
   if (man({ x, y }, P) === 1) {
     const i = I(x, y);
     if (shy && shy.i === i && shy.until > performance.now()) {
@@ -29722,7 +29775,7 @@ function goNext() {
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
-    if (mouse.moved) g.foe = inb(t.x, t.y) && vis[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
+    if (mouse.moved) g.foe = inb(t.x, t.y) && show[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
     mouse.moved = 0;
     if (t.x !== g.t.x || t.y !== g.t.y) g.goal = null;
     g.t = t;
@@ -29758,7 +29811,7 @@ const plain = (x, y) => {
     [5, 9, 10, 11].indexOf(fstyle[i]) < 0 &&
     !blockAt(x, y) &&
     !(tr && tr.seen) &&
-    !(vis[i] && monAt(x, y)) &&
+    !(show[i] && monAt(x, y)) &&
     !RUN.warn.some(w => w.x === x && w.y === y)
   );
 };
@@ -30193,24 +30246,25 @@ const pickLv = () => {
   return q.length >= RUN.pending && q.length ? q[0] : null;
 };
 const pickBig = () => {
+  if (RUN.paidUp) return false;
   const l = pickLv();
   return l == null || bigLv(l);
 };
+const perkOk = p =>
+  !p.off &&
+  (!p.cls || p.cls === P.cls) &&
+  (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+  (!p.sub || p.sub === P.sub) &&
+  // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+  !(p.id === 'slots' && hasR('leech')) &&
+  (P.perks[p.id] || 0) < p.max;
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
     RUN.pupOpts = null;
-    const ok = p =>
-      !p.off &&
-      (!p.cls || p.cls === P.cls) &&
-      (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
-      (!p.sub || p.sub === P.sub) &&
-      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('leech')) &&
-      (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
-    let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
-    if (!pool.length) pool = shuffle(PERKS.filter(ok));
+    let pool = shuffle(PERKS.filter(p => perkOk(p) && !p.sm === big));
+    if (!pool.length) pool = shuffle(PERKS.filter(perkOk));
     const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
@@ -30222,13 +30276,13 @@ function openPerk() {
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
   const pl = pickLv();
-  if (P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
+  if (!RUN.paidUp && P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
     if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
       RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>${RUN.paidUp ? 'Paid training: small upgrade' : `Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}`}</h2><p class="mute">${RUN.paidUp ? 'Choose an upgrade.' : big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
@@ -30253,8 +30307,12 @@ function pickPerk(i) {
   snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
-  if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
-  RUN.pending = Math.max(0, RUN.pending - 1);
+  const paid = RUN.paidUp;
+  RUN.paidUp = 0;
+  if (!paid) {
+    if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
+    RUN.pending = Math.max(0, RUN.pending - 1);
+  }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
   log(`Perk gained: ${p.n}.`, 'good');
@@ -30262,6 +30320,8 @@ function pickPerk(i) {
   computeFOV();
   saveRun();
   closeModal();
+  // Bought from a merchant: back to her wares (after a reload she has to be walked into again).
+  if (paid && shopObj && !modal) openShop(shopObj);
 }
 
 // ==== js/ui/shop.js ====
@@ -30382,6 +30442,40 @@ function stockOf() {
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
+// Paid training (11.4): a small upgrade for gold. Each one costs 150 more than the last, all run long.
+const trainPrice = () => Math.round((TUNE('train') ?? 150) * (1 + (RUN.trained | 0)) * mdisc());
+const canTrain = () => PERKS.some(p => p.sm && perkOk(p));
+function buyTraining() {
+  const c = trainPrice();
+  if (!shopObj || RUN.paidUp || !canTrain() || P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  RUN.trained = (RUN.trained | 0) + 1;
+  RUN.paidUp = 1;
+  RUN.perkOpts = null;
+  log(`You pay ${c} gold for training.`, 'gold');
+  // The choices are rolled before the save, so a reload shows the same ones.
+  openPerk();
+  saveRun();
+  renderUI();
+}
+// Locked case (11.4): one relic out of it at 1.5x the usual price, then it stays shut.
+const casePrice = id => Math.round(relicPrice(id) * (TUNE('case') ?? 1.5));
+const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
+function buyCase(id) {
+  if (!caseIds().includes(id) || shopObj.csSold || P.gold < casePrice(id))
+    return snd('denied', null, null, { now: 1 });
+  const c = casePrice(id);
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  shopObj.csSold = id;
+  gainRelic(id);
+  saveRun();
+  renderShop();
+  renderUI();
+}
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -30389,6 +30483,24 @@ function openShop(o) {
   if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
+}
+function shopExtras() {
+  const cs = caseIds(),
+    c = trainPrice(),
+    left = canTrain();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${
+    shopObj.csSold
+      ? '<p class="shcase mute">The locked case is empty.</p>'
+      : cs.length
+        ? `<p class="shcase"><b>Locked case</b> <span class="mute">You can buy only one of these.</span></p>${cs
+            .map(id => {
+              const r = RL[id],
+                p = casePrice(id);
+              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-case="${id}" ${P.gold < p ? 'disabled' : ''}>${p} gold</button></div>`;
+            })
+            .join('')}<p class="shcase"><b>Wares</b></p>`
+        : ''
+  }`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(
@@ -30401,7 +30513,7 @@ function renderShop() {
         left = relLeft(id);
       return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
-    .join('')}${SHOP.map((s, i) => {
+    .join('')}${shopExtras()}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
     if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';
@@ -30608,8 +30720,18 @@ const NOTES = [
     t: 'Softer Landing',
     l: [
       '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
-      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics and coin flips are about what they were.',
-      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.'
+      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics, coin flips and spotting traps are about what they were.',
+      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.',
+      '<b>Stronger perks</b>: <b>Brawler</b> also gives +2 defense per rank. <b>Opportunist</b> also works on poisoned, burning, cursed and marked foes. <b>Finisher</b> works on foes under half health instead of 30%. <b>Dreadful roar</b> stuns for 2 turns instead of 1.',
+      '<b>Scavenger</b> also gives 50% more gold from every pile. The small upgrade <b>Greed</b> is gone; a run that has it keeps it.',
+      '<b>Stronger small upgrades</b>: <b>Keen edge</b> gives 8% critical chance instead of 5%, <b>Mending</b> heals 12% on every new floor instead of 8%, and <b>Flask belt</b> also gives you a flask right away.',
+      '<b>Toughness</b> can be taken 3 times in a run instead of 8.',
+      '<b>Weaker perks</b>: <b>Ice shards</b> deals 0.4x your spell power per rank instead of 0.5x, <b>Festering curse</b> takes 5% of your spell power each turn instead of 15%, and <b>Bone lord</b> gives 40% more health and attack instead of 50%.',
+      '<b>Cartographer\'s map</b> now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.',
+      '<b>Gold</b> comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.',
+      '<b>Merchants</b> sell <b>training</b>: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.',
+      'From floor 5, merchants have a <b>locked case</b> with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.',
+      'A merchant now also waits on floor 9, your last chance to spend before the Hollow King.'
     ]
   },
   {
@@ -31912,6 +32034,8 @@ card.addEventListener('click', e => {
   else if ('tocamp' in ds) leaveDefeat();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
+  else if ('train' in ds) buyTraining();
+  else if ('case' in ds) buyCase(ds.case);
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
   else if ('shrine' in ds) offerShrine();
@@ -33261,7 +33385,7 @@ function showHover() {
   const { x, y } = hoverT,
     i = I(x, y);
   let s = '';
-  if (vis[i]) {
+  if (show[i]) {
     const m = monAt(x, y);
     if (m) {
       const B = MON[m.t],
@@ -33303,7 +33427,7 @@ function showHover() {
     if (pc)
       s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
   }
-  if (!s && vis[i]) {
+  if (!s && show[i]) {
     const a = allyAt(x, y);
     if (a)
       s = a.pet
@@ -33337,7 +33461,7 @@ function showHover() {
         'Slick ice. Step onto it and you slide until something stops you: a wall, a foe, or anything lying on the ice.';
     else if (fstyle[i] === 11) s = 'Thorns. Walking through them cuts you.';
     else if (fstyle[i] === 5) s = 'A flame vent. It flares every third turn: watch for the marked tiles.';
-    else if (tiles[i] === 5 && vis[i])
+    else if (tiles[i] === 5 && show[i])
       s =
         P && P.cls === 'pyro' && pAbs().indexOf('ball') >= 0
           ? 'This wall is cracked. Blast it open with a fireball, a fire bomb or a keg.'
@@ -34785,7 +34909,7 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (!seen[i] || !vis[i]) continue;
+      if (!seen[i] || !show[i]) continue;
       put(x, y, true);
       if (fstyle[i] === 5 && tiles[i] === 1) {
         // A flame vent breathes.
@@ -34804,18 +34928,17 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
   gr.addColorStop(0.86, `rgba(${r},${g},${b},.46)`);
   gr.addColorStop(1, `rgba(${r},${g},${b},.5)`);
   cx.fillStyle = gr;
-  const far = (visP() + 3) * TS;
-  cx.fillRect(c0 - far, c1 - far, far * 2, far * 2);
+  cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (seen[i] && !vis[i]) put(x, y, false);
+      if (seen[i] && !show[i]) put(x, y, false);
       if (seen[i] && tiles[i] === 2) {
         cx.strokeStyle = RUN.bossAlive
           ? 'rgba(229,65,79,.8)'
           : RUN.lair
             ? 'rgba(255,138,90,.8)'
-            : vis[i]
+            : show[i]
               ? 'rgba(63,207,156,.8)'
               : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
@@ -34923,13 +35046,13 @@ function drawCorpses(t, ox, oy, souls) {
   if (P.cls !== 'necro') return;
   for (const c of RUN.corpses || []) {
     const i = I(c.x, c.y),
-      v = vis[i];
+      v = show[i];
     if (v) corpseSeen.add(c);
     else if (!corpseSeen.has(c)) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
       busy = occupied(c.x, c.y),
-      near = v && !busy && man(c, P) <= ABIL.raise.r,
+      near = vis[i] && !busy && man(c, P) <= ABIL.raise.r,
       w = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 300 + c.x + c.y);
     if (!souls) {
       if (near) prop('raiseRing', px, py, t, false, 0.55 + 0.45 * w);
@@ -35648,7 +35771,7 @@ const flick = (o, t) =>
 // view changes: cutting it out anew in every frame is dear.
 function poolPic(o) {
   let key = TS + ',' + DPR;
-  for (const [x, y] of o.lit) key += vis[I(x, y)] ? 1 : 0;
+  for (const [x, y] of o.lit) key += show[I(x, y)] ? 1 : 0;
   if (o.key === key) return o.pic;
   o.key = key;
   const c = (o.pic = o.pic || document.createElement('canvas')),
@@ -35662,12 +35785,12 @@ function poolPic(o) {
   g.addColorStop(0.35, 'rgba(255,130,50,.23)');
   g.addColorStop(1, 'rgba(255,110,40,0)');
   x.fillStyle = g;
-  for (const [lx, ly] of o.lit) if (vis[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
+  for (const [lx, ly] of o.lit) if (show[I(lx, ly)]) x.fillRect((lx - o.x + 5) * s, (ly - o.y) * s, s, s);
   return c;
 }
 // Pools of torchlight on what you can see, over a slightly darker room.
 function drawTorchlight(t, ox, oy) {
-  const L = torches().filter(o => o.lit.some(([x, y]) => vis[I(x, y)]));
+  const L = torches().filter(o => o.lit.some(([x, y]) => show[I(x, y)]));
   if (!L.length) return;
   cx.save();
   for (const o of L) {
@@ -35676,7 +35799,7 @@ function drawTorchlight(t, ox, oy) {
     cx.drawImage(poolPic(o), ox + (o.x - 5) * TS, oy + o.y * TS, 11 * TS, 6 * TS);
     cx.globalAlpha = 1;
     cx.globalCompositeOperation = 'source-over';
-    if (vis[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
+    if (show[I(o.x, o.y)]) drawTorch(o, t, ox, oy);
   }
   cx.restore();
 }
@@ -35721,7 +35844,7 @@ function castShadows(t, ox, oy) {
   const L = torches();
   if (!L.length) return;
   for (const e of [...RUN.mons, ...(RUN.allies || []), P]) {
-    if (e.dead || (e !== P && (!vis[I(e.x, e.y)] || budding(e))) || (e === P && hidP())) continue;
+    if (e.dead || (e !== P && (!show[I(e.x, e.y)] || budding(e))) || (e === P && hidP())) continue;
     const n = artName(e);
     if (!HART[n] || !heroArt(n)) continue;
     const at = [];
@@ -35831,7 +35954,7 @@ function drawGaze(t) {
     }
   }
   const m = gazer();
-  if (!m || !vis[I(m.x, m.y)]) return;
+  if (!m || !show[I(m.x, m.y)]) return;
   const n = gazeLeft(m),
     on = gazeOn(m),
     pz = reduced ? 0.8 : 0.65 + 0.35 * Math.sin(t / (n > 1 ? 170 : 70));
@@ -36681,6 +36804,12 @@ function viewAt(x, y, W, H) {
     mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
   ];
 }
+// Is the figure on the screen, with room for a big one? The Cartographer's map shows the whole floor.
+const inView = e => {
+  const x = OX + (e._dx + 0.5) * TS,
+    y = OY + (e._dy + 0.5) * TS;
+  return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
+};
 function draw(t, dt) {
   coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
@@ -36736,7 +36865,7 @@ function draw(t, dt) {
         const i = I(x, y);
         if (!seen[i]) continue;
         let L = 0;
-        if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
+        if (show[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
         tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
       }
   drawTorchlight(t, ox, oy);
@@ -36746,21 +36875,21 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + d.x * TS,
       py = oy + d.y * TS;
-    if (d.k === 'candle' && vis[i]) {
+    if (d.k === 'candle' && show[i]) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS * 0.4, 0, px + TS / 2, py + TS * 0.4, TS * 1.1);
       g.addColorStop(0, `rgba(255,190,110,${0.22 + (reduced ? 0 : 0.05 * Math.sin(t / 120 + d.x))})`);
       g.addColorStop(1, 'rgba(255,190,110,0)');
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
-    if (TILE_ART && decoProp(d, px, py, t, vis[i])) continue;
+    if (TILE_ART && decoProp(d, px, py, t, show[i])) continue;
     const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
       h = (d.x * 73 + d.y * 37) % 7,
       ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
       oy2 = Math.round((((h >> 1) % 3) - 1) * TS * 0.1),
       sp = decoSprite(d.k);
     cx.save();
-    cx.globalAlpha = vis[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
+    cx.globalAlpha = show[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
     cx.translate(Math.round(px + TS / 2 + ox2), Math.round(py + TS / 2 + oy2));
     if ((d.x * 7 + d.y) % 2 === 1) cx.scale(-1, 1);
     cx.drawImage(sp, -ds / 2, -ds / 2, ds, ds);
@@ -36775,7 +36904,7 @@ function draw(t, dt) {
           dn = sp.done || (it && (it.k === 'crate' || it.k === 'keg' || it.k === 'boulder'));
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
-          a = vis[pi] ? 1 : 0.45;
+          a = show[pi] ? 1 : 0.45;
         if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
         cx.globalAlpha = a;
         cx.fillStyle = dn ? '#3a3440' : '#6b6474';
@@ -36791,7 +36920,7 @@ function draw(t, dt) {
       if (seen[ri2] && !sp.done) {
         const px = ox + (sp.reset.x + 0.5) * TS,
           py = oy + (sp.reset.y + 0.5) * TS;
-        cx.globalAlpha = vis[ri2] ? 0.9 : 0.4;
+        cx.globalAlpha = show[ri2] ? 0.9 : 0.4;
         cx.strokeStyle = '#5aa0ff';
         cx.lineWidth = Math.max(2, TS * 0.07);
         cx.beginPath();
@@ -36814,7 +36943,7 @@ function draw(t, dt) {
           py = oy + (q.y + 0.5) * TS,
           lit = sp.done || sp.lit.indexOf(q.g) >= 0,
           c = lit ? '#ffd166' : '#9e8fb0';
-        cx.globalAlpha = vis[i] ? 1 : 0.4;
+        cx.globalAlpha = show[i] ? 1 : 0.4;
         if (lit) {
           const g3 = cx.createRadialGradient(px, py, 0, px, py, TS * 0.7);
           g3.addColorStop(0, 'rgba(255,209,102,.45)');
@@ -36830,7 +36959,7 @@ function draw(t, dt) {
             py - TS / 2,
             t,
             false,
-            vis[i] ? 1 : 0.4
+            show[i] ? 1 : 0.4
           )
         ) {
           cx.globalAlpha = 1;
@@ -36892,7 +37021,7 @@ function draw(t, dt) {
           px = ox + x * TS,
           py = oy + y * TS,
           bw = Math.max(2, Math.round(TS * 0.08));
-        cx.fillStyle = vis[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
+        cx.fillStyle = show[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
         for (let k = 1; k <= 3; k++)
           cx.fillRect(px + Math.round((TS * k) / 4 - bw / 2), py, bw, Math.round(TS * 0.22));
         cx.fillRect(px, py + Math.round(TS * 0.18), TS, bw);
@@ -36908,16 +37037,16 @@ function draw(t, dt) {
         oy + tr.y * TS,
         t,
         false,
-        vis[I(tr.x, tr.y)] ? 1 : 0.45
+        show[I(tr.x, tr.y)] ? 1 : 0.45
       )
     )
       continue;
-    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
+    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, show[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (TILE_ART) drawCorpses(t, ox, oy, false);
   else if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
-      if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
+      if (!show[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
   if (RUN.clouds && RUN.clouds.length) {
@@ -36926,7 +37055,7 @@ function draw(t, dt) {
         for (let dx = -(c.r || 1); dx <= (c.r || 1); dx++) {
           const x = c.x + dx,
             y = c.y + dy;
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y))) continue;
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
           const px = ox + x * TS,
             py = oy + y * TS;
           cx.fillStyle = `rgba(110,210,90,${reduced ? 0.22 : 0.16 + 0.07 * Math.sin(t / 260 + x + y)})`;
@@ -36935,7 +37064,7 @@ function draw(t, dt) {
   }
   if (RUN.warn.length) {
     for (const w of RUN.warn) {
-      if (!vis[I(w.x, w.y)]) continue;
+      if (!show[I(w.x, w.y)]) continue;
       const rem = w.t - RUN.turn + 1,
         a = (rem <= 1 ? 0.36 : 0.2) + 0.14 * Math.sin(t / (rem <= 1 ? 70 : 140)),
         px = ox + w.x * TS,
@@ -36989,13 +37118,13 @@ function draw(t, dt) {
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
-    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
+    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !show[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
       pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
     if (!ex)
       for (let y = m.y - 5; y <= m.y + 5; y++)
         for (let x = m.x - 5; x <= m.x + 5; x++) {
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
             continue;
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
@@ -37032,7 +37161,7 @@ function draw(t, dt) {
   for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
-    const v = vis[i];
+    const v = show[i];
     if (o.k === 'cage') {
       // A caged hero: chain, dark back, the hero darkened, bars in front, a slow sway.
       const px = ox + o.x * TS,
@@ -37137,7 +37266,7 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
-      v = vis[i];
+      v = show[i];
     if (v && (P.tameCh | 0) > 0) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.8);
       g.addColorStop(0, `rgba(126,224,106,${0.25 + 0.12 * Math.sin(t / 300)})`);
@@ -37193,7 +37322,7 @@ function draw(t, dt) {
         oy + RUN.bait.y * TS,
         t,
         false,
-        vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
+        show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
       )
     )
   )
@@ -37202,20 +37331,20 @@ function draw(t, dt) {
       ox + RUN.bait.x * TS,
       oy + RUN.bait.y * TS,
       false,
-      vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
+      show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
       0,
       0.75
     );
   juiceUnder(t, ox, oy);
   castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
+  for (const m of RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && inView(q) && !budding(q)).sort((a, b) => a.y - b.y))
     ent(m, t);
   juiceDead(t, ox, oy);
-  for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
+  for (const a of RUN.allies || []) if (!a.dead && show[I(a.x, a.y)] && inView(a)) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
+    if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
   drawGaze(t);
@@ -37690,7 +37819,7 @@ stage.addEventListener('pointerdown', e => {
     if (mouse !== h || !canWalk()) return;
     const foe = monAt(t.x, t.y);
     if (!go) {
-      newGo({ t, foe: foe && vis[I(t.x, t.y)] ? foe : null });
+      newGo({ t, foe: foe && show[I(t.x, t.y)] ? foe : null });
       mouse = h;
     }
     go.follow = 1;
@@ -37913,7 +38042,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'b56503a676';
+const BUILDID = '02efece6c7';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -38005,6 +38134,8 @@ forgeStrike = rpAction('forgeStrike', forgeStrike);
 forgeStop = rpAction('forgeStop', forgeStop);
 buy = rpAction('buy', buy);
 buyRelic = rpAction('buyRelic', buyRelic);
+buyTraining = rpAction('buyTraining', buyTraining);
+buyCase = rpAction('buyCase', buyCase);
 buyCursed = rpAction('buyCursed', buyCursed);
 restock = rpAction('restock', restock);
 gamble = rpAction('gamble', gamble);

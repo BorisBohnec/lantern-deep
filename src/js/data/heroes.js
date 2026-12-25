@@ -721,7 +721,7 @@ const PERKS = [
     n: 'Toughness',
     d: '+1 defense.',
     sm: 1,
-    max: 8,
+    max: 3,
     ap: p => {
       p.def++;
     }
@@ -729,11 +729,11 @@ const PERKS = [
   {
     id: 'keen',
     n: 'Keen edge',
-    d: '+5% critical chance.',
+    d: '+8% critical chance.',
     sm: 1,
     max: 4,
     ap: p => {
-      p.crit += 0.05;
+      p.crit += 0.08;
     }
   },
   {
@@ -778,15 +778,15 @@ const PERKS = [
   {
     id: 'scav',
     n: 'Scavenger',
-    d: 'Foes drop gold twice as often, and every crate holds a reward.',
+    d: '+50% gold from every pile. Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
-  { id: 'brawler', n: 'Brawler', d: '+2 attack per rank while two or more foes are next to you.', max: 2 },
-  { id: 'mend', n: 'Mending', d: 'Heal 8% of your health on every new floor.', sm: 1, max: 3 },
+  { id: 'brawler', n: 'Brawler', d: '+2 attack and +2 defense per rank while two or more foes are next to you.', max: 2 },
+  { id: 'mend', n: 'Mending', d: 'Heal 12% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
     n: 'Opportunist',
-    d: 'Your melee hits deal 50% more damage to stunned, frozen or sleeping foes.',
+    d: 'Your melee hits deal 50% more damage to foes that are stunned, frozen, asleep, poisoned, burning, cursed or marked.',
     max: 1
   },
   { id: 'sure', n: 'Sure-footed', d: 'Spike traps, thorns and lava hurt you half as much.', sm: 1, max: 1 },
@@ -800,10 +800,20 @@ const PERKS = [
       if (!leechFlask(1)) RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
     }
   },
-  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3 },
+  // No longer offered (11.4): Scavenger gives the gold now. Runs that have it keep it.
+  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3, off: 1 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
-  { id: 'slots', n: 'Flask belt', d: 'Carry 1 more healing flask.', sm: 1, max: 3 },
-  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under 30% health.', max: 1 },
+  {
+    id: 'slots',
+    n: 'Flask belt',
+    d: 'Carry 1 more healing flask. Gain a flask now.',
+    sm: 1,
+    max: 3,
+    ap: () => {
+      RUN.pack.potion = Math.min(potCap(), (RUN.pack.potion | 0) + 1);
+    }
+  },
+  { id: 'exec', n: 'Finisher', d: 'Melee hits deal 1.5x damage to foes under half health.', max: 1 },
   {
     id: 'focus',
     n: 'Focus',
@@ -1016,7 +1026,7 @@ const PERKS = [
     id: 'bonelord',
     cls: 'necro',
     n: 'Bone lord',
-    d: 'Thralls you raise have 50% more health and attack.',
+    d: 'Thralls you raise have 40% more health and attack.',
     max: 1
   },
   {
@@ -1317,7 +1327,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'curse',
     n: 'Festering curse',
-    d: 'Cursed foes lose 15% of your spell power in health every turn.',
+    d: 'Cursed foes lose 5% of your spell power in health every turn (at least 1).',
     max: 1
   },
   {
@@ -1325,7 +1335,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Ice shards',
-    d: 'Frost step deals 0.5x your spell power per rank to the foes it freezes.',
+    d: 'Frost step deals 0.4x your spell power per rank to the foes it freezes.',
     x: 'With Deep freeze also to those next to where you land.',
     max: 2
   },
@@ -1351,7 +1361,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'cry',
     n: 'Dreadful roar',
-    d: 'Battle cry stuns foes next to you for 1 turn.',
+    d: 'Battle cry stuns foes next to you for 2 turns.',
     max: 1
   },
   {

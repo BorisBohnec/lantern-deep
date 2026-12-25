@@ -4,8 +4,18 @@ const NOTES = [
     t: 'Softer Landing',
     l: [
       '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
-      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics and coin flips are about what they were.',
-      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.'
+      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics, coin flips and spotting traps are about what they were.',
+      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.',
+      '<b>Stronger perks</b>: <b>Brawler</b> also gives +2 defense per rank. <b>Opportunist</b> also works on poisoned, burning, cursed and marked foes. <b>Finisher</b> works on foes under half health instead of 30%. <b>Dreadful roar</b> stuns for 2 turns instead of 1.',
+      '<b>Scavenger</b> also gives 50% more gold from every pile. The small upgrade <b>Greed</b> is gone; a run that has it keeps it.',
+      '<b>Stronger small upgrades</b>: <b>Keen edge</b> gives 8% critical chance instead of 5%, <b>Mending</b> heals 12% on every new floor instead of 8%, and <b>Flask belt</b> also gives you a flask right away.',
+      '<b>Toughness</b> can be taken 3 times in a run instead of 8.',
+      '<b>Weaker perks</b>: <b>Ice shards</b> deals 0.4x your spell power per rank instead of 0.5x, <b>Festering curse</b> takes 5% of your spell power each turn instead of 15%, and <b>Bone lord</b> gives 40% more health and attack instead of 50%.',
+      '<b>Cartographer\'s map</b> now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.',
+      '<b>Gold</b> comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.',
+      '<b>Merchants</b> sell <b>training</b>: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.',
+      'From floor 5, merchants have a <b>locked case</b> with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.',
+      'A merchant now also waits on floor 9, your last chance to spend before the Hollow King.'
     ]
   },
   {

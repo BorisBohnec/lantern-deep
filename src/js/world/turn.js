@@ -25,8 +25,8 @@ function endTurn() {
           FX.parts.push({
             x: w.x + 0.5,
             y: w.y + 0.5,
-            vx: (R() - 0.5) * 2,
-            vy: -1 - R() * 2,
+            vx: (RC() - 0.5) * 2,
+            vy: -1 - RC() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
             t: fxT(),
             life: 500
@@ -216,7 +216,7 @@ function endTurn() {
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
     for (const m of RUN.mons.slice())
-      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
   if (!RUN.active) {
     renderUI();
     return;
@@ -333,7 +333,7 @@ function endTurn() {
       if (m.shieldT <= 0) {
         m.shield = 1;
         m.shieldT = 0;
-        if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
+        if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
       }
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
@@ -414,7 +414,7 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
@@ -452,7 +452,7 @@ function resumePending() {
     openRelicChoice();
     if (modal) return;
   }
-  if (RUN.pending > 0) openPerk();
+  if (RUN.paidUp || RUN.pending > 0) openPerk();
 }
 
 /* ---------- player actions ---------- */
@@ -642,7 +642,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
+    : Math.min(0.9, Math.max(0, 0.07 * (visP() - 4) - 0.02) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;

@@ -56,6 +56,12 @@ function computeFOV() {
         }
     }
   for (let i = 0; i < vis.length; i++) if (vis[i]) seen[i] = 1;
+  show.set(vis);
+  // The Cartographer's map (11.4) shows the whole floor live, but reaches no further with abilities.
+  if (hasR('mapr')) {
+    revealAll();
+    show.fill(1);
+  }
 }
 
 /* ---------- run flow ---------- */
@@ -254,7 +260,10 @@ function loadRun(r) {
     if (o.k === 'relic' && !RL[o.id]) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
-    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
+    } else if (o.k === 'merchant' && o.relics) {
+      o.relics = o.relics.filter(id => RL[id]);
+      if (o.cs) o.cs = o.cs.filter(id => RL[id]);
+    }
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -309,7 +318,7 @@ function enterFloor(f) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.12 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
@@ -616,7 +625,7 @@ function hellDress(rooms, st) {
         const x = ri(r.x, r.x + r.w - 1),
           y = ri(r.y, r.y + r.h - 1);
         if (ok(x, y) && !itemAt(x, y) && !occupied(x, y)) {
-          RUN.items.push({ k: 'gold', x, y, v: ri(8, 14) + RUN.floor * 2 });
+          RUN.items.push({ k: 'gold', x, y, v: goldFor(ri(8, 14) + RUN.floor * 2) });
           break;
         }
       }

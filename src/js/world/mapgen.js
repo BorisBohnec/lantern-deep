@@ -711,7 +711,7 @@ function genFloor(f) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
-    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
+    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: goldFor(ri(4, 9) + f * 2) });
     // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
     // row and never three without one.
     if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
@@ -724,8 +724,9 @@ function genFloor(f) {
     if (R() < 0.3) put({ k: 'chest' }, 1);
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
-    if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
+    if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
+      if (f >= 5) mo.cs = mkCase(mo.relics);
       const sr = shuffle(
         rooms
           .slice(1)
@@ -806,7 +807,7 @@ function genFloor(f) {
         fill(r, ['bones', 'skull'], 3);
       } else if (th === 'ossuary') {
         fill(r, ['bones', 'skull', 'bones'], ri(6, 9));
-        if (R() < 0.6) putIn(r, { k: 'gold', v: ri(6, 12) + f * 2 });
+        if (R() < 0.6) putIn(r, { k: 'gold', v: goldFor(ri(6, 12) + f * 2) });
       } else if (th === 'library') {
         fill(r, ['books', 'candle', 'books', 'books'], ri(4, 6));
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
@@ -815,12 +816,12 @@ function genFloor(f) {
         if (R() < 0.3) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
-        putIn(r, { k: 'gold', v: ri(8, 14) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
       } else if (th === 'workshop') {
         fill(r, ['coal', 'chain', 'coal'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: goldFor(ri(10, 16) + f * 3) });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
@@ -833,7 +834,7 @@ function genFloor(f) {
             RUN.traps.push({ x: p.x, y: p.y, seen: 0 });
         }
         fill(r, 'bones', 2);
-        putIn(r, { k: 'gold', v: ri(10, 18) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 2) });
       }
     });
     if (f >= 2)
@@ -1292,7 +1293,7 @@ function genFloor(f) {
               break;
             }
           }
-          putIn(r, { k: 'gold', v: ri(10, 18) + f * 3 });
+          putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 3) });
           RUN.rooms.push({
             x: r.x,
             y: r.y,
@@ -1603,7 +1604,7 @@ function genFloor(f) {
           add({ k, n: BELT[k].pick || 1 });
           add({ k: 'potion' });
         }
-        add({ k: 'gold', v: ri(15, 25) + f * 3 });
+        add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {
           const p = at();
           if (p) deco(p.x, p.y, 'candle');
@@ -1749,7 +1750,6 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();

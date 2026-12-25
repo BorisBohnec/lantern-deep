@@ -70,7 +70,7 @@ function drawGaze(t) {
     }
   }
   const m = gazer();
-  if (!m || !vis[I(m.x, m.y)]) return;
+  if (!m || !show[I(m.x, m.y)]) return;
   const n = gazeLeft(m),
     on = gazeOn(m),
     pz = reduced ? 0.8 : 0.65 + 0.35 * Math.sin(t / (n > 1 ? 170 : 70));

@@ -1,16 +1,16 @@
 /* ---------- combat ---------- */
 // z sizes the text: crits and heavy blows show bigger numbers (7.6).
 function addFloat(x, y, s, c, z) {
-  if (!vis[I(x, y)] && !(x === P.x && y === P.y)) return;
+  if (!show[I(x, y)] && !(x === P.x && y === P.y)) return;
   const t = fxT(),
     n = FX.float.filter(f => f.x === x && f.y0 === y && Math.abs(t - f.t) < 350).length;
   FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t, z: z || 1 });
 }
 function addBurst(x, y, c, n) {
-  if (!vis[I(x, y)]) return;
+  if (!show[I(x, y)]) return;
   for (let i = 0; i < n; i++) {
-    const a = R() * 6.28,
-      v = 1.5 + R() * 3;
+    const a = RC() * 6.28,
+      v = 1.5 + RC() * 3;
     FX.parts.push({
       x: x + 0.5,
       y: y + 0.5,
@@ -18,7 +18,7 @@ function addBurst(x, y, c, n) {
       vy: Math.sin(a) * v - 1.5,
       c,
       t: fxT(),
-      life: 400 + R() * 450
+      life: 400 + RC() * 450
     });
   }
 }
@@ -745,10 +745,10 @@ function killMon(m) {
     if (R() < (hasR('horde') ? 0.36 : 0.12)) {
       const id = offerRelics(1)[0];
       if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
-      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
-    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
+      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
+    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
   } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
-    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: ri(2, 5) + RUN.floor });
+    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(ri(2, 5) + RUN.floor) });
   log(`You slay ${nm(m)}.`, 'good');
 }
 function bossDown(m) {
@@ -876,8 +876,14 @@ function attackMon(m, dx, dy) {
   if (P.smoke) P.smoke = 0;
   P.slip = 0;
   const unaware = !m.awake,
-    // Opportunist (8.8): sleeping foes count too.
-    dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
+    // Opportunist (8.8): sleeping foes count too; 11.4: and poisoned, burning, cursed or marked ones.
+    dazed =
+      m.stun > 0 ||
+      (!m.awake && (m.st || 'sleep') === 'sleep') ||
+      m.poison > 0 ||
+      m.burn > 0 ||
+      wkOn(m) ||
+      m.mark >= RUN.turn;
   if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.25 * relN('twin') ? 2 : 1;
@@ -897,7 +903,7 @@ function attackMon(m, dx, dy) {
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
-    if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
+    if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
