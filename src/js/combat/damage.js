@@ -318,6 +318,7 @@ function riposte(m) {
   const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
   RUN.ripN = (RUN.ripN | 0) + 1;
+  tutEv('riposte');
   RUN.ripD = (RUN.ripD | 0) + b;
   shake(12);
   FX.flash = { t: fxT(), c: '#ffd166' };
@@ -453,6 +454,7 @@ function damageMon(m, d, crit, kind) {
     m.foc = 1;
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
+  if (m.prac) d = Math.min(d, m.hp - 1);
   m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
   if (fxT() > now() && !(m._hpT > now())) {
     m._hp0 = m.hp;

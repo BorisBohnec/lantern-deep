@@ -154,7 +154,7 @@ function newRun(cls, mode, seed) {
     );
     spawnWave();
   } else if (RUN.mode === 'tutorial')
-    log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
+    log(`The training grounds: go through the rooms one by one. ${C.n}.`, 'info');
   else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
   saveRun();
   renderUI();

@@ -706,6 +706,7 @@ function monAct1(m) {
     return calmAct(m, B, d);
   }
   if (B.boss) {
+    if (m.prac) return pracAct(m);
     if (!bossSees(m, d)) return;
     return bossAct(m, d, seenM);
   }

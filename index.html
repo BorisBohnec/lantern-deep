@@ -17998,11 +17998,12 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.4';
+const GAMEVER = '11.5';
 function freshMeta() {
   return {
     v: 2,
     tut: 0,
+    tips: {},
     seenVer: GAMEVER,
     unlocked: { knight: 1 },
     boons: {},
@@ -18027,12 +18028,15 @@ function freshMeta() {
 function fixMeta(m) {
   const hadTut = !!m && typeof m === 'object' && 'tut' in m,
     hadVer = !!m && typeof m === 'object' && 'seenVer' in m;
+  // Whoever has beaten the King starts with the tips off (11.5); Settings turns them on.
+  if (m && typeof m === 'object' && !('tips' in m) && m.stats && m.stats.wins > 0) m.tipsOff = 1;
   const d = freshMeta();
   m = Object.assign(d, m && typeof m === 'object' ? m : {});
   m.unlocked = Object.assign({ knight: 1 }, m.unlocked);
   m.boons = Object.assign({}, m.boons);
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
+  m.tips = Object.assign({}, m.tips);
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   // The test copy (tools/build.js --play) has everything open.
   if (window.LDTEST) {
@@ -19011,46 +19015,75 @@ function genFloor(f) {
   if (RUN.route === 'hell' && f === 20) {
     genPit(carve, deco);
   } else if (RUN.mode === 'tutorial') {
-    carve(2, 11, 7, 7);
-    carve(9, 14, 3, 1);
-    carve(12, 11, 7, 7);
-    carve(19, 14, 3, 1);
-    carve(22, 11, 7, 7);
-    carve(29, 14, 3, 1);
-    carve(32, 11, 7, 7);
-    carve(39, 14, 3, 1);
-    carve(42, 11, 5, 7);
-    tiles[I(45, 14)] = 2;
+    // The practice floor: east along the top row, down, and back west along the bottom row.
+    // Each room teaches the steps of TUT (ui/tutorial.js) named in its tut; walking in goes to that step.
+    const room = (x, y, w, h, n, tut) => {
+      carve(x, y, w, h);
+      RUN.rooms.push({ x, y, w, h, n, tut, seen: 0 });
+    };
+    room(2, 4, 7, 7, 'the first room. Move, zoom and get your bearings');
+    carve(9, 7, 3, 1);
+    room(12, 4, 7, 7, 'a room with a rat and a goblin. Let them come to you', 'fight');
+    carve(19, 7, 3, 1);
+    room(22, 4, 7, 7, 'a vent hall. Watch the red tiles', 'danger');
+    carve(29, 7, 3, 1);
+    room(32, 4, 7, 7, 'the training yard. Try your abilities and your belt on the dummies', 'abil');
+    carve(39, 7, 3, 1);
+    room(42, 4, 5, 7, 'a quiet corner with a chest. The way on leads south');
+    carve(44, 11, 1, 4);
+    room(35, 15, 11, 7, 'a den. Something sleeps in here', 'sneak');
+    carve(32, 18, 3, 1);
+    room(19, 14, 13, 9, "the practice guardian's hall", 'weak');
+    carve(16, 18, 3, 1);
+    room(9, 15, 7, 7, "a merchant's corner", 'shop');
+    carve(7, 18, 2, 1);
+    room(2, 15, 5, 7, 'the last room. The stairs end the tutorial', 'stats');
+    tiles[I(3, 18)] = 2;
     P.x = 4;
-    P.y = 14;
+    P.y = 7;
     for (const [x, y] of [
-      [2, 11],
-      [8, 11],
-      [2, 17],
-      [8, 17],
-      [12, 11],
-      [18, 17],
-      [32, 11],
-      [38, 17],
-      [42, 11],
-      [46, 17]
+      [2, 4],
+      [8, 4],
+      [2, 10],
+      [8, 10],
+      [12, 4],
+      [18, 10],
+      [32, 4],
+      [38, 10],
+      [42, 4],
+      [46, 10],
+      [35, 15],
+      [45, 21],
+      [19, 14],
+      [31, 14],
+      [19, 22],
+      [31, 22],
+      [9, 15],
+      [15, 21],
+      [2, 15],
+      [2, 21]
     ])
       deco(x, y, 'candle');
-    const rat = addMon('rat', 17, 14);
-    rat.st = 'guard';
-    const gob = addMon('goblin', 17, 12);
-    gob.st = 'guard';
+    addMon('rat', 17, 7).st = 'guard';
+    addMon('goblin', 17, 5).st = 'guard';
+    // Two sleepers, far enough apart that a fight with the first leaves the second one asleep.
+    addMon('goblin', 41, 20).st = 'sleep';
+    addMon('goblin', 36, 16).st = 'sleep';
+    // The practice guardian (pracAct in combat/miniboss.js): a Bone Warden that never moves or falls.
+    const pg = addMon('warden', 25, 18);
+    pg.prac = 1;
+    pg.atk = 3;
     const vents = [];
-    for (let y = 11; y < 18; y++)
+    for (let y = 4; y < 11; y++)
       for (let x = 22; x < 29; x++)
-        if ((x + y) % 2 === 0 && !(y === 14 && (x === 22 || x === 28))) {
+        if ((x + y) % 2 === 1 && !(y === 7 && (x === 22 || x === 28))) {
           vents.push(I(x, y));
           fstyle[I(x, y)] = 5;
         }
-    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 11, w: 7, h: 7, vents, ph: 0 });
+    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 4, w: 7, h: 7, vents, ph: 0 });
     for (const [x, y] of [
-      [36, 12],
-      [36, 16]
+      [36, 5],
+      [36, 9]
     ]) {
       const d = addMon('skel', x, y, 1);
       d.dummy = 1;
@@ -19061,27 +19094,16 @@ function genFloor(f) {
       d.awake = 1;
     }
     RUN.items.push(
-      { k: 'bomb', x: 33, y: 12, n: 1 },
-      { k: 'keg', x: 35, y: 14 },
-      { k: 'crate', x: 40, y: 14 },
-      { k: 'chest', x: 44, y: 12 },
-      { k: 'potion', x: 34, y: 16 }
+      { k: 'bomb', x: 33, y: 5, n: 1 },
+      { k: 'keg', x: 35, y: 7 },
+      { k: 'crate', x: 40, y: 7 },
+      { k: 'chest', x: 44, y: 5 },
+      { k: 'potion', x: 34, y: 9 },
+      { k: 'gold', x: 14, y: 18, v: 400 },
+      Object.assign({ k: 'merchant', x: 12, y: 16, stock: mkStock(), gamble: 0 }, mkRelics())
     );
-    for (let y = 11; y < 18; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
-    RUN.rooms.push(
-      { x: 2, y: 11, w: 7, h: 7, n: 'the first room. Move, zoom and get your bearings', seen: 0 },
-      { x: 12, y: 11, w: 7, h: 7, n: 'a room with a rat and a goblin. Let them come to you', seen: 0 },
-      { x: 22, y: 11, w: 7, h: 7, n: 'a vent hall. Watch the red tiles', seen: 0 },
-      {
-        x: 32,
-        y: 11,
-        w: 7,
-        h: 7,
-        n: 'the training yard. Try your abilities and your belt on the dummies',
-        seen: 0
-      },
-      { x: 42, y: 11, w: 5, h: 7, n: 'the last room. The stairs end the tutorial', seen: 0 }
-    );
+    for (let y = 4; y < 11; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
+    for (let y = 15; y < 22; y++) for (let x = 2; x < 7; x++) fstyle[I(x, y)] = 2;
   } else if (RUN.mode === 'arena') {
     carve(6, 3, 36, 24);
     for (const [x, y] of [
@@ -21308,7 +21330,7 @@ function newRun(cls, mode, seed) {
     );
     spawnWave();
   } else if (RUN.mode === 'tutorial')
-    log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
+    log(`The training grounds: go through the rooms one by one. ${C.n}.`, 'info');
   else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
   saveRun();
   renderUI();
@@ -23389,6 +23411,7 @@ function riposte(m) {
   const b = ripPow();
   P.guard = Math.min(0.6, 0.3 * relN('oath')) * guardCap();
   RUN.ripN = (RUN.ripN | 0) + 1;
+  tutEv('riposte');
   RUN.ripD = (RUN.ripD | 0) + b;
   shake(12);
   FX.flash = { t: fxT(), c: '#ffd166' };
@@ -23524,6 +23547,7 @@ function damageMon(m, d, crit, kind) {
     m.foc = 1;
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
+  if (m.prac) d = Math.min(d, m.hp - 1);
   m._over = d > m.hp ? d - Math.max(0, m.hp) : 0;
   if (fxT() > now() && !(m._hpT > now())) {
     m._hp0 = m.hp;
@@ -24939,6 +24963,7 @@ function monAct1(m) {
     return calmAct(m, B, d);
   }
   if (B.boss) {
+    if (m.prac) return pracAct(m);
     if (!bossSees(m, d)) return;
     return bossAct(m, d, seenM);
   }
@@ -25132,6 +25157,7 @@ function miniStagger(m, n) {
   log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
   // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
+  tutEv('stagger');
 }
 // Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
 function miniOpen(m, n) {
@@ -25488,6 +25514,24 @@ function miniAct(m, d) {
   m.mvT = (m.mvT | 0) + 1;
   if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
 }
+// The tutorial's practice guardian (m.prac): it stands still, never falls, and only uses its gaze, and
+// that only while the tutorial teaches it. Its guard moves to another side after each stagger.
+function pracAct(m) {
+  if (m.ws == null) miniInit(m);
+  if (m.hp < m.mhp / 2) {
+    m.hp = m.mhp;
+    addFloat(m.x, m.y - 0.6, 'mends', '#9be7c4');
+  }
+  if ((m.prB | 0) !== (m.brk | 0) && !isExposed(m)) {
+    m.prB = m.brk;
+    miniShift(m);
+  }
+  if (m.gz) return;
+  if (m.cool > 0) m.cool--;
+  if (!tutAt('gaze') || m.cool > 0 || isExposed(m) || !playerSees(m.x, m.y)) return;
+  monAnim(m, HART[artName(m)]?.anims.gaze ? 'gaze' : 'spell', BOSS_T);
+  m.cool = MINI_PAT.gaze(m) + 1;
+}
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
   let best = null,
@@ -25766,6 +25810,7 @@ function ambush(m, kind) {
   // A melee blow wakes it before it lands (attackMon keeps amb).
   if (!AMBUSH[kind] || (monPhase && kind !== 'fire') || !(asleep(m) || m.amb === RUN.turn)) return 1;
   m.amb = null;
+  tutEv('ambush');
   if (P.cls === 'rogue' && kind === 'melee') return 1;
   addFloat(m.x, m.y - 0.5, 'ambush', '#ff9fd0', 1.15);
   return ambushMul();
@@ -25806,6 +25851,7 @@ function gazeTurn() {
   if (!FX.gaze.hit) {
     addFloat(P.x, P.y - 0.6, 'you look away', '#9be7c4');
     log('The gaze burns past you.', 'good');
+    tutEv('gazeok');
     return;
   }
   const d = Math.max(1, g.d - Math.floor(defP() / 2));
@@ -26096,6 +26142,7 @@ function endTurn() {
     if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
       rm.seen = 1;
       log(`You enter ${rm.n}.`, 'info');
+      if (rm.tut) tutEv('room', rm.tut);
     }
   }
   if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);
@@ -30489,6 +30536,7 @@ function buyTraining() {
   log(`You pay ${c} gold for training.`, 'gold');
   // The choices are rolled before the save, so a reload shows the same ones.
   openPerk();
+  tutEv('shop');
   saveRun();
   renderUI();
 }
@@ -30601,6 +30649,7 @@ function buy(i, want) {
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
     'gold'
   );
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();
@@ -30658,6 +30707,7 @@ function buyRelic(id) {
   }
   tallyAdd('spend', rp);
   gainRelic(id);
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();
@@ -30747,6 +30797,14 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '11.5',
+    t: 'Show, Don\'t Tell',
+    l: [
+      '<b>The tutorial is up to date</b>. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.',
+      '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.'
+    ]
+  },
   {
     v: '11.4',
     t: 'Softer Landing',
@@ -31507,14 +31565,8 @@ const TUT = [
     id: 'move',
     t: 'Moving',
     need: 3,
-    d: 'Use the <b>arrow keys</b> or <b>WASD</b> to walk. You can also click a tile to walk there, or hold the mouse button to keep walking.',
-    m: 'Use the <b>arrow pad</b> to walk; hold an arrow to keep going. You can also tap a tile to walk there.'
-  },
-  {
-    id: 'zoom',
-    t: 'Zooming',
-    d: 'Scroll the <b>mouse wheel</b>, or press <b>+</b> and <b>&minus;</b>, to zoom the map in and out. The buttons in the top corner do the same.',
-    m: 'Use the <b>+</b> and <b>&minus;</b> buttons in the top corner of the map to zoom in and out.'
+    d: 'Use the <b>arrow keys</b> or <b>WASD</b> to walk. You can also click a tile to walk there, or hold the mouse button to keep walking. The <b>mouse wheel</b> zooms.',
+    m: 'Use the <b>arrow pad</b> to walk; hold an arrow to keep going. You can also tap a tile to walk there. <b>+</b> and <b>&minus;</b> in the top corner zoom.'
   },
   {
     id: 'wait',
@@ -31559,13 +31611,52 @@ const TUT = [
     d: 'Walk into a <b>crate</b> to push it. Crates make bridges over lava, jam traps and vents, and slam monsters; shove one into a wall twice and it breaks open. Walk into a <b>powder keg</b> and it rolls; if it cannot move, its fuse lights. Push the crate out of the corridor ahead.'
   },
   {
+    id: 'sneak',
+    ev: 'ambush',
+    t: 'Sneak attacks',
+    d: 'The goblins here are <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it: watch its <b>z</b> turn yellow, then orange. Press <b>Space</b> a time or two until it is calm again, then take the next step.',
+    m: 'The goblins here are <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it: watch its <b>z</b> turn yellow, then orange. Tap <b>Wait</b> a time or two until it is calm again, then take the next step.'
+  },
+  {
+    id: 'weak',
+    ev: 'stagger',
+    t: 'Guardians and weak spots',
+    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Your hits fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
+  },
+  {
+    id: 'gaze',
+    ev: 'gazeok',
+    t: 'Look away',
+    d: 'You face the way you last stepped or struck. When the guardian\'s <b>eyes flare up</b>, step so that you face <b>away</b> from it before they strike. The line under its health tells you if you are safe.'
+  },
+  {
+    id: 'ripo',
+    ev: 'riposte',
+    t: 'Riposte',
+    d: 'Half the damage you <b>block or dodge</b> fills the blue Riposte bar, and staggering a guardian fills half of it. When it is full, your next hit deals <b>20 extra damage</b>. We filled it for you: strike the guardian.'
+  },
+  {
+    id: 'shop',
+    ev: 'shop',
+    t: 'Merchants',
+    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b> of strong relics, and you can buy only one of them.'
+  },
+  {
+    id: 'stats',
+    next: 1,
+    t: 'Levels and luck',
+    d: 'Kills give experience. Each level brings a small upgrade, <b>every fourth level a big perk</b>. Your stats are in the panel on the right; point at one to read it. <b>Luck</b> raises your critical and dodge chance and gets you rarer relics and better odds at anvils.',
+    m: 'Kills give experience. Each level brings a small upgrade, <b>every fourth level a big perk</b>. Tap <b>Details</b> to see your stats. <b>Luck</b> raises your critical and dodge chance and gets you rarer relics and better odds at anvils.'
+  },
+  {
     id: 'stairs',
     t: 'Going deeper',
-    d: 'Find the stairs, stand on them and press <b>Space</b> to go down. Ten floors lead to the Hollow King. Good luck.',
-    m: 'Find the stairs, stand on them and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King. Good luck.'
+    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Anything new you meet on the way gets a short tip. Good luck.',
+    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Anything new you meet on the way gets a short tip. Good luck.'
   }
 ];
 let tutCount = 0;
+const tutAt = id => tutOn() && TUT[META.tut].id === id;
 function tutOn() {
   return META && META.tut >= 0 && META.tut < TUT.length && RUN && RUN.active && RUN.mode === 'tutorial';
 }
@@ -31573,7 +31664,7 @@ function tutDraw(pop) {
   const el = $('#coach');
   if (!el) return;
   if (!tutOn()) {
-    el.hidden = true;
+    el.hidden = !tipNow;
     return;
   }
   const st = TUT[META.tut],
@@ -31606,9 +31697,13 @@ function tutGo(n) {
     addFloat(P.x, P.y, 'ouch', '#ff6b6b');
     renderUI();
   }
+  if (st && st.id === 'ripo') {
+    P.guard = guardCap();
+    renderUI();
+  }
   tutDraw(true);
 }
-function tutEv(ev) {
+function tutEv(ev, to) {
   if (!tutOn()) return;
   const st = TUT[META.tut];
   if (ev === 'floor') {
@@ -31618,9 +31713,19 @@ function tutEv(ev) {
     log('Tutorial finished. You can replay it from Help.', 'info');
     return;
   }
+  // Walking into a room goes on to what it teaches, never back.
+  if (ev === 'room') {
+    const n = TUT.findIndex(q => q.id === to);
+    if (n > META.tut) tutGo(n);
+    return;
+  }
+  if (st.ev) {
+    if (st.ev === ev) tutGo(META.tut + 1);
+    return;
+  }
   if (st.id === 'move' && ev === 'move') {
     if (++tutCount >= st.need) tutGo(META.tut + 1);
-  } else if (st.id === 'zoom' && ev === 'zoom') tutGo(META.tut + 1);
+  }
   else if (st.id === 'wait' && ev === 'wait')
     setTimeout(() => {
       if (tutOn() && TUT[META.tut].id === 'wait') tutGo(META.tut + 1);
@@ -31641,6 +31746,7 @@ function startTutorial() {
       LS.set('ld_stash', packRun());
     } catch (e) {}
   }
+  tipNow = null;
   META.tut = 0;
   tutCount = 0;
   saveMeta();
@@ -31651,7 +31757,7 @@ function endTutorial(done) {
   if (!RUN || RUN.mode !== 'tutorial') return;
   RUN.active = 0;
   META.tut = -1;
-  if (done) META.tutDone = 1;
+  if (done) META.tutDone = META.tut115 = 1;
   saveMeta();
   $('#coach').hidden = true;
   const st = LS.get('ld_stash');
@@ -31669,6 +31775,137 @@ function endTutorial(done) {
   saveRun();
   if (done) banner('Tutorial done', 'Choose a hero and descend', '#ffd166');
   openCamp();
+}
+
+/* ---------- tips ---------- */
+// A short card the first time a run meets something the practice floor cannot show (11.5). Looks only:
+// it never touches the run or its dice. tut: the tutorial teaches it too, so it is skipped for whoever
+// finished that. now: it cannot wait for the tip on screen. Shown ones are kept in META.tips.
+const inSight = k => RUN.items.find(o => o.k === k && vis[I(o.x, o.y)]);
+const TIPS = [
+  {
+    id: 'law',
+    now: 1,
+    t: "The King's laws",
+    when: () => lawKing(),
+    d: 'The Hollow King calls out a law. <b>Two turns later it counts</b>: do what the violet line under his health says until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. Staggering him ends the law.'
+  },
+  {
+    id: 'gaze',
+    tut: 1,
+    now: 1,
+    t: 'Look away',
+    when: () => gazer(),
+    d: 'You face the way you last stepped or struck. When the Bone Warden\'s <b>eyes flare up</b>, step so that you face <b>away</b> from him before they strike.'
+  },
+  {
+    id: 'weak',
+    tut: 1,
+    now: 1,
+    t: 'Weak spots',
+    when: () => RUN.mons.some(m => !m.dead && m.awake && m.ws != null && isMini(m) && vis[I(m.x, m.y)]),
+    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Your hits fill the bar under its health. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
+  },
+  {
+    id: 'sneak',
+    tut: 1,
+    t: 'Sneak attacks',
+    when: () => RUN.mons.some(m => !m.dead && asleep(m) && vis[I(m.x, m.y)] && man(m, P) <= 7),
+    d: 'This one is <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it, so wait a turn or two when its <b>z</b> turns yellow or orange.'
+  },
+  {
+    id: 'ripo',
+    tut: 1,
+    t: 'Riposte',
+    when: () => (P.guard || 0) >= guardCap(),
+    d: 'Your blue <b>Riposte</b> bar is full: your next hit deals 20 extra damage. Half the damage you block or dodge fills it.'
+  },
+  {
+    id: 'level',
+    tut: 1,
+    t: 'Levels',
+    when: () => P.lvl > 1,
+    d: 'Each level brings a small upgrade, and <b>every fourth level a big perk</b>.'
+  },
+  {
+    id: 'shop',
+    tut: 1,
+    t: 'Merchants',
+    when: () => inSight('merchant'),
+    d: 'Walk into the merchant to trade. Besides a <b>relic</b> and supplies she sells <b>training</b>: choose 1 of 3 small upgrades. Each one costs more than the last.'
+  },
+  {
+    id: 'case',
+    t: 'The locked case',
+    when: () => ((inSight('merchant') || {}).cs || []).length,
+    d: 'From floor 5 merchants have a <b>locked case</b> with rare and legendary relics. You can buy <b>only one</b> of them.'
+  },
+  {
+    id: 'luck',
+    t: 'Altar of fortune',
+    when: () => inSight('shrine'),
+    d: 'Offer gold here for <b>luck</b>. Luck raises your critical and dodge chance, helps you spot traps, and gets you rarer relics and better odds at anvils. There is no limit, but each point helps a little less than the one before.'
+  },
+  {
+    id: 'curse',
+    t: 'Cursed relics',
+    when: () => inSight('peddler'),
+    d: 'The hooded peddler sells <b>cursed relics</b>: strong, with a real price, and they never come off. Pay in gold or in max health. Read both halves before you buy.'
+  },
+  {
+    id: 'lair',
+    t: 'A guardian below',
+    when: () => RUN.lair,
+    d: 'The stairs on this floor lead to a <b>guardian</b>, and there is no way back up. Explore and heal first. Beat it for a choice of three relics.'
+  },
+  {
+    id: 'thrall',
+    t: 'Your undead',
+    when: () => P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet),
+    d: 'A thrall rises <b>only once</b>: when it falls it is gone for good. Corpses you can raise glow green.'
+  }
+];
+let tipNow = null;
+function tipHide() {
+  tipNow = null;
+  if (!tutOn()) $('#coach').hidden = true;
+}
+function tipsSet(v) {
+  META.tipsOff = v === 'off' ? 1 : 0;
+  if (v === 'on') {
+    META.tips = {};
+    // On by hand means all of them, those of the tutorial too.
+    META.tut115 = 0;
+  }
+  saveMeta();
+  tipHide();
+}
+// Called whenever the screen is drawn anew after a move (renderUI).
+function tipCheck() {
+  if (!RUN || !P || !META || tutOn()) return;
+  const on = RUN.active && !P.dead && RUN.mode === 'normal';
+  // The card goes by itself once you have clearly moved on.
+  if (
+    tipNow &&
+    (!on || tipNow.run !== RUN || (RUN.turn - tipNow.turn > 25 && performance.now() - tipNow.at > 12000))
+  )
+    tipHide();
+  if (!on || modal || aim || META.tipsOff) return;
+  const q = TIPS.find(
+    q => !META.tips[q.id] && !(q.tut && META.tut115) && (!tipNow || (q.now && !tipNow.now)) && q.when()
+  );
+  if (!q) return;
+  META.tips[q.id] = 1;
+  saveMeta();
+  cancelWalk();
+  tipNow = { run: RUN, turn: RUN.turn, at: performance.now(), now: q.now };
+  const el = $('#coach');
+  el.innerHTML = `<div class="ch"><b>${q.t}</b><span>Tip</span></div><p>${q.d}</p><div class="cb"><button type="button" class="ghost" data-tipsoff>No more tips</button><button type="button" data-tipok>Got it</button></div>`;
+  fixNums(el);
+  el.hidden = false;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
 }
 
 // ==== js/ui/camp.js ====
@@ -31698,6 +31935,8 @@ function openHelp() {
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
 <p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
+<h3>Gold and luck</h3>
+<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: buy one of its strong relics. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -31747,6 +31986,14 @@ function openSettings(from) {
         ['off', 'Off']
       ],
       'Footsteps'
+    )}</div><div class="setrow"><div><b>Tips</b><div class="mute small">A short note the first time you meet something new. Turning them on shows them all again.</div></div>${seg(
+      'tips',
+      META.tipsOff ? 'off' : 'on',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Tips'
     )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
       'pad',
       p,
@@ -32055,6 +32302,10 @@ card.addEventListener('click', e => {
   else if ('pad' in ds) setPad(ds.pad);
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
+  else if ('tips' in ds) {
+    tipsSet(ds.tips);
+    openSettings(setFrom);
+  }
   else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);
@@ -33726,7 +33977,7 @@ function renderUI() {
       bb = $('#bossbar');
     bb.hidden = !bm;
     if (bm) {
-      $('#bbN').textContent = MON[bm.t].n;
+      $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n;
       $('#bbF').style.width = clamp((100 * bm.hp) / bm.mhp, 0, 100) + '%';
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
@@ -33752,6 +34003,7 @@ function renderUI() {
   renderPanel();
   renderMobile();
   showHover();
+  tipCheck();
 }
 function renderMobile() {
   const C = CLASSES[P.cls];
@@ -37977,6 +38229,8 @@ $('#coach').addEventListener('click', e => {
   } else if ('tutback' in b.dataset) {
     if (META.tut > 0) tutGo(META.tut - 1);
   } else if ('tutnext' in b.dataset) tutGo(META.tut + 1);
+  else if ('tipok' in b.dataset) tipHide();
+  else if ('tipsoff' in b.dataset) tipsSet('off');
   b.blur();
 });
 ['pointerdown', 'mousedown', 'touchstart', 'wheel'].forEach(ev =>
@@ -38075,7 +38329,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '5355e1c70d';
+const BUILDID = 'f4409f0219';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

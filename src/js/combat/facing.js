@@ -58,6 +58,7 @@ function ambush(m, kind) {
   // A melee blow wakes it before it lands (attackMon keeps amb).
   if (!AMBUSH[kind] || (monPhase && kind !== 'fire') || !(asleep(m) || m.amb === RUN.turn)) return 1;
   m.amb = null;
+  tutEv('ambush');
   if (P.cls === 'rogue' && kind === 'melee') return 1;
   addFloat(m.x, m.y - 0.5, 'ambush', '#ff9fd0', 1.15);
   return ambushMul();
@@ -98,6 +99,7 @@ function gazeTurn() {
   if (!FX.gaze.hit) {
     addFloat(P.x, P.y - 0.6, 'you look away', '#9be7c4');
     log('The gaze burns past you.', 'good');
+    tutEv('gazeok');
     return;
   }
   const d = Math.max(1, g.d - Math.floor(defP() / 2));
