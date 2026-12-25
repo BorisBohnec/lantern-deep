@@ -1749,7 +1749,6 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();

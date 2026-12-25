@@ -1,16 +1,16 @@
 /* ---------- combat ---------- */
 // z sizes the text: crits and heavy blows show bigger numbers (7.6).
 function addFloat(x, y, s, c, z) {
-  if (!vis[I(x, y)] && !(x === P.x && y === P.y)) return;
+  if (!show[I(x, y)] && !(x === P.x && y === P.y)) return;
   const t = fxT(),
     n = FX.float.filter(f => f.x === x && f.y0 === y && Math.abs(t - f.t) < 350).length;
   FX.float.push({ x, y0: y, y: y - n * 0.38, s, c, t, z: z || 1 });
 }
 function addBurst(x, y, c, n) {
-  if (!vis[I(x, y)]) return;
+  if (!show[I(x, y)]) return;
   for (let i = 0; i < n; i++) {
-    const a = R() * 6.28,
-      v = 1.5 + R() * 3;
+    const a = RC() * 6.28,
+      v = 1.5 + RC() * 3;
     FX.parts.push({
       x: x + 0.5,
       y: y + 0.5,
@@ -18,7 +18,7 @@ function addBurst(x, y, c, n) {
       vy: Math.sin(a) * v - 1.5,
       c,
       t: fxT(),
-      life: 400 + R() * 450
+      life: 400 + RC() * 450
     });
   }
 }

@@ -570,7 +570,7 @@ function baitAct(m) {
   if (m.eat > 0) {
     m.eat--;
     m.fed = 1;
-    if (!m.eat && vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
+    if (!m.eat && show[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
     return true;
   }
   if (m.ate) return false;
@@ -584,7 +584,7 @@ function baitAct(m) {
     m.eat = 3;
     m.ate = 1;
     m.fed = 1;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
     return true;
   }
   let best = null,

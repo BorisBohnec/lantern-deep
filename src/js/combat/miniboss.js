@@ -120,7 +120,7 @@ function miniShift(m) {
   const opts = [0, 1, 2, 3].filter(k => k !== m.ws);
   m.ws = pick(opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
 }
 // A miniboss keeps to its arena (m.ar): its patterns stay inside, and it never steps out.
 const inAr = (m, x, y) => !m.ar || (x >= m.ar.x && x < m.ar.x + m.ar.w && y >= m.ar.y && y < m.ar.y + m.ar.h);
@@ -462,7 +462,7 @@ function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
   const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
-    if ((m.ai === 'search' || m.ai === 'return') && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    if ((m.ai === 'search' || m.ai === 'return') && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;
@@ -496,7 +496,7 @@ function bossSees(m, d) {
     }
     m.ai = 'return';
     m.lkp = null;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
   }
   if (m.ai === 'return' && m.hx != null) stepTo(m, m.hx, m.hy);
   return false;

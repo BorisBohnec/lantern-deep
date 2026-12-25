@@ -5,6 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
+- **Cartographer's map** now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.
 
 ## Version 11.3: Blood Price
 

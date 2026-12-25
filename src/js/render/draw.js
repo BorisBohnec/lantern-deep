@@ -809,6 +809,12 @@ function viewAt(x, y, W, H) {
     mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
   ];
 }
+// Is the figure on the screen, with room for a big one? The Cartographer's map shows the whole floor.
+const inView = e => {
+  const x = OX + (e._dx + 0.5) * TS,
+    y = OY + (e._dy + 0.5) * TS;
+  return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
+};
 function draw(t, dt) {
   coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
@@ -864,7 +870,7 @@ function draw(t, dt) {
         const i = I(x, y);
         if (!seen[i]) continue;
         let L = 0;
-        if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
+        if (show[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
         tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
       }
   drawTorchlight(t, ox, oy);
@@ -874,21 +880,21 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + d.x * TS,
       py = oy + d.y * TS;
-    if (d.k === 'candle' && vis[i]) {
+    if (d.k === 'candle' && show[i]) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS * 0.4, 0, px + TS / 2, py + TS * 0.4, TS * 1.1);
       g.addColorStop(0, `rgba(255,190,110,${0.22 + (reduced ? 0 : 0.05 * Math.sin(t / 120 + d.x))})`);
       g.addColorStop(1, 'rgba(255,190,110,0)');
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
-    if (TILE_ART && decoProp(d, px, py, t, vis[i])) continue;
+    if (TILE_ART && decoProp(d, px, py, t, show[i])) continue;
     const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
       h = (d.x * 73 + d.y * 37) % 7,
       ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
       oy2 = Math.round((((h >> 1) % 3) - 1) * TS * 0.1),
       sp = decoSprite(d.k);
     cx.save();
-    cx.globalAlpha = vis[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
+    cx.globalAlpha = show[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
     cx.translate(Math.round(px + TS / 2 + ox2), Math.round(py + TS / 2 + oy2));
     if ((d.x * 7 + d.y) % 2 === 1) cx.scale(-1, 1);
     cx.drawImage(sp, -ds / 2, -ds / 2, ds, ds);
@@ -903,7 +909,7 @@ function draw(t, dt) {
           dn = sp.done || (it && (it.k === 'crate' || it.k === 'keg' || it.k === 'boulder'));
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
-          a = vis[pi] ? 1 : 0.45;
+          a = show[pi] ? 1 : 0.45;
         if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
         cx.globalAlpha = a;
         cx.fillStyle = dn ? '#3a3440' : '#6b6474';
@@ -919,7 +925,7 @@ function draw(t, dt) {
       if (seen[ri2] && !sp.done) {
         const px = ox + (sp.reset.x + 0.5) * TS,
           py = oy + (sp.reset.y + 0.5) * TS;
-        cx.globalAlpha = vis[ri2] ? 0.9 : 0.4;
+        cx.globalAlpha = show[ri2] ? 0.9 : 0.4;
         cx.strokeStyle = '#5aa0ff';
         cx.lineWidth = Math.max(2, TS * 0.07);
         cx.beginPath();
@@ -942,7 +948,7 @@ function draw(t, dt) {
           py = oy + (q.y + 0.5) * TS,
           lit = sp.done || sp.lit.indexOf(q.g) >= 0,
           c = lit ? '#ffd166' : '#9e8fb0';
-        cx.globalAlpha = vis[i] ? 1 : 0.4;
+        cx.globalAlpha = show[i] ? 1 : 0.4;
         if (lit) {
           const g3 = cx.createRadialGradient(px, py, 0, px, py, TS * 0.7);
           g3.addColorStop(0, 'rgba(255,209,102,.45)');
@@ -958,7 +964,7 @@ function draw(t, dt) {
             py - TS / 2,
             t,
             false,
-            vis[i] ? 1 : 0.4
+            show[i] ? 1 : 0.4
           )
         ) {
           cx.globalAlpha = 1;
@@ -1020,7 +1026,7 @@ function draw(t, dt) {
           px = ox + x * TS,
           py = oy + y * TS,
           bw = Math.max(2, Math.round(TS * 0.08));
-        cx.fillStyle = vis[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
+        cx.fillStyle = show[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
         for (let k = 1; k <= 3; k++)
           cx.fillRect(px + Math.round((TS * k) / 4 - bw / 2), py, bw, Math.round(TS * 0.22));
         cx.fillRect(px, py + Math.round(TS * 0.18), TS, bw);
@@ -1036,16 +1042,16 @@ function draw(t, dt) {
         oy + tr.y * TS,
         t,
         false,
-        vis[I(tr.x, tr.y)] ? 1 : 0.45
+        show[I(tr.x, tr.y)] ? 1 : 0.45
       )
     )
       continue;
-    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
+    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, show[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (TILE_ART) drawCorpses(t, ox, oy, false);
   else if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
-      if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
+      if (!show[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
   if (RUN.clouds && RUN.clouds.length) {
@@ -1054,7 +1060,7 @@ function draw(t, dt) {
         for (let dx = -(c.r || 1); dx <= (c.r || 1); dx++) {
           const x = c.x + dx,
             y = c.y + dy;
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y))) continue;
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
           const px = ox + x * TS,
             py = oy + y * TS;
           cx.fillStyle = `rgba(110,210,90,${reduced ? 0.22 : 0.16 + 0.07 * Math.sin(t / 260 + x + y)})`;
@@ -1063,7 +1069,7 @@ function draw(t, dt) {
   }
   if (RUN.warn.length) {
     for (const w of RUN.warn) {
-      if (!vis[I(w.x, w.y)]) continue;
+      if (!show[I(w.x, w.y)]) continue;
       const rem = w.t - RUN.turn + 1,
         a = (rem <= 1 ? 0.36 : 0.2) + 0.14 * Math.sin(t / (rem <= 1 ? 70 : 140)),
         px = ox + w.x * TS,
@@ -1117,13 +1123,13 @@ function draw(t, dt) {
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
-    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
+    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !show[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
       pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
     if (!ex)
       for (let y = m.y - 5; y <= m.y + 5; y++)
         for (let x = m.x - 5; x <= m.x + 5; x++) {
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
             continue;
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
@@ -1160,7 +1166,7 @@ function draw(t, dt) {
   for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
-    const v = vis[i];
+    const v = show[i];
     if (o.k === 'cage') {
       // A caged hero: chain, dark back, the hero darkened, bars in front, a slow sway.
       const px = ox + o.x * TS,
@@ -1265,7 +1271,7 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
-      v = vis[i];
+      v = show[i];
     if (v && (P.tameCh | 0) > 0) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.8);
       g.addColorStop(0, `rgba(126,224,106,${0.25 + 0.12 * Math.sin(t / 300)})`);
@@ -1321,7 +1327,7 @@ function draw(t, dt) {
         oy + RUN.bait.y * TS,
         t,
         false,
-        vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
+        show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
       )
     )
   )
@@ -1330,20 +1336,20 @@ function draw(t, dt) {
       ox + RUN.bait.x * TS,
       oy + RUN.bait.y * TS,
       false,
-      vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
+      show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
       0,
       0.75
     );
   juiceUnder(t, ox, oy);
   castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
+  for (const m of RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && inView(q) && !budding(q)).sort((a, b) => a.y - b.y))
     ent(m, t);
   juiceDead(t, ox, oy);
-  for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
+  for (const a of RUN.allies || []) if (!a.dead && show[I(a.x, a.y)] && inView(a)) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
+    if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
   drawGaze(t);
