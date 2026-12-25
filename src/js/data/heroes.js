@@ -228,7 +228,7 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. So do bosses.',
+    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. Guardians and the Hollow King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3

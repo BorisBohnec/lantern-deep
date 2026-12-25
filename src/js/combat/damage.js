@@ -261,7 +261,7 @@ function hurtP(d, src, kind) {
     RUN.smokeUsed = 1;
     let k = 0;
     RUN.mons.forEach(m => {
-      if (!m.dead && cheb(m, P) <= 2 && stunMon(m, 2)) k++;
+      if (!m.dead && cheb(m, P) <= 2 && stunDry(m, 2)) k++;
     });
     smokePuff();
     log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
@@ -298,8 +298,10 @@ function smokePuff() {
 }
 const bracePow = () => Math.round((P.brp | 0) * (P.perks.ironwill ? 1.5 : 1));
 // kind: how it is held, for the picture (stunLook, render/status.js).
+// A guardian or the King is only stunned by a blow that hurt it on its glowing side (11.5, m.lit).
 function stunMon(m, n, kind) {
   if (m.dead || MON[m.t].rooted) return false;
+  if (isMini(m) && !m.lit) return false;
   if (m.sres > 0) {
     addFloat(m.x, m.y, 'resists', '#c9bcc4');
     return false;
@@ -311,6 +313,12 @@ function stunMon(m, n, kind) {
   m.sres = MON[m.t].boss ? 8 : 4;
   if (P && P.cls === 'knight') tallyAdd('stun');
   return true;
+}
+// A stun that comes without a blow (smoke, frost, fear) does nothing to a guardian or the King (11.5).
+function stunDry(m, n, kind) {
+  if (!isMini(m)) return stunMon(m, n, kind);
+  if (!m.dead) addFloat(m.x, m.y, 'resists', '#c9bcc4');
+  return false;
 }
 // Spend a full Guard meter on m: returns the bonus damage, and Breaker's buckle hits the foes next to you.
 const ripPow = () => Math.round((Math.floor(P.guard || 0) + 5 * relN('gauntlet')) * (1 + 0.25 * (P.perks.judge | 0)));
@@ -355,6 +363,7 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  m.lit = 0;
   P.fightT = RUN.turn;
   if (m.inv) {
     m._flash = fxT();

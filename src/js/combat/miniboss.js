@@ -16,9 +16,8 @@ const WSK = {
   stagCap: () => TUNE('stagCap') ?? 0.3,
   // Each break makes the next bar this much bigger (0.5 = +50%).
   stagGrow: () => TUNE('stagGrow') ?? 0.5,
-  // Stagger fill per point of damage: weak spot (or exposed) hits, and guarded hits (already halved).
+  // Stagger fill per point of damage dealt to the glowing side. Nothing else fills it (11.5).
   stagWeak: () => TUNE('stagWeak') ?? 1.5,
-  stagGuard: () => TUNE('stagGuard') ?? 1,
   // Turns a broken boss stays stunned (and exposed).
   stagStun: () => TUNE('stagStun') ?? 2,
   // Share of the Riposte bar a break fills (9.4, was all of it).
@@ -41,24 +40,24 @@ function onWeak(m, q) {
 // Who a hit came from: an ally (dmgFrom), a blast's centre (fxFrom) or you.
 let dmgFrom = null;
 // Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
-// poison always do half. Every other hit fills the stagger bar, weak spot hits faster.
+// poison always do half. Only hits on the glowing side fill the stagger bar and can stun (11.5, m.lit),
+// also while the boss is exposed.
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
   const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
     dot = kind === 'burn' || kind === 'poison';
-  if (!dot && (isExposed(m) || onWeak(m, src))) {
+  m.lit = !dot && onWeak(m, src) ? 1 : 0;
+  if (m.lit || (!dot && isExposed(m))) {
     if (MARKK[kind] || kind === 'ally')
       addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
-    miniStagger(m, d * WSK.stagWeak());
+    if (m.lit) miniStagger(m, d * WSK.stagWeak());
     return d;
   }
   if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
     addFloat(m.x, m.y - 0.45, 'guarded', '#c9bcc4');
   }
-  const h = Math.max(1, Math.round(d / 2));
-  if (!dot) miniStagger(m, h * WSK.stagGuard());
-  return h;
+  return Math.max(1, Math.round(d / 2));
 }
 const stagMax = m => Math.max(5, Math.round(m.mhp * WSK.stagCap() * (1 + WSK.stagGrow() * (m.brk | 0))));
 // Fill the stagger bar; full, the boss breaks: stunned and exposed for a few turns, and your
@@ -112,7 +111,7 @@ function miniInit(m) {
   if (!RUN.miniTold) {
     RUN.miniTold = 1;
     log(
-      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Every blow fills its stagger bar; full, it breaks.`,
+      `${cap(nm(m))} guards every side but one. Strike it from the gold tile on the side that glows: anywhere else your blows do half. Only blows on the glowing side fill its stagger bar and stun it.`,
       'info'
     );
   }

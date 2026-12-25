@@ -60,7 +60,7 @@ const TUT = [
     id: 'weak',
     ev: 'stagger',
     t: 'Guardians and weak spots',
-    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Your hits fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
+    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Only hits on the glowing side fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
   },
   {
     id: 'gaze',
@@ -243,7 +243,7 @@ const TIPS = [
     now: 1,
     t: 'Weak spots',
     when: () => RUN.mons.some(m => !m.dead && m.awake && m.ws != null && isMini(m) && vis[I(m.x, m.y)]),
-    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Your hits fill the bar under its health. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
+    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Only hits on the glowing side fill the bar under its health and can stun. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
   },
   {
     id: 'sneak',

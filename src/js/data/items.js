@@ -145,6 +145,7 @@ const BELT = {
   frost: {
     n: 'Frost vial',
     d: 'Freeze every foe within 2 for 2 turns.',
+    x: 'Not guardians or the Hollow King.',
     x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
@@ -178,7 +179,7 @@ const BELT = {
   net: {
     n: 'Weighted net',
     d: 'Tangle a foe within 4: it cannot act for 3 turns.',
-    x: 'Bosses for 1 turn.',
+    x: 'Not guardians or the Hollow King. Other bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',
