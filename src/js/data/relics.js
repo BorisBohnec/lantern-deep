@@ -514,7 +514,7 @@ const RELICS = [
     id: 'dragon',
     n: 'Dragon heart',
     ic: 'heart4',
-    d: '+5 attack, +2 defense and +30 max health; burning, vents and lava never hurt you.',
+    d: '+3 attack, +2 defense and +30 max health; burning, vents and lava never hurt you.',
     tier: 'l',
     max: 1,
     start: 1

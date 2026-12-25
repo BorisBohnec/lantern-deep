@@ -536,13 +536,19 @@ function hookSpot(m) {
 }
 // 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
 const SNARE_T = 10;
+// It catches the foe that steps on it and every foe next to that one.
 function snareCheck(m) {
   const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
   if (i < 0) return;
   RUN.snares.splice(i, 1);
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1 : 0.5)) * dmgMul(m)));
+  const near = RUN.mons.filter(o => o !== m && !o.dead && o.st !== 'statue' && cheb(o, m) <= 1);
   addBurst(m.x, m.y, '#c9bcc4', 12);
+  ring(m.x, m.y, '#e9d6a4', 1.8, { gnd: 1 });
   if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
+  for (const o of [m, ...near]) snareHit(o);
+}
+function snareHit(m) {
+  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1.5 : 1)) * dmgMul(m)));
   damageMon(m, d, false, 'ability');
   if (!m.dead) {
     stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
@@ -1306,7 +1312,8 @@ function cast(id, t) {
     ring(P.x, P.y, '#a8f0ff', 1.3, { gnd: 1, w: 0.14, dur: 480 });
     motes(P.x, P.y, '#a8f0ff', 6, 1.8);
     shake(5);
-    let k = 0;
+    let k = 0,
+      fresh = 0;
     for (const m of RUN.mons)
       if (
         !m.dead &&
@@ -1317,9 +1324,15 @@ function cast(id, t) {
         k++;
         m.awake = 1;
         addFloat(m.x, m.y, m.frz ? 'chilled' : 'frozen', '#a8f0ff');
+        if (!m.frz && !m.norew) fresh = 1;
         m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
+    // Once per foe, so a slow one cannot be frozen over and over for mana.
+    if (fresh && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 mana', '#a8f0ff');
+    }
     // Ice shards: the ice cuts everyone it reaches.
     if (P.perks.iceshard)
       for (const m of RUN.mons.slice())

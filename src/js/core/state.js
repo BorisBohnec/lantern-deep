@@ -186,7 +186,7 @@ function atkP() {
   if (P.mail) a += P.mail.atk;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
   a += relN('whet');
-  if (hasR('dragon')) a += 5;
+  if (hasR('dragon')) a += 3;
   if (hasR('miser')) a += Math.min(5 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
   const df = defP();
