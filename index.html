@@ -6280,13 +6280,14 @@ const AFX = {
 };
 
 // ==== js/data/heroes.js ====
+// crit and dodge are without luck's share, which critP and dodgeP add (LUCK_UP in core/state.js).
 const CLASSES = {
   knight: {
     n: 'Knight',
     hp: 32,
     atk: 4,
     def: 2,
-    crit: 0.05,
+    crit: 0.03,
     dodge: 0,
     luck: 3,
     vis: 6,
@@ -6300,8 +6301,8 @@ const CLASSES = {
     hp: 26,
     atk: 5,
     def: 1,
-    crit: 0.2,
-    dodge: 0.15,
+    crit: 0.16,
+    dodge: 0.12,
     luck: 8,
     vis: 7,
     abs: ['mark', 'step'],
@@ -6315,8 +6316,8 @@ const CLASSES = {
     hp: 24,
     atk: 4,
     def: 1,
-    crit: 0.05,
-    dodge: 0.05,
+    crit: 0.025,
+    dodge: 0.03,
     luck: 4,
     vis: 6,
     abs: ['missile', 'ball'],
@@ -6331,7 +6332,7 @@ const CLASSES = {
     hp: 30,
     atk: 5,
     def: 0,
-    crit: 0.05,
+    crit: 0.04,
     dodge: 0,
     luck: 2,
     vis: 6,
@@ -6346,8 +6347,8 @@ const CLASSES = {
     hp: 27,
     atk: 3,
     def: 1,
-    crit: 0.05,
-    dodge: 0.05,
+    crit: 0.04,
+    dodge: 0.045,
     luck: 1,
     vis: 6,
     abs: ['raise', 'dmark'],
@@ -6362,8 +6363,8 @@ const CLASSES = {
     hp: 26,
     atk: 3,
     def: 1,
-    crit: 0.05,
-    dodge: 0.08,
+    crit: 0.02,
+    dodge: 0.055,
     luck: 5,
     vis: 6,
     abs: ['tame', 'sic'],
@@ -15049,6 +15050,7 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
 // It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
+// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 // 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
 const LUCK_HALF = 20;
 const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
@@ -15065,8 +15067,8 @@ const luckD = (l, k) => {
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + luckUp(LUCK_UP.leg),
-    r = (o && o.boss ? 0.45 : 0.25) + luckUp(LUCK_UP.rare);
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.0875 : 0.0175)) + luckUp(LUCK_UP.leg),
+    r = (o && o.boss ? 0.4 : 0.2) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>
@@ -30046,10 +30048,10 @@ function pickFree(i) {
   saveRun();
   closeModal();
 }
-// Anvil (8.0): strike your weapon or armour. Odds of the next level: +1 100%, +2 75%, +3 50%, +4 30%,
-// +5 15%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
+// Anvil (8.0): strike your weapon or armour. Odds of the next level before luck: +1 100%, +2 68%, +3 43%,
+// +4 23%, +5 8%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
 // strike cracks the anvil and puts the item back to the level it had when you arrived.
-const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
+const FORGE_ODDS = [1, 0.68, 0.43, 0.23, 0.08];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
@@ -30352,9 +30354,9 @@ function restock() {
   renderUI();
 }
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
-// comes back doubled, lose and it is gone. 45% to win, better with luck, 75% at most.
+// comes back doubled, lose and it is gone. 40% to win, better with luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + luckUp(LUCK_UP.bet)));
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.4 + luckUp(LUCK_UP.bet)));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
@@ -30606,7 +30608,7 @@ const NOTES = [
     t: 'Softer Landing',
     l: [
       '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
-      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before.',
+      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics and coin flips are about what they were.',
       'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.'
     ]
   },
@@ -37911,7 +37913,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'cf2106890b';
+const BUILDID = 'b56503a676';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

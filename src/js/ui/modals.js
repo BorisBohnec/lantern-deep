@@ -153,10 +153,10 @@ function pickFree(i) {
   saveRun();
   closeModal();
 }
-// Anvil (8.0): strike your weapon or armour. Odds of the next level: +1 100%, +2 75%, +3 50%, +4 30%,
-// +5 15%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
+// Anvil (8.0): strike your weapon or armour. Odds of the next level before luck: +1 100%, +2 68%, +3 43%,
+// +4 23%, +5 8%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
 // strike cracks the anvil and puts the item back to the level it had when you arrived.
-const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
+const FORGE_ODDS = [1, 0.68, 0.43, 0.23, 0.08];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;

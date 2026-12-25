@@ -4,7 +4,7 @@ const NOTES = [
     t: 'Softer Landing',
     l: [
       '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
-      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before.',
+      '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics and coin flips are about what they were.',
       'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.'
     ]
   },

@@ -361,6 +361,7 @@ const relicPool = t =>
   ).map(r => r.id);
 // Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
 // It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
+// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
 // 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
 const LUCK_HALF = 20;
 const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
@@ -377,8 +378,8 @@ const luckD = (l, k) => {
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + luckUp(LUCK_UP.leg),
-    r = (o && o.boss ? 0.45 : 0.25) + luckUp(LUCK_UP.rare);
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.0875 : 0.0175)) + luckUp(LUCK_UP.leg),
+    r = (o && o.boss ? 0.4 : 0.2) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
 const floorOffers = () =>

@@ -87,9 +87,9 @@ function restock() {
   renderUI();
 }
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
-// comes back doubled, lose and it is gone. 45% to win, better with luck, 75% at most.
+// comes back doubled, lose and it is gone. 40% to win, better with luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + luckUp(LUCK_UP.bet)));
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.4 + luckUp(LUCK_UP.bet)));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
