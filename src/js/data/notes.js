@@ -3,7 +3,8 @@ const NOTES = [
     v: '11.4',
     t: 'Softer Landing',
     l: [
-      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
+      '<b>Cartographer\'s map</b> now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.'
     ]
   },
   {

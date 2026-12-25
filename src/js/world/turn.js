@@ -25,8 +25,8 @@ function endTurn() {
           FX.parts.push({
             x: w.x + 0.5,
             y: w.y + 0.5,
-            vx: (R() - 0.5) * 2,
-            vy: -1 - R() * 2,
+            vx: (RC() - 0.5) * 2,
+            vy: -1 - RC() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
             t: fxT(),
             life: 500
@@ -333,7 +333,7 @@ function endTurn() {
       if (m.shieldT <= 0) {
         m.shield = 1;
         m.shieldT = 0;
-        if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
+        if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
       }
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {

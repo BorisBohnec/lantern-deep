@@ -59,7 +59,7 @@ function pathTo(tx, ty, risk, flat) {
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
         if (warned.has(j)) w += 6;
         // Go around a monster you can see where there is room.
-        if (vis[j] && monAt(nx, ny)) w += 12;
+        if (show[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
         if (fstyle[j] === 9) w += 3;
         if (fstyle[j] === 11) w += 8;
@@ -253,7 +253,7 @@ function tapDir(d) {
 function walkTo(x, y) {
   // Only to tiles you have seen: a click into the fog does nothing and gives nothing away.
   if (!canWalk() || !inb(x, y) || !seen[I(x, y)]) return;
-  newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
+  newGo({ t: { x, y }, foe: show[I(x, y)] ? monAt(x, y) : null, first: 1 });
   if (man({ x, y }, P) === 1) {
     const i = I(x, y);
     if (shy && shy.i === i && shy.until > performance.now()) {
@@ -313,7 +313,7 @@ function goNext() {
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
-    if (mouse.moved) g.foe = inb(t.x, t.y) && vis[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
+    if (mouse.moved) g.foe = inb(t.x, t.y) && show[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
     mouse.moved = 0;
     if (t.x !== g.t.x || t.y !== g.t.y) g.goal = null;
     g.t = t;
@@ -349,7 +349,7 @@ const plain = (x, y) => {
     [5, 9, 10, 11].indexOf(fstyle[i]) < 0 &&
     !blockAt(x, y) &&
     !(tr && tr.seen) &&
-    !(vis[i] && monAt(x, y)) &&
+    !(show[i] && monAt(x, y)) &&
     !RUN.warn.some(w => w.x === x && w.y === y)
   );
 };

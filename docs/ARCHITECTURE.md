@@ -117,6 +117,7 @@ That means:
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
+| `vis`, `show` | `vis`: tiles in the hero's line of sight, for every rule (targets, automatic hits). `show`: tiles drawn live, the whole floor with the Cartographer's map. Only drawing and hover text read `show` | rebuilt by `computeFOV` |
 
 Rules for state:
 - A new field must work on old saves. Read it with a default (`P.toxCh == null ? 2 : P.toxCh`,

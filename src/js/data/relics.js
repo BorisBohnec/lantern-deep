@@ -290,8 +290,8 @@ const RELICS = [
     id: 'mapr',
     n: "Cartographer's map",
     ic: 'scrollM',
-    d: 'You see every floor whole, and can walk through cracked walls.',
-    x: 'Rooms, items, stairs, traps and hidden rooms.',
+    d: 'You see the whole floor and everyone on it, live, and can walk through cracked walls.',
+    x: 'Monsters, items, stairs, traps and hidden rooms. Abilities still need a clear line to their target.',
     tier: 'l',
     max: 1
   },

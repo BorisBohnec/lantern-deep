@@ -131,7 +131,7 @@ function liveWarm() {
   liveSpent = 0;
   liveSeen = liveMade;
   if (!camera || busy) return;
-  const soon = [P, ...RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)])];
+  const soon = [P, ...RUN.mons.filter(m => !m.dead && show[I(m.x, m.y)] && inView(m))];
   let left = 2;
   for (const e of soon) {
     const n = artName(e),
