@@ -182,6 +182,11 @@ Rules for state:
   `m.lit`, and `stunMon` does nothing to a miniboss without it. A stun that comes without a blow must call `stunDry`,
   which never stuns a miniboss.
   A break fills half the Riposte bar (9.4, `WSK.stagRip`; it filled all of it), the Hollow King's too.
+- The Forge Tyrant (11.7) plays `tyrant` (drop, charge, rain), then `tyrant2` below half health (`m.enraged`, as the
+  King). Charge and leap move him: the pattern marks tiles with `go: 1` and sets `m.go` ({ k, t }), he holds still,
+  and `goTurn` (start of `endTurn`, before the marks land) moves him, so he arrives with the blow. `goOff` calls it
+  off when he is stunned or dies. A charge runs 2 tiles past you, turns his glowing side (`m.ws`) to his back and
+  leaves him winded (`m.still`). `wayOff` swaps a lane you could not leave in two steps for the leap.
 - Miniboss rooms (9.2): floors 3, 6 and 9 are normal floors with `RUN.lair` = the boss's MON id. Their
   stairs call `enterLair()` (run.js), which sets `RUN.inLair` and runs `genFloor` again on the same floor
   number for the arena alone. It is still the same floor: no healing, recharges, interest or returning

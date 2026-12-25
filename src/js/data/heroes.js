@@ -26,7 +26,7 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Hits on stunned or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.',
+    pas: 'Hits on stunned (not guardians or the King) or unaware foes always crit, and so does your first melee hit on a poisoned foe. Keen eyes: you always spot traps next to you.',
     pasx: 'Poisoned foes take 1 + 0.15x your attack for every step they walk.'
   },
   pyro: {

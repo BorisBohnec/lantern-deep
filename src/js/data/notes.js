@@ -7,7 +7,10 @@ const NOTES = [
       'A crate pushed into lava now visibly goes under before the crust forms, and one pushed at a foe is driven into it before it bursts.',
       '<b>Every item has its own animation</b>, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.',
       'The <b>Scroll of mapping</b> uncovers the floor outward from you as you read it.',
-      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.'
+      '<b>Bombs stay on the ground</b> with a burning fuse until they explode, yours and the Sapper\'s. A lit keg also stays until its blast.',
+      '<b>The Forge Tyrant fights differently</b>. He <b>charges</b> down a lane three tiles wide: get out of it and he stands winded with his back glowing. He <b>leaps</b> onto the spot where you stood, and a ring of fire bursts around him a turn later. At half health he turns white-hot: he keeps pace with you, rests less, adds his fire cracks and hammer quake, and his charge leaves fire behind. Stun him before he moves and his charge or leap is off.',
+      '<b>The Forge Tyrant and the Hollow King are tougher</b>: 50% more health, and they hit about 25% harder.',
+      '<b>Rogue</b>: her hits on stunned or staggered guardians and the King are no longer sure criticals. Her other sure criticals stay, and so do those on any other stunned foe.'
     ]
   },
   {

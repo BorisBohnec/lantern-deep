@@ -313,6 +313,7 @@ function stunMon(m, n, kind) {
   }
   if (MON[m.t].boss) n = 1;
   stunLook(m, kind);
+  goOff(m);
   m.stun = Math.max(m.stun || 0, n);
   m.stunN = 1;
   m.sres = MON[m.t].boss ? 8 : 4;
@@ -562,6 +563,7 @@ let coinHit = false;
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
+  goOff(m);
   m.dead = 1;
   m.hp = 0;
   RUN.kills++;
@@ -882,7 +884,7 @@ function attackMon(m, dx, dy) {
   beat(FXC.lunge);
   tutEv('hit');
   // Counterstep: the hit after a dodge is a sure critical.
-  const back = (P.cls === 'rogue' && (m.stun > 0 || !m.awake || P.smoke > 0 || hidP())) || P.slip > 0,
+  const back = (P.cls === 'rogue' && ((m.stun > 0 && !isMini(m)) || !m.awake || P.smoke > 0 || hidP())) || P.slip > 0,
     shade = P.smoke > 0 ? P.perks.shadow | 0 : 0;
   if (P.smoke) P.smoke = 0;
   P.slip = 0;
