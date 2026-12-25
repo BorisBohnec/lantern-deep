@@ -78,7 +78,8 @@ function petStats(kind, a) {
       (P.perks.alpha ? 1.3 : 1) *
       (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
       (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
-    w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
+    // A Soulbond companion never comes back weaker (11.8).
+    w = P.sub === 'soul' ? 1 : Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
   let mhp = Math.round((14 + 4 * lvE()) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
     atk = Math.max(1, Math.round((2 + 0.7 * lvE()) * B.atk * m * w)),
@@ -100,7 +101,7 @@ function petStats(kind, a) {
 const SBT = {
   wolf: ['pounce', 'maul', 'swift', 'guard'],
   rat: ['swift', 'venom', 'twin', 'tough'],
-  bat: ['leech', 'swift', 'twin', 'maul'],
+  bat: ['shred', 'swift', 'twin', 'maul'],
   spider: ['venom', 'shred', 'tough', 'pounce'],
   hound: ['burn', 'swift', 'maul', 'pounce'],
   slime: ['shred', 'tough', 'hide', 'guard'],
@@ -108,7 +109,7 @@ const SBT = {
   puffcap: ['tough', 'guard', 'hide', 'shred'],
   ashcat: ['pounce', 'twin', 'swift', 'maul'],
   harpy: ['pounce', 'swift', 'shred', 'twin'],
-  gorger: ['leech', 'tough', 'guard', 'maul'],
+  gorger: ['shred', 'tough', 'guard', 'maul'],
   boar: ['hide', 'guard', 'maul', 'tough'],
   frostfang: ['freeze', 'swift', 'maul', 'pounce'],
   cerbpup: ['burn', 'maul', 'guard', 'twin']
@@ -121,7 +122,6 @@ const SBTN = {
   venom: 'Venom: its bites poison',
   twin: 'Flurry: a third of its bites strike twice',
   tough: 'Thick-skinned: 30% more health',
-  leech: 'Bloodsucker: its bites heal it',
   shred: 'Rend: its bites strip armour',
   burn: 'Ember fangs: its bites set foes alight',
   hide: 'Iron hide: +2 defense',
@@ -129,7 +129,6 @@ const SBTN = {
 };
 const KINR = {
   ember: 'burn',
-  fang: 'leech',
   whet: 'maul',
   troll: 'tough',
   tower: 'hide',
@@ -290,7 +289,8 @@ const gearTxt = q =>
 const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
-const tameMax = () => (P && P.perks && P.perks.whisper ? 4 : 3);
+// Soulbond gets a single tame per floor (11.8), also with Beast whisperer.
+const tameMax = () => (P && P.sub === 'soul' ? 1 : P && P.perks && P.perks.whisper ? 4 : 3);
 function canSubdue(m, kind) {
   return (
     P.cls === 'tamer' &&

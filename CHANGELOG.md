@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.8: One Good Bond
+
+- **Soulbond**: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.
+- **Bloodsucker** is gone: no companion can learn or be given the trait that heals it with every bite. Bats and gorgers keep their own healing.
+- A Soulbond companion that falls is always back after 15 turns, as strong as before. It no longer takes 5 turns longer each time. Without Soulbond, revived companions still come back weaker.
+
 ## Version 11.7: Hands On
 
 - **Pushing looks like pushing**. Your hero leans in, puts both hands on the crate, keg or boulder and walks it along, instead of it floating off by itself. Pushing is a little slower than walking. If it will not move, your hero shoves against it.
