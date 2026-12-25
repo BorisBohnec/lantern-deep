@@ -728,7 +728,7 @@ const RELICS = [
     id: 'fblood',
     n: 'First blood',
     ic: 'fang',
-    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 50% less.',
+    d: 'Cursed. Your first hit on each foe deals 1.75x damage; every later one deals 30% less.',
     x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
     cursed: 1,
     tier: 'x',
