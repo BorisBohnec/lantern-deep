@@ -30721,7 +30721,7 @@ const NOTES = [
     l: [
       '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
       '<b>Luck is a stat now</b>, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics, coin flips and spotting traps are about what they were.',
-      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.',
+      'Luck raises your critical and dodge chance, the odds of anvils and of a merchant\'s coin flip, the rarity of relics (in the locked case below too) and, new, your chance to spot traps. Point at it to see what yours gives. <b>Rabbit\'s foot</b> gives +5 luck instead of +3.',
       '<b>Stronger perks</b>: <b>Brawler</b> also gives +2 defense per rank. <b>Opportunist</b> also works on poisoned, burning, cursed and marked foes. <b>Finisher</b> works on foes under half health instead of 30%. <b>Dreadful roar</b> stuns for 2 turns instead of 1.',
       '<b>Scavenger</b> also gives 50% more gold from every pile. The small upgrade <b>Greed</b> is gone; a run that has it keeps it.',
       '<b>Stronger small upgrades</b>: <b>Keen edge</b> gives 8% critical chance instead of 5%, <b>Mending</b> heals 12% on every new floor instead of 8%, and <b>Flask belt</b> also gives you a flask right away.',
@@ -38042,7 +38042,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '02efece6c7';
+const BUILDID = '7d1218268f';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

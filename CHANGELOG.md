@@ -6,7 +6,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
 - **Luck is a stat now**, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics, coin flips and spotting traps are about what they were.
-- Luck raises your critical and dodge chance, the odds of anvils and of a merchant's coin flip, the rarity of relics and, new, your chance to spot traps. Point at it to see what yours gives. **Rabbit's foot** gives +5 luck instead of +3.
+- Luck raises your critical and dodge chance, the odds of anvils and of a merchant's coin flip, the rarity of relics (in the locked case below too) and, new, your chance to spot traps. Point at it to see what yours gives. **Rabbit's foot** gives +5 luck instead of +3.
 - **Stronger perks**: **Brawler** also gives +2 defense per rank. **Opportunist** also works on poisoned, burning, cursed and marked foes. **Finisher** works on foes under half health instead of 30%. **Dreadful roar** stuns for 2 turns instead of 1.
 - **Scavenger** also gives 50% more gold from every pile. The small upgrade **Greed** is gone; a run that has it keeps it.
 - **Stronger small upgrades**: **Keen edge** gives 8% critical chance instead of 5%, **Mending** heals 12% on every new floor instead of 8%, and **Flask belt** also gives you a flask right away.
