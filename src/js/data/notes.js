@@ -3,7 +3,12 @@ const NOTES = [
     v: '11.4',
     t: 'Softer Landing',
     l: [
-      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.',
+      '<b>Stronger perks</b>: <b>Brawler</b> also gives +2 defense per rank. <b>Opportunist</b> also works on poisoned, burning, cursed and marked foes. <b>Finisher</b> works on foes under half health instead of 30%. <b>Dreadful roar</b> stuns for 2 turns instead of 1.',
+      '<b>Scavenger</b> also gives 50% more gold from every pile. The small upgrade <b>Greed</b> is gone; a run that has it keeps it.',
+      '<b>Stronger small upgrades</b>: <b>Keen edge</b> gives 8% critical chance instead of 5%, <b>Mending</b> heals 12% on every new floor instead of 8%, and <b>Flask belt</b> also gives you a flask right away.',
+      '<b>Toughness</b> can be taken 3 times in a run instead of 8.',
+      '<b>Weaker perks</b>: <b>Ice shards</b> deals 0.4x your spell power per rank instead of 0.5x, <b>Festering curse</b> takes 5% of your spell power each turn instead of 15%, and <b>Bone lord</b> gives 40% more health and attack instead of 50%.'
     ]
   },
   {

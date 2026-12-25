@@ -122,7 +122,7 @@ function take(o) {
   if (o.k === 'gold') {
     const v = Math.round(
       o.v *
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol'))
@@ -525,7 +525,7 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
