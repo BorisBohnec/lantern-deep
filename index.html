@@ -3950,6 +3950,27 @@ h1.ldtitle {
 .card .df-unl {
   color: #bdf3dc;
 }
+.df-rogue {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-left: 3px solid #bdf3dc;
+  background: rgba(255, 255, 255, 0.05);
+}
+.df-rogue img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.card .df-rogue p {
+  margin: 0;
+}
+.df-rogue b {
+  display: block;
+  color: #bdf3dc;
+}
 .df-acts {
   display: flex;
   flex-wrap: wrap;
@@ -22385,6 +22406,15 @@ function hasUnl(u) {
 // Unlock something for good. quiet: no banner (save migration).
 // Every hero freed from the Hollow King's cages: only then is Satan's way open.
 const allFree = () => Object.keys(CLASSES).every(k => META.unlocked[k]);
+// The Rogue also comes free without beating the King: lose this many runs that reach this floor (11.4).
+const ROGUE_LOSS = { n: 2, floor: 4 };
+const rogueHow = () =>
+  `lose ${ROGUE_LOSS.n} runs that reach floor ${ROGUE_LOSS.floor} (${Math.min(META.stats.deepLoss | 0, ROGUE_LOSS.n)}/${ROGUE_LOSS.n})`;
+function countLoss() {
+  if (RUN.mode === 'arena' || RUN.won || RUN.floor < ROGUE_LOSS.floor) return;
+  META.stats.deepLoss = (META.stats.deepLoss | 0) + 1;
+  if (META.stats.deepLoss >= ROGUE_LOSS.n && grant('hero:rogue')) RUN.brokeOut = 1;
+}
 function grant(u, quiet) {
   if (!u || hasUnl(u)) return false;
   const [k, id] = u.split(':');
@@ -22475,6 +22505,7 @@ function endRun(kind, cause, src) {
   RUN.active = 0;
   META.stats.runs++;
   META.stats.kills += RUN.kills;
+  if (kind === 'dead') countLoss();
   if (!arena) META.stats.best = Math.max(META.stats.best, RUN.floor);
   if (arena) {
     META.bestWave = Object.assign({}, META.bestWave);
@@ -22517,6 +22548,7 @@ function endRun(kind, cause, src) {
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
+    brokeOut: !!RUN.brokeOut,
     items: [
       arena ? ['Wave', RUN.wave] : ['Floor', RUN.floor],
       ['Level', P.lvl],
@@ -30731,7 +30763,8 @@ const NOTES = [
       '<b>Gold</b> comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.',
       '<b>Merchants</b> sell <b>training</b>: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.',
       'From floor 5, merchants have a <b>locked case</b> with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.',
-      'A merchant now also waits on floor 9, your last chance to spend before the Hollow King.'
+      'A merchant now also waits on floor 9, your last chance to spend before the Hollow King.',
+      'The <b>Rogue</b> now also comes free after 2 lost runs that reach floor 4. The runs do not have to be in a row, and you can still free her from the Hollow King. Point at her on the start screen to see how far you are. Only runs from now on count.'
     ]
   },
   {
@@ -31670,7 +31703,7 @@ function openHelp() {
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
-<p>Your hero never grows stronger between runs; feats unlock abilities, relics and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
+<p>Your hero never grows stronger between runs; feats unlock abilities, relics and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Rogue also comes free after ${ROGUE_LOSS.n} lost runs that reach floor ${ROGUE_LOSS.floor}. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
 }
@@ -31989,7 +32022,7 @@ function unlocksHTML() {
         `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
     )
     .join('');
-  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? 'Defeat the Hollow King to free a caged hero. Free them all to face Satan.' : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero. Free them all to face Satan.${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t),
         dn = L.filter(f => META.feats[f.id]).length;
@@ -32443,7 +32476,7 @@ function heroesHTML() {
       const on = !!META.unlocked[k],
         sel = META.cls === k,
         gem = `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt=""></span>`;
-      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, 'Beat the Hollow King and free this hero from his throne room.')}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
+      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, `Beat the Hollow King and free this hero from his throne room${k === 'rogue' ? `, or ${rogueHow()}` : ''}.`)}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
     })
     .join('');
   return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
@@ -33175,7 +33208,7 @@ function openDefeat() {
       .map(([k, v]) => `<span><b>${v}</b>${k}</span>`)
       .join(
         ''
-      )}</div>${S.relics.length ? `<div class="df-relics" aria-label="Relics you carried">${S.relics.map(id => `<img src="${icon('relic:' + id)}" alt="${RL[id] ? RL[id].n : id}" title="${RL[id] ? RL[id].n : id}">`).join('')}</div>` : ''}${C.unl && C.unl.length ? `<p class="df-unl"><b>New unlocks:</b> ${C.unl.join(', ')}</p>` : ''}<div class="df-acts"><button type="button" class="go" data-again>${again}</button><button type="button" class="st-second" data-tocamp>Back to camp</button>${C.rp ? '<button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button>' : ''}</div></section></div>`
+      )}</div>${S.relics.length ? `<div class="df-relics" aria-label="Relics you carried">${S.relics.map(id => `<img src="${icon('relic:' + id)}" alt="${RL[id] ? RL[id].n : id}" title="${RL[id] ? RL[id].n : id}">`).join('')}</div>` : ''}${C.brokeOut ? `<div class="df-rogue"><img src="${icon('rogue')}" alt=""><p><b>The Rogue</b>“I got bored waiting for you to come save me down on the tenth floor, so I broke out on my own... skill issue.”</p></div>` : ''}${C.unl && C.unl.length ? `<p class="df-unl"><b>New unlocks:</b> ${C.unl.join(', ')}</p>` : ''}<div class="df-acts"><button type="button" class="go" data-again>${again}</button><button type="button" class="st-second" data-tocamp>Back to camp</button>${C.rp ? '<button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button>' : ''}</div></section></div>`
   );
   card.querySelector('.df-stage').prepend(campCv);
   drawDefeat(performance.now());
@@ -38042,7 +38075,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '7d1218268f';
+const BUILDID = '5355e1c70d';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

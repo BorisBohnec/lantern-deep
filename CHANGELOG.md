@@ -17,6 +17,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Merchants** sell **training**: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.
 - From floor 5, merchants have a **locked case** with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.
 - A merchant now also waits on floor 9, your last chance to spend before the Hollow King.
+- The **Rogue** now also comes free after 2 lost runs that reach floor 4. The runs do not have to be in a row, and you can still free her from the Hollow King. Point at her on the start screen to see how far you are. Only runs from now on count.
 
 ## Version 11.3: Blood Price
 
