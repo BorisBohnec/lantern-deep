@@ -469,6 +469,9 @@ Object.assign(SPR, {
   'crate': ['........', '.nnnnnn.', '.nNnnNn.', '.nnNNnn.', '.nnNNnn.', '.nNnnNn.', '.nnnnnn.', '........'],
   'barrel': ['........', '..nnnn..', '.nMMMMn.', '.nnnnnn.', '.nnnnnn.', '.nMMMMn.', '..nnnn..', '........'],
   'coal': ['........', '........', '........', '...MM...', '..MmMM..', '.MMMMmM.', '.MmMMMM.', '........'],
+  'logs': ['........', '........', '...nn...', '..nNNn..', '.nnnnnn.', 'nNNnnNNn', '.nnnnnn.', '........'],
+  'quench': ['....m...', '...m....', '.nccccn.', '.nMMMMn.', '.nnnnnn.', '.nMMMMn.', '..nnnn..', '........'],
+  'bellows': ['........', '......n.', '..nnnn..', '.nNNNNn.', 'mmNNNNn.', '..nnnn..', '........', '........'],
   'chain': ['...m....', '..m.m...', '...m....', '..m.m...', '...m....', '..m.m...', '...m....', '........'],
   'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
