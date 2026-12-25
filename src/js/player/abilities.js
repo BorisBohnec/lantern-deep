@@ -1562,6 +1562,12 @@ function cast(id, t) {
     return true;
   }
   if (id === 'blust') {
+    // It costs 5% of your current health, at least 1 but never your last, and gives no rage for it (11.3).
+    const c = Math.min(P.hp - 1, Math.max(1, Math.round(P.hp * 0.05)));
+    if (c > 0) {
+      P.hp -= c;
+      addFloat(P.x, P.y, '-' + c, '#ff6b6b');
+    }
     P.blust = P.perks.redthirst ? 9 : 6;
     P.blustT = RUN.turn + (P.perks.redthirst ? 10 : 8);
     // He curls in while the blood rushes to him, then it bursts out with the roar (10.0).

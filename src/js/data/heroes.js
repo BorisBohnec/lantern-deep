@@ -228,7 +228,7 @@ const ABIL = {
   },
   stance: {
     n: 'Brace',
-    d: 'Block 75% of all enemy damage until your next turn. Your next attack deals that much more.',
+    d: 'Block 50% of all enemy damage until your next turn. Your next attack deals that much more.',
     x: 'At least 1 damage always gets through. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
     cd: 6,
     tg: 'none'
@@ -250,7 +250,7 @@ const ABIL = {
   },
   blust: {
     n: 'Bloodlust',
-    d: "For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    d: "Costs 5% of your current health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
     x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
@@ -1045,7 +1045,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'stance',
     n: 'Iron will',
-    d: 'Brace blocks 75%, and your next attack deals 1.5x what you blocked.',
+    d: 'Brace blocks 75% instead of 50%, and your next attack deals 1.5x what you blocked.',
     max: 1
   },
   {

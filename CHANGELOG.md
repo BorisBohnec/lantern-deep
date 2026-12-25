@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.3: Blood Price
+
+- **Brace** blocks 50% of the damage instead of 75%. With **Iron will** it blocks 75%.
+- **Bloodlust** costs 5% of your current health. It can never kill you.
+- On the start screen, perks that only one path can take now stand beside that path: **Runed blade** (Spellblade), **Convergence** (Archmage) and **Ghost** (Bounty hunter).
+
 ## Version 11.2: Shorter Leash
 
 - **Sacrifice**: a trophy gives +3 max health instead of +4, still with +1 attack. **Blood bond** makes that +6 max health and no longer doubles the attack.
