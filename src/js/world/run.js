@@ -315,7 +315,7 @@ function enterFloor(f) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.12 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));

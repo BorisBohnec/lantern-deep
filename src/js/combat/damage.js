@@ -876,8 +876,14 @@ function attackMon(m, dx, dy) {
   if (P.smoke) P.smoke = 0;
   P.slip = 0;
   const unaware = !m.awake,
-    // Opportunist (8.8): sleeping foes count too.
-    dazed = m.stun > 0 || (!m.awake && (m.st || 'sleep') === 'sleep');
+    // Opportunist (8.8): sleeping foes count too; 11.4: and poisoned, burning, cursed or marked ones.
+    dazed =
+      m.stun > 0 ||
+      (!m.awake && (m.st || 'sleep') === 'sleep') ||
+      m.poison > 0 ||
+      m.burn > 0 ||
+      wkOn(m) ||
+      m.mark >= RUN.turn;
   if (asleep(m)) m.amb = RUN.turn;
   m.awake = 1;
   const hits = hasR('twin') && R() < 0.25 * relN('twin') ? 2 : 1;
@@ -897,7 +903,7 @@ function attackMon(m, dx, dy) {
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
     let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
-    if (P.perks.exec && m.hp <= m.mhp * 0.3) d = Math.round(d * 1.5);
+    if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);

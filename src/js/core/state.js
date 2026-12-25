@@ -167,6 +167,8 @@ const curse = id => !!(RUN && RUN.curses && RUN.curses.indexOf(id) >= 0);
 const heatOf = list => list.reduce((a, id) => a + ((CURSES.find(c => c.id === id) || {}).h || 0), 0);
 const isElite = m => !!(m.afx && m.afx.length);
 const isBoss = m => !!MON[m.t].boss;
+// Foes next to you, not counting the diagonals.
+const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
@@ -182,6 +184,7 @@ function defP() {
   d += relN('tower');
   if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
+  if (P.perks.brawler && RUN && RUN.mons && crowded() >= 2) d += 2 * P.perks.brawler;
   return Math.max(0, d);
 }
 function atkP() {
@@ -202,7 +205,7 @@ function atkP() {
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
-    const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
+    const adj = crowded();
     if (hasR('banner')) a += adj * relN('banner');
     if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }

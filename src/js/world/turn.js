@@ -216,7 +216,7 @@ function endTurn() {
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
     for (const m of RUN.mons.slice())
-      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
   if (!RUN.active) {
     renderUI();
     return;
