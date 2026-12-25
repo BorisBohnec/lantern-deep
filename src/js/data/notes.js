@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '11.8',
+    t: 'One Good Bond',
+    l: [
+      '<b>Soulbond</b>: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.',
+      '<b>Bloodsucker</b> is gone: no companion can learn or be given the trait that heals it with every bite. Bats and gorgers keep their own healing.',
+      'A Soulbond companion that falls is always back after 15 turns, as strong as before. It no longer takes 5 turns longer each time. Without Soulbond, revived companions still come back weaker.'
+    ]
+  },
+  {
     v: '11.7',
     t: 'Hands On',
     l: [
