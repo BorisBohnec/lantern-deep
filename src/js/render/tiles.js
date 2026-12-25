@@ -10,7 +10,7 @@ const TX = 32;
 const TEXS = [
   { f: 'flag', w: 'brick', dim: 0.82 },
   { f: 'dirt', w: 'rock', a: 'moss' },
-  { f: 'steel', w: 'iron', a: 'heat' },
+  { f: 'flag', w: 'rock', a: 'ember' },
   { f: 'royal', w: 'panel' },
   { f: 'royal', w: 'crystal' },
   { f: 'sand', w: 'block' },
@@ -1036,6 +1036,11 @@ function tileTex(x, y, bi, t, lit) {
       (isKnownOpen(x + 1, y) << 1) |
       (isKnownOpen(x, y + 1) << 2) |
       (isKnownOpen(x - 1, y) << 3);
+    if (bi === 2 && m & 4 && hearthAt(i)) {
+      const k = reduced || !lit ? 0 : ((t / 150 + x * 1.7) | 0) % 4,
+        c = cubeTile(bi, `H${m}${k}`, 0, lit, PALS[bi].mw);
+      if (c) return c;
+    }
     return wallTex(bi, (v & 3) | (v & 4), m, tt === 5 && lit, lit);
   }
   const wl = (a, b) => (inb(a, b) ? tiles[I(a, b)] === 0 || tiles[I(a, b)] === 5 : true),
@@ -1076,6 +1081,7 @@ function sized(c, w, h) {
 }
 // Everything under the figures: the tiles in sight, the lantern's light over them, then the remembered ones.
 function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
+  torches();
   // Zooming or reaching a new area starts the enlarged copies afresh.
   if (sizeFor !== `${TS},${DPR},${bi}`) {
     sizeFor = `${TS},${DPR},${bi}`;

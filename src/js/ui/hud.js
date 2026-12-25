@@ -70,6 +70,9 @@ function showHover() {
           crate: 'A broken crate. Nothing inside.',
           barrel: 'An empty barrel.',
           coal: 'Burnt-out coal. Just scenery.',
+          logs: 'Firewood for the hearths. Just scenery.',
+          quench: 'A tub of water for cooling hot iron. Just scenery.',
+          bellows: 'Old bellows. Just scenery.',
           chain: 'A rusted chain.',
           books: 'Mouldering books on a fallen shelf.'
         }[d.k] || '';

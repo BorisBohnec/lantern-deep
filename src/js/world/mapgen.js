@@ -195,7 +195,7 @@ function genFloor(f) {
         deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
     } else {
       for (let k = 0; k < 8; k++)
-        deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['coal', 'chain']));
+        deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['coal', 'logs', 'quench', 'chain']));
       r.braz = [
         [r.x + 2, r.y + 2],
         [r.x + r.w - 3, r.y + 2],
@@ -771,7 +771,7 @@ function genFloor(f) {
         : [
             ['bones', 'skull', 'candle'],
             ['mushroom', 'crystal', 'mushroom'],
-            ['coal', 'chain', 'skull'],
+            ['coal', 'logs', 'skull', 'quench'],
             ['candle'],
             ['crystal', 'skull', 'chain']
           ][bi] || ['bones'];
@@ -836,7 +836,7 @@ function genFloor(f) {
         fill(r, 'crystal', ri(5, 8));
         putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
       } else if (th === 'workshop') {
-        fill(r, ['coal', 'chain', 'coal'], ri(3, 5));
+        fill(r, ['coal', 'bellows', 'logs', 'quench', 'chain'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
         if (R() < 0.5) putIn(r, { k: 'gold', v: goldFor(ri(10, 16) + f * 3) });

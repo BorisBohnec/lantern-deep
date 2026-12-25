@@ -7,7 +7,8 @@ const NOTES = [
       '<b>Guardians and the Hollow King are harder to stun</b>. Only damage on the <b>glowing side</b> fills the stagger bar now. Abilities, perks and relics that stun with a blow work on them only from that side too, and stuns without a blow (frost, smoke, nets, webs, a roar) do nothing to them.',
       '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.',
       'New rare relic, the <b>Bandolier</b>: your belt holds 1 more kind of item. You can carry two, for 5 belt slots instead of 3. The new slots use the keys <b>5</b> and <b>6</b>.',
-      '<b>Drag the items on your belt</b> to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.'
+      '<b>Drag the items on your belt</b> to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.',
+      '<b>The Ember Forge is an old smithy now</b>, not a hall of steel plates: worn cobbles, walls of rough stone under timber beams, hammers and tongs on the walls, brick fire pits, and hearths whose fire lights the rooms. Firewood, water tubs and bellows lie about its workshops.'
     ]
   },
   {
