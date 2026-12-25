@@ -218,7 +218,7 @@ function smashObj(o, noLoot) {
     o.loot ||
     (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
-  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
+  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: goldFor(ri(8, 16) + RUN.floor * 2) });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
@@ -492,7 +492,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
-    const g = 20 + RUN.floor * 4;
+    const g = goldFor(20 + RUN.floor * 4);
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
@@ -528,7 +528,7 @@ function interact(o, dx, dy) {
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
-      g0 = ri(6, 12) + RUN.floor * 2,
+      g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();

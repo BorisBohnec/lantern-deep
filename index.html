@@ -1510,6 +1510,9 @@ body.aiming #coach {
 .foot .restock:disabled {
   opacity: 0.5;
 }
+.shcase {
+  padding-top: 16px;
+}
 .srow.sold {
   opacity: 0.5;
 }
@@ -15072,10 +15075,15 @@ const rollTier = o => {
     r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
+// How much richer or poorer gold is by floor (11.4): plenty on the first floors, so the merchant on floor 2
+// is worth a visit, and less from floor 6 on. The Arena keeps its own pace.
+const GOLDMUL = [2.5, 2, 1.5, 1.2, 1, 0.8];
+const goldFor = v =>
+  Math.round(v * (RUN.mode === 'normal' ? (GOLDMUL[RUN.floor - 1] ?? TUNE('goldLate') ?? 0.7) : 1));
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
-        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
+        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? (o.relics || []).concat(o.cs || []) : []
       )
     : [];
 // n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
@@ -15093,6 +15101,21 @@ const offerRelics = (n, ex, o) => {
       }
     if (pool.length) out.push(pool[0]);
     else if (!(o && o.noPurse)) out.push(PURSE[t]);
+  }
+  return out;
+};
+// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+const mkCase = ex => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (let k = 0; k < 3; k++) {
+    const t = R() < 0.25 ? 'l' : 'r';
+    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+      const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
+      if (!pool.length) continue;
+      out.push(pick(pool));
+      break;
+    }
   }
   return out;
 };
@@ -19456,7 +19479,7 @@ function genFloor(f) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
-    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
+    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: goldFor(ri(4, 9) + f * 2) });
     // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
     // row and never three without one.
     if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
@@ -19469,8 +19492,9 @@ function genFloor(f) {
     if (R() < 0.3) put({ k: 'chest' }, 1);
     if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
-    if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
+    if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
+      if (f >= 5) mo.cs = mkCase(mo.relics);
       const sr = shuffle(
         rooms
           .slice(1)
@@ -19551,7 +19575,7 @@ function genFloor(f) {
         fill(r, ['bones', 'skull'], 3);
       } else if (th === 'ossuary') {
         fill(r, ['bones', 'skull', 'bones'], ri(6, 9));
-        if (R() < 0.6) putIn(r, { k: 'gold', v: ri(6, 12) + f * 2 });
+        if (R() < 0.6) putIn(r, { k: 'gold', v: goldFor(ri(6, 12) + f * 2) });
       } else if (th === 'library') {
         fill(r, ['books', 'candle', 'books', 'books'], ri(4, 6));
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
@@ -19560,12 +19584,12 @@ function genFloor(f) {
         if (R() < 0.3) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
-        putIn(r, { k: 'gold', v: ri(8, 14) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
       } else if (th === 'workshop') {
         fill(r, ['coal', 'chain', 'coal'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: goldFor(ri(10, 16) + f * 3) });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
@@ -19578,7 +19602,7 @@ function genFloor(f) {
             RUN.traps.push({ x: p.x, y: p.y, seen: 0 });
         }
         fill(r, 'bones', 2);
-        putIn(r, { k: 'gold', v: ri(10, 18) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 2) });
       }
     });
     if (f >= 2)
@@ -20037,7 +20061,7 @@ function genFloor(f) {
               break;
             }
           }
-          putIn(r, { k: 'gold', v: ri(10, 18) + f * 3 });
+          putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 3) });
           RUN.rooms.push({
             x: r.x,
             y: r.y,
@@ -20348,7 +20372,7 @@ function genFloor(f) {
           add({ k, n: BELT[k].pick || 1 });
           add({ k: 'potion' });
         }
-        add({ k: 'gold', v: ri(15, 25) + f * 3 });
+        add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {
           const p = at();
           if (p) deco(p.x, p.y, 'candle');
@@ -21354,7 +21378,10 @@ function loadRun(r) {
     if (o.k === 'relic' && !RL[o.id]) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
-    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
+    } else if (o.k === 'merchant' && o.relics) {
+      o.relics = o.relics.filter(id => RL[id]);
+      if (o.cs) o.cs = o.cs.filter(id => RL[id]);
+    }
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -21716,7 +21743,7 @@ function hellDress(rooms, st) {
         const x = ri(r.x, r.x + r.w - 1),
           y = ri(r.y, r.y + r.h - 1);
         if (ok(x, y) && !itemAt(x, y) && !occupied(x, y)) {
-          RUN.items.push({ k: 'gold', x, y, v: ri(8, 14) + RUN.floor * 2 });
+          RUN.items.push({ k: 'gold', x, y, v: goldFor(ri(8, 14) + RUN.floor * 2) });
           break;
         }
       }
@@ -23742,10 +23769,10 @@ function killMon(m) {
     if (R() < (hasR('horde') ? 0.36 : 0.12)) {
       const id = offerRelics(1)[0];
       if (id) RUN.items.push({ k: 'relic', id, x: m.x, y: m.y });
-      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
-    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: 15 + RUN.floor * 3 });
+      else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
+    } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
   } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
-    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: ri(2, 5) + RUN.floor });
+    RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(ri(2, 5) + RUN.floor) });
   log(`You slay ${nm(m)}.`, 'good');
 }
 function bossDown(m) {
@@ -24630,7 +24657,7 @@ function specialTurn() {
               RUN.items.push(
                 id
                   ? { k: 'relic', id, x: spots[1].x, y: spots[1].y }
-                  : { k: 'gold', v: 15 + RUN.floor * 3, x: spots[1].x, y: spots[1].y }
+                  : { k: 'gold', v: goldFor(15 + RUN.floor * 3), x: spots[1].x, y: spots[1].y }
               );
             }
             log("The bars grind open. The chamber's hoard is yours.", 'gold');
@@ -26162,7 +26189,7 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
@@ -26200,7 +26227,7 @@ function resumePending() {
     openRelicChoice();
     if (modal) return;
   }
-  if (RUN.pending > 0) openPerk();
+  if (RUN.paidUp || RUN.pending > 0) openPerk();
 }
 
 /* ---------- player actions ---------- */
@@ -26674,7 +26701,7 @@ function smashObj(o, noLoot) {
     o.loot ||
     (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
-  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
+  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: goldFor(ri(8, 16) + RUN.floor * 2) });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
@@ -26948,7 +26975,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
-    const g = 20 + RUN.floor * 4;
+    const g = goldFor(20 + RUN.floor * 4);
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
@@ -26984,7 +27011,7 @@ function interact(o, dx, dy) {
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
-      g0 = ri(6, 12) + RUN.floor * 2,
+      g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();
@@ -30204,24 +30231,25 @@ const pickLv = () => {
   return q.length >= RUN.pending && q.length ? q[0] : null;
 };
 const pickBig = () => {
+  if (RUN.paidUp) return false;
   const l = pickLv();
   return l == null || bigLv(l);
 };
+const perkOk = p =>
+  !p.off &&
+  (!p.cls || p.cls === P.cls) &&
+  (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+  (!p.sub || p.sub === P.sub) &&
+  // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+  !(p.id === 'slots' && hasR('leech')) &&
+  (P.perks[p.id] || 0) < p.max;
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
     RUN.pupOpts = null;
-    const ok = p =>
-      !p.off &&
-      (!p.cls || p.cls === P.cls) &&
-      (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
-      (!p.sub || p.sub === P.sub) &&
-      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('leech')) &&
-      (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
-    let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
-    if (!pool.length) pool = shuffle(PERKS.filter(ok));
+    let pool = shuffle(PERKS.filter(p => perkOk(p) && !p.sm === big));
+    if (!pool.length) pool = shuffle(PERKS.filter(perkOk));
     const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
@@ -30233,13 +30261,13 @@ function openPerk() {
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
   const pl = pickLv();
-  if (P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
+  if (!RUN.paidUp && P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
     if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
       RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>${RUN.paidUp ? 'Paid training: small upgrade' : `Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}`}</h2><p class="mute">${RUN.paidUp ? 'Choose an upgrade.' : big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
@@ -30264,8 +30292,12 @@ function pickPerk(i) {
   snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
-  if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
-  RUN.pending = Math.max(0, RUN.pending - 1);
+  const paid = RUN.paidUp;
+  RUN.paidUp = 0;
+  if (!paid) {
+    if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
+    RUN.pending = Math.max(0, RUN.pending - 1);
+  }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
   log(`Perk gained: ${p.n}.`, 'good');
@@ -30273,6 +30305,8 @@ function pickPerk(i) {
   computeFOV();
   saveRun();
   closeModal();
+  // Bought from a merchant: back to her wares (after a reload she has to be walked into again).
+  if (paid && shopObj && !modal) openShop(shopObj);
 }
 
 // ==== js/ui/shop.js ====
@@ -30393,6 +30427,40 @@ function stockOf() {
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
+// Paid training (11.4): a small upgrade for gold. Each one costs 150 more than the last, all run long.
+const trainPrice = () => Math.round((TUNE('train') ?? 150) * (1 + (RUN.trained | 0)) * mdisc());
+const canTrain = () => PERKS.some(p => p.sm && perkOk(p));
+function buyTraining() {
+  const c = trainPrice();
+  if (!shopObj || RUN.paidUp || !canTrain() || P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  RUN.trained = (RUN.trained | 0) + 1;
+  RUN.paidUp = 1;
+  RUN.perkOpts = null;
+  log(`You pay ${c} gold for training.`, 'gold');
+  // The choices are rolled before the save, so a reload shows the same ones.
+  openPerk();
+  saveRun();
+  renderUI();
+}
+// Locked case (11.4): one relic out of it at 1.5x the usual price, then it stays shut.
+const casePrice = id => Math.round(relicPrice(id) * (TUNE('case') ?? 1.5));
+const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
+function buyCase(id) {
+  if (!caseIds().includes(id) || shopObj.csSold || P.gold < casePrice(id))
+    return snd('denied', null, null, { now: 1 });
+  const c = casePrice(id);
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  shopObj.csSold = id;
+  gainRelic(id);
+  saveRun();
+  renderShop();
+  renderUI();
+}
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -30400,6 +30468,24 @@ function openShop(o) {
   if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
+}
+function shopExtras() {
+  const cs = caseIds(),
+    c = trainPrice(),
+    left = canTrain();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${
+    shopObj.csSold
+      ? '<p class="shcase mute">The locked case is empty.</p>'
+      : cs.length
+        ? `<p class="shcase"><b>Locked case</b> <span class="mute">You can buy only one of these.</span></p>${cs
+            .map(id => {
+              const r = RL[id],
+                p = casePrice(id);
+              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-case="${id}" ${P.gold < p ? 'disabled' : ''}>${p} gold</button></div>`;
+            })
+            .join('')}<p class="shcase"><b>Wares</b></p>`
+        : ''
+  }`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(
@@ -30412,7 +30498,7 @@ function renderShop() {
         left = relLeft(id);
       return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
-    .join('')}${SHOP.map((s, i) => {
+    .join('')}${shopExtras()}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
     if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';
@@ -30625,7 +30711,11 @@ const NOTES = [
       '<b>Stronger small upgrades</b>: <b>Keen edge</b> gives 8% critical chance instead of 5%, <b>Mending</b> heals 12% on every new floor instead of 8%, and <b>Flask belt</b> also gives you a flask right away.',
       '<b>Toughness</b> can be taken 3 times in a run instead of 8.',
       '<b>Weaker perks</b>: <b>Ice shards</b> deals 0.4x your spell power per rank instead of 0.5x, <b>Festering curse</b> takes 5% of your spell power each turn instead of 15%, and <b>Bone lord</b> gives 40% more health and attack instead of 50%.',
-      '<b>Cartographer\'s map</b> now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.'
+      '<b>Cartographer\'s map</b> now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.',
+      '<b>Gold</b> comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.',
+      '<b>Merchants</b> sell <b>training</b>: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.',
+      'From floor 5, merchants have a <b>locked case</b> with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.',
+      'A merchant now also waits on floor 9, your last chance to spend before the Hollow King.'
     ]
   },
   {
@@ -31928,6 +32018,8 @@ card.addEventListener('click', e => {
   else if ('tocamp' in ds) leaveDefeat();
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
+  else if ('train' in ds) buyTraining();
+  else if ('case' in ds) buyCase(ds.case);
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
   else if ('shrine' in ds) offerShrine();
@@ -37933,7 +38025,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'e3b3736cbf';
+const BUILDID = '4c2f847409';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -38025,6 +38117,8 @@ forgeStrike = rpAction('forgeStrike', forgeStrike);
 forgeStop = rpAction('forgeStop', forgeStop);
 buy = rpAction('buy', buy);
 buyRelic = rpAction('buyRelic', buyRelic);
+buyTraining = rpAction('buyTraining', buyTraining);
+buyCase = rpAction('buyCase', buyCase);
 buyCursed = rpAction('buyCursed', buyCursed);
 restock = rpAction('restock', restock);
 gamble = rpAction('gamble', gamble);

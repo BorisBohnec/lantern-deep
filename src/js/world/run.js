@@ -260,7 +260,10 @@ function loadRun(r) {
     if (o.k === 'relic' && !RL[o.id]) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
-    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
+    } else if (o.k === 'merchant' && o.relics) {
+      o.relics = o.relics.filter(id => RL[id]);
+      if (o.cs) o.cs = o.cs.filter(id => RL[id]);
+    }
   RUN.curses = RUN.curses || [];
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -622,7 +625,7 @@ function hellDress(rooms, st) {
         const x = ri(r.x, r.x + r.w - 1),
           y = ri(r.y, r.y + r.h - 1);
         if (ok(x, y) && !itemAt(x, y) && !occupied(x, y)) {
-          RUN.items.push({ k: 'gold', x, y, v: ri(8, 14) + RUN.floor * 2 });
+          RUN.items.push({ k: 'gold', x, y, v: goldFor(ri(8, 14) + RUN.floor * 2) });
           break;
         }
       }
