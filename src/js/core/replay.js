@@ -85,6 +85,7 @@ act = rpAction('act', act);
 waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
 useSlot = rpAction('useSlot', useSlot);
 usePack = rpAction('usePack', usePack);
+moveBelt = rpAction('moveBelt', moveBelt);
 useAbility = rpAction('useAbility', useAbility);
 confirmAim = rpAction('confirmAim', confirmAim);
 cancelAim = rpAction('cancelAim', cancelAim);

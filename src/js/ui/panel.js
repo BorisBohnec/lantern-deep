@@ -7,7 +7,8 @@ const setH = (el, html) => {
   el.innerHTML = html;
 };
 const tip = (n, t) => `data-n="${attr(n)}" data-t="${attr(t || '')}"`;
-const beltHTML = [0, 1, 2, 3]
+// The flask, the 3 belt slots and the 2 that Bandoliers add (hidden until you have them).
+const beltHTML = [0, 1, 2, 3, 4, 5]
   .map(
     i =>
       `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`

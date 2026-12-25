@@ -6,6 +6,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **The tutorial is up to date**. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.
 - **Tips**: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.
+- New rare relic, the **Bandolier**: your belt holds 1 more kind of item. You can carry two, for 5 belt slots instead of 3. The new slots use the keys **5** and **6**.
+- **Drag the items on your belt** to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.
 
 ## Version 11.4: Softer Landing
 

@@ -73,7 +73,7 @@ src/
     combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
-    player/belt.js       flasks and belt items
+    player/belt.js       flasks and belt items; the belt has beltN() slots (3, +1 per Bandolier), moveBelt() swaps two
     player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
     ui/modals.js         modal open/close, relic, Kindred and perk choices
     ui/shop.js           merchant, peddler, altars
@@ -251,7 +251,7 @@ Rules for state:
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
 | A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub, off) and its picture `p_<id>` in the art studio's perks.py | Read it with `P.perks.id` where it matters |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
-| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) and a drawing in `relic-art.js` | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
 | A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |

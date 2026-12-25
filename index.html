@@ -720,6 +720,9 @@ body.aiming #coach {
   place-items: center;
   min-height: 0;
 }
+.slot[hidden] {
+  display: none;
+}
 .slot img {
   width: 60%;
   image-rendering: pixelated;
@@ -2769,6 +2772,49 @@ h1.ldtitle {
 }
 #hud .slot img {
   width: calc(var(--u) * 20);
+}
+/* dragging a belt item to another slot */
+.slot:not([data-i='0']):not(.empty) {
+  touch-action: none;
+}
+.slot.dragged img {
+  opacity: 0.3;
+}
+#hud .slot.drop,
+.mpack .slot.drop {
+  --fr: #fff;
+}
+.dragitem {
+  position: fixed;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* with a Bandolier the slots shrink to share the row */
+.hu-belt.more {
+  gap: 7px;
+}
+#hud .more .slot {
+  flex: 0 1 calc(var(--u) * 25);
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+#hud .more .slot img {
+  width: 80%;
+}
+/* touch: two rows of three keep them big enough for a finger */
+.mpack.more {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mpack.more .slot {
+  height: 40px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .mpack.more .slot {
+    height: 36px;
+  }
 }
 #hud .slot .c {
   right: 3px;
@@ -8424,6 +8470,30 @@ const RELIC_ART = {
     '......kddddddddk......',
     '.......kkkkkkkk.......'
   ],
+  bandolier: [
+    '...............kkk....',
+    '..............kEEEk...',
+    '.........kkk...kkk....',
+    '........kEEEk.kllmk...',
+    '...kkk...kkk..kwLmk.k.',
+    '..kEEEk.kccUk.kwLmkkdk',
+    '...kkk..kwuUk.klLmkyyk',
+    '..kqqRk.kwuUkkklLmkBdk',
+    '..kwrRkkkcuUkySSSSSBdk',
+    '..kwrRkSkcuUkBSSSSSBdk',
+    '.kkqrRkySSSSSBdddddBdk',
+    'kSkqrRkBSSSSSBklLmkyyk',
+    'kySSSSSBdddddBklLmkddk',
+    'kSSSSSSBkcuUkyklLmkkk.',
+    'kSdddddBkcuUkdkmmmk...',
+    'kSkqrRkykcuUkkkkkk....',
+    'kSkqrRkdkUUUk.........',
+    'kykqrRkk.kkk..........',
+    'kdkRRRk...............',
+    '.k.kkk................',
+    '......................',
+    '......................'
+  ],
   gambeson: [
     '..........kk..........',
     '........kkkkkk........',
@@ -13705,6 +13775,16 @@ const RELICS = [
     start: 1
   },
   {
+    id: 'bandolier',
+    n: 'Bandolier',
+    ic: 'knives',
+    d: 'Your belt holds 1 more kind of item per copy.',
+    x: 'Use the new slots with the keys 5 and 6.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
     id: 'gambeson',
     n: 'Padded gambeson',
     ic: 'gambeson',
@@ -14610,12 +14690,15 @@ const randBelt = () =>
     'ether',
     'net'
   ]);
+// Belt slots besides the flask: 3, and one more per Bandolier (11.5).
+const beltN = () => 3 + relN('bandolier');
 function beltIdx(k) {
   return (RUN.belt || []).indexOf(k);
 }
 function beltClean() {
   RUN.belt = RUN.belt || [null, null, null];
-  for (let i = 0; i < 3; i++) {
+  while (RUN.belt.length < beltN()) RUN.belt.push(null);
+  for (let i = 0; i < RUN.belt.length; i++) {
     const k = RUN.belt[i];
     if (k && !((RUN.pack[k] | 0) > 0)) RUN.belt[i] = null;
   }
@@ -29180,12 +29263,24 @@ function useSlot(i) {
     return;
   }
   beltClean();
+  if (i > RUN.belt.length) return;
   const k = RUN.belt[i - 1];
   if (!k) {
     say('Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.');
     return;
   }
   usePack(k);
+}
+// Dragging an item to another belt slot (1 is the first after the flask); two items trade places. Takes no turn.
+function moveBelt(a, b) {
+  if (!RUN || !RUN.active || P.dead || modal) return;
+  beltClean();
+  const B = RUN.belt;
+  if (a === b || !(a >= 1 && b >= 1 && a <= B.length && b <= B.length) || !B[a - 1]) return;
+  [B[a - 1], B[b - 1]] = [B[b - 1], B[a - 1]];
+  if (aim && aim.item) aim.key = String(beltIdx(aim.item) + 2);
+  saveRun();
+  renderUI();
 }
 function usePack(k) {
   if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
@@ -30802,7 +30897,9 @@ const NOTES = [
     t: 'Show, Don\'t Tell',
     l: [
       '<b>The tutorial is up to date</b>. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.',
-      '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.'
+      '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.',
+      'New rare relic, the <b>Bandolier</b>: your belt holds 1 more kind of item. You can carry two, for 5 belt slots instead of 3. The new slots use the keys <b>5</b> and <b>6</b>.',
+      '<b>Drag the items on your belt</b> to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.'
     ]
   },
   {
@@ -31919,7 +32016,7 @@ function openHelp() {
 <span><kbd>Click</kbd></span><span>Walk to any tile you have seen. Hold to keep walking toward the cursor, or to keep hitting the foe you pressed. Hover anything to learn what it is.</span>
 <span><kbd>Space</kbd></span><span>Wait, or take the stairs. Wait for a foe two steps away and strike first.</span>
 <span><kbd>Q</kbd> <kbd>E</kbd></span><span>Your two abilities. Aimed ones light their targets: press again, or click a lit tile. Esc cancels.</span>
-<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt.</span>
+<span><kbd>1</kbd> to <kbd>4</kbd></span><span>1 drinks a flask; 2 to 4 use your belt (5 and 6 with a Bandolier). Drag belt items to change their slots.</span>
 <span><kbd>C</kbd></span><span>Camp: heroes, unlocks, relics. Again, or <kbd>Esc</kbd>, closes any window.</span>
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
@@ -32374,7 +32471,8 @@ const setH = (el, html) => {
   el.innerHTML = html;
 };
 const tip = (n, t) => `data-n="${attr(n)}" data-t="${attr(t || '')}"`;
-const beltHTML = [0, 1, 2, 3]
+// The flask, the 3 belt slots and the 2 that Bandoliers add (hidden until you have them).
+const beltHTML = [0, 1, 2, 3, 4, 5]
   .map(
     i =>
       `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`
@@ -33768,7 +33866,9 @@ $('#mpack').innerHTML = beltHTML;
 function paintSlots(root) {
   if (!RUN) return;
   beltClean();
+  root.classList.toggle('more', RUN.belt.length > 3);
   root.querySelectorAll('.slot').forEach(b => {
+    b.hidden = +b.dataset.i > RUN.belt.length;
     const i = +b.dataset.i,
       k = i === 0 ? 'potion' : RUN.belt[i - 1],
       it = k ? PK[k] : null,
@@ -37937,7 +38037,7 @@ window.addEventListener('keydown', e => {
       showAimBar();
       return;
     }
-    if (key >= '1' && key <= '4') {
+    if (key >= '1' && key <= '6') {
       e.preventDefault();
       if (aim.item && key === aim.key) {
         confirmAim(aim.cur);
@@ -38038,7 +38138,7 @@ window.addEventListener('keydown', e => {
     useAbility(1);
     return;
   }
-  if (/^[1-4]$/.test(key)) {
+  if (/^[1-6]$/.test(key)) {
     e.preventDefault();
     useSlot(+key - 1);
     return;
@@ -38217,6 +38317,71 @@ mctl.addEventListener('click', e => {
   else if (b.id === 'mab1') useAbility(1);
   else if (b.classList.contains('slot')) useSlot(+b.dataset.i);
 });
+// Drag a belt item onto another belt slot, with the mouse or a finger. A press that hardly moves stays a click.
+for (const root of [$('#pack'), $('#mpack')]) {
+  let d = null;
+  const slotAt = e => {
+      const el = document.elementFromPoint(e.clientX, e.clientY),
+        b = el && el.closest('.slot');
+      return b && root.contains(b) && +b.dataset.i > 0 ? b : null;
+    },
+    mark = b => root.querySelectorAll('.slot').forEach(s => s.classList.toggle('drop', s === b)),
+    stop = () => {
+      if (d && d.g) d.g.remove();
+      if (d) d.b.classList.remove('dragged');
+      mark(null);
+      d = null;
+    };
+  root.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.slot'),
+      i = b ? +b.dataset.i : 0;
+    stop();
+    root.noClick = false;
+    if (e.button || modal || !i || !RUN || !RUN.belt[i - 1]) return;
+    d = { b, i, x: e.clientX, y: e.clientY, k: RUN.belt[i - 1], id: e.pointerId };
+  });
+  addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.g) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+      const im = d.b.querySelector('img');
+      d.g = im.cloneNode();
+      d.g.className = 'dragitem';
+      d.g.style.width = im.getBoundingClientRect().width + 'px';
+      document.body.appendChild(d.g);
+      d.b.classList.add('dragged');
+    }
+    d.g.style.left = e.clientX + 'px';
+    d.g.style.top = e.clientY + 'px';
+    mark(slotAt(e));
+  });
+  addEventListener('pointerup', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const { i, k, g } = d,
+      t = g && slotAt(e);
+    stop();
+    if (!g) return;
+    root.noClick = true;
+    setTimeout(() => (root.noClick = false));
+    // The item may have been used up or moved meanwhile.
+    if (t && RUN && RUN.belt[i - 1] === k) moveBelt(i, +t.dataset.i);
+  });
+  addEventListener('pointercancel', e => d && e.pointerId === d.id && stop());
+  root.addEventListener('dragstart', e => e.preventDefault());
+  // While dragging, the browser must not read the finger as a scroll: it can swallow the next tap.
+  for (const ev of ['touchmove', 'touchend'])
+    root.addEventListener(ev, e => d && d.g && e.cancelable && e.preventDefault(), { passive: false });
+  root.addEventListener(
+    'click',
+    e => {
+      if (!root.noClick) return;
+      root.noClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true
+  );
+}
 $('#mhud').addEventListener('click', e => {
   if (!modal && (e.target.closest('#mhero') || e.target.closest('[data-hero]'))) openHero();
 });
@@ -38329,7 +38494,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'f4409f0219';
+const BUILDID = '47817d3396';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -38406,6 +38571,7 @@ act = rpAction('act', act);
 waitOrDescend = rpAction('waitOrDescend', waitOrDescend);
 useSlot = rpAction('useSlot', useSlot);
 usePack = rpAction('usePack', usePack);
+moveBelt = rpAction('moveBelt', moveBelt);
 useAbility = rpAction('useAbility', useAbility);
 confirmAim = rpAction('confirmAim', confirmAim);
 cancelAim = rpAction('cancelAim', cancelAim);
@@ -38569,6 +38735,7 @@ if (TESTMODE)
     beltAddT: beltAdd,
     useSlotT: useSlot,
     doSwapT: doSwap,
+    moveBeltT: moveBelt,
     hurtAllyT: hurtAlly,
     itemNameT: itemName,
     losT: los,

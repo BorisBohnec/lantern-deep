@@ -5,12 +5,24 @@ function useSlot(i) {
     return;
   }
   beltClean();
+  if (i > RUN.belt.length) return;
   const k = RUN.belt[i - 1];
   if (!k) {
     say('Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.');
     return;
   }
   usePack(k);
+}
+// Dragging an item to another belt slot (1 is the first after the flask); two items trade places. Takes no turn.
+function moveBelt(a, b) {
+  if (!RUN || !RUN.active || P.dead || modal) return;
+  beltClean();
+  const B = RUN.belt;
+  if (a === b || !(a >= 1 && b >= 1 && a <= B.length && b <= B.length) || !B[a - 1]) return;
+  [B[a - 1], B[b - 1]] = [B[b - 1], B[a - 1]];
+  if (aim && aim.item) aim.key = String(beltIdx(aim.item) + 2);
+  saveRun();
+  renderUI();
 }
 function usePack(k) {
   if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
