@@ -132,7 +132,7 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Leap to a foe within 5: 1.5x to 3.0x damage, more as your health falls, and stun it 1 turn.',
+    d: 'Leap to a foe within 5: 1.0x to 2.0x damage, more as your health falls, and stun it 1 turn.',
     cd: 6,
     tg: 'foe',
     r: 5

@@ -6414,7 +6414,7 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Leap to a foe within 5: 1.5x to 3.0x damage, more as your health falls, and stun it 1 turn.',
+    d: 'Leap to a foe within 5: 1.0x to 2.0x damage, more as your health falls, and stun it 1 turn.',
     cd: 6,
     tg: 'foe',
     r: 5
@@ -17923,7 +17923,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.3';
+const GAMEVER = '11.4';
 function freshMeta() {
   return {
     v: 2,
@@ -28750,7 +28750,7 @@ function cast(id, t) {
   if (id === 'leap') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const lm = 1.5 + 1.5 * Math.max(0, 1 - P.hp / P.mhp);
+    const lm = 1 + Math.max(0, 1 - P.hp / P.mhp);
     const ls = leapSpot(m),
       side = isMini(m) && m.ws != null && !isExposed(m) && ls && onWeak(m, ls) && !onWeak(m, P),
       land = man(m, P) === 1 && !side ? { x: P.x, y: P.y } : ls;
@@ -28776,7 +28776,7 @@ function cast(id, t) {
       for (const o of RUN.mons.slice())
         if (o !== m && !o.dead && o.st !== 'statue' && cheb(o, P) <= 1)
           damageMon(o, Math.max(1, Math.round(roll(atkP() * lm * 0.5) * dmgMul(o) * g) - o.def), false, 'ability');
-    if (lm > 2.2) addFloat(P.x, P.y, 'fury', '#ff6b4a');
+    if (lm > 1.5) addFloat(P.x, P.y, 'fury', '#ff6b4a');
     return true;
   }
   if (id === 'raise') {
@@ -30589,6 +30589,13 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '11.4',
+    t: 'Softer Landing',
+    l: [
+      '<b>Leap</b> deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of <b>Crater</b> is still half of that.'
+    ]
+  },
   {
     v: '11.3',
     t: 'Blood Price',
@@ -37889,7 +37896,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'dd12a8425d';
+const BUILDID = '5c11ed681b';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

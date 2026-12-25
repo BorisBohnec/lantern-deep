@@ -1768,7 +1768,7 @@ function cast(id, t) {
   if (id === 'leap') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const lm = 1.5 + 1.5 * Math.max(0, 1 - P.hp / P.mhp);
+    const lm = 1 + Math.max(0, 1 - P.hp / P.mhp);
     const ls = leapSpot(m),
       side = isMini(m) && m.ws != null && !isExposed(m) && ls && onWeak(m, ls) && !onWeak(m, P),
       land = man(m, P) === 1 && !side ? { x: P.x, y: P.y } : ls;
@@ -1794,7 +1794,7 @@ function cast(id, t) {
       for (const o of RUN.mons.slice())
         if (o !== m && !o.dead && o.st !== 'statue' && cheb(o, P) <= 1)
           damageMon(o, Math.max(1, Math.round(roll(atkP() * lm * 0.5) * dmgMul(o) * g) - o.def), false, 'ability');
-    if (lm > 2.2) addFloat(P.x, P.y, 'fury', '#ff6b4a');
+    if (lm > 1.5) addFloat(P.x, P.y, 'fury', '#ff6b4a');
     return true;
   }
   if (id === 'raise') {
