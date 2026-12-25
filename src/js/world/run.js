@@ -56,6 +56,12 @@ function computeFOV() {
         }
     }
   for (let i = 0; i < vis.length; i++) if (vis[i]) seen[i] = 1;
+  show.set(vis);
+  // The Cartographer's map (11.4) shows the whole floor live, but reaches no further with abilities.
+  if (hasR('mapr')) {
+    revealAll();
+    show.fill(1);
+  }
 }
 
 /* ---------- run flow ---------- */

@@ -12,7 +12,10 @@ let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
+// vis: the tiles in the hero's line of sight; every rule reads this one. show: the tiles drawn live, which is
+// the same unless the Cartographer's map lays the whole floor open. Both are set by computeFOV.
 const vis = new Uint8Array(MW * MH),
+  show = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
 // Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
@@ -44,7 +47,7 @@ function banner(title, sub, color) {
   FX.flash = { t: now(), c: color };
 }
 function slash(x, y, dx, dy, c, big) {
-  if (reduced || !vis[I(x, y)]) return;
+  if (reduced || !show[I(x, y)]) return;
   FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),

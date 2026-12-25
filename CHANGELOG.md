@@ -5,11 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
-- **Stronger perks**: **Brawler** also gives +2 defense per rank. **Opportunist** also works on poisoned, burning, cursed and marked foes. **Finisher** works on foes under half health instead of 30%. **Dreadful roar** stuns for 2 turns instead of 1.
-- **Scavenger** also gives 50% more gold from every pile. The small upgrade **Greed** is gone; a run that has it keeps it.
-- **Stronger small upgrades**: **Keen edge** gives 8% critical chance instead of 5%, **Mending** heals 12% on every new floor instead of 8%, and **Flask belt** also gives you a flask right away.
-- **Toughness** can be taken 3 times in a run instead of 8.
-- **Weaker perks**: **Ice shards** deals 0.4x your spell power per rank instead of 0.5x, **Festering curse** takes 5% of your spell power each turn instead of 15%, and **Bone lord** gives 40% more health and attack instead of 50%.
+- **Cartographer's map** now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.
 
 ## Version 11.3: Blood Price
 
