@@ -24,6 +24,8 @@ function openHelp() {
 <p>They sleep, wander or guard, and spot you within 7 tiles in line of sight. Sleepers stir when you move close or fight nearby (the z turns yellow, then orange, with a pip per level) and wake at 3; wait a turn or two and they settle, so you can sneak up and strike one asleep. Break line of sight and a hunter searches (?), then gives up. Running is fine, but back away within 3 turns of hitting one and it lunges. Elites glow and often drop relics. Stunned foes resist another stun for a while.</p>
 <h3>Relics and Guard</h3>
 <p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
+<h3>Gold and luck</h3>
+<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: buy one of its strong relics. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -73,6 +75,14 @@ function openSettings(from) {
         ['off', 'Off']
       ],
       'Footsteps'
+    )}</div><div class="setrow"><div><b>Tips</b><div class="mute small">A short note the first time you meet something new. Turning them on shows them all again.</div></div>${seg(
+      'tips',
+      META.tipsOff ? 'off' : 'on',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Tips'
     )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
       'pad',
       p,
@@ -381,6 +391,10 @@ card.addEventListener('click', e => {
   else if ('pad' in ds) setPad(ds.pad);
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
+  else if ('tips' in ds) {
+    tipsSet(ds.tips);
+    openSettings(setFrom);
+  }
   else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);

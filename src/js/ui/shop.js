@@ -130,6 +130,7 @@ function buyTraining() {
   log(`You pay ${c} gold for training.`, 'gold');
   // The choices are rolled before the save, so a reload shows the same ones.
   openPerk();
+  tutEv('shop');
   saveRun();
   renderUI();
 }
@@ -242,6 +243,7 @@ function buy(i, want) {
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
     'gold'
   );
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();
@@ -299,6 +301,7 @@ function buyRelic(id) {
   }
   tallyAdd('spend', rp);
   gainRelic(id);
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();

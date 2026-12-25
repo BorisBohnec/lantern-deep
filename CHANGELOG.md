@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.5: Show, Don't Tell
+
+- **The tutorial is up to date**. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.
+- **Tips**: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.
+
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.

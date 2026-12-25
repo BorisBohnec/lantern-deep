@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '11.5',
+    t: 'Show, Don\'t Tell',
+    l: [
+      '<b>The tutorial is up to date</b>. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.',
+      '<b>Tips</b>: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.'
+    ]
+  },
+  {
     v: '11.4',
     t: 'Softer Landing',
     l: [

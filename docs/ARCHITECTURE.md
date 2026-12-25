@@ -77,7 +77,7 @@ src/
     player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
     ui/modals.js         modal open/close, relic, Kindred and perk choices
     ui/shop.js           merchant, peddler, altars
-    ui/tutorial.js       the practice floor
+    ui/tutorial.js       the practice floor (TUT, one step per thing taught) and the first-time tips in a run (TIPS)
     ui/camp.js           Help, Settings, the Unlocks and Relics pages, camp's buttons
     ui/start.js          the start screen (camp): heroes in the dungeon, abilities with their perks
     ui/defeat.js         the defeat screen: the killer over the fallen hero, how the run went

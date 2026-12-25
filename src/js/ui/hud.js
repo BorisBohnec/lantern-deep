@@ -357,7 +357,7 @@ function renderUI() {
       bb = $('#bossbar');
     bb.hidden = !bm;
     if (bm) {
-      $('#bbN').textContent = MON[bm.t].n;
+      $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n;
       $('#bbF').style.width = clamp((100 * bm.hp) / bm.mhp, 0, 100) + '%';
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
@@ -383,6 +383,7 @@ function renderUI() {
   renderPanel();
   renderMobile();
   showHover();
+  tipCheck();
 }
 function renderMobile() {
   const C = CLASSES[P.cls];

@@ -207,46 +207,75 @@ function genFloor(f) {
   if (RUN.route === 'hell' && f === 20) {
     genPit(carve, deco);
   } else if (RUN.mode === 'tutorial') {
-    carve(2, 11, 7, 7);
-    carve(9, 14, 3, 1);
-    carve(12, 11, 7, 7);
-    carve(19, 14, 3, 1);
-    carve(22, 11, 7, 7);
-    carve(29, 14, 3, 1);
-    carve(32, 11, 7, 7);
-    carve(39, 14, 3, 1);
-    carve(42, 11, 5, 7);
-    tiles[I(45, 14)] = 2;
+    // The practice floor: east along the top row, down, and back west along the bottom row.
+    // Each room teaches the steps of TUT (ui/tutorial.js) named in its tut; walking in goes to that step.
+    const room = (x, y, w, h, n, tut) => {
+      carve(x, y, w, h);
+      RUN.rooms.push({ x, y, w, h, n, tut, seen: 0 });
+    };
+    room(2, 4, 7, 7, 'the first room. Move, zoom and get your bearings');
+    carve(9, 7, 3, 1);
+    room(12, 4, 7, 7, 'a room with a rat and a goblin. Let them come to you', 'fight');
+    carve(19, 7, 3, 1);
+    room(22, 4, 7, 7, 'a vent hall. Watch the red tiles', 'danger');
+    carve(29, 7, 3, 1);
+    room(32, 4, 7, 7, 'the training yard. Try your abilities and your belt on the dummies', 'abil');
+    carve(39, 7, 3, 1);
+    room(42, 4, 5, 7, 'a quiet corner with a chest. The way on leads south');
+    carve(44, 11, 1, 4);
+    room(35, 15, 11, 7, 'a den. Something sleeps in here', 'sneak');
+    carve(32, 18, 3, 1);
+    room(19, 14, 13, 9, "the practice guardian's hall", 'weak');
+    carve(16, 18, 3, 1);
+    room(9, 15, 7, 7, "a merchant's corner", 'shop');
+    carve(7, 18, 2, 1);
+    room(2, 15, 5, 7, 'the last room. The stairs end the tutorial', 'stats');
+    tiles[I(3, 18)] = 2;
     P.x = 4;
-    P.y = 14;
+    P.y = 7;
     for (const [x, y] of [
-      [2, 11],
-      [8, 11],
-      [2, 17],
-      [8, 17],
-      [12, 11],
-      [18, 17],
-      [32, 11],
-      [38, 17],
-      [42, 11],
-      [46, 17]
+      [2, 4],
+      [8, 4],
+      [2, 10],
+      [8, 10],
+      [12, 4],
+      [18, 10],
+      [32, 4],
+      [38, 10],
+      [42, 4],
+      [46, 10],
+      [35, 15],
+      [45, 21],
+      [19, 14],
+      [31, 14],
+      [19, 22],
+      [31, 22],
+      [9, 15],
+      [15, 21],
+      [2, 15],
+      [2, 21]
     ])
       deco(x, y, 'candle');
-    const rat = addMon('rat', 17, 14);
-    rat.st = 'guard';
-    const gob = addMon('goblin', 17, 12);
-    gob.st = 'guard';
+    addMon('rat', 17, 7).st = 'guard';
+    addMon('goblin', 17, 5).st = 'guard';
+    // Two sleepers, far enough apart that a fight with the first leaves the second one asleep.
+    addMon('goblin', 41, 20).st = 'sleep';
+    addMon('goblin', 36, 16).st = 'sleep';
+    // The practice guardian (pracAct in combat/miniboss.js): a Bone Warden that never moves or falls.
+    const pg = addMon('warden', 25, 18);
+    pg.prac = 1;
+    pg.atk = 3;
     const vents = [];
-    for (let y = 11; y < 18; y++)
+    for (let y = 4; y < 11; y++)
       for (let x = 22; x < 29; x++)
-        if ((x + y) % 2 === 0 && !(y === 14 && (x === 22 || x === 28))) {
+        if ((x + y) % 2 === 1 && !(y === 7 && (x === 22 || x === 28))) {
           vents.push(I(x, y));
           fstyle[I(x, y)] = 5;
         }
-    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 11, w: 7, h: 7, vents, ph: 0 });
+    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 4, w: 7, h: 7, vents, ph: 0 });
     for (const [x, y] of [
-      [36, 12],
-      [36, 16]
+      [36, 5],
+      [36, 9]
     ]) {
       const d = addMon('skel', x, y, 1);
       d.dummy = 1;
@@ -257,27 +286,16 @@ function genFloor(f) {
       d.awake = 1;
     }
     RUN.items.push(
-      { k: 'bomb', x: 33, y: 12, n: 1 },
-      { k: 'keg', x: 35, y: 14 },
-      { k: 'crate', x: 40, y: 14 },
-      { k: 'chest', x: 44, y: 12 },
-      { k: 'potion', x: 34, y: 16 }
+      { k: 'bomb', x: 33, y: 5, n: 1 },
+      { k: 'keg', x: 35, y: 7 },
+      { k: 'crate', x: 40, y: 7 },
+      { k: 'chest', x: 44, y: 5 },
+      { k: 'potion', x: 34, y: 9 },
+      { k: 'gold', x: 14, y: 18, v: 400 },
+      Object.assign({ k: 'merchant', x: 12, y: 16, stock: mkStock(), gamble: 0 }, mkRelics())
     );
-    for (let y = 11; y < 18; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
-    RUN.rooms.push(
-      { x: 2, y: 11, w: 7, h: 7, n: 'the first room. Move, zoom and get your bearings', seen: 0 },
-      { x: 12, y: 11, w: 7, h: 7, n: 'a room with a rat and a goblin. Let them come to you', seen: 0 },
-      { x: 22, y: 11, w: 7, h: 7, n: 'a vent hall. Watch the red tiles', seen: 0 },
-      {
-        x: 32,
-        y: 11,
-        w: 7,
-        h: 7,
-        n: 'the training yard. Try your abilities and your belt on the dummies',
-        seen: 0
-      },
-      { x: 42, y: 11, w: 5, h: 7, n: 'the last room. The stairs end the tutorial', seen: 0 }
-    );
+    for (let y = 4; y < 11; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
+    for (let y = 15; y < 22; y++) for (let x = 2; x < 7; x++) fstyle[I(x, y)] = 2;
   } else if (RUN.mode === 'arena') {
     carve(6, 3, 36, 24);
     for (const [x, y] of [

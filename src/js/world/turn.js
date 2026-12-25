@@ -274,6 +274,7 @@ function endTurn() {
     if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
       rm.seen = 1;
       log(`You enter ${rm.n}.`, 'info');
+      if (rm.tut) tutEv('room', rm.tut);
     }
   }
   if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);

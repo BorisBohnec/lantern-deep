@@ -85,6 +85,7 @@ function miniStagger(m, n) {
   log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
   // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
+  tutEv('stagger');
 }
 // Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
 function miniOpen(m, n) {
@@ -440,6 +441,24 @@ function miniAct(m, d) {
   // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
   if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
+}
+// The tutorial's practice guardian (m.prac): it stands still, never falls, and only uses its gaze, and
+// that only while the tutorial teaches it. Its guard moves to another side after each stagger.
+function pracAct(m) {
+  if (m.ws == null) miniInit(m);
+  if (m.hp < m.mhp / 2) {
+    m.hp = m.mhp;
+    addFloat(m.x, m.y - 0.6, 'mends', '#9be7c4');
+  }
+  if ((m.prB | 0) !== (m.brk | 0) && !isExposed(m)) {
+    m.prB = m.brk;
+    miniShift(m);
+  }
+  if (m.gz) return;
+  if (m.cool > 0) m.cool--;
+  if (!tutAt('gaze') || m.cool > 0 || isExposed(m) || !playerSees(m.x, m.y)) return;
+  monAnim(m, HART[artName(m)]?.anims.gaze ? 'gaze' : 'spell', BOSS_T);
+  m.cool = MINI_PAT.gaze(m) + 1;
 }
 function miniStep(m) {
   const cur = dist[I(m.x, m.y)];
