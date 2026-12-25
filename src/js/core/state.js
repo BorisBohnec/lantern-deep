@@ -302,6 +302,11 @@ const costOf = id => ABIL[id].ch || 0;
 // Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
 const toxMax = () => 2 + Math.floor((lvE() - 1) / 3);
 const toxLeft = () => (P.toxCh == null ? toxMax() : P.toxCh);
+// Coin shot: the base price grows with the floor, and each throw on the same floor (Arena: wave) adds 5%.
+const coinAt = () => `${RUN.floor}:${RUN.wave | 0}`;
+const coinN = () => (RUN.coin && RUN.coin.at === coinAt() ? RUN.coin.n : 0);
+const coinBase = () => 8 + 3 * RUN.floor;
+const coinCost = () => Math.round(coinBase() * (1 + 0.05 * coinN()));
 const toxR = () => (P.perks.miasma ? 2 : 1);
 // Fireball kills needed for 1 mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);

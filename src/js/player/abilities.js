@@ -1430,9 +1430,12 @@ function cast(id, t) {
   if (id === 'coin') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const th = Math.min(P.gold, 8 + 3 * RUN.floor);
+    const base = coinBase(),
+      cost = coinCost(),
+      th = Math.min(P.gold, cost);
     if (th < 1) return false;
     P.gold -= th;
+    RUN.coin = { at: coinAt(), n: coinN() + 1 };
     lookAt(m);
     // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
     const cf = HART[P.cls] && HART[P.cls].coinAt,
@@ -1451,11 +1454,12 @@ function cast(id, t) {
     beat(wait + (cf ? 90 : 170));
     if (cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
-    const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(th * 0.6)) * dmgMul(m) * g));
+    const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(((base * th) / cost) * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
     const mx = m.x,
       my = m.y;
     log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
+    coinHit = true;
     damageMon(m, d, false, 'ability');
     // Ricochet: on to a second foe for half the damage.
     if (P.perks.ricochet) {
@@ -1467,11 +1471,13 @@ function cast(id, t) {
         damageMon(o, Math.max(1, Math.round(d / 2)), false, 'ability');
       }
     }
-    const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
+    coinHit = false;
+    // Heavy purse: a share of the base price, never of the climb. `back` is gold no perk or relic multiplies.
+    const back = Math.floor(Math.min(th, base) * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
-      if (ex && ex.k === 'gold') ex.v += back;
-      else if (!ex && tiles[I(mx, my)] === 1) RUN.items.push({ k: 'gold', x: mx, y: my, v: back });
+      if (ex && ex.k === 'gold') ex.back = (ex.back | 0) + back;
+      else if (!ex && tiles[I(mx, my)] === 1) RUN.items.push({ k: 'gold', x: mx, y: my, v: 0, back });
       else P.gold += back;
     }
     return true;

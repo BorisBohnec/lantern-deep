@@ -4,7 +4,9 @@ const NOTES = [
     t: 'Firm Footing',
     l: [
       '<b>Brace</b> now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.',
-      '<b>Bounty hunter</b>: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk <b>Ricochet</b>.'
+      '<b>Bounty hunter</b>: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk <b>Ricochet</b>.',
+      '<b>Coin shot</b> costs you now: it recharges in 4 turns instead of 3, and each throw on the same floor costs 5% more. The ability shows the price. The damage does not climb with it.',
+      'At most half the base price of a Coin shot comes back, with 2 ranks of <b>Heavy purse</b>. Scavenger and gold relics no longer raise that gold, and Coin shot kills pay no bounty gold.'
     ]
   },
   {
