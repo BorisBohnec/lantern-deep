@@ -11,6 +11,7 @@ function endTurn() {
   if (fxCur > now()) beat(FXC.reply);
   // A slime comes apart before anyone answers.
   if (fxSplit > fxT()) beat(fxSplit - fxT());
+  goTurn();
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {

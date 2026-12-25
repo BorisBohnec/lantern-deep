@@ -371,6 +371,8 @@ function artFrame0(e, t) {
     if (s && !s.drag && s.on) return A.anims.charge[((t / 60) | 0) % 4];
     if (e.chg || (s && !s.drag)) return A.anims.paw[((t / 150) | 0) % 4];
   }
+  // The Forge Tyrant runs while he charges (goTurn, combat/miniboss.js).
+  if (e._slide && e._slide.run && e._slide.on) return A.walk[((t / 70) | 0) % A.walk.length];
   const a = artOn(e, t),
     f = a && A.anims[a.id];
   if (e === P && P._push && !(f && t >= a.t)) return pushFrame(A, t);

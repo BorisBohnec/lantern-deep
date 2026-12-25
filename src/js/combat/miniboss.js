@@ -70,6 +70,7 @@ function miniStagger(m, n) {
   m.stag = 0;
   m.brk = (m.brk | 0) + 1;
   stunLook(m);
+  goOff(m);
   m.stun = Math.max(m.stun || 0, t);
   m.stunN = 1;
   // Set during your turn, so one more: the countdown ticks before your next move.
@@ -160,6 +161,16 @@ const DIAG = [
   [-1, 1],
   [-1, -1]
 ];
+// Can you walk off these tiles in n moves?
+function wayOff(pts, n) {
+  const on = q => pts.some(p => p.x === q.x && p.y === q.y);
+  let at = [{ x: P.x, y: P.y }];
+  for (let k = 0; ; k++) {
+    if (at.some(q => !on(q))) return true;
+    if (k === n) return false;
+    at = at.flatMap(q => DIRS.map(([dx, dy]) => ({ x: q.x + dx, y: q.y + dy })).filter(q => canStep(q.x, q.y)));
+  }
+}
 // Each pattern marks its tiles and returns how many turns the boss rests before the next one.
 const MINI_PAT = {
   // Bone spears: four lines straight out of the Warden. One step sideways clears them.
@@ -272,10 +283,49 @@ const MINI_PAT = {
         pts.push({ x, y });
       }
     }
+    // Boxed in beside him, two steps are not enough: he leaps instead (11.7).
+    if (!wayOff(pts, 2)) return MINI_PAT.drop(m);
     mwarn(m, pts, 1, 2.2, { snd: 'slam' });
     snd('b_raise', m.x, m.y);
     log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad');
     return 4;
+  },
+  // Charge (11.7): a lane three tiles wide toward you, and two moves later he runs down it, two tiles
+  // past you (goTurn). Two steps sideways clear it; then his back glows and he stands winded. Against a wall it is
+  // a quake.
+  charge(m) {
+    const [dx, dy] =
+        Math.abs(P.x - m.x) >= Math.abs(P.y - m.y)
+          ? [Math.sign(P.x - m.x) || 1, 0]
+          : [0, Math.sign(P.y - m.y)],
+      path = lineP(m, dx, dy, Math.max(4, Math.abs(dx ? P.x - m.x : P.y - m.y) + 2)).filter(q => inAr(m, q.x, q.y));
+    if (path.length < 2) return MINI_PAT.quake(m);
+    const pts = path.slice();
+    for (const w of [-1, 1])
+      for (let k = 0; k <= path.length; k++) {
+        const x = m.x + dy * w + dx * k,
+          y = m.y + dx * w + dy * k;
+        if (!inb(x, y) || solid(I(x, y))) break;
+        pts.push({ x, y });
+      }
+    if (!wayOff(pts, 2)) return MINI_PAT.drop(m);
+    mwarn(m, pts, 1, 2, { snd: 'slam', go: 1 });
+    m.go = { k: 'charge', dx, dy, n: path.length, t: RUN.turn + 1 };
+    snd('b_tyrant', m.x, m.y);
+    log('The Forge Tyrant lowers his head to charge. Get out of the lane, then strike his back!', 'bad');
+    // Long enough to walk round behind him and strike twice.
+    return 7;
+  },
+  // Leap (11.7): he comes down where you stand two moves later, and a turn after that a shockwave runs
+  // through the ring around it. Get two tiles away, then one more, or back in beside him.
+  drop(m) {
+    const c = { x: P.x, y: P.y };
+    mwarn(m, [c, ...ringP(c, 1)], 1, 2.2, { snd: 'slam', go: 1 });
+    mwarn(m, ringP(c, 2), 2, 1.6, { fire: 1, snd: 'hellfire', go: 1 });
+    m.go = { k: 'drop', x: c.x, y: c.y, t: RUN.turn + 1 };
+    snd('b_raise', m.x, m.y);
+    log('The Forge Tyrant crouches to leap at you. A ring of fire will follow where he lands!', 'bad');
+    return 5;
   },
   // Forge star: the ring around the Tyrant and eight lines out of it. Two steps reach a gap.
   star(m) {
@@ -367,7 +417,8 @@ const MINI_CYCLE = {
   king2: ['crown', 'shade', 'sweep', 'hands', 'decree'],
   warden: ['spears', 'gaze', 'rows', 'cage'],
   spore: ['pulse', 'lances', 'blooms'],
-  tyrant: ['rain', 'quake', 'star']
+  tyrant: ['drop', 'charge', 'rain'],
+  tyrant2: ['star', 'charge', 'drop', 'quake', 'rain']
 };
 // The move a miniboss plays for each pattern; any other is its spell.
 const PAT_ANIM = {
@@ -375,10 +426,69 @@ const PAT_ANIM = {
   lances: 'lances',
   quake: 'quake',
   star: 'quake',
+  drop: 'quake',
   sweep: 'dark',
   hands: 'dark',
   shade: 'dark'
 };
+// The Tyrant's charge and leap (11.7). m.go = { k, t, ... }: t is the last turn before he moves, like a
+// marked tile's t. His marks carry go: 1. Runs before the marks land, so he arrives with the blow.
+function goTurn() {
+  for (const m of RUN.mons) {
+    const g = m.go;
+    if (!g || m.dead || g.t >= RUN.turn) continue;
+    m.go = null;
+    const x0 = m.x,
+      y0 = m.y;
+    if (g.k === 'charge') {
+      const path = [];
+      for (let k = 0; k < g.n && canStep(m.x + g.dx, m.y + g.dy); k++) {
+        path.push({ x: m.x, y: m.y });
+        m.x += g.dx;
+        m.y += g.dy;
+      }
+      faceDir(m, g.dx, g.dy);
+      const dur = Math.min(420, 90 + 35 * path.length);
+      if (path.length) {
+        slideTo(m, x0, y0, fxT(), dur);
+        m._slide.run = 1;
+      }
+      beat(dur);
+      m.ws = SIDES.findIndex(([x, y]) => x === -g.dx && y === -g.dy);
+      if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'winded', '#fff1a8');
+      // Time to strike his back: he neither walks nor swings.
+      m.still = RUN.turn + 3;
+      // Every step hurts a foe the Rogue poisoned (moveMon), these too.
+      if (path.length && P.cls === 'rogue' && m.poison > 0) damageMon(m, poisonStep() * path.length, false, 'poison');
+      if (m.dead) continue;
+      // White-hot: the tiles he ran over burn after your next move.
+      if (m.enraged) mwarn(m, path, 0, 1.2, { fire: 1, snd: 'hellfire' });
+    } else {
+      const q = [g, ...ringP(g, 1).sort((a, b) => man(a, m) - man(b, m))].find(
+        q => (q.x === m.x && q.y === m.y) || (inAr(m, q.x, q.y) && canStep(q.x, q.y))
+      );
+      monAnim(m, 'quake', [60, 300, 480, 640]);
+      if (q) {
+        m.x = q.x;
+        m.y = q.y;
+      }
+      m._jump = { t: fxT(), dur: 300, x0, y0, h: 1.6 };
+      m._slide = null;
+      m._dx = m.x;
+      m._dy = m.y;
+      beat(300);
+      if (seen[I(g.x, g.y)]) ring(g.x, g.y, '#ff8a3d', 1.8, { gnd: 1, dur: 420 });
+    }
+    shake(10);
+  }
+}
+// A stun or his death stops the move, and its marks go out.
+function goOff(m) {
+  if (!m.go) return;
+  m.go = null;
+  RUN.warn = RUN.warn.filter(w => !w.go);
+  if (m.hp > 0) log(`${cap(nm(m))} never gets to move: his marks go out.`, 'good');
+}
 function miniAct(m, d) {
   if (m.ws == null) miniInit(m);
   const B = MON[m.t];
@@ -415,25 +525,38 @@ function miniAct(m, d) {
       return;
     }
   }
+  // The Tyrant burns hotter at half health: he keeps pace with you, rests less and mixes in the star and quake.
+  if (m.t === 'tyrant' && !m.enraged && !m.go && m.hp < m.mhp / 2) {
+    m.enraged = 1;
+    m.pc = 0;
+    m.cool = 1;
+    bossSnd(m, { now: 1, force: 1 });
+    shake(10);
+    addBurst(m.x, m.y, '#ff8a3d', 30);
+    log('The Forge Tyrant glows white-hot. He quickens, and his charge leaves fire behind.', 'bad');
+    return;
+  }
   // His own law binds him: he kneels with you, and starts no attack until it has ended.
   if (m.knelt === RUN.turn) return;
   const law = m.law && RUN.turn >= m.law.at ? m.law.id : null;
   if (m.cool > 0) m.cool--;
-  // He holds still while his eyes gather.
-  if (m.gz) return;
+  // He holds still while his eyes gather, or before a charge or leap.
+  if (m.gz || m.go) return;
   if (m.cool <= 0 && d <= 9 && !m.law) {
-    const cyc = MINI_CYCLE[m.t === 'king' && m.enraged ? 'king2' : m.t] || ['spears'];
+    const cyc = MINI_CYCLE[m.enraged && MINI_CYCLE[m.t + 2] ? m.t + 2 : m.t] || ['spears'];
     let k = cyc[(m.pc | 0) % cyc.length];
-    // The Tyrant answers a far-off foe with the quake, which reaches furthest.
-    if (m.t === 'tyrant' && d > 4) k = 'quake';
+    // The Tyrant answers a far-off foe by coming to it.
+    if (m.t === 'tyrant' && d > 4 && k !== 'drop') k = 'charge';
     faceDir(m, P.x - m.x, P.y - m.y);
     monAnim(m, PAT_ANIM[k] || (HART[artName(m)]?.anims[k] ? k : 'spell'), BOSS_T);
     m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
     m.pc = (m.pc | 0) + 1;
-    if (m.pc % 2 === 0) miniShift(m);
+    // The Tyrant's leap leaves his guard where it is, and his charge turns it himself.
+    if (m.t === 'tyrant' ? !m.go : m.pc % 2 === 0) miniShift(m);
     if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
+  if (m.still >= RUN.turn) return;
   if (d === 1) return hitP(m);
   // Face me: he stands his ground.
   if (B.rooted || law === 'face') return;
