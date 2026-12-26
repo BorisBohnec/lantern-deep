@@ -7,6 +7,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
 - **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
 - The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+- Every perk, small upgrade and relic on offer shows a **small count in its corner**, such as 1/3: how many you have, out of how many you can get.
 
 ## Version 12.1: Pot Luck
 
