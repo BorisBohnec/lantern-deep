@@ -405,7 +405,7 @@ const SUBS = {
       n: 'Soulbond',
       tag: 'One bond',
       d: 'One bond: a single companion that gets back up when it falls.',
-      x: '20% weaker. Down for 15 turns (5 more each time on the same floor), then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
+      x: '20% weaker, and only 1 tame per floor. Down for 15 turns, then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -490,7 +490,7 @@ const SUBAB = {
   },
   soul: {
     tame: {
-      d: 'One companion at 0.8x strength that gets back up 15 turns after it falls.',
+      d: 'One companion at 0.8x strength that gets back up 15 turns after it falls. 1 tame per floor.',
       x: 'It returns at 40% health. Tame it twice to release it forever.'
     }
   }
@@ -1001,10 +1001,10 @@ const PERKS = [
     ab: 'tame',
     n: 'Beast whisperer',
     d: 'Tame works on sleeping beasts at any health, with 4 tames per floor.',
-    x: 'Walk up to one before it wakes.',
+    x: 'Walk up to one before it wakes. Soulbond stays at 1 tame per floor.',
     max: 1,
     ap: p => {
-      p.tameCh = (p.tameCh | 0) + 1;
+      if (p.sub !== 'soul') p.tameCh = (p.tameCh | 0) + 1;
     }
   },
   {

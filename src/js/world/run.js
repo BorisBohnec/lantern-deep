@@ -245,7 +245,20 @@ function loadRun(r) {
   RUN.special = RUN.special || [];
   RUN.petDown = RUN.petDown || [];
   RUN.petCorpses = RUN.petCorpses || [];
-  if (RUN.P && RUN.P.cls === 'tamer' && RUN.P.tameCh == null) RUN.P.tameCh = 3;
+  if (RUN.P && RUN.P.cls === 'tamer') {
+    if (RUN.P.tameCh == null) RUN.P.tameCh = 3;
+    if (RUN.P.sub === 'soul') RUN.P.tameCh = Math.min(1, RUN.P.tameCh);
+    // Kindred's Bloodsucker is gone (11.8): a companion that had it picks another power.
+    for (const a of (RUN.allies || []).concat(RUN.petDown.map(q => q.a))) {
+      if (!a || !a.pet) continue;
+      a.tr = (a.tr || []).filter(t => t !== 'leech');
+      if (a.kin === 'leech') {
+        delete a.kin;
+        RUN.kinPend = 1;
+      }
+    }
+    RUN.kinOpts = null;
+  }
   RUN.mode = RUN.mode || 'normal';
   RUN.allies = RUN.allies || [];
   // Fallen thralls left corpses until 11.1.
@@ -308,7 +321,6 @@ function enterFloor(f) {
   P.toxCh = toxMax();
   RUN.rally = null;
   RUN.mud = -1;
-  RUN.sbDowns = 0;
   RUN.clouds = [];
   RUN.wkC = {};
   RUN.undyUsed = 0;

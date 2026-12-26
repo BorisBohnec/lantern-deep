@@ -40,7 +40,7 @@ function biteHit(a, tgt, mult) {
       addFloat(tgt.x, tgt.y, '-1 armour', '#a8e070');
     }
   }
-  if (bk === 'bat' || MB.drain || has('leech')) {
+  if (bk === 'bat' || MB.drain) {
     const h = Math.min(a.mhp - a.hp, Math.floor(d / (MB.drain ? 2 : 4)));
     if (h > 0) {
       a.hp += h;
@@ -351,8 +351,7 @@ function allyDies(a) {
       }
     }
     if (a.pet && P.sub === 'soul') {
-      const dn = (TUNE('soulT') || 15) + 5 * (RUN.sbDowns | 0);
-      RUN.sbDowns = (RUN.sbDowns | 0) + 1;
+      const dn = TUNE('soulT') || 15;
       RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== a.kind);
       RUN.petDown.push({ kind: a.kind, t: RUN.turn + dn, a });
       addBurst(a.x, a.y, '#ff8f8f', 12);
