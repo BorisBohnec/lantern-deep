@@ -6480,8 +6480,8 @@ const ABIL = {
   // Its rules are in player/spear.js.
   spear: {
     n: 'Spear throw',
-    d: 'Throw your spear 5 tiles in a line: 1.5x damage to every foe on the way, 3.0x on the last tile. Until you have it back, your hits deal a third less damage.',
-    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). Walls, objects and lava stop it early, and then no tile deals 3.0x. It comes along to the next floor.',
+    d: 'Throw your spear 5 tiles in a line: 3.0x damage on the last tile, but only 0.5x to foes on the way. Until you have it back, your hits deal a third less damage.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
     cd: 5,
     tg: 'line',
     r: 5
@@ -22676,7 +22676,7 @@ function satanAct(m, d) {
       !(x === m.x && y === m.y) &&
       !RUN.warn.some(w => w.x === x && w.y === y)
     )
-      RUN.warn.push({ x, y, t, d: dd, src, poison: 0, fire: fire ? 1 : 0, by: warnBy(m) });
+      RUN.warn.push({ x, y, t, d: dd, src, poison: 0, fire: fire ? 1 : 0 });
   };
   const free = (x, y) =>
     inb(x, y) && !solid(I(x, y)) && tiles[I(x, y)] !== 3 && !monAt(x, y) && !blockAt(x, y);
@@ -23193,89 +23193,12 @@ function petsAssist(m) {
     allyTgt.set(a, m);
   }
 }
-// ---------- companions and marked tiles (12.0) ----------
-// Attacks on the floor hurt companions, all but your own bomb (a fireball of yours always did). They step out of
-// the marks, unless a foe other than the attacker is near: then they fight on. w.by is the attacker's wid.
-const PET_NEAR = 3;
-const warnBy = m => (m.wid = m.wid || (RUN.widN = (RUN.widN | 0) + 1));
-const petMark = w => !w.fb && w.src !== 'your own bomb';
-function petWary(a) {
-  if (!a.pet || !RUN.warn.some(petMark)) return false;
-  const by = new Set(RUN.warn.map(w => w.by).filter(Boolean));
-  return !RUN.mons.some(
-    m =>
-      !m.dead &&
-      m.awake &&
-      !m.subdued &&
-      m.st !== 'statue' &&
-      !by.has(m.wid) &&
-      man(m, a) <= (TUNE('petNear') ?? PET_NEAR)
-  );
-}
-// The tiles a wary companion does not step onto; null while it does not care. Read by allyPass.
-let petShun = null;
-const petMarks = () => new Set(RUN.warn.filter(petMark).map(w => I(w.x, w.y)));
-// One step out of the marks. It leaves at once, but with a foe to bite (busy) only when no turn is left to spare.
-// A mark lands after T - RUN.turn + 2 more steps, counting this one; true if it moved.
-function petDodge(a, busy) {
-  const at = i => RUN.warn.filter(w => petMark(w) && I(w.x, w.y) === i),
-    here = at(I(a.x, a.y));
-  if (!here.length) return false;
-  const T = Math.min(...here.map(w => w.t)),
-    left = T - RUN.turn + 2,
-    marks = petMarks(),
-    ft = allyTgt.get(a),
-    to = ft && !ft.dead ? ft : P,
-    from = new Set([I(a.x, a.y)]);
-  let ring0 = [{ x: a.x, y: a.y, s: null }];
-  for (let k = 1; k <= left; k++) {
-    const next = [];
-    let best = null;
-    for (const c of ring0)
-      for (const [dx, dy] of DIRS) {
-        const x = c.x + dx,
-          y = c.y + dy,
-          i = I(x, y);
-        if ((x === P.x && y === P.y) || !allyPass(a, x, y) || from.has(i)) continue;
-        from.add(i);
-        // Something else lands there just as it would arrive.
-        if (at(i).some(w => w.t === RUN.turn + k - 2)) continue;
-        const q = { x, y, s: c.s || [dx, dy] };
-        next.push(q);
-        if (!marks.has(i) && (!best || man(q, to) < man(best, to))) best = q;
-      }
-    if (best) {
-      if (busy && k < left) return false;
-      a.x += best.s[0];
-      a.y += best.s[1];
-      if (best.s[0]) a.face = best.s[0] < 0 ? -1 : 1;
-      return true;
-    }
-    ring0 = next;
-  }
-  return false;
-}
-// Before the marks land: whoever stands on one that goes off now jumps aside, and pays with its next action.
-function petsDodge() {
-  for (const a of pets()) {
-    if ((a.en || 0) + (a.sp || 100) < 100 || !petWary(a)) continue;
-    if (petDodge(a, true)) a.en = (a.en || 0) - 100;
-  }
-}
-// The marks have landed: a companion takes one hit, like you, and half its defense counts, like yours.
-function petsFloorHit(due) {
-  for (const a of pets()) {
-    const w = due.find(q => petMark(q) && q.x === a.x && q.y === a.y);
-    if (w && w.d > 0) hurtAlly(a, w.d - Math.floor(a.def / 2) - (a.kind === 'boar' ? 2 : 0));
-  }
-}
 const goBuf = new Int16Array(MW * MH);
 function allyPass(a, x, y) {
   if (!inb(x, y)) return false;
   const i = I(x, y);
   if (solid(i) || (tiles[i] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') || blockAt(x, y) || monAt(x, y))
     return false;
-  if (petShun && petShun.has(i)) return false;
   if (x === P.x && y === P.y) {
     const sh = sharerAtP();
     return !sh || sh === a;
@@ -23473,18 +23396,7 @@ function allyTurn() {
     while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
       a.en -= 100;
       n++;
-      if (petWary(a)) {
-        if (
-          petDodge(
-            a,
-            RUN.mons.some(m => !m.dead && !m.subdued && m.awake && man(m, a) === 1)
-          )
-        )
-          continue;
-        petShun = petMarks();
-      }
       allyAct(a);
-      petShun = null;
     }
   }
   RUN.allies = (RUN.allies || []).filter(a => !a.dead);
@@ -23558,10 +23470,7 @@ function allyDies(a) {
         // A Soulbond companion comes back as itself, with all it has learned.
         a: P.sub === 'soul' ? a : null
       });
-      log(
-        `Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`,
-        'bad'
-      );
+      log(`Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`, 'bad');
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }
@@ -24676,7 +24585,6 @@ function lobAt(m) {
         src,
         poison: pois,
         burst: dmg,
-        by: warnBy(m),
         snd: B.lob === 'pair' ? 'explosion' : B.lob === 'line' ? 'slam' : 'sporeBurst'
       });
   const mid = pts[Math.floor(pts.length / 2)];
@@ -25048,8 +24956,7 @@ function fireFan(m) {
         poison: 0,
         burst: dmg,
         fire: 1,
-        soft: 1,
-        by: warnBy(m)
+        soft: 1
       });
     }
   }
@@ -25071,7 +24978,7 @@ function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
     for (let x = cx0 - r; x <= cx0 + r; x++) {
       if (!inb(x, y) || solid(I(x, y))) continue;
       if (skip && x === skip.x && y === skip.y) continue;
-      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0, by: skip ? warnBy(skip) : 0 });
+      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0 });
       n++;
     }
   return n;
@@ -25423,8 +25330,7 @@ function bossAct(m, d, seenM) {
             d: Math.round(m.atk * 1.4),
             src: 'the Minotaur',
             poison: 0,
-            burst: 0,
-            by: warnBy(m)
+            burst: 0
           });
         faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);
@@ -25712,7 +25618,7 @@ function mwarn(m, pts, delay, k, o) {
     if (!inb(q.x, q.y) || solid(I(q.x, q.y)) || (q.x === m.x && q.y === m.y) || !inAr(m, q.x, q.y)) continue;
     if (RUN.warn.some(w => w.x === q.x && w.y === q.y && w.t === t)) continue;
     RUN.warn.push(
-      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1, by: warnBy(m) }, o || {})
+      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1 }, o || {})
     );
   }
 }
@@ -26511,7 +26417,6 @@ function endTurn() {
   goTurn();
   spearTurn();
   if (RUN.warn.length) {
-    petsDodge();
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
       RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
@@ -26548,7 +26453,6 @@ function endTurn() {
         log('You slip clear of the blast.', 'info', SEEN);
         tutEv('warnok');
       }
-      petsFloorHit(due);
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
       // The bomb or keg is seen until then.
@@ -27475,6 +27379,10 @@ function checkPlates() {
   }
 }
 function pushObj(o, dx, dy) {
+  if (o.spear) {
+    pullSpear(o, dx, dy);
+    return;
+  }
   tutEv('push');
   const bx = o.x + dx,
     by = o.y + dy,
@@ -29810,34 +29718,58 @@ function cast(id, t) {
 // ==== js/player/spear.js ====
 /* ---------- the Beast tamer's spear (11.8) ----------
    Spear throw flies in one of the four directions, through every foe on the way, and stays where it comes down. RUN.spear
-   is where that is: { x, y, dx, dy }, with held: 1 while a companion carries it. Without RUN.spear it is in your hand.
+   is where that is: { x, y, dx, dy }, with held: 1 while a companion carries it, and box: 1 while it sticks in the crate
+   or keg that has spear: 1 (12.0); then it goes where that goes. Without RUN.spear it is in your hand.
    Until you have it back your hits are weaker (bareMul). You pick it up by walking over it, or your companion stops
    fighting and brings it (a.fetch: 1 on its way there, 2 on its way back). It comes along to the next floor. */
 const SPEAR = {
   len: 5,
-  mul: () => TUNE('spMul') ?? 1.5,
+  mul: () => TUNE('spMul') ?? 0.5,
   // A foe on the very last tile.
   end: () => TUNE('spEnd') ?? 3,
   // Your hits without it.
   bare: () => TUNE('spBare') ?? 2 / 3,
   // When it leaves the hand, and how long it flies per tile (ms).
   rel: 150,
-  fly: 28
+  fly: 28,
+  // Skipping off lava to the bank.
+  hop: 150
 };
 const spearOut = () => !!(RUN && RUN.spear);
 const bareMul = () => (spearOut() ? SPEAR.bare() : 1);
 const fetcher = () => pets().find(a => a.fetch) || null;
-// The tiles it flies over from where you stand. Walls, objects and lava stop it, so it always lands where you can go.
+// The tiles it flies over from where you stand, lava and water too. Walls and most objects stop it. A crate or a keg is
+// the end of the way as well, but it flies into that.
+const spearBox = (x, y) => {
+  const o = itemAt(x, y);
+  return o && (o.k === 'crate' || o.k === 'keg') ? o : null;
+};
 function spearPath(dx, dy) {
   const out = [];
   for (let k = 1; k <= SPEAR.len; k++) {
     const x = P.x + dx * k,
       y = P.y + dy * k,
-      i = I(x, y);
-    if (!inb(x, y) || solid(i) || tiles[i] === 3 || blockAt(x, y) || dist[i] < 0) break;
+      box = inb(x, y) && spearBox(x, y);
+    if (!inb(x, y) || solid(I(x, y)) || (blockAt(x, y) && !box)) break;
     out.push({ x, y });
+    if (box) break;
   }
   return out;
+}
+// Where it comes to lie if it flew to (x, y): there, or on the nearest tile that you can walk to.
+function spearLand(x, y) {
+  const D = bfs(P.x, P.y, 0, true);
+  let best = null,
+    bd = 99;
+  for (let j = Math.max(0, y - 6); j <= Math.min(MH - 1, y + 6); j++)
+    for (let i = Math.max(0, x - 6); i <= Math.min(MW - 1, x + 6); i++) {
+      const d = man({ x: i, y: j }, { x, y });
+      if (d < bd && D[I(i, j)] > 0) {
+        bd = d;
+        best = { x: i, y: j };
+      }
+    }
+  return best || { x: P.x, y: P.y };
 }
 const spearDir = i => {
   const x = i % MW,
@@ -29885,7 +29817,11 @@ function throwSpear(t, g) {
     pic: 'spear'
   });
   snd('shoot', P.x, P.y, { pitch: 0.7 });
-  RUN.spear = { x: end.x, y: end.y, dx, dy, _t: t0, _at: t0 + path.length * SPEAR.fly };
+  const box = spearBox(end.x, end.y),
+    at = box ? end : spearLand(end.x, end.y),
+    hop = man(at, end) ? SPEAR.hop : 0;
+  RUN.spear = { x: at.x, y: at.y, dx, dy, _t: t0, _at: t0 + path.length * SPEAR.fly + hop };
+  if (box) RUN.spear.box = box.spear = 1;
   path.forEach((q, k) => {
     const m = monAt(q.x, q.y);
     if (!hit.includes(m)) return;
@@ -29903,14 +29839,44 @@ function throwSpear(t, g) {
     });
   });
   beat(path.length * SPEAR.fly);
-  addBurst(end.x, end.y, '#b8a894', 5);
+  if (box) spearInto(box, spearEnd(path.length - 1));
+  else addBurst(end.x, end.y, tiles[I(end.x, end.y)] === 3 ? '#ff8a3d' : '#b8a894', 5);
+  if (hop) {
+    // It would lie in the lava: it skips on to the nearest bank.
+    FX.proj.push({ x0: end.x, y0: end.y, x1: at.x, y1: at.y, t: fxT(), dur: hop, pic: 'spear' });
+    beat(hop);
+  }
   log(
     hit.length
       ? `Your spear goes through ${hit.length > 1 ? hit.length + ' foes' : nm(hit[0])}. Until you have it back, your hits are weaker.`
-      : 'Your spear flies past everyone and sticks in the floor.',
-    hit.length ? 'good' : 'info'
+      : `Your spear hits nobody and sticks in the ${box ? box.k : 'floor'}.`,
+    hit.length ? 'good' : 'info',
+    SEEN
   );
   return true;
+}
+// It hits a crate or a keg: a crate cracks, and breaks at the second hit or on the last tile; a keg catches fire.
+function spearInto(o, last) {
+  snd('hit', o.x, o.y, { pitch: 0.75, vol: 0.8 });
+  addBurst(o.x, o.y, '#b07a4a', 6);
+  if (o.k === 'keg') {
+    lightKeg(o);
+    return;
+  }
+  o.cr = (o.cr || 0) + (last ? 2 : 1);
+  if (o.cr < 2) {
+    addFloat(o.x, o.y, 'crack', '#c9a27a');
+    return;
+  }
+  goneFx(o);
+  smashObj(o);
+  checkPlates();
+}
+// You pull it out of the crate or keg o instead of pushing that.
+function pullSpear(o, dx, dy) {
+  bump(P, dx, dy);
+  spearBack(null, o);
+  endTurn();
 }
 // The ability while the spear is out: sends the nearest companion for it, or calls it back. Takes no turn.
 function orderSpear() {
@@ -29943,7 +29909,12 @@ function orderSpear() {
   saveRun();
   renderUI();
 }
-function spearBack(a) {
+function spearFree() {
+  for (const o of RUN.items) delete o.spear;
+  if (RUN.spear) delete RUN.spear.box;
+}
+function spearBack(a, o) {
+  spearFree();
   RUN.spear = null;
   for (const q of RUN.allies || []) q.fetch = 0;
   addFloat(P.x, P.y, 'spear', '#ffd166');
@@ -29952,7 +29923,7 @@ function spearBack(a) {
     const k = pAbs().indexOf('spear');
     if (k >= 0) P.cds[k] = 0;
   }
-  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good', SEEN);
+  log(a ? `Your ${petN(a)} brings your spear back.` : `You pull your spear out of the ${o ? o.k : 'floor'}.`, 'good', SEEN);
 }
 // One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
 function fetchGo(a, to) {
@@ -30001,6 +29972,7 @@ function fetchAct(a) {
         spearBack(a);
         return true;
       }
+      spearFree();
       a.fetch = 2;
       s.held = 1;
       s.x = a.x;
@@ -30023,14 +29995,16 @@ function spearTurn() {
     log('Your spear drops to the floor.', 'bad', SEEN);
   }
   if (s.held) return;
-  if (solid(I(s.x, s.y)) || tiles[I(s.x, s.y)] === 3 || blockAt(s.x, s.y)) {
-    const D = bfs(P.x, P.y, 60, true);
-    let best = null;
-    for (let y = s.y - 3; y <= s.y + 3; y++)
-      for (let x = s.x - 3; x <= s.x + 3; x++)
-        if (inb(x, y) && D[I(x, y)] >= 0 && (!best || man({ x, y }, s) < man(best, s))) best = { x, y };
-    Object.assign(s, best || { x: P.x, y: P.y });
+  if (s.box) {
+    const o = RUN.items.find(q => q.spear);
+    if (o) {
+      s.x = o.x;
+      s.y = o.y;
+      return;
+    }
+    delete s.box;
   }
+  if (solid(I(s.x, s.y)) || tiles[I(s.x, s.y)] === 3 || blockAt(s.x, s.y)) Object.assign(s, spearLand(s.x, s.y));
   if (s.x === P.x && s.y === P.y) spearBack();
 }
 // A new floor: it comes along.
@@ -30062,6 +30036,11 @@ function spearPic(x) {
 function drawSpear(t, ox, oy) {
   const s = RUN.spear;
   if (!s || t < s._at || !seen[I(s.x, s.y)]) return;
+  if (s.box) {
+    const o = RUN.items.find(q => q.spear);
+    if (o) boxSpear(o._dx === undefined ? o.x : o._dx, o._dx === undefined ? o.y : o._dy, t, ox, oy);
+    return;
+  }
   const a = s.held && pets().find(q => q.fetch === 2);
   if (a) return;
   const px = ox + (s.x + 0.5) * TS,
@@ -30088,6 +30067,21 @@ function drawSpear(t, ox, oy) {
   cx.translate(px, py);
   cx.rotate(Math.PI / 2 + lean + wob);
   spearPic(TS * 0.12);
+  cx.restore();
+}
+// Sticking out of the crate or keg at (x, y), toward where it came from.
+function boxSpear(x, y, t, ox, oy) {
+  const s = RUN.spear,
+    q = (t - s._at) / 260;
+  cx.save();
+  cx.globalAlpha = show[I(s.x, s.y)] ? 1 : 0.55;
+  cx.translate(ox + (x + 0.5 - s.dx * 0.18) * TS, oy + (y + 0.42 - s.dy * 0.12) * TS);
+  cx.rotate(Math.atan2(s.dy, s.dx) + (q < 1 && !reduced ? Math.sin(q * 22) * 0.12 * (1 - q) : 0));
+  // Its point is inside.
+  cx.beginPath();
+  cx.rect(-TS * 2, -TS, TS * 2, TS * 2);
+  cx.clip();
+  spearPic(TS * 0.16);
   cx.restore();
 }
 // Across the companion a, drawn at (px, py): its tile's corner.
@@ -31789,8 +31783,9 @@ const NOTES = [
     t: 'No Free Bites',
     l: [
       '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.',
-      "<b>Attacks on the floor hurt companions now</b>: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.",
-      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.'
+      '<b>Spear throw</b>: the last tile still deals 3.0x damage, but foes on the way take only 0.5x (was 1.5x). Aim well, or you gave your spear away for little.',
+      'The spear <b>flies over lava and water</b>. If it would come down in lava, it skips on to the nearest bank.',
+      'It <b>sticks in crates and powder kegs</b>. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.'
     ]
   },
   {
@@ -39709,7 +39704,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '4fe79a57c0';
+const BUILDID = '588423a1a6';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
