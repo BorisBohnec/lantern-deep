@@ -700,14 +700,13 @@ function killMon(m) {
       }
     }
   }
-  if (m.fbK >= RUN.turn && P.cls === 'pyro' && !m.sum) {
-    P.fbk = (P.fbk | 0) + 1;
-    if (P.fbk >= fbPer()) {
-      P.fbk = 0;
-      if (P.charges < maxCh()) {
-        P.charges++;
-        addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
-      }
+  // Fireball: enough kills with one cast give 1 mana back, once per cast (12.4).
+  if (m.fbK >= RUN.turn && m.fbId && P.cls === 'pyro' && !m.sum) {
+    RUN.fbMana = RUN.fbMana || {};
+    RUN.fbMana[m.fbId] = (RUN.fbMana[m.fbId] | 0) + 1;
+    if (RUN.fbMana[m.fbId] === fbPer() && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
     }
   }
   if (wkOn(m) && m.wkCid && RUN.wkC && RUN.wkC[m.wkCid] != null && RUN.wkC[m.wkCid] < 2) {
