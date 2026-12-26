@@ -917,16 +917,35 @@ body.aiming #coach {
   image-rendering: pixelated;
 }
 @media (max-width: 600px) {
-  .choice {
-    position: relative;
-  }
   .choice .pi {
     position: absolute;
-    right: 14px;
+    right: 50px;
     top: 12px;
     width: 44px;
     height: 44px;
   }
+}
+/* how many you have / can get, in the corner */
+.cnt {
+  font-size: 14px;
+  color: var(--mute);
+}
+.choice,
+.cr {
+  position: relative;
+}
+.choice .cnt,
+.cr .cnt {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+.cr .cnt {
+  top: 5px;
+  right: 8px;
+}
+.choice .cnt + .k {
+  padding-right: 32px;
 }
 .choice .k {
   font-size: 14px;
