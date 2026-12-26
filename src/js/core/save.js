@@ -67,7 +67,7 @@ function fixMeta(m) {
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
-  m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
+  m.abUn = Array.isArray(m.abUn) ? m.abUn : [];
   if (!m.m60) {
     m.m60 = 1;
     m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
@@ -76,6 +76,9 @@ function fixMeta(m) {
     if (m.load.rogue === 'snare') m.load.rogue = 'tox';
     if (m.load.tamer === 'bait') m.load.tamer = 'snare';
   }
+  // 11.8: Spear throw takes the place of Snare.
+  m.abUn = [...new Set(m.abUn.map(id => (id === 'snare' ? 'spear' : id)))].filter(id => ABIL[id]);
+  if (m.load.tamer === 'snare') m.load.tamer = 'spear';
   m.curses = Array.isArray(m.curses) ? m.curses.filter(id => CURSES.some(c => c.id === id)) : [];
   if ((m.maxDepth | 0) > 0 || m.stats.wins > 0) m.cursesOpen = 1;
   if (!m.cursesOpen) m.curses = [];

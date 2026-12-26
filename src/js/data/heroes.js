@@ -87,7 +87,7 @@ const CLASSES = {
     vis: 6,
     abs: ['tame', 'sic'],
     sig: 'tame',
-    flex: ['sic', 'sac', 'snare'],
+    flex: ['sic', 'sac', 'spear'],
     pas: 'Tame weakened beasts; companions grow as you level. You deal 1.25x damage to foes next to your companion.',
     pasx: 'A companion can share your tile. A killing blow on a tameable beast next to you leaves it cowering for a turn.'
   }
@@ -202,13 +202,14 @@ const ABIL = {
     tg: 'foe',
     r: 5
   },
-  snare: {
-    n: 'Snare',
-    d: 'Hide a snare within 4: the first foe to step on it and all foes next to it take 1.0x damage and are stunned 3 turns. (does not take a turn)',
-    x: 'One snare at a time. It falls apart after 10 turns.',
+  // Its rules are in player/spear.js.
+  spear: {
+    n: 'Spear throw',
+    d: 'Throw your spear 5 tiles in a line: 1.5x damage to every foe on the way, 3.0x on the last tile. Until you have it back, your hits deal a third less damage.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). Walls, objects and lava stop it early, and then no tile deals 3.0x. It comes along to the next floor.',
     cd: 5,
-    tg: 'tile',
-    r: 4
+    tg: 'line',
+    r: 5
   },
   missile: {
     n: 'Magic missile',
@@ -1123,11 +1124,11 @@ const PERKS = [
     max: 2
   },
   {
-    id: 'barbs',
+    id: 'skewer',
     cls: 'tamer',
-    ab: 'snare',
-    n: 'Barbed snares',
-    d: 'Snares hit for 1.5x your attack and stun for 4 turns.',
+    ab: 'spear',
+    n: 'Pinned down',
+    d: 'Spear throw stuns a foe on the last tile for 2 turns.',
     max: 1
   },
   {
@@ -1422,11 +1423,11 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'trapper',
+    id: 'fetch',
     cls: 'tamer',
-    ab: 'snare',
-    n: 'Trapper',
-    d: 'You can have 2 snares out at once.',
+    ab: 'spear',
+    n: 'Fetch!',
+    d: 'Your companion fetches your spear at double speed, and Spear throw is ready again when it brings it.',
     max: 1
   },
   {

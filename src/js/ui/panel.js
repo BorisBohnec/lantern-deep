@@ -69,7 +69,7 @@ function heroFx() {
       add('ab:t_down', Math.max(1, q.t - T), cap(BEAST[q.kind].n), 'Down. The number is the turns until it is back.', 'bad');
     for (const c of RUN.petCorpses || [])
       add('ab:t_down', '', cap(BEAST[c.kind].n), 'Fallen. Use Tame next to its remains to bring it back.', 'bad');
-    for (const q of RUN.snares || []) add('ab:snare', q.t - T, 'Snare', 'Turns until your snare falls apart.');
+    if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');
   } else if (RUN.allies && RUN.allies.length)
     add('ab:t_thrall', RUN.allies.length, 'Thralls', `${RUN.allies.length} undead follow you.`);
   if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready: a killing blow leaves you at 1 health, once.');

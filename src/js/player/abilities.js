@@ -17,6 +17,13 @@ function aimMove(dx, dy) {
   if (!aim) return;
   const cx0 = aim.cur % MW,
     cy0 = (aim.cur - cx0) / MW;
+  // The spear has four ways to go, and always goes all the way.
+  if (aim.id === 'spear') {
+    const q = spearPath(dx, dy).pop();
+    if (q) aim.cur = I(q.x, q.y);
+    showAimBar();
+    return;
+  }
   let best = null,
     bs = 1e9;
   for (const i of aim.valid) {
@@ -45,6 +52,10 @@ function aimLabel() {
     x = aim.cur % MW,
     y = (aim.cur - x) / MW,
     m = monAt(x, y);
+  if (aim.id === 'spear') {
+    const n = spearHits(spearPath(...spearDir(aim.cur))).length;
+    return n ? (n > 1 ? `${n} foes` : '1 foe') : 'nobody in this line';
+  }
   if (m) return nm(m);
   const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
   if (pc) return `your ${BEAST[pc.kind].n}'s remains`;
@@ -75,6 +86,10 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
+  if (id === 'spear' && spearOut()) {
+    orderSpear();
+    return;
+  }
   if (id === 'coin' && P.gold < 1) {
     say('You have no gold to throw.');
     return;
@@ -210,7 +225,6 @@ function finishCast(slot, id) {
   if (
     id === 'step' ||
     id === 'hook' ||
-    id === 'snare' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -220,7 +234,7 @@ function finishCast(slot, id) {
     renderUI();
     return;
   }
-  // An ability that takes a turn is loud; free ones (Shadowstep, Snare...) are not.
+  // An ability that takes a turn is loud; free ones (Shadowstep, Chain hook...) are not.
   RUN.noise = 'fight';
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
@@ -538,36 +552,6 @@ function hookSpot(m) {
     }
   return best;
 }
-// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
-const SNARE_T = 10;
-// It catches the foe that steps on it and every foe next to that one.
-function snareCheck(m) {
-  const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
-  if (i < 0) return;
-  RUN.snares.splice(i, 1);
-  const near = RUN.mons.filter(o => o !== m && !o.dead && o.st !== 'statue' && cheb(o, m) <= 1);
-  addBurst(m.x, m.y, '#c9bcc4', 12);
-  ring(m.x, m.y, '#e9d6a4', 1.8, { gnd: 1 });
-  if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
-  for (const o of [m, ...near]) snareHit(o);
-}
-function snareHit(m) {
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1.5 : 1)) * dmgMul(m)));
-  damageMon(m, d, false, 'ability');
-  if (!m.dead) {
-    stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
-    if (P.cls === 'rogue') {
-      for (const o of RUN.mons)
-        if (o !== m && o.mark) {
-          o.mark = 0;
-          o.markB = 0;
-        }
-      m.mark = RUN.turn + 4;
-      m.markB = 1;
-      addFloat(m.x, m.y - 0.4, 'marked', '#ff5a5a');
-    }
-  }
-}
 function baitAct(m) {
   const b = RUN.bait;
   if (!b || RUN.turn > b.t || !TAMEABLE[m.t]) return false;
@@ -697,10 +681,8 @@ function targets(id) {
         )
           continue;
         if (
-          (id === 'snare' || id === 'bait') &&
-          (itemAt(x, y) ||
-            t === 4 ||
-            (id === 'snare' && (RUN.snares || []).some(q => q.x === x && q.y === y)))
+          id === 'bait' &&
+          (itemAt(x, y) || t === 4)
         )
           continue;
         out.push(i);
@@ -713,6 +695,8 @@ function targets(id) {
         if (vis[i] !== 1 || solid(i) || man({ x, y }, P) > A.r) continue;
         out.push(i);
       }
+  } else if (id === 'spear') {
+    for (const [dx, dy] of DIRS) out.push(...spearPath(dx, dy).map(q => I(q.x, q.y)));
   } else if (A.tg === 'line') {
     for (const [dx, dy] of DIRS)
       for (let k = 1; k <= A.r; k++) {
@@ -779,6 +763,7 @@ function defaultTarget(id, vt) {
     return best;
   }
   if (A.tg === 'pet') return vt[0];
+  if (id === 'spear') return spearAim();
   if (id === 'mark' || id === 'dmark') {
     const tgt = foes
       .filter(m => vt.indexOf(I(m.x, m.y)) >= 0)
@@ -1500,16 +1485,7 @@ function cast(id, t) {
     log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
     return true;
   }
-  if (id === 'snare') {
-    RUN.snares = RUN.snares || [];
-    const max = P.perks.trapper ? 2 : 1;
-    if (RUN.snares.length >= max) log('Your old snare comes loose.', 'info');
-    RUN.snares = RUN.snares.concat({ x: t.x, y: t.y, t: RUN.turn + SNARE_T }).slice(-max);
-    addBurst(t.x, t.y, '#c9bcc4', 6);
-    ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
-    return true;
-  }
+  if (id === 'spear') return throwSpear(t, g);
   if (id === 'cry') {
     const tg = RUN.mons.filter(
       m =>

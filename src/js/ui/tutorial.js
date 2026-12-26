@@ -260,6 +260,12 @@ const TIPS = [
     d: 'Your blue <b>Riposte</b> bar is full: your next hit deals 20 extra damage. Half the damage you block or dodge fills it.'
   },
   {
+    id: 'spear',
+    t: 'Get your spear back',
+    when: () => spearOut(),
+    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
+  },
+  {
     id: 'level',
     tut: 1,
     t: 'Levels',

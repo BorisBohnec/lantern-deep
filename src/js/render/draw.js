@@ -304,7 +304,10 @@ const CRIT_T = [60, 130, 300, 400, 490, 570],
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
 // The Necromancer in his bone armour has a figure of his own, if the graphics card draws them.
 const boned = e => e === P && P.mail && P.cls === 'necro' && camera && heroArt('necro_mail3d');
-const artName = e => (boned(e) ? 'necro_mail3d' : name3d(artName0(e)));
+// The Beast tamer after his spear has left the hand, likewise.
+const unarmed = e =>
+  e === P && P.cls === 'tamer' && RUN.spear && !(now() < RUN.spear._t) && camera && heroArt('tamer_bare3d');
+const artName = e => (boned(e) ? 'necro_mail3d' : unarmed(e) ? 'tamer_bare3d' : name3d(artName0(e)));
 const artName0 = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
 // A slime is smaller each time it has split (gen), once the picture has got that far.
@@ -428,7 +431,10 @@ function artLoop(A, e, t) {
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
 function artAnim(id, T) {
-  if ((HART[name3d(P.cls)] || HART[P.cls] || { anims: {} }).anims[id] != null) P._art = { id, t: now(), T };
+  const { anims } = HART[name3d(P.cls)] || HART[P.cls] || { anims: {} };
+  // Only the graphics card has the throw.
+  if (id === 'spear' && !anims.spear) id = 'attack';
+  if (anims[id] != null) P._art = { id, t: now(), T };
 }
 // The hero gets out of the way of m's blow or shot, on the timeline: crouched just before it lands and gone
 // as it does. Turned to m while it lasts (face), so the hop always goes away from it. Several dodges can wait
@@ -768,6 +774,7 @@ function entAlly(a, t) {
     asc = (a.kind === 'troll' && !HART.troll ? 1.1 : 1) * ssc;
   if (a.src && !a.pet) spr(fig, px, py, f, 0.92, Math.max(0.38, fl * 0.85), ssc, 0, 0, k);
   else spr(fig, px, py, f, 1, fl * 0.85, asc, 0, 0, k);
+  heldSpear(a, px, py);
   if (a.hp < a.mhp) {
     const w = TS * 0.8,
       h = Math.max(2, Math.round(TS * 0.09)),
@@ -1346,21 +1353,7 @@ function drawAll(t, dt) {
     cx.lineTo(rx + TS * 0.03, ry - TS * 0.14);
     cx.fill();
   }
-  for (const q of RUN.snares || []) {
-    if (!seen[I(q.x, q.y)]) continue;
-    const px = ox + q.x * TS + TS / 2,
-      py = oy + q.y * TS + TS / 2;
-    cx.strokeStyle = 'rgba(214,204,210,.8)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px, py, TS * 0.26, 0, 6.3);
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 6.28;
-      cx.moveTo(px + Math.cos(a) * TS * 0.14, py + Math.sin(a) * TS * 0.14);
-      cx.lineTo(px + Math.cos(a) * TS * 0.34, py + Math.sin(a) * TS * 0.34);
-    }
-    cx.stroke();
-  }
+  drawSpear(t, ox, oy);
   if (
     RUN.bait &&
     seen[I(RUN.bait.x, RUN.bait.y)] &&
@@ -1427,6 +1420,8 @@ function drawAll(t, dt) {
   if (aim) {
     const A = ABIL[aim.id],
       pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 160);
+    // The spear flies the whole line you point at; its last tile hits hardest, if it gets that far.
+    const line = aim.id === 'spear' ? spearPath(...spearDir(aim.cur)) : [];
     for (const i of aim.valid) {
       const x = i % MW,
         y = (i - x) / MW,
@@ -1438,6 +1433,17 @@ function drawAll(t, dt) {
       cx.lineWidth = 1;
       cx.strokeRect(px + 0.5, py + 0.5, TS - 1, TS - 1);
     }
+    line.forEach((q, k) => {
+      const px = ox + q.x * TS,
+        py = oy + q.y * TS,
+        last = spearEnd(k);
+      cx.fillStyle = last ? `rgba(255,209,102,${0.3 + 0.2 * pulse})` : `rgba(255,120,60,${0.16 + 0.1 * pulse})`;
+      cx.fillRect(px, py, TS, TS);
+      if (!last) return;
+      cx.strokeStyle = '#ffd166';
+      cx.lineWidth = Math.max(2, TS * 0.07);
+      cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
+    });
     const ax = aim.cur % MW,
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;

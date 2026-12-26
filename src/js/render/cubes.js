@@ -1,6 +1,7 @@
 // Drawing the cube look (data/cube-art.js): which figures have one, and frames cut out of their sheets.
 let art3d = true;
-const plainName = n => (n === 'necro_mail3d' ? 'necro' : n.endsWith('3d') ? n.slice(0, -2) : n);
+const plainName = n =>
+  n === 'necro_mail3d' ? 'necro' : n === 'tamer_bare3d' ? 'tamer' : n.endsWith('3d') ? n.slice(0, -2) : n;
 const name3d = n => (art3d && HART[n + '3d'] && heroArt(n + '3d') ? n + '3d' : n);
 // The same sheet at a third of the size, for what is drawn pixel by pixel (status effects, a foe bursting).
 for (const k in CUBE_ART.figs) {

@@ -219,6 +219,9 @@ function thrown(p, x, y, q) {
       cx.fillStyle = c;
       cx.fillRect(a * u, b * u, w * u, h * u);
     }
+  } else if (p.pic === 'spear') {
+    cx.rotate(Math.atan2(p.y1 - p.y0, p.x1 - p.x0));
+    spearPic(TS * 0.65);
   } else {
     cx.rotate(q * 7 * (p.x1 < p.x0 ? -1 : 1));
     prop(p.pic, -TS / 2, -TS * 0.5, 0, false, 1, 0.9);

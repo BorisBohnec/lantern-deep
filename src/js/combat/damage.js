@@ -915,7 +915,7 @@ function attackMon(m, dx, dy) {
       }
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
-    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
+    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * bareMul()) - m.def);
     if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));

@@ -36,8 +36,12 @@ for (const d of [...json('crypt-3d/out/crypt.json').designs, ...json('mobs-3d/ou
 // Pushing things and using items: the same moves and held things for every hero (use.js), stored once.
 const use = require('./use.js'), heroes = ['knight', ...H.designs.map(d => d.id)];
 for (const id of heroes) M[id].moves.push = use.pushWalk(M[id].moves.walk);
+// The Beast tamer's throw, and he without his spear (spear.js).
+const spear = require('./spear.js');
+M.tamer.moves.spear = spear.move;
+delete M.tamer.moves.snare;
 const shared = `for (const k of ${JSON.stringify(heroes)}) { const h = CUBE_MODELS[k]; h.moves = { ...h.moves, ...U.moves }; h.parts = [...h.parts, ...U.parts]; }`;
 // The Necromancer in his bone armour: necro with more parts (mail.js), stored as what is added.
 const mail = require('./mail.js');
-fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const U = ${JSON.stringify({ parts: use.parts, moves: use.moves })}; ${shared} }\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n`);
+fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const U = ${JSON.stringify({ parts: use.parts, moves: use.moves })}; ${shared} }\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n${spear.bare}`);
 console.log(Object.keys(M).length, 'models');
