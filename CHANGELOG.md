@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.4: One Good Blast
+
+- **Fireball** (Mage) gives 1 mana back only when **a single cast kills 3 foes**. Before, kills added up over several casts. With **Afterglow**, 2 are enough.
+
 ## Version 12.3: Plain Words
 
 - **Every ability text is written new**, short and simple: the card says what the ability does, and nothing else. The rules themselves did not change.

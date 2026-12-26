@@ -309,7 +309,7 @@ const coinN = () => (RUN.coin && RUN.coin.at === coinAt() ? RUN.coin.n : 0);
 const coinBase = () => 8 + 3 * RUN.floor;
 const coinCost = () => Math.round(coinBase() * (1 + 0.05 * coinN()));
 const toxR = () => (P.perks.miasma ? 2 : 1);
-// Fireball kills needed for 1 mana back.
+// Kills with one Fireball needed for 1 mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
 const flexOf = k => {

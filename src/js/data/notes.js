@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '12.4',
+    t: 'One Good Blast',
+    l: [
+      '<b>Fireball</b> (Mage) gives 1 mana back only when <b>a single cast kills 3 foes</b>. Before, kills added up over several casts. With <b>Afterglow</b>, 2 are enough.'
+    ]
+  },
+  {
     v: '12.3',
     t: 'Plain Words',
     l: [
