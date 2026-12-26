@@ -182,7 +182,7 @@ function endTurn() {
       log("Execute's second wind passes. It goes on cooldown.", 'info', ONCE);
     }
   }
-  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0 && !spearHolds(k)) P.cds[k]--;
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');

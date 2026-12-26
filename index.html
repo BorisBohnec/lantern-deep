@@ -6531,7 +6531,7 @@ const ABIL = {
   spear: {
     n: 'Spear throw',
     d: 'Throw your spear 5 tiles in a line: 3.0x damage on the last tile, but only 0.5x to foes on the way. Until you have it back, your hits deal a third less damage.',
-    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It only recharges once you have it back. It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
     cd: 5,
     tg: 'line',
     r: 5
@@ -7452,8 +7452,8 @@ const PERKS = [
     id: 'skewer',
     cls: 'tamer',
     ab: 'spear',
-    n: 'Pinned down',
-    d: 'Spear throw stuns a foe on the last tile for 2 turns.',
+    n: 'Skewer',
+    d: 'The last 2 tiles of Spear throw both hit hard: 3.0x damage to the first foe there, 2.0x to a second one behind it.',
     max: 1
   },
   {
@@ -7752,7 +7752,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'spear',
     n: 'Fetch!',
-    d: 'Your companion fetches your spear at double speed, and Spear throw is ready again when it brings it.',
+    d: 'Your companion fetches your spear at double speed, and when it brings it you can throw again at once.',
     max: 1
   },
   {
@@ -12811,26 +12811,26 @@ const ABIL_ART = {
     '......................'
   ],
   p_skewer: [
-    '.........k............',
-    '...k....kYk.........kk',
-    '..kYk..kYYYk.......kSd',
-    '.kYYYk..kYk.......kSBd',
-    '..kYk....k.......kSBdk',
-    '...k........k...kSBdk.',
-    '...........kgk.kSBdk..',
-    '...kkkkkkkkkwgkSBdk...',
-    '..kwwwwwwwkwWWgkdk....',
-    '.kweeeeeeekwWWWgk.....',
-    '.kweeeeeekwWWWWggk....',
-    '.kweqqqeqkwWgggkk.....',
-    '.kweqqqekwggkkk.......',
-    '.kweqqqekgkkEk........',
-    '.kEeeeekekeeEk........',
-    '..kEeeeeeeeEk.........',
-    '...kweeeeeEk..........',
-    '...kwekekeEk..........',
-    '...kEEkEkEEk..........',
-    '....kkkkkkk...........',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '....kkkkk..kkkkk......',
+    '...kwwwwEkkwwwwEk.....',
+    '..kweeeeekweeeeeEk....',
+    '..kweeeeekweeeeeEk....',
+    '..kwqqeqqkwqqeqqEk....',
+    '..kwqqeqqkwqqeqqkgk...',
+    '..kwqqeqqkwqqeqqkwgk..',
+    '..kEeekeekEeekeekwWgk.',
+    'kkkkweeeEkkweeeEkwWWgk',
+    'SSSkweeeEkkweeeEkwWWWg',
+    'dddkweeeEkkweeeEkwWWWg',
+    'kkkkEkEkEkkEkEkEkwWWgk',
+    '....kkkkk..kkkkkkwWgk.',
+    '................kwgk..',
+    '................kgk...',
+    '.................k....',
     '......................',
     '......................'
   ],
@@ -24444,7 +24444,7 @@ function killMon(m) {
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage && rageFed(m)) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
-  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
+  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map((c, k) => (spearHolds(k) ? c : Math.max(0, c - relN('axe'))));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
     if (R() < (hasR('horde') ? 0.36 : 0.12)) {
@@ -24640,7 +24640,7 @@ function attackMon(m, dx, dy) {
     if (crit && hasR('wyrm'))
       for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
         damageMon(o, d, false, 'blast');
-    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
+    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map((c, k) => (spearHolds(k) ? c : Math.max(0, c - 1)));
     afterHit(m, d);
     if (brute && !m.dead) stunMon(m, 1);
     if (P.bbite && h === 0) {
@@ -26821,7 +26821,7 @@ function endTurn() {
       log("Execute's second wind passes. It goes on cooldown.", 'info', ONCE);
     }
   }
-  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0 && !spearHolds(k)) P.cds[k]--;
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
@@ -29968,6 +29968,8 @@ const SPEAR = {
   mul: () => TUNE('spMul') ?? 0.5,
   // A foe on the very last tile.
   end: () => TUNE('spEnd') ?? 3,
+  // With Skewer: a second foe hit on the last two tiles.
+  second: () => TUNE('spTwo') ?? 2,
   // Your hits without it.
   bare: () => TUNE('spBare') ?? 2 / 3,
   // When it leaves the hand, and how long it flies per tile (ms).
@@ -30020,7 +30022,19 @@ const spearDir = i => {
 const spearHits = path =>
   path.map(q => monAt(q.x, q.y)).filter(m => m && !m.subdued && !(m.st === 'statue' && !m.awake));
 // Is this tile of the path the one that hits harder?
-const spearEnd = k => k === SPEAR.len - 1;
+const spearEnd = k => k >= SPEAR.len - (P.perks.skewer ? 2 : 1);
+// Every foe on the way: { m, k: which tile, big, mul: how hard }.
+function spearBlows(path) {
+  let big = 0;
+  return path.flatMap((q, k) => {
+    const m = spearHits([q])[0];
+    if (!m) return [];
+    if (!spearEnd(k)) return [{ m, k, mul: SPEAR.mul() }];
+    return [{ m, k, big: 1, mul: big++ ? SPEAR.second() : SPEAR.end() }];
+  });
+}
+// The throw recharges only while the spear is in your hand: is ability k waiting for it?
+const spearHolds = k => spearOut() && pAbs()[k] === 'spear';
 // Where to aim first: the direction that does the most, then the way you look.
 function spearAim() {
   let best = null,
@@ -30029,9 +30043,7 @@ function spearAim() {
     const path = spearPath(dx, dy);
     if (!path.length) return;
     let v = (fd === fdOf(P) ? 0.5 : 0) + path.length / 100;
-    path.forEach((q, k) => {
-      if (vis[I(q.x, q.y)] && spearHits([q]).length) v += spearEnd(k) ? SPEAR.end() : SPEAR.mul();
-    });
+    for (const b of spearBlows(path)) if (vis[I(b.m.x, b.m.y)]) v += b.mul;
     if (v > bs) {
       bs = v;
       best = path[path.length - 1];
@@ -30063,22 +30075,16 @@ function throwSpear(t, g) {
     hop = man(at, end) ? SPEAR.hop : 0;
   RUN.spear = { x: at.x, y: at.y, dx, dy, _t: t0, _at: t0 + path.length * SPEAR.fly + hop };
   if (box) RUN.spear.box = box.spear = 1;
-  path.forEach((q, k) => {
-    const m = monAt(q.x, q.y);
-    if (!hit.includes(m)) return;
-    const last = spearEnd(k);
+  for (const { m, k, big, mul } of spearBlows(path))
     aside((k + 1) * SPEAR.fly, () => {
       m.awake = 1;
-      if (last) {
+      if (big) {
         addFloat(m.x, m.y - 0.4, 'full reach!', '#ffd166');
         ring(m.x, m.y, '#ffd166', 1.3, { w: 0.14 });
         shake(5);
       }
-      const k2 = last ? SPEAR.end() : SPEAR.mul();
-      damageMon(m, Math.max(1, Math.round(roll(atkP() * k2) * dmgMul(m) * g) - m.def), false, 'ability');
-      if (last && P.perks.skewer && !m.dead) stunMon(m, 2);
+      damageMon(m, Math.max(1, Math.round(roll(atkP() * mul) * dmgMul(m) * g) - m.def), false, 'ability');
     });
-  });
   beat(path.length * SPEAR.fly);
   if (box) spearInto(box, spearEnd(path.length - 1));
   else addBurst(end.x, end.y, tiles[I(end.x, end.y)] === 3 ? '#ff8a3d' : '#b8a894', 5);
@@ -30160,10 +30166,9 @@ function spearBack(a, o) {
   for (const q of RUN.allies || []) q.fetch = 0;
   addFloat(P.x, P.y, 'spear', '#ffd166');
   snd('pickup', P.x, P.y);
-  if (a && P.perks.fetch) {
-    const k = pAbs().indexOf('spear');
-    if (k >= 0) P.cds[k] = 0;
-  }
+  // On your own turn the first turn of it is about to pass; a companion comes after that.
+  const k = pAbs().indexOf('spear');
+  if (a && k >= 0) P.cds[k] = P.perks.fetch ? 0 : Math.min(P.cds[k], abilCd('spear'));
   log(a ? `Your ${petN(a)} brings your spear back.` : `You pull your spear out of the ${o ? o.k : 'floor'}.`, 'good', SEEN);
 }
 // One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
@@ -30250,6 +30255,8 @@ function spearTurn() {
 }
 // A new floor: it comes along.
 function spearHome() {
+  const k = P ? pAbs().indexOf('spear') : -1;
+  if (RUN.spear && k >= 0) P.cds[k] = Math.min(P.cds[k], abilCd('spear'));
   RUN.spear = null;
   for (const a of RUN.allies || []) a.fetch = 0;
 }
@@ -32075,7 +32082,9 @@ const NOTES = [
     t: 'Pot Luck',
     l: [
       "The merchant's <b>locked case</b> now shows five relics: two common, two rare and one legendary. You pay one price and get <b>one of them at random</b>. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.",
-      'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.'
+      'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.',
+      '<b>Pinned down</b> (Beast tamer) is now <b>Skewer</b>: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.',
+      '<b>Spear throw only recharges once you have the spear back</b>. With <b>Fetch!</b> you can throw again at once when your companion brings it.'
     ]
   },
   {
@@ -33173,7 +33182,7 @@ const TIPS = [
     id: 'spear',
     t: 'Get your spear back',
     when: () => spearOut(),
-    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
+    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Only then does the throw recharge. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
   },
   {
     id: 'level',
@@ -40008,7 +40017,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '703f712f90';
+const BUILDID = '9a37072a94';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

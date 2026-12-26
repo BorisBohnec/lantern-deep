@@ -6,6 +6,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - The merchant's **locked case** now shows five relics: two common, two rare and one legendary. You pay one price and get **one of them at random**. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.
 - The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.
+- **Pinned down** (Beast tamer) is now **Skewer**: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.
+- **Spear throw only recharges once you have the spear back**. With **Fetch!** you can throw again at once when your companion brings it.
 
 ## Version 12.0: No Free Bites
 

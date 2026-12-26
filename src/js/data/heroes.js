@@ -206,7 +206,7 @@ const ABIL = {
   spear: {
     n: 'Spear throw',
     d: 'Throw your spear 5 tiles in a line: 3.0x damage on the last tile, but only 0.5x to foes on the way. Until you have it back, your hits deal a third less damage.',
-    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It only recharges once you have it back. It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
     cd: 5,
     tg: 'line',
     r: 5
@@ -1127,8 +1127,8 @@ const PERKS = [
     id: 'skewer',
     cls: 'tamer',
     ab: 'spear',
-    n: 'Pinned down',
-    d: 'Spear throw stuns a foe on the last tile for 2 turns.',
+    n: 'Skewer',
+    d: 'The last 2 tiles of Spear throw both hit hard: 3.0x damage to the first foe there, 2.0x to a second one behind it.',
     max: 1
   },
   {
@@ -1427,7 +1427,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'spear',
     n: 'Fetch!',
-    d: 'Your companion fetches your spear at double speed, and Spear throw is ready again when it brings it.',
+    d: 'Your companion fetches your spear at double speed, and when it brings it you can throw again at once.',
     max: 1
   },
   {
