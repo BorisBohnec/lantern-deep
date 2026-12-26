@@ -466,8 +466,8 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you for 1.5x to 4.0x damage, more the lower your health is. Costs 5 health and gives 1 rage.',
-      x: 'The cost can kill you. If it would, the game asks first.'
+      d: 'Hit every foe around you for 1.5x to 4.0x damage, more the lower your health is. Costs 5 health.',
+      x: 'The cost can kill you. If it would, the game asks first. It gives 1 rage, but not if you were already hurt this turn.'
     }
   },
   rampage: {
