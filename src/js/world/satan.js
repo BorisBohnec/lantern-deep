@@ -381,6 +381,8 @@ function satanAct(m, d) {
     cast(['burst', 'cross', 'diag', 'stripes', 'ring', 'rain']);
     return;
   }
+  const prey = petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   if (d === 1) return hitP(m);
   stepToward(m);
 }

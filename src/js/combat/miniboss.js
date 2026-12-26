@@ -41,13 +41,14 @@ function onWeak(m, q) {
 let dmgFrom = null;
 // Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
 // poison always do half. Only hits on the glowing side fill the stagger bar and can stun (11.5, m.lit),
-// also while the boss is exposed.
+// also while the boss is exposed. A companion's bite never does either (12.0).
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
   const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
     dot = kind === 'burn' || kind === 'poison';
-  m.lit = !dot && onWeak(m, src) ? 1 : 0;
-  if (m.lit || (!dot && isExposed(m))) {
+  const weak = !dot && onWeak(m, src);
+  m.lit = weak && !(kind === 'ally' && src.pet) ? 1 : 0;
+  if (weak || (!dot && isExposed(m))) {
     if (MARKK[kind] || kind === 'ally')
       addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
     if (m.lit) miniStagger(m, d * WSK.stagWeak());
@@ -557,12 +558,17 @@ function miniAct(m, d) {
     return;
   }
   if (m.still >= RUN.turn) return;
+  const prey = petPrey(m, d);
+  if (prey && man(prey, m) === 1) return hitAlly(m, prey);
   if (d === 1) return hitP(m);
   // Face me: he stands his ground.
   if (B.rooted || law === 'face') return;
   // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged || law) {
+    if (prey) m.busyT = RUN.turn;
+    miniStep(m, prey ? bfs(prey.x, prey.y, 45, true, preyBuf) : dist);
+  }
 }
 // The tutorial's practice guardian (m.prac): it stands still, never falls, and only uses its gaze, and
 // that only while the tutorial teaches it. Its guard moves to another side after each stagger.
@@ -582,15 +588,16 @@ function pracAct(m) {
   monAnim(m, HART[artName(m)]?.anims.gaze ? 'gaze' : 'spell', BOSS_T);
   m.cool = MINI_PAT.gaze(m) + 1;
 }
-function miniStep(m) {
-  const cur = dist[I(m.x, m.y)];
+// to: the walking distances it follows down, to you or to a companion.
+function miniStep(m, to = dist) {
+  const cur = to[I(m.x, m.y)];
   let best = null,
     bd = cur < 0 ? 1e9 : cur;
   for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
-    const v = dist[I(nx, ny)];
+    const v = to[I(nx, ny)];
     if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
     bd = v;
     best = [dx, dy];
@@ -618,6 +625,12 @@ function bossSees(m, d) {
       addFloat(m.x, m.y, '?', '#ffd166');
       log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
+  }
+  // Out of your sight it still strikes a companion that bites it.
+  const prey = !m.go && !m.gz && !(m.still >= RUN.turn) && petPrey(m, 99);
+  if (prey && man(prey, m) === 1) {
+    hitAlly(m, prey);
+    return false;
   }
   if (MON[m.t].rooted) return false;
   if (isMini(m) && (m.mvT = (m.mvT | 0) + 1) % 2) return false;

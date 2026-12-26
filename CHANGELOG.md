@@ -10,6 +10,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - It **sticks in crates and powder kegs**. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.
 - **Attacks on the floor hurt companions now**: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.
 - A companion **steps out of marked tiles**, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.
+- **Enemies go for whoever is closer**, you or your companion. They walk up to it, shoot it and throw at it, bosses too. Before, most of them ran past it to you. Raised undead are not hunted like this.
+- **Companions against bosses**: their bites deal half damage, and no longer fill the stagger bar or stun. Breaking a boss is up to you.
 
 ## Version 11.9: Clear View
 

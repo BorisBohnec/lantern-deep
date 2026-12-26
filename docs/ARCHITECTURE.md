@@ -141,6 +141,9 @@ Rules for state:
 - Marked tiles and companions (12.0, `combat/allies.js`): `petsDodge()` moves them just before the marks land and
   `petsFloorHit()` hurts those still there. Give a new marked attack `by: warnBy(m)`, so its attacker is known: only
   other foes nearby keep a companion from dodging.
+- Who a foe goes for (12.0, `combat/allies.js`): `petPrey(m, d)` is the companion nearer to it than you, `huntPet()`
+  spends its action on it. Boss patterns still aim at you. A new foe that acts in its own way must ask `petPrey` before it
+  walks or strikes.
 - Stuns (7.3): `m.stun` is how many enemy turns a foe loses. It counts down at the start of the
   foe's turn in `endTurn()`, not in `monAct()`, and a stun applied since the last count (`m.stunN`)
   holds once, so the foe is still stunned during the player's next turn. Apply stuns with

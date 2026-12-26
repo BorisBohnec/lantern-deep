@@ -398,6 +398,8 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
+  // Companions deal half damage to bosses (12.0), and fill no stagger bar (miniGuard).
+  if (kind === 'ally' && dmgFrom && dmgFrom.pet && isBoss(m) && d > 0) d = Math.max(1, Math.round(d / 2));
   if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
   // First blood and Glass blade: your first hit on each foe.
@@ -1045,10 +1047,11 @@ function hitP(m) {
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
-function lobAt(m) {
+// T: who it is thrown at, you or a companion.
+function lobAt(m, T = P) {
   const B = MON[m.t],
-    ddx = m.x - P.x,
-    ddy = m.y - P.y;
+    ddx = m.x - T.x,
+    ddy = m.y - T.y;
   if (!ddx && !ddy) return false;
   const dir = Math.abs(ddx) >= Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)],
     perp = [dir[1], dir[0]];
@@ -1058,21 +1061,21 @@ function lobAt(m) {
   };
   if (B.lob === 'line') {
     for (let k = 1; k <= 3; k++) {
-      const x = P.x + dir[0] * k,
-        y = P.y + dir[1] * k;
+      const x = T.x + dir[0] * k,
+        y = T.y + dir[1] * k;
       if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
       at(x, y);
     }
   } else if (B.lob === 'pair') {
     for (let k = 1; k <= 2; k++) {
-      const x = P.x + dir[0] * k,
-        y = P.y + dir[1] * k;
+      const x = T.x + dir[0] * k,
+        y = T.y + dir[1] * k;
       if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
       at(x, y);
     }
   } else {
-    const cx0 = P.x + dir[0],
-      cy0 = P.y + dir[1];
+    const cx0 = T.x + dir[0],
+      cy0 = T.y + dir[1];
     if (inb(cx0, cy0) && !solid(I(cx0, cy0))) {
       at(cx0, cy0);
       at(cx0 + perp[0], cy0 + perp[1]);
@@ -1081,8 +1084,8 @@ function lobAt(m) {
   }
   if (!pts.length) return false;
   // About a third of the time the throw also covers the tile you stand on, so waiting is not always safe.
-  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(P.x, P.y)] !== 3;
-  if (onYou) pts.unshift({ x: P.x, y: P.y });
+  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(T.x, T.y)] !== 3;
+  if (onYou) pts.unshift({ x: T.x, y: T.y });
   m.cd = B.lcd;
   faceDir(m, -ddx, -ddy);
   monAnim(m, 'throw');
@@ -1126,7 +1129,7 @@ function lobAt(m) {
     c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6',
     ...(B.lob === 'pair' ? { pic: 'bomb', arc: 1 } : {})
   });
-  if (vis[I(m.x, m.y)])
+  if (T === P && vis[I(m.x, m.y)])
     log(
       (B.lob === 'line'
         ? `${cap(nm(m))} hurls bone spears into your path`
@@ -1137,15 +1140,16 @@ function lobAt(m) {
     );
   return true;
 }
-function shootP(m, kind) {
-  faceDir(m, P.x - m.x, P.y - m.y);
+// The shot itself, at you or a companion; it has arrived when this returns.
+function shotFx(m, T, kind) {
+  faceDir(m, T.x - m.x, T.y - m.y);
   monAnim(m, { arrow: 'shoot', hex: 'cast', fire: 'fire' }[kind]);
   beat(FXC.lunge);
   FX.proj.push({
     x0: m.x,
     y0: m.y,
-    x1: P.x,
-    y1: P.y,
+    x1: T.x,
+    y1: T.y,
     t: fxT(),
     dur: kind === 'hex' ? 260 : 180,
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
@@ -1156,6 +1160,9 @@ function shootP(m, kind) {
     if (kind === 'hex') monSnd(m, 'atk');
   }
   beat(kind === 'hex' ? 260 : 180);
+}
+function shootP(m, kind) {
+  shotFx(m, P, kind);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {

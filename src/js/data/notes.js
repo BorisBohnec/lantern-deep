@@ -8,7 +8,9 @@ const NOTES = [
       'The spear <b>flies over lava and water</b>. If it would come down in lava, it skips on to the nearest bank.',
       'It <b>sticks in crates and powder kegs</b>. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.',
       "<b>Attacks on the floor hurt companions now</b>: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.",
-      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.'
+      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.',
+      '<b>Enemies go for whoever is closer</b>, you or your companion. They walk up to it, shoot it and throw at it, bosses too. Before, most of them ran past it to you. Raised undead are not hunted like this.',
+      '<b>Companions against bosses</b>: their bites deal half damage, and no longer fill the stagger bar or stun. Breaking a boss is up to you.'
     ]
   },
   {

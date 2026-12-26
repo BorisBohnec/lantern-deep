@@ -63,7 +63,8 @@ function biteHit(a, tgt, mult) {
     a.hp += h;
     addFloat(a.x, a.y, '+' + h, '#5be0b1');
   }
-  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
+  // Companions never stun a boss (12.0).
+  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead && !(a.pet && isBoss(tgt))) {
     a.fz = (a.fz | 0) + 1;
     if (a.fz % 3 === 0 && stunMon(tgt, 1, 'ice')) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
   }
@@ -157,6 +158,69 @@ function petsFloorHit(due) {
     const w = due.find(q => petMark(q) && q.x === a.x && q.y === a.y);
     if (w && w.d > 0) hurtAlly(a, w.d - Math.floor(a.def / 2) - (a.kind === 'boar' ? 2 : 0));
   }
+}
+// ---------- foes that go for a companion (12.0) ----------
+// The companion foe m goes for instead of you: one it sees that is nearer to it than you are (hd steps away; 99 if
+// it cannot see you). Walkers count the way they have to walk, all others the straight line. Raised undead are not hunted.
+function petPrey(m, hd) {
+  const B = MON[m.t],
+    walks = !(B.phase || B.ranged || B.caster || B.lob),
+    dp = dist[I(m.x, m.y)];
+  let best = null,
+    bd = hd < 99 && walks && dp >= 0 ? dp : hd;
+  for (const a of pets()) {
+    const d = man(a, m);
+    if (d >= bd || d > sightR() || (d > 1 && !los(a.x, a.y, m.x, m.y))) continue;
+    if (walks && d > 1) {
+      const w = bfs(a.x, a.y, Math.min(bd, 20), true, preyBuf)[I(m.x, m.y)];
+      if (w < 0 || w >= bd) continue;
+      bd = w;
+    } else bd = d;
+    best = a;
+  }
+  return best;
+}
+const preyBuf = new Int16Array(MW * MH);
+// Foe m spends its action on companion a: strikes, shoots, throws or walks up to it. False if it can do nothing.
+function huntPet(m, a) {
+  const B = MON[m.t],
+    d = man(a, m);
+  if (d <= 1) {
+    if (B.lob || B.caster) m.cd = Math.max(0, (m.cd | 0) - 1);
+    hitAlly(m, a);
+    return true;
+  }
+  if (B.erratic && R() < 0.45) {
+    randomStep(m);
+    return true;
+  }
+  if (B.lob || B.caster) {
+    if (m.cd > 0) m.cd--;
+    if (B.lob && d <= B.lr) {
+      if (m.cd <= 0) lobAt(m, a);
+      m.busyT = RUN.turn;
+      faceDir(m, a.x - m.x, a.y - m.y);
+      return true;
+    }
+    if (B.caster && d <= 6 && m.cd <= 0) {
+      m.cd = 3;
+      shootPet(m, a, 'hex');
+      return true;
+    }
+  }
+  if (B.ranged && d <= B.ranged && RUN.turn >= (m.shotT | 0)) {
+    if (B.rest) m.shotT = RUN.turn + B.rest + 1;
+    shootPet(m, a, B.fire ? 'fire' : 'arrow');
+    return true;
+  }
+  if (!stepTo(m, a.x, a.y)) return false;
+  m.busyT = RUN.turn;
+  return true;
+}
+function shootPet(m, a, kind) {
+  shotFx(m, a, kind);
+  m.busyT = RUN.turn;
+  allyHurt(m, a);
 }
 const goBuf = new Int16Array(MW * MH);
 function allyPass(a, x, y) {
