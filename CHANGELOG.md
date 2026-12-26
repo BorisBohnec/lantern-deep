@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.8: Long Throw
+
+- **Beast tamer: Spear throw replaces Snare**. Throw your spear 5 tiles in one of the four directions. It goes through every foe on the way for 1.5x damage, and deals **3.0x on the last tile**. A wall, an object or lava stops it early.
+- The spear stays where it lands. **Until you have it back, your hits deal a third less damage.** Walk over it to pick it up, or press the ability again: your companion stops fighting and brings it to you.
+- Its perks: **Pinned down** stuns a foe on the last tile for 2 turns, and with **Fetch!** your companion fetches twice as fast and the throw is ready again at once. They replace Barbed snares and Trapper.
+
 ## Version 11.7: Hands On
 
 - **Pushing looks like pushing**. Your hero leans in, puts both hands on the crate, keg or boulder and walks it along, instead of it floating off by itself. Pushing is a little slower than walking. If it will not move, your hero shoves against it.

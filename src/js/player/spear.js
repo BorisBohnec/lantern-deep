@@ -228,4 +228,65 @@ function spearHome() {
   RUN.spear = null;
   for (const a of RUN.allies || []) a.fetch = 0;
 }
-function drawSpear() {}
+// ---------- its looks ----------
+// The spear lying along x with its point at (x, 0), as long as in the tamer's hand (in blocks of the cube figures).
+const SPEAR_CUBES = [
+  ['#14101b', -34, -2.5, 28, 5],
+  ['#14101b', -9, -3.5, 7, 7],
+  ['#14101b', -3, -1.5, 4, 3],
+  ['#7d5230', -33, -1.5, 25, 3],
+  ['#a3603a', -33, -1.5, 25, 1],
+  ['#fcce56', -11, -1.5, 3, 3],
+  ['#87899f', -8, -2.5, 5, 5],
+  ['#e7e0dd', -8, -2.5, 5, 2.5],
+  ['#f7f3e8', -3, -0.5, 3, 1]
+];
+function spearPic(x) {
+  const u = TS / 30;
+  for (const [c, a, b, w, h] of SPEAR_CUBES) {
+    cx.fillStyle = c;
+    cx.fillRect(x + a * u, b * u, w * u, h * u);
+  }
+}
+// In the floor, leaning the way it came, or on the back of the companion that brings it. It glints so you find it.
+function drawSpear(t, ox, oy) {
+  const s = RUN.spear;
+  if (!s || t < s._at || !seen[I(s.x, s.y)]) return;
+  const a = s.held && pets().find(q => q.fetch === 2);
+  if (a) return;
+  const px = ox + (s.x + 0.5) * TS,
+    py = oy + (s.y + 0.72) * TS,
+    lean = s.dx ? s.dx * 0.42 : 0.2,
+    glow = reduced ? 0.6 : 0.6 + 0.4 * Math.sin(t / 260),
+    // It still shakes from the blow.
+    q = (t - s._at) / 260,
+    wob = q < 1 && !reduced ? Math.sin(q * 22) * 0.16 * (1 - q) : 0;
+  cx.save();
+  cx.globalAlpha = show[I(s.x, s.y)] ? 1 : 0.55;
+  cx.strokeStyle = `rgba(255,209,102,${0.35 + 0.4 * glow})`;
+  cx.lineWidth = Math.max(1.5, TS * 0.05);
+  cx.beginPath();
+  cx.ellipse(px, py, TS * 0.36, TS * 0.17, 0, 0, 6.3);
+  cx.stroke();
+  cx.fillStyle = 'rgba(0,0,0,.35)';
+  cx.beginPath();
+  cx.ellipse(px, py, TS * 0.13, TS * 0.06, 0, 0, 6.3);
+  cx.fill();
+  cx.beginPath();
+  cx.rect(px - TS * 1.5, py - TS * 1.6, TS * 3, TS * 1.6);
+  cx.clip();
+  cx.translate(px, py);
+  cx.rotate(Math.PI / 2 + lean + wob);
+  spearPic(TS * 0.12);
+  cx.restore();
+}
+// Across the companion a, drawn at (px, py): its tile's corner.
+function heldSpear(a, px, py) {
+  if (a.fetch !== 2) return;
+  cx.save();
+  cx.translate(px + TS * 0.5, py + TS * 0.42);
+  cx.rotate(-0.22);
+  if (a.face < 0) cx.scale(-1, 1);
+  spearPic(TS * 0.58);
+  cx.restore();
+}

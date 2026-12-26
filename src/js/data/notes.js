@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '11.8',
+    t: 'Long Throw',
+    l: [
+      '<b>Beast tamer: Spear throw replaces Snare</b>. Throw your spear 5 tiles in one of the four directions. It goes through every foe on the way for 1.5x damage, and deals <b>3.0x on the last tile</b>. A wall, an object or lava stops it early.',
+      'The spear stays where it lands. <b>Until you have it back, your hits deal a third less damage.</b> Walk over it to pick it up, or press the ability again: your companion stops fighting and brings it to you.',
+      'Its perks: <b>Pinned down</b> stuns a foe on the last tile for 2 turns, and with <b>Fetch!</b> your companion fetches twice as fast and the throw is ready again at once. They replace Barbed snares and Trapper.'
+    ]
+  },
+  {
     v: '11.7',
     t: 'Hands On',
     l: [

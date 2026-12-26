@@ -74,6 +74,7 @@ src/
     combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
+    player/spear.js      the Beast tamer's Spear throw: RUN.spear while it is out, pickup, the companion that fetches it, looks
     player/belt.js       flasks and belt items; the belt has beltN() slots (3, +1 per Bandolier), moveBelt() swaps two
     player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
     ui/modals.js         modal open/close, relic, Kindred and perk choices
@@ -500,6 +501,7 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `combat/facing.js`: where everyone looks, the ambush on sleepers (1.5x, `ambushMul`) and the Bone Warden's gaze. Foes notice all round, as before the cubes; the sight cones, doubt and backstabs of 11.0 are gone since 11.1 (Boris). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
+- `tools/live/spear.js` (11.8): the Beast tamer's throw and `tamer_bare`, the tamer without his spear. `artName` picks it from the moment the spear leaves the hand (`RUN.spear._t`). Without a graphics card he plays `attack` and keeps the spear in hand.
 - `tools/live/use.js` (11.7): pushing and using items, one set of poses for all six heroes, plus the things they hold. A new belt item: add its part and a `use_<item>` move there, rebuild the models, give it a time in `USE_AT` (`render/hands.js`: when it takes effect) and start its effect with `fxStart(); beat(useArt(k))`. These moves have no photographs: without a graphics card there is no pose and the effect comes at once.
 - `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.

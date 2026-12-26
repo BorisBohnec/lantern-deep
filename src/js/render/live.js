@@ -64,7 +64,7 @@ function liveMore(on) {
       T = { ...A.T };
     A.more = n;
     for (const id in moves) {
-      if (!/^(use_|push|shove)/.test(id)) continue;
+      if (!/^(use_|push|shove|spear)/.test(id)) continue;
       const m = moves[id],
         c = id === 'push' ? 16 : Math.max(3, Math.round(m.len / MORE_MS));
       anims[id] = Array.from({ length: c }, (_, i) => n + i);

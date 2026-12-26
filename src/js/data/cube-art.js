@@ -19,4 +19,7 @@ const CUBE_ART = { figs: {}, props: [], tiles: [], pools: null };
   // The Necromancer wearing his bones: only the graphics card draws him (boned in render/draw.js). His horns need room.
   const N = CUBE_ART.figs.necro3d;
   if (N) CUBE_ART.figs.necro_mail3d = { ...N, id: 'necro_mail', cut: [0, 30, 240, 200], top: 1.3 };
+  // The Beast tamer while his spear lies somewhere (unarmed in render/draw.js).
+  const B = CUBE_ART.figs.tamer3d;
+  if (B) CUBE_ART.figs.tamer_bare3d = { ...B, id: 'tamer_bare' };
 }
