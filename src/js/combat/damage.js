@@ -208,7 +208,7 @@ function hurtP(d, src, kind) {
     addFloat(P.x, P.y - 0.9, 'vengeance', '#ff5a5a');
   }
   P.hp -= d;
-  if (real && P.hp > 0) trialHurt(d);
+  if (real && P.hp > 0) danceHurt();
   if (hp0 >= P.mhp * 0.25 && P.hp < P.mhp * 0.25 && P.hp > 0) snd('lowHp', null, null, { at: 0.25 });
   const heavy = d >= P.mhp * 0.15;
   addFloat(P.x, P.y, '-' + d, '#ff6b6b', heavy ? 1.3 : 1.1);
@@ -374,12 +374,6 @@ function impactFx(m, d, crit, kind, col) {
   }
 }
 function damageMon(m, d, crit, kind) {
-  const tied = m.tie && !m.dead;
-  m._took = 0;
-  damageMon1(m, d, crit, kind);
-  if (tied && kind !== 'thread') threadPain(m, m._took);
-}
-function damageMon1(m, d, crit, kind) {
   if (m.dead) return;
   m.lit = 0;
   P.fightT = RUN.turn;
@@ -488,8 +482,6 @@ function damageMon1(m, d, crit, kind) {
     m._hp0 = m.hp;
     m._hpT = fxT();
   }
-  // For the Weaver's thread: how much it really took, and whether it was tied before it fell.
-  m._took = Math.min(d, Math.max(0, m.hp));
   m.hp -= d;
   if (!MON[m.t].boss && ((kind !== 'burn' && kind !== 'poison') || !m.awake)) alertMon(m);
   m.awake = 1;
@@ -581,7 +573,7 @@ function killMon(m) {
   if (kingRises(m)) return;
   goOff(m);
   m.dead = 1;
-  trialKill(m);
+  danceKill(m);
   m.hp = 0;
   RUN.kills++;
   RUN.floorKills = (RUN.floorKills || 0) + 1;
@@ -987,7 +979,7 @@ function attackMon(m, dx, dy) {
       addFloat(P.x, P.y, '-1', '#ff9f5a');
     }
   }
-  trialHit(m);
+  danceHit();
   // Cleave (8.8): a fourth of the hit per rank.
   if (P.perks.cleave && RUN.active)
     RUN.mons

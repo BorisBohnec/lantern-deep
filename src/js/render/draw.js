@@ -1110,6 +1110,7 @@ function drawAll(t, dt) {
           cx.fillRect(px, py, TS, TS);
         }
   }
+  danceGround(t, ox, oy);
   if (RUN.warn.length) {
     for (const w of RUN.warn) {
       if (!show[I(w.x, w.y)]) continue;
@@ -1432,7 +1433,7 @@ function drawAll(t, dt) {
     if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
-  trialDraw(t, ox, oy);
+  danceDraw(t, ox, oy);
   drawShouts(t, ox, oy);
   drawGaze(t);
   {

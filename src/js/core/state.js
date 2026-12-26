@@ -242,7 +242,6 @@ const dmgMul = m =>
   (P && P.perks.bfrenzy && P.blust > 0 ? 1.25 : 1) *
   wrathM() *
   beatMul() *
-  spindle() *
   (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
   (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.25 * relN('hunter') : 1) *
   (hasR('irons') && m && m.stun > 0 ? 1 + 0.15 * relN('irons') : 1) *
@@ -342,7 +341,7 @@ const abilCd = a => {
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
     (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0) -
-    ((P.perks.flow && a === 'slip') || (P.perks.silk && a === 'cocoon') ? 2 : 0) -
+    (P.perks.flow && a === 'slip' ? 2 : 0) -
     (P.perks.trophy && a === 'sac' && P.ess ? 2 : 0);
   if (hasR('hourglass')) c = Math.ceil(c / 2);
   return Math.max(2, c);

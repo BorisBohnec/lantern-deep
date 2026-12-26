@@ -260,8 +260,7 @@ const CAST_C = {
   berserker: '#e5414f',
   necro: '#a8e070',
   tamer: '#7ee06a',
-  dancer: '#ff4d6d',
-  weaver: '#ff4d6d'
+  dancer: '#ff4d6d'
 };
 let castAt = null;
 function castGlyph(c) {

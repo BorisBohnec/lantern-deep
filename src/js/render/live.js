@@ -16,7 +16,7 @@ async function liveStart() {
   await null;
   if (!window.cubeCamera) await Promise.all((window.CUBE_LIVE || []).map(getScript));
   // The portable file has no photographs, so it draws without a graphics card too.
-  trialModels();
+  danceModels();
   const must = window.LIVE3D || !window.CUBE_LIVE,
     cam = window.cubeCamera && window.CUBE_MODELS && window.cubeCamera(must);
   if (!cam || (!must && cam.time('knight') > 40)) return false;

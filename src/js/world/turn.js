@@ -6,7 +6,7 @@ function endTurn() {
     return;
   }
   RUN.turn++;
-  trialMove();
+  danceTurn();
   monPhase = true;
   // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
   if (fxCur > now()) beat(FXC.reply);
@@ -429,6 +429,7 @@ function endTurn() {
   if (RUN.active) fallTurn();
   if (RUN.active) lawSnap();
   computeFOV();
+  if (RUN.active) danceMark();
   if (RUN.active && !modal) {
     cancelWalkIfPending();
     resumePending();

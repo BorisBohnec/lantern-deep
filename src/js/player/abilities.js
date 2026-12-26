@@ -111,7 +111,7 @@ function useAbility(slot) {
     say('You have no companion to sacrifice.');
     return;
   }
-  const cant = TRIAL_AB.has(id) && !(P.cds[slot] > 0) && trialCant(id);
+  const cant = DANCE_AB.has(id) && !(P.cds[slot] > 0) && danceCant(id);
   if (cant) {
     say(cant);
     return;
@@ -240,7 +240,7 @@ function finishCast(slot, id) {
     id === 'step' ||
     id === 'hook' ||
     id === 'deton' ||
-    TRIAL_FREE[id] ||
+    id === 'slip' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -662,7 +662,7 @@ function leapSpot(m) {
   return best;
 }
 function targets(id) {
-  if (TRIAL_AB.has(id)) return trialTargets(id);
+  if (DANCE_AB.has(id)) return danceTargets(id);
   const A = ABIL[id],
     out = [];
   if (A.tg === 'ally') {
@@ -774,7 +774,7 @@ function targets(id) {
   return out;
 }
 function defaultTarget(id, vt) {
-  const own = TRIAL_AB.has(id) && trialAim(id, vt);
+  const own = DANCE_AB.has(id) && danceAim(id, vt);
   if (own != null && own !== false) return own;
   const A = ABIL[id],
     xy = i => ({ x: i % MW, y: (i - (i % MW)) / MW });
@@ -955,7 +955,7 @@ function cast(id, t) {
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim(),
     arc = 1 + 0.2 * (P.perks.arcane | 0);
-  if (TRIAL_AB.has(id)) return trialCast(id, t, g);
+  if (DANCE_AB.has(id)) return danceCast(id, t, g);
   if (id === 'bash') {
     const sb = P.sub,
       slam = P.perks.slam ? defP() : 0,

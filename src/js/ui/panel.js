@@ -63,7 +63,6 @@ function heroFx() {
   if (P.bark > 0) add('bark', P.bark, 'Ironbark', 'You take half damage.');
   if (P.horn > 0) add('horn', P.horn, 'War horn', 'You deal 40% more damage.');
   if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
-  o.push(...trialFx());
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
     for (const c of RUN.petCorpses || [])

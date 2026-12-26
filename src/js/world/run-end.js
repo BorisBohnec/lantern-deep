@@ -7,8 +7,7 @@ const ROLE = {
   berserker: 'Rage',
   necro: 'Undead army',
   tamer: 'Beasts',
-  dancer: 'Rhythm and movement',
-  weaver: 'Tied foes'
+  dancer: 'Rhythm and movement'
 };
 const modeOpen = id => !!(META.modes && META.modes[id]);
 const featFor = u => FEATS.find(f => f.u === u);
