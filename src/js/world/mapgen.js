@@ -693,7 +693,8 @@ function genFloor(f) {
       return pool[0][0];
     };
     let n = (RUN.hell ? 15 : Math.min(5 + Math.floor(f * 1.4), f > 10 ? 22 : 18)) - (bossT ? 2 : 0);
-    if (curse('swarm')) n = Math.round(n * HEATK.swarm());
+    // Nests and vaults place their own monsters, about a quarter of them all: the others make up for that.
+    if (curse('swarm')) n = Math.round(n * (1 + (HEATK.swarm() - 1) * 1.3));
     for (let i = 0; i < n; ) {
       const p = spot(7);
       if (!p) break;

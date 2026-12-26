@@ -135,7 +135,10 @@ function fallTurn() {
   shake(10);
   snd('boss', null, null, { now: 1 });
   banner('THE KING RISES', 'Death was only his first law.', '#c9a7ff');
-  log('You land in the tomb of the Hollow King. He gets up, whole again, and he speaks all four laws now.', 'bad');
+  log(
+    'You land in the tomb of the Hollow King. He gets up, whole again, and he speaks all four laws now.',
+    'bad'
+  );
 }
 
 /* ---------- the gold look, for a win at heat 10 ---------- */

@@ -3347,6 +3347,18 @@ h1.ldtitle {
 .st-won {
   color: #7fe0b8;
 }
+.st-won.gold {
+  color: #ffcf5a;
+}
+.st-gold {
+  padding: 4px 12px;
+  color: #ffcf5a;
+  background: #3a2a22;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
 .st-stats {
   display: flex;
   flex-wrap: wrap;
@@ -3579,8 +3591,8 @@ h1.ldtitle {
   position: absolute;
   right: 0;
   bottom: calc(100% + 12px);
-  width: min(420px, calc(100vw - 24px));
-  max-height: 60vh;
+  width: min(600px, calc(100vw - 24px));
+  max-height: 78vh;
   overflow: auto;
   padding: 14px 18px;
   background: #2b1d2a;
@@ -3593,7 +3605,7 @@ h1.ldtitle {
   list-style: none;
 }
 .st-curses li {
-  padding: 6px 0;
+  padding: 4px 0;
   color: var(--mute);
 }
 .st-curses li b {
@@ -14341,23 +14353,41 @@ for (const k in RL) {
   const a = RL[k].purse ? 'purse' : k;
   if (RELIC_ART[a]) RL[k].ic = 'relic:' + a;
 }
+// Boris's ladder (12.6): heat N turns on the first N.
 const CURSES = [
   { id: 'dim', n: 'Dim lantern', d: 'Your lantern radius is 2 smaller.', h: 1 },
-  { id: 'hard', n: 'Hardened', d: 'Monsters have 40% more health.', h: 1 },
-  { id: 'swarm', n: 'Swarm', d: '40% more monsters on every floor.', h: 1 },
-  { id: 'barren', n: 'Barren', d: 'No fountains and half as many healing flasks.', h: 1 },
-  { id: 'champ', n: 'Champions', d: 'Twice as many elites, each with an extra affix.', h: 1 },
-  { id: 'sharp', n: 'Sharpened', d: 'Monsters have +3 attack.', h: 1 },
+  { id: 'hard', n: 'Hardened', d: 'Monsters have 25% more health.', h: 1 },
+  { id: 'swarm', n: 'Swarm', d: '30% more monsters on every floor.', h: 1 },
+  { id: 'barren', n: 'Barren', d: 'Half as many healing fountains and healing flasks.', h: 1 },
+  { id: 'champ', n: 'Champions', d: 'Twice as many elites.', h: 1 },
   {
-    id: 'hunters',
-    n: 'Hunters',
-    d: 'Monsters never sleep, see further, search longer and lunge when you flee.',
+    id: 'alarm',
+    n: 'Alarm',
+    d: 'A monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or leave its sight first.',
     h: 1
   },
-  { id: 'frenzy', n: 'Frenzy', d: 'Monsters act 25% faster.', h: 1 },
-  { id: 'volatile', n: 'Unstable', d: 'Every monster explodes when slain.', h: 1 },
-  { id: 'tyrant', n: 'Tyrants', d: 'Bosses have 50% more health and act faster.', h: 1 }
+  { id: 'affix', n: 'Twisted elites', d: 'Elites have an extra modifier 80% of the time.', h: 1 },
+  {
+    id: 'guard',
+    n: 'Mighty guardians',
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health.',
+    h: 1
+  },
+  {
+    id: 'reach',
+    n: "The King's reach",
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant speak the laws of the Hollow King.',
+    h: 1
+  },
+  {
+    id: 'rise',
+    n: 'The King rises',
+    d: 'Slain, the Hollow King gets up again in his tomb with full health and all four laws. Beat him and your hero wears gold.',
+    h: 1
+  }
 ];
+// The curses that stood in the same places before 12.6, for runs saved with them.
+const CURSE_WAS = { sharp: 'alarm', hunters: 'affix', frenzy: 'guard', volatile: 'reach', tyrant: 'rise' };
 // Camp boons were removed in 9.0. Old saves may still list them in META.boons; nothing reads it.
 const BOONS = [];
 // Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'mode:id'), or none.
@@ -18631,6 +18661,7 @@ const LIVE_MS = 10;
 let liveSpent = 0;
 function liveSheet(A, cw, ch, late) {
   const s = {
+    art: A,
     cw,
     ch,
     cells: new Map(),
@@ -18655,6 +18686,7 @@ function liveSheet(A, cw, ch, late) {
           cw,
           ch
         );
+        if (goldFig(A)) c = gilded(c);
         liveSpent += performance.now() - t0;
         s.cells.set(k, c);
         liveMade++;
@@ -18778,7 +18810,9 @@ async function makeSheet(s) {
     img = document.createElement('canvas'),
     x = img.getContext('2d'),
     few = Math.max(1, Math.floor(600 / h));
+  const gold = goldFig(s.art);
   s.first = s.first || (await createImageBitmap(full, 0, 0, w, h));
+  if (gold && !s.first.gold) (s.first = gilded(s.first)).gold = 1;
   img.width = cw * cols;
   img.height = ch * rows;
   for (let r = 0; r < rows; r += few) {
@@ -18793,6 +18827,11 @@ async function makeSheet(s) {
     await new Promise(ok => setTimeout(ok, 4));
   }
   full.close();
+  if (gold) {
+    const g = gilded(img);
+    x.clearRect(0, 0, img.width, img.height);
+    x.drawImage(g, 0, 0);
+  }
   img.cw = cw;
   img.ch = ch;
   s.done(img, s.first);
@@ -19323,14 +19362,14 @@ const flow = () => bfs(P.x, P.y, 60, true, dist);
 function addMon(t, x, y, awake) {
   const B = MON[t],
     f = RUN.route === 'hell' && RUN.floor > 10 ? 10 + (RUN.floor - 10) * 0.6 : RUN.floor;
-  let hp = B.boss ? B.hp * 1.1 * (curse('tyrant') ? 1.5 : 1) : B.hp * (1 + 0.3 * (f - 1)),
+  let hp = B.boss ? B.hp * 1.1 : B.hp * (1 + 0.3 * (f - 1)),
     atk = B.atk + (B.boss ? 0 : Math.round((f - 1) * 0.92));
   if (f > 10) {
     hp *= Math.pow(1.1, f - 10);
     atk += Math.round((f - 10) * 0.6);
   }
-  if (curse('hard')) hp *= 1.4;
-  if (curse('sharp')) atk += 3;
+  if (curse('hard')) hp *= HEATK.hard();
+  if (curse('guard') && B.mini && t !== 'king') hp *= HEATK.guard();
   if (hasR('crown')) atk += 1;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
@@ -19365,28 +19404,21 @@ function addMon(t, x, y, awake) {
       ? 'guard'
       : B.erratic
         ? 'wander'
-        : curse('hunters')
-          ? rs < 0.7
+        : rs < 0.2
+          ? 'sleep'
+          : rs < 0.72
             ? 'wander'
-            : 'guard'
-          : rs < 0.2
-            ? 'sleep'
-            : rs < 0.72
-              ? 'wander'
-              : 'guard';
+            : 'guard';
   if (awake) {
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
   }
-  let sp = B.sp;
-  if (B.boss && curse('tyrant')) sp *= 1.25;
-  if (curse('frenzy')) sp *= 1.25;
-  if (sp !== B.sp) m.sp = Math.round(sp);
   RUN.mons.push(m);
   return m;
 }
 function makeElite(m, n) {
-  const keys = Object.keys(AFX).filter(k => !(k === 'volatile' && curse('volatile')));
+  const keys = Object.keys(AFX);
+  if (curse('affix') && R() < HEATK.affix()) n = Math.min(3, n + 1);
   m.afx = [];
   while (m.afx.length < n) {
     const k = pick(keys);
@@ -19428,8 +19460,8 @@ function genFloor(f) {
   spearHome();
   RUN.bait = null;
   RUN.lair = null;
-  // A miniboss room is still the same floor, so what lasts "this floor" carries into it.
-  if (!RUN.inLair) {
+  // A miniboss room or the King's tomb is still the same floor, so what lasts "this floor" carries into it.
+  if (!RUN.inLair && !RUN.inTomb) {
     RUN.floorKills = 0;
     RUN.smokeUsed = 0;
     RUN.noTame = {};
@@ -19656,6 +19688,39 @@ function genFloor(f) {
     }
     addMon(arena.arena, st.x - 1, st.y - 1).ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
     RUN.bossAlive = 1;
+  } else if (f === 10 && RUN.inTomb) {
+    // Heat 10: the King's tomb under his hall (fallTurn in combat/heat.js). You land at the south end and
+    // he gets up at the north end, out of your light. No fountain here, and no way back.
+    const ar = { x: 10, y: 3, w: 28, h: 22 };
+    carve(ar.x, ar.y, ar.w, ar.h);
+    for (const x of [10, 11, 36, 37]) for (const y of [3, 24]) tiles[I(x, y)] = 0;
+    for (const y of [4, 23]) for (const x of [10, 37]) tiles[I(x, y)] = 0;
+    // Pillars in two rows, two wide.
+    for (const y of [8, 13, 18]) for (const x of [15, 31]) carve(x, y, 2, 2, 0);
+    for (let y = ar.y; y < ar.y + ar.h; y++) for (let x = 23; x <= 24; x++) fstyle[I(x, y)] = 1;
+    for (let y = 4; y <= 8; y++) for (let x = 21; x <= 26; x++) fstyle[I(x, y)] = 1;
+    P.x = 24;
+    P.y = 23;
+    RUN.rooms.push({ ...ar, n: "the King's tomb", seen: 0 });
+    const k = addMon('king', 24, 6, 1);
+    // He rages from the start and calls no one.
+    Object.assign(k, { ar, risen: 1, enraged: 1, called: 1 });
+    RUN.bossAlive = 1;
+    Object.keys(CLASSES)
+      .filter(c => !META.unlocked[c])
+      .forEach((c, i) => i < 5 && RUN.items.push({ k: 'cage', cls: c, x: [20, 28, 17, 31, 14][i], y: 3 }));
+    for (const [x, y] of [
+      [22, 4],
+      [26, 4],
+      [13, 5],
+      [34, 5],
+      [13, 22],
+      [34, 22],
+      [18, 13],
+      [30, 13]
+    ])
+      deco(x, y, 'candle');
+    for (let i = 0; i < 14; i++) deco(ri(11, 36), ri(9, 22), pick(['bones', 'skull', 'bones']));
   } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
@@ -19964,7 +20029,8 @@ function genFloor(f) {
       return pool[0][0];
     };
     let n = (RUN.hell ? 15 : Math.min(5 + Math.floor(f * 1.4), f > 10 ? 22 : 18)) - (bossT ? 2 : 0);
-    if (curse('swarm')) n = Math.round(n * 1.4);
+    // Nests and vaults place their own monsters, about a quarter of them all: the others make up for that.
+    if (curse('swarm')) n = Math.round(n * (1 + (HEATK.swarm() - 1) * 1.3));
     for (let i = 0; i < n; ) {
       const p = spot(7);
       if (!p) break;
@@ -19996,7 +20062,7 @@ function genFloor(f) {
     if (curse('champ')) ne *= 2;
     shuffle(RUN.mons.filter(m => !MON[m.t].boss))
       .slice(0, ne)
-      .forEach(m => makeElite(m, Math.min(3, (f >= 7 ? 2 : 1) + (curse('champ') ? 1 : 0))));
+      .forEach(m => makeElite(m, f >= 7 ? 2 : 1));
     const put = (o, inner) => {
       const p = spot(0, inner);
       if (p) {
@@ -20015,9 +20081,9 @@ function genFloor(f) {
       }
       return false;
     };
-    let pots = curse('barren') ? (R() < 0.5 ? 1 : 0) : ri(0, 1) + (f % 2);
+    let pots = ri(0, 1) + (f % 2);
     if (relN('kit') >= 2) pots++;
-    for (let i = pots; i > 0; i--) put({ k: 'potion' });
+    for (let i = pots; i > 0; i--) if (!barrenCut()) put({ k: 'potion' });
     for (
       let i = ri(0, 1) + (f % 2 ? 0 : 1);
       i > 0;
@@ -20037,7 +20103,7 @@ function genFloor(f) {
       }
     }
     if (R() < 0.3) put({ k: 'chest' }, 1);
-    if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
+    if (f >= 2 && R() < 0.3 && !barrenCut()) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
@@ -20115,7 +20181,7 @@ function genFloor(f) {
           const p = spotIn([r], 2);
           if (p) {
             const o = addMon(wp(), p.x, p.y);
-            if (!curse('hunters')) o.st = 'sleep';
+            o.st = 'sleep';
           }
         }
         putIn(r, { k: 'chest' }, 1);
@@ -20128,7 +20194,7 @@ function genFloor(f) {
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
       } else if (th === 'garden') {
         fill(r, 'mushroom', ri(6, 10));
-        if (R() < 0.3) putIn(r, { k: 'potion' });
+        if (R() < 0.3 && !barrenCut()) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
         putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
@@ -20140,7 +20206,7 @@ function genFloor(f) {
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
-        if (!a || !a.relic || !putIn(r, a, 1)) putIn(r, { k: 'fountain' }, 1);
+        if ((!a || !a.relic || !putIn(r, a, 1)) && !barrenCut()) putIn(r, { k: 'fountain' }, 1);
         RUN.items = RUN.items.filter(o => o.k !== 'altar' || o.relic);
       } else if (th === 'traps') {
         for (let k = ri(3, 5); k > 0; k--) {
@@ -20836,13 +20902,10 @@ function genFloor(f) {
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
-          if (p && !trapAt(p.x, p.y))
-            RUN.items.push({
-              k: 'crate',
-              x: p.x,
-              y: p.y,
-              loot: R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null
-            });
+          if (p && !trapAt(p.x, p.y)) {
+            const loot = R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null;
+            RUN.items.push({ k: 'crate', x: p.x, y: p.y, loot: loot === 'potion' && barrenCut() ? null : loot });
+          }
         }
         if (f >= 2)
           for (let k = ri(0, 2); k > 0; k--) {
@@ -20912,12 +20975,12 @@ function genFloor(f) {
         const roll2 = R();
         if (roll2 < 0.4) add({ k: 'chest' });
         else if (roll2 < 0.7) {
-          add({ k: 'fountain' });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'fountain' });
+          if (!barrenCut()) add({ k: 'potion' });
         } else {
           const k = randBelt();
           add({ k, n: BELT[k].pick || 1 });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'potion' });
         }
         add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {
@@ -21927,7 +21990,7 @@ function loadRun(r) {
       o.relics = o.relics.filter(id => RL[id]);
       if (o.cs) o.cs = o.cs.filter(id => RL[id]);
     }
-  RUN.curses = RUN.curses || [];
+  RUN.curses = (RUN.curses || []).map(id => CURSE_WAS[id] || id);
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
     e._dx = e.x;
@@ -21967,6 +22030,7 @@ function enterFloor(f) {
   RUN.relArm = null;
   RUN.floor = f;
   RUN.inLair = 0;
+  RUN.inTomb = 0;
   RUN.fT = RUN.turn;
   if (hasR('famine')) RUN.fast = (RUN.fast | 0) + 1;
   genFloor(f);
@@ -22979,7 +23043,12 @@ function winRewards() {
     RUN.newHeat = META.heatMax;
   }
   META.wonWith[P.cls] = 1;
-  META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.heat);
+  const plain = !goldWon(P.cls);
+  META.best[P.cls] = Math.max(META.best[P.cls] || 0, RUN.mode === 'arena' ? 0 : RUN.heat);
+  if (plain && goldWon(P.cls)) {
+    RUN.goldNow = 1;
+    goldFresh(P.cls);
+  }
   feat('win');
   tallySet('wins', Object.keys(CLASSES).filter(k => META.wonWith[k]).length);
   if (RUN.heat >= 5) feat('heat5');
@@ -23036,7 +23105,7 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = `Run abandoned on floor ${RUN.floor}.`;
@@ -23173,7 +23242,7 @@ function spawnWave() {
   };
   let n = Math.min(15, 2 + Math.floor(w * 0.55));
   if (w % 10 === 0) n = Math.floor(n / 2);
-  if (curse('swarm')) n = Math.round(n * 1.4);
+  if (curse('swarm')) n = Math.round(n * HEATK.swarm());
   const fresh = [];
   if (w % 10 === 0) {
     const p = free();
@@ -24365,6 +24434,7 @@ let coinHit = false;
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
+  if (kingRises(m)) return;
   goOff(m);
   m.dead = 1;
   m.hp = 0;
@@ -24455,7 +24525,7 @@ function killMon(m) {
   }
   if (B.mimic && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y))
     RUN.items.push({ k: 'chest', x: m.x, y: m.y });
-  else if ((m.afx && m.afx.indexOf('volatile') >= 0) || curse('volatile')) explode(m, false);
+  else if (m.afx && m.afx.indexOf('volatile') >= 0) explode(m, false);
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;
@@ -25118,7 +25188,7 @@ function pickNear(cx0, cy0, r) {
   }
   return null;
 }
-const sightR = () => 7 + (curse('hunters') ? 3 : 0);
+const sightR = () => 7;
 function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
   return d <= sightR() && los(P.x, P.y, m.x, m.y);
@@ -25139,6 +25209,7 @@ function noticeP(m) {
   alertMon(m);
   monSnd(m, 'alert');
   if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+  shoutStart(m);
   for (const o of RUN.mons)
     if (
       o !== m &&
@@ -25241,7 +25312,7 @@ function searchAct(m, B, d) {
   if (!m.reached) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
-    m.srch = ri(6, 10) * (curse('hunters') ? 2 : 1);
+    m.srch = ri(6, 10);
     if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   }
   if (--m.srch <= 0) return giveUp(m);
@@ -25690,9 +25761,10 @@ function monAct1(m) {
   const B = MON[m.t];
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
-  if (m.stun > 0) return;
+  if (m.stun > 0) return shoutOff(m);
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   if (hasR('horde')) hordeHunt(m);
+  if (shoutAct(m)) return;
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {
@@ -26382,7 +26454,7 @@ function miniAct(m, d) {
     m.pc = (m.pc | 0) + 1;
     // The Tyrant's leap leaves his guard where it is, and his charge turns it himself.
     if (m.t === 'tyrant' ? !m.go : m.pc % 2 === 0) miniShift(m);
-    if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
+    if (mayLaw(m, k) && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
   if (m.still >= RUN.turn) return;
@@ -26444,6 +26516,12 @@ function bossSees(m, d) {
     m.lost = 0;
     return true;
   }
+  // The risen King knows where you are in his tomb and comes for you, unless you hide.
+  if (m.risen && !hidP()) {
+    m.ai = 'search';
+    m.lkp = { x: P.x, y: P.y };
+    m.lost = m.reached = 0;
+  }
   if (m.ai !== 'search' && m.ai !== 'return') {
     m.ai = 'search';
     m.reached = 0;
@@ -26491,6 +26569,7 @@ function bossSees(m, d) {
 //   id     which law            at, to  the first and last turn (RUN.turn before your move) it counts
 //   px,py  where you stood      qx,qy   where you stood the turn before (-1: you did not step)
 //   kx,ky  where he stood
+// At heat 9 the three minibosses speak laws too: read "the King" below as whoever spoke.
 // Two turns' notice and never with the royal decree: with less, obeying can cost you the dodge.
 const LAWS = {
   kneel: { n: 'KNEEL', len: 1, d: 'Wait in place when the bell rings', w: 'Wait in place, strike nothing' },
@@ -26500,7 +26579,7 @@ const LAWS = {
     d: 'Step or strike every turn, never straight back',
     w: 'Step or strike, never straight back'
   },
-  face: { n: 'FACE ME', len: 4, d: 'Do not step away from the King', w: 'Do not step away from the King' },
+  face: { n: 'FACE ME', len: 4, d: 'Do not step away from $', w: 'Do not step away from $' },
   silence: { n: 'SILENCE', len: 4, d: 'Use no abilities', w: 'Use no abilities' }
 };
 // Boris sets the numbers; window.__tune overrides them for testing.
@@ -26539,9 +26618,18 @@ function lawForbids(L, x, y) {
   if (L.id === 'face') return lawDist(L, x, y) > lawDist(L, L.px, L.py);
   return false;
 }
+// May m speak a law together with attack k? Never when the attack still lands once the law counts, nor
+// during the gaze: obeying could cost you the dodge. The King's sweep leaves time for both.
+const mayLaw = (m, k) =>
+  m.t === 'king'
+    ? k !== 'decree'
+    : curse('reach') && isMini(m) && !m.gz && !m.go && !RUN.warn.some(w => w.t >= RUN.turn + LAWK.notice());
+// A law's text, with whoever spoke it for the $.
+const lawTxt = (s, m) => s.replace('$', nm(m));
 function lawSpeak(m) {
-  if (!m.laws) m.laws = shuffle(Object.keys(LAWS).filter(k => !NEEDW[k] || !hasR('bell'))).slice(0, 2);
-  let id = m.laws[(m.lawN | 0) % 2];
+  if (!m.laws)
+    m.laws = shuffle(Object.keys(LAWS).filter(k => !NEEDW[k] || !hasR('bell'))).slice(0, m.risen ? 4 : 2);
+  let id = m.laws[(m.lawN | 0) % m.laws.length];
   if (NEEDW[id] && cantWait(LAWK.notice())) id = m.laws.find(k => !NEEDW[k]) || 'march';
   const A = LAWS[id],
     n = LAWK.notice();
@@ -26552,10 +26640,14 @@ function lawSpeak(m) {
   // The word alone: what it asks stands under his health, and the marks stay readable.
   banner(A.n, '', '#d9b8ff');
   bossSnd(m, { force: 1 });
-  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad', SEEN);
+  log(
+    `${cap(nm(m))} speaks a law: ${A.n}. ${lawTxt(A.d, m)}, or a shadow strikes you. It counts in ${n} turns.`,
+    'bad',
+    SEEN
+  );
   if (!RUN.lawTold) {
     RUN.lawTold = 1;
-    log('His laws bind him too: until one ends, he starts no new attack.', 'info', ONCE);
+    log('The law binds both of you: until it ends, no new attack begins.', 'info', ONCE);
   }
 }
 // Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
@@ -26597,7 +26689,7 @@ function lawTurn() {
   if (m.stun > 0) {
     lawEnd(m);
     addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
-    log('The King reels, and his law is forgotten.', 'good', SEEN);
+    log(`${cap(nm(m))} reels, and the law is forgotten.`, 'good', SEEN);
     return;
   }
   if (a < L.at) return;
@@ -26608,25 +26700,25 @@ function lawTurn() {
     ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
     shake(9);
     snd('b_dark', P.x, P.y);
-    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad', SEEN);
+    log(`You broke the law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad', SEEN);
     hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
     return;
   }
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log('You kept the law. The King is free to attack again.', 'good', SEEN);
+    log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good', SEEN);
     return;
   }
   if (L.nw) return;
   // He kneels as well: no move this turn, and his guard is open on your next.
   m.knelt = RUN.turn;
   miniOpen(m, LAWK.open());
-  log('You kneel, and so must he. His guard is open: strike!', 'good');
+  log(`You kneel, and so must ${nm(m)}. The guard is open: strike!`, 'good');
 }
 function lawEnd(m) {
   m.law = null;
-  m.lawT = RUN.turn + LAWK.rest();
+  m.lawT = RUN.turn + (m.risen ? 0 : LAWK.rest());
 }
 // The line under the King's stagger bar.
 function lawLine(m) {
@@ -26636,8 +26728,193 @@ function lawLine(m) {
     wait = L.at - RUN.turn,
     left = L.to - RUN.turn + 1;
   return wait > 0
-    ? `<b>${A.n}</b> in ${wait} turn${wait > 1 ? 's' : ''}: ${A.d.toLowerCase().replace('king', 'King')}`
-    : `<b>${A.n}</b> now${A.len > 1 ? `, ${left} turn${left > 1 ? 's' : ''} left` : ''}: ${A.w.toLowerCase().replace('king', 'King')}`;
+    ? `<b>${A.n}</b> in ${wait} turn${wait > 1 ? 's' : ''}: ${lawTxt(A.d.toLowerCase(), m)}`
+    : `<b>${A.n}</b> now${A.len > 1 ? `, ${left} turn${left > 1 ? 's' : ''} left` : ''}: ${lawTxt(A.w.toLowerCase(), m)}`;
+}
+
+// ==== js/combat/heat.js ====
+// The heat curses that change how you play (12.6); the ladder itself is CURSES in data/relics.js.
+//   barren    Barren: half of the fountains and flasks you would find are missing
+//   alarm     Alarm: whoever spots you stops to call the others, unless you prevent it
+//   reach     The King's reach: the three minibosses speak his laws (miniAct in miniboss.js)
+//   rise      The King rises: he gets up once more in his tomb, with all four laws
+// Boris sets the numbers; window.__tune overrides them for testing.
+const HEATK = {
+  hard: () => TUNE('hard') ?? 1.25,
+  swarm: () => TUNE('swarm') ?? 1.3,
+  affix: () => TUNE('affix') ?? 0.8,
+  guard: () => TUNE('guard') ?? 1.4,
+  // Alarm: moves you get before the shout, and how far it carries.
+  shoutT: () => TUNE('shoutT') ?? 2,
+  shoutR: () => TUNE('shoutR') ?? 10,
+  // Turns the ones it called come running, and how many times as fast.
+  rushT: () => TUNE('rushT') ?? 10,
+  rush: () => TUNE('rush') ?? 2
+};
+// Is this fountain or flask one of those that Barren takes away? Not for the King's own hall.
+const barrenCut = () => curse('barren') && R() < 0.5;
+
+/* ---------- Alarm ---------- */
+const deaf = o => o.dead || o.awake || o.st === 'statue' || o.subdued || MON[o.t].boss;
+const inShout = m => RUN.mons.filter(o => o !== m && !deaf(o) && cheb(o, m) <= HEATK.shoutR());
+// m has just noticed you: does it stop to call the others?
+function shoutStart(m) {
+  if (!curse('alarm') || RUN.mode === 'arena' || MON[m.t].boss || m.sum) return false;
+  if (RUN.mons.some(o => o.shout && !o.dead && cheb(o, m) <= HEATK.shoutR()) || !inShout(m).length)
+    return false;
+  m.shout = RUN.turn + HEATK.shoutT();
+  if (vis[I(m.x, m.y)]) {
+    cancelWalk();
+    log(`${cap(nm(m))} draws breath to shout. Kill it, stun it or get out of its sight!`, 'bad');
+  }
+  return true;
+}
+// Its turn while it draws breath. True: that was its turn.
+function shoutAct(m) {
+  if (!m.shout) return false;
+  if (hidP() || !seesP(m, man(m, P))) {
+    shoutOff(m);
+    return false;
+  }
+  if (RUN.turn < m.shout) return true;
+  m.shout = 0;
+  const L = inShout(m);
+  monSnd(m, 'alert');
+  ring(m.x, m.y, '#ffb347', 3, { w: 0.15, dur: 520 });
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'ALARM!', '#ffb347', 1.3);
+  for (const o of L) {
+    if (o.st === 'sleep') o.st = 'guard';
+    alertMon(o);
+    o.rush = RUN.turn + HEATK.rushT();
+    if (show[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
+  }
+  log(
+    `${cap(nm(m))} raises the alarm. ${L.length === 1 ? 'Another foe comes' : `${L.length} more foes come`} for you.`,
+    'bad'
+  );
+  return true;
+}
+// Called by an alarm, a foe runs until it is next to you, or a shooter until it can shoot.
+function rushing(m) {
+  if (!(m.rush > RUN.turn)) return false;
+  const B = MON[m.t],
+    d = man(m, P);
+  return d > 1 && !((B.ranged || B.lob || B.caster) && playerSees(m.x, m.y));
+}
+function shoutOff(m) {
+  if (!m.shout) return;
+  m.shout = 0;
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'silenced', '#c9bcc4');
+}
+// Over a foe that draws breath: the moves you have left.
+function drawShouts(t, ox, oy) {
+  for (const m of RUN.mons) {
+    if (!m.shout || m.dead || !show[I(m.x, m.y)]) continue;
+    const n = Math.max(1, m.shout - RUN.turn),
+      px = ox + (m._dx + 0.5) * TS,
+      py = oy + (m._dy + 0.5) * TS;
+    cx.strokeStyle = '#ffb347';
+    cx.lineWidth = Math.max(2, TS * 0.07);
+    cx.globalAlpha = reduced ? 0.8 : 0.55 + 0.4 * Math.sin(t / 90);
+    cx.beginPath();
+    cx.arc(px, py, TS * 0.6, 0, 6.3);
+    cx.stroke();
+    cx.globalAlpha = 1;
+    txt(`! ${n}`, px, py - TS * 1.15, '#ffb347', Math.max(14, Math.round(TS * 0.5)), 1);
+  }
+}
+
+/* ---------- The King rises ---------- */
+// The King's first death at heat 10. True: no win yet. His hall breaks up: you have one more turn in it,
+// then you fall into his tomb (fallTurn, at the end of endTurn), where he waits at the far end.
+function kingRises(m) {
+  if (m.t !== 'king' || !curse('rise') || m.risen || RUN.mode !== 'normal') return false;
+  for (const o of RUN.mons) {
+    if (o.dead) continue;
+    o.dead = 1;
+    addBurst(o.x, o.y, '#c9a7ff', o === m ? 46 : 8);
+  }
+  m.hp = 0;
+  m.law = null;
+  RUN.warn = [];
+  RUN.falls = 1;
+  cancelWalk();
+  shatter(m);
+  snd('killBoss', m.x, m.y);
+  bossSnd(m, { pitch: 0.8, force: 1 });
+  hitStop(320);
+  shake(14);
+  ring(m.x, m.y, '#c9a7ff', 4, { w: 0.2, dur: 700 });
+  banner('THE FLOOR GIVES WAY', 'The King falls, and his hall falls with him.', '#c9a7ff');
+  log('The Hollow King falls, and the floor of his hall breaks under you.', 'bad');
+  return true;
+}
+function fallTurn() {
+  if (!RUN.falls) return;
+  if (RUN.falls === 1) {
+    RUN.falls = 2;
+    return;
+  }
+  RUN.falls = 0;
+  RUN.inTomb = 1;
+  if ((RUN.petCorpses || []).length) {
+    log(`You leave your ${RUN.petCorpses.map(c => BEAST[c.kind].n).join(' and ')}'s remains behind.`, 'info');
+    RUN.petCorpses = [];
+  }
+  RUN.rally = null;
+  RUN.mud = -1;
+  RUN.clouds = [];
+  RUN.fT = RUN.turn;
+  cancelWalk();
+  genFloor(RUN.floor);
+  shake(10);
+  snd('boss', null, null, { now: 1 });
+  banner('THE KING RISES', 'Death was only his first law.', '#c9a7ff');
+  log(
+    'You land in the tomb of the Hollow King. He gets up, whole again, and he speaks all four laws now.',
+    'bad'
+  );
+}
+
+/* ---------- the gold look, for a win at heat 10 ---------- */
+const goldWon = k => ((META.best || {})[k] | 0) >= 10;
+const isGold = k => goldWon(k) && !(META.plain || {})[k];
+// Is figure A a hero who wears gold now?
+const goldFig = A => {
+  if (A.goldOf === undefined)
+    A.goldOf =
+      Object.keys(CLASSES).find(k => HART[k + '3d'] === A) || (HART.necro_mail3d === A ? 'necro' : '');
+  return !!A.goldOf && isGold(A.goldOf);
+};
+// Picture im in gold: its own light and shade, with the colour of gold.
+function gilded(im) {
+  const c = document.createElement('canvas'),
+    x = c.getContext('2d');
+  c.width = im.width;
+  c.height = im.height;
+  x.drawImage(im, 0, 0);
+  x.globalAlpha = 0.85;
+  x.globalCompositeOperation = 'color';
+  x.fillStyle = '#e8a820';
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalAlpha = 0.45;
+  x.globalCompositeOperation = 'overlay';
+  x.fillStyle = '#ffdc7a';
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(im, 0, 0);
+  return c;
+}
+// Hero k has won or changed the gold look: its pictures are made anew.
+function goldFresh(k) {
+  const own = A => A.goldOf === k;
+  for (const s of liveAll) if (own(s.art)) for (const f of [...s.cells.keys()]) liveDrop(s, f);
+  for (const s of sheets) if (own(s.art) && !isLive(s)) ((s.first = null), askSheet(s));
+  if (campCubes[k]) {
+    campFree(campCubes[k]);
+    delete campCubes[k];
+  }
 }
 
 // ==== js/combat/facing.js ====
@@ -27121,7 +27398,7 @@ function endTurn() {
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
       const d = man(m, P),
-        lunge = !hasR('boots') && (curse('hunters') || RUN.turn <= (m.kited || 0));
+        lunge = !hasR('boots') && RUN.turn <= (m.kited || 0);
       if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {
         if (lunge) {
           m.tire = 0;
@@ -27161,7 +27438,7 @@ function endTurn() {
         m.tire = 0;
       }
     }
-    m.en += m.sp || MB.sp;
+    m.en += (m.sp || MB.sp) * (rushing(m) ? HEATK.rush() : 1);
     while (m.en >= 100 && !m.dead && RUN.active) {
       m.en -= 100;
       monAct(m);
@@ -27184,6 +27461,7 @@ function endTurn() {
   }
   monPhase = false;
   spinCheck();
+  if (RUN.active) fallTurn();
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
@@ -28053,7 +28331,7 @@ function interact(o, dx, dy) {
       P.gold += b;
       log(`Under it, a purse of ${b} gold.`, 'gold', SEEN);
     } else if (r < 0.97) {
-      take({ k: 'potion' });
+      if (!barrenCut()) take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
     } else {
       const id = offerRelics(1)[0];
@@ -32220,7 +32498,10 @@ const NOTES = [
     v: '12.6',
     t: 'Heavy Swings',
     l: [
-      "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x."
+      "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x.",
+      '<b>Heat has a new ladder.</b> Sharpened, Hunters, Frenzy, Unstable and Tyrants are gone. <b>1</b>: your lantern radius is 2 smaller, as before. <b>2</b>: monsters have 25% more health (was 40%). <b>3</b>: 30% more monsters (was 40%). <b>4</b>: half as many healing fountains and flasks. <b>5</b>: twice as many elites, without the extra modifier.',
+      '<b>Heat 6, Alarm</b>: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. <b>Heat 7</b>: elites have an extra modifier 80% of the time. <b>Heat 8</b>: the Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health. <b>Heat 9</b>: those three also speak the King\'s laws.',
+      '<b>Heat 10, The King rises</b>: when the Hollow King falls, his hall falls with him, and you land in his tomb. There he gets up with full health and all four laws. Beat him and that hero wears <b>gold</b>; you can switch the gold look off on the start screen.'
     ]
   },
   {
@@ -33758,6 +34039,11 @@ card.addEventListener('click', e => {
   } else if ('sumx' in ds) {
     campSummary = null;
     renderCamp();
+  } else if ('gold' in ds) {
+    META.plain = { ...META.plain, [ds.gold]: isGold(ds.gold) ? 1 : 0 };
+    goldFresh(ds.gold);
+    saveMeta();
+    renderCamp();
   } else if ('heat' in ds) {
     META.heat = clamp((META.heat || 0) + +ds.heat, 0, META.heatMax || 0);
     saveMeta();
@@ -34099,7 +34385,7 @@ function heroTop(k) {
   st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance', CRIT_D], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
   const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
     wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
-  return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won">${won}</span>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
+  return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won${goldWon(k) ? ' gold' : ''}">${won}</span>` : ''}${goldWon(k) ? `<button type="button" class="st-gold" data-gold="${k}" aria-pressed="${isGold(k)}">Gold look: ${isGold(k) ? 'on' : 'off'}</button>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
 <div class="st-stats">${st.map(([ic, v, n, d]) => `<span ${tip(n, d)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
 }
 // Q, the hero's passive and the three choices for E, each with its own perks on the right.
@@ -34363,6 +34649,7 @@ function campCube(k) {
         c.from = A.dirs[3] - r0 * A.cols;
         c.last = last;
         full.close();
+        if (goldFig(A)) [c.right, c.left] = [gilded(c.right), gilded(c.left)];
         c.ok = true;
         c.t = performance.now();
       }
@@ -35091,7 +35378,7 @@ function showHover() {
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && asleep(m) ? (P.cls === 'rogue' ? ' Your first hit is a sure critical.' : ' Your first hit deals 1.5x.') : ''}${statusWords(m)}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.shout ? ' About to raise the alarm: kill it, stun it or get out of its sight.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && asleep(m) ? (P.cls === 'rogue' ? ' Your first hit is a sure critical.' : ' Your first hit deals 1.5x.') : ''}${statusWords(m)}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -35124,7 +35411,7 @@ function showHover() {
   if (!s) {
     const L = lawNow();
     if (L && man(P, { x, y }) <= 1 && !solid(i) && !monAt(x, y) && lawForbids(L, x, y))
-      s = `The King's law, ${LAWS[L.id].n}: ${x === P.x && y === P.y ? 'waiting here' : 'stepping here'} breaks it.`;
+      s = `The law, ${LAWS[L.id].n}: ${x === P.x && y === P.y ? 'waiting here' : 'stepping here'} breaks it.`;
   }
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
@@ -35427,7 +35714,7 @@ function renderUI() {
       bb = $('#bossbar');
     bb.hidden = !bm;
     if (bm) {
-      $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n;
+      $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n + (bm.risen ? ', risen' : '');
       $('#bbF').style.width = clamp((100 * bm.hp) / bm.mhp, 0, 100) + '%';
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
@@ -39375,6 +39662,7 @@ function drawAll(t, dt) {
     if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
+  drawShouts(t, ox, oy);
   drawGaze(t);
   {
     const c0 = ox + (P._dx + 0.5) * TS,
@@ -40138,7 +40426,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '1cc3c0f6f0';
+const BUILDID = 'b8fc041d4c';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -40588,7 +40876,7 @@ if (window.LDTEST) {
   const btn = (name, f, on) => {
     const b = document.createElement('button'),
       show = () => {
-        b.textContent = on ? `${name}: ${on() ? 'on' : 'off'}` : name;
+        b.textContent = name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
         b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
         b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
       };
@@ -40623,6 +40911,31 @@ if (window.LDTEST) {
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
   });
+  // The same rooms and bosses at heat 0, 1, 5, 6, 9 and 10, and the gold look.
+  const HEATS = [0, 1, 5, 6, 9, 10];
+  btn(
+    'Heat',
+    () => {
+      META.heatMax = 10;
+      META.heat = HEATS[(HEATS.indexOf(META.heat) + 1) % HEATS.length];
+      if (modal === 'camp') renderCamp();
+      else where();
+    },
+    () => META.heat > 0
+  );
+  btn(
+    'Gold',
+    () => {
+      const k = modal === 'camp' ? META.cls : P.cls,
+        on = isGold(k);
+      META.best[k] = on ? 0 : 10;
+      META.plain = {};
+      goldFig(HART[k + '3d']);
+      goldFresh(k);
+      if (modal === 'camp') renderCamp();
+    },
+    () => isGold(modal === 'camp' || !P ? META.cls : P.cls)
+  );
   btn(
     'Cubes',
     () => {

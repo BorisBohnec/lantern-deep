@@ -616,6 +616,12 @@ function bossSees(m, d) {
     m.lost = 0;
     return true;
   }
+  // The risen King knows where you are in his tomb and comes for you, unless you hide.
+  if (m.risen && !hidP()) {
+    m.ai = 'search';
+    m.lkp = { x: P.x, y: P.y };
+    m.lost = m.reached = 0;
+  }
   if (m.ai !== 'search' && m.ai !== 'return') {
     m.ai = 'search';
     m.reached = 0;
