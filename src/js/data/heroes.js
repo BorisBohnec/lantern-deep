@@ -228,7 +228,7 @@ const ABIL = {
   curse: {
     n: 'Weakening curse',
     d: 'Curse every foe in sight within 4 for 5 turns: no armour, they deal less damage and take more. No mana.',
-    x: 'They deal 15% less and take 10% more, +1% each per spell power (up to 50% and 60%). Fireball, burning and poison get nothing from it. If two of them die before it ends, you get 1 mana back. It wakes sleepers.',
+    x: 'They deal 15% less and take 10% more, +1% each per spell power (up to 50% and 60%). Burning and poison get nothing from it. If two of them die before it ends, you get 1 mana back. It wakes sleepers.',
     cd: 12,
     tg: 'none'
   },
