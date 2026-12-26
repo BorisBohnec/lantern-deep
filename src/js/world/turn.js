@@ -82,10 +82,13 @@ function endTurn() {
           if (o && !o.dead) {
             if (w.fb) {
               o.fbK = RUN.turn + 8;
-              o.fbId = w.fb;
+              o.fbId = o.fbHit = w.fb;
             }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
+            o.fbHit = 0;
             if (w.fb && !o.dead) {
+              // Turns of burning that are this Fireball's own.
+              o.fbBurn = 3 + (P.perks.pyromania | 0);
               o.burn = Math.max(o.burn || 0, 3 + (P.perks.pyromania | 0));
               o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
             }
@@ -327,8 +330,13 @@ function endTurn() {
     }
     if (m.burn > 0) {
       m.burn--;
+      if (m.fbBurn > 0) {
+        m.fbBurn--;
+        m.fbHit = m.fbId;
+      }
       damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
-      if (!m.burn) m.burnD = 0;
+      m.fbHit = 0;
+      if (!m.burn) m.burnD = m.fbBurn = 0;
       if (m.dead || !RUN.active) continue;
     }
     if (m.poison > 0) {

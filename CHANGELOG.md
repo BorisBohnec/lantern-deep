@@ -4,7 +4,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 ## Version 12.4: One Good Blast
 
-- **Fireball** (Mage) gives 1 mana back only when **a single cast kills 3 foes**. Before, kills added up over several casts. With **Afterglow**, 2 are enough.
+- **Fireball** (Mage) gives 1 mana back for **every 3 foes killed by a single cast**: 6 give 2, 9 give 3. With **Afterglow** it is every 2. Before, kills added up over several casts.
+- Only foes killed by **the blast or its burning** count for that. Before, any foe that died soon after being hit counted, no matter what killed it.
 
 ## Version 12.3: Plain Words
 

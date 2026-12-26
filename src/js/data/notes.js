@@ -3,7 +3,8 @@ const NOTES = [
     v: '12.4',
     t: 'One Good Blast',
     l: [
-      '<b>Fireball</b> (Mage) gives 1 mana back only when <b>a single cast kills 3 foes</b>. Before, kills added up over several casts. With <b>Afterglow</b>, 2 are enough.'
+      '<b>Fireball</b> (Mage) gives 1 mana back for <b>every 3 foes killed by a single cast</b>: 6 give 2, 9 give 3. With <b>Afterglow</b> it is every 2. Before, kills added up over several casts.',
+      'Only foes killed by <b>the blast or its burning</b> count for that. Before, any foe that died soon after being hit counted, no matter what killed it.'
     ]
   },
   {
