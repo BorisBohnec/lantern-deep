@@ -61,7 +61,7 @@ function fixMeta(m) {
   // The test copy (tools/build.js --play) has everything open.
   if (window.LDTEST) {
     for (const k in CLASSES) m.unlocked[k] = 1;
-    m.abUn = [...new Set([...m.abUn, 'stance', 'hook'])];
+    m.abUn = [...new Set([...m.abUn, ...Object.values(CLASSES).flatMap(c => c.flex.slice(1))])];
   }
   if (!hadTut) m.tut = m.stats.runs > 0 || window.LDTEST ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
