@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.6: Heavy Swings
+
+- **Death's door** (Berserker) now deals **2x to 4x** damage, more the lower your health is. It was 1.5x to 4x.
+
 ## Version 12.5: Still Waters
 
 - Water and lava **fade into the fog** where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.
