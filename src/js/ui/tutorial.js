@@ -78,7 +78,7 @@ const TUT = [
     id: 'shop',
     ev: 'shop',
     t: 'Merchants',
-    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b> of strong relics, and you can buy only one of them.'
+    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b>: it shows five relics, and you pay to get one of them at random.'
   },
   {
     id: 'stats',
@@ -283,7 +283,7 @@ const TIPS = [
     id: 'case',
     t: 'The locked case',
     when: () => ((inSight('merchant') || {}).cs || []).length,
-    d: 'From floor 5 merchants have a <b>locked case</b> with rare and legendary relics. You can buy <b>only one</b> of them.'
+    d: 'From floor 5 merchants have a <b>locked case</b> with five relics: two common, two rare, one legendary. You pay once and get <b>one of them at random</b>. The better it is, the smaller the chance, but luck helps.'
   },
   {
     id: 'luck',

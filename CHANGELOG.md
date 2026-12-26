@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.1: Pot Luck
+
+- The merchant's **locked case** now shows five relics: two common, two rare and one legendary. You pay one price and get **one of them at random**. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.
+- The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.
+
 ## Version 12.0: No Free Bites
 
 - **Pack gear** no longer offers bites that heal your companion. One that has them picks another piece instead.

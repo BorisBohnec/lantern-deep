@@ -1494,7 +1494,57 @@ body.aiming #coach {
   opacity: 0.5;
 }
 .shcase {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
   padding-top: 16px;
+}
+.shcase button {
+  white-space: nowrap;
+  min-width: 92px;
+}
+.shwares {
+  padding-top: 16px;
+}
+.crs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.cr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+  background: var(--raise);
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+}
+.cr img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.cr .mute {
+  font-size: 13px;
+}
+.cr.on {
+  border-color: var(--tc);
+  box-shadow: 0 0 14px var(--tc);
+}
+.cr.lost {
+  opacity: 0.4;
+}
+@media (max-width: 600px) {
+  .crs {
+    grid-template-columns: 1fr;
+  }
 }
 .srow.sold {
   opacity: 0.5;

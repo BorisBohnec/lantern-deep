@@ -66,6 +66,17 @@ function relicGold(t, why) {
   addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
   log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold', why ? 0 : SEEN);
 }
+// Sound and sparks for a relic you just got.
+function relicFanfare(id) {
+  const r = RL[id];
+  snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
+  if (r.tier === 'l') {
+    FX.flash = { t: fxT(), c: TIER.l.col };
+    banner('LEGENDARY', r.n, TIER.l.col);
+  }
+  addFloat(P.x, P.y, r.n, '#ffd9a8');
+  addBurst(P.x, P.y, '#f5d04a', 14);
+}
 function gainRelic(id, quiet) {
   const r = RL[id];
   if (!r) return;
@@ -104,15 +115,7 @@ function gainRelic(id, quiet) {
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
   }
-  if (!quiet) snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
-  if (r.tier === 'l' && !quiet) {
-    FX.flash = { t: fxT(), c: TIER.l.col };
-    banner('LEGENDARY', r.n, TIER.l.col);
-  }
-  if (!quiet) {
-    addFloat(P.x, P.y, r.n, '#ffd9a8');
-    addBurst(P.x, P.y, '#f5d04a', 14);
-  }
+  if (!quiet) relicFanfare(id);
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
   tallySet('relics', RUN.relics.length);

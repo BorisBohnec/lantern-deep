@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '12.1',
+    t: 'Pot Luck',
+    l: [
+      "The merchant's <b>locked case</b> now shows five relics: two common, two rare and one legendary. You pay one price and get <b>one of them at random</b>. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.",
+      'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.'
+    ]
+  },
+  {
     v: '12.0',
     t: 'No Free Bites',
     l: [

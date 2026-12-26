@@ -1511,7 +1511,57 @@ body.aiming #coach {
   opacity: 0.5;
 }
 .shcase {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
   padding-top: 16px;
+}
+.shcase button {
+  white-space: nowrap;
+  min-width: 92px;
+}
+.shwares {
+  padding-top: 16px;
+}
+.crs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.cr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+  background: var(--raise);
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+}
+.cr img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+.cr .mute {
+  font-size: 13px;
+}
+.cr.on {
+  border-color: var(--tc);
+  box-shadow: 0 0 14px var(--tc);
+}
+.cr.lost {
+  opacity: 0.4;
+}
+@media (max-width: 600px) {
+  .crs {
+    grid-template-columns: 1fr;
+  }
 }
 .srow.sold {
   opacity: 0.5;
@@ -15178,19 +15228,18 @@ const offerRelics = (n, ex, o) => {
   }
   return out;
 };
-// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+// The merchant's locked case (12.1): five relics on show, two common, two rare and one legendary. A tier with
+// nothing left to offer is filled from the nearest one. Whoever pays gets one of them at random (buyCase).
 const mkCase = ex => {
   const no = new Set(floorOffers().concat(ex || [])),
     out = [];
-  for (let k = 0; k < 3; k++) {
-    const t = R() < 0.2 + luckUp(LUCK_UP.rare) ? 'l' : 'r';
-    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+  for (const t of 'ccrrl')
+    for (const t2 of { c: 'crl', r: 'rcl', l: 'lrc' }[t]) {
       const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
       if (!pool.length) continue;
       out.push(pick(pool));
       break;
     }
-  }
   return out;
 };
 const BLOOD_NO = ['glass', 'chalice', 'sandals', 'dragon'];
@@ -18305,7 +18354,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '12.0';
+const GAMEVER = '12.1';
 function freshMeta() {
   return {
     v: 2,
@@ -27370,6 +27419,17 @@ function relicGold(t, why) {
   addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
   log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold', why ? 0 : SEEN);
 }
+// Sound and sparks for a relic you just got.
+function relicFanfare(id) {
+  const r = RL[id];
+  snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
+  if (r.tier === 'l') {
+    FX.flash = { t: fxT(), c: TIER.l.col };
+    banner('LEGENDARY', r.n, TIER.l.col);
+  }
+  addFloat(P.x, P.y, r.n, '#ffd9a8');
+  addBurst(P.x, P.y, '#f5d04a', 14);
+}
 function gainRelic(id, quiet) {
   const r = RL[id];
   if (!r) return;
@@ -27408,15 +27468,7 @@ function gainRelic(id, quiet) {
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
   }
-  if (!quiet) snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
-  if (r.tier === 'l' && !quiet) {
-    FX.flash = { t: fxT(), c: TIER.l.col };
-    banner('LEGENDARY', r.n, TIER.l.col);
-  }
-  if (!quiet) {
-    addFloat(P.x, P.y, r.n, '#ffd9a8');
-    addBurst(P.x, P.y, '#f5d04a', 14);
-  }
+  if (!quiet) relicFanfare(id);
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
   tallySet('relics', RUN.relics.length);
@@ -31710,21 +31762,84 @@ function buyTraining() {
   saveRun();
   renderUI();
 }
-// Locked case (11.4): one relic out of it at 1.5x the usual price, then it stays shut.
-const casePrice = id => Math.round(relicPrice(id) * (TUNE('case') ?? 1.5));
+// Locked case (12.1): one price for the case, and one relic out of it at random; then it stays shut.
+const casePrice = () => Math.round((140 + RUN.floor * 12) * (TUNE('case') ?? 1) * mdisc());
 const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
-function buyCase(id) {
-  if (!caseIds().includes(id) || shopObj.csSold || P.gold < casePrice(id))
-    return snd('denied', null, null, { now: 1 });
-  const c = casePrice(id);
+// The chance of each relic in the case. Luck moves some of it from the common ones to the better ones, and
+// the relics of one tier share that tier's chance. A tier that is not in the case leaves its part to the others.
+const caseOdds = ids => {
+  const l = (TUNE('caseL') ?? 0.04) + luckUp(LUCK_UP.leg),
+    r = (TUNE('caseR') ?? 0.25) + luckUp(LUCK_UP.rare),
+    W = { l, r, c: 1 - l - r },
+    w = ids.map(id => W[RL[id].tier] / ids.filter(q => RL[q].tier === RL[id].tier).length),
+    sum = w.reduce((a, b) => a + b, 0);
+  return w.map(x => x / sum);
+};
+// While the light still runs over the case: { o: the merchant, at: the relic it is on }.
+let caseSpin = null;
+function buyCase() {
+  const ids = caseIds(),
+    c = casePrice();
+  if (!ids.length || shopObj.csSold || P.gold < c) return snd('denied', null, null, { now: 1 });
   snd('buy', null, null, { now: 1 });
   P.gold -= c;
   tallyAdd('spend', c);
-  shopObj.csSold = id;
-  gainRelic(id);
+  const odds = caseOdds(ids);
+  let x = R(),
+    k = 0;
+  while (k < ids.length - 1 && (x -= odds[k]) >= 0) k++;
+  shopObj.cs = ids;
+  shopObj.csSold = ids[k];
+  // The relic is yours and saved at once. The light only shows which one it is, and the fanfare waits for it.
+  gainRelic(ids[k], 1);
+  tutEv('shop');
   saveRun();
+  spinCase(ids, k);
+}
+function spinCase(ids, k) {
+  const o = shopObj,
+    run = RUN,
+    last = ids.length * 2 + k;
+  const sp = (caseSpin = { o, at: 0 });
+  let n = 0;
+  const step = () => {
+    if (RUN !== run) return;
+    if (reduced || n > last || shopObj !== o || modal !== 'shop') {
+      if (caseSpin === sp) caseSpin = null;
+      relicFanfare(ids[k]);
+      if (modal === 'shop' && shopObj === o) renderShop();
+      renderUI();
+      return;
+    }
+    sp.at = n % ids.length;
+    for (const [i, el] of card.querySelectorAll('.cr').entries()) el.classList.toggle('on', i === sp.at);
+    n++;
+    // Slower towards the end, with a breath on the last one.
+    setTimeout(step, n > last ? 550 : 60 + 200 * (n / last) ** 3);
+  };
   renderShop();
-  renderUI();
+  step();
+}
+function caseHtml() {
+  const sold = shopObj.csSold,
+    spin = caseSpin && caseSpin.o === shopObj,
+    ids = sold ? (shopObj.cs || []).filter(id => RL[id]) : caseIds();
+  if (!ids.length) return '';
+  const odds = caseOdds(ids),
+    c = casePrice(),
+    pc = p => (p < 0.1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
+  return `<div class="shcase"><div><b>Locked case</b> <span class="mute">${
+    !sold
+      ? 'Pay once and get one of these at random. Luck helps.'
+      : spin
+        ? 'Which one will it be?'
+        : `You got the ${RL[sold].n}.`
+  }</span></div>${sold ? '' : `<button type="button" data-case ${P.gold < c ? 'disabled' : ''}>${c} gold</button>`}</div><div class="crs">${ids
+    .map((id, i) => {
+      const r = RL[id];
+      return `<div class="cr t-${r.tier}${!sold ? '' : spin ? (i === caseSpin.at ? ' on' : '') : id === sold ? ' on' : ' lost'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${TIER[r.tier].n}${sold ? '' : ', ' + pc(odds[i])}</span><span class="mute">${r.d}</span></div>`;
+    })
+    .join('')}</div>`;
 }
 function openShop(o) {
   shopObj = o;
@@ -31735,22 +31850,10 @@ function openShop(o) {
   renderShop();
 }
 function shopExtras() {
-  const cs = caseIds(),
-    c = trainPrice(),
-    left = canTrain();
-  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${
-    shopObj.csSold
-      ? '<p class="shcase mute">The locked case is empty.</p>'
-      : cs.length
-        ? `<p class="shcase"><b>Locked case</b> <span class="mute">You can buy only one of these.</span></p>${cs
-            .map(id => {
-              const r = RL[id],
-                p = casePrice(id);
-              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-case="${id}" ${P.gold < p ? 'disabled' : ''}>${p} gold</button></div>`;
-            })
-            .join('')}<p class="shcase"><b>Wares</b></p>`
-        : ''
-  }`;
+  const c = trainPrice(),
+    left = canTrain(),
+    cs = caseHtml();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${cs && cs + '<p class="shwares"><b>Wares</b></p>'}`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(
@@ -31967,6 +32070,14 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '12.1',
+    t: 'Pot Luck',
+    l: [
+      "The merchant's <b>locked case</b> now shows five relics: two common, two rare and one legendary. You pay one price and get <b>one of them at random</b>. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.",
+      'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.'
+    ]
+  },
   {
     v: '12.0',
     t: 'No Free Bites',
@@ -32877,7 +32988,7 @@ const TUT = [
     id: 'shop',
     ev: 'shop',
     t: 'Merchants',
-    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b> of strong relics, and you can buy only one of them.'
+    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b>: it shows five relics, and you pay to get one of them at random.'
   },
   {
     id: 'stats',
@@ -33082,7 +33193,7 @@ const TIPS = [
     id: 'case',
     t: 'The locked case',
     when: () => ((inSight('merchant') || {}).cs || []).length,
-    d: 'From floor 5 merchants have a <b>locked case</b> with rare and legendary relics. You can buy <b>only one</b> of them.'
+    d: 'From floor 5 merchants have a <b>locked case</b> with five relics: two common, two rare, one legendary. You pay once and get <b>one of them at random</b>. The better it is, the smaller the chance, but luck helps.'
   },
   {
     id: 'luck',
@@ -33180,7 +33291,7 @@ function openHelp() {
 <h3>Relics and Guard</h3>
 <p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
 <h3>Gold and luck</h3>
-<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: buy one of its strong relics. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
+<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: it shows five relics, and you pay to get one of them at random. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -33575,7 +33686,7 @@ card.addEventListener('click', e => {
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('train' in ds) buyTraining();
-  else if ('case' in ds) buyCase(ds.case);
+  else if ('case' in ds) buyCase();
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
   else if ('shrine' in ds) offerShrine();
@@ -39897,7 +40008,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '076a695177';
+const BUILDID = '703f712f90';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
