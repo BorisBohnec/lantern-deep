@@ -300,7 +300,7 @@ function fireFan(m) {
     c: '#ff8a3d'
   });
   snd('b_fireBreath', m.x, m.y);
-  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad');
+  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad', ONCE);
 }
 function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
   let n = 0;
@@ -354,7 +354,7 @@ function summon(m, t, k) {
       m.atk = Math.round(m.atk * 1.5);
       shake(12);
       banner('FURY', `The ${nm2} has called thirty waves and grows stronger.`, '#ff5a5a');
-      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad');
+      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad', SEEN);
     }
   }
   return n;
@@ -589,7 +589,7 @@ function bossAct(m, d, seenM) {
       shake(10);
     }
     if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
-      log('Cerberus calls the pack.', 'bad');
+      log('Cerberus calls the pack.', 'bad', ONCE);
       return;
     }
     if (seenM && d <= 6 && m.tick % 5 === 2) {
@@ -664,7 +664,7 @@ function bossAct(m, d, seenM) {
           });
         faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);
-        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad');
+        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad', ONCE);
         return;
       }
     }
@@ -734,7 +734,7 @@ function monAct1(m) {
     m.sp2 = null;
     if (vis[I(m.x, m.y)] && RUN.mode !== 'arena') {
       addFloat(m.x, m.y, '?', '#ffd166');
-      log(`${cap(nm(m))} loses sight of you.`, 'info');
+      log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);

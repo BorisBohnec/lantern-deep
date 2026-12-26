@@ -154,7 +154,7 @@ function newRun(cls, mode, seed) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: go through the rooms one by one. ${C.n}.`, 'info');
-  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
+  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info', SEEN);
   saveRun();
   renderUI();
 }
@@ -366,7 +366,8 @@ function enterFloor(f) {
       c >= 10
         ? `The Pit. ${CIRCLE_D[c]}`
         : `The ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle: ${CIRCLES[c]}. ${CIRCLE_D[c]}`,
-      'gold'
+      'gold',
+      SEEN
     );
     if (c === 9) feat('circle9');
     if (c === 5) feat('circle5');
@@ -376,7 +377,7 @@ function enterFloor(f) {
       'gold'
     );
     if (bi === 1) feat('first');
-  } else log(`You descend to floor ${f}.`, 'info');
+  } else log(`You descend to floor ${f}.`, 'info', SEEN);
   if (RUN.hell && corrupt()) {
     const bm = RUN.mons.find(q => MON[q.t].boss);
     if (bm)
@@ -412,7 +413,7 @@ function enterLair() {
   genFloor(RUN.floor);
   const n = MON[BOSSES[RUN.floor]].n;
   banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
-  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad');
+  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad', SEEN);
   saveRun();
 }
 function descend() {
@@ -463,7 +464,7 @@ function pickSub(i) {
   const go = RUN.subPend === 'descend';
   RUN.subPend = 0;
   banner(q.n.toUpperCase(), q.d, '#ffd166');
-  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold');
+  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold', SEEN);
   tutEv('sub');
   if (go) {
     enterFloor(RUN.floor + 1);
@@ -662,7 +663,7 @@ function fakeStair() {
   shake(8);
   addBurst(P.x, P.y, '#c08cff', 20);
   banner('A LIE', 'The stairs dissolve into a grinning illusion.', '#c08cff');
-  log('The stairs were a lie! Deceivers step out of the air.', 'bad');
+  log('The stairs were a lie! Deceivers step out of the air.', 'bad', SEEN);
   let n = 0;
   for (const [dx, dy] of shuffle(DIRS.slice())) {
     if (n >= 2) break;
@@ -681,7 +682,7 @@ function hellTurn() {
   if (c === 5 && tiles[I(P.x, P.y)] === 4) {
     if (!RUN.styxTold) {
       RUN.styxTold = 1;
-      log('The Styx boils your skin. Get out of the water!', 'bad');
+      log('The Styx boils your skin. Get out of the water!', 'bad', ONCE);
     }
     hurtP(2 + Math.floor(RUN.floor / 5), 'the Styx', 'dot');
     if (!RUN.active) return;
@@ -740,7 +741,7 @@ function hellTurn() {
           m.x = x;
           m.y = y;
           damageMon(m, 999, false, 'blast');
-          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good');
+          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good', SEEN);
           continue;
         }
         m.x = x;
@@ -749,7 +750,7 @@ function hellTurn() {
       RUN.mons = RUN.mons.filter(m => !m.dead);
       if ((RUN.braceT | 0) >= g.t - 1 || essB('harpy')) {
         addFloat(P.x, P.y, 'braced', '#c9bcc4');
-        log('You brace yourself and the gale howls past.', 'good');
+        log('You brace yourself and the gale howls past.', 'good', SEEN);
       } else {
         let k = 0;
         for (; k < 2; k++) {
@@ -775,9 +776,9 @@ function hellTurn() {
         if (k) {
           cancelWalk();
           addFloat(P.x, P.y, 'thrown', '#e9c6ff');
-          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad');
+          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad', SEEN);
           pickup();
-        } else log('The gale slams you into the wall.', 'info');
+        } else log('The gale slams you into the wall.', 'info', SEEN);
       }
       flow();
     }
@@ -847,7 +848,7 @@ function hellTurn() {
         }
       if (vis[I(o.x, o.y)] && !RUN.tombTold) {
         RUN.tombTold = 1;
-        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad');
+        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad', ONCE);
       }
     }
   }

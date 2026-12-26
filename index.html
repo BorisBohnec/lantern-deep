@@ -115,7 +115,7 @@ b.px {
   display: grid;
   height: 100%;
   grid-template-columns: minmax(0, 1fr) 330px;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 header {
   grid-column: 1/-1;
@@ -178,7 +178,7 @@ header button {
   position: absolute;
   left: 12px;
   top: 10px;
-  max-width: min(640px, calc(100% - 110px));
+  max-width: min(400px, calc(100% - 160px));
   background: rgba(20, 14, 24, 0.95);
   border: 1px solid #4d3b57;
   border-radius: 8px;
@@ -227,7 +227,7 @@ header button {
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%);
-  width: min(560px, calc(100% - 24px));
+  width: min(460px, calc(100% - 24px));
   background: rgba(27, 20, 32, 0.97);
   border: 1px solid #8a6a3a;
   border-radius: 12px;
@@ -239,10 +239,6 @@ header button {
 }
 #coach[hidden] {
   display: none;
-}
-#coach.top {
-  bottom: auto;
-  top: 54px;
 }
 #hover {
   z-index: 3;
@@ -337,39 +333,6 @@ header button {
   border-radius: 10px;
   padding: 10px 14px;
   background: rgba(60, 44, 70, 0.35);
-}
-#logbox {
-  grid-column: 1;
-  grid-row: 3;
-  background: var(--panel);
-  border-top: 1px solid var(--edge);
-  padding: 8px 18px;
-  height: 138px;
-  overflow: hidden;
-}
-#log {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 100%;
-  gap: 2px;
-  font-size: 15.5px;
-  line-height: 1.38;
-}
-#log .good {
-  color: #8de8c4;
-}
-#log .bad {
-  color: #ff8f8f;
-}
-#log .gold {
-  color: var(--gold);
-}
-#log .info {
-  color: var(--mute);
 }
 .bar {
   position: relative;
@@ -557,38 +520,98 @@ img.t-x,
   background: #6a3fa0;
   color: #fff;
 }
-#banner {
+/* Boxes on the map (ui/news.js puts them at its top or bottom edge). thin: it lies over somebody. */
+#banner,
+#news {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 34%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(620px, calc(100% - 24px));
   pointer-events: none;
-  z-index: 3;
   text-align: center;
+  z-index: 3;
+}
+#banner {
+  bottom: auto;
+  top: 10px;
 }
 #banner .bt {
   font:
-    700 54px/1 'Pixelify Sans',
+    700 30px/1.1 'Pixelify Sans',
     Rubik,
     sans-serif;
   letter-spacing: 0.02em;
   text-shadow:
-    0 0 18px currentColor,
-    0 3px 0 #0a0610,
-    0 0 40px rgba(0, 0, 0, 0.8);
+    0 2px 0 #0a0610,
+    0 0 10px #0a0610,
+    0 0 4px #0a0610;
   animation: banIn 2.4s ease-out both;
 }
 #banner .bs {
   font:
-    600 18px Rubik,
+    600 15px/1.35 Rubik,
     sans-serif;
   color: #f3e9dc;
-  text-shadow: 0 2px 6px #000;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
   animation: banIn 2.4s ease-out 0.05s both;
+}
+#news {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#news li {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(18, 12, 22, 0.82);
+  font-size: 15px;
+  line-height: 1.35;
+  transition: opacity 0.3s;
+  animation: newsIn 0.18s ease-out;
+}
+#news .good {
+  color: #8de8c4;
+}
+#news .bad {
+  color: #ff9f9f;
+}
+#news .gold {
+  color: var(--gold);
+}
+#news .info {
+  color: #ddd2e4;
+}
+#news li.out {
+  opacity: 0;
+}
+#news,
+#banner,
+#hover,
+#coach {
+  transition: opacity 0.2s;
+}
+#news.thin,
+#banner.thin,
+#hover.thin,
+#coach.thin {
+  opacity: 0.45;
+}
+#coach.thin:hover,
+#coach.thin:focus-within {
+  opacity: 1;
+}
+@keyframes newsIn {
+  0% {
+    opacity: 0;
+  }
 }
 @keyframes banIn {
   0% {
@@ -610,20 +633,13 @@ img.t-x,
     transform: translateY(-14px);
   }
 }
-@media (max-width: 600px) {
-  #banner .bt {
-    font-size: 38px;
-  }
-  #banner .bs {
-    font-size: 15px;
-  }
-}
 #aimbar {
   position: absolute;
   left: 50%;
   bottom: 12px;
   transform: translateX(-50%);
-  width: min(640px, calc(100% - 24px));
+  width: max-content;
+  max-width: calc(100% - 24px);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -651,25 +667,6 @@ img.t-x,
   background: #c2552f;
   border-color: #e07a4f;
   color: #fff;
-}
-#toast {
-  position: absolute;
-  left: 50%;
-  top: 58px;
-  transform: translateX(-50%);
-  max-width: calc(100% - 24px);
-  background: rgba(27, 20, 32, 0.96);
-  border: 1px solid #8a6a3a;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 15px;
-  z-index: 4;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-#toast.on {
-  opacity: 1;
 }
 .glyphs {
   display: flex;
@@ -1591,9 +1588,6 @@ kbd {
     height: min(62vh, 560px);
     flex: none;
   }
-  #logbox {
-    height: 104px;
-  }
   .card {
     padding: 18px 16px;
   }
@@ -1608,7 +1602,6 @@ kbd {
   }
 }
 #mhud,
-#mlog,
 #mctl {
   display: none;
 }
@@ -1685,9 +1678,6 @@ kbd {
     min-height: 120px;
     height: auto;
   }
-  #logbox {
-    display: none;
-  }
   #hover {
     top: 8px;
     left: 8px;
@@ -1762,35 +1752,6 @@ kbd {
   }
   #mline .bad {
     color: #ff9f9f;
-  }
-  #mlog {
-    display: block;
-    list-style: none;
-    margin: 0;
-    padding: 5px 12px;
-    background: var(--panel);
-    border-top: 1px solid var(--edge);
-    font-size: 14px;
-    line-height: 1.35;
-    height: 46px;
-    overflow: hidden;
-  }
-  #mlog li {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #mlog .good {
-    color: #8de8c4;
-  }
-  #mlog .bad {
-    color: #ff8f8f;
-  }
-  #mlog .gold {
-    color: var(--gold);
-  }
-  #mlog .info {
-    color: var(--mute);
   }
   #mctl {
     display: grid;
@@ -1918,8 +1879,8 @@ kbd {
     height: 100%;
     height: 100dvh;
     grid-template-columns: auto minmax(0, 1fr) 230px;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: 'head head head' 'pad stage hud' 'pad stage log' 'pad stage act';
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head head head' 'pad stage hud' 'pad stage act';
   }
   header {
     grid-area: head;
@@ -1936,9 +1897,6 @@ kbd {
     grid-area: stage;
     min-height: 0;
     height: auto;
-  }
-  #logbox {
-    display: none;
   }
   #mhud {
     display: grid;
@@ -1994,36 +1952,6 @@ kbd {
   }
   #mline .bad {
     color: #ff9f9f;
-  }
-  #mlog {
-    display: block;
-    grid-area: log;
-    height: auto;
-    list-style: none;
-    margin: 0;
-    padding: 4px 8px;
-    background: var(--panel);
-    border-left: 1px solid var(--edge);
-    font-size: 14px;
-    line-height: 1.3;
-    overflow: hidden;
-  }
-  #mlog li {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #mlog .good {
-    color: #8de8c4;
-  }
-  #mlog .bad {
-    color: #ff8f8f;
-  }
-  #mlog .gold {
-    color: var(--gold);
-  }
-  #mlog .info {
-    color: var(--mute);
   }
   #mctl {
     display: contents;
@@ -2155,14 +2083,6 @@ button:hover:not(:disabled) {
   border-color: #ffd166;
   color: #ffd166;
 }
-#logbox {
-  height: 84px;
-  padding: 6px 18px;
-  cursor: pointer;
-}
-#mlog {
-  cursor: pointer;
-}
 .fulllog {
   list-style: none;
   margin: 0 0 8px;
@@ -2287,10 +2207,9 @@ button:hover:not(:disabled) {
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
   body.pad-right #app {
     grid-template-columns: 230px minmax(0, 1fr) auto;
-    grid-template-areas: 'head head head' 'hud stage pad' 'log stage pad' 'act stage pad';
+    grid-template-areas: 'head head head' 'hud stage pad' 'act stage pad';
   }
   body.pad-right #mhud,
-  body.pad-right #mlog,
   body.pad-right .acts {
     border-left: 0;
     border-right: 1px solid var(--edge);
@@ -4063,10 +3982,8 @@ h1.ldtitle {
 <button id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.3-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 </header>
 <div id="mhud"><button id="mhero" type="button" aria-label="Hero details"><img id="mport" alt=""></button><div class="mbars"><div class="bar hp"><span id="mhpF"></span><b id="mhpT"></b></div><div class="mgd" id="mgd" title="Riposte meter: full, your next hit is a Riposte"><span id="mgdF"></span></div><div class="mrage" id="mrage" hidden title="Rage"><span id="mrageF"></span></div><div class="mxp"><span id="mxpF"></span></div><div id="mline"></div></div></div>
-<div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
-<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em><div id="bbLaw" hidden></div></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><div id="toast" role="status" aria-live="polite"></div></div>
-<div id="logbox" title="Click for the full log"><ol id="log" aria-live="polite"></ol></div>
-<ol id="mlog" aria-hidden="true"></ol>
+<div id="stage" aria-label="Dungeon map"><canvas id="map"></canvas><div id="hover" hidden></div><div id="zoom"><button type="button" id="logBtn" aria-label="Message log" title="Message log"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 5h16v2.4H4zM4 10.8h16v2.4H4zM4 16.6h10V19H4z"/></svg></button><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom in">+</button></div>
+<div id="tip" hidden><b>Arrow keys</b> or <b>WASD</b> to move. Walk into a monster to attack it. <b>Q</b> and <b>E</b> use your abilities, <b>1 to 4</b> your items, <b>Space</b> waits or takes the stairs. You can also click where you want to go, or hold the mouse button to keep walking toward the cursor. Nothing moves until you do.</div><div id="coach" hidden role="status" aria-live="polite"></div><div id="banner" aria-live="assertive"></div><div id="bossbar" hidden><b id="bbN"></b><span class="bbt"><i id="bbF"></i></span><span id="bbT"></span><div id="bbSt" class="bbst" hidden><em>Stagger</em><span class="bbt"><i id="bbSF"></i></span><em id="bbX"></em><div id="bbLaw" hidden></div></div></div><div id="aimbar" hidden><span id="aimtxt"></span><button type="button" id="aimgo">Use</button><button type="button" id="aimx">Cancel</button></div><ol id="news" role="status" aria-live="polite"></ol></div>
 <div id="mctl">
 <div class="dpad">
 <span></span><button type="button" data-md="0,-1" aria-label="Move up">&#8593;</button><span></span>
@@ -14764,7 +14681,7 @@ function beltAdd(k, n) {
 function giveItem(k, n, x, y) {
   const got = beltAdd(k, n || 1);
   if (got > 0) {
-    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good');
+    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good', SEEN);
     return;
   }
   RUN.items.push({ k, x, y, n: n || 1 });
@@ -14893,8 +14810,7 @@ function slash(x, y, dx, dy, c, big) {
 const stage = $('#stage'),
   cv = $('#map'),
   cx = cv.getContext('2d'),
-  card = $('#card'),
-  logEl = $('#log');
+  card = $('#card');
 let TS = 20,
   OX = 0,
   OY = 0,
@@ -18389,7 +18305,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.8';
+const GAMEVER = '11.9';
 function freshMeta() {
   return {
     v: 2,
@@ -18858,6 +18774,65 @@ function inkFrame(img, A, k, col) {
   x.fillStyle = col;
   x.fillRect(0, 0, n, n);
   return inkC;
+}
+// ---------- a thin line around foes, so they stand out from the floor ----------
+let foeLines = LS.get('ld_lines') !== 'off';
+// Red: after you. Pale: it has not noticed you. Elites keep their own colour.
+const foeLine = m =>
+  !foeLines
+    ? ''
+    : m.subdued
+      ? '#7ee06a'
+      : isElite(m)
+        ? AFX[m.afx[0]].c
+        : m.awake
+          ? '#ff5f52'
+          : '#a99bb8';
+// The line of each frame is made once, at the size on the screen; the ones not used for longest go first.
+const lineAll = new Map(),
+  LINE_MAX = 40e6;
+let lineBytes = 0;
+function drawLine(img, A, name, k, X, Y, S, col) {
+  const [a, b, w, h] = A.cut,
+    u = S / A.full,
+    lw = Math.max(1.25, TS * 0.032),
+    p = Math.ceil(lw) + 1,
+    key = `${name},${k},${Math.round(S * DPR * 4)},${col}`;
+  let c = lineAll.get(key);
+  if (c) lineAll.delete(key);
+  else {
+    const cw = Math.ceil((w * u + 2 * p) * DPR),
+      ch = Math.ceil((h * u + 2 * p) * DPR),
+      ink = document.createElement('canvas'),
+      x = ink.getContext('2d');
+    ink.width = cw;
+    ink.height = ch;
+    x.scale(DPR, DPR);
+    putFrame(x, img, A, k, p - a * u, p - b * u, S);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = col;
+    x.fillRect(0, 0, cw, ch);
+    c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const y = c.getContext('2d');
+    for (let i = 0; i < 8; i++)
+      y.drawImage(ink, Math.cos((i * Math.PI) / 4) * lw * DPR, Math.sin((i * Math.PI) / 4) * lw * DPR);
+  }
+  // A frame the graphics card has yet to draw shows the one before: that line is not kept.
+  if (!img.has || img.has(k)) {
+    if (!c.kept) {
+      c.kept = 1;
+      lineBytes += c.width * c.height * 4;
+    }
+    lineAll.set(key, c);
+    for (const [q, o] of lineAll) {
+      if (lineBytes <= LINE_MAX) break;
+      lineAll.delete(q);
+      lineBytes -= o.width * o.height * 4;
+    }
+  }
+  cx.drawImage(c, X + a * u - p, Y + b * u - p, c.width / DPR, c.height / DPR);
 }
 // Tiles and objects.
 const cubeOn = () => art3d;
@@ -21367,7 +21342,7 @@ function subdue(m) {
   m.stun = 0;
   allyTgt.delete && 0;
   addFloat(m.x, m.y, 'cowering', '#7ee06a');
-  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good');
+  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good', SEEN);
   toast(`${cap(nm(m))} cowers. Tame it now (${tameKey()}), or it dies.`);
 }
 const tameKey = () => (TAME_I_() === 1 ? 'E' : 'Q');
@@ -21724,7 +21699,7 @@ function newRun(cls, mode, seed) {
     spawnWave();
   } else if (RUN.mode === 'tutorial')
     log(`The training grounds: go through the rooms one by one. ${C.n}.`, 'info');
-  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
+  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info', SEEN);
   saveRun();
   renderUI();
 }
@@ -21936,7 +21911,8 @@ function enterFloor(f) {
       c >= 10
         ? `The Pit. ${CIRCLE_D[c]}`
         : `The ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle: ${CIRCLES[c]}. ${CIRCLE_D[c]}`,
-      'gold'
+      'gold',
+      SEEN
     );
     if (c === 9) feat('circle9');
     if (c === 5) feat('circle5');
@@ -21946,7 +21922,7 @@ function enterFloor(f) {
       'gold'
     );
     if (bi === 1) feat('first');
-  } else log(`You descend to floor ${f}.`, 'info');
+  } else log(`You descend to floor ${f}.`, 'info', SEEN);
   if (RUN.hell && corrupt()) {
     const bm = RUN.mons.find(q => MON[q.t].boss);
     if (bm)
@@ -21982,7 +21958,7 @@ function enterLair() {
   genFloor(RUN.floor);
   const n = MON[BOSSES[RUN.floor]].n;
   banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
-  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad');
+  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad', SEEN);
   saveRun();
 }
 function descend() {
@@ -22033,7 +22009,7 @@ function pickSub(i) {
   const go = RUN.subPend === 'descend';
   RUN.subPend = 0;
   banner(q.n.toUpperCase(), q.d, '#ffd166');
-  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold');
+  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold', SEEN);
   tutEv('sub');
   if (go) {
     enterFloor(RUN.floor + 1);
@@ -22232,7 +22208,7 @@ function fakeStair() {
   shake(8);
   addBurst(P.x, P.y, '#c08cff', 20);
   banner('A LIE', 'The stairs dissolve into a grinning illusion.', '#c08cff');
-  log('The stairs were a lie! Deceivers step out of the air.', 'bad');
+  log('The stairs were a lie! Deceivers step out of the air.', 'bad', SEEN);
   let n = 0;
   for (const [dx, dy] of shuffle(DIRS.slice())) {
     if (n >= 2) break;
@@ -22251,7 +22227,7 @@ function hellTurn() {
   if (c === 5 && tiles[I(P.x, P.y)] === 4) {
     if (!RUN.styxTold) {
       RUN.styxTold = 1;
-      log('The Styx boils your skin. Get out of the water!', 'bad');
+      log('The Styx boils your skin. Get out of the water!', 'bad', ONCE);
     }
     hurtP(2 + Math.floor(RUN.floor / 5), 'the Styx', 'dot');
     if (!RUN.active) return;
@@ -22310,7 +22286,7 @@ function hellTurn() {
           m.x = x;
           m.y = y;
           damageMon(m, 999, false, 'blast');
-          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good');
+          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good', SEEN);
           continue;
         }
         m.x = x;
@@ -22319,7 +22295,7 @@ function hellTurn() {
       RUN.mons = RUN.mons.filter(m => !m.dead);
       if ((RUN.braceT | 0) >= g.t - 1 || essB('harpy')) {
         addFloat(P.x, P.y, 'braced', '#c9bcc4');
-        log('You brace yourself and the gale howls past.', 'good');
+        log('You brace yourself and the gale howls past.', 'good', SEEN);
       } else {
         let k = 0;
         for (; k < 2; k++) {
@@ -22345,9 +22321,9 @@ function hellTurn() {
         if (k) {
           cancelWalk();
           addFloat(P.x, P.y, 'thrown', '#e9c6ff');
-          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad');
+          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad', SEEN);
           pickup();
-        } else log('The gale slams you into the wall.', 'info');
+        } else log('The gale slams you into the wall.', 'info', SEEN);
       }
       flow();
     }
@@ -22417,7 +22393,7 @@ function hellTurn() {
         }
       if (vis[I(o.x, o.y)] && !RUN.tombTold) {
         RUN.tombTold = 1;
-        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad');
+        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad', ONCE);
       }
     }
   }
@@ -22619,7 +22595,7 @@ function breakSeal(id, msg) {
       'All three seals are broken. Satan steps down from his throne to face you.',
       '#ff4a3a'
     );
-    log('The moat of fire cools to black glass. Satan descends!', 'bad');
+    log('The moat of fire cools to black glass. Satan descends!', 'bad', SEEN);
     for (let i = 0; i < MW * MH; i++)
       if (tiles[i] === 3) {
         tiles[i] = 1;
@@ -22653,7 +22629,7 @@ function satanDown(m) {
   META.stats.hellWins = (META.stats.hellWins || 0) + 1;
   saveMeta();
   banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');
-  log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold');
+  log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold', SEEN);
   setTimeout(() => {
     if (RUN && RUN.active) endRun('win');
   }, 1600);
@@ -22772,12 +22748,12 @@ function satanAct(m, d) {
     snd('b_satanCast', m.x, m.y);
     faceDir(m, P.x - m.x, P.y - m.y);
     monAnim(m, k === 'cross' ? 'point' : 'spell', BOSS_T);
-    log(PAT[k](), 'bad');
+    log(PAT[k](), 'bad', ONCE);
   };
   if (!m.down) {
     if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
       snd('summon', m.x, m.y);
-      log('Satan drags damned souls up out of the fire.', 'bad');
+      log('Satan drags damned souls up out of the fire.', 'bad', ONCE);
       return;
     }
     if (m.nextAt == null) m.nextAt = m.tick + 2;
@@ -22798,7 +22774,7 @@ function satanAct(m, d) {
     log('Satan roars with fury and quickens.', 'bad');
   }
   if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
-    log('Satan drags damned souls up out of the fire.', 'bad');
+    log('Satan drags damned souls up out of the fire.', 'bad', ONCE);
     return;
   }
   if (m.nextAt == null || m.nextAt < m.tick - 20) m.nextAt = m.tick + 3;
@@ -22867,7 +22843,7 @@ function grant(u, quiet) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
     if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
     banner('UNLOCKED', unlockName(u), '#ffd166');
-    log(`Unlocked: ${unlockName(u)}.`, 'gold');
+    log(`Unlocked: ${unlockName(u)}.`, 'gold', SEEN);
   }
   return true;
 }
@@ -23039,7 +23015,7 @@ function enterHell() {
   closeModal();
   shake(10);
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-  log('The Key to Hell turns. The stair below glows red.', 'gold');
+  log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
 }
 function spawnWave() {
@@ -23451,7 +23427,7 @@ function allyDies(a) {
       a.hp = Math.ceil(a.mhp / 2);
       addBurst(a.x, a.y, '#a8e070', 20);
       addFloat(a.x, a.y, 'undying', '#a8e070');
-      log('Your champion falls, and rises again. Undying.', 'good');
+      log('Your champion falls, and rises again. Undying.', 'good', SEEN);
       return;
     }
     a.dead = 1;
@@ -23461,7 +23437,7 @@ function allyDies(a) {
         P.hp -= h;
         addFloat(P.x, P.y, '-' + h, '#c08cff');
         zapFx(a.x, a.y, P.x, P.y, '#b04ae0', 220);
-        log(`The soul tether snaps back: you lose ${h} health.`, 'bad');
+        log(`The soul tether snaps back: you lose ${h} health.`, 'bad', SEEN);
       }
     }
     if (a.champ) {
@@ -23549,7 +23525,7 @@ function addGuard(n, whole) {
     snd('guardFull');
     addBurst(P.x, P.y, '#ffd166', 12);
     addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
-    log('Your guard is full: your next hit is a Riposte.', 'good');
+    log('Your guard is full: your next hit is a Riposte.', 'good', SEEN);
   }
 }
 // Leaves a corpse. Two never share a tile: the stronger keeps it and the weaker slides to the nearest
@@ -23729,7 +23705,7 @@ function hurtP(d, src, kind) {
     P.windF = RUN.floor;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
-    log('Second wind! You catch your breath.', 'good');
+    log('Second wind! You catch your breath.', 'good', SEEN);
   }
   shake(d >= 6 ? 8 : 4);
   if (P.hp <= 0) {
@@ -23739,7 +23715,7 @@ function hurtP(d, src, kind) {
       shake(12);
       addBurst(P.x, P.y, '#e5414f', 30);
       banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
-      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good');
+      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good', SEEN);
       return;
     }
     if (hasR('phoenix') && !P.phoenixUsed) {
@@ -23756,7 +23732,7 @@ function hurtP(d, src, kind) {
         'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
         '#ffcf5a'
       );
-      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good');
+      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good', SEEN);
       return;
     }
     P.hp = 0;
@@ -23772,7 +23748,7 @@ function hurtP(d, src, kind) {
       if (!m.dead && cheb(m, P) <= 2 && stunDry(m, 2)) k++;
     });
     smokePuff();
-    log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
+    log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good', SEEN);
   }
 }
 function mailBreak() {
@@ -23847,7 +23823,7 @@ function riposte(m) {
   ring(m.x, m.y, '#ffd166', 1.6, { w: 0.16 });
   ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
   addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
-  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good', SEEN);
   if (P.perks.judge && m.hp > b) stunMon(m, 1);
   if (hasR('breaker'))
     for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
@@ -23880,7 +23856,7 @@ function damageMon(m, d, crit, kind) {
     addFloat(m.x, m.y, 'sealed', '#c08cff');
     if (!RUN.sealTold) {
       RUN.sealTold = 1;
-      log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info');
+      log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info', ONCE);
     }
     return;
   }
@@ -23958,7 +23934,7 @@ function damageMon(m, d, crit, kind) {
     const h = Math.round(Math.min(d, Math.max(0, m.hp)) * (P.perks.redthirst ? 0.5 : 0.33));
     if (h > 0) healP(h);
     P.blust--;
-    if (!P.blust) log('Your bloodlust ebbs.', 'info');
+    if (!P.blust) log('Your bloodlust ebbs.', 'info', SEEN);
   }
   if (m.st === 'statue') wakeVault(m.vault);
   if (P.cls === 'berserker' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0)
@@ -24024,7 +24000,7 @@ function damageMon(m, d, crit, kind) {
       m.split = 1;
       splitFx(m, c);
       snd('split', m.x, m.y);
-      log('The slime splits in two!', 'info');
+      log('The slime splits in two!', 'info', SEEN);
     }
   }
 }
@@ -24146,11 +24122,11 @@ function killMon(m) {
             soft: 1
           });
       }
-    if (vis[I(m.x, m.y)]) log('The heretic bursts into flame. Get clear!', 'bad');
+    if (vis[I(m.x, m.y)]) log('The heretic bursts into flame. Get clear!', 'bad', ONCE);
   }
   if (m.loot) {
     P.gold += m.loot;
-    log(`You take back ${m.loot} gold.`, 'gold');
+    log(`You take back ${m.loot} gold.`, 'gold', SEEN);
     addFloat(m.x, m.y, `+${m.loot} gold`, '#f5d04a');
     m.loot = 0;
   }
@@ -24172,12 +24148,12 @@ function killMon(m) {
           o.reached = 0;
           o.lost = 0;
         }
-      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good');
+      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good', SEEN);
     } else {
       if (!m.sum && P.cds && P.cds[1] > 0 && TUNE('noReset') == null) {
         P.cds[1] = 0;
         addFloat(P.x, P.y, 'reset!', '#ffd166');
-        log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
+        log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good', SEEN);
       }
       if (P.sub === 'bounty') {
         const pr = P.perks.price;
@@ -24212,7 +24188,7 @@ function killMon(m) {
     if (RUN.wkC[m.wkCid] === 2 && P.cls === 'pyro') {
       if (P.charges < maxCh()) P.charges++;
       addFloat(P.x, P.y - 0.4, '+1 mana', '#c08cff');
-      log('Two cursed foes have fallen: 1 mana flows back to you.', 'good');
+      log('Two cursed foes have fallen: 1 mana flows back to you.', 'good', SEEN);
     }
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
@@ -24250,7 +24226,7 @@ function killMon(m) {
     );
   else if (m.sum && vis[I(m.x, m.y)] && !RUN.noXpTold) {
     RUN.noXpTold = 1;
-    log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
+    log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info', ONCE);
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
@@ -24265,7 +24241,7 @@ function killMon(m) {
     } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
   } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
     RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(ri(2, 5) + RUN.floor) });
-  log(`You slay ${nm(m)}.`, 'good');
+  log(`You slay ${nm(m)}.`, 'good', SEEN);
 }
 function bossDown(m) {
   const B = MON[m.t];
@@ -24308,7 +24284,7 @@ function bossDown(m) {
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
-    log('A pile of 60 gold spills out.', 'gold');
+    log('A pile of 60 gold spills out.', 'gold', SEEN);
   }
 }
 function gainXP(n) {
@@ -24367,7 +24343,7 @@ function afterHit(m, d) {
     if (RUN.hitN % (relN('storm') >= 2 ? 3 : 6) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
-        log('Lightning answers your strike!', 'good');
+        log('Lightning answers your strike!', 'good', SEEN);
         shake(6);
         const t0 = fxT();
         t.forEach((o, i) => {
@@ -24517,7 +24493,7 @@ function hitP(m) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
+  log(`${cap(nm(m))} hits you for ${d}.`, 'bad', SEEN);
   const mail = !!P.mail;
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;
@@ -24529,12 +24505,12 @@ function hitP(m) {
     addFloat(P.x, P.y, `-${g} gold`, '#f5d04a');
     snd('gold', null, null, { pitch: 0.75, force: 1 });
     monSnd(m, 'alert', { force: 1, at: 0.08 });
-    log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad');
+    log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad', SEEN);
   }
   if ((B.drain || af.indexOf('vampiric') >= 0) && m.hp < m.mhp)
     m.hp = Math.min(m.mhp, m.hp + Math.ceil(d / 2));
   if (B.poison && !hasR('ward')) {
-    if (!P.poison) log('You are poisoned.', 'bad');
+    if (!P.poison) log('You are poisoned.', 'bad', SEEN);
     P.poison = Math.max(P.poison, B.poison);
   }
   let back = 0;
@@ -24544,7 +24520,7 @@ function hitP(m) {
   if (P.perks.jagged && mail) back += Math.round(spP() / 2);
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
-    log('Counter!', 'good');
+    log('Counter!', 'good', SEEN);
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
@@ -24665,7 +24641,7 @@ function shootP(m, kind) {
     dodgeAnim(m);
     snd('dodge');
     dodgeFloat();
-    log(`You dodge ${nm(m)}'s ${what}.`, 'info');
+    log(`You dodge ${nm(m)}'s ${what}.`, 'info', SEEN);
     addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
@@ -24678,10 +24654,10 @@ function shootP(m, kind) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
+  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad', SEEN);
   hurtP(d, m, 'greedy');
   if (kind === 'fire' && RUN.active && !fireproof()) {
-    if (!P.burn) log('You catch fire!', 'bad');
+    if (!P.burn) log('You catch fire!', 'bad', SEEN);
     P.burn = Math.max(P.burn, 2);
   }
 }
@@ -24989,7 +24965,7 @@ function fireFan(m) {
     c: '#ff8a3d'
   });
   snd('b_fireBreath', m.x, m.y);
-  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad');
+  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad', ONCE);
 }
 function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
   let n = 0;
@@ -25043,7 +25019,7 @@ function summon(m, t, k) {
       m.atk = Math.round(m.atk * 1.5);
       shake(12);
       banner('FURY', `The ${nm2} has called thirty waves and grows stronger.`, '#ff5a5a');
-      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad');
+      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad', SEEN);
     }
   }
   return n;
@@ -25278,7 +25254,7 @@ function bossAct(m, d, seenM) {
       shake(10);
     }
     if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
-      log('Cerberus calls the pack.', 'bad');
+      log('Cerberus calls the pack.', 'bad', ONCE);
       return;
     }
     if (seenM && d <= 6 && m.tick % 5 === 2) {
@@ -25353,7 +25329,7 @@ function bossAct(m, d, seenM) {
           });
         faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);
-        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad');
+        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad', ONCE);
         return;
       }
     }
@@ -25423,7 +25399,7 @@ function monAct1(m) {
     m.sp2 = null;
     if (vis[I(m.x, m.y)] && RUN.mode !== 'arena') {
       addFloat(m.x, m.y, '?', '#ffd166');
-      log(`${cap(nm(m))} loses sight of you.`, 'info');
+      log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
@@ -25586,7 +25562,7 @@ function miniStagger(m, n) {
   addBurst(m.x, m.y, '#fff1a8', 16);
   addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
   snd('stun', m.x, m.y);
-  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
+  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good', SEEN);
   // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
   tutEv('stagger');
@@ -25683,7 +25659,7 @@ const MINI_PAT = {
     for (const [dx, dy] of SIDES) pts.push(...lineP(m, dx, dy, 8));
     mwarn(m, pts, 0, 2, { snd: 'slam' });
     snd('b_raise', m.x, m.y);
-    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad');
+    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad', ONCE);
     return 3;
   },
   // Grave rows: every other row (or column) around the Warden, then the rows between them a turn
@@ -25712,7 +25688,7 @@ const MINI_PAT = {
     m.gz = { t: RUN.turn + 1, d: Math.round(m.atk * 2.2) };
     faceDir(m, P.x - m.x, P.y - m.y);
     snd('b_wardShield', m.x, m.y);
-    log("The Bone Warden's empty eyes flare up. Look away before they strike!", 'bad');
+    log("The Bone Warden's empty eyes flare up. Look away before they strike!", 'bad', ONCE);
     return 4;
   },
   // Bone cage: the ring around the Warden and four diagonal spears. Step straight away from it.
@@ -25721,7 +25697,7 @@ const MINI_PAT = {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 6, 2));
     mwarn(m, pts, 0, 2, { snd: 'slam' });
     snd('b_wardShield', m.x, m.y);
-    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad');
+    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad', ONCE);
     return 3;
   },
   // Spore pulse: rings that spread out one tile a turn. Let the inner ring burst, then step inside it.
@@ -25740,7 +25716,7 @@ const MINI_PAT = {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 8, 2));
     mwarn(m, pts, 0, 1.6, { poison: 3, snd: 'sporeBurst' });
     snd('b_spore', m.x, m.y);
-    log('Spore lances shoot out on the diagonals!', 'bad');
+    log('Spore lances shoot out on the diagonals!', 'bad', ONCE);
     return 3;
   },
   // Blooms: crosses of spores, one on you and others nearby. Two steps get you clear.
@@ -25755,7 +25731,7 @@ const MINI_PAT = {
     for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
     mwarn(m, pts, 1, 1.5, { poison: 4, snd: 'sporeBurst' });
     snd('b_sporeSwell', m.x, m.y);
-    log('Spore blooms swell up around you!', 'bad');
+    log('Spore blooms swell up around you!', 'bad', ONCE);
     return 4;
   },
   // Molten rain: a checkerboard around the Tyrant, then the other colour a turn later.
@@ -25767,7 +25743,7 @@ const MINI_PAT = {
     mwarn(m, a, 0, 1.8, { fire: 1, snd: 'hellfire' });
     mwarn(m, b, 1, 1.8, { fire: 1, snd: 'hellfire' });
     snd('b_tyrant', m.x, m.y);
-    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad');
+    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad', ONCE);
     return 4;
   },
   // Hammer quake: a band three tiles wide from the Tyrant toward you. Two steps sideways clear it.
@@ -25791,7 +25767,7 @@ const MINI_PAT = {
     if (!wayOff(pts, 2)) return MINI_PAT.drop(m);
     mwarn(m, pts, 1, 2.2, { snd: 'slam' });
     snd('b_raise', m.x, m.y);
-    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad');
+    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad', ONCE);
     return 4;
   },
   // Charge (11.7): a lane three tiles wide toward you, and two moves later he runs down it, two tiles
@@ -25816,7 +25792,7 @@ const MINI_PAT = {
     mwarn(m, pts, 1, 2, { snd: 'slam', go: 1 });
     m.go = { k: 'charge', dx, dy, n: path.length, t: RUN.turn + 1 };
     snd('b_tyrant', m.x, m.y);
-    log('The Forge Tyrant lowers his head to charge. Get out of the lane, then strike his back!', 'bad');
+    log('The Forge Tyrant lowers his head to charge. Get out of the lane, then strike his back!', 'bad', ONCE);
     // Long enough to walk round behind him and strike twice.
     return 7;
   },
@@ -25828,7 +25804,7 @@ const MINI_PAT = {
     mwarn(m, ringP(c, 2), 2, 1.6, { fire: 1, snd: 'hellfire', go: 1 });
     m.go = { k: 'drop', x: c.x, y: c.y, t: RUN.turn + 1 };
     snd('b_raise', m.x, m.y);
-    log('The Forge Tyrant crouches to leap at you. A ring of fire will follow where he lands!', 'bad');
+    log('The Forge Tyrant crouches to leap at you. A ring of fire will follow where he lands!', 'bad', ONCE);
     return 5;
   },
   // Forge star: the ring around the Tyrant and eight lines out of it. Two steps reach a gap.
@@ -25837,7 +25813,7 @@ const MINI_PAT = {
     for (const [dx, dy] of SIDES.concat(DIAG)) pts.push(...lineP(m, dx, dy, 7, 2));
     mwarn(m, pts, 1, 2.2, { fire: 1, snd: 'hellfire' });
     snd('b_tyrant', m.x, m.y);
-    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad');
+    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad', ONCE);
     return 4;
   }
 };
@@ -25856,7 +25832,7 @@ Object.assign(MINI_PAT, {
         }
     mwarn(m, pts, 2, 1.6, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad');
+    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad', ONCE);
     return 5;
   },
   // Shadow sweep: a wall of darkness crosses the hall from the far end, three columns a turn, with a
@@ -25876,7 +25852,7 @@ Object.assign(MINI_PAT, {
       mwarn(m, pts, last, 1.8, { snd: 'b_dark' });
     }
     snd('b_dark', m.x, m.y);
-    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad');
+    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad', ONCE);
     return last + 2;
   },
   // Shadow hands: crosses grasping at you and nearby. Two steps get you clear.
@@ -25891,7 +25867,7 @@ Object.assign(MINI_PAT, {
     for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
     mwarn(m, pts, 1, 1.6, { snd: 'b_dark' });
     snd('b_dark', P.x, P.y);
-    log('Shadowy hands claw up out of the floor around you!', 'bad');
+    log('Shadowy hands claw up out of the floor around you!', 'bad', ONCE);
     return 3;
   },
   // Crown of thorns: the ring around the King and long diagonal spikes. One step clears it.
@@ -25900,7 +25876,7 @@ Object.assign(MINI_PAT, {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 15, 2));
     mwarn(m, pts, 0, 1.8, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('A crown of thorns bursts out of the Hollow King!', 'bad');
+    log('A crown of thorns bursts out of the Hollow King!', 'bad', ONCE);
     return 3;
   },
   // Shadow rain: a checkerboard around you, then the other colour a turn later.
@@ -25912,7 +25888,7 @@ Object.assign(MINI_PAT, {
     mwarn(m, a, 0, 1.5, { snd: 'b_dark' });
     mwarn(m, b, 1, 1.5, { snd: 'b_dark' });
     snd('b_dark', P.x, P.y);
-    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad');
+    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad', ONCE);
     return 4;
   }
 });
@@ -26002,12 +25978,12 @@ function miniAct(m, d) {
     if (th && m.hp < m.mhp * th) {
       m.calls = (m.calls | 0) + 1;
       if (canSummon(2) && summon(m, 'skel', 1)) {
-        log('The Bone Warden calls up a guard.', 'bad');
+        log('The Bone Warden calls up a guard.', 'bad', ONCE);
         return;
       }
     }
   } else if (m.t === 'spore' && m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
-    log('Sporelings bud from the Mother Spore.', 'bad');
+    log('Sporelings bud from the Mother Spore.', 'bad', ONCE);
     return;
   }
   // The King calls two guards at 75% health; at half he rages: two hounds, faster patterns, full speed.
@@ -26015,7 +25991,7 @@ function miniAct(m, d) {
     if (!m.called && m.hp < m.mhp * 0.75) {
       m.called = 1;
       if (canSummon(4) && summon(m, 'skel', 2)) {
-        log('The Hollow King calls his guards.', 'bad');
+        log('The Hollow King calls his guards.', 'bad', ONCE);
         return;
       }
     }
@@ -26120,7 +26096,7 @@ function bossSees(m, d) {
     m.lkp = m.lkp || { x: P.x, y: P.y };
     if (vis[I(m.x, m.y)]) {
       addFloat(m.x, m.y, '?', '#ffd166');
-      log(`${cap(nm(m))} loses sight of you.`, 'info');
+      log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
   }
   if (MON[m.t].rooted) return false;
@@ -26215,10 +26191,10 @@ function lawSpeak(m) {
   // The word alone: what it asks stands under his health, and the marks stay readable.
   banner(A.n, '', '#d9b8ff');
   bossSnd(m, { force: 1 });
-  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad');
+  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad', SEEN);
   if (!RUN.lawTold) {
     RUN.lawTold = 1;
-    log('His laws bind him too: until one ends, he starts no new attack.', 'info');
+    log('His laws bind him too: until one ends, he starts no new attack.', 'info', ONCE);
   }
 }
 // Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
@@ -26260,7 +26236,7 @@ function lawTurn() {
   if (m.stun > 0) {
     lawEnd(m);
     addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
-    log('The King reels, and his law is forgotten.', 'good');
+    log('The King reels, and his law is forgotten.', 'good', SEEN);
     return;
   }
   if (a < L.at) return;
@@ -26271,14 +26247,14 @@ function lawTurn() {
     ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
     shake(9);
     snd('b_dark', P.x, P.y);
-    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
+    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad', SEEN);
     hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
     return;
   }
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log('You kept the law. The King is free to attack again.', 'good');
+    log('You kept the law. The King is free to attack again.', 'good', SEEN);
     return;
   }
   if (L.nw) return;
@@ -26394,7 +26370,7 @@ function gazeTurn() {
   if (!m) return;
   if (m.stun > 0) {
     m.gz = null;
-    log('Its eyes go dark.', 'good');
+    log('Its eyes go dark.', 'good', SEEN);
     return;
   }
   if (m.gz.t >= RUN.turn) return;
@@ -26404,13 +26380,13 @@ function gazeTurn() {
   snd('b_dark', m.x, m.y);
   if (!FX.gaze.hit) {
     addFloat(P.x, P.y - 0.6, 'you look away', '#9be7c4');
-    log('The gaze burns past you.', 'good');
+    log('The gaze burns past you.', 'good', SEEN);
     tutEv('gazeok');
     return;
   }
   const d = Math.max(1, g.d - Math.floor(defP() / 2));
   addGuard(g.d - d);
-  log(`You look into ${nm(m)}'s eyes. The cold goes right through you.`, 'bad');
+  log(`You look into ${nm(m)}'s eyes. The cold goes right through you.`, 'bad', ONCE);
   hurtP(d, m);
 }
 const gazeLine = m => {
@@ -26460,7 +26436,7 @@ function endTurn() {
       const hit = due.find(w => w.x === P.x && w.y === P.y);
       if (hit) {
         if (hit.poison && !hasR('ward')) {
-          if (!P.poison) log('Spores fill your lungs.', 'bad');
+          if (!P.poison) log('Spores fill your lungs.', 'bad', SEEN);
           P.poison = Math.max(P.poison, hit.poison);
         }
         const vent = hit.src === 'a flame vent' ? ventMul() : 1,
@@ -26469,7 +26445,7 @@ function endTurn() {
         if (vent) hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
-        log('You slip clear of the blast.', 'info');
+        log('You slip clear of the blast.', 'info', SEEN);
         tutEv('warnok');
       }
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
@@ -26513,7 +26489,7 @@ function endTurn() {
           for (const al of (RUN.allies || []).slice())
             if (!al.dead && (!al.pet || w.fb) && al.x === w.x && al.y === w.y) {
               hurtAlly(al, w.burst);
-              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
+              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info', SEEN);
             }
         }
       fxFrom = null;
@@ -26599,7 +26575,7 @@ function endTurn() {
     if (P.exRe && k >= 0 && !P.cds[k]) {
       P.cds[k] = abilCd('bash');
       P.exRe = 0;
-      log("Execute's second wind passes. It goes on cooldown.", 'info');
+      log("Execute's second wind passes. It goes on cooldown.", 'info', ONCE);
     }
   }
   for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
@@ -26608,16 +26584,16 @@ function endTurn() {
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
   }
   if (P.cry && RUN.turn === P.cry) {
-    log('Your battle cry fades.', 'info');
+    log('Your battle cry fades.', 'info', SEEN);
   }
   if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
     P.blust = 0;
-    log('Your bloodlust ebbs.', 'info');
+    log('Your bloodlust ebbs.', 'info', SEEN);
   }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
     P.sacD = 0;
-    log('The strength your companion gave you fades.', 'info');
+    log('The strength your companion gave you fades.', 'info', SEEN);
   }
   for (const m of RUN.mons)
     if (m.wkT && m.wkT <= RUN.turn) {
@@ -26630,15 +26606,15 @@ function endTurn() {
   }
   if (P.bark > 0) {
     P.bark--;
-    if (!P.bark) log('The ironbark wears off.', 'info');
+    if (!P.bark) log('The ironbark wears off.', 'info', SEEN);
   }
   if (P.horn > 0) {
     P.horn--;
-    if (!P.horn) log("The war horn's fury fades.", 'info');
+    if (!P.horn) log("The war horn's fury fades.", 'info', SEEN);
   }
   if (P.acid > 0) {
     P.acid--;
-    if (!P.acid) log('The acid on your weapon dries up.', 'info');
+    if (!P.acid) log('The acid on your weapon dries up.', 'info', SEEN);
   }
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
@@ -26652,7 +26628,7 @@ function endTurn() {
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
     P.spin--;
-    if (!P.spin) log('Your spin slows to a stop.', 'info');
+    if (!P.spin) log('Your spin slows to a stop.', 'info', SEEN);
     if (!RUN.active) {
       renderUI();
       return;
@@ -26684,7 +26660,7 @@ function endTurn() {
     (!P.perks.fury || RUN.turn % 2 === 0)
   ) {
     P.rage--;
-    if (!P.rage) log('Your rage cools.', 'info');
+    if (!P.rage) log('Your rage cools.', 'info', SEEN);
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen && !tr.rolled && cheb(tr, P) <= 1) {
@@ -26701,7 +26677,7 @@ function endTurn() {
   for (const rm of RUN.rooms || []) {
     if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
       rm.seen = 1;
-      log(`You enter ${rm.n}.`, 'info');
+      log(`You enter ${rm.n}.`, 'info', SEEN);
       if (rm.tut) tutEv('room', rm.tut);
     }
   }
@@ -26723,7 +26699,7 @@ function endTurn() {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
         m.hp = 0;
-        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info');
+        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info', SEEN);
         killMon(m);
       }
       continue;
@@ -26780,7 +26756,7 @@ function endTurn() {
               addFloat(m.x, m.y, 'lunge', '#ff8f8f');
               if (!m.lunged) {
                 m.lunged = 1;
-                log(`${cap(nm(m))} lunges after you.`, 'bad');
+                log(`${cap(nm(m))} lunges after you.`, 'bad', SEEN);
               }
             }
           }
@@ -26911,7 +26887,7 @@ function act(dx, dy) {
     addBurst(P.x, P.y, '#8a6a3a', 6);
     if (!RUN.mudTold) {
       RUN.mudTold = 1;
-      log('Stuck in the mud: that move only freed your boots.', 'bad');
+      log('Stuck in the mud: that move only freed your boots.', 'bad', ONCE);
     }
     endTurn();
     return true;
@@ -26967,12 +26943,12 @@ function act(dx, dy) {
   tutEv('move');
   if (tiles[I(nx, ny)] === 4 && P.burn) {
     P.burn = 0;
-    log('The water douses the flames.', 'good');
+    log('The water douses the flames.', 'good', ONCE);
   }
   const tr = trapAt(nx, ny);
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
-    if (!hasR('dragon')) log('The lava sears you!', 'bad');
+    if (!hasR('dragon')) log('The lava sears you!', 'bad', ONCE);
     if (!fireproof()) P.burn = Math.max(P.burn, 2);
     if (!hasR('dragon'))
       hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
@@ -27014,14 +26990,14 @@ function act(dx, dy) {
     if (k) {
       if (!RUN.iceTold) {
         RUN.iceTold = 1;
-        log('You slide across the ice until something stops you.', 'info');
+        log('You slide across the ice until something stops you.', 'info', SEEN);
       }
     }
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 11) {
     if (!RUN.thornTold) {
       RUN.thornTold = 1;
-      log('Thorns rake your legs. Step around them when you can.', 'bad');
+      log('Thorns rake your legs. Step around them when you can.', 'bad', ONCE);
     }
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
@@ -27062,7 +27038,7 @@ function springTrap(t) {
   snd('trap', t.x, t.y, { now: 1 });
   addBurst(t.x, t.y, '#d9dde6', 12);
   shake(6);
-  log('Spikes burst from the floor!', 'bad');
+  log('Spikes burst from the floor!', 'bad', SEEN);
   hurtP(d, 'trap');
 }
 const trapSpot = () =>
@@ -27076,7 +27052,7 @@ function monTrap(m) {
     RUN.traps.splice(RUN.traps.indexOf(t), 1);
     if (vis[I(m.x, m.y)]) {
       addBurst(m.x, m.y, '#b3bac6', 8);
-      log(`${cap(nm(m))} steps on your caltrops!`, 'good');
+      log(`${cap(nm(m))} steps on your caltrops!`, 'good', SEEN);
     }
     damageMon(m, 3 + Math.floor(RUN.floor), false, 'thorn');
     if (!m.dead) stunMon(m, 1);
@@ -27087,7 +27063,7 @@ function monTrap(m) {
   if (vis[I(m.x, m.y)]) {
     t.seen = 1;
     addBurst(m.x, m.y, '#b3bac6', 10);
-    log(`${cap(nm(m))} steps on a spike trap!`, 'good');
+    log(`${cap(nm(m))} steps on a spike trap!`, 'good', SEEN);
   }
   damageMon(m, d, false, 'blast');
 }
@@ -27198,7 +27174,7 @@ function relicGold(t, why) {
   const g = purseGold(t);
   P.gold += g;
   addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
-  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
+  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold', why ? 0 : SEEN);
 }
 function gainRelic(id, quiet) {
   const r = RL[id];
@@ -27290,7 +27266,7 @@ function take(o) {
     }
     RUN.pack.potion++;
     snd('pickup', null, null, { now: 1 });
-    log('You pick up a healing flask.');
+    log('You pick up a healing flask.', '', SEEN);
     return true;
   }
   if (BELT[o.k]) {
@@ -27298,7 +27274,7 @@ function take(o) {
       got = beltAdd(o.k, n);
     if (got > 0) {
       snd('pickup', null, null, { now: 1 });
-      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`);
+      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`, '', SEEN);
       if (got < n) {
         o.n = n - got;
         return false;
@@ -27358,7 +27334,7 @@ function smashObj(o, noLoot) {
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
-    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold');
+    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold', SEEN);
 }
 function lightKeg(o) {
   if (o.lit) return;
@@ -27414,12 +27390,12 @@ function pushObj(o, dx, dy) {
     beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
-      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good');
+      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good', SEEN);
       endTurn();
       return;
     }
     const d = 3 + RUN.floor;
-    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good');
+    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good', SEEN);
     // It is driven into the foe first.
     const t0 = fxT();
     beat(90);
@@ -27444,7 +27420,7 @@ function pushObj(o, dx, dy) {
     if (o.cr >= 2) {
       goneFx(o);
       smashObj(o);
-      log('You smash the stuck crate to splinters.', 'info');
+      log('You smash the stuck crate to splinters.', 'info', SEEN);
     } else {
       addFloat(o.x, o.y, 'crack', '#c9a27a');
       log('The crate will not budge that way. Hit it once more to smash it.', 'info');
@@ -27472,7 +27448,7 @@ function pushObj(o, dx, dy) {
       removeItem(o);
       P._push.o = pushedGone(o, { sink: 420, lava: I(bx, by) });
       addBurst(bx, by, '#ff8a3d', 16);
-      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good');
+      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good', SEEN);
       flow();
     } else {
       log('The keg rolls into the lava. Run!', 'bad');
@@ -27494,8 +27470,8 @@ function pushObj(o, dx, dy) {
       if (vs) {
         vs.vents.splice(vs.vents.indexOf(I(bx, by)), 1);
         fstyle[I(bx, by)] = 0;
-        log('The crate jams the vent shut.', 'good');
-      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info');
+        log('The crate jams the vent shut.', 'good', SEEN);
+      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info', SEEN);
     }
   }
   checkPlates();
@@ -27570,7 +27546,7 @@ function interact(o, dx, dy) {
     if (sp && !sp.done && bx === sp.plate.x && by === sp.plate.y)
       openVault(sp, 'The boulder settles on the plate with a deep clunk. The bars slide open.');
     else {
-      log('You heave the boulder along.', 'info');
+      log('You heave the boulder along.', 'info', SEEN);
       checkPlates();
     }
     endTurn();
@@ -27684,11 +27660,11 @@ function interact(o, dx, dy) {
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();
-    log(`The chest holds ${g} gold.`, 'gold');
+    log(`The chest holds ${g} gold.`, 'gold', SEEN);
     if (r < 0.55) {
       const b = Math.round(g0 * 0.75 * mul);
       P.gold += b;
-      log(`Under it, a purse of ${b} gold.`, 'gold');
+      log(`Under it, a purse of ${b} gold.`, 'gold', SEEN);
     } else if (r < 0.97) {
       take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
@@ -27702,20 +27678,14 @@ function interact(o, dx, dy) {
 }
 
 // ==== js/player/abilities.js ====
-let aim = null,
-  toastT = 0;
+let aim = null;
 function toast(msg) {
-  const el = $('#toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('on');
-  clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove('on'), 2600);
+  news(msg, 'info');
 }
 function say(msg) {
   snd('denied', null, null, { now: 1 });
-  log(msg, 'info');
-  toast(msg);
+  if (RUN) log(msg, 'info');
+  else toast(msg);
 }
 function aimMove(dx, dy) {
   if (!aim) return;
@@ -27914,7 +27884,7 @@ function finishCast(slot, id) {
     P.hp -= h;
     addFloat(P.x, P.y, '-' + h, '#c08cff');
     addBurst(P.x, P.y, '#b40a3a', 10);
-    log(`You write ${A.n} in blood: ${h} health.`, 'bad');
+    log(`You write ${A.n} in blood: ${h} health.`, 'bad', SEEN);
   }
   inkPay = 0;
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
@@ -27924,7 +27894,7 @@ function finishCast(slot, id) {
   const echo = !rf && hasR('echo') && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
-    log(`The echo stone hums: ${A.n} is ready again.`, 'good');
+    log(`The echo stone hums: ${A.n} is ready again.`, 'good', SEEN);
   }
   if (
     id === 'step' ||
@@ -28036,13 +28006,13 @@ function essCast(k, t, g) {
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
-    log('You scurry away.', 'good');
+    log('You scurry away.', 'good', SEEN);
     return true;
   }
   if (k === 'bat') {
     P.bbite = 1;
     addBurst(P.x, P.y, '#e5414f', 10);
-    log('Your next hit will drink deep.', 'good');
+    log('Your next hit will drink deep.', 'good', SEEN);
     return true;
   }
   if (k === 'spider') {
@@ -28060,7 +28030,7 @@ function essCast(k, t, g) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#e9e4f0' });
     beat(200);
     addFloat(m.x, m.y, 'webbed', '#e9e4f0');
-    log(`A web pins ${nm(m)}.`, 'good');
+    log(`A web pins ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'hound') {
@@ -28073,13 +28043,13 @@ function essCast(k, t, g) {
         if (!o.dead) o.burn = Math.max(o.burn || 0, 3);
       }
     addBurst(m.x, m.y, '#ff8a3d', 16);
-    log('You breathe fire.', 'good');
+    log('You breathe fire.', 'good', SEEN);
     return true;
   }
   if (k === 'slime') {
     P.acid = 6;
     addBurst(P.x, P.y, '#a8e070', 12);
-    log('Acid coats your weapon for 6 turns.', 'good');
+    log('Acid coats your weapon for 6 turns.', 'good', SEEN);
     return true;
   }
   if (k === 'puffcap') {
@@ -28094,13 +28064,13 @@ function essCast(k, t, g) {
       addBurst(o.x, o.y, '#7ee06a', 8);
     }
     ring(P.x, P.y, '#7ee06a', 2.4, { w: 0.16, dur: 420 });
-    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (k === 'troll') {
     P.brute = 1;
     addBurst(P.x, P.y, '#c9a06a', 12);
-    log('You gather a brutal blow.', 'good');
+    log('You gather a brutal blow.', 'good', SEEN);
     return true;
   }
   if (k === 'ashcat' || k === 'boar') {
@@ -28119,7 +28089,7 @@ function essCast(k, t, g) {
     essHit(m, k === 'boar' ? 2 : 1.5, g);
     if (k === 'boar' && !m.dead) stunMon(m, 1);
     shake(5);
-    log(k === 'boar' ? `You gore ${nm(m)}.` : `You pounce on ${nm(m)}.`, 'good');
+    log(k === 'boar' ? `You gore ${nm(m)}.` : `You pounce on ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'harpy') {
@@ -28144,7 +28114,7 @@ function essCast(k, t, g) {
       addFloat(o.x, o.y, 'gust', '#d9e4ff');
     }
     addBurst(P.x, P.y, '#d9e4ff', 16);
-    log(`A gust throws back ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`A gust throws back ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (k === 'gorger') {
@@ -28153,7 +28123,7 @@ function essCast(k, t, g) {
     essHit(m, 1.5, g);
     const h = Math.round(Math.max(0, h0 - Math.max(0, m.hp)) / 2);
     if (h > 0) healP(h);
-    log(`You devour a chunk of ${nm(m)}.`, 'good');
+    log(`You devour a chunk of ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'frostfang') {
@@ -28166,7 +28136,7 @@ function essCast(k, t, g) {
       if (stunMon(o, 2, 'ice')) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
     }
     addBurst(P.x, P.y, '#a8f0ff', 18);
-    log('Frost bursts out around you.', 'good');
+    log('Frost bursts out around you.', 'good', SEEN);
     return true;
   }
   if (k === 'cerbpup') {
@@ -28180,13 +28150,13 @@ function essCast(k, t, g) {
       if (!o.dead) o.burn = Math.max(o.burn || 0, 3);
     }
     addBurst(P.x, P.y, '#ff8a3d', 18);
-    log('Three heads bite at once.', 'good');
+    log('Three heads bite at once.', 'good', SEEN);
     return true;
   }
   if (k === 'wolf') {
     P.howl = RUN.turn + 6;
     addBurst(P.x, P.y, '#c9bcc4', 14);
-    log('You howl: +3 attack for 6 turns.', 'good');
+    log('You howl: +3 attack for 6 turns.', 'good', SEEN);
     return true;
   }
   return false;
@@ -28579,8 +28549,8 @@ function showAimBar() {
   $('#aimbar').hidden = false;
   document.body.classList.add('aiming');
   $('#aimtxt').innerHTML = coarseQ.matches
-    ? `<b>${A.n}</b> on ${aimLabel()}. Tap <b>Use</b>, or tap another lit tile. Tap anywhere else to cancel.`
-    : `<b>${A.n}</b> on ${aimLabel()}. Press <b>${k}</b> again or click a lit tile to use it. Arrows pick another target. <b>Esc</b>, right-click or a click elsewhere cancels.`;
+    ? `<b>${A.n}</b> on ${aimLabel()}`
+    : `<b>${A.n}</b> on ${aimLabel()}`;
   $('#aimgo').textContent = coarseQ.matches ? 'Use' : `Use (${k})`;
   $('#aimx').textContent = coarseQ.matches ? 'Cancel' : 'Cancel (Esc)';
 }
@@ -28596,7 +28566,6 @@ function confirmAim(i) {
   freeCast = false;
   if (i == null || aim.valid.indexOf(i) < 0) {
     cancelAim();
-    toast('Cancelled.');
     return;
   }
   const slot = aim.slot,
@@ -28627,7 +28596,7 @@ function cast(id, t) {
       log('No foe is close enough to bash.', 'info');
       return false;
     }
-    log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good');
+    log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good', SEEN);
     // The shield drives into each foe: a lunge at the first, then one heavy impact for all.
     // A parry: he takes the foe's weight on the shield first, then whips it aside in a wide arc (10.0).
     beat(Math.max(0, artWait('bash', 1) - FXC.lunge));
@@ -28677,7 +28646,7 @@ function cast(id, t) {
         );
       } else {
         P.exRe = 0;
-        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good');
+        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good', SEEN);
       }
     } else
       adj.forEach(m => {
@@ -28702,14 +28671,14 @@ function cast(id, t) {
     ring(P.x, P.y, '#8d8296', 3.2, { w: 0.2, dur: 420 });
     ring(P.x, P.y, '#b9b0c4', 2.4, { gnd: 1, dur: 520 });
     for (const m of tg) ringIn(m.x, m.y, '#ffd166', 0.9, { delay: 120 });
-    log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
+    log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (id === 'whirl' && P.sub === 'rampage') {
     P.spinId = (P.spinId | 0) + 1;
     P.spin = (P.perks.unend ? 5 : 3) - 1;
     P.spinFrom = RUN.turn + 1;
-    log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good');
+    log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good', SEEN);
     spinHit(1);
     return true;
   }
@@ -28742,7 +28711,7 @@ function cast(id, t) {
       addFloat(P.x, P.y, '-3', '#ff6b6b');
       rageHurt();
     }
-    log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     spinFx(P.x, P.y, '#e9dcc0');
     beat(110);
     shake(6);
@@ -28829,10 +28798,10 @@ function cast(id, t) {
         }
         if (P.perks.bastion2) stunMon(hit, 1);
       }
-      log(`You charge into ${nm(hit)}!`, 'good');
+      log(`You charge into ${nm(hit)}!`, 'good', SEEN);
       shake(9);
       ring(P.x, P.y, '#c9bcc4', 0.9, { gnd: 1 });
-    } else log('You charge forward.', 'info');
+    } else log('You charge forward.', 'info', SEEN);
     return true;
   }
   if (id === 'step') {
@@ -28857,7 +28826,7 @@ function cast(id, t) {
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
-    log('You step through the shadows. Your next hit will be critical.', 'good');
+    log('You step through the shadows. Your next hit will be critical.', 'good', SEEN);
     return true;
   }
   if (id === 'missile' && P.sub === 'archmage') {
@@ -28909,7 +28878,7 @@ function cast(id, t) {
     });
     fxCur = end;
     shake(4);
-    log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
+    log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (id === 'missile') {
@@ -28919,7 +28888,7 @@ function cast(id, t) {
     beat(200);
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
-    log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
+    log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good', SEEN);
     damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
       P.sbl = P.perks.runeblade ? 5 : 3;
@@ -29052,7 +29021,7 @@ function cast(id, t) {
     hitStop(60);
     ring(P.x, P.y, '#c9ccd6', 1.5, { gnd: 1, w: 0.14, dur: 380 });
     ringIn(P.x, P.y, '#c9ccd6', 1.2);
-    log('You brace behind your shield.', 'good');
+    log('You brace behind your shield.', 'good', SEEN);
     return true;
   }
   if (id === 'hook') {
@@ -29146,7 +29115,7 @@ function cast(id, t) {
     addBurst(m.x, m.y, '#f5d04a', 12);
     const mx = m.x,
       my = m.y;
-    log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
+    log(`You hurl ${th} gold at ${nm(m)}.`, 'good', SEEN);
     coinHit = true;
     damageMon(m, d, false, 'ability');
     // Ricochet: on to a second foe for half the damage.
@@ -29185,7 +29154,7 @@ function cast(id, t) {
       for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
     for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= cr && m.st !== 'statue') m.awake = 1;
-    log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
+    log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good', SEEN);
     return true;
   }
   if (id === 'spear') return throwSpear(t, g);
@@ -29313,7 +29282,7 @@ function cast(id, t) {
       }
     fxFrom = null;
     RUN.allies = RUN.allies.filter(q => !q.dead);
-    log('Your thrall bursts apart in a spray of bone.', 'good');
+    log('Your thrall bursts apart in a spray of bone.', 'good', SEEN);
     if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y, '+1 charge', '#a8e070');
@@ -29353,7 +29322,7 @@ function cast(id, t) {
     addBurst(m.x, m.y, '#a8e070', 10);
     ringIn(m.x, m.y, '#a8e070', 1.4, { w: 0.12, dur: 340 });
     zapFx(P.x, P.y, m.x, m.y, 'rgba(168,224,112,.6)', 180);
-    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good');
+    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good', SEEN);
     return true;
   }
   if (id === 'sac' && P.ess && ESS[P.ess]) return essCast(P.ess, t, g);
@@ -29368,7 +29337,7 @@ function cast(id, t) {
     beat(200);
     addBurst(t.x, t.y, '#e5414f', 8);
     ring(t.x, t.y, '#e58a7a', 1.2, { gnd: 1, dur: 420 });
-    log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good');
+    log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good', SEEN);
     return true;
   }
   if (id === 'bolt') {
@@ -29385,7 +29354,7 @@ function cast(id, t) {
     beat(220);
     ring(m.x, m.y, '#ff9f5a', 1.1, { w: 0.14, dur: 300 });
     lookAt(m);
-    log(`Your firebolt engulfs ${nm(m)}.`, 'good');
+    log(`Your firebolt engulfs ${nm(m)}.`, 'good', SEEN);
     damageMon(
       m,
       Math.max(
@@ -29451,7 +29420,7 @@ function cast(id, t) {
         n++;
       }
     addBurst(t.x, t.y, '#ff9f5a', 10);
-    log('Your fireball bursts!', 'good');
+    log('Your fireball bursts!', 'good', SEEN);
     return true;
   }
   if (id === 'leap') {
@@ -29475,7 +29444,7 @@ function cast(id, t) {
     hitStop(110);
     ring(P.x, P.y, '#c9bcc4', 1.6, { gnd: 1, w: 0.14, dur: 380 });
     ring(m.x, m.y, '#ff6b4a', 1.1, { w: 0.14 });
-    log(`You leap onto ${nm(m)}!`, 'good');
+    log(`You leap onto ${nm(m)}!`, 'good', SEEN);
     damageMon(m, Math.max(1, Math.round(roll(atkP() * lm) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead) stunMon(m, 1);
     // Crater: the landing shakes everyone else around you.
@@ -29492,7 +29461,7 @@ function cast(id, t) {
       if (!th.length) return false;
       RUN.rally = null;
       freeCast = true;
-      log('You call your thralls back to your side.', 'info');
+      log('You call your thralls back to your side.', 'info', SEEN);
       return true;
     }
     const own = th.find(a => a.x === t.x && a.y === t.y);
@@ -29526,7 +29495,7 @@ function cast(id, t) {
       const old = live.filter(a => !a.champ)[0] || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
-      log('Your oldest thrall falls apart to make room.', 'info');
+      log('Your oldest thrall falls apart to make room.', 'info', SEEN);
     }
     const up = q => {
       RUN.corpses.splice(RUN.corpses.indexOf(q), 1);
@@ -29638,7 +29607,7 @@ function cast(id, t) {
         const old = ps0[0];
         old.dead = 1;
         addBurst(old.x, old.y, '#c9bcc4', 8);
-        log(`Your ${petN(old)} slips away into the dark.`, 'info');
+        log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
@@ -29671,7 +29640,7 @@ function cast(id, t) {
         const old = ps1[0];
         old.dead = 1;
         addBurst(old.x, old.y, '#c9bcc4', 8);
-        log(`Your ${petN(old)} slips away into the dark.`, 'info');
+        log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       m.dead = 1;
@@ -29694,7 +29663,7 @@ function cast(id, t) {
       const old = ps[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#c9bcc4', 8);
-      log(`Your ${petN(old)} slips away into the dark.`, 'info');
+      log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
     }
     RUN.allies = RUN.allies.filter(a => !a.dead);
     m.dead = 1;
@@ -29731,7 +29700,7 @@ function cast(id, t) {
       ringIn(P.x, P.y, '#a8e070', 1);
       healP(Math.round(dealt * (P.perks.siphon ? 1 : 0.5)));
     }
-    log(`You drain the life from ${nm(m)}.`, 'good');
+    log(`You drain the life from ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   return false;
@@ -29852,7 +29821,7 @@ function orderSpear() {
   }
   if (a) {
     a.fetch = 0;
-    log(`You call your ${petN(a)} back to the fight.`, 'info');
+    log(`You call your ${petN(a)} back to the fight.`, 'info', SEEN);
     addFloat(a.x, a.y, 'back!', '#c9bcc4');
   } else {
     const b = pets().sort((p, q) => man(p, s) - man(q, s))[0];
@@ -29867,7 +29836,7 @@ function orderSpear() {
     artAnim('sic');
     snd('sic', null, null, { now: 1 });
     addFloat(b.x, b.y, 'fetch!', '#ffd166');
-    log(`Your ${petN(b)} leaves the fight to fetch your spear.`, 'good');
+    log(`Your ${petN(b)} leaves the fight to fetch your spear.`, 'good', SEEN);
   }
   RUN.did |= 2;
   saveRun();
@@ -29882,7 +29851,7 @@ function spearBack(a) {
     const k = pAbs().indexOf('spear');
     if (k >= 0) P.cds[k] = 0;
   }
-  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good');
+  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good', SEEN);
 }
 // One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
 function fetchGo(a, to) {
@@ -29950,7 +29919,7 @@ function spearTurn() {
   if (!s) return;
   if (s.held && !pets().some(a => a.fetch === 2)) {
     s.held = 0;
-    log('Your spear drops to the floor.', 'bad');
+    log('Your spear drops to the floor.', 'bad', SEEN);
   }
   if (s.held) return;
   if (solid(I(s.x, s.y)) || tiles[I(s.x, s.y)] === 3 || blockAt(s.x, s.y)) {
@@ -30131,7 +30100,7 @@ function usePack(k) {
     fxStart();
     beat(useArt('bark'));
     addBurst(P.x, P.y, '#8fbf5a', 12);
-    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
+    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -30143,7 +30112,7 @@ function usePack(k) {
     fxStart();
     beat(useArt('oil'));
     addBurst(P.x, P.y, '#ff9f5a', 10);
-    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
+    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -30156,7 +30125,7 @@ function usePack(k) {
     beat(useArt('horn'));
     shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
-    log('You sound the war horn: 40% more damage for 6 turns.', 'good');
+    log('You sound the war horn: 40% more damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -30174,7 +30143,7 @@ function usePack(k) {
     if (usesCh()) P.charges = Math.min(maxCh(), (P.charges | 0) + 2);
     addBurst(P.x, P.y, '#71e3d6', 14);
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
-    log('The ether clears your head. Your abilities are ready.', 'good');
+    log('The ether clears your head. Your abilities are ready.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -30205,7 +30174,7 @@ function usePack(k) {
       c._at = t + 170;
       RUN.traps.push(c);
     });
-    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
+    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -30239,7 +30208,7 @@ function usePack(k) {
       sp.hp += sg;
       addFloat(sp.x, sp.y, '+' + sg, '#5be0b1');
     }
-    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good');
+    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good', SEEN);
   } else if (k === 'flame') {
     const t = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]);
     if (!t.length && !RUN.items.some(o => o.k === 'keg' && !o.lit && vis[I(o.x, o.y)])) {
@@ -30249,7 +30218,7 @@ function usePack(k) {
     const d = 9 + Math.round(RUN.floor * 2.4);
     fxStart();
     beat(useArt('flame'));
-    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
+    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good', SEEN);
     shake(8);
     FX.flash = { t: fxT(), c: '#ff8a3d' };
     t.forEach(m => {
@@ -30370,7 +30339,7 @@ function useAimedItem(k, t) {
           _at: fxT()
         });
       }
-    log('The bomb lands with a hiss. It blows after your next move.', 'info');
+    log('The bomb lands with a hiss. It blows after your next move.', 'info', SEEN);
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
@@ -30395,7 +30364,7 @@ function useAimedItem(k, t) {
       m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;
       addFloat(m.x, m.y, 'netted', '#e9d6a4');
-      log(`The net tangles ${nm(m)}.`, 'good');
+      log(`The net tangles ${nm(m)}.`, 'good', SEEN);
     }
   } else if (k === 'knives') {
     const m = monAt(t.x, t.y);
@@ -30412,7 +30381,7 @@ function useAimedItem(k, t) {
         Math.floor((m.def || 0) / 2)
     );
     m.awake = 1;
-    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
+    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good', SEEN);
     damageMon(m, d, kc, 'knife');
     if (!m.dead) afterHit(m, d);
   }
@@ -30447,7 +30416,7 @@ function floorMap() {
   RUN.mapF = RUN.floor;
   P._reads = 1;
   computeFOV();
-  log('You unfold the map. The whole floor lies before you.', 'good');
+  log('You unfold the map. The whole floor lies before you.', 'good', SEEN);
 }
 
 // ==== js/player/walk.js ====
@@ -31232,7 +31201,7 @@ function pickGear(i) {
   a.gearN--;
   RUN.gearOpts = null;
   petRestat(a);
-  log(`Your ${petN(a)} gets ${q.n}.`, 'good');
+  log(`Your ${petN(a)} gets ${q.n}.`, 'good', SEEN);
   saveRun();
   closeModal();
 }
@@ -31311,7 +31280,7 @@ function pickPerk(i) {
   }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
-  log(`Perk gained: ${p.n}.`, 'good');
+  log(`Perk gained: ${p.n}.`, 'good', SEEN);
   if (pu) givePup(pu);
   computeFOV();
   saveRun();
@@ -31450,7 +31419,7 @@ function buyTraining() {
   RUN.trained = (RUN.trained | 0) + 1;
   RUN.paidUp = 1;
   RUN.perkOpts = null;
-  log(`You pay ${c} gold for training.`, 'gold');
+  log(`You pay ${c} gold for training.`, 'gold', SEEN);
   // The choices are rolled before the save, so a reload shows the same ones.
   openPerk();
   tutEv('shop');
@@ -31714,6 +31683,18 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '11.9',
+    t: 'Clear View',
+    l: [
+      '<b>The message bar at the bottom is gone</b> and the map is bigger for it. What you need to know shows on the map for a moment. Everything else you already see happen: hits, dodges, kills and your own abilities no longer write a line. The whole log is behind the button next to the zoom.',
+      'A guardian\'s attack is explained in words only the first time you meet it in a run.',
+      '<b>Nothing covers the fight</b>. Tips, messages, titles, the aiming bar and the text about what you point at sit at the top or bottom edge, whichever hides less, and turn see-through if somebody still stands behind them. The big titles across the middle are smaller and moved there too.',
+      '<b>Enemies have a thin outline</b>: red if they are after you, pale if they have not noticed you, and elites in their own colour. You can turn it off in Settings.',
+      'Zoomed in, <b>an arrow at the edge</b> points to every enemy you can see that is outside the picture.',
+      'Numbers and words over figures no longer grow with the zoom, and the screen flashes are weaker.'
+    ]
+  },
   {
     v: '11.8',
     t: 'One Good Bond',
@@ -32959,6 +32940,14 @@ function openSettings(from) {
         ['off', 'Off']
       ],
       'Tips'
+    )}</div><div class="setrow"><div><b>Enemy outlines</b><div class="mute small">A thin line around foes: red if they are after you, pale if they have not noticed you.</div></div>${seg(
+      'lines',
+      foeLines ? 'on' : 'off',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Enemy outlines'
     )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
       'pad',
       p,
@@ -33271,7 +33260,11 @@ card.addEventListener('click', e => {
     tipsSet(ds.tips);
     openSettings(setFrom);
   }
-  else if ('full' in ds) setFull(ds.full === 'on');
+  else if ('lines' in ds) {
+    foeLines = ds.lines === 'on';
+    LS.set('ld_lines', ds.lines);
+    openSettings(setFrom);
+  } else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();
@@ -34583,13 +34576,24 @@ function drawDefeat(t) {
 
 // ==== js/ui/hud.js ====
 /* ---------- interface ---------- */
-function log(t, c) {
+// Every message goes into the log. It also shows on the map for a moment (ui/news.js), unless how is SEEN: the map or
+// the panel shows it already. ONCE: shown the first time in a run, for attacks you know once you have met them.
+const SEEN = 1,
+  ONCE = 2;
+let told = { run: null, set: new Set() };
+function log(t, c, how) {
   if (!RUN) return;
   RUN.log.push({ t, c: c || '' });
   if (RUN.log.length > 30) RUN.log.shift();
-  renderLog();
+  if (how === SEEN) return;
+  if (how === ONCE) {
+    if (told.run !== RUN) told = { run: RUN, set: new Set() };
+    if (told.set.has(t)) return;
+    told.set.add(t);
+  }
+  news(t, c);
 }
-// The whole recent log (the last 30 messages), opened by clicking or tapping the log.
+// The whole recent log (the last 30 messages), opened by the button next to the zoom.
 function openLog() {
   if (!RUN || modal) return;
   openModal(
@@ -34600,26 +34604,6 @@ function openLog() {
       .map(m => `<li class="${m.c || ''}">${attr(m.t)}</li>`)
       .join('')}</ol><div class="foot"><button type="button" class="go" data-close>Close</button></div>`
   );
-}
-function renderLog() {
-  const L = RUN ? RUN.log.slice(-3) : [];
-  logEl.textContent = '';
-  L.forEach((m, i) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = String(i === L.length - 1 ? 1 : i === L.length - 2 ? 0.7 : 0.45);
-    logEl.appendChild(li);
-  });
-  const ml = $('#mlog');
-  ml.textContent = '';
-  L.slice(-2).forEach((m, i, a) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = i === a.length - 1 ? '1' : '.6';
-    ml.appendChild(li);
-  });
 }
 function hideTip() {
   $('#tip').hidden = true;
@@ -34989,7 +34973,6 @@ function renderUI() {
       }
     }
   }
-  renderLog();
   renderPanel();
   renderMobile();
   showHover();
@@ -35087,6 +35070,131 @@ function openHero() {
         : ''
     }${!P.sub && SUBS[P.cls] ? `<p class="small mute">On the stairs down to floor 5 you choose a path: ${SUBS[P.cls].map(q => q.n).join(' or ')}.</p>` : ''}<p class="small" style="color:#d9c7ff">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</p>${P.sub && SUBS[P.cls] ? (q => (q ? `<p class="small"><b>${q.n}</b> (${q.tag.toLowerCase()}): ${fullD(q)}</p>` : ''))(SUBS[P.cls].find(q => q.id === P.sub)) : ''}<h3>Relics</h3>${rel}<h3>Perks</h3>${pk}${stt ? `<h3>Gear and status</h3><div class="tags">${stt}</div>` : ''}<div class="foot"><button type="button" class="go" data-close>Back to the dungeon</button></div>`
   );
+}
+
+// ==== js/ui/news.js ====
+/* ---------- messages on the map ---------- */
+// There is no message box (11.9): what matters shows on the map for a moment, at most NEWS_MAX lines, and everything
+// can be read again in the log (openLog). Lines come from log() and toast().
+const NEWS_MAX = 2;
+let newsL = [],
+  newsRun = null,
+  newsAt = 0;
+function newsClear() {
+  for (const n of newsL) n.el.remove();
+  newsL = [];
+}
+function news(t, c) {
+  if (newsRun !== RUN) newsClear();
+  newsRun = RUN;
+  const left = clamp(1600 + 45 * t.length, 2600, 6500),
+    was = newsL.find(n => n.t === t);
+  if (was) {
+    was.left = left;
+    return;
+  }
+  const el = document.createElement('li');
+  el.textContent = t;
+  if (c) el.className = c;
+  $('#news').append(el);
+  newsL.push({ t, el, left });
+  while (newsL.length > NEWS_MAX) newsL.shift().el.remove();
+}
+// Every animation frame. Time stands still while a window is open, so nothing is missed behind it.
+function newsTick() {
+  const t = performance.now(),
+    dt = Math.min(100, t - newsAt);
+  newsAt = t;
+  if (modal) return;
+  if (newsL.length && newsRun !== RUN) newsClear();
+  newsL = newsL.filter(n => {
+    n.left -= dt;
+    n.el.classList.toggle('out', n.left < 350);
+    if (n.left <= 0) n.el.remove();
+    return n.left > 0;
+  });
+  if (t - clearAt > 100) {
+    clearAt = t;
+    keepClear(t);
+  }
+}
+// ---------- nothing written over the fight ----------
+// Boxes on the map go to its top or bottom edge, whichever hides less of the figures and the marked ground. If one
+// still lies over somebody it turns see-through (.thin). [id, the edge it prefers]; earlier ones choose first.
+const BOXES = [
+  ['aimbar', 'bottom'],
+  ['hover', 'top'],
+  ['coach', 'bottom'],
+  ['banner', 'top'],
+  ['news', 'bottom']
+];
+const boxAt = {};
+let clearAt = 0;
+const hits = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+// What must stay in sight: [left, top, right, bottom, how much it counts].
+function inSightBoxes() {
+  const out = [],
+    add = (x, y, up, w) =>
+      out.push([OX + x * TS, OY + (y - up) * TS, OX + (x + 1) * TS, OY + (y + 1) * TS, w]);
+  if (!RUN || !P) return out;
+  add(P._dx ?? P.x, P._dy ?? P.y, 0.5, 2);
+  for (const m of RUN.mons)
+    if (!m.dead && show[I(m.x, m.y)])
+      add(m._dx ?? m.x, m._dy ?? m.y, 0.5 * ((MON[m.t] || {}).sc || 1), m.awake ? 3 : 1);
+  for (const w of RUN.warn || []) if (show[I(w.x, w.y)]) add(w.x, w.y, 0, 0.5);
+  return out;
+}
+function keepClear(t) {
+  const W = stage.clientWidth,
+    H = stage.clientHeight,
+    see = inSightBoxes(),
+    placed = ['bossbar', 'zoom', 'tip'].map($id).filter(Boolean).map(boxOf);
+  for (const [id, first] of BOXES) {
+    const el = document.getElementById(id);
+    if (!el || el.hidden || !el.childNodes.length || !el.offsetHeight) {
+      delete boxAt[id];
+      continue;
+    }
+    const [x0, , x1] = boxOf(el),
+      h = el.offsetHeight,
+      spot = side => {
+        let y = side === 'top' ? 10 : H - 12 - h;
+        for (let k = 0; k <= placed.length; k++) {
+          const q = placed.find(p => hits(p, [x0, y - 5, x1, y + h + 5]));
+          if (!q) break;
+          y = side === 'top' ? q[3] + 6 : q[1] - 6 - h;
+        }
+        const b = [x0, y, x1, y + h];
+        // Off the map is worst of all.
+        const n = (y < 0 || y + h > H ? 50 : 0) + see.reduce((s, q) => s + (hits(q, b) ? q[4] : 0), 0);
+        return { side, y, b, n };
+      },
+      other = first === 'top' ? 'bottom' : 'top',
+      was = boxAt[id];
+    let q = spot(was ? was.side : first);
+    if (q.n) {
+      const o = spot(q.side === first ? other : first);
+      // It does not hop about: only for something clearly better, and not twice in a moment.
+      if (!was || (o.n < q.n - 1 && t - was.t > 1200)) if (o.n < q.n) q = o;
+    }
+    boxAt[id] = { side: q.side, t: was && was.side === q.side ? was.t : t };
+    // Held to the edge it sits at, so a new line in it does not make it jump.
+    el.style.top = q.side === 'top' ? Math.round(q.y) + 'px' : 'auto';
+    el.style.bottom = q.side === 'top' ? 'auto' : Math.round(H - q.y - h) + 'px';
+    el.classList.toggle('thin', q.n > 0);
+    placed.push(q.b);
+  }
+}
+function $id(id) {
+  const el = document.getElementById(id);
+  return el && !el.hidden && el.offsetHeight ? el : null;
+}
+// Where an element is on the map, whatever its animation is doing.
+function boxOf(el) {
+  const w = el.offsetWidth,
+    mid = getComputedStyle(el).left !== 'auto' && /^(bossbar|tip|aimbar|coach|banner|news)$/.test(el.id),
+    x = el.offsetLeft - (mid ? w / 2 : 0);
+  return [x, el.offsetTop, x + w, el.offsetTop + el.offsetHeight];
 }
 
 // ==== js/render/tiles.js ====
@@ -37782,7 +37890,8 @@ const figSc = (name, sc) => (HART[name] && MON[plainName(name)] && MON[plainName
 const figTop = (name, sc) => (HART[name] && HART[name].top ? HART[name].top * figSc(name, sc) - 0.9 : 0);
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
 // the tile's bottom edge (as the art studio previews it).
-function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
+// line: the colour of an outline, or nothing.
+function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot, line) {
   const A = HART[cls],
     H = TS * A.size * (scale || 1),
     fw = A.fw;
@@ -37791,6 +37900,7 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  if (line && A.cut) drawLine(c.img, A, cls, k, -H / 2, -H, H, line);
   putFrame(cx, c.img, A, k, -H / 2, -H, H);
   const rl = c.r ? rageLook() : '';
   if (rl) {
@@ -37956,7 +38066,7 @@ function ent(e, t) {
     [bx0, by0, fp, al, , fsc, , lean] = pose,
     body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
   if (body) statusBack(st, body, t);
-  if (art) artSpr(art, fig, fk, ...pose);
+  if (art) artSpr(art, fig, fk, ...pose, isP || statue ? '' : foeLine(e));
   else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
   if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
@@ -38102,6 +38212,7 @@ function frame() {
     dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
+    newsTick();
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
     else if (modal === 'defeat') drawDefeat(performance.now());
@@ -38115,8 +38226,7 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-let coachEl = null,
-  camFx = 0,
+let camFx = 0,
   camFy = 0;
 const snap = v => Math.round(v * DPR) / DPR;
 // Where the map's corner sits when the view centres on tile (x, y), kept inside the map's edges.
@@ -38134,6 +38244,37 @@ const inView = e => {
     y = OY + (e._dy + 0.5) * TS;
   return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
 };
+// Foes you can see that the zoom has left outside the picture: an arrow at the edge, red once they are after you.
+function drawOutside(ox, oy) {
+  const W = stage.clientWidth,
+    H = stage.clientHeight,
+    r = 9,
+    pad = r + 5;
+  for (const m of RUN.mons) {
+    if (m.dead || !vis[I(m.x, m.y)] || budding(m) || (m.st === 'statue' && !m.awake)) continue;
+    const x = ox + (m._dx + 0.5) * TS,
+      y = oy + (m._dy + 0.5) * TS,
+      out = TS * 0.2;
+    if (x > -out && y > -out && x < W + out && y < H + out) continue;
+    const ex = clamp(x, pad, W - pad),
+      ey = clamp(y, pad, H - pad);
+    cx.save();
+    cx.translate(ex, ey);
+    cx.rotate(Math.atan2(y - ey, x - ex));
+    cx.beginPath();
+    cx.moveTo(r, 0);
+    cx.lineTo(-r * 0.7, -r * 0.85);
+    cx.lineTo(-r * 0.7, r * 0.85);
+    cx.closePath();
+    cx.lineWidth = 4;
+    cx.lineJoin = 'round';
+    cx.strokeStyle = 'rgba(10,6,14,.9)';
+    cx.stroke();
+    cx.fillStyle = m.awake ? '#ff5a4d' : '#cfc3dc';
+    cx.fill();
+    cx.restore();
+  }
+}
 // The merchant's map is read once his window is closed.
 function draw(t, dt) {
   if (P && P._reads && !modal) {
@@ -38143,7 +38284,6 @@ function draw(t, dt) {
   withFog(t, () => drawAll(t, dt));
 }
 function drawAll(t, dt) {
-  coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
     H = stage.clientHeight,
     bi = bioNow(),
@@ -38174,13 +38314,6 @@ function drawAll(t, dt) {
   }
   OX = ox;
   OY = oy;
-  if (coachEl && !coachEl.hidden) {
-    const py = oy + (P._dy + 0.5) * TS,
-      ch = coachEl.offsetHeight,
-      top = coachEl.classList.contains('top');
-    if (!top && py > H - ch - TS * 1.2 && py > H * 0.5) coachEl.classList.add('top');
-    else if (top && (py < H - ch - TS * 2.5 || py < H * 0.4)) coachEl.classList.remove('top');
-  }
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.imageSmoothingEnabled = false;
   cx.fillStyle = pal.bg;
@@ -38776,23 +38909,6 @@ function drawAll(t, dt) {
     cx.strokeStyle = okT ? `rgba(255,217,168,${0.7 + 0.3 * pulse})` : 'rgba(229,65,79,.85)';
     cx.lineWidth = Math.max(2, TS * 0.08);
     cx.strokeRect(ox + ax * TS + 1.5, oy + ay * TS + 1.5, TS - 3, TS - 3);
-    if (okT) {
-      const lab = coarseQ.matches ? A.n : `${A.n}  ${aim.key || (aim.slot ? 'E' : 'Q')}`,
-        fz = Math.max(12, Math.round(TS * 0.36));
-      cx.font = `600 ${fz}px Rubik,system-ui,sans-serif`;
-      const tw = cx.measureText(lab).width + 12,
-        lx = ox + (ax + 0.5) * TS - tw / 2,
-        ly = oy + ay * TS - fz - 10;
-      cx.fillStyle = 'rgba(27,20,32,.92)';
-      cx.fillRect(lx, ly, tw, fz + 8);
-      cx.strokeStyle = 'rgba(255,217,168,.8)';
-      cx.lineWidth = 1;
-      cx.strokeRect(lx + 0.5, ly + 0.5, tw - 1, fz + 7);
-      cx.fillStyle = '#ffd9a8';
-      cx.textAlign = 'center';
-      cx.textBaseline = 'middle';
-      cx.fillText(lab, ox + (ax + 0.5) * TS, ly + (fz + 8) / 2);
-    }
   }
   FX.slash = FX.slash.filter(f => {
     const q = (t - f.t) / (f.big ? 230 : 170);
@@ -38882,7 +38998,8 @@ function drawAll(t, dt) {
     cx.globalAlpha = 1;
     return true;
   });
-  const fs = Math.max(15, Math.round(TS * 0.56));
+  // Zoomed in, the map grows but the writing on it does not, or it would hide the figures.
+  const fs = clamp(Math.round(TS * 0.5), 14, 20);
   if (FX.rise) {
     const q = (t - FX.rise.t) / 1400;
     if (q >= 1) FX.rise = null;
@@ -38910,7 +39027,7 @@ function drawAll(t, dt) {
     const q = (t - FX.flash.t) / 450;
     if (q >= 1) FX.flash = null;
     else if (q >= 0) {
-      cx.globalAlpha = 0.35 * (1 - q);
+      cx.globalAlpha = 0.14 * (1 - q);
       cx.fillStyle = FX.flash.c;
       cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
       cx.globalAlpha = 1;
@@ -38940,18 +39057,20 @@ function drawAll(t, dt) {
     if (q < 0) return true;
     // 7.6: numbers pop in large, then rise quickly and hang. f.z sizes crits and big hits.
     const e = (t - f.t) / 130,
-      pop = reduced || e >= 1 ? 1 : 1 + 0.65 * (1 - e) * (1 - e),
-      rise = reduced ? q * 0.75 : 0.8 * (1 - (1 - q) * (1 - q));
+      pop = reduced || e >= 1 ? 1 : 1 + 0.4 * (1 - e) * (1 - e),
+      rise = reduced ? q * 0.5 : 0.55 * (1 - (1 - q) * (1 - q)),
+      word = !/^[-+]?\d+!?$/.test(f.s);
     txt(
       f.s,
       ox + (f.x + 0.5) * TS,
-      oy + (f.y + 0.15 - rise) * TS,
+      oy + (f.y - 0.1 - rise) * TS,
       f.c,
-      Math.round(fs * (f.z || 1) * pop),
+      Math.round(fs * (word ? 0.8 : 1) * Math.min(1.35, f.z || 1) * pop),
       1 - q * q * q
     );
     return true;
   });
+  drawOutside(ox, oy);
   if (hoverT && seen[I(hoverT.x, hoverT.y)]) {
     cx.strokeStyle = 'rgba(255,217,168,.55)';
     cx.lineWidth = 1;
@@ -39007,7 +39126,6 @@ window.addEventListener('keydown', e => {
     if (key === 'Escape' || key === 'Backspace') {
       e.preventDefault();
       cancelAim();
-      toast('Cancelled.');
       return;
     }
     if (KEYS[key]) {
@@ -39267,7 +39385,6 @@ $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();
   if (e.target.closest('#aimx')) {
     cancelAim();
-    toast('Cancelled.');
   } else if (e.target.closest('#aimgo') && aim) confirmAim(aim.cur);
 });
 ['pointerdown', 'mousedown', 'touchstart'].forEach(ev =>
@@ -39391,7 +39508,10 @@ $('#coach').addEventListener('click', e => {
 $('#zoom').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('button');
-  if (b) setZoom(zoom + +b.dataset.z);
+  if (!b) return;
+  if (b.id === 'logBtn') openLog();
+  else setZoom(zoom + +b.dataset.z);
+  b.blur();
 });
 stage.addEventListener(
   'wheel',
@@ -39418,8 +39538,6 @@ $('#fullBtn').addEventListener('click', e => {
 $('#setBtn').addEventListener('click', () => {
   if (!modal) openSettings();
 });
-$('#logbox').addEventListener('click', () => openLog());
-$('#mlog').addEventListener('click', () => openLog());
 // Touch: a long press on anything with a tooltip shows it, instead of pressing it.
 {
   let lpT = 0,
@@ -39481,7 +39599,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '11c7c688b6';
+const BUILDID = 'de1945623d';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

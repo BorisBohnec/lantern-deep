@@ -45,7 +45,6 @@ window.addEventListener('keydown', e => {
     if (key === 'Escape' || key === 'Backspace') {
       e.preventDefault();
       cancelAim();
-      toast('Cancelled.');
       return;
     }
     if (KEYS[key]) {
@@ -305,7 +304,6 @@ $('#aimbar').addEventListener('click', e => {
   e.stopPropagation();
   if (e.target.closest('#aimx')) {
     cancelAim();
-    toast('Cancelled.');
   } else if (e.target.closest('#aimgo') && aim) confirmAim(aim.cur);
 });
 ['pointerdown', 'mousedown', 'touchstart'].forEach(ev =>
@@ -429,7 +427,10 @@ $('#coach').addEventListener('click', e => {
 $('#zoom').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('button');
-  if (b) setZoom(zoom + +b.dataset.z);
+  if (!b) return;
+  if (b.id === 'logBtn') openLog();
+  else setZoom(zoom + +b.dataset.z);
+  b.blur();
 });
 stage.addEventListener(
   'wheel',
@@ -456,8 +457,6 @@ $('#fullBtn').addEventListener('click', e => {
 $('#setBtn').addEventListener('click', () => {
   if (!modal) openSettings();
 });
-$('#logbox').addEventListener('click', () => openLog());
-$('#mlog').addEventListener('click', () => openLog());
 // Touch: a long press on anything with a tooltip shows it, instead of pressing it.
 {
   let lpT = 0,

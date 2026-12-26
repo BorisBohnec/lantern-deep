@@ -155,6 +155,65 @@ function inkFrame(img, A, k, col) {
   x.fillRect(0, 0, n, n);
   return inkC;
 }
+// ---------- a thin line around foes, so they stand out from the floor ----------
+let foeLines = LS.get('ld_lines') !== 'off';
+// Red: after you. Pale: it has not noticed you. Elites keep their own colour.
+const foeLine = m =>
+  !foeLines
+    ? ''
+    : m.subdued
+      ? '#7ee06a'
+      : isElite(m)
+        ? AFX[m.afx[0]].c
+        : m.awake
+          ? '#ff5f52'
+          : '#a99bb8';
+// The line of each frame is made once, at the size on the screen; the ones not used for longest go first.
+const lineAll = new Map(),
+  LINE_MAX = 40e6;
+let lineBytes = 0;
+function drawLine(img, A, name, k, X, Y, S, col) {
+  const [a, b, w, h] = A.cut,
+    u = S / A.full,
+    lw = Math.max(1.25, TS * 0.032),
+    p = Math.ceil(lw) + 1,
+    key = `${name},${k},${Math.round(S * DPR * 4)},${col}`;
+  let c = lineAll.get(key);
+  if (c) lineAll.delete(key);
+  else {
+    const cw = Math.ceil((w * u + 2 * p) * DPR),
+      ch = Math.ceil((h * u + 2 * p) * DPR),
+      ink = document.createElement('canvas'),
+      x = ink.getContext('2d');
+    ink.width = cw;
+    ink.height = ch;
+    x.scale(DPR, DPR);
+    putFrame(x, img, A, k, p - a * u, p - b * u, S);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = col;
+    x.fillRect(0, 0, cw, ch);
+    c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const y = c.getContext('2d');
+    for (let i = 0; i < 8; i++)
+      y.drawImage(ink, Math.cos((i * Math.PI) / 4) * lw * DPR, Math.sin((i * Math.PI) / 4) * lw * DPR);
+  }
+  // A frame the graphics card has yet to draw shows the one before: that line is not kept.
+  if (!img.has || img.has(k)) {
+    if (!c.kept) {
+      c.kept = 1;
+      lineBytes += c.width * c.height * 4;
+    }
+    lineAll.set(key, c);
+    for (const [q, o] of lineAll) {
+      if (lineBytes <= LINE_MAX) break;
+      lineAll.delete(q);
+      lineBytes -= o.width * o.height * 4;
+    }
+  }
+  cx.drawImage(c, X + a * u - p, Y + b * u - p, c.width / DPR, c.height / DPR);
+}
 // Tiles and objects.
 const cubeOn = () => art3d;
 function cubeImg(A) {

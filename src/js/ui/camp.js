@@ -83,6 +83,14 @@ function openSettings(from) {
         ['off', 'Off']
       ],
       'Tips'
+    )}</div><div class="setrow"><div><b>Enemy outlines</b><div class="mute small">A thin line around foes: red if they are after you, pale if they have not noticed you.</div></div>${seg(
+      'lines',
+      foeLines ? 'on' : 'off',
+      [
+        ['on', 'On'],
+        ['off', 'Off']
+      ],
+      'Enemy outlines'
     )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
       'pad',
       p,
@@ -395,7 +403,11 @@ card.addEventListener('click', e => {
     tipsSet(ds.tips);
     openSettings(setFrom);
   }
-  else if ('full' in ds) setFull(ds.full === 'on');
+  else if ('lines' in ds) {
+    foeLines = ds.lines === 'on';
+    LS.set('ld_lines', ds.lines);
+    openSettings(setFrom);
+  } else if ('full' in ds) setFull(ds.full === 'on');
   else if ('devcode' in ds) applyDevCode();
   else if ('forge' in ds) forgeStrike(ds.forge);
   else if ('forgestop' in ds) forgeStop();

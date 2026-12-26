@@ -193,7 +193,7 @@ function breakSeal(id, msg) {
       'All three seals are broken. Satan steps down from his throne to face you.',
       '#ff4a3a'
     );
-    log('The moat of fire cools to black glass. Satan descends!', 'bad');
+    log('The moat of fire cools to black glass. Satan descends!', 'bad', SEEN);
     for (let i = 0; i < MW * MH; i++)
       if (tiles[i] === 3) {
         tiles[i] = 1;
@@ -227,7 +227,7 @@ function satanDown(m) {
   META.stats.hellWins = (META.stats.hellWins || 0) + 1;
   saveMeta();
   banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');
-  log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold');
+  log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold', SEEN);
   setTimeout(() => {
     if (RUN && RUN.active) endRun('win');
   }, 1600);
@@ -346,12 +346,12 @@ function satanAct(m, d) {
     snd('b_satanCast', m.x, m.y);
     faceDir(m, P.x - m.x, P.y - m.y);
     monAnim(m, k === 'cross' ? 'point' : 'spell', BOSS_T);
-    log(PAT[k](), 'bad');
+    log(PAT[k](), 'bad', ONCE);
   };
   if (!m.down) {
     if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
       snd('summon', m.x, m.y);
-      log('Satan drags damned souls up out of the fire.', 'bad');
+      log('Satan drags damned souls up out of the fire.', 'bad', ONCE);
       return;
     }
     if (m.nextAt == null) m.nextAt = m.tick + 2;
@@ -372,7 +372,7 @@ function satanAct(m, d) {
     log('Satan roars with fury and quickens.', 'bad');
   }
   if (m.tick % 12 === 0 && canSummon(3) && pitImps(m)) {
-    log('Satan drags damned souls up out of the fire.', 'bad');
+    log('Satan drags damned souls up out of the fire.', 'bad', ONCE);
     return;
   }
   if (m.nextAt == null || m.nextAt < m.tick - 20) m.nextAt = m.tick + 3;

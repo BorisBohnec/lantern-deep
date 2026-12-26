@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '11.9',
+    t: 'Clear View',
+    l: [
+      '<b>The message bar at the bottom is gone</b> and the map is bigger for it. What you need to know shows on the map for a moment. Everything else you already see happen: hits, dodges, kills and your own abilities no longer write a line. The whole log is behind the button next to the zoom.',
+      'A guardian\'s attack is explained in words only the first time you meet it in a run.',
+      '<b>Nothing covers the fight</b>. Tips, messages, titles, the aiming bar and the text about what you point at sit at the top or bottom edge, whichever hides less, and turn see-through if somebody still stands behind them. The big titles across the middle are smaller and moved there too.',
+      '<b>Enemies have a thin outline</b>: red if they are after you, pale if they have not noticed you, and elites in their own colour. You can turn it off in Settings.',
+      'Zoomed in, <b>an arrow at the edge</b> points to every enemy you can see that is outside the picture.',
+      'Numbers and words over figures no longer grow with the zoom, and the screen flashes are weaker.'
+    ]
+  },
+  {
     v: '11.8',
     t: 'One Good Bond',
     l: [

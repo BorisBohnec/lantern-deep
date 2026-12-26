@@ -53,7 +53,7 @@ function grant(u, quiet) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
     if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
     banner('UNLOCKED', unlockName(u), '#ffd166');
-    log(`Unlocked: ${unlockName(u)}.`, 'gold');
+    log(`Unlocked: ${unlockName(u)}.`, 'gold', SEEN);
   }
   return true;
 }
@@ -225,7 +225,7 @@ function enterHell() {
   closeModal();
   shake(10);
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-  log('The Key to Hell turns. The stair below glows red.', 'gold');
+  log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
 }
 function spawnWave() {

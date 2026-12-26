@@ -1,11 +1,22 @@
 /* ---------- interface ---------- */
-function log(t, c) {
+// Every message goes into the log. It also shows on the map for a moment (ui/news.js), unless how is SEEN: the map or
+// the panel shows it already. ONCE: shown the first time in a run, for attacks you know once you have met them.
+const SEEN = 1,
+  ONCE = 2;
+let told = { run: null, set: new Set() };
+function log(t, c, how) {
   if (!RUN) return;
   RUN.log.push({ t, c: c || '' });
   if (RUN.log.length > 30) RUN.log.shift();
-  renderLog();
+  if (how === SEEN) return;
+  if (how === ONCE) {
+    if (told.run !== RUN) told = { run: RUN, set: new Set() };
+    if (told.set.has(t)) return;
+    told.set.add(t);
+  }
+  news(t, c);
 }
-// The whole recent log (the last 30 messages), opened by clicking or tapping the log.
+// The whole recent log (the last 30 messages), opened by the button next to the zoom.
 function openLog() {
   if (!RUN || modal) return;
   openModal(
@@ -16,26 +27,6 @@ function openLog() {
       .map(m => `<li class="${m.c || ''}">${attr(m.t)}</li>`)
       .join('')}</ol><div class="foot"><button type="button" class="go" data-close>Close</button></div>`
   );
-}
-function renderLog() {
-  const L = RUN ? RUN.log.slice(-3) : [];
-  logEl.textContent = '';
-  L.forEach((m, i) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = String(i === L.length - 1 ? 1 : i === L.length - 2 ? 0.7 : 0.45);
-    logEl.appendChild(li);
-  });
-  const ml = $('#mlog');
-  ml.textContent = '';
-  L.slice(-2).forEach((m, i, a) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = i === a.length - 1 ? '1' : '.6';
-    ml.appendChild(li);
-  });
 }
 function hideTip() {
   $('#tip').hidden = true;
@@ -405,7 +396,6 @@ function renderUI() {
       }
     }
   }
-  renderLog();
   renderPanel();
   renderMobile();
   showHover();

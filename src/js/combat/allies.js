@@ -322,7 +322,7 @@ function allyDies(a) {
       a.hp = Math.ceil(a.mhp / 2);
       addBurst(a.x, a.y, '#a8e070', 20);
       addFloat(a.x, a.y, 'undying', '#a8e070');
-      log('Your champion falls, and rises again. Undying.', 'good');
+      log('Your champion falls, and rises again. Undying.', 'good', SEEN);
       return;
     }
     a.dead = 1;
@@ -332,7 +332,7 @@ function allyDies(a) {
         P.hp -= h;
         addFloat(P.x, P.y, '-' + h, '#c08cff');
         zapFx(a.x, a.y, P.x, P.y, '#b04ae0', 220);
-        log(`The soul tether snaps back: you lose ${h} health.`, 'bad');
+        log(`The soul tether snaps back: you lose ${h} health.`, 'bad', SEEN);
       }
     }
     if (a.champ) {

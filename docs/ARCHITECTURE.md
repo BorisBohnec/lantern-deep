@@ -85,7 +85,8 @@ src/
     ui/defeat.js         the defeat screen: the killer over the fallen hero, how the run went
     ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, perks (perkList), ability ranks (abRank), tooltips
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
-    ui/hud.js            message log, ability state, mobile HUD, hero screen
+    ui/news.js           messages on the map (news), and keepClear: boxes on the map move out of the way of figures
+    ui/hud.js            message log (log(text, colour, SEEN or ONCE) says if a message also shows on the map), ability state, mobile HUD, hero screen
     render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons

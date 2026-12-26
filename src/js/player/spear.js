@@ -112,7 +112,7 @@ function orderSpear() {
   }
   if (a) {
     a.fetch = 0;
-    log(`You call your ${petN(a)} back to the fight.`, 'info');
+    log(`You call your ${petN(a)} back to the fight.`, 'info', SEEN);
     addFloat(a.x, a.y, 'back!', '#c9bcc4');
   } else {
     const b = pets().sort((p, q) => man(p, s) - man(q, s))[0];
@@ -127,7 +127,7 @@ function orderSpear() {
     artAnim('sic');
     snd('sic', null, null, { now: 1 });
     addFloat(b.x, b.y, 'fetch!', '#ffd166');
-    log(`Your ${petN(b)} leaves the fight to fetch your spear.`, 'good');
+    log(`Your ${petN(b)} leaves the fight to fetch your spear.`, 'good', SEEN);
   }
   RUN.did |= 2;
   saveRun();
@@ -142,7 +142,7 @@ function spearBack(a) {
     const k = pAbs().indexOf('spear');
     if (k >= 0) P.cds[k] = 0;
   }
-  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good');
+  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good', SEEN);
 }
 // One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
 function fetchGo(a, to) {
@@ -210,7 +210,7 @@ function spearTurn() {
   if (!s) return;
   if (s.held && !pets().some(a => a.fetch === 2)) {
     s.held = 0;
-    log('Your spear drops to the floor.', 'bad');
+    log('Your spear drops to the floor.', 'bad', SEEN);
   }
   if (s.held) return;
   if (solid(I(s.x, s.y)) || tiles[I(s.x, s.y)] === 3 || blockAt(s.x, s.y)) {

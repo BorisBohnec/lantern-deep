@@ -38,7 +38,7 @@ function endTurn() {
       const hit = due.find(w => w.x === P.x && w.y === P.y);
       if (hit) {
         if (hit.poison && !hasR('ward')) {
-          if (!P.poison) log('Spores fill your lungs.', 'bad');
+          if (!P.poison) log('Spores fill your lungs.', 'bad', SEEN);
           P.poison = Math.max(P.poison, hit.poison);
         }
         const vent = hit.src === 'a flame vent' ? ventMul() : 1,
@@ -47,7 +47,7 @@ function endTurn() {
         if (vent) hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
-        log('You slip clear of the blast.', 'info');
+        log('You slip clear of the blast.', 'info', SEEN);
         tutEv('warnok');
       }
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
@@ -91,7 +91,7 @@ function endTurn() {
           for (const al of (RUN.allies || []).slice())
             if (!al.dead && (!al.pet || w.fb) && al.x === w.x && al.y === w.y) {
               hurtAlly(al, w.burst);
-              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
+              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info', SEEN);
             }
         }
       fxFrom = null;
@@ -177,7 +177,7 @@ function endTurn() {
     if (P.exRe && k >= 0 && !P.cds[k]) {
       P.cds[k] = abilCd('bash');
       P.exRe = 0;
-      log("Execute's second wind passes. It goes on cooldown.", 'info');
+      log("Execute's second wind passes. It goes on cooldown.", 'info', ONCE);
     }
   }
   for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
@@ -186,16 +186,16 @@ function endTurn() {
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
   }
   if (P.cry && RUN.turn === P.cry) {
-    log('Your battle cry fades.', 'info');
+    log('Your battle cry fades.', 'info', SEEN);
   }
   if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
     P.blust = 0;
-    log('Your bloodlust ebbs.', 'info');
+    log('Your bloodlust ebbs.', 'info', SEEN);
   }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
     P.sacD = 0;
-    log('The strength your companion gave you fades.', 'info');
+    log('The strength your companion gave you fades.', 'info', SEEN);
   }
   for (const m of RUN.mons)
     if (m.wkT && m.wkT <= RUN.turn) {
@@ -208,15 +208,15 @@ function endTurn() {
   }
   if (P.bark > 0) {
     P.bark--;
-    if (!P.bark) log('The ironbark wears off.', 'info');
+    if (!P.bark) log('The ironbark wears off.', 'info', SEEN);
   }
   if (P.horn > 0) {
     P.horn--;
-    if (!P.horn) log("The war horn's fury fades.", 'info');
+    if (!P.horn) log("The war horn's fury fades.", 'info', SEEN);
   }
   if (P.acid > 0) {
     P.acid--;
-    if (!P.acid) log('The acid on your weapon dries up.', 'info');
+    if (!P.acid) log('The acid on your weapon dries up.', 'info', SEEN);
   }
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
@@ -230,7 +230,7 @@ function endTurn() {
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
     P.spin--;
-    if (!P.spin) log('Your spin slows to a stop.', 'info');
+    if (!P.spin) log('Your spin slows to a stop.', 'info', SEEN);
     if (!RUN.active) {
       renderUI();
       return;
@@ -262,7 +262,7 @@ function endTurn() {
     (!P.perks.fury || RUN.turn % 2 === 0)
   ) {
     P.rage--;
-    if (!P.rage) log('Your rage cools.', 'info');
+    if (!P.rage) log('Your rage cools.', 'info', SEEN);
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen && !tr.rolled && cheb(tr, P) <= 1) {
@@ -279,7 +279,7 @@ function endTurn() {
   for (const rm of RUN.rooms || []) {
     if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
       rm.seen = 1;
-      log(`You enter ${rm.n}.`, 'info');
+      log(`You enter ${rm.n}.`, 'info', SEEN);
       if (rm.tut) tutEv('room', rm.tut);
     }
   }
@@ -301,7 +301,7 @@ function endTurn() {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
         m.hp = 0;
-        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info');
+        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info', SEEN);
         killMon(m);
       }
       continue;
@@ -358,7 +358,7 @@ function endTurn() {
               addFloat(m.x, m.y, 'lunge', '#ff8f8f');
               if (!m.lunged) {
                 m.lunged = 1;
-                log(`${cap(nm(m))} lunges after you.`, 'bad');
+                log(`${cap(nm(m))} lunges after you.`, 'bad', SEEN);
               }
             }
           }
@@ -489,7 +489,7 @@ function act(dx, dy) {
     addBurst(P.x, P.y, '#8a6a3a', 6);
     if (!RUN.mudTold) {
       RUN.mudTold = 1;
-      log('Stuck in the mud: that move only freed your boots.', 'bad');
+      log('Stuck in the mud: that move only freed your boots.', 'bad', ONCE);
     }
     endTurn();
     return true;
@@ -545,12 +545,12 @@ function act(dx, dy) {
   tutEv('move');
   if (tiles[I(nx, ny)] === 4 && P.burn) {
     P.burn = 0;
-    log('The water douses the flames.', 'good');
+    log('The water douses the flames.', 'good', ONCE);
   }
   const tr = trapAt(nx, ny);
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
-    if (!hasR('dragon')) log('The lava sears you!', 'bad');
+    if (!hasR('dragon')) log('The lava sears you!', 'bad', ONCE);
     if (!fireproof()) P.burn = Math.max(P.burn, 2);
     if (!hasR('dragon'))
       hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
@@ -592,14 +592,14 @@ function act(dx, dy) {
     if (k) {
       if (!RUN.iceTold) {
         RUN.iceTold = 1;
-        log('You slide across the ice until something stops you.', 'info');
+        log('You slide across the ice until something stops you.', 'info', SEEN);
       }
     }
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 11) {
     if (!RUN.thornTold) {
       RUN.thornTold = 1;
-      log('Thorns rake your legs. Step around them when you can.', 'bad');
+      log('Thorns rake your legs. Step around them when you can.', 'bad', ONCE);
     }
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
@@ -640,7 +640,7 @@ function springTrap(t) {
   snd('trap', t.x, t.y, { now: 1 });
   addBurst(t.x, t.y, '#d9dde6', 12);
   shake(6);
-  log('Spikes burst from the floor!', 'bad');
+  log('Spikes burst from the floor!', 'bad', SEEN);
   hurtP(d, 'trap');
 }
 const trapSpot = () =>
@@ -654,7 +654,7 @@ function monTrap(m) {
     RUN.traps.splice(RUN.traps.indexOf(t), 1);
     if (vis[I(m.x, m.y)]) {
       addBurst(m.x, m.y, '#b3bac6', 8);
-      log(`${cap(nm(m))} steps on your caltrops!`, 'good');
+      log(`${cap(nm(m))} steps on your caltrops!`, 'good', SEEN);
     }
     damageMon(m, 3 + Math.floor(RUN.floor), false, 'thorn');
     if (!m.dead) stunMon(m, 1);
@@ -665,7 +665,7 @@ function monTrap(m) {
   if (vis[I(m.x, m.y)]) {
     t.seen = 1;
     addBurst(m.x, m.y, '#b3bac6', 10);
-    log(`${cap(nm(m))} steps on a spike trap!`, 'good');
+    log(`${cap(nm(m))} steps on a spike trap!`, 'good', SEEN);
   }
   damageMon(m, d, false, 'blast');
 }

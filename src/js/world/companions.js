@@ -305,7 +305,7 @@ function subdue(m) {
   m.stun = 0;
   allyTgt.delete && 0;
   addFloat(m.x, m.y, 'cowering', '#7ee06a');
-  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good');
+  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good', SEEN);
   toast(`${cap(nm(m))} cowers. Tame it now (${tameKey()}), or it dies.`);
 }
 const tameKey = () => (TAME_I_() === 1 ? 'E' : 'Q');

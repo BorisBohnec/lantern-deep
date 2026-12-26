@@ -288,7 +288,7 @@ function pickGear(i) {
   a.gearN--;
   RUN.gearOpts = null;
   petRestat(a);
-  log(`Your ${petN(a)} gets ${q.n}.`, 'good');
+  log(`Your ${petN(a)} gets ${q.n}.`, 'good', SEEN);
   saveRun();
   closeModal();
 }
@@ -367,7 +367,7 @@ function pickPerk(i) {
   }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
-  log(`Perk gained: ${p.n}.`, 'good');
+  log(`Perk gained: ${p.n}.`, 'good', SEEN);
   if (pu) givePup(pu);
   computeFOV();
   saveRun();
