@@ -135,7 +135,8 @@ function buyTraining() {
   renderUI();
 }
 // Locked case (12.1): one price for the case, and one relic out of it at random; then it stays shut.
-const casePrice = () => Math.round((140 + RUN.floor * 12) * (TUNE('case') ?? 1) * mdisc());
+// 350 gold on floor 5, 25 more on each floor below, 450 at most (12.2).
+const casePrice = () => Math.round(Math.min(450, 225 + 25 * RUN.floor) * (TUNE('case') ?? 1) * mdisc());
 const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
 // The chance of each relic in the case. Luck moves some of it from the common ones to the better ones, and
 // the relics of one tier share that tier's chance. A tier that is not in the case leaves its part to the others.
