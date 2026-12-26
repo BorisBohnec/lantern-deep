@@ -6578,8 +6578,8 @@ const ABIL = {
   },
   mshield: {
     n: 'Frost step',
-    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 1 turn. No mana.',
-    x: 'Freezing a foe for the first time gives you 1 mana. Guardians and the Hollow King cannot be frozen.',
+    d: 'Blink to a visible tile within 3 and freeze every foe that was around you (all 8 tiles) for 1 turn. Costs no mana.',
+    x: 'No damage. Gives 1 mana if it freezes at least one foe that was never frozen before. Guardians and the Hollow King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
@@ -6708,7 +6708,7 @@ const SUBS = {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: a bolt at every foe in sight.',
+      d: 'Magic missile becomes Arcane barrage: a bolt at every foe in sight within 7.',
       x: '2 mana. A lone foe takes half damage. Your mana pool grows by 2.'
     }
   ],
@@ -6805,7 +6805,7 @@ const SUBAB = {
     missile: {
       n: 'Arcane barrage',
       d: 'No aiming: a bolt at every foe in sight within 7, asleep or awake, for 0.8x spell power + 2 each. A lone foe takes only half. 2 mana.',
-      x: 'Never misses, ignores armour.',
+      x: 'Ignores armour. Wakes sleeping foes, who take 1.5x damage. No push. Never a critical hit.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -7518,8 +7518,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Deep freeze',
-    d: 'Frost step freezes for 2 turns, and also freezes foes next to where you land.',
-    x: 'A foe you have frozen before freezes for 1 turn only.',
+    d: 'Frost step freezes for 2 turns, and also freezes every foe around where you land.',
+    x: 'A foe that was frozen before freezes for 1 turn only.',
     max: 1
   },
   {
@@ -7695,8 +7695,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Ice shards',
-    d: 'Frost step deals 0.4x your spell power per rank to the foes it freezes.',
-    x: 'With Deep freeze also to those next to where you land.',
+    d: 'Frost step also deals 0.4x your spell power per rank to every foe it reaches.',
+    x: 'Also to guardians and the Hollow King, who cannot be frozen. With Deep freeze also around where you land.',
     max: 2
   },
   {
@@ -40155,7 +40155,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'e0a589dafe';
+const BUILDID = '4bd8cc89ea';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
