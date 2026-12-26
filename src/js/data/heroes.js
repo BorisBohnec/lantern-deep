@@ -132,7 +132,7 @@ const ABIL = {
     // The number shown for {dmg} in its text.
     dv: () =>
       Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
-    x: 'The damage is 1.0x your spell power and ignores armour. Every 3rd foe it kills gives 1 mana back.',
+    x: 'The damage is 1.0x your spell power and ignores armour. Every 3 foes killed by your Fireballs, all casts together, give 1 mana back.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -371,8 +371,7 @@ const SUBS = {
       id: 'deathsdoor',
       n: "Death's door",
       tag: 'Gambler',
-      d: 'Whirlwind costs 5 health and deals 1.5x to 4x damage, more the lower your health is.',
-      x: 'The cost can kill you.'
+      d: 'Whirlwind costs 5 health and deals 1.5x to 4x damage, more the lower your health is. It can kill you.'
     },
     {
       id: 'rampage',
