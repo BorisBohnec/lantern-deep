@@ -3,7 +3,10 @@ const NOTES = [
     v: '12.0',
     t: 'No Free Bites',
     l: [
-      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.'
+      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.',
+      '<b>Spear throw</b>: the last tile still deals 3.0x damage, but foes on the way take only 0.5x (was 1.5x). Aim well, or you gave your spear away for little.',
+      'The spear <b>flies over lava and water</b>. If it would come down in lava, it skips on to the nearest bank.',
+      'It <b>sticks in crates and powder kegs</b>. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.'
     ]
   },
   {

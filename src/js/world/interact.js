@@ -264,6 +264,10 @@ function checkPlates() {
   }
 }
 function pushObj(o, dx, dy) {
+  if (o.spear) {
+    pullSpear(o, dx, dy);
+    return;
+  }
   tutEv('push');
   const bx = o.x + dx,
     by = o.y + dy,

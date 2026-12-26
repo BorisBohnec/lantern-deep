@@ -5,6 +5,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 12.0: No Free Bites
 
 - **Pack gear** no longer offers bites that heal your companion. One that has them picks another piece instead.
+- **Spear throw**: the last tile still deals 3.0x damage, but foes on the way take only 0.5x (was 1.5x). Aim well, or you gave your spear away for little.
+- The spear **flies over lava and water**. If it would come down in lava, it skips on to the nearest bank.
+- It **sticks in crates and powder kegs**. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.
 
 ## Version 11.9: Clear View
 

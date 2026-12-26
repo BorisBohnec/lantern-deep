@@ -205,8 +205,8 @@ const ABIL = {
   // Its rules are in player/spear.js.
   spear: {
     n: 'Spear throw',
-    d: 'Throw your spear 5 tiles in a line: 1.5x damage to every foe on the way, 3.0x on the last tile. Until you have it back, your hits deal a third less damage.',
-    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). Walls, objects and lava stop it early, and then no tile deals 3.0x. It comes along to the next floor.',
+    d: 'Throw your spear 5 tiles in a line: 3.0x damage on the last tile, but only 0.5x to foes on the way. Until you have it back, your hits deal a third less damage.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
     cd: 5,
     tg: 'line',
     r: 5
