@@ -46,7 +46,7 @@ function addGuard(n, whole) {
     snd('guardFull');
     addBurst(P.x, P.y, '#ffd166', 12);
     addFloat(P.x, P.y - 0.9, 'Riposte ready', '#ffd166');
-    log('Your guard is full: your next hit is a Riposte.', 'good');
+    log('Your guard is full: your next hit is a Riposte.', 'good', SEEN);
   }
 }
 // Leaves a corpse. Two never share a tile: the stronger keeps it and the weaker slides to the nearest
@@ -226,7 +226,7 @@ function hurtP(d, src, kind) {
     P.windF = RUN.floor;
     healP(Math.round(P.mhp * 0.25));
     banner('SECOND WIND', 'You catch your breath and heal.', '#5be0b1');
-    log('Second wind! You catch your breath.', 'good');
+    log('Second wind! You catch your breath.', 'good', SEEN);
   }
   shake(d >= 6 ? 8 : 4);
   if (P.hp <= 0) {
@@ -236,7 +236,7 @@ function hurtP(d, src, kind) {
       shake(12);
       addBurst(P.x, P.y, '#e5414f', 30);
       banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
-      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good');
+      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good', SEEN);
       return;
     }
     if (hasR('phoenix') && !P.phoenixUsed) {
@@ -253,7 +253,7 @@ function hurtP(d, src, kind) {
         'The phoenix feather burns away. Full health, and for 5 turns you hit twice as hard and take half.',
         '#ffcf5a'
       );
-      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good');
+      log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good', SEEN);
       return;
     }
     P.hp = 0;
@@ -269,7 +269,7 @@ function hurtP(d, src, kind) {
       if (!m.dead && cheb(m, P) <= 2 && stunDry(m, 2)) k++;
     });
     smokePuff();
-    log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good');
+    log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good', SEEN);
   }
 }
 function mailBreak() {
@@ -344,7 +344,7 @@ function riposte(m) {
   ring(m.x, m.y, '#ffd166', 1.6, { w: 0.16 });
   ring(P.x, P.y, '#8fb6ff', 1.1, { gnd: 1 });
   addFloat(m.x, m.y - 0.8, `Riposte! +${b}`, '#ffd166', 1.25);
-  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good');
+  log(`Riposte! Everything you held back lands at once: +${b} damage.`, 'good', SEEN);
   if (P.perks.judge && m.hp > b) stunMon(m, 1);
   if (hasR('breaker'))
     for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, P) === 1 && o.st !== 'statue'))
@@ -377,7 +377,7 @@ function damageMon(m, d, crit, kind) {
     addFloat(m.x, m.y, 'sealed', '#c08cff');
     if (!RUN.sealTold) {
       RUN.sealTold = 1;
-      log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info');
+      log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info', ONCE);
     }
     return;
   }
@@ -455,7 +455,7 @@ function damageMon(m, d, crit, kind) {
     const h = Math.round(Math.min(d, Math.max(0, m.hp)) * (P.perks.redthirst ? 0.5 : 0.33));
     if (h > 0) healP(h);
     P.blust--;
-    if (!P.blust) log('Your bloodlust ebbs.', 'info');
+    if (!P.blust) log('Your bloodlust ebbs.', 'info', SEEN);
   }
   if (m.st === 'statue') wakeVault(m.vault);
   if (P.cls === 'berserker' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0)
@@ -521,7 +521,7 @@ function damageMon(m, d, crit, kind) {
       m.split = 1;
       splitFx(m, c);
       snd('split', m.x, m.y);
-      log('The slime splits in two!', 'info');
+      log('The slime splits in two!', 'info', SEEN);
     }
   }
 }
@@ -643,11 +643,11 @@ function killMon(m) {
             soft: 1
           });
       }
-    if (vis[I(m.x, m.y)]) log('The heretic bursts into flame. Get clear!', 'bad');
+    if (vis[I(m.x, m.y)]) log('The heretic bursts into flame. Get clear!', 'bad', ONCE);
   }
   if (m.loot) {
     P.gold += m.loot;
-    log(`You take back ${m.loot} gold.`, 'gold');
+    log(`You take back ${m.loot} gold.`, 'gold', SEEN);
     addFloat(m.x, m.y, `+${m.loot} gold`, '#f5d04a');
     m.loot = 0;
   }
@@ -669,12 +669,12 @@ function killMon(m) {
           o.reached = 0;
           o.lost = 0;
         }
-      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good');
+      log(`The kill goes unseen. Foes lose track of you for ${hn} more turns.`, 'good', SEEN);
     } else {
       if (!m.sum && P.cds && P.cds[1] > 0 && TUNE('noReset') == null) {
         P.cds[1] = 0;
         addFloat(P.x, P.y, 'reset!', '#ffd166');
-        log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good');
+        log(`The mark pays off: ${ABIL[pAbs()[1]].n} is ready again.`, 'good', SEEN);
       }
       if (P.sub === 'bounty') {
         const pr = P.perks.price;
@@ -709,7 +709,7 @@ function killMon(m) {
     if (RUN.wkC[m.wkCid] === 2 && P.cls === 'pyro') {
       if (P.charges < maxCh()) P.charges++;
       addFloat(P.x, P.y - 0.4, '+1 mana', '#c08cff');
-      log('Two cursed foes have fallen: 1 mana flows back to you.', 'good');
+      log('Two cursed foes have fallen: 1 mana flows back to you.', 'good', SEEN);
     }
   }
   if (wkOn(m) && m.wkDef != null) m.def = m.wkDef;
@@ -747,7 +747,7 @@ function killMon(m) {
     );
   else if (m.sum && vis[I(m.x, m.y)] && !RUN.noXpTold) {
     RUN.noXpTold = 1;
-    log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info');
+    log('Summoned minions stop giving experience after a few waves. Go for the boss!', 'info', ONCE);
   }
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
@@ -762,7 +762,7 @@ function killMon(m) {
     } else RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(15 + RUN.floor * 3) });
   } else if (free && R() < (P.perks.scav ? 0.6 : 0.3))
     RUN.items.push({ k: 'gold', x: m.x, y: m.y, v: goldFor(ri(2, 5) + RUN.floor) });
-  log(`You slay ${nm(m)}.`, 'good');
+  log(`You slay ${nm(m)}.`, 'good', SEEN);
 }
 function bossDown(m) {
   const B = MON[m.t];
@@ -805,7 +805,7 @@ function bossDown(m) {
   if (ids.length) RUN.relicOpts = ids;
   else {
     P.gold += 60;
-    log('A pile of 60 gold spills out.', 'gold');
+    log('A pile of 60 gold spills out.', 'gold', SEEN);
   }
 }
 function gainXP(n) {
@@ -864,7 +864,7 @@ function afterHit(m, d) {
     if (RUN.hitN % (relN('storm') >= 2 ? 3 : 6) === 0) {
       const t = RUN.mons.filter(o => !o.dead && vis[I(o.x, o.y)]);
       if (t.length) {
-        log('Lightning answers your strike!', 'good');
+        log('Lightning answers your strike!', 'good', SEEN);
         shake(6);
         const t0 = fxT();
         t.forEach((o, i) => {
@@ -1014,7 +1014,7 @@ function hitP(m) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))} hits you for ${d}.`, 'bad');
+  log(`${cap(nm(m))} hits you for ${d}.`, 'bad', SEEN);
   const mail = !!P.mail;
   hurtP(d, m, 'greedy');
   if (P.dead || !RUN.active) return;
@@ -1026,12 +1026,12 @@ function hitP(m) {
     addFloat(P.x, P.y, `-${g} gold`, '#f5d04a');
     snd('gold', null, null, { pitch: 0.75, force: 1 });
     monSnd(m, 'alert', { force: 1, at: 0.08 });
-    log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad');
+    log(`${cap(nm(m))} snatches ${g} of your gold and runs!`, 'bad', SEEN);
   }
   if ((B.drain || af.indexOf('vampiric') >= 0) && m.hp < m.mhp)
     m.hp = Math.min(m.mhp, m.hp + Math.ceil(d / 2));
   if (B.poison && !hasR('ward')) {
-    if (!P.poison) log('You are poisoned.', 'bad');
+    if (!P.poison) log('You are poisoned.', 'bad', SEEN);
     P.poison = Math.max(P.poison, B.poison);
   }
   let back = 0;
@@ -1041,7 +1041,7 @@ function hitP(m) {
   if (P.perks.jagged && mail) back += Math.round(spP() / 2);
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
-    log('Counter!', 'good');
+    log('Counter!', 'good', SEEN);
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
@@ -1162,7 +1162,7 @@ function shootP(m, kind) {
     dodgeAnim(m);
     snd('dodge');
     dodgeFloat();
-    log(`You dodge ${nm(m)}'s ${what}.`, 'info');
+    log(`You dodge ${nm(m)}'s ${what}.`, 'info', SEEN);
     addGuard(raw * (hasR('bell') ? 2 : 1));
     return;
   }
@@ -1175,10 +1175,10 @@ function shootP(m, kind) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad');
+  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad', SEEN);
   hurtP(d, m, 'greedy');
   if (kind === 'fire' && RUN.active && !fireproof()) {
-    if (!P.burn) log('You catch fire!', 'bad');
+    if (!P.burn) log('You catch fire!', 'bad', SEEN);
     P.burn = Math.max(P.burn, 2);
   }
 }

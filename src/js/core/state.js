@@ -55,8 +55,7 @@ function slash(x, y, dx, dy, c, big) {
 const stage = $('#stage'),
   cv = $('#map'),
   cx = cv.getContext('2d'),
-  card = $('#card'),
-  logEl = $('#log');
+  card = $('#card');
 let TS = 20,
   OX = 0,
   OY = 0,

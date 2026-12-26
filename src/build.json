@@ -49,6 +49,7 @@
     "js/ui/start.js",
     "js/ui/defeat.js",
     "js/ui/hud.js",
+    "js/ui/news.js",
     "js/render/tiles.js",
     "js/render/status.js",
     "js/render/heading.js",

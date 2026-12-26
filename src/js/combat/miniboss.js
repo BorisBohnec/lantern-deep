@@ -82,7 +82,7 @@ function miniStagger(m, n) {
   addBurst(m.x, m.y, '#fff1a8', 16);
   addFloat(m.x, m.y - 0.9, 'STAGGERED', '#fff1a8', 1.3);
   snd('stun', m.x, m.y);
-  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good');
+  log(`${cap(nm(m))} staggers! It is stunned and open from every side for ${t} turns.`, 'good', SEEN);
   // Your Riposte gains once this blow is done (miniTick), so the blow that breaks it doesn't spend it.
   m.brkG = 1;
   tutEv('stagger');
@@ -179,7 +179,7 @@ const MINI_PAT = {
     for (const [dx, dy] of SIDES) pts.push(...lineP(m, dx, dy, 8));
     mwarn(m, pts, 0, 2, { snd: 'slam' });
     snd('b_raise', m.x, m.y);
-    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad');
+    log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad', ONCE);
     return 3;
   },
   // Grave rows: every other row (or column) around the Warden, then the rows between them a turn
@@ -208,7 +208,7 @@ const MINI_PAT = {
     m.gz = { t: RUN.turn + 1, d: Math.round(m.atk * 2.2) };
     faceDir(m, P.x - m.x, P.y - m.y);
     snd('b_wardShield', m.x, m.y);
-    log("The Bone Warden's empty eyes flare up. Look away before they strike!", 'bad');
+    log("The Bone Warden's empty eyes flare up. Look away before they strike!", 'bad', ONCE);
     return 4;
   },
   // Bone cage: the ring around the Warden and four diagonal spears. Step straight away from it.
@@ -217,7 +217,7 @@ const MINI_PAT = {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 6, 2));
     mwarn(m, pts, 0, 2, { snd: 'slam' });
     snd('b_wardShield', m.x, m.y);
-    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad');
+    log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad', ONCE);
     return 3;
   },
   // Spore pulse: rings that spread out one tile a turn. Let the inner ring burst, then step inside it.
@@ -236,7 +236,7 @@ const MINI_PAT = {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 8, 2));
     mwarn(m, pts, 0, 1.6, { poison: 3, snd: 'sporeBurst' });
     snd('b_spore', m.x, m.y);
-    log('Spore lances shoot out on the diagonals!', 'bad');
+    log('Spore lances shoot out on the diagonals!', 'bad', ONCE);
     return 3;
   },
   // Blooms: crosses of spores, one on you and others nearby. Two steps get you clear.
@@ -251,7 +251,7 @@ const MINI_PAT = {
     for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
     mwarn(m, pts, 1, 1.5, { poison: 4, snd: 'sporeBurst' });
     snd('b_sporeSwell', m.x, m.y);
-    log('Spore blooms swell up around you!', 'bad');
+    log('Spore blooms swell up around you!', 'bad', ONCE);
     return 4;
   },
   // Molten rain: a checkerboard around the Tyrant, then the other colour a turn later.
@@ -263,7 +263,7 @@ const MINI_PAT = {
     mwarn(m, a, 0, 1.8, { fire: 1, snd: 'hellfire' });
     mwarn(m, b, 1, 1.8, { fire: 1, snd: 'hellfire' });
     snd('b_tyrant', m.x, m.y);
-    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad');
+    log('Molten rain falls in a checkerboard, then on the squares between. Step aside, then back!', 'bad', ONCE);
     return 4;
   },
   // Hammer quake: a band three tiles wide from the Tyrant toward you. Two steps sideways clear it.
@@ -287,7 +287,7 @@ const MINI_PAT = {
     if (!wayOff(pts, 2)) return MINI_PAT.drop(m);
     mwarn(m, pts, 1, 2.2, { snd: 'slam' });
     snd('b_raise', m.x, m.y);
-    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad');
+    log('The Forge Tyrant raises its hammer toward you: a quake will run down that band!', 'bad', ONCE);
     return 4;
   },
   // Charge (11.7): a lane three tiles wide toward you, and two moves later he runs down it, two tiles
@@ -312,7 +312,7 @@ const MINI_PAT = {
     mwarn(m, pts, 1, 2, { snd: 'slam', go: 1 });
     m.go = { k: 'charge', dx, dy, n: path.length, t: RUN.turn + 1 };
     snd('b_tyrant', m.x, m.y);
-    log('The Forge Tyrant lowers his head to charge. Get out of the lane, then strike his back!', 'bad');
+    log('The Forge Tyrant lowers his head to charge. Get out of the lane, then strike his back!', 'bad', ONCE);
     // Long enough to walk round behind him and strike twice.
     return 7;
   },
@@ -324,7 +324,7 @@ const MINI_PAT = {
     mwarn(m, ringP(c, 2), 2, 1.6, { fire: 1, snd: 'hellfire', go: 1 });
     m.go = { k: 'drop', x: c.x, y: c.y, t: RUN.turn + 1 };
     snd('b_raise', m.x, m.y);
-    log('The Forge Tyrant crouches to leap at you. A ring of fire will follow where he lands!', 'bad');
+    log('The Forge Tyrant crouches to leap at you. A ring of fire will follow where he lands!', 'bad', ONCE);
     return 5;
   },
   // Forge star: the ring around the Tyrant and eight lines out of it. Two steps reach a gap.
@@ -333,7 +333,7 @@ const MINI_PAT = {
     for (const [dx, dy] of SIDES.concat(DIAG)) pts.push(...lineP(m, dx, dy, 7, 2));
     mwarn(m, pts, 1, 2.2, { fire: 1, snd: 'hellfire' });
     snd('b_tyrant', m.x, m.y);
-    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad');
+    log('Cracks of fire race out of the Forge Tyrant in eight lines!', 'bad', ONCE);
     return 4;
   }
 };
@@ -352,7 +352,7 @@ Object.assign(MINI_PAT, {
         }
     mwarn(m, pts, 2, 1.6, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad');
+    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad', ONCE);
     return 5;
   },
   // Shadow sweep: a wall of darkness crosses the hall from the far end, three columns a turn, with a
@@ -372,7 +372,7 @@ Object.assign(MINI_PAT, {
       mwarn(m, pts, last, 1.8, { snd: 'b_dark' });
     }
     snd('b_dark', m.x, m.y);
-    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad');
+    log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad', ONCE);
     return last + 2;
   },
   // Shadow hands: crosses grasping at you and nearby. Two steps get you clear.
@@ -387,7 +387,7 @@ Object.assign(MINI_PAT, {
     for (const c of cs) pts.push(c, ...DIRS.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })));
     mwarn(m, pts, 1, 1.6, { snd: 'b_dark' });
     snd('b_dark', P.x, P.y);
-    log('Shadowy hands claw up out of the floor around you!', 'bad');
+    log('Shadowy hands claw up out of the floor around you!', 'bad', ONCE);
     return 3;
   },
   // Crown of thorns: the ring around the King and long diagonal spikes. One step clears it.
@@ -396,7 +396,7 @@ Object.assign(MINI_PAT, {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 15, 2));
     mwarn(m, pts, 0, 1.8, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('A crown of thorns bursts out of the Hollow King!', 'bad');
+    log('A crown of thorns bursts out of the Hollow King!', 'bad', ONCE);
     return 3;
   },
   // Shadow rain: a checkerboard around you, then the other colour a turn later.
@@ -408,7 +408,7 @@ Object.assign(MINI_PAT, {
     mwarn(m, a, 0, 1.5, { snd: 'b_dark' });
     mwarn(m, b, 1, 1.5, { snd: 'b_dark' });
     snd('b_dark', P.x, P.y);
-    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad');
+    log('Shadow rains down around you in a checkerboard, then on the squares between!', 'bad', ONCE);
     return 4;
   }
 });
@@ -498,12 +498,12 @@ function miniAct(m, d) {
     if (th && m.hp < m.mhp * th) {
       m.calls = (m.calls | 0) + 1;
       if (canSummon(2) && summon(m, 'skel', 1)) {
-        log('The Bone Warden calls up a guard.', 'bad');
+        log('The Bone Warden calls up a guard.', 'bad', ONCE);
         return;
       }
     }
   } else if (m.t === 'spore' && m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
-    log('Sporelings bud from the Mother Spore.', 'bad');
+    log('Sporelings bud from the Mother Spore.', 'bad', ONCE);
     return;
   }
   // The King calls two guards at 75% health; at half he rages: two hounds, faster patterns, full speed.
@@ -511,7 +511,7 @@ function miniAct(m, d) {
     if (!m.called && m.hp < m.mhp * 0.75) {
       m.called = 1;
       if (canSummon(4) && summon(m, 'skel', 2)) {
-        log('The Hollow King calls his guards.', 'bad');
+        log('The Hollow King calls his guards.', 'bad', ONCE);
         return;
       }
     }
@@ -616,7 +616,7 @@ function bossSees(m, d) {
     m.lkp = m.lkp || { x: P.x, y: P.y };
     if (vis[I(m.x, m.y)]) {
       addFloat(m.x, m.y, '?', '#ffd166');
-      log(`${cap(nm(m))} loses sight of you.`, 'info');
+      log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
   }
   if (MON[m.t].rooted) return false;

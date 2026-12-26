@@ -127,7 +127,7 @@ function buyTraining() {
   RUN.trained = (RUN.trained | 0) + 1;
   RUN.paidUp = 1;
   RUN.perkOpts = null;
-  log(`You pay ${c} gold for training.`, 'gold');
+  log(`You pay ${c} gold for training.`, 'gold', SEEN);
   // The choices are rolled before the save, so a reload shows the same ones.
   openPerk();
   tutEv('shop');

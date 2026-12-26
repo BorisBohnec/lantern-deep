@@ -246,7 +246,7 @@ function beltAdd(k, n) {
 function giveItem(k, n, x, y) {
   const got = beltAdd(k, n || 1);
   if (got > 0) {
-    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good');
+    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good', SEEN);
     return;
   }
   RUN.items.push({ k, x, y, n: n || 1 });

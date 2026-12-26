@@ -473,7 +473,8 @@ const figSc = (name, sc) => (HART[name] && MON[plainName(name)] && MON[plainName
 const figTop = (name, sc) => (HART[name] && HART[name].top ? HART[name].top * figSc(name, sc) - 0.9 : 0);
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
 // the tile's bottom edge (as the art studio previews it).
-function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
+// line: the colour of an outline, or nothing.
+function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot, line) {
   const A = HART[cls],
     H = TS * A.size * (scale || 1),
     fw = A.fw;
@@ -482,6 +483,7 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  if (line && A.cut) drawLine(c.img, A, cls, k, -H / 2, -H, H, line);
   putFrame(cx, c.img, A, k, -H / 2, -H, H);
   const rl = c.r ? rageLook() : '';
   if (rl) {
@@ -647,7 +649,7 @@ function ent(e, t) {
     [bx0, by0, fp, al, , fsc, , lean] = pose,
     body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
   if (body) statusBack(st, body, t);
-  if (art) artSpr(art, fig, fk, ...pose);
+  if (art) artSpr(art, fig, fk, ...pose, isP || statue ? '' : foeLine(e));
   else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
   if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
@@ -793,6 +795,7 @@ function frame() {
     dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
+    newsTick();
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
     else if (modal === 'defeat') drawDefeat(performance.now());
@@ -806,8 +809,7 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-let coachEl = null,
-  camFx = 0,
+let camFx = 0,
   camFy = 0;
 const snap = v => Math.round(v * DPR) / DPR;
 // Where the map's corner sits when the view centres on tile (x, y), kept inside the map's edges.
@@ -825,6 +827,37 @@ const inView = e => {
     y = OY + (e._dy + 0.5) * TS;
   return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
 };
+// Foes you can see that the zoom has left outside the picture: an arrow at the edge, red once they are after you.
+function drawOutside(ox, oy) {
+  const W = stage.clientWidth,
+    H = stage.clientHeight,
+    r = 9,
+    pad = r + 5;
+  for (const m of RUN.mons) {
+    if (m.dead || !vis[I(m.x, m.y)] || budding(m) || (m.st === 'statue' && !m.awake)) continue;
+    const x = ox + (m._dx + 0.5) * TS,
+      y = oy + (m._dy + 0.5) * TS,
+      out = TS * 0.2;
+    if (x > -out && y > -out && x < W + out && y < H + out) continue;
+    const ex = clamp(x, pad, W - pad),
+      ey = clamp(y, pad, H - pad);
+    cx.save();
+    cx.translate(ex, ey);
+    cx.rotate(Math.atan2(y - ey, x - ex));
+    cx.beginPath();
+    cx.moveTo(r, 0);
+    cx.lineTo(-r * 0.7, -r * 0.85);
+    cx.lineTo(-r * 0.7, r * 0.85);
+    cx.closePath();
+    cx.lineWidth = 4;
+    cx.lineJoin = 'round';
+    cx.strokeStyle = 'rgba(10,6,14,.9)';
+    cx.stroke();
+    cx.fillStyle = m.awake ? '#ff5a4d' : '#cfc3dc';
+    cx.fill();
+    cx.restore();
+  }
+}
 // The merchant's map is read once his window is closed.
 function draw(t, dt) {
   if (P && P._reads && !modal) {
@@ -834,7 +867,6 @@ function draw(t, dt) {
   withFog(t, () => drawAll(t, dt));
 }
 function drawAll(t, dt) {
-  coachEl = coachEl || $('#coach');
   const W = stage.clientWidth,
     H = stage.clientHeight,
     bi = bioNow(),
@@ -865,13 +897,6 @@ function drawAll(t, dt) {
   }
   OX = ox;
   OY = oy;
-  if (coachEl && !coachEl.hidden) {
-    const py = oy + (P._dy + 0.5) * TS,
-      ch = coachEl.offsetHeight,
-      top = coachEl.classList.contains('top');
-    if (!top && py > H - ch - TS * 1.2 && py > H * 0.5) coachEl.classList.add('top');
-    else if (top && (py < H - ch - TS * 2.5 || py < H * 0.4)) coachEl.classList.remove('top');
-  }
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.imageSmoothingEnabled = false;
   cx.fillStyle = pal.bg;
@@ -1467,23 +1492,6 @@ function drawAll(t, dt) {
     cx.strokeStyle = okT ? `rgba(255,217,168,${0.7 + 0.3 * pulse})` : 'rgba(229,65,79,.85)';
     cx.lineWidth = Math.max(2, TS * 0.08);
     cx.strokeRect(ox + ax * TS + 1.5, oy + ay * TS + 1.5, TS - 3, TS - 3);
-    if (okT) {
-      const lab = coarseQ.matches ? A.n : `${A.n}  ${aim.key || (aim.slot ? 'E' : 'Q')}`,
-        fz = Math.max(12, Math.round(TS * 0.36));
-      cx.font = `600 ${fz}px Rubik,system-ui,sans-serif`;
-      const tw = cx.measureText(lab).width + 12,
-        lx = ox + (ax + 0.5) * TS - tw / 2,
-        ly = oy + ay * TS - fz - 10;
-      cx.fillStyle = 'rgba(27,20,32,.92)';
-      cx.fillRect(lx, ly, tw, fz + 8);
-      cx.strokeStyle = 'rgba(255,217,168,.8)';
-      cx.lineWidth = 1;
-      cx.strokeRect(lx + 0.5, ly + 0.5, tw - 1, fz + 7);
-      cx.fillStyle = '#ffd9a8';
-      cx.textAlign = 'center';
-      cx.textBaseline = 'middle';
-      cx.fillText(lab, ox + (ax + 0.5) * TS, ly + (fz + 8) / 2);
-    }
   }
   FX.slash = FX.slash.filter(f => {
     const q = (t - f.t) / (f.big ? 230 : 170);
@@ -1573,7 +1581,8 @@ function drawAll(t, dt) {
     cx.globalAlpha = 1;
     return true;
   });
-  const fs = Math.max(15, Math.round(TS * 0.56));
+  // Zoomed in, the map grows but the writing on it does not, or it would hide the figures.
+  const fs = clamp(Math.round(TS * 0.5), 14, 20);
   if (FX.rise) {
     const q = (t - FX.rise.t) / 1400;
     if (q >= 1) FX.rise = null;
@@ -1601,7 +1610,7 @@ function drawAll(t, dt) {
     const q = (t - FX.flash.t) / 450;
     if (q >= 1) FX.flash = null;
     else if (q >= 0) {
-      cx.globalAlpha = 0.35 * (1 - q);
+      cx.globalAlpha = 0.14 * (1 - q);
       cx.fillStyle = FX.flash.c;
       cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
       cx.globalAlpha = 1;
@@ -1631,18 +1640,20 @@ function drawAll(t, dt) {
     if (q < 0) return true;
     // 7.6: numbers pop in large, then rise quickly and hang. f.z sizes crits and big hits.
     const e = (t - f.t) / 130,
-      pop = reduced || e >= 1 ? 1 : 1 + 0.65 * (1 - e) * (1 - e),
-      rise = reduced ? q * 0.75 : 0.8 * (1 - (1 - q) * (1 - q));
+      pop = reduced || e >= 1 ? 1 : 1 + 0.4 * (1 - e) * (1 - e),
+      rise = reduced ? q * 0.5 : 0.55 * (1 - (1 - q) * (1 - q)),
+      word = !/^[-+]?\d+!?$/.test(f.s);
     txt(
       f.s,
       ox + (f.x + 0.5) * TS,
-      oy + (f.y + 0.15 - rise) * TS,
+      oy + (f.y - 0.1 - rise) * TS,
       f.c,
-      Math.round(fs * (f.z || 1) * pop),
+      Math.round(fs * (word ? 0.8 : 1) * Math.min(1.35, f.z || 1) * pop),
       1 - q * q * q
     );
     return true;
   });
+  drawOutside(ox, oy);
   if (hoverT && seen[I(hoverT.x, hoverT.y)]) {
     cx.strokeStyle = 'rgba(255,217,168,.55)';
     cx.lineWidth = 1;

@@ -65,10 +65,10 @@ function lawSpeak(m) {
   // The word alone: what it asks stands under his health, and the marks stay readable.
   banner(A.n, '', '#d9b8ff');
   bossSnd(m, { force: 1 });
-  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad');
+  log(`The King speaks a law: ${A.n}. ${A.d}, or his shadow strikes you. It counts in ${n} turns.`, 'bad', SEEN);
   if (!RUN.lawTold) {
     RUN.lawTold = 1;
-    log('His laws bind him too: until one ends, he starts no new attack.', 'info');
+    log('His laws bind him too: until one ends, he starts no new attack.', 'info', ONCE);
   }
 }
 // Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
@@ -110,7 +110,7 @@ function lawTurn() {
   if (m.stun > 0) {
     lawEnd(m);
     addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
-    log('The King reels, and his law is forgotten.', 'good');
+    log('The King reels, and his law is forgotten.', 'good', SEEN);
     return;
   }
   if (a < L.at) return;
@@ -121,14 +121,14 @@ function lawTurn() {
     ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
     shake(9);
     snd('b_dark', P.x, P.y);
-    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
+    log(`You broke the King's law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad', SEEN);
     hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
     return;
   }
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log('You kept the law. The King is free to attack again.', 'good');
+    log('You kept the law. The King is free to attack again.', 'good', SEEN);
     return;
   }
   if (L.nw) return;

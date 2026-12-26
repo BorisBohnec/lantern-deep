@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 11.9: Clear View
+
+- **The message bar at the bottom is gone** and the map is bigger for it. What you need to know shows on the map for a moment. Everything else you already see happen: hits, dodges, kills and your own abilities no longer write a line. The whole log is behind the button next to the zoom.
+- A guardian's attack is explained in words only the first time you meet it in a run.
+- **Nothing covers the fight**. Tips, messages, titles, the aiming bar and the text about what you point at sit at the top or bottom edge, whichever hides less, and turn see-through if somebody still stands behind them. The big titles across the middle are smaller and moved there too.
+- **Enemies have a thin outline**: red if they are after you, pale if they have not noticed you, and elites in their own colour. You can turn it off in Settings.
+- Zoomed in, **an arrow at the edge** points to every enemy you can see that is outside the picture.
+- Numbers and words over figures no longer grow with the zoom, and the screen flashes are weaker.
+
 ## Version 11.8: One Good Bond
 
 - **Soulbond**: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.

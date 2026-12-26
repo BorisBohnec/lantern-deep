@@ -88,7 +88,7 @@ function gazeTurn() {
   if (!m) return;
   if (m.stun > 0) {
     m.gz = null;
-    log('Its eyes go dark.', 'good');
+    log('Its eyes go dark.', 'good', SEEN);
     return;
   }
   if (m.gz.t >= RUN.turn) return;
@@ -98,13 +98,13 @@ function gazeTurn() {
   snd('b_dark', m.x, m.y);
   if (!FX.gaze.hit) {
     addFloat(P.x, P.y - 0.6, 'you look away', '#9be7c4');
-    log('The gaze burns past you.', 'good');
+    log('The gaze burns past you.', 'good', SEEN);
     tutEv('gazeok');
     return;
   }
   const d = Math.max(1, g.d - Math.floor(defP() / 2));
   addGuard(g.d - d);
-  log(`You look into ${nm(m)}'s eyes. The cold goes right through you.`, 'bad');
+  log(`You look into ${nm(m)}'s eyes. The cold goes right through you.`, 'bad', ONCE);
   hurtP(d, m);
 }
 const gazeLine = m => {

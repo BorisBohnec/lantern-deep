@@ -97,7 +97,7 @@ function usePack(k) {
     fxStart();
     beat(useArt('bark'));
     addBurst(P.x, P.y, '#8fbf5a', 12);
-    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
+    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -109,7 +109,7 @@ function usePack(k) {
     fxStart();
     beat(useArt('oil'));
     addBurst(P.x, P.y, '#ff9f5a', 10);
-    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
+    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -122,7 +122,7 @@ function usePack(k) {
     beat(useArt('horn'));
     shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
-    log('You sound the war horn: 40% more damage for 6 turns.', 'good');
+    log('You sound the war horn: 40% more damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -140,7 +140,7 @@ function usePack(k) {
     if (usesCh()) P.charges = Math.min(maxCh(), (P.charges | 0) + 2);
     addBurst(P.x, P.y, '#71e3d6', 14);
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
-    log('The ether clears your head. Your abilities are ready.', 'good');
+    log('The ether clears your head. Your abilities are ready.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -171,7 +171,7 @@ function usePack(k) {
       c._at = t + 170;
       RUN.traps.push(c);
     });
-    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
+    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -205,7 +205,7 @@ function usePack(k) {
       sp.hp += sg;
       addFloat(sp.x, sp.y, '+' + sg, '#5be0b1');
     }
-    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good');
+    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good', SEEN);
   } else if (k === 'flame') {
     const t = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]);
     if (!t.length && !RUN.items.some(o => o.k === 'keg' && !o.lit && vis[I(o.x, o.y)])) {
@@ -215,7 +215,7 @@ function usePack(k) {
     const d = 9 + Math.round(RUN.floor * 2.4);
     fxStart();
     beat(useArt('flame'));
-    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
+    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good', SEEN);
     shake(8);
     FX.flash = { t: fxT(), c: '#ff8a3d' };
     t.forEach(m => {
@@ -336,7 +336,7 @@ function useAimedItem(k, t) {
           _at: fxT()
         });
       }
-    log('The bomb lands with a hiss. It blows after your next move.', 'info');
+    log('The bomb lands with a hiss. It blows after your next move.', 'info', SEEN);
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
@@ -361,7 +361,7 @@ function useAimedItem(k, t) {
       m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;
       addFloat(m.x, m.y, 'netted', '#e9d6a4');
-      log(`The net tangles ${nm(m)}.`, 'good');
+      log(`The net tangles ${nm(m)}.`, 'good', SEEN);
     }
   } else if (k === 'knives') {
     const m = monAt(t.x, t.y);
@@ -378,7 +378,7 @@ function useAimedItem(k, t) {
         Math.floor((m.def || 0) / 2)
     );
     m.awake = 1;
-    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
+    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good', SEEN);
     damageMon(m, d, kc, 'knife');
     if (!m.dead) afterHit(m, d);
   }
@@ -413,5 +413,5 @@ function floorMap() {
   RUN.mapF = RUN.floor;
   P._reads = 1;
   computeFOV();
-  log('You unfold the map. The whole floor lies before you.', 'good');
+  log('You unfold the map. The whole floor lies before you.', 'good', SEEN);
 }

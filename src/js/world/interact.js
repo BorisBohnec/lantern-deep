@@ -64,7 +64,7 @@ function relicGold(t, why) {
   const g = purseGold(t);
   P.gold += g;
   addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
-  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
+  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold', why ? 0 : SEEN);
 }
 function gainRelic(id, quiet) {
   const r = RL[id];
@@ -156,7 +156,7 @@ function take(o) {
     }
     RUN.pack.potion++;
     snd('pickup', null, null, { now: 1 });
-    log('You pick up a healing flask.');
+    log('You pick up a healing flask.', '', SEEN);
     return true;
   }
   if (BELT[o.k]) {
@@ -164,7 +164,7 @@ function take(o) {
       got = beltAdd(o.k, n);
     if (got > 0) {
       snd('pickup', null, null, { now: 1 });
-      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`);
+      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`, '', SEEN);
       if (got < n) {
         o.n = n - got;
         return false;
@@ -224,7 +224,7 @@ function smashObj(o, noLoot) {
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
-    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold');
+    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold', SEEN);
 }
 function lightKeg(o) {
   if (o.lit) return;
@@ -280,12 +280,12 @@ function pushObj(o, dx, dy) {
     beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
-      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good');
+      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good', SEEN);
       endTurn();
       return;
     }
     const d = 3 + RUN.floor;
-    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good');
+    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good', SEEN);
     // It is driven into the foe first.
     const t0 = fxT();
     beat(90);
@@ -310,7 +310,7 @@ function pushObj(o, dx, dy) {
     if (o.cr >= 2) {
       goneFx(o);
       smashObj(o);
-      log('You smash the stuck crate to splinters.', 'info');
+      log('You smash the stuck crate to splinters.', 'info', SEEN);
     } else {
       addFloat(o.x, o.y, 'crack', '#c9a27a');
       log('The crate will not budge that way. Hit it once more to smash it.', 'info');
@@ -338,7 +338,7 @@ function pushObj(o, dx, dy) {
       removeItem(o);
       P._push.o = pushedGone(o, { sink: 420, lava: I(bx, by) });
       addBurst(bx, by, '#ff8a3d', 16);
-      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good');
+      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good', SEEN);
       flow();
     } else {
       log('The keg rolls into the lava. Run!', 'bad');
@@ -360,8 +360,8 @@ function pushObj(o, dx, dy) {
       if (vs) {
         vs.vents.splice(vs.vents.indexOf(I(bx, by)), 1);
         fstyle[I(bx, by)] = 0;
-        log('The crate jams the vent shut.', 'good');
-      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info');
+        log('The crate jams the vent shut.', 'good', SEEN);
+      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info', SEEN);
     }
   }
   checkPlates();
@@ -436,7 +436,7 @@ function interact(o, dx, dy) {
     if (sp && !sp.done && bx === sp.plate.x && by === sp.plate.y)
       openVault(sp, 'The boulder settles on the plate with a deep clunk. The bars slide open.');
     else {
-      log('You heave the boulder along.', 'info');
+      log('You heave the boulder along.', 'info', SEEN);
       checkPlates();
     }
     endTurn();
@@ -550,11 +550,11 @@ function interact(o, dx, dy) {
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();
-    log(`The chest holds ${g} gold.`, 'gold');
+    log(`The chest holds ${g} gold.`, 'gold', SEEN);
     if (r < 0.55) {
       const b = Math.round(g0 * 0.75 * mul);
       P.gold += b;
-      log(`Under it, a purse of ${b} gold.`, 'gold');
+      log(`Under it, a purse of ${b} gold.`, 'gold', SEEN);
     } else if (r < 0.97) {
       take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
