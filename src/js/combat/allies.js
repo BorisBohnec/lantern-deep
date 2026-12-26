@@ -272,7 +272,6 @@ function allyAct(a) {
   if (lead) allyGo(a, home, false);
 }
 function allyTurn() {
-  if (RUN.petDown && RUN.petDown.length) petReturn();
   if (P.sub === 'pack') {
     const n = pets().length;
     if (n !== RUN.packN) {
@@ -350,15 +349,6 @@ function allyDies(a) {
         addBurst(a.x, a.y, B.spores ? '#7ee06a' : '#ff8a3d', 18);
       }
     }
-    if (a.pet && P.sub === 'soul') {
-      const dn = TUNE('soulT') || 15;
-      RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== a.kind);
-      RUN.petDown.push({ kind: a.kind, t: RUN.turn + dn, a });
-      addBurst(a.x, a.y, '#ff8f8f', 12);
-      log(`Your ${petN(a)} goes down! Your bond holds: it gets back up in ${dn} turns.`, 'bad');
-      toast(`Your ${petN(a)} is down for ${dn} turns.`);
-      return;
-    }
     if (a.pet) {
       addBurst(a.x, a.y, '#ff8f8f', 12);
       (RUN.petCorpses = RUN.petCorpses || []).push({
@@ -366,9 +356,11 @@ function allyDies(a) {
         y: a.y,
         kind: a.kind,
         weak: a.weak || 0,
-        gear: a.gear || null
+        gear: a.gear || null,
+        // A Soulbond companion comes back as itself, with all it has learned.
+        a: P.sub === 'soul' ? a : null
       });
-      log(`Your ${petN(a)} falls! Tame its remains to bring it back, weaker.`, 'bad');
+      log(`Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`, 'bad');
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }

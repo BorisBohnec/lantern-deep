@@ -65,8 +65,6 @@ function heroFx() {
   if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
-    for (const q of RUN.petDown || [])
-      add('ab:t_down', Math.max(1, q.t - T), cap(BEAST[q.kind].n), 'Down. The number is the turns until it is back.', 'bad');
     for (const c of RUN.petCorpses || [])
       add('ab:t_down', '', cap(BEAST[c.kind].n), 'Fallen. Use Tame next to its remains to bring it back.', 'bad');
     if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');

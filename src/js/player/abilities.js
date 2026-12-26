@@ -280,7 +280,6 @@ function sacrifice(a) {
   applySub(P.sub || null);
   a.dead = 1;
   RUN.allies = RUN.allies.filter(q => !q.dead);
-  RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== k);
   RUN.banned = RUN.banned || {};
   RUN.banned[k === 'cerbpup' ? 'cerberus' : k] = 1;
   addBurst(a.x, a.y, '#e5414f', 22);
@@ -1917,7 +1916,6 @@ function cast(id, t) {
         RUN.banned[k] = 1;
         own.dead = 1;
         RUN.allies = RUN.allies.filter(q => !q.dead);
-        RUN.petDown = [];
         addBurst(own.x, own.y, '#c9bcc4', 18);
         log(`You release your ${petN(own)}. No ${petN(own)} will follow you again this run.`, 'bad');
         saveRun();
@@ -1940,15 +1938,18 @@ function cast(id, t) {
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
-      const a = makePet(pc.kind, pc.x, pc.y, {
-        weak: (pc.weak || 0) + 1,
-        gear: pc.gear
-      });
+      const bond = P.sub === 'soul' && pc.a,
+        a = bond
+          ? Object.assign(pc.a, { dead: 0, x: pc.x, y: pc.y, _dx: pc.x, _dy: pc.y, en: 0 })
+          : makePet(pc.kind, pc.x, pc.y, { weak: (pc.weak || 0) + 1, gear: pc.gear });
+      if (bond) petRestat(a);
       a.hp = Math.ceil(a.mhp * 0.5);
       RUN.allies.push(a);
       addBurst(a.x, a.y, '#7ee06a', 14);
       log(
-        `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
+        P.sub === 'soul'
+          ? `Your ${petN(a)} gets back up at half health, as strong as before.`
+          : `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
         'good'
       );
       return true;
@@ -1992,7 +1993,6 @@ function cast(id, t) {
       log(`Your ${petN(old)} slips away into the dark.`, 'info');
     }
     RUN.allies = RUN.allies.filter(a => !a.dead);
-    RUN.petDown = [];
     m.dead = 1;
     RUN.mons = RUN.mons.filter(q => q !== m);
     const a = makePet(m.t, m.x, m.y, null);

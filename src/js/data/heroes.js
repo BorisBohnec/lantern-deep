@@ -404,8 +404,8 @@ const SUBS = {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
-      d: 'One bond: a single companion that gets back up when it falls.',
-      x: '20% weaker, and only 1 tame per floor. Down for 15 turns, then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
+      d: 'One bond: a single companion that learns traits and grows with your level-ups.',
+      x: '30% weaker, and only 1 tame per floor. If it falls, Tame on its remains brings it back at half health, never weaker. It learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -490,8 +490,8 @@ const SUBAB = {
   },
   soul: {
     tame: {
-      d: 'One companion at 0.8x strength that gets back up 15 turns after it falls. 1 tame per floor.',
-      x: 'It returns at 40% health. Tame it twice to release it forever.'
+      d: 'One companion at 0.7x strength that learns traits. 1 tame per floor, for a new beast or to bring yours back.',
+      x: 'Your fallen companion returns at half health, never weaker. Tame it twice to release it forever.'
     }
   }
 };
@@ -979,8 +979,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Kindred',
-    d: 'Pick one of five powers for your companion; perks give two bonuses.',
-    x: 'Your relics offer some of the powers. It learns traits twice as often.',
+    d: 'Pick one of five powers for your companion, and it learns traits twice as often.',
+    x: 'Your relics offer some of the powers.',
     max: 1,
     ap: () => {
       kinApply();
