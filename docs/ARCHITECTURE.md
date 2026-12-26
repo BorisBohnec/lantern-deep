@@ -150,7 +150,7 @@ Rules for state:
   `stunMon()`, or set `m.stunN = 1` beside a direct `m.stun` write.
 - Ability rules are checked one by one in the dev repo's `tests/m73.py`; run it after changing any.
 - Brace (9.2, ability id `stance`): `P.brT` is the turn it covers; `hurtP` blocks there and stores the
-  amount in `P.brp`, `damageMon` spends it. A blow of 1 is blocked whole (11.6), of a bigger one 1 gets through. Frost step has the id `mshield`. Both ids are the old
+  amount in `P.brp`, `damageMon` spends it. At least 1 damage always gets through; a blow of 1 is not blocked but still stores 1 (12.2). Frost step has the id `mshield`. Both ids are the old
   abilities', so unlocks and saves carry over.
 - Guard / Riposte meter (7.8): `P.gIdle` counts turns with no fight (`P.fightT`, set by `hurtP` from a
   real foe, `addGuard` and `damageMon`) and no awake foe in sight; past `guardIdle()` (10, TUNE

@@ -1,5 +1,14 @@
 const NOTES = [
   {
+    v: '12.2',
+    t: 'Fair Trade',
+    l: [
+      '<b>Thorn crown</b> gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.',
+      '<b>Brace</b> always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.',
+      'The log now says <b>how much a hit really cost you</b>, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.'
+    ]
+  },
+  {
     v: '12.1',
     t: 'Pot Luck',
     l: [

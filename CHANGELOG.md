@@ -2,6 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.2: Fair Trade
+
+- **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
+- **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
+- The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+
 ## Version 12.1: Pot Luck
 
 - The merchant's **locked case** now shows five relics: two common, two rare and one legendary. You pay one price and get **one of them at random**. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.
