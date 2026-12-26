@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.0: No Free Bites
+
+- **Pack gear** no longer offers bites that heal your companion. One that has them picks another piece instead.
+
 ## Version 11.9: Clear View
 
 - **The message bar at the bottom is gone** and the map is bigger for it. What you need to know shows on the map for a moment. Everything else you already see happen: hits, dodges, kills and your own abilities no longer write a line. The whole log is behind the button next to the zoom.

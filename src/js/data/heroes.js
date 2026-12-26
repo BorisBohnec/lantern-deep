@@ -961,7 +961,7 @@ const PERKS = [
     cls: 'tamer',
     n: 'Pack gear',
     d: 'Each beast you tame or revive gets two pieces of your kit (you pick).',
-    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning or venom effect.',
     max: 1
   },
   {

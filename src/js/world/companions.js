@@ -266,7 +266,6 @@ function gearList() {
   if (P.weapon > 0) o.push({ k: 'blade', v: Math.max(1, Math.ceil(P.weapon / 2)), n: 'part of your weapon' });
   if (P.armor > 0) o.push({ k: 'hide', v: Math.max(1, Math.ceil(P.armor / 2)), n: 'scraps of your armour' });
   if (hasR('ember')) o.push({ k: 'ember', n: 'burning bites' });
-  if (hasR('fang')) o.push({ k: 'fang', n: 'bites that heal it' });
   if (P.perks.venom) o.push({ k: 'venom', n: 'poisoned bites' });
   o.push({ k: 'collar', n: 'a sturdy collar' });
   return o;
@@ -276,7 +275,6 @@ const gearTxt = q =>
     blade: `+${q.v} attack.`,
     hide: `+${q.v} defense.`,
     ember: 'Its bites set foes burning.',
-    fang: 'Each bite heals it 2.',
     venom: 'Its bites poison foes.',
     collar: '15% more health.'
   })[q.k];

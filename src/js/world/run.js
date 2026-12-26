@@ -260,6 +260,14 @@ function loadRun(r) {
       }
     }
     RUN.kinOpts = null;
+    // So are Pack gear's healing bites (12.0): a companion that wears them picks another piece.
+    const noFang = o => (o.gear || []).some(g => g.k === 'fang') && (o.gear = o.gear.filter(g => g.k !== 'fang'));
+    for (const a of RUN.allies || []) if (a.pet && noFang(a)) a.gearN = (a.gearN | 0) + 1;
+    for (const c of RUN.petCorpses) {
+      noFang(c);
+      if (c.a && noFang(c.a)) c.a.gearN = (c.a.gearN | 0) + 1;
+    }
+    RUN.gearOpts = null;
   }
   RUN.mode = RUN.mode || 'normal';
   RUN.allies = RUN.allies || [];
