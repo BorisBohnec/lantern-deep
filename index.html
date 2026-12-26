@@ -18432,7 +18432,7 @@ function fixMeta(m) {
   // The test copy (tools/build.js --play) has everything open.
   if (window.LDTEST) {
     for (const k in CLASSES) m.unlocked[k] = 1;
-    m.abUn = [...new Set([...m.abUn, 'stance', 'hook'])];
+    m.abUn = [...new Set([...m.abUn, ...Object.values(CLASSES).flatMap(c => c.flex.slice(1))])];
   }
   if (!hadTut) m.tut = m.stats.runs > 0 || window.LDTEST ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
@@ -39525,7 +39525,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '5b87034468';
+const BUILDID = '82de4d5a9f';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
