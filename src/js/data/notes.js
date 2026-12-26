@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '12.5',
+    t: 'Still Waters',
+    l: [
+      'Water and lava <b>fade into the fog</b> where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.'
+    ]
+  },
+  {
     v: '12.4',
     t: 'One Good Blast',
     l: [

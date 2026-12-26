@@ -279,7 +279,7 @@ function cubePool(bi, lava, par, m, k, lit, mem) {
   put(A.at[`${c}${par}${k}`]);
   for (const s of [2, 4, 8, 1]) if (m & s) put(A.at[`+${bi}${c}${s}`]);
   if (!lit) {
-    x.globalAlpha = 0.6;
+    x.globalAlpha = 1 - POOL_KEEP;
     x.fillStyle = `rgb(${mem.map(Math.round)})`;
     x.fillRect(0, 0, S, S);
   }
