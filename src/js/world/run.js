@@ -188,7 +188,7 @@ function loadRun(r) {
     RUN.P &&
     CLASSES[RUN.P.cls] &&
     (!Array.isArray(RUN.P.abs) ||
-      !RUN.P.abs.every(id => ABIL[id]) ||
+      !RUN.P.abs.every(id => ABIL[id] || id === 'snare') ||
       RUN.P.abs.indexOf('smoke') >= 0 ||
       RUN.P.abs.indexOf('bolt') >= 0)
   ) {
@@ -203,10 +203,19 @@ function loadRun(r) {
   if (RUN.P && RUN.P.abs) {
     const ab = RUN.P.abs;
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
-    if (RUN.P.cls === 'tamer' && ab[1] === 'bait') ab[1] = 'snare';
+    if (RUN.P.cls === 'tamer' && (ab[1] === 'bait' || ab[1] === 'snare')) ab[1] = 'spear';
   }
   if (RUN.P && RUN.P.perks) {
     for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
+    // 11.8: Spear throw takes the place of Snare, and so do its perks.
+    for (const [a, b] of [
+      ['barbs', 'skewer'],
+      ['trapper', 'fetch']
+    ])
+      if (RUN.P.perks[a]) {
+        delete RUN.P.perks[a];
+        RUN.P.perks[b] = 1;
+      }
   }
   if (!RUN.m51) {
     RUN.m51 = 1;
@@ -231,6 +240,7 @@ function loadRun(r) {
     delete RUN.endless;
     if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
+  delete RUN.snares;
   RUN.v = 3;
   RUN.special = RUN.special || [];
   RUN.petDown = RUN.petDown || [];

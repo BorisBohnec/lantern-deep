@@ -1346,21 +1346,7 @@ function drawAll(t, dt) {
     cx.lineTo(rx + TS * 0.03, ry - TS * 0.14);
     cx.fill();
   }
-  for (const q of RUN.snares || []) {
-    if (!seen[I(q.x, q.y)]) continue;
-    const px = ox + q.x * TS + TS / 2,
-      py = oy + q.y * TS + TS / 2;
-    cx.strokeStyle = 'rgba(214,204,210,.8)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px, py, TS * 0.26, 0, 6.3);
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 6.28;
-      cx.moveTo(px + Math.cos(a) * TS * 0.14, py + Math.sin(a) * TS * 0.14);
-      cx.lineTo(px + Math.cos(a) * TS * 0.34, py + Math.sin(a) * TS * 0.34);
-    }
-    cx.stroke();
-  }
+  drawSpear(t, ox, oy);
   if (
     RUN.bait &&
     seen[I(RUN.bait.x, RUN.bait.y)] &&

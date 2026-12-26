@@ -6442,7 +6442,7 @@ const CLASSES = {
     vis: 6,
     abs: ['tame', 'sic'],
     sig: 'tame',
-    flex: ['sic', 'sac', 'snare'],
+    flex: ['sic', 'sac', 'spear'],
     pas: 'Tame weakened beasts; companions grow as you level. You deal 1.25x damage to foes next to your companion.',
     pasx: 'A companion can share your tile. A killing blow on a tameable beast next to you leaves it cowering for a turn.'
   }
@@ -6557,13 +6557,14 @@ const ABIL = {
     tg: 'foe',
     r: 5
   },
-  snare: {
-    n: 'Snare',
-    d: 'Hide a snare within 4: the first foe to step on it and all foes next to it take 1.0x damage and are stunned 3 turns. (does not take a turn)',
-    x: 'One snare at a time. It falls apart after 10 turns.',
+  // Its rules are in player/spear.js.
+  spear: {
+    n: 'Spear throw',
+    d: 'Throw your spear 5 tiles in a line: 1.5x damage to every foe on the way, 3.0x on the last tile. Until you have it back, your hits deal a third less damage.',
+    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). Walls, objects and lava stop it early, and then no tile deals 3.0x. It comes along to the next floor.',
     cd: 5,
-    tg: 'tile',
-    r: 4
+    tg: 'line',
+    r: 5
   },
   missile: {
     n: 'Magic missile',
@@ -7478,11 +7479,11 @@ const PERKS = [
     max: 2
   },
   {
-    id: 'barbs',
+    id: 'skewer',
     cls: 'tamer',
-    ab: 'snare',
-    n: 'Barbed snares',
-    d: 'Snares hit for 1.5x your attack and stun for 4 turns.',
+    ab: 'spear',
+    n: 'Pinned down',
+    d: 'Spear throw stuns a foe on the last tile for 2 turns.',
     max: 1
   },
   {
@@ -7777,11 +7778,11 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'trapper',
+    id: 'fetch',
     cls: 'tamer',
-    ab: 'snare',
-    n: 'Trapper',
-    d: 'You can have 2 snares out at once.',
+    ab: 'spear',
+    n: 'Fetch!',
+    d: 'Your companion fetches your spear at double speed, and Spear throw is ready again when it brings it.',
     max: 1
   },
   {
@@ -14390,7 +14391,7 @@ const FEATS = [
     u: 'ab:sac',
     p: { k: 'tame', n: 3, cls: 'tamer' }
   },
-  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:snare' },
+  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:spear' },
   {
     id: 'elites',
     n: 'Champion hunter',
@@ -18240,7 +18241,7 @@ const ABSND = {
   sic: 'sic',
   tame: 'tame',
   sac: 'sacrifice',
-  snare: 'snare'
+  spear: 'charge'
 };
 // castSnd: 0 normal, 1 the cast already played its own sounds (barrage), or a sound name to play
 // instead (an essence power cast through Sacrifice).
@@ -18407,7 +18408,7 @@ function fixMeta(m) {
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
-  m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
+  m.abUn = Array.isArray(m.abUn) ? m.abUn : [];
   if (!m.m60) {
     m.m60 = 1;
     m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
@@ -18416,6 +18417,9 @@ function fixMeta(m) {
     if (m.load.rogue === 'snare') m.load.rogue = 'tox';
     if (m.load.tamer === 'bait') m.load.tamer = 'snare';
   }
+  // 11.8: Spear throw takes the place of Snare.
+  m.abUn = [...new Set(m.abUn.map(id => (id === 'snare' ? 'spear' : id)))].filter(id => ABIL[id]);
+  if (m.load.tamer === 'snare') m.load.tamer = 'spear';
   m.curses = Array.isArray(m.curses) ? m.curses.filter(id => CURSES.some(c => c.id === id)) : [];
   if ((m.maxDepth | 0) > 0 || m.stats.wins > 0) m.cursesOpen = 1;
   if (!m.cursesOpen) m.curses = [];
@@ -19330,7 +19334,7 @@ function genFloor(f) {
   RUN.fakes = [];
   RUN.hell = hellC();
   RUN.gale = null;
-  RUN.snares = [];
+  spearHome();
   RUN.bait = null;
   RUN.lair = null;
   // A miniboss room is still the same floor, so what lasts "this floor" carries into it.
@@ -21758,7 +21762,7 @@ function loadRun(r) {
     RUN.P &&
     CLASSES[RUN.P.cls] &&
     (!Array.isArray(RUN.P.abs) ||
-      !RUN.P.abs.every(id => ABIL[id]) ||
+      !RUN.P.abs.every(id => ABIL[id] || id === 'snare') ||
       RUN.P.abs.indexOf('smoke') >= 0 ||
       RUN.P.abs.indexOf('bolt') >= 0)
   ) {
@@ -21773,10 +21777,19 @@ function loadRun(r) {
   if (RUN.P && RUN.P.abs) {
     const ab = RUN.P.abs;
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
-    if (RUN.P.cls === 'tamer' && ab[1] === 'bait') ab[1] = 'snare';
+    if (RUN.P.cls === 'tamer' && (ab[1] === 'bait' || ab[1] === 'snare')) ab[1] = 'spear';
   }
   if (RUN.P && RUN.P.perks) {
     for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
+    // 11.8: Spear throw takes the place of Snare, and so do its perks.
+    for (const [a, b] of [
+      ['barbs', 'skewer'],
+      ['trapper', 'fetch']
+    ])
+      if (RUN.P.perks[a]) {
+        delete RUN.P.perks[a];
+        RUN.P.perks[b] = 1;
+      }
   }
   if (!RUN.m51) {
     RUN.m51 = 1;
@@ -21801,6 +21814,7 @@ function loadRun(r) {
     delete RUN.endless;
     if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
+  delete RUN.snares;
   RUN.v = 3;
   RUN.special = RUN.special || [];
   RUN.petDown = RUN.petDown || [];
@@ -23297,6 +23311,7 @@ function weakNear(a, m) {
   return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
 }
 function allyAct(a) {
+  if (a.fetch && fetchAct(a)) return;
   const thrall = !a.pet;
   let tgt = null,
     bd = 99,
@@ -24402,7 +24417,7 @@ function attackMon(m, dx, dy) {
       }
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
-    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m)) - m.def);
+    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * bareMul()) - m.def);
     if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
@@ -26418,6 +26433,7 @@ function endTurn() {
   // A slime comes apart before anyone answers.
   if (fxSplit > fxT()) beat(fxSplit - fxT());
   goTurn();
+  spearTurn();
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
@@ -26794,14 +26810,10 @@ function endTurn() {
     while (m.en >= 100 && !m.dead && RUN.active) {
       m.en -= 100;
       monAct(m);
-      if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
   }
-  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
-    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
-    log('Your snare falls apart.', 'info');
-  }
+  if (RUN.active) spearTurn();
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
   if (RUN.active) specialTurn();
@@ -27708,6 +27720,13 @@ function aimMove(dx, dy) {
   if (!aim) return;
   const cx0 = aim.cur % MW,
     cy0 = (aim.cur - cx0) / MW;
+  // The spear has four ways to go, and always goes all the way.
+  if (aim.id === 'spear') {
+    const q = spearPath(dx, dy).pop();
+    if (q) aim.cur = I(q.x, q.y);
+    showAimBar();
+    return;
+  }
   let best = null,
     bs = 1e9;
   for (const i of aim.valid) {
@@ -27736,6 +27755,10 @@ function aimLabel() {
     x = aim.cur % MW,
     y = (aim.cur - x) / MW,
     m = monAt(x, y);
+  if (aim.id === 'spear') {
+    const n = spearHits(spearPath(...spearDir(aim.cur))).length;
+    return n ? (n > 1 ? `${n} foes` : '1 foe') : 'nobody in this line';
+  }
   if (m) return nm(m);
   const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
   if (pc) return `your ${BEAST[pc.kind].n}'s remains`;
@@ -27766,6 +27789,10 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
+  if (id === 'spear' && spearOut()) {
+    orderSpear();
+    return;
+  }
   if (id === 'coin' && P.gold < 1) {
     say('You have no gold to throw.');
     return;
@@ -27901,7 +27928,6 @@ function finishCast(slot, id) {
   if (
     id === 'step' ||
     id === 'hook' ||
-    id === 'snare' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -27911,7 +27937,7 @@ function finishCast(slot, id) {
     renderUI();
     return;
   }
-  // An ability that takes a turn is loud; free ones (Shadowstep, Snare...) are not.
+  // An ability that takes a turn is loud; free ones (Shadowstep, Chain hook...) are not.
   RUN.noise = 'fight';
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
@@ -28229,36 +28255,6 @@ function hookSpot(m) {
     }
   return best;
 }
-// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
-const SNARE_T = 10;
-// It catches the foe that steps on it and every foe next to that one.
-function snareCheck(m) {
-  const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
-  if (i < 0) return;
-  RUN.snares.splice(i, 1);
-  const near = RUN.mons.filter(o => o !== m && !o.dead && o.st !== 'statue' && cheb(o, m) <= 1);
-  addBurst(m.x, m.y, '#c9bcc4', 12);
-  ring(m.x, m.y, '#e9d6a4', 1.8, { gnd: 1 });
-  if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
-  for (const o of [m, ...near]) snareHit(o);
-}
-function snareHit(m) {
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1.5 : 1)) * dmgMul(m)));
-  damageMon(m, d, false, 'ability');
-  if (!m.dead) {
-    stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
-    if (P.cls === 'rogue') {
-      for (const o of RUN.mons)
-        if (o !== m && o.mark) {
-          o.mark = 0;
-          o.markB = 0;
-        }
-      m.mark = RUN.turn + 4;
-      m.markB = 1;
-      addFloat(m.x, m.y - 0.4, 'marked', '#ff5a5a');
-    }
-  }
-}
 function baitAct(m) {
   const b = RUN.bait;
   if (!b || RUN.turn > b.t || !TAMEABLE[m.t]) return false;
@@ -28388,10 +28384,8 @@ function targets(id) {
         )
           continue;
         if (
-          (id === 'snare' || id === 'bait') &&
-          (itemAt(x, y) ||
-            t === 4 ||
-            (id === 'snare' && (RUN.snares || []).some(q => q.x === x && q.y === y)))
+          id === 'bait' &&
+          (itemAt(x, y) || t === 4)
         )
           continue;
         out.push(i);
@@ -28404,6 +28398,8 @@ function targets(id) {
         if (vis[i] !== 1 || solid(i) || man({ x, y }, P) > A.r) continue;
         out.push(i);
       }
+  } else if (id === 'spear') {
+    for (const [dx, dy] of DIRS) out.push(...spearPath(dx, dy).map(q => I(q.x, q.y)));
   } else if (A.tg === 'line') {
     for (const [dx, dy] of DIRS)
       for (let k = 1; k <= A.r; k++) {
@@ -28470,6 +28466,7 @@ function defaultTarget(id, vt) {
     return best;
   }
   if (A.tg === 'pet') return vt[0];
+  if (id === 'spear') return spearAim();
   if (id === 'mark' || id === 'dmark') {
     const tgt = foes
       .filter(m => vt.indexOf(I(m.x, m.y)) >= 0)
@@ -29191,16 +29188,7 @@ function cast(id, t) {
     log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
     return true;
   }
-  if (id === 'snare') {
-    RUN.snares = RUN.snares || [];
-    const max = P.perks.trapper ? 2 : 1;
-    if (RUN.snares.length >= max) log('Your old snare comes loose.', 'info');
-    RUN.snares = RUN.snares.concat({ x: t.x, y: t.y, t: RUN.turn + SNARE_T }).slice(-max);
-    addBurst(t.x, t.y, '#c9bcc4', 6);
-    ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
-    return true;
-  }
+  if (id === 'spear') return throwSpear(t, g);
   if (id === 'cry') {
     const tg = RUN.mons.filter(
       m =>
@@ -29747,6 +29735,239 @@ function cast(id, t) {
   }
   return false;
 }
+
+// ==== js/player/spear.js ====
+/* ---------- the Beast tamer's spear (11.8) ----------
+   Spear throw flies in one of the four directions, through every foe on the way, and stays where it comes down. RUN.spear
+   is where that is: { x, y, dx, dy }, with held: 1 while a companion carries it. Without RUN.spear it is in your hand.
+   Until you have it back your hits are weaker (bareMul). You pick it up by walking over it, or your companion stops
+   fighting and brings it (a.fetch: 1 on its way there, 2 on its way back). It comes along to the next floor. */
+const SPEAR = {
+  len: 5,
+  mul: () => TUNE('spMul') ?? 1.5,
+  // A foe on the very last tile.
+  end: () => TUNE('spEnd') ?? 3,
+  // Your hits without it.
+  bare: () => TUNE('spBare') ?? 2 / 3,
+  // When it leaves the hand, and how long it flies per tile (ms).
+  rel: 150,
+  fly: 28
+};
+const spearOut = () => !!(RUN && RUN.spear);
+const bareMul = () => (spearOut() ? SPEAR.bare() : 1);
+const fetcher = () => pets().find(a => a.fetch) || null;
+// The tiles it flies over from where you stand. Walls, objects and lava stop it, so it always lands where you can go.
+function spearPath(dx, dy) {
+  const out = [];
+  for (let k = 1; k <= SPEAR.len; k++) {
+    const x = P.x + dx * k,
+      y = P.y + dy * k,
+      i = I(x, y);
+    if (!inb(x, y) || solid(i) || tiles[i] === 3 || blockAt(x, y) || dist[i] < 0) break;
+    out.push({ x, y });
+  }
+  return out;
+}
+const spearDir = i => {
+  const x = i % MW,
+    y = (i - x) / MW;
+  return [Math.sign(x - P.x), Math.sign(y - P.y)];
+};
+const spearHits = path =>
+  path.map(q => monAt(q.x, q.y)).filter(m => m && !m.subdued && !(m.st === 'statue' && !m.awake));
+// Is this tile of the path the one that hits harder?
+const spearEnd = k => k === SPEAR.len - 1;
+// Where to aim first: the direction that does the most, then the way you look.
+function spearAim() {
+  let best = null,
+    bs = -1;
+  SIDES.forEach(([dx, dy], fd) => {
+    const path = spearPath(dx, dy);
+    if (!path.length) return;
+    let v = (fd === fdOf(P) ? 0.5 : 0) + path.length / 100;
+    path.forEach((q, k) => {
+      if (vis[I(q.x, q.y)] && spearHits([q]).length) v += spearEnd(k) ? SPEAR.end() : SPEAR.mul();
+    });
+    if (v > bs) {
+      bs = v;
+      best = path[path.length - 1];
+    }
+  });
+  return best && I(best.x, best.y);
+}
+function throwSpear(t, g) {
+  const [dx, dy] = spearDir(I(t.x, t.y)),
+    path = spearPath(dx, dy),
+    end = path[path.length - 1];
+  if (!end) return false;
+  faceDir(P, dx, dy);
+  beat(SPEAR.rel);
+  const t0 = fxT(),
+    hit = spearHits(path);
+  FX.proj.push({
+    x0: P.x + dx * 0.5,
+    y0: P.y + dy * 0.5 - 0.25,
+    x1: end.x,
+    y1: end.y - (dy ? 0 : 0.1),
+    t: t0,
+    dur: path.length * SPEAR.fly,
+    pic: 'spear'
+  });
+  snd('shoot', P.x, P.y, { pitch: 0.7 });
+  RUN.spear = { x: end.x, y: end.y, dx, dy, _t: t0, _at: t0 + path.length * SPEAR.fly };
+  path.forEach((q, k) => {
+    const m = monAt(q.x, q.y);
+    if (!hit.includes(m)) return;
+    const last = spearEnd(k);
+    aside((k + 1) * SPEAR.fly, () => {
+      m.awake = 1;
+      if (last) {
+        addFloat(m.x, m.y - 0.4, 'full reach!', '#ffd166');
+        ring(m.x, m.y, '#ffd166', 1.3, { w: 0.14 });
+        shake(5);
+      }
+      const k2 = last ? SPEAR.end() : SPEAR.mul();
+      damageMon(m, Math.max(1, Math.round(roll(atkP() * k2) * dmgMul(m) * g) - m.def), false, 'ability');
+      if (last && P.perks.skewer && !m.dead) stunMon(m, 2);
+    });
+  });
+  beat(path.length * SPEAR.fly);
+  addBurst(end.x, end.y, '#b8a894', 5);
+  log(
+    hit.length
+      ? `Your spear goes through ${hit.length > 1 ? hit.length + ' foes' : nm(hit[0])}. Until you have it back, your hits are weaker.`
+      : 'Your spear flies past everyone and sticks in the floor.',
+    hit.length ? 'good' : 'info'
+  );
+  return true;
+}
+// The ability while the spear is out: sends the nearest companion for it, or calls it back. Takes no turn.
+function orderSpear() {
+  const s = RUN.spear,
+    a = fetcher();
+  if (a && a.fetch === 2) {
+    say(`Your ${petN(a)} is already bringing your spear.`);
+    return;
+  }
+  if (a) {
+    a.fetch = 0;
+    log(`You call your ${petN(a)} back to the fight.`, 'info');
+    addFloat(a.x, a.y, 'back!', '#c9bcc4');
+  } else {
+    const b = pets().sort((p, q) => man(p, s) - man(q, s))[0];
+    if (!b) {
+      say('No companion to fetch your spear. Walk over it to pick it up.');
+      return;
+    }
+    fxStart();
+    b.fetch = 1;
+    b.stuck = 0;
+    allyTgt.delete(b);
+    artAnim('sic');
+    snd('sic', null, null, { now: 1 });
+    addFloat(b.x, b.y, 'fetch!', '#ffd166');
+    log(`Your ${petN(b)} leaves the fight to fetch your spear.`, 'good');
+  }
+  RUN.did |= 2;
+  saveRun();
+  renderUI();
+}
+function spearBack(a) {
+  RUN.spear = null;
+  for (const q of RUN.allies || []) q.fetch = 0;
+  addFloat(P.x, P.y, 'spear', '#ffd166');
+  snd('pickup', P.x, P.y);
+  if (a && P.perks.fetch) {
+    const k = pAbs().indexOf('spear');
+    if (k >= 0) P.cds[k] = 0;
+  }
+  log(a ? `Your ${petN(a)} brings your spear back.` : 'You pull your spear out of the floor.', 'good');
+}
+// One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
+function fetchGo(a, to) {
+  const from = new Map([[I(a.x, a.y), -1]]),
+    q = [I(a.x, a.y)];
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h],
+      x = i % MW,
+      y = (i - x) / MW;
+    if (man({ x, y }, to) <= 1) {
+      let j = i;
+      while (from.get(j) !== q[0] && from.get(j) >= 0) j = from.get(j);
+      a.face = j % MW < a.x ? -1 : j % MW > a.x ? 1 : a.face;
+      a.x = j % MW;
+      a.y = (j - a.x) / MW;
+      return;
+    }
+    for (const [dx, dy] of DIRS) {
+      const j = I(x + dx, y + dy);
+      if (from.has(j) || (x + dx === P.x && y + dy === P.y) || !allyPass(a, x + dx, y + dy)) continue;
+      from.set(j, i);
+      q.push(j);
+    }
+  }
+  allyGo(a, to, false);
+}
+// A companion's turn while it fetches. False: it cannot, and fights on.
+function fetchAct(a) {
+  const s = RUN.spear;
+  if (!s || (a.fetch === 2 && !s.held)) {
+    a.fetch = 0;
+    return false;
+  }
+  for (let n = P.perks.fetch ? 2 : 1; n > 0; n--) {
+    const to = a.fetch === 2 ? P : s,
+      x = a.x,
+      y = a.y;
+    if (man(a, to) > 1) fetchGo(a, to);
+    a.stuck = a.x === x && a.y === y && man(a, to) > 1 ? (a.stuck | 0) + 1 : 0;
+    if (a.fetch === 2) {
+      s.x = a.x;
+      s.y = a.y;
+    }
+    if (man(a, to) <= 1) {
+      if (a.fetch === 2) {
+        spearBack(a);
+        return true;
+      }
+      a.fetch = 2;
+      s.held = 1;
+      s.x = a.x;
+      s.y = a.y;
+      addFloat(a.x, a.y, 'got it', '#ffd166');
+    }
+  }
+  if (a.fetch === 1 && a.stuck >= 5) {
+    a.fetch = 0;
+    log(`Your ${petN(a)} cannot get to your spear.`, 'bad');
+  }
+  return true;
+}
+// Before and after the others move: whoever carried it is gone, something was pushed onto it, or you stand on it.
+function spearTurn() {
+  const s = RUN.spear;
+  if (!s) return;
+  if (s.held && !pets().some(a => a.fetch === 2)) {
+    s.held = 0;
+    log('Your spear drops to the floor.', 'bad');
+  }
+  if (s.held) return;
+  if (solid(I(s.x, s.y)) || tiles[I(s.x, s.y)] === 3 || blockAt(s.x, s.y)) {
+    const D = bfs(P.x, P.y, 60, true);
+    let best = null;
+    for (let y = s.y - 3; y <= s.y + 3; y++)
+      for (let x = s.x - 3; x <= s.x + 3; x++)
+        if (inb(x, y) && D[I(x, y)] >= 0 && (!best || man({ x, y }, s) < man(best, s))) best = { x, y };
+    Object.assign(s, best || { x: P.x, y: P.y });
+  }
+  if (s.x === P.x && s.y === P.y) spearBack();
+}
+// A new floor: it comes along.
+function spearHome() {
+  RUN.spear = null;
+  for (const a of RUN.allies || []) a.fetch = 0;
+}
+function drawSpear() {}
 
 // ==== js/player/belt.js ====
 function useSlot(i) {
@@ -33099,7 +33320,7 @@ function heroFx() {
       add('ab:t_down', Math.max(1, q.t - T), cap(BEAST[q.kind].n), 'Down. The number is the turns until it is back.', 'bad');
     for (const c of RUN.petCorpses || [])
       add('ab:t_down', '', cap(BEAST[c.kind].n), 'Fallen. Use Tame next to its remains to bring it back.', 'bad');
-    for (const q of RUN.snares || []) add('ab:snare', q.t - T, 'Snare', 'Turns until your snare falls apart.');
+    if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');
   } else if (RUN.allies && RUN.allies.length)
     add('ab:t_thrall', RUN.allies.length, 'Thralls', `${RUN.allies.length} undead follow you.`);
   if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready: a killing blow leaves you at 1 health, once.');
@@ -34512,6 +34733,20 @@ function abState0(slot) {
     };
   if (aim && aim.slot === slot)
     return { txt: 'Aiming: pick a target', short: 'Aiming', fill: 100, ready: true };
+  if (id === 'spear' && spearOut()) {
+    const a = fetcher(),
+      p = a || pets()[0];
+    return {
+      txt: a
+        ? `Your ${petN(a)} is ${a.fetch === 2 ? 'bringing it back' : 'on its way to it. Press again to call it back'}`
+        : p
+          ? `Thrown. Press to send your ${petN(p)} for it, or walk over it`
+          : 'Thrown. Walk over it to pick it up',
+      short: a ? 'fetching' : p ? 'fetch it' : 'thrown',
+      fill: 100,
+      ready: !a && !!p
+    };
+  }
   if (id === 'tox') {
     const ch = toxLeft(),
       mx = toxMax();
@@ -34622,7 +34857,7 @@ function renderUI() {
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
-    for (const q of RUN.snares || []) st.push(`<span class="tag">Snare ${q.t - RUN.turn}</span>`);
+    if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
     for (const q of RUN.petDown || [])
       st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
@@ -36094,7 +36329,7 @@ function statusOf(e, t) {
 function statusWords(m) {
   const w = [];
   if (m.stun)
-    w.push({ ice: 'Frozen', net: 'Netted', web: 'Webbed', trap: 'Caught in your snare' }[m.stk] || 'Stunned');
+    w.push({ ice: 'Frozen', net: 'Netted', web: 'Webbed', trap: 'Caught' }[m.stk] || 'Stunned');
   else if (m.sres > 0) w.push('Resisting stuns for now');
   if (m.burn) w.push('Burning');
   if (m.poison) w.push('Poisoned');
@@ -38343,21 +38578,7 @@ function drawAll(t, dt) {
     cx.lineTo(rx + TS * 0.03, ry - TS * 0.14);
     cx.fill();
   }
-  for (const q of RUN.snares || []) {
-    if (!seen[I(q.x, q.y)]) continue;
-    const px = ox + q.x * TS + TS / 2,
-      py = oy + q.y * TS + TS / 2;
-    cx.strokeStyle = 'rgba(214,204,210,.8)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px, py, TS * 0.26, 0, 6.3);
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 6.28;
-      cx.moveTo(px + Math.cos(a) * TS * 0.14, py + Math.sin(a) * TS * 0.14);
-      cx.lineTo(px + Math.cos(a) * TS * 0.34, py + Math.sin(a) * TS * 0.34);
-    }
-    cx.stroke();
-  }
+  drawSpear(t, ox, oy);
   if (
     RUN.bait &&
     seen[I(RUN.bait.x, RUN.bait.y)] &&
@@ -39163,7 +39384,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '9d08cf5c44';
+const BUILDID = '103ec0a3ae';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

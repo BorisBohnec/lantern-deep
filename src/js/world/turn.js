@@ -12,6 +12,7 @@ function endTurn() {
   // A slime comes apart before anyone answers.
   if (fxSplit > fxT()) beat(fxSplit - fxT());
   goTurn();
+  spearTurn();
   if (RUN.warn.length) {
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
@@ -388,14 +389,10 @@ function endTurn() {
     while (m.en >= 100 && !m.dead && RUN.active) {
       m.en -= 100;
       monAct(m);
-      if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
   }
-  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
-    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
-    log('Your snare falls apart.', 'info');
-  }
+  if (RUN.active) spearTurn();
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
   if (RUN.active) specialTurn();

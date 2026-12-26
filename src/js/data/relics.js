@@ -874,7 +874,7 @@ const FEATS = [
     u: 'ab:sac',
     p: { k: 'tame', n: 3, cls: 'tamer' }
   },
-  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:snare' },
+  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:spear' },
   {
     id: 'elites',
     n: 'Champion hunter',

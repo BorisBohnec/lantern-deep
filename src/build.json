@@ -37,6 +37,7 @@
     "js/world/turn.js",
     "js/world/interact.js",
     "js/player/abilities.js",
+    "js/player/spear.js",
     "js/player/belt.js",
     "js/player/walk.js",
     "js/ui/modals.js",

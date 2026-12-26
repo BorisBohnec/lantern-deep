@@ -192,6 +192,7 @@ function weakNear(a, m) {
   return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
 }
 function allyAct(a) {
+  if (a.fetch && fetchAct(a)) return;
   const thrall = !a.pet;
   let tgt = null,
     bd = 99,

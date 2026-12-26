@@ -128,7 +128,7 @@ function genFloor(f) {
   RUN.fakes = [];
   RUN.hell = hellC();
   RUN.gale = null;
-  RUN.snares = [];
+  spearHome();
   RUN.bait = null;
   RUN.lair = null;
   // A miniboss room is still the same floor, so what lasts "this floor" carries into it.

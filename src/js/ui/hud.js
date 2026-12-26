@@ -228,6 +228,20 @@ function abState0(slot) {
     };
   if (aim && aim.slot === slot)
     return { txt: 'Aiming: pick a target', short: 'Aiming', fill: 100, ready: true };
+  if (id === 'spear' && spearOut()) {
+    const a = fetcher(),
+      p = a || pets()[0];
+    return {
+      txt: a
+        ? `Your ${petN(a)} is ${a.fetch === 2 ? 'bringing it back' : 'on its way to it. Press again to call it back'}`
+        : p
+          ? `Thrown. Press to send your ${petN(p)} for it, or walk over it`
+          : 'Thrown. Walk over it to pick it up',
+      short: a ? 'fetching' : p ? 'fetch it' : 'thrown',
+      fill: 100,
+      ready: !a && !!p
+    };
+  }
   if (id === 'tox') {
     const ch = toxLeft(),
       mx = toxMax();
@@ -338,7 +352,7 @@ function renderUI() {
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
-    for (const q of RUN.snares || []) st.push(`<span class="tag">Snare ${q.t - RUN.turn}</span>`);
+    if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
     for (const q of RUN.petDown || [])
       st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);

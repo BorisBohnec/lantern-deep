@@ -61,7 +61,7 @@ function statusOf(e, t) {
 function statusWords(m) {
   const w = [];
   if (m.stun)
-    w.push({ ice: 'Frozen', net: 'Netted', web: 'Webbed', trap: 'Caught in your snare' }[m.stk] || 'Stunned');
+    w.push({ ice: 'Frozen', net: 'Netted', web: 'Webbed', trap: 'Caught' }[m.stk] || 'Stunned');
   else if (m.sres > 0) w.push('Resisting stuns for now');
   if (m.burn) w.push('Burning');
   if (m.poison) w.push('Poisoned');
