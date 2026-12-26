@@ -1140,6 +1140,21 @@ function drawAll(t, dt) {
         );
     }
   }
+  // Undead marked by Detonate: the tiles their burst will hit, red where it would hurt you.
+  for (const a of thralls())
+    if (a.fuse)
+      for (let y = a.y - 1; y <= a.y + 1; y++)
+        for (let x = a.x - 1; x <= a.x + 1; x++) {
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
+          const px = ox + x * TS,
+            py = oy + y * TS,
+            c = x === P.x && y === P.y && fuseHurts(x, y) ? '240,70,60' : '168,224,112';
+          cx.fillStyle = `rgba(${c},${reduced ? 0.38 : 0.34 + 0.16 * Math.sin(t / 90)})`;
+          cx.fillRect(px, py, TS, TS);
+          cx.strokeStyle = `rgba(${c},.9)`;
+          cx.lineWidth = 1;
+          cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
+        }
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
@@ -1472,7 +1487,7 @@ function drawAll(t, dt) {
     const ax = aim.cur % MW,
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
-    if (A.tg === 'area') {
+    if (A.tg === 'area' || aim.id === 'deton') {
       const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {

@@ -7,7 +7,9 @@ const NOTES = [
       'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.',
       '<b>Pinned down</b> (Beast tamer) is now <b>Skewer</b>: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.',
       '<b>Spear throw only recharges once you have the spear back</b>. With <b>Fetch!</b> you can throw again at once when your companion brings it.',
-      '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.'
+      '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.',
+      '<b>Detonate</b> (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and <b>bursts after your next move</b>, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.',
+      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.'
     ]
   },
   {

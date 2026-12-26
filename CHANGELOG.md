@@ -9,6 +9,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Pinned down** (Beast tamer) is now **Skewer**: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.
 - **Spear throw only recharges once you have the spear back**. With **Fetch!** you can throw again at once when your companion brings it.
 - **Bloodlust** (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.
+- **Detonate** (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and **bursts after your next move**, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.
+- **Grave harvest** (Necromancer) gives 1 bone charge for every **2 foes killed by the same detonation**. Before, a single kill was enough, so you never ran out of skeletons.
 
 ## Version 12.0: No Free Bites
 

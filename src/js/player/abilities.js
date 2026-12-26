@@ -53,6 +53,10 @@ function aimLabel() {
   if (m) return nm(m);
   const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
   if (pc) return `your ${BEAST[pc.kind].n}'s remains`;
+  if (aim.id === 'deton') {
+    const n = RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && cheb(q, { x, y }) <= 1).length;
+    return `${n ? (n > 1 ? `${n} foes` : '1 foe') : 'no foes'} next to it now`;
+  }
   if (A.tg === 'corpse') {
     if (x === P.x && y === P.y) return 'yourself: call your thralls back';
     const th = (RUN.allies || []).find(a => !a.dead && !a.pet && a.x === x && a.y === y);
@@ -88,8 +92,8 @@ function useAbility(slot) {
     say('You have no gold to throw.');
     return;
   }
-  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet)) {
-    say(`You have no undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
+  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet && !a.fuse)) {
+    say(`You have no ${thralls().length ? 'other ' : ''}undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
     return;
   }
   if (id === 'sac' && !P.ess && !pets().length) {
@@ -219,6 +223,7 @@ function finishCast(slot, id) {
   if (
     id === 'step' ||
     id === 'hook' ||
+    id === 'deton' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -622,7 +627,7 @@ function targets(id) {
     out = [];
   if (A.tg === 'ally') {
     for (const a of RUN.allies || [])
-      if (!a.dead && !a.pet && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
+      if (!a.dead && !a.pet && !a.fuse && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
     return out;
   }
   if (A.tg === 'pet') {
@@ -1565,48 +1570,13 @@ function cast(id, t) {
     return true;
   }
   if (id === 'deton') {
-    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && q.x === t.x && q.y === t.y);
+    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && !q.fuse && q.x === t.x && q.y === t.y);
     if (!a) return false;
-    const r = 1,
-      dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1));
-    a.dead = 1;
-    shake(8);
-    FX.flash = { t: fxT(), c: '#a8e070' };
-    const k0 = RUN.kills;
-    ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
-    ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
-    ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
-    spark(a.x, a.y, '#d8e4ff', 1);
-    hitStop(110);
-    fxFrom = { x: a.x, y: a.y };
-    for (let dy = -r; dy <= r; dy++)
-      for (let dx = -r; dx <= r; dx++) {
-        const x = a.x + dx,
-          y = a.y + dy;
-        if (!inb(x, y)) continue;
-        if (tiles[I(x, y)] === 5) {
-          openSecret(x, y);
-          log('The blast caves in a cracked wall.', 'gold');
-          continue;
-        }
-        if (solid(I(x, y))) continue;
-        addBurst(x, y, R() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
-        const m = monAt(x, y);
-        if (m && !m.dead) damageMon(m, dmg, false, 'blast');
-        for (const o of (RUN.allies || []).slice())
-          if (o !== a && !o.dead && o.x === x && o.y === y && !o.pet) hurtAlly(o, dmg);
-        const kg = itemAt(x, y);
-        if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
-        if (x === P.x && y === P.y && !P.perks.volatile)
-          hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
-      }
-    fxFrom = null;
-    RUN.allies = RUN.allies.filter(q => !q.dead);
-    log('Your thrall bursts apart in a spray of bone.', 'good', SEEN);
-    if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y, '+1 charge', '#a8e070');
-    }
+    a.fuse = 1;
+    zapFx(P.x, P.y, a.x, a.y, 'rgba(168,224,112,.5)', 160);
+    ringIn(a.x, a.y, '#a8e070', 1.8, { w: 0.14, dur: 320 });
+    motes(a.x, a.y, '#a8e070', 10);
+    log('The bones begin to crack: it bursts after your next move.', 'good', SEEN);
     return true;
   }
   if (id === 'bonearm') {
@@ -1812,7 +1782,7 @@ function cast(id, t) {
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
     if (live.length >= capN) {
-      const old = live.filter(a => !a.champ)[0] || live[0];
+      const old = live.find(a => !a.champ && !a.fuse) || live.find(a => !a.champ) || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
       log('Your oldest thrall falls apart to make room.', 'info', SEEN);

@@ -90,7 +90,7 @@ function showHover() {
     if (a)
       s = a.pet
         ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak && P.sub !== 'soul' ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
-        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.`;
+        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.${a.fuse ? ' It bursts after your next move.' : ''}`;
   }
   if (!s && x === P.x && y === P.y)
     s = `You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i] === 2 && canDescend() ? (RUN.bossAlive ? ' The stairs are sealed.' : ' Press Space to descend.') : ''}`;
