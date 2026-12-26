@@ -8,6 +8,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Spear throw**: the last tile still deals 3.0x damage, but foes on the way take only 0.5x (was 1.5x). Aim well, or you gave your spear away for little.
 - The spear **flies over lava and water**. If it would come down in lava, it skips on to the nearest bank.
 - It **sticks in crates and powder kegs**. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.
+- **Attacks on the floor hurt companions now**: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.
+- A companion **steps out of marked tiles**, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.
 
 ## Version 11.9: Clear View
 

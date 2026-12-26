@@ -82,12 +82,89 @@ function petsAssist(m) {
     allyTgt.set(a, m);
   }
 }
+// ---------- companions and marked tiles (12.0) ----------
+// Attacks on the floor hurt companions, all but your own bomb (a fireball of yours always did). They step out of
+// the marks, unless a foe other than the attacker is near: then they fight on. w.by is the attacker's wid.
+const PET_NEAR = 3;
+const warnBy = m => (m.wid = m.wid || (RUN.widN = (RUN.widN | 0) + 1));
+const petMark = w => !w.fb && w.src !== 'your own bomb';
+function petWary(a) {
+  if (!a.pet || !RUN.warn.some(petMark)) return false;
+  const by = new Set(RUN.warn.map(w => w.by).filter(Boolean));
+  return !RUN.mons.some(
+    m =>
+      !m.dead &&
+      m.awake &&
+      !m.subdued &&
+      m.st !== 'statue' &&
+      !by.has(m.wid) &&
+      man(m, a) <= (TUNE('petNear') ?? PET_NEAR)
+  );
+}
+// The tiles a wary companion does not step onto; null while it does not care. Read by allyPass.
+let petShun = null;
+const petMarks = () => new Set(RUN.warn.filter(petMark).map(w => I(w.x, w.y)));
+// One step out of the marks. It leaves at once, but with a foe to bite (busy) only when no turn is left to spare.
+// A mark lands after T - RUN.turn + 2 more steps, counting this one; true if it moved.
+function petDodge(a, busy) {
+  const at = i => RUN.warn.filter(w => petMark(w) && I(w.x, w.y) === i),
+    here = at(I(a.x, a.y));
+  if (!here.length) return false;
+  const T = Math.min(...here.map(w => w.t)),
+    left = T - RUN.turn + 2,
+    marks = petMarks(),
+    ft = allyTgt.get(a),
+    to = ft && !ft.dead ? ft : P,
+    from = new Set([I(a.x, a.y)]);
+  let ring0 = [{ x: a.x, y: a.y, s: null }];
+  for (let k = 1; k <= left; k++) {
+    const next = [];
+    let best = null;
+    for (const c of ring0)
+      for (const [dx, dy] of DIRS) {
+        const x = c.x + dx,
+          y = c.y + dy,
+          i = I(x, y);
+        if ((x === P.x && y === P.y) || !allyPass(a, x, y) || from.has(i)) continue;
+        from.add(i);
+        // Something else lands there just as it would arrive.
+        if (at(i).some(w => w.t === RUN.turn + k - 2)) continue;
+        const q = { x, y, s: c.s || [dx, dy] };
+        next.push(q);
+        if (!marks.has(i) && (!best || man(q, to) < man(best, to))) best = q;
+      }
+    if (best) {
+      if (busy && k < left) return false;
+      a.x += best.s[0];
+      a.y += best.s[1];
+      if (best.s[0]) a.face = best.s[0] < 0 ? -1 : 1;
+      return true;
+    }
+    ring0 = next;
+  }
+  return false;
+}
+// Before the marks land: whoever stands on one that goes off now jumps aside, and pays with its next action.
+function petsDodge() {
+  for (const a of pets()) {
+    if ((a.en || 0) + (a.sp || 100) < 100 || !petWary(a)) continue;
+    if (petDodge(a, true)) a.en = (a.en || 0) - 100;
+  }
+}
+// The marks have landed: a companion takes one hit, like you, and half its defense counts, like yours.
+function petsFloorHit(due) {
+  for (const a of pets()) {
+    const w = due.find(q => petMark(q) && q.x === a.x && q.y === a.y);
+    if (w && w.d > 0) hurtAlly(a, w.d - Math.floor(a.def / 2) - (a.kind === 'boar' ? 2 : 0));
+  }
+}
 const goBuf = new Int16Array(MW * MH);
 function allyPass(a, x, y) {
   if (!inb(x, y)) return false;
   const i = I(x, y);
   if (solid(i) || (tiles[i] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') || blockAt(x, y) || monAt(x, y))
     return false;
+  if (petShun && petShun.has(i)) return false;
   if (x === P.x && y === P.y) {
     const sh = sharerAtP();
     return !sh || sh === a;
@@ -285,7 +362,18 @@ function allyTurn() {
     while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
       a.en -= 100;
       n++;
+      if (petWary(a)) {
+        if (
+          petDodge(
+            a,
+            RUN.mons.some(m => !m.dead && !m.subdued && m.awake && man(m, a) === 1)
+          )
+        )
+          continue;
+        petShun = petMarks();
+      }
       allyAct(a);
+      petShun = null;
     }
   }
   RUN.allies = (RUN.allies || []).filter(a => !a.dead);
@@ -359,7 +447,10 @@ function allyDies(a) {
         // A Soulbond companion comes back as itself, with all it has learned.
         a: P.sub === 'soul' ? a : null
       });
-      log(`Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`, 'bad');
+      log(
+        `Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`,
+        'bad'
+      );
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }
