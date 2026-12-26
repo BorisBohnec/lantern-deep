@@ -170,7 +170,7 @@
   text-underline-offset: 5px;
 }
 /* Eight heroes on the wall (trial): long names take two lines instead of touching. */
-.st-stage[style*='--n:8'] .n {
+.st-stage[style*='--n: 8'] .n {
   font-size: 14px;
   max-width: 88px;
   text-align: center;
