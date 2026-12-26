@@ -232,6 +232,7 @@ function endTurn() {
     renderUI();
     return;
   }
+  spinCheck();
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
     P.spin--;
@@ -423,6 +424,7 @@ function endTurn() {
     }
   }
   monPhase = false;
+  spinCheck();
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
@@ -695,7 +697,7 @@ function waitOrDescend() {
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving, or walk into a foe.`);
+    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Move, walk into a foe, or press Rampage again to stop.`);
     return;
   }
   if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {

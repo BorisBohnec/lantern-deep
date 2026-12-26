@@ -198,6 +198,13 @@ function abState0(slot) {
       fill: 100,
       ready: true
     };
+  if (id === 'whirl' && P.spin > 0)
+    return {
+      txt: `Spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Press to stop`,
+      short: 'Stop',
+      fill: 100,
+      ready: true
+    };
   if (id === 'blust' && P.blust > 0)
     return {
       txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you, ${blustLeft()} turn${blustLeft() > 1 ? 's' : ''} left`,

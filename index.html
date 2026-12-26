@@ -6721,8 +6721,8 @@ const SUBS = {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
-      d: 'Whirlwind becomes a 3-turn spin that costs 1 health each turn.',
-      x: 'It recharges in 8 turns. You cannot wait or attack normally while spinning.'
+      d: 'Whirlwind becomes a 3-turn spin that costs 1 health and gives 1 rage each turn.',
+      x: 'It recharges in 8 turns. You cannot wait or attack normally while spinning, but you can stop at any time.'
     }
   ],
   necro: [
@@ -6817,8 +6817,8 @@ const SUBAB = {
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'Spin for 3 turns. Each turn costs 1 health and hits every foe around you for 1.0x damage.',
-      x: 'You can move, but not wait or attack normally. Walking into a foe uses up a turn of the spin.',
+      d: 'Spin for 3 turns. Each turn costs 1 health, gives 1 rage and hits every foe around you for 1.0x damage. Press again to stop.',
+      x: 'You can move, but not wait or attack normally. Walking into a foe uses up a turn of the spin. At 1 health you cannot start it, and a spin stops.',
       cd: 8
     }
   },
@@ -26991,6 +26991,7 @@ function endTurn() {
     renderUI();
     return;
   }
+  spinCheck();
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
     P.spin--;
@@ -27182,6 +27183,7 @@ function endTurn() {
     }
   }
   monPhase = false;
+  spinCheck();
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
@@ -27454,7 +27456,7 @@ function waitOrDescend() {
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving, or walk into a foe.`);
+    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Move, walk into a foe, or press Rampage again to stop.`);
     return;
   }
   if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {
@@ -28149,6 +28151,17 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
+  // Rampage: pressing it again stops the spin. That takes no turn, and the recharge runs on.
+  if (id === 'whirl' && P.spin > 0) {
+    spinStop('You stop spinning.');
+    saveRun();
+    renderUI();
+    return;
+  }
+  if (id === 'whirl' && P.sub === 'rampage' && P.hp <= 1) {
+    say('Rampage costs 1 health each turn, and you have only 1 left.');
+    return;
+  }
   if (id === 'spear' && spearOut()) {
     orderSpear();
     return;
@@ -28558,12 +28571,22 @@ function spinRage(n) {
   P.rageAct = RUN.turn;
   addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
 }
-// One turn of Rampage (12.5): it costs 1 health, never your last point and no rage for it, and keeps Bloodrage going.
+function spinStop(t) {
+  P.spin = 0;
+  log(t, 'info', SEEN);
+}
+// At 1 health the spin stops by itself: its cost never kills you.
+function spinCheck() {
+  if (RUN.active && P.spin > 0 && P.hp <= 1) spinStop('Too hurt to go on, you stop spinning.');
+}
+// One turn of Rampage (12.5): it costs 1 health, gives 1 rage, and keeps Bloodrage going.
 function spinHit(first) {
-  if (P.hp > 1) {
-    P.hp--;
-    addFloat(P.x, P.y, '-1', '#ff6b6b');
-  }
+  P.hp--;
+  addFloat(P.x, P.y, '-1', '#ff6b6b');
+  // A sure +1 rage, also on a turn when a foe's blow gives one too.
+  if ((P.rage | 0) < rageCap()) P.rage = (P.rage | 0) + 1;
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.4, 'rage ' + P.rage, '#ff6b4a');
   P.spinN = first ? 0 : (P.spinN | 0) + 1;
   // Unending: 1.0x, then 0.25x more each turn.
   const w = P.perks.unend ? 1 + 0.25 * P.spinN : 1;
@@ -32194,7 +32217,7 @@ const NOTES = [
     t: 'Still Waters',
     l: [
       'Water and lava <b>fade into the fog</b> where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.',
-      '<b>Rampage</b> (Berserker) costs <b>1 health each turn</b> it spins; it was free. You can no longer attack normally while spinning: walking into a foe uses up a turn of the spin. <b>Bloodrage</b> stays active for the whole spin.',
+      '<b>Rampage</b> (Berserker) costs <b>1 health each turn</b> it spins; it was free. You can no longer attack normally while spinning: walking into a foe uses up a turn of the spin. Each turn also gives <b>1 rage</b>. Use Rampage again to <b>stop at any time</b>. At 1 health you cannot start it, and a spin stops by itself. <b>Bloodrage</b> stays active for the whole spin.',
       '<b>Unending</b> no longer stuns. Its five turns hit harder and harder instead: <b>1.0x, 1.25x, 1.5x, 1.75x, then 2.0x</b> damage.'
     ]
   },
@@ -33950,7 +33973,7 @@ function heroFx() {
   if (P.brp > 0) add('ab:stance', '+' + bracePow(), 'Braced', `Your next attack deals +${bracePow()}.`, 'gold');
   if (hidP()) add('ab:t_hide', P.hide - T, 'Unseen', 'Foes cannot see you, and your hits are backstabs.', 'gold');
   if (P.sbl > 0) add('ab:missile_spellblade', P.sbl, 'Charged', 'Your next melee hits add your spell power.', 'gold');
-  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'Each turn costs 1 health and hits every foe around you. No normal attacks.', 'gold');
+  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'Each turn costs 1 health and hits every foe around you. No normal attacks. Press Rampage again to stop.', 'gold');
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
@@ -35353,6 +35376,13 @@ function abState0(slot) {
     return {
       txt: `Ready again for ${P.exHold - T + 1} more turn${P.exHold - T ? 's' : ''}, then it goes on cooldown`,
       short: `${P.exHold - T + 1} left`,
+      fill: 100,
+      ready: true
+    };
+  if (id === 'whirl' && P.spin > 0)
+    return {
+      txt: `Spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Press to stop`,
+      short: 'Stop',
       fill: 100,
       ready: true
     };
@@ -40248,7 +40278,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'f3a9128961';
+const BUILDID = '06bce25d9a';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
