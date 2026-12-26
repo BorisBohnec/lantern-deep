@@ -77,7 +77,7 @@ function petStats(kind, a) {
     m =
       (P.perks.alpha ? 1.3 : 1) *
       (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
-      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
+      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.7 : 1),
     // A Soulbond companion never comes back weaker (11.8).
     w = P.sub === 'soul' ? 1 : Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
@@ -164,18 +164,12 @@ function soulPet() {
   if (!RUN || P.sub !== 'soul') return null;
   const a = pets()[0];
   if (a) return a;
-  const q = (RUN.petDown || []).find(q => q.a);
+  const q = (RUN.petCorpses || []).find(q => q.a);
   return q ? q.a : null;
 }
 function rollPup() {
-  const o = [],
-    n = P.perks.kindred ? 2 : 1;
-  for (let g = 0; g < 30 && o.length < n; g++) {
-    const r = R(),
-      k = r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def';
-    if (o.indexOf(k) < 0) o.push(k);
-  }
-  return o;
+  const r = R();
+  return [r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def'];
 }
 function petRestat(a) {
   sbTraits(a);
@@ -364,30 +358,6 @@ const canTame = m =>
       !MON[m.t].boss &&
       m.st !== 'statue' &&
       (m.subdued || m.hp <= m.mhp * tameTh(m))));
-function petReturn() {
-  const due = (RUN.petDown || []).filter(q => RUN.turn >= q.t);
-  if (!due.length) return;
-  for (const q of due) {
-    let spot = null;
-    for (let r = 1; r <= 3 && !spot; r++)
-      for (let dy = -r; dy <= r && !spot; dy++)
-        for (let dx = -r; dx <= r && !spot; dx++) {
-          const x = P.x + dx,
-            y = P.y + dy;
-          if (inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y)) spot = { x, y };
-        }
-    if (!spot) continue;
-    const a = q.a
-      ? Object.assign(q.a, { dead: 0, x: spot.x, y: spot.y, _dx: spot.x, _dy: spot.y, en: 0 })
-      : makePet(q.kind, spot.x, spot.y);
-    if (q.a) petRestat(a);
-    a.hp = Math.ceil(a.mhp * (q.a ? 0.4 : 0.5));
-    RUN.allies.push(a);
-    RUN.petDown.splice(RUN.petDown.indexOf(q), 1);
-    addBurst(a.x, a.y, '#7ee06a', 10);
-    log(`Your ${petN(a)} limps back to your side.`, 'good');
-  }
-}
 // Champion strength against an ordinary thrall (2.5 before 9.5, 2 before 9.7). Its growth per level was halved in 9.5.
 const CHAMP = 1.75;
 function makeChamp(o, b) {
@@ -510,10 +480,6 @@ function thrallStats(c) {
   };
 }
 function placeAllies() {
-  // A fallen companion is back at once on a new floor, but not in the same floor's miniboss room.
-  if (!RUN.inLair && RUN.petDown && RUN.petDown.length) {
-    for (const q of RUN.petDown) q.t = Math.min(q.t, RUN.turn);
-  }
   if (!RUN.allies || !RUN.allies.length) return;
   const keep = [];
   for (const a of RUN.allies) {

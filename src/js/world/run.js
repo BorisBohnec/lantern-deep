@@ -105,7 +105,6 @@ function newRun(cls, mode, seed) {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
     wave: 0,
-    petDown: [],
     petCorpses: [],
     allies: [],
     corpses: [],
@@ -243,13 +242,16 @@ function loadRun(r) {
   delete RUN.snares;
   RUN.v = 3;
   RUN.special = RUN.special || [];
-  RUN.petDown = RUN.petDown || [];
   RUN.petCorpses = RUN.petCorpses || [];
+  // Until 11.8 a Soulbond companion got back up by itself; one that was down now lies where it fell.
+  for (const q of RUN.petDown || [])
+    if (q.a) RUN.petCorpses.push({ x: q.a.x, y: q.a.y, kind: q.kind, weak: 0, gear: q.a.gear || null, a: q.a });
+  delete RUN.petDown;
   if (RUN.P && RUN.P.cls === 'tamer') {
     if (RUN.P.tameCh == null) RUN.P.tameCh = 3;
     if (RUN.P.sub === 'soul') RUN.P.tameCh = Math.min(1, RUN.P.tameCh);
     // Kindred's Bloodsucker is gone (11.8): a companion that had it picks another power.
-    for (const a of (RUN.allies || []).concat(RUN.petDown.map(q => q.a))) {
+    for (const a of (RUN.allies || []).concat(RUN.petCorpses.map(q => q.a))) {
       if (!a || !a.pet) continue;
       a.tr = (a.tr || []).filter(t => t !== 'leech');
       if (a.kin === 'leech') {

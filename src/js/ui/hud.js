@@ -92,7 +92,7 @@ function showHover() {
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
     if (pc)
-      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
+      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back at half health${P.sub === 'soul' ? '' : ', 20% weaker'}. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
   }
   if (!s && show[i]) {
     const a = allyAt(x, y);
@@ -354,8 +354,6 @@ function renderUI() {
   if (P.cls === 'tamer') {
     if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
-    for (const q of RUN.petDown || [])
-      st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
     for (const c of RUN.petCorpses || [])
       st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
   } else if (RUN.allies && RUN.allies.length) {

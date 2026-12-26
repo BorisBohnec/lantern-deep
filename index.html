@@ -6762,8 +6762,8 @@ const SUBS = {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
-      d: 'One bond: a single companion that gets back up when it falls.',
-      x: '20% weaker, and only 1 tame per floor. Down for 15 turns, then back at 40% health. Learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
+      d: 'One bond: a single companion that learns traits and grows with your level-ups.',
+      x: '30% weaker, and only 1 tame per floor. If it falls, Tame on its remains brings it back at half health, never weaker. It learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Tame it to release it forever.'
     }
   ]
 };
@@ -6848,8 +6848,8 @@ const SUBAB = {
   },
   soul: {
     tame: {
-      d: 'One companion at 0.8x strength that gets back up 15 turns after it falls. 1 tame per floor.',
-      x: 'It returns at 40% health. Tame it twice to release it forever.'
+      d: 'One companion at 0.7x strength that learns traits. 1 tame per floor, for a new beast or to bring yours back.',
+      x: 'Your fallen companion returns at half health, never weaker. Tame it twice to release it forever.'
     }
   }
 };
@@ -7337,8 +7337,8 @@ const PERKS = [
     cls: 'tamer',
     sub: 'soul',
     n: 'Kindred',
-    d: 'Pick one of five powers for your companion; perks give two bonuses.',
-    x: 'Your relics offer some of the powers. It learns traits twice as often.',
+    d: 'Pick one of five powers for your companion, and it learns traits twice as often.',
+    x: 'Your relics offer some of the powers.',
     max: 1,
     ap: () => {
       kinApply();
@@ -21004,7 +21004,6 @@ function genFloor(f) {
   P._dy = P.y;
   fxClear();
   placeAllies();
-  if (RUN.petDown && RUN.petDown.length) petReturn();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
@@ -21140,7 +21139,7 @@ function petStats(kind, a) {
     m =
       (P.perks.alpha ? 1.3 : 1) *
       (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
-      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
+      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.7 : 1),
     // A Soulbond companion never comes back weaker (11.8).
     w = P.sub === 'soul' ? 1 : Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
@@ -21227,18 +21226,12 @@ function soulPet() {
   if (!RUN || P.sub !== 'soul') return null;
   const a = pets()[0];
   if (a) return a;
-  const q = (RUN.petDown || []).find(q => q.a);
+  const q = (RUN.petCorpses || []).find(q => q.a);
   return q ? q.a : null;
 }
 function rollPup() {
-  const o = [],
-    n = P.perks.kindred ? 2 : 1;
-  for (let g = 0; g < 30 && o.length < n; g++) {
-    const r = R(),
-      k = r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def';
-    if (o.indexOf(k) < 0) o.push(k);
-  }
-  return o;
+  const r = R();
+  return [r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def'];
 }
 function petRestat(a) {
   sbTraits(a);
@@ -21427,30 +21420,6 @@ const canTame = m =>
       !MON[m.t].boss &&
       m.st !== 'statue' &&
       (m.subdued || m.hp <= m.mhp * tameTh(m))));
-function petReturn() {
-  const due = (RUN.petDown || []).filter(q => RUN.turn >= q.t);
-  if (!due.length) return;
-  for (const q of due) {
-    let spot = null;
-    for (let r = 1; r <= 3 && !spot; r++)
-      for (let dy = -r; dy <= r && !spot; dy++)
-        for (let dx = -r; dx <= r && !spot; dx++) {
-          const x = P.x + dx,
-            y = P.y + dy;
-          if (inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y)) spot = { x, y };
-        }
-    if (!spot) continue;
-    const a = q.a
-      ? Object.assign(q.a, { dead: 0, x: spot.x, y: spot.y, _dx: spot.x, _dy: spot.y, en: 0 })
-      : makePet(q.kind, spot.x, spot.y);
-    if (q.a) petRestat(a);
-    a.hp = Math.ceil(a.mhp * (q.a ? 0.4 : 0.5));
-    RUN.allies.push(a);
-    RUN.petDown.splice(RUN.petDown.indexOf(q), 1);
-    addBurst(a.x, a.y, '#7ee06a', 10);
-    log(`Your ${petN(a)} limps back to your side.`, 'good');
-  }
-}
 // Champion strength against an ordinary thrall (2.5 before 9.5, 2 before 9.7). Its growth per level was halved in 9.5.
 const CHAMP = 1.75;
 function makeChamp(o, b) {
@@ -21573,10 +21542,6 @@ function thrallStats(c) {
   };
 }
 function placeAllies() {
-  // A fallen companion is back at once on a new floor, but not in the same floor's miniboss room.
-  if (!RUN.inLair && RUN.petDown && RUN.petDown.length) {
-    for (const q of RUN.petDown) q.t = Math.min(q.t, RUN.turn);
-  }
   if (!RUN.allies || !RUN.allies.length) return;
   const keep = [];
   for (const a of RUN.allies) {
@@ -21710,7 +21675,6 @@ function newRun(cls, mode, seed) {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
     wave: 0,
-    petDown: [],
     petCorpses: [],
     allies: [],
     corpses: [],
@@ -21848,13 +21812,16 @@ function loadRun(r) {
   delete RUN.snares;
   RUN.v = 3;
   RUN.special = RUN.special || [];
-  RUN.petDown = RUN.petDown || [];
   RUN.petCorpses = RUN.petCorpses || [];
+  // Until 11.8 a Soulbond companion got back up by itself; one that was down now lies where it fell.
+  for (const q of RUN.petDown || [])
+    if (q.a) RUN.petCorpses.push({ x: q.a.x, y: q.a.y, kind: q.kind, weak: 0, gear: q.a.gear || null, a: q.a });
+  delete RUN.petDown;
   if (RUN.P && RUN.P.cls === 'tamer') {
     if (RUN.P.tameCh == null) RUN.P.tameCh = 3;
     if (RUN.P.sub === 'soul') RUN.P.tameCh = Math.min(1, RUN.P.tameCh);
     // Kindred's Bloodsucker is gone (11.8): a companion that had it picks another power.
-    for (const a of (RUN.allies || []).concat(RUN.petDown.map(q => q.a))) {
+    for (const a of (RUN.allies || []).concat(RUN.petCorpses.map(q => q.a))) {
       if (!a || !a.pet) continue;
       a.tr = (a.tr || []).filter(t => t !== 'leech');
       if (a.kin === 'leech') {
@@ -23434,7 +23401,6 @@ function allyAct(a) {
   if (lead) allyGo(a, home, false);
 }
 function allyTurn() {
-  if (RUN.petDown && RUN.petDown.length) petReturn();
   if (P.sub === 'pack') {
     const n = pets().length;
     if (n !== RUN.packN) {
@@ -23512,15 +23478,6 @@ function allyDies(a) {
         addBurst(a.x, a.y, B.spores ? '#7ee06a' : '#ff8a3d', 18);
       }
     }
-    if (a.pet && P.sub === 'soul') {
-      const dn = TUNE('soulT') || 15;
-      RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== a.kind);
-      RUN.petDown.push({ kind: a.kind, t: RUN.turn + dn, a });
-      addBurst(a.x, a.y, '#ff8f8f', 12);
-      log(`Your ${petN(a)} goes down! Your bond holds: it gets back up in ${dn} turns.`, 'bad');
-      toast(`Your ${petN(a)} is down for ${dn} turns.`);
-      return;
-    }
     if (a.pet) {
       addBurst(a.x, a.y, '#ff8f8f', 12);
       (RUN.petCorpses = RUN.petCorpses || []).push({
@@ -23528,9 +23485,11 @@ function allyDies(a) {
         y: a.y,
         kind: a.kind,
         weak: a.weak || 0,
-        gear: a.gear || null
+        gear: a.gear || null,
+        // A Soulbond companion comes back as itself, with all it has learned.
+        a: P.sub === 'soul' ? a : null
       });
-      log(`Your ${petN(a)} falls! Tame its remains to bring it back, weaker.`, 'bad');
+      log(`Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`, 'bad');
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }
@@ -28025,7 +27984,6 @@ function sacrifice(a) {
   applySub(P.sub || null);
   a.dead = 1;
   RUN.allies = RUN.allies.filter(q => !q.dead);
-  RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== k);
   RUN.banned = RUN.banned || {};
   RUN.banned[k === 'cerbpup' ? 'cerberus' : k] = 1;
   addBurst(a.x, a.y, '#e5414f', 22);
@@ -29662,7 +29620,6 @@ function cast(id, t) {
         RUN.banned[k] = 1;
         own.dead = 1;
         RUN.allies = RUN.allies.filter(q => !q.dead);
-        RUN.petDown = [];
         addBurst(own.x, own.y, '#c9bcc4', 18);
         log(`You release your ${petN(own)}. No ${petN(own)} will follow you again this run.`, 'bad');
         saveRun();
@@ -29685,15 +29642,18 @@ function cast(id, t) {
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
-      const a = makePet(pc.kind, pc.x, pc.y, {
-        weak: (pc.weak || 0) + 1,
-        gear: pc.gear
-      });
+      const bond = P.sub === 'soul' && pc.a,
+        a = bond
+          ? Object.assign(pc.a, { dead: 0, x: pc.x, y: pc.y, _dx: pc.x, _dy: pc.y, en: 0 })
+          : makePet(pc.kind, pc.x, pc.y, { weak: (pc.weak || 0) + 1, gear: pc.gear });
+      if (bond) petRestat(a);
       a.hp = Math.ceil(a.mhp * 0.5);
       RUN.allies.push(a);
       addBurst(a.x, a.y, '#7ee06a', 14);
       log(
-        `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
+        P.sub === 'soul'
+          ? `Your ${petN(a)} gets back up at half health, as strong as before.`
+          : `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
         'good'
       );
       return true;
@@ -29737,7 +29697,6 @@ function cast(id, t) {
       log(`Your ${petN(old)} slips away into the dark.`, 'info');
     }
     RUN.allies = RUN.allies.filter(a => !a.dead);
-    RUN.petDown = [];
     m.dead = 1;
     RUN.mons = RUN.mons.filter(q => q !== m);
     const a = makePet(m.t, m.x, m.y, null);
@@ -31761,7 +31720,8 @@ const NOTES = [
     l: [
       '<b>Soulbond</b>: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.',
       '<b>Bloodsucker</b> is gone: no companion can learn or be given the trait that heals it with every bite. Bats and gorgers keep their own healing.',
-      'A Soulbond companion that falls is always back after 15 turns, as strong as before. It no longer takes 5 turns longer each time. Without Soulbond, revived companions still come back weaker.',
+      'A Soulbond companion no longer gets back up by itself. Use <b>Tame</b> on its remains, which costs the one tame of that floor: it returns at half health with everything it has learned, never weaker. Leave the floor without it and it is gone.',
+      'A Soulbond companion is 30% weaker instead of 20%, and <b>Kindred</b> no longer doubles its level-up bonuses.',
       '<b>Beast tamer: Spear throw replaces Snare</b>. Throw your spear 5 tiles in one of the four directions. It goes through every foe on the way for 1.5x damage, and deals <b>3.0x on the last tile</b>. A wall, an object or lava stops it early.',
       'The spear stays where it lands. <b>Until you have it back, your hits deal a third less damage.</b> Walk over it to pick it up, or press the ability again: your companion stops fighting and brings it to you.',
       'Its perks: <b>Pinned down</b> stuns a foe on the last tile for 2 turns, and with <b>Fetch!</b> your companion fetches twice as fast and the throw is ready again at once. They replace Barbed snares and Trapper.'
@@ -33437,8 +33397,6 @@ function heroFx() {
   if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
-    for (const q of RUN.petDown || [])
-      add('ab:t_down', Math.max(1, q.t - T), cap(BEAST[q.kind].n), 'Down. The number is the turns until it is back.', 'bad');
     for (const c of RUN.petCorpses || [])
       add('ab:t_down', '', cap(BEAST[c.kind].n), 'Fallen. Use Tame next to its remains to bring it back.', 'bad');
     if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');
@@ -34718,7 +34676,7 @@ function showHover() {
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
     if (pc)
-      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
+      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back at half health${P.sub === 'soul' ? '' : ', 20% weaker'}. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
   }
   if (!s && show[i]) {
     const a = allyAt(x, y);
@@ -34980,8 +34938,6 @@ function renderUI() {
   if (P.cls === 'tamer') {
     if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
-    for (const q of RUN.petDown || [])
-      st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
     for (const c of RUN.petCorpses || [])
       st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
   } else if (RUN.allies && RUN.allies.length) {
@@ -39525,7 +39481,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '82de4d5a9f';
+const BUILDID = '11c7c688b6';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

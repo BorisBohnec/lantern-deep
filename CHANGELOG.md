@@ -6,7 +6,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Soulbond**: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.
 - **Bloodsucker** is gone: no companion can learn or be given the trait that heals it with every bite. Bats and gorgers keep their own healing.
-- A Soulbond companion that falls is always back after 15 turns, as strong as before. It no longer takes 5 turns longer each time. Without Soulbond, revived companions still come back weaker.
+- A Soulbond companion no longer gets back up by itself. Use **Tame** on its remains, which costs the one tame of that floor: it returns at half health with everything it has learned, never weaker. Leave the floor without it and it is gone.
+- A Soulbond companion is 30% weaker instead of 20%, and **Kindred** no longer doubles its level-up bonuses.
 - **Beast tamer: Spear throw replaces Snare**. Throw your spear 5 tiles in one of the four directions. It goes through every foe on the way for 1.5x damage, and deals **3.0x on the last tile**. A wall, an object or lava stops it early.
 - The spear stays where it lands. **Until you have it back, your hits deal a third less damage.** Walk over it to pick it up, or press the ability again: your companion stops fighting and brings it to you.
 - Its perks: **Pinned down** stuns a foe on the last tile for 2 turns, and with **Fetch!** your companion fetches twice as fast and the throw is ready again at once. They replace Barbed snares and Trapper.
