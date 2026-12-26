@@ -354,6 +354,8 @@ const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('
 const cdTxt = c => (c === 1 ? ' Can be used every other turn.' : ` Recharges in ${c} turns.`);
 const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells never are.";
 const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
+// Only the details, for tooltips next to the short text.
+const moreD = o => (o && o.x ? liveD(o, o.x) : '');
 const attr = s =>
   String(s == null ? '' : s)
     .replace(/&/g, '&amp;')

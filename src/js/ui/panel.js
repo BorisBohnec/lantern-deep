@@ -210,7 +210,7 @@ function renderPanel() {
       small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}${lawHush() ? ' hush' : ''}`;
     b.dataset.n = name;
-    b.dataset.t = `${fullD(A)}${cdTxt(abilCd(id))}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
+    b.dataset.t = `${moreD(A)}${cdTxt(abilCd(id))}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
     b.setAttribute('aria-label', `${name}, ${s.txt}`);
     setH(
       b,
