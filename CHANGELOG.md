@@ -5,6 +5,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 12.0: No Free Bites
 
 - **Pack gear** no longer offers bites that heal your companion. One that has them picks another piece instead.
+- **Attacks on the floor hurt companions now**: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.
+- A companion **steps out of marked tiles**, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.
 
 ## Version 11.9: Clear View
 

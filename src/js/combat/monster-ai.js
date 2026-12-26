@@ -286,7 +286,8 @@ function fireFan(m) {
         poison: 0,
         burst: dmg,
         fire: 1,
-        soft: 1
+        soft: 1,
+        by: warnBy(m)
       });
     }
   }
@@ -308,7 +309,7 @@ function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
     for (let x = cx0 - r; x <= cx0 + r; x++) {
       if (!inb(x, y) || solid(I(x, y))) continue;
       if (skip && x === skip.x && y === skip.y) continue;
-      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0 });
+      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0, by: skip ? warnBy(skip) : 0 });
       n++;
     }
   return n;
@@ -660,7 +661,8 @@ function bossAct(m, d, seenM) {
             d: Math.round(m.atk * 1.4),
             src: 'the Minotaur',
             poison: 0,
-            burst: 0
+            burst: 0,
+            by: warnBy(m)
           });
         faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);

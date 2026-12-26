@@ -14,6 +14,7 @@ function endTurn() {
   goTurn();
   spearTurn();
   if (RUN.warn.length) {
+    petsDodge();
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
       RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
@@ -50,6 +51,7 @@ function endTurn() {
         log('You slip clear of the blast.', 'info', SEEN);
         tutEv('warnok');
       }
+      petsFloorHit(due);
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
       // The bomb or keg is seen until then.

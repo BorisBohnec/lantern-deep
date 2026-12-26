@@ -268,7 +268,7 @@ function satanAct(m, d) {
       !(x === m.x && y === m.y) &&
       !RUN.warn.some(w => w.x === x && w.y === y)
     )
-      RUN.warn.push({ x, y, t, d: dd, src, poison: 0, fire: fire ? 1 : 0 });
+      RUN.warn.push({ x, y, t, d: dd, src, poison: 0, fire: fire ? 1 : 0, by: warnBy(m) });
   };
   const free = (x, y) =>
     inb(x, y) && !solid(I(x, y)) && tiles[I(x, y)] !== 3 && !monAt(x, y) && !blockAt(x, y);

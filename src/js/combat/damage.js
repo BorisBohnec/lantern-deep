@@ -1101,6 +1101,7 @@ function lobAt(m) {
         src,
         poison: pois,
         burst: dmg,
+        by: warnBy(m),
         snd: B.lob === 'pair' ? 'explosion' : B.lob === 'line' ? 'slam' : 'sporeBurst'
       });
   const mid = pts[Math.floor(pts.length / 2)];

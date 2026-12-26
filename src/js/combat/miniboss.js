@@ -133,7 +133,7 @@ function mwarn(m, pts, delay, k, o) {
     if (!inb(q.x, q.y) || solid(I(q.x, q.y)) || (q.x === m.x && q.y === m.y) || !inAr(m, q.x, q.y)) continue;
     if (RUN.warn.some(w => w.x === q.x && w.y === q.y && w.t === t)) continue;
     RUN.warn.push(
-      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1 }, o || {})
+      Object.assign({ x: q.x, y: q.y, t, d: dmg, src: nm(m), poison: 0, burst: 0, mini: 1, by: warnBy(m) }, o || {})
     );
   }
 }

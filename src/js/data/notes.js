@@ -3,7 +3,9 @@ const NOTES = [
     v: '12.0',
     t: 'No Free Bites',
     l: [
-      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.'
+      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.',
+      "<b>Attacks on the floor hurt companions now</b>: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.",
+      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.'
     ]
   },
   {
