@@ -7,6 +7,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
 - **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
 - The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+- The **locked case** costs 350 gold on floor 5 and 25 more on each floor below, up to 450. Before, it cost 200 to 248.
 - **Arcane barrage** (Mage) is for groups now. Two or more foes take the same damage as before, but a **lone foe takes only half**. It no longer pushes foes back, and it **hits sleeping foes** anywhere in its reach, not just within 3 tiles.
 - **Convergence** (Mage) no longer shoots a lone foe twice. Instead, a barrage that hits **3 or more foes gives 1 mana back**.
 - **Frost step** (Mage) freezes for 1 turn instead of 2. With **Deep freeze** it is 2 turns instead of 3, and it still freezes foes next to where you land.
