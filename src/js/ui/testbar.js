@@ -207,6 +207,19 @@ if (window.LDTEST) {
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
   });
+  // The King's second fight: his tomb at heat 10, where a real run falls to when he dies the first time.
+  btn('Tomb', () => {
+    where = () => {
+      const h = META.heat;
+      META.heatMax = META.heat = 10;
+      bossN = BOSS_FLOORS.length - 1;
+      boss();
+      META.heat = h;
+      RUN.falls = 2;
+      endTurn();
+    };
+    where();
+  });
   // The same rooms and bosses at heat 0, 1, 5, 6, 9 and 10, and the gold look.
   const HEATS = [0, 1, 5, 6, 9, 10];
   btn(
