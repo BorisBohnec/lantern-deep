@@ -131,6 +131,8 @@ function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
   return d <= sightR() && los(P.x, P.y, m.x, m.y);
 }
+// Battle cry: until it fades, a foe it drew comes at you (12.1). It holds its fire while it can still get closer.
+const drawnIn = m => (m.drawn | 0) > RUN.turn;
 function alertMon(m) {
   m.awake = 1;
   if (m.ai !== 'hunt') {
@@ -726,7 +728,8 @@ function monAct1(m) {
     return searchAct(m, B, d);
   }
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
-  const sees = seesP(m, d);
+  const drawn = drawnIn(m),
+    sees = drawn || seesP(m, d);
   if (sees) {
     if (m.ai === 'search' && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
@@ -744,6 +747,15 @@ function monAct1(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  if (drawn) {
+    if (d === 1) return hitP(m);
+    const x = m.x,
+      y = m.y;
+    if (B.phase) phaseStep(m);
+    else stepToward(m);
+    if (m.dead || m.x !== x || m.y !== y) return;
+    // The way is blocked: it fights from where it stands, but does not back off.
+  }
   // A companion nearer than you draws it (12.0).
   const prey = !(m.flee > 0) && petPrey(m, d);
   if (prey && huntPet(m, prey)) return;
@@ -758,7 +770,7 @@ function monAct1(m) {
       m.backs = 0;
       return;
     }
-    if (d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
+    if (!drawn && d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
       m.backs = (m.backs | 0) + 1;
       return;
     }
@@ -770,7 +782,7 @@ function monAct1(m) {
     if (R() < 0.3) return stepToward(m);
     return;
   }
-  if (m.flee > 0) {
+  if (m.flee > 0 && !drawn) {
     m.flee--;
     if (stepAway(m)) return;
   }
@@ -791,7 +803,7 @@ function monAct1(m) {
       }
     }
   }
-  if (B.erratic && R() < 0.45) return randomStep(m);
+  if (B.erratic && !drawn && R() < 0.45) return randomStep(m);
   if (B.ranged) {
     if (d === 1) {
       if (R() < 0.5 && stepAway(m)) return;
