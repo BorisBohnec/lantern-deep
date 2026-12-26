@@ -8,6 +8,8 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
 - The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
 - Every perk, small upgrade and relic on offer shows a **small count in its corner**, such as 1/3: how many you have, out of how many you can get.
+- **Clearer ability texts**: every ability, path and essence, and many perks, now say who they hit, what they leave out and what they do to bosses. For example, **Toxic vial** and **Venom blades** now say that the Rogue always crits on a poisoned foe.
+- Pointing at an ability shows **how many turns it recharges**, also on the start screen, where you now see the details too. The critical chance says what can be critical: melee hits, not abilities.
 
 ## Version 12.1: Pot Luck
 
