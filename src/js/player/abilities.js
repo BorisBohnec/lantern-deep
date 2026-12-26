@@ -493,7 +493,17 @@ function spinRage(n) {
   P.rageAct = RUN.turn;
   addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
 }
+// One turn of Rampage (12.5): it costs 1 health, never your last point and no rage for it, and keeps Bloodrage going.
 function spinHit(first) {
+  if (P.hp > 1) {
+    P.hp--;
+    addFloat(P.x, P.y, '-1', '#ff6b6b');
+  }
+  P.spinN = first ? 0 : (P.spinN | 0) + 1;
+  // Unending: 1.0x, then 0.25x more each turn.
+  const w = P.perks.unend ? 1 + 0.25 * P.spinN : 1;
+  // The turn has already counted up here, except on the first hit: so Bloodrage lasts as long as after any ability.
+  P.abT = first ? RUN.turn : RUN.turn - 1;
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
   spinFx(P.x, P.y, '#e9dcc0');
   snd('whirl', null, null, { now: 1 });
@@ -516,9 +526,7 @@ function spinHit(first) {
   }
   if (adj.length) shake(5);
   for (const m of adj) {
-    damageMon(m, Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * grim()) - m.def), false, 'ability');
-    // Unending: only the first of the five turns stuns.
-    if (!m.dead && P.perks.unend && first) stunMon(m, 1);
+    damageMon(m, Math.max(1, Math.round(roll(atkP() * w) * dmgMul(m) * grim()) - m.def), false, 'ability');
   }
   spinRage(adj.length);
   // One Whirlwind spin counts its kills over all its turns.
