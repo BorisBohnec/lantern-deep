@@ -7,6 +7,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
 - **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
 - The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+- **Arcane barrage** (Mage) is for groups now. Two or more foes take the same damage as before, but a **lone foe takes only half**. It no longer pushes foes back, and it **hits sleeping foes** anywhere in its reach, not just within 3 tiles.
+- **Convergence** (Mage) no longer shoots a lone foe twice. Instead, a barrage that hits **3 or more foes gives 1 mana back**.
+- **Frost step** (Mage) freezes for 1 turn instead of 2. With **Deep freeze** it is 2 turns instead of 3, and it still freezes foes next to where you land.
 - Every perk, small upgrade and relic on offer shows a **small count in its corner**, such as 1/3: how many you have, out of how many you can get.
 - **Clearer ability texts**: every ability, path and essence, and many perks, now say who they hit, what they leave out and what they do to bosses. For example, **Toxic vial** and **Venom blades** now say that the Rogue always crits on a poisoned foe.
 - Pointing at an ability shows **how many turns it recharges**, also on the start screen, where you now see the details too. The critical chance says what can be critical: melee hits, not abilities.

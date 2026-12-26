@@ -6578,8 +6578,8 @@ const ABIL = {
   },
   mshield: {
     n: 'Frost step',
-    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. Guardians and the Hollow King cannot be frozen.',
+    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 1 turn. No mana.',
+    x: 'Freezing a foe for the first time gives you 1 mana. Guardians and the Hollow King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
@@ -6708,8 +6708,8 @@ const SUBS = {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
-      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.'
+      d: 'Magic missile becomes Arcane barrage: a bolt at every foe in sight.',
+      x: '2 mana. A lone foe takes half damage. Your mana pool grows by 2.'
     }
   ],
   berserker: [
@@ -6804,8 +6804,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'No aiming: a bolt at every awake foe in sight within 7 for 0.8x spell power + 2 each. Foes within 2 are knocked back. 2 mana.',
-      x: 'Ignores armour. Sleeping foes are only hit within 3.',
+      d: 'No aiming: a bolt at every foe in sight within 7, asleep or awake, for 0.8x spell power + 2 each. A lone foe takes only half. 2 mana.',
+      x: 'Never misses, ignores armour.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -7518,8 +7518,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Deep freeze',
-    d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
-    x: 'A foe you have frozen before still freezes for 1 turn only.',
+    d: 'Frost step freezes for 2 turns, and also freezes foes next to where you land.',
+    x: 'A foe you have frozen before freezes for 1 turn only.',
     max: 1
   },
   {
@@ -7679,7 +7679,7 @@ const PERKS = [
     sub: 'archmage',
     ab: 'missile',
     n: 'Convergence',
-    d: 'Arcane barrage hits twice when only one foe is in its reach.',
+    d: 'Arcane barrage gives 1 mana back when it hits 3 or more foes.',
     max: 1
   },
   {
@@ -29218,13 +29218,14 @@ function cast(id, t) {
         !m.dead &&
         vis[I(m.x, m.y)] === 1 &&
         man(m, P) <= 7 &&
-        !(m.st === 'statue' && !m.awake) &&
-        (m.awake || man(m, P) <= 3)
+        !(m.st === 'statue' && !m.awake)
     );
     if (!tg.length) {
-      say('No awake foe in sight within 7 tiles for Arcane barrage.');
+      say('No foe in sight within 7 tiles for Arcane barrage.');
       return false;
     }
+    // It is made for groups: a lone foe takes half (12.2).
+    const lone = tg.length === 1 ? 0.5 : 1;
     const t0 = fxT();
     let end = t0;
     tg.forEach((m, i) => {
@@ -29235,24 +29236,12 @@ function cast(id, t) {
       castSnd = 1;
       fxCur = t0 + i * 55 + fly;
       end = Math.max(end, fxCur);
-      if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
-        const bx = m.x + Math.sign(m.x - P.x),
-          by = m.y + Math.sign(m.y - P.y);
-        if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
-          m._hold = fxCur;
-          m.x = bx;
-          m.y = by;
-        }
-      }
-      const bolt = () => damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
-      bolt();
-      // Convergence: a lone foe takes a second bolt.
-      if (P.perks.converge && tg.length === 1 && !m.dead) {
-        FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + 90, dur: fly, c: '#9fc4ff', big: 1 });
-        fxCur += 90;
-        end = fxCur;
-        bolt();
-      }
+      damageMon(
+        m,
+        Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
+        false,
+        'spell'
+      );
       if (P.perks.wildfire && !m.dead) {
         m.burn = Math.max(m.burn || 0, 2);
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
@@ -29262,6 +29251,11 @@ function cast(id, t) {
     fxCur = end;
     shake(4);
     log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
+    // Convergence: catching a group gives mana back (finishCast takes the cost after this).
+    if (P.perks.converge && tg.length >= 3 && !(freeCast && P.charges >= maxCh())) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 mana', '#9fc4ff');
+    }
     return true;
   }
   if (id === 'missile') {
@@ -29327,12 +29321,12 @@ function cast(id, t) {
     );
     return true;
   }
-  // Frost step (9.2, id 'mshield'). 9.4: the full freeze works once on each foe (m.frz), then 1 turn,
-  // so one foe cannot be kited forever.
+  // Frost step (9.2, id 'mshield'). 12.2: 1 turn, or 2 with Deep freeze, whose second turn works
+  // only once on each foe (m.frz), so one foe cannot be kited forever.
   if (id === 'mshield') {
     if (!t || occupied(t.x, t.y)) return false;
     const from = { x: P.x, y: P.y },
-      n = P.perks.award ? 3 : 2;
+      n = P.perks.award ? 2 : 1;
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
     const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
@@ -32186,6 +32180,9 @@ const NOTES = [
       '<b>Thorn crown</b> gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.',
       '<b>Brace</b> always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.',
       'The log now says <b>how much a hit really cost you</b>, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.',
+      '<b>Arcane barrage</b> (Mage) is for groups now. Two or more foes take the same damage as before, but a <b>lone foe takes only half</b>. It no longer pushes foes back, and it <b>hits sleeping foes</b> anywhere in its reach, not just within 3 tiles.',
+      '<b>Convergence</b> (Mage) no longer shoots a lone foe twice. Instead, a barrage that hits <b>3 or more foes gives 1 mana back</b>.',
+      '<b>Frost step</b> (Mage) freezes for 1 turn instead of 2. With <b>Deep freeze</b> it is 2 turns instead of 3, and it still freezes foes next to where you land.',
       'Every perk, small upgrade and relic on offer shows a <b>small count in its corner</b>, such as 1/3: how many you have, out of how many you can get.',
       '<b>Clearer ability texts</b>: every ability, path and essence, and many perks, now say who they hit, what they leave out and what they do to bosses. For example, <b>Toxic vial</b> and <b>Venom blades</b> now say that the Rogue always crits on a poisoned foe.',
       'Pointing at an ability shows <b>how many turns it recharges</b>, also on the start screen, where you now see the details too. The critical chance says what can be critical: melee hits, not abilities.'
@@ -40158,7 +40155,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'e86751a9ea';
+const BUILDID = 'e0a589dafe';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
