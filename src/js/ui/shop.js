@@ -134,21 +134,84 @@ function buyTraining() {
   saveRun();
   renderUI();
 }
-// Locked case (11.4): one relic out of it at 1.5x the usual price, then it stays shut.
-const casePrice = id => Math.round(relicPrice(id) * (TUNE('case') ?? 1.5));
+// Locked case (12.1): one price for the case, and one relic out of it at random; then it stays shut.
+const casePrice = () => Math.round((140 + RUN.floor * 12) * (TUNE('case') ?? 1) * mdisc());
 const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
-function buyCase(id) {
-  if (!caseIds().includes(id) || shopObj.csSold || P.gold < casePrice(id))
-    return snd('denied', null, null, { now: 1 });
-  const c = casePrice(id);
+// The chance of each relic in the case. Luck moves some of it from the common ones to the better ones, and
+// the relics of one tier share that tier's chance. A tier that is not in the case leaves its part to the others.
+const caseOdds = ids => {
+  const l = (TUNE('caseL') ?? 0.04) + luckUp(LUCK_UP.leg),
+    r = (TUNE('caseR') ?? 0.25) + luckUp(LUCK_UP.rare),
+    W = { l, r, c: 1 - l - r },
+    w = ids.map(id => W[RL[id].tier] / ids.filter(q => RL[q].tier === RL[id].tier).length),
+    sum = w.reduce((a, b) => a + b, 0);
+  return w.map(x => x / sum);
+};
+// While the light still runs over the case: { o: the merchant, at: the relic it is on }.
+let caseSpin = null;
+function buyCase() {
+  const ids = caseIds(),
+    c = casePrice();
+  if (!ids.length || shopObj.csSold || P.gold < c) return snd('denied', null, null, { now: 1 });
   snd('buy', null, null, { now: 1 });
   P.gold -= c;
   tallyAdd('spend', c);
-  shopObj.csSold = id;
-  gainRelic(id);
+  const odds = caseOdds(ids);
+  let x = R(),
+    k = 0;
+  while (k < ids.length - 1 && (x -= odds[k]) >= 0) k++;
+  shopObj.cs = ids;
+  shopObj.csSold = ids[k];
+  // The relic is yours and saved at once. The light only shows which one it is, and the fanfare waits for it.
+  gainRelic(ids[k], 1);
+  tutEv('shop');
   saveRun();
+  spinCase(ids, k);
+}
+function spinCase(ids, k) {
+  const o = shopObj,
+    run = RUN,
+    last = ids.length * 2 + k;
+  const sp = (caseSpin = { o, at: 0 });
+  let n = 0;
+  const step = () => {
+    if (RUN !== run) return;
+    if (reduced || n > last || shopObj !== o || modal !== 'shop') {
+      if (caseSpin === sp) caseSpin = null;
+      relicFanfare(ids[k]);
+      if (modal === 'shop' && shopObj === o) renderShop();
+      renderUI();
+      return;
+    }
+    sp.at = n % ids.length;
+    for (const [i, el] of card.querySelectorAll('.cr').entries()) el.classList.toggle('on', i === sp.at);
+    n++;
+    // Slower towards the end, with a breath on the last one.
+    setTimeout(step, n > last ? 550 : 60 + 200 * (n / last) ** 3);
+  };
   renderShop();
-  renderUI();
+  step();
+}
+function caseHtml() {
+  const sold = shopObj.csSold,
+    spin = caseSpin && caseSpin.o === shopObj,
+    ids = sold ? (shopObj.cs || []).filter(id => RL[id]) : caseIds();
+  if (!ids.length) return '';
+  const odds = caseOdds(ids),
+    c = casePrice(),
+    pc = p => (p < 0.1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
+  return `<div class="shcase"><div><b>Locked case</b> <span class="mute">${
+    !sold
+      ? 'Pay once and get one of these at random. Luck helps.'
+      : spin
+        ? 'Which one will it be?'
+        : `You got the ${RL[sold].n}.`
+  }</span></div>${sold ? '' : `<button type="button" data-case ${P.gold < c ? 'disabled' : ''}>${c} gold</button>`}</div><div class="crs">${ids
+    .map((id, i) => {
+      const r = RL[id];
+      return `<div class="cr t-${r.tier}${!sold ? '' : spin ? (i === caseSpin.at ? ' on' : '') : id === sold ? ' on' : ' lost'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${TIER[r.tier].n}${sold ? '' : ', ' + pc(odds[i])}</span><span class="mute">${r.d}</span></div>`;
+    })
+    .join('')}</div>`;
 }
 function openShop(o) {
   shopObj = o;
@@ -159,22 +222,10 @@ function openShop(o) {
   renderShop();
 }
 function shopExtras() {
-  const cs = caseIds(),
-    c = trainPrice(),
-    left = canTrain();
-  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${
-    shopObj.csSold
-      ? '<p class="shcase mute">The locked case is empty.</p>'
-      : cs.length
-        ? `<p class="shcase"><b>Locked case</b> <span class="mute">You can buy only one of these.</span></p>${cs
-            .map(id => {
-              const r = RL[id],
-                p = casePrice(id);
-              return `<div class="srow" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>${r.n}</b> ${relicTag(id)}<div class="mute">${r.d}</div></div><button type="button" data-case="${id}" ${P.gold < p ? 'disabled' : ''}>${p} gold</button></div>`;
-            })
-            .join('')}<p class="shcase"><b>Wares</b></p>`
-        : ''
-  }`;
+  const c = trainPrice(),
+    left = canTrain(),
+    cs = caseHtml();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${cs && cs + '<p class="shwares"><b>Wares</b></p>'}`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(

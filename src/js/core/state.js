@@ -423,19 +423,18 @@ const offerRelics = (n, ex, o) => {
   }
   return out;
 };
-// The merchant's locked case (11.4): three relics, rare or legendary, of which you may buy one.
+// The merchant's locked case (12.1): five relics on show, two common, two rare and one legendary. A tier with
+// nothing left to offer is filled from the nearest one. Whoever pays gets one of them at random (buyCase).
 const mkCase = ex => {
   const no = new Set(floorOffers().concat(ex || [])),
     out = [];
-  for (let k = 0; k < 3; k++) {
-    const t = R() < 0.2 + luckUp(LUCK_UP.rare) ? 'l' : 'r';
-    for (const t2 of [t, t === 'l' ? 'r' : 'l']) {
+  for (const t of 'ccrrl')
+    for (const t2 of { c: 'crl', r: 'rcl', l: 'lrc' }[t]) {
       const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
       if (!pool.length) continue;
       out.push(pick(pool));
       break;
     }
-  }
   return out;
 };
 const BLOOD_NO = ['glass', 'chalice', 'sandals', 'dragon'];

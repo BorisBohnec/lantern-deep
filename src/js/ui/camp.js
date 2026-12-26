@@ -25,7 +25,7 @@ function openHelp() {
 <h3>Relics and Guard</h3>
 <p>Common relics stack up to a cap, rare ones up to twice, legendary ones are one of a kind. An empty tier pays gold. Half the damage you block or dodge from enemy attacks fills the blue Riposte bar; at 20 your next hit adds it as bonus damage. A full bar never drains; otherwise, with no fight and no enemy in sight, it holds 10 turns, then drains 1 a turn.</p>
 <h3>Gold and luck</h3>
-<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: buy one of its strong relics. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
+<p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: it shows five relics, and you pay to get one of them at random. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
 <h3>After the King</h3>
@@ -420,7 +420,7 @@ card.addEventListener('click', e => {
   else if ('buy' in ds) buy(+ds.buy, ds.n === 'max' ? 'max' : +(ds.n || 1));
   else if ('buyrelic' in ds) buyRelic(ds.buyrelic);
   else if ('train' in ds) buyTraining();
-  else if ('case' in ds) buyCase(ds.case);
+  else if ('case' in ds) buyCase();
   else if ('restock' in ds) restock();
   else if ('gamble' in ds) gamble();
   else if ('shrine' in ds) offerShrine();
