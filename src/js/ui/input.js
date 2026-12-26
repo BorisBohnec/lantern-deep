@@ -417,8 +417,6 @@ $('#coach').addEventListener('click', e => {
   } else if ('tutback' in b.dataset) {
     if (META.tut > 0) tutGo(META.tut - 1);
   } else if ('tutnext' in b.dataset) tutGo(META.tut + 1);
-  else if ('tipok' in b.dataset) tipHide();
-  else if ('tipsoff' in b.dataset) tipsSet('off');
   b.blur();
 });
 ['pointerdown', 'mousedown', 'touchstart', 'wheel'].forEach(ev =>

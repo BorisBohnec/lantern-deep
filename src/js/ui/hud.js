@@ -408,7 +408,6 @@ function renderUI() {
   renderPanel();
   renderMobile();
   showHover();
-  tipCheck();
 }
 function renderMobile() {
   const C = CLASSES[P.cls];
