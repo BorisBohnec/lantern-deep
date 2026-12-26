@@ -377,8 +377,8 @@ const SUBS = {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
-      d: 'Whirlwind becomes a 3-turn spin that costs no health.',
-      x: 'It recharges in 8 turns. You cannot wait while spinning.'
+      d: 'Whirlwind becomes a 3-turn spin that costs 1 health each turn.',
+      x: 'It recharges in 8 turns. You cannot wait or attack normally while spinning.'
     }
   ],
   necro: [
@@ -473,8 +473,8 @@ const SUBAB = {
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'Spin for 3 turns. Each turn you hit every foe around you for 1.0x damage. No health cost.',
-      x: 'You can move while spinning, but you cannot wait.',
+      d: 'Spin for 3 turns. Each turn costs 1 health and hits every foe around you for 1.0x damage.',
+      x: 'You can move, but not wait or attack normally. Walking into a foe uses up a turn of the spin.',
       cd: 8
     }
   },
@@ -921,7 +921,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'rampage',
     n: 'Unending',
-    d: 'Rampage spins 5 turns instead of 3, and its first hit stuns for 1 turn.',
+    d: 'Rampage spins 5 turns instead of 3, and hits harder each turn: 1.0x, 1.25x, 1.5x, 1.75x, then 2.0x damage.',
     max: 1
   },
   {

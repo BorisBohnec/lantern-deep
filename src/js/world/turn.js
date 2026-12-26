@@ -486,7 +486,8 @@ function act(dx, dy) {
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
     RUN.did |= 1;
-    attackMon(m, dx, dy);
+    // Rampage (12.5): no normal attack while spinning. Walking into a foe uses up a turn of the spin.
+    if (!(P.spin > 0)) attackMon(m, dx, dy);
     endTurn();
     return true;
   }
@@ -694,7 +695,7 @@ function waitOrDescend() {
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving.`);
+    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving, or walk into a foe.`);
     return;
   }
   if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {

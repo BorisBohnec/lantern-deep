@@ -49,7 +49,7 @@ function heroFx() {
   if (P.brp > 0) add('ab:stance', '+' + bracePow(), 'Braced', `Your next attack deals +${bracePow()}.`, 'gold');
   if (hidP()) add('ab:t_hide', P.hide - T, 'Unseen', 'Foes cannot see you, and your hits are backstabs.', 'gold');
   if (P.sbl > 0) add('ab:missile_spellblade', P.sbl, 'Charged', 'Your next melee hits add your spell power.', 'gold');
-  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'You hit every foe around you each turn.', 'gold');
+  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'Each turn costs 1 health and hits every foe around you. No normal attacks.', 'gold');
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
