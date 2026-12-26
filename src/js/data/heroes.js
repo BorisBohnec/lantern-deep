@@ -258,7 +258,7 @@ const ABIL = {
   },
   blust: {
     n: 'Bloodlust',
-    d: "Costs 5% of your current health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    d: "Costs 2 health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
     x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'

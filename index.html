@@ -6583,7 +6583,7 @@ const ABIL = {
   },
   blust: {
     n: 'Bloodlust',
-    d: "Costs 5% of your current health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
+    d: "Costs 2 health. For 8 turns, your next 6 hits heal a third of their damage. Until it ends you can't wait.",
     x: 'It ends when the hits or the turns run out. Space only takes the stairs until then.',
     cd: 11,
     tg: 'none'
@@ -29470,8 +29470,8 @@ function cast(id, t) {
     return true;
   }
   if (id === 'blust') {
-    // It costs 5% of your current health, at least 1 but never your last, and gives no rage for it (11.3).
-    const c = Math.min(P.hp - 1, Math.max(1, Math.round(P.hp * 0.05)));
+    // It costs a flat 2 health, so more max health never makes it dearer (12.1). Never your last point, and no rage for it.
+    const c = Math.min(P.hp - 1, 2);
     if (c > 0) {
       P.hp -= c;
       addFloat(P.x, P.y, '-' + c, '#ff6b6b');
@@ -32084,7 +32084,8 @@ const NOTES = [
       "The merchant's <b>locked case</b> now shows five relics: two common, two rare and one legendary. You pay one price and get <b>one of them at random</b>. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.",
       'The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.',
       '<b>Pinned down</b> (Beast tamer) is now <b>Skewer</b>: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.',
-      '<b>Spear throw only recharges once you have the spear back</b>. With <b>Fetch!</b> you can throw again at once when your companion brings it.'
+      '<b>Spear throw only recharges once you have the spear back</b>. With <b>Fetch!</b> you can throw again at once when your companion brings it.',
+      '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.'
     ]
   },
   {
@@ -40017,7 +40018,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '9a37072a94';
+const BUILDID = 'b3562a2ded';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

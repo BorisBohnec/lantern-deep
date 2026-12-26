@@ -1540,8 +1540,8 @@ function cast(id, t) {
     return true;
   }
   if (id === 'blust') {
-    // It costs 5% of your current health, at least 1 but never your last, and gives no rage for it (11.3).
-    const c = Math.min(P.hp - 1, Math.max(1, Math.round(P.hp * 0.05)));
+    // It costs a flat 2 health, so more max health never makes it dearer (12.1). Never your last point, and no rage for it.
+    const c = Math.min(P.hp - 1, 2);
     if (c > 0) {
       P.hp -= c;
       addFloat(P.x, P.y, '-' + c, '#ff6b6b');

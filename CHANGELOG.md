@@ -8,6 +8,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.
 - **Pinned down** (Beast tamer) is now **Skewer**: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.
 - **Spear throw only recharges once you have the spear back**. With **Fetch!** you can throw again at once when your companion brings it.
+- **Bloodlust** (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.
 
 ## Version 12.0: No Free Bites
 
