@@ -172,6 +172,7 @@ const isBoss = m => !!MON[m.t].boss;
 const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
+  d += beatDef();
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
     const n = RUN.mons.filter(m => !m.dead && m.awake && cheb(m, P) === 1).length;
     d += n * (P.perks.warcry ? 4 : 3);
