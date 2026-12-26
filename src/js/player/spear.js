@@ -256,7 +256,7 @@ function drawSpear(t, ox, oy) {
   if (a) return;
   const px = ox + (s.x + 0.5) * TS,
     py = oy + (s.y + 0.72) * TS,
-    lean = s.dx ? s.dx * 0.42 : 0.2,
+    lean = s.dx ? -s.dx * 0.42 : 0.2,
     glow = reduced ? 0.6 : 0.6 + 0.4 * Math.sin(t / 260),
     // It still shakes from the blow.
     q = (t - s._at) / 260,

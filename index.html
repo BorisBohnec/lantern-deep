@@ -30037,7 +30037,7 @@ function drawSpear(t, ox, oy) {
   if (a) return;
   const px = ox + (s.x + 0.5) * TS,
     py = oy + (s.y + 0.72) * TS,
-    lean = s.dx ? s.dx * 0.42 : 0.2,
+    lean = s.dx ? -s.dx * 0.42 : 0.2,
     glow = reduced ? 0.6 : 0.6 + 0.4 * Math.sin(t / 260),
     // It still shakes from the blow.
     q = (t - s._at) / 260,
@@ -39525,7 +39525,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '2268e8d458';
+const BUILDID = '5b87034468';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
