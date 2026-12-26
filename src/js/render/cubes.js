@@ -73,7 +73,9 @@ async function makeSheet(s) {
     img = document.createElement('canvas'),
     x = img.getContext('2d'),
     few = Math.max(1, Math.floor(600 / h));
+  const gold = goldFig(s.art);
   s.first = s.first || (await createImageBitmap(full, 0, 0, w, h));
+  if (gold && !s.first.gold) (s.first = gilded(s.first)).gold = 1;
   img.width = cw * cols;
   img.height = ch * rows;
   for (let r = 0; r < rows; r += few) {
@@ -88,6 +90,11 @@ async function makeSheet(s) {
     await new Promise(ok => setTimeout(ok, 4));
   }
   full.close();
+  if (gold) {
+    const g = gilded(img);
+    x.clearRect(0, 0, img.width, img.height);
+    x.drawImage(g, 0, 0);
+  }
   img.cw = cw;
   img.ch = ch;
   s.done(img, s.first);

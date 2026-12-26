@@ -799,23 +799,41 @@ for (const k in RL) {
   const a = RL[k].purse ? 'purse' : k;
   if (RELIC_ART[a]) RL[k].ic = 'relic:' + a;
 }
+// Boris's ladder (12.6): heat N turns on the first N.
 const CURSES = [
   { id: 'dim', n: 'Dim lantern', d: 'Your lantern radius is 2 smaller.', h: 1 },
-  { id: 'hard', n: 'Hardened', d: 'Monsters have 40% more health.', h: 1 },
-  { id: 'swarm', n: 'Swarm', d: '40% more monsters on every floor.', h: 1 },
-  { id: 'barren', n: 'Barren', d: 'No fountains and half as many healing flasks.', h: 1 },
-  { id: 'champ', n: 'Champions', d: 'Twice as many elites, each with an extra affix.', h: 1 },
-  { id: 'sharp', n: 'Sharpened', d: 'Monsters have +3 attack.', h: 1 },
+  { id: 'hard', n: 'Hardened', d: 'Monsters have 25% more health.', h: 1 },
+  { id: 'swarm', n: 'Swarm', d: '30% more monsters on every floor.', h: 1 },
+  { id: 'barren', n: 'Barren', d: 'Half as many healing fountains and healing flasks.', h: 1 },
+  { id: 'champ', n: 'Champions', d: 'Twice as many elites.', h: 1 },
   {
-    id: 'hunters',
-    n: 'Hunters',
-    d: 'Monsters never sleep, see further, search longer and lunge when you flee.',
+    id: 'alarm',
+    n: 'Alarm',
+    d: 'A monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or leave its sight first.',
     h: 1
   },
-  { id: 'frenzy', n: 'Frenzy', d: 'Monsters act 25% faster.', h: 1 },
-  { id: 'volatile', n: 'Unstable', d: 'Every monster explodes when slain.', h: 1 },
-  { id: 'tyrant', n: 'Tyrants', d: 'Bosses have 50% more health and act faster.', h: 1 }
+  { id: 'affix', n: 'Twisted elites', d: 'Elites have an extra modifier 80% of the time.', h: 1 },
+  {
+    id: 'guard',
+    n: 'Mighty guardians',
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health.',
+    h: 1
+  },
+  {
+    id: 'reach',
+    n: "The King's reach",
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant speak the laws of the Hollow King.',
+    h: 1
+  },
+  {
+    id: 'rise',
+    n: 'The King rises',
+    d: 'Slain, the Hollow King gets up again in his tomb with full health and all four laws. Beat him and your hero wears gold.',
+    h: 1
+  }
 ];
+// The curses that stood in the same places before 12.6, for runs saved with them.
+const CURSE_WAS = { sharp: 'alarm', hunters: 'affix', frenzy: 'guard', volatile: 'reach', tyrant: 'rise' };
 // Camp boons were removed in 9.0. Old saves may still list them in META.boons; nothing reads it.
 const BOONS = [];
 // Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'mode:id'), or none.

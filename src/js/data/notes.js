@@ -3,7 +3,10 @@ const NOTES = [
     v: '12.6',
     t: 'Heavy Swings',
     l: [
-      "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x."
+      "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x.",
+      '<b>Heat has a new ladder.</b> Sharpened, Hunters, Frenzy, Unstable and Tyrants are gone. <b>1</b>: your lantern radius is 2 smaller, as before. <b>2</b>: monsters have 25% more health (was 40%). <b>3</b>: 30% more monsters (was 40%). <b>4</b>: half as many healing fountains and flasks. <b>5</b>: twice as many elites, without the extra modifier.',
+      '<b>Heat 6, Alarm</b>: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. <b>Heat 7</b>: elites have an extra modifier 80% of the time. <b>Heat 8</b>: the Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health. <b>Heat 9</b>: those three also speak the King\'s laws.',
+      '<b>Heat 10, The King rises</b>: when the Hollow King falls, his hall falls with him, and you land in his tomb. There he gets up with full health and all four laws. Beat him and that hero wears <b>gold</b>; you can switch the gold look off on the start screen.'
     ]
   },
   {

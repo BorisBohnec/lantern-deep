@@ -114,6 +114,7 @@ const LIVE_MS = 10;
 let liveSpent = 0;
 function liveSheet(A, cw, ch, late) {
   const s = {
+    art: A,
     cw,
     ch,
     cells: new Map(),
@@ -138,6 +139,7 @@ function liveSheet(A, cw, ch, late) {
           cw,
           ch
         );
+        if (goldFig(A)) c = gilded(c);
         liveSpent += performance.now() - t0;
         s.cells.set(k, c);
         liveMade++;

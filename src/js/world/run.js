@@ -298,7 +298,7 @@ function loadRun(r) {
       o.relics = o.relics.filter(id => RL[id]);
       if (o.cs) o.cs = o.cs.filter(id => RL[id]);
     }
-  RUN.curses = RUN.curses || [];
+  RUN.curses = (RUN.curses || []).map(id => CURSE_WAS[id] || id);
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
     e._dx = e.x;
@@ -338,6 +338,7 @@ function enterFloor(f) {
   RUN.relArm = null;
   RUN.floor = f;
   RUN.inLair = 0;
+  RUN.inTomb = 0;
   RUN.fT = RUN.turn;
   if (hasR('famine')) RUN.fast = (RUN.fast | 0) + 1;
   genFloor(f);

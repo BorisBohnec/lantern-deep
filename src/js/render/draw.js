@@ -1432,6 +1432,7 @@ function drawAll(t, dt) {
     if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
+  drawShouts(t, ox, oy);
   drawGaze(t);
   {
     const c0 = ox + (P._dx + 0.5) * TS,

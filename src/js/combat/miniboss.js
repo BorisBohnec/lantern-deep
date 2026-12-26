@@ -554,7 +554,7 @@ function miniAct(m, d) {
     m.pc = (m.pc | 0) + 1;
     // The Tyrant's leap leaves his guard where it is, and his charge turns it himself.
     if (m.t === 'tyrant' ? !m.go : m.pc % 2 === 0) miniShift(m);
-    if (m.t === 'king' && k !== 'decree' && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
+    if (mayLaw(m, k) && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
   if (m.still >= RUN.turn) return;
@@ -615,6 +615,12 @@ function bossSees(m, d) {
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;
     return true;
+  }
+  // The risen King knows where you are in his tomb and comes for you, unless you hide.
+  if (m.risen && !hidP()) {
+    m.ai = 'search';
+    m.lkp = { x: P.x, y: P.y };
+    m.lost = m.reached = 0;
   }
   if (m.ai !== 'search' && m.ai !== 'return') {
     m.ai = 'search';

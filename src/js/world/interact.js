@@ -563,7 +563,7 @@ function interact(o, dx, dy) {
       P.gold += b;
       log(`Under it, a purse of ${b} gold.`, 'gold', SEEN);
     } else if (r < 0.97) {
-      take({ k: 'potion' });
+      if (!barrenCut()) take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
     } else {
       const id = offerRelics(1)[0];

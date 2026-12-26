@@ -26,14 +26,14 @@ const flow = () => bfs(P.x, P.y, 60, true, dist);
 function addMon(t, x, y, awake) {
   const B = MON[t],
     f = RUN.route === 'hell' && RUN.floor > 10 ? 10 + (RUN.floor - 10) * 0.6 : RUN.floor;
-  let hp = B.boss ? B.hp * 1.1 * (curse('tyrant') ? 1.5 : 1) : B.hp * (1 + 0.3 * (f - 1)),
+  let hp = B.boss ? B.hp * 1.1 : B.hp * (1 + 0.3 * (f - 1)),
     atk = B.atk + (B.boss ? 0 : Math.round((f - 1) * 0.92));
   if (f > 10) {
     hp *= Math.pow(1.1, f - 10);
     atk += Math.round((f - 10) * 0.6);
   }
-  if (curse('hard')) hp *= 1.4;
-  if (curse('sharp')) atk += 3;
+  if (curse('hard')) hp *= HEATK.hard();
+  if (curse('guard') && B.mini && t !== 'king') hp *= HEATK.guard();
   if (hasR('crown')) atk += 1;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
@@ -68,28 +68,21 @@ function addMon(t, x, y, awake) {
       ? 'guard'
       : B.erratic
         ? 'wander'
-        : curse('hunters')
-          ? rs < 0.7
+        : rs < 0.2
+          ? 'sleep'
+          : rs < 0.72
             ? 'wander'
-            : 'guard'
-          : rs < 0.2
-            ? 'sleep'
-            : rs < 0.72
-              ? 'wander'
-              : 'guard';
+            : 'guard';
   if (awake) {
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
   }
-  let sp = B.sp;
-  if (B.boss && curse('tyrant')) sp *= 1.25;
-  if (curse('frenzy')) sp *= 1.25;
-  if (sp !== B.sp) m.sp = Math.round(sp);
   RUN.mons.push(m);
   return m;
 }
 function makeElite(m, n) {
-  const keys = Object.keys(AFX).filter(k => !(k === 'volatile' && curse('volatile')));
+  const keys = Object.keys(AFX);
+  if (curse('affix') && R() < HEATK.affix()) n = Math.min(3, n + 1);
   m.afx = [];
   while (m.afx.length < n) {
     const k = pick(keys);
@@ -131,8 +124,8 @@ function genFloor(f) {
   spearHome();
   RUN.bait = null;
   RUN.lair = null;
-  // A miniboss room is still the same floor, so what lasts "this floor" carries into it.
-  if (!RUN.inLair) {
+  // A miniboss room or the King's tomb is still the same floor, so what lasts "this floor" carries into it.
+  if (!RUN.inLair && !RUN.inTomb) {
     RUN.floorKills = 0;
     RUN.smokeUsed = 0;
     RUN.noTame = {};
@@ -359,6 +352,39 @@ function genFloor(f) {
     }
     addMon(arena.arena, st.x - 1, st.y - 1).ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
     RUN.bossAlive = 1;
+  } else if (f === 10 && RUN.inTomb) {
+    // Heat 10: the King's tomb under his hall (fallTurn in combat/heat.js). You land at the south end and
+    // he gets up at the north end, out of your light. No fountain here, and no way back.
+    const ar = { x: 10, y: 3, w: 28, h: 22 };
+    carve(ar.x, ar.y, ar.w, ar.h);
+    for (const x of [10, 11, 36, 37]) for (const y of [3, 24]) tiles[I(x, y)] = 0;
+    for (const y of [4, 23]) for (const x of [10, 37]) tiles[I(x, y)] = 0;
+    // Pillars in two rows, two wide.
+    for (const y of [8, 13, 18]) for (const x of [15, 31]) carve(x, y, 2, 2, 0);
+    for (let y = ar.y; y < ar.y + ar.h; y++) for (let x = 23; x <= 24; x++) fstyle[I(x, y)] = 1;
+    for (let y = 4; y <= 8; y++) for (let x = 21; x <= 26; x++) fstyle[I(x, y)] = 1;
+    P.x = 24;
+    P.y = 23;
+    RUN.rooms.push({ ...ar, n: "the King's tomb", seen: 0 });
+    const k = addMon('king', 24, 6, 1);
+    // He rages from the start and calls no one.
+    Object.assign(k, { ar, risen: 1, enraged: 1, called: 1 });
+    RUN.bossAlive = 1;
+    Object.keys(CLASSES)
+      .filter(c => !META.unlocked[c])
+      .forEach((c, i) => i < 5 && RUN.items.push({ k: 'cage', cls: c, x: [20, 28, 17, 31, 14][i], y: 3 }));
+    for (const [x, y] of [
+      [22, 4],
+      [26, 4],
+      [13, 5],
+      [34, 5],
+      [13, 22],
+      [34, 22],
+      [18, 13],
+      [30, 13]
+    ])
+      deco(x, y, 'candle');
+    for (let i = 0; i < 14; i++) deco(ri(11, 36), ri(9, 22), pick(['bones', 'skull', 'bones']));
   } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
@@ -667,7 +693,8 @@ function genFloor(f) {
       return pool[0][0];
     };
     let n = (RUN.hell ? 15 : Math.min(5 + Math.floor(f * 1.4), f > 10 ? 22 : 18)) - (bossT ? 2 : 0);
-    if (curse('swarm')) n = Math.round(n * 1.4);
+    // Nests and vaults place their own monsters, about a quarter of them all: the others make up for that.
+    if (curse('swarm')) n = Math.round(n * (1 + (HEATK.swarm() - 1) * 1.3));
     for (let i = 0; i < n; ) {
       const p = spot(7);
       if (!p) break;
@@ -699,7 +726,7 @@ function genFloor(f) {
     if (curse('champ')) ne *= 2;
     shuffle(RUN.mons.filter(m => !MON[m.t].boss))
       .slice(0, ne)
-      .forEach(m => makeElite(m, Math.min(3, (f >= 7 ? 2 : 1) + (curse('champ') ? 1 : 0))));
+      .forEach(m => makeElite(m, f >= 7 ? 2 : 1));
     const put = (o, inner) => {
       const p = spot(0, inner);
       if (p) {
@@ -718,9 +745,9 @@ function genFloor(f) {
       }
       return false;
     };
-    let pots = curse('barren') ? (R() < 0.5 ? 1 : 0) : ri(0, 1) + (f % 2);
+    let pots = ri(0, 1) + (f % 2);
     if (relN('kit') >= 2) pots++;
-    for (let i = pots; i > 0; i--) put({ k: 'potion' });
+    for (let i = pots; i > 0; i--) if (!barrenCut()) put({ k: 'potion' });
     for (
       let i = ri(0, 1) + (f % 2 ? 0 : 1);
       i > 0;
@@ -740,7 +767,7 @@ function genFloor(f) {
       }
     }
     if (R() < 0.3) put({ k: 'chest' }, 1);
-    if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
+    if (f >= 2 && R() < 0.3 && !barrenCut()) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
     if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
@@ -818,7 +845,7 @@ function genFloor(f) {
           const p = spotIn([r], 2);
           if (p) {
             const o = addMon(wp(), p.x, p.y);
-            if (!curse('hunters')) o.st = 'sleep';
+            o.st = 'sleep';
           }
         }
         putIn(r, { k: 'chest' }, 1);
@@ -831,7 +858,7 @@ function genFloor(f) {
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
       } else if (th === 'garden') {
         fill(r, 'mushroom', ri(6, 10));
-        if (R() < 0.3) putIn(r, { k: 'potion' });
+        if (R() < 0.3 && !barrenCut()) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
         putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
@@ -843,7 +870,7 @@ function genFloor(f) {
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
-        if (!a || !a.relic || !putIn(r, a, 1)) putIn(r, { k: 'fountain' }, 1);
+        if ((!a || !a.relic || !putIn(r, a, 1)) && !barrenCut()) putIn(r, { k: 'fountain' }, 1);
         RUN.items = RUN.items.filter(o => o.k !== 'altar' || o.relic);
       } else if (th === 'traps') {
         for (let k = ri(3, 5); k > 0; k--) {
@@ -1539,13 +1566,10 @@ function genFloor(f) {
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
-          if (p && !trapAt(p.x, p.y))
-            RUN.items.push({
-              k: 'crate',
-              x: p.x,
-              y: p.y,
-              loot: R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null
-            });
+          if (p && !trapAt(p.x, p.y)) {
+            const loot = R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null;
+            RUN.items.push({ k: 'crate', x: p.x, y: p.y, loot: loot === 'potion' && barrenCut() ? null : loot });
+          }
         }
         if (f >= 2)
           for (let k = ri(0, 2); k > 0; k--) {
@@ -1615,12 +1639,12 @@ function genFloor(f) {
         const roll2 = R();
         if (roll2 < 0.4) add({ k: 'chest' });
         else if (roll2 < 0.7) {
-          add({ k: 'fountain' });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'fountain' });
+          if (!barrenCut()) add({ k: 'potion' });
         } else {
           const k = randBelt();
           add({ k, n: BELT[k].pick || 1 });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'potion' });
         }
         add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {

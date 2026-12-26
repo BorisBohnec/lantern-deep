@@ -5,6 +5,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 12.6: Heavy Swings
 
 - **Death's door** (Berserker) now deals **2x to 4x** damage, more the lower your health is. It was 1.5x to 4x.
+- **Heat has a new ladder.** Sharpened, Hunters, Frenzy, Unstable and Tyrants are gone. **1**: your lantern radius is 2 smaller, as before. **2**: monsters have 25% more health (was 40%). **3**: 30% more monsters (was 40%). **4**: half as many healing fountains and flasks. **5**: twice as many elites, without the extra modifier.
+- **Heat 6, Alarm**: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. **Heat 7**: elites have an extra modifier 80% of the time. **Heat 8**: the Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health. **Heat 9**: those three also speak the King's laws.
+- **Heat 10, The King rises**: when the Hollow King falls, his hall falls with him, and you land in his tomb. There he gets up with full health and all four laws. Beat him and that hero wears **gold**; you can switch the gold look off on the start screen.
 
 ## Version 12.5: Still Waters
 

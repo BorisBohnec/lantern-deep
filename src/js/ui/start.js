@@ -25,7 +25,7 @@ function heroTop(k) {
   st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance', CRIT_D], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
   const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
     wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
-  return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won">${won}</span>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
+  return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won${goldWon(k) ? ' gold' : ''}">${won}</span>` : ''}${goldWon(k) ? `<button type="button" class="st-gold" data-gold="${k}" aria-pressed="${isGold(k)}">Gold look: ${isGold(k) ? 'on' : 'off'}</button>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
 <div class="st-stats">${st.map(([ic, v, n, d]) => `<span ${tip(n, d)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
 }
 // Q, the hero's passive and the three choices for E, each with its own perks on the right.
@@ -289,6 +289,7 @@ function campCube(k) {
         c.from = A.dirs[3] - r0 * A.cols;
         c.last = last;
         full.close();
+        if (goldFig(A)) [c.right, c.left] = [gilded(c.right), gilded(c.left)];
         c.ok = true;
         c.t = performance.now();
       }

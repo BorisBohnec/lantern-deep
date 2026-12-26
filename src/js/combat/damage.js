@@ -569,6 +569,7 @@ let coinHit = false;
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
+  if (kingRises(m)) return;
   goOff(m);
   m.dead = 1;
   m.hp = 0;
@@ -659,7 +660,7 @@ function killMon(m) {
   }
   if (B.mimic && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y))
     RUN.items.push({ k: 'chest', x: m.x, y: m.y });
-  else if ((m.afx && m.afx.indexOf('volatile') >= 0) || curse('volatile')) explode(m, false);
+  else if (m.afx && m.afx.indexOf('volatile') >= 0) explode(m, false);
   if (!RUN.active) return;
   if (m.mark >= RUN.turn && P.cls === 'rogue') {
     m.mark = 0;

@@ -362,7 +362,7 @@ function endTurn() {
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
       const d = man(m, P),
-        lunge = !hasR('boots') && (curse('hunters') || RUN.turn <= (m.kited || 0));
+        lunge = !hasR('boots') && RUN.turn <= (m.kited || 0);
       if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {
         if (lunge) {
           m.tire = 0;
@@ -402,7 +402,7 @@ function endTurn() {
         m.tire = 0;
       }
     }
-    m.en += m.sp || MB.sp;
+    m.en += (m.sp || MB.sp) * (rushing(m) ? HEATK.rush() : 1);
     while (m.en >= 100 && !m.dead && RUN.active) {
       m.en -= 100;
       monAct(m);
@@ -425,6 +425,7 @@ function endTurn() {
   }
   monPhase = false;
   spinCheck();
+  if (RUN.active) fallTurn();
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {

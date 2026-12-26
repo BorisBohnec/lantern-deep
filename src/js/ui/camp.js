@@ -427,6 +427,11 @@ card.addEventListener('click', e => {
   } else if ('sumx' in ds) {
     campSummary = null;
     renderCamp();
+  } else if ('gold' in ds) {
+    META.plain = { ...META.plain, [ds.gold]: isGold(ds.gold) ? 1 : 0 };
+    goldFresh(ds.gold);
+    saveMeta();
+    renderCamp();
   } else if ('heat' in ds) {
     META.heat = clamp((META.heat || 0) + +ds.heat, 0, META.heatMax || 0);
     saveMeta();
