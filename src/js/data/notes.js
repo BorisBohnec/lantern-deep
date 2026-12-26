@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '12.3',
+    t: 'Plain Words',
+    l: [
+      '<b>Every ability text is written new</b>, short and simple: the card says what the ability does, and nothing else. The rules themselves did not change.',
+      'Pointing at an ability no longer repeats its text. It only adds <b>the few things worth knowing</b>, such as what does not work on bosses, and the recharge.'
+    ]
+  },
+  {
     v: '12.2',
     t: 'Fair Trade',
     l: [

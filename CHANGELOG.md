@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.3: Plain Words
+
+- **Every ability text is written new**, short and simple: the card says what the ability does, and nothing else. The rules themselves did not change.
+- Pointing at an ability no longer repeats its text. It only adds **the few things worth knowing**, such as what does not work on bosses, and the recharge.
+
 ## Version 12.2: Fair Trade
 
 - **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.

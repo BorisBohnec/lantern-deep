@@ -26,8 +26,8 @@ const CLASSES = {
     abs: ['mark', 'step'],
     sig: 'mark',
     flex: ['step', 'coin', 'tox'],
-    pas: 'Backstab: your melee hits always crit on foes that are stunned, asleep or unaware of you. So does your first melee hit on a poisoned foe. You always spot traps next to you.',
-    pasx: 'A crit deals 2x damage. The poison crit works once until that poison wears off, also on guardians and the King; stunning those two is no sure crit. Poisoned foes also take 1 + 0.15x your attack for every step they walk.'
+    pas: 'Backstab: your melee hits always crit on foes that are stunned, asleep, poisoned or unaware of you. You always spot traps next to you.',
+    pasx: 'The poison crit works once until that poison wears off. Poisoned foes also take 1 + 0.15x your attack for every step they walk.'
   },
   pyro: {
     n: 'Mage',
@@ -42,8 +42,8 @@ const CLASSES = {
     sig: 'missile',
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
-    pas: 'Mana: 4, +1 every sixth level. +1 spell power per level.',
-    pasx: 'Out of mana, 1 comes back every 10 turns. Refills on new floors and at fountains; +1 every other level-up and for each elite slain.'
+    pas: 'Your spells cost mana. You start with 4, and gain 1 spell power per level.',
+    pasx: 'Mana refills on new floors and at fountains, and each elite you slay gives 1 back. At 0 mana, 1 returns every 10 turns.'
   },
   berserker: {
     n: 'Berserker',
@@ -57,8 +57,8 @@ const CLASSES = {
     abs: ['whirl', 'leap'],
     sig: 'whirl',
     flex: ['leap', 'cry', 'blust'],
-    pas: 'Rage: +1 attack for each turn you are hurt, up to +10.',
-    pasx: 'After 3 calm turns (no damage dealt or taken), rage drops 1 a turn. The health Whirlwind costs counts as being hurt, the health Bloodlust costs does not.'
+    pas: 'Rage: every turn you get hurt gives +1 attack, up to +10.',
+    pasx: 'Rage starts to fade after 3 turns without a fight.'
   },
   necro: {
     n: 'Necromancer',
@@ -73,8 +73,8 @@ const CLASSES = {
     sig: 'raise',
     flex: ['dmark', 'deton', 'bonearm'],
     sp: 6,
-    pas: 'Bone charges: 4 per floor. Command up to 4 thralls. +1 spell power every other level.',
-    pasx: 'They go for the foe you hit last. +1 defense per thrall (up to 2); each slain thrall heals you 3. Charges refill at fountains, +1 every other level-up and per elite slain.'
+    pas: 'You raise the dead with bone charges, 4 per floor, and command up to 4 thralls.',
+    pasx: 'Each thrall gives you +1 defense, up to +2. A slain thrall heals you for 3. You gain 1 spell power every 2 levels.'
   },
   tamer: {
     n: 'Beast tamer',
@@ -88,22 +88,21 @@ const CLASSES = {
     abs: ['tame', 'sic'],
     sig: 'tame',
     flex: ['sic', 'sac', 'spear'],
-    pas: 'Tame weakened beasts; companions grow as you level and go for the foe you hit. You deal 1.25x damage to foes next to your companion.',
-    pasx: 'A companion can share your tile, but gives no bonus damage from there. If your own hit would slay a tameable beast next to you and you have a tame left, it cowers for a turn instead.'
+    pas: 'Tame weakened beasts to fight for you. You deal 1.25x damage to foes next to your companion.',
+    pasx: 'Companions attack the foe you hit last. While you have a tame left, a beast you would kill cowers instead, so you can tame it.'
   }
 };
 const ABIL = {
   bash: {
     n: 'Shield bash',
-    d: 'Hit the foes next to you (not diagonally) for 1.5x damage and stun them 1 turn.',
-    x: "It also opens a guardian's or the King's guard: until your next turn is over, hits from any side deal full damage. Those two are only stunned if you hit their glowing side.",
+    d: 'Hit the foes on your 4 sides for 1.5x damage and stun them for 1 turn.',
+    x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
     cd: 7,
     tg: 'none'
   },
   charge: {
     n: 'Charge',
-    d: 'Rush up to 5 tiles in a line and hit the first foe in the way for 1.5x damage, knocking it back 1 tile.',
-    x: 'Works without a foe too, to get away. It does not stun. Lava, companions and objects block the way, and a trap stops you and goes off.',
+    d: 'Rush up to 5 tiles in a line. The first foe in your way takes 1.5x damage and is knocked back 1 tile.',
     cd: 8,
     tg: 'line',
     r: 5
@@ -112,7 +111,7 @@ const ABIL = {
   step: {
     n: 'Shadowstep',
     d: 'Teleport to a tile you can see within 5. Your next melee hit always crits. (does not take a turn)',
-    x: 'The crit waits until you use it; a thrown knife uses it too, abilities do not. You can only go where you could also walk. A trap you land on goes off.',
+    x: 'The crit waits until you use it. A thrown knife uses it up too.',
     cd: 11,
     tg: 'tile',
     r: 5
@@ -129,11 +128,11 @@ const ABIL = {
   },
   ball: {
     n: 'Fireball',
-    d: 'A 5x5 blast within 7 that deals {dmg} damage (1.0x spell power) and burns foes for 3 turns. It hurts and burns you as well. 2 mana.',
+    d: 'A 5x5 blast within 7 tiles. It deals {dmg} damage and burns foes for 3 turns. It hurts you too. 2 mana.',
     // The number shown for {dmg} in its text.
     dv: () =>
       Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
-    x: 'Ignores armour. Breaks crates and cracked walls and lights kegs. Every 3rd foe that dies within 8 turns of being hit by it gives 1 mana back; summoned foes do not count.',
+    x: 'The damage is 1.0x your spell power and ignores armour. Every 3rd foe it kills gives 1 mana back.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -142,23 +141,23 @@ const ABIL = {
   },
   leap: {
     n: 'Leap',
-    d: 'Leap next to a foe within 5: 1.0x to 2.0x damage, more as your health falls, and stun it 1 turn.',
-    x: 'There must be a free tile next to the foe. You come down on the glowing side of a guardian or the King if that is free; only there are they stunned.',
+    d: 'Leap next to a foe within 5 tiles and stun it for 1 turn. Deals 1.0x to 2.0x damage, more the lower your health is.',
+    x: "You land on a boss's glowing side if it is free. Only there is a boss stunned.",
     cd: 6,
     tg: 'foe',
     r: 5
   },
   whirl: {
     n: 'Whirlwind',
-    d: 'Hit every foe around you (all 8 tiles) for 1.0x damage. Costs 3 health, which gives 1 rage.',
-    x: 'The cost never kills you: with 3 health or less it is free. Needs a foe around you.',
+    d: 'Hit every foe around you for 1.0x damage. Costs 3 health and gives 1 rage.',
+    x: 'At 3 health or less, it is free.',
     cd: 3,
     tg: 'none'
   },
   raise: {
     n: 'Raise dead',
-    d: 'Raise a corpse within 5 as a thrall that fights for you. The stronger the foe was and the more spell power you have, the stronger the thrall. 1 charge.',
-    x: 'Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free. At your limit, the oldest thrall falls apart for the new one. A thrall that falls is gone for good. Bosses leave no corpse.',
+    d: 'Raise a corpse within 5 tiles as a thrall that fights for you. Stronger foes make stronger thralls. 1 charge.',
+    x: 'Aim at an empty tile to send your thralls there, at yourself to call them back, or at a thrall to release it. Over your limit, the oldest falls apart.',
     cd: 1,
     tg: 'corpse',
     r: 5,
@@ -167,8 +166,8 @@ const ABIL = {
   // Bone armour (9.5): the numbers are in mailOf (world/companions.js).
   bonearm: {
     n: 'Bone armour',
-    d: 'Wear one of your undead within 7. It is gone, but its bones block damage equal to half the health it had left, and you gain a third of its attack.',
-    x: 'At most half your own max health and half your own attack. It lasts until it breaks; a new one replaces it. Poison, burning and lava go through.',
+    d: 'Wear one of your undead within 7 tiles as armour. It blocks damage equal to half the health it has left, and gives you a third of its attack.',
+    x: 'It lasts until it breaks. It cannot give more than half your own max health and attack. Poison, burning and lava go through it.',
     cd: 8,
     tg: 'ally',
     r: 7
@@ -178,32 +177,32 @@ const ABIL = {
   item_net: { n: 'Weighted net', d: '', cd: 0, tg: 'foe', r: 4 },
   sic: {
     n: "Sic 'em",
-    d: 'Every companion dashes to a foe within 6 and bites it for 1.5x its own attack.',
-    x: 'It reaches companions up to 10 tiles away from you. Bosses take only half damage from companions.',
+    d: 'All your companions dash to a foe within 6 tiles and bite it for 1.5x their attack.',
+    x: 'Bosses take only half damage from companions.',
     cd: 5,
     tg: 'foe',
     r: 6
   },
   tame: {
     n: 'Tame',
-    d: 'Tame a beast next to you that is at 40% health or less. 3 tames per floor.',
-    x: "Rats, bats, spiders, slimes, hellhounds, puffcaps, ash cats, harpies, gorgers, cinder boars and frostfangs, but no elites. A cowering beast can be tamed even while Tame recharges. Use it on your fallen companion's remains to revive it at half health, 20% weaker each time. A new companion replaces the old one.",
+    d: 'Tame a beast next to you that is at 40% health or less. It fights for you. 3 tames per floor.',
+    x: 'You can have one companion, and elites cannot be tamed. Use Tame on a fallen companion to revive it at half health, 20% weaker each time.',
     cd: 4,
     tg: 'foe',
     r: 1
   },
   mark: {
     n: 'Mark',
-    d: 'Mark a foe within 7 for 4 turns. Your next hit on it deals 1.5x damage. If it dies while marked, your other ability is ready again.',
-    x: 'Any hit of yours uses up the bonus, melee, ability or knife. Poison hurts a marked foe 1.5x all the time and does not use it up. Only one foe can be marked. A summoned foe can be marked, but its death readies nothing.',
+    d: 'Mark a foe within 7 tiles for 4 turns. Your next hit on it deals 1.5x damage. If it dies marked, your other ability is ready again.',
+    x: 'Poison also hurts it 1.5x. Summoned foes do not ready your other ability.',
     cd: 8,
     tg: 'foe',
     r: 7
   },
   coin: {
     n: 'Coin shot',
-    d: 'Throw gold at a foe within 5: your attack + 0.6x the base price as damage, ignoring armour.',
-    x: 'The base price is 8 gold + 3 per floor. Each throw on the same floor costs 5% more, without more damage. With too little gold you throw all you have, for less damage. As a Bounty hunter, its kills pay no bounty gold.',
+    d: 'Throw gold at a foe within 5 tiles. It ignores armour. On deeper floors it hits harder and costs more.',
+    x: 'Costs 8 gold + 3 per floor, and deals your attack + 0.6x that price. Each throw on the same floor costs 5% more. With too little gold, it hits for less.',
     cd: 4,
     tg: 'foe',
     r: 5
@@ -211,15 +210,15 @@ const ABIL = {
   // Its rules are in player/spear.js.
   spear: {
     n: 'Spear throw',
-    d: 'Throw your spear 5 tiles in a line: 3.0x damage on the last tile, but only 0.5x to foes on the way. Until you have it back, your melee hits deal a third less damage.',
-    x: 'Walk over it to pick it up, or use this again: your companion stops fighting and brings it (does not take a turn). It only recharges once you have it back. It flies over lava and water. It sticks in crates and kegs: crates crack, or break on the last tile, and kegs catch fire. Walls and other objects stop it early. It comes along to the next floor.',
+    d: 'Throw your spear 5 tiles in a line. It deals 3.0x damage on the last tile and 0.5x on the way. Without it, your melee hits deal a third less.',
+    x: 'Walk over the spear to pick it up, or use this again to send your companion for it. It only recharges once you have it back.',
     cd: 5,
     tg: 'line',
     r: 5
   },
   missile: {
     n: 'Magic missile',
-    d: 'A bolt at a foe within 6 for 0.85x spell power + 2, ignoring armour. 1 mana.',
+    d: 'Hit a foe within 6 tiles for 0.85x spell power + 2. Ignores armour. 1 mana.',
     cd: 1,
     tg: 'foe',
     r: 6,
@@ -227,68 +226,68 @@ const ABIL = {
   },
   curse: {
     n: 'Weakening curse',
-    d: 'Curse every foe in sight within 4 for 5 turns: no armour, they deal less damage and take more. No mana.',
-    x: 'They deal 15% less and take 10% more, +1% each per spell power (up to 50% and 60%). Burning and poison get nothing from it. If two of them die before it ends, you get 1 mana back. It wakes sleepers.',
+    d: 'Curse every foe in sight within 4 tiles for 5 turns. They lose their armour, deal less damage and take more. No mana.',
+    x: 'They deal 15% less and take 10% more, plus 1% for each spell power. If 2 of them die cursed, you get 1 mana.',
     cd: 12,
     tg: 'none'
   },
   mshield: {
     n: 'Frost step',
-    d: 'Blink to a visible tile within 3 and freeze every foe that was around you (all 8 tiles) for 1 turn. Costs no mana.',
-    x: 'No damage. Gives 1 mana if it freezes at least one foe that was never frozen before. Guardians and the Hollow King cannot be frozen.',
+    d: 'Blink to a tile you can see within 3. The foes that were around you freeze for 1 turn. No mana.',
+    x: 'You get 1 mana if it freezes a foe for the first time. Guardians and the King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
   },
   stance: {
     n: 'Brace',
-    d: 'Block 50% of all enemy damage until your next turn. Your next attack deals that much more.',
-    x: 'Only blows and attacks of foes are blocked, not traps, lava, poison or burning. At least 1 damage always gets through; a hit for 1 still adds 1 to your next attack. The stored damage waits until your next hit, with melee or an ability. Bracing again replaces it.',
+    d: 'Block 50% of enemy damage until your next turn. What you block is added to your next attack.',
+    x: 'Does not block traps, lava, poison or burning. At least 1 damage always gets through. Using Brace again cancels the stored damage.',
     cd: 6,
     tg: 'none'
   },
   hook: {
     n: 'Chain hook',
-    d: 'Drag a foe within 4 next to you and hit it for 0.75x damage. (does not take a turn)',
-    x: 'Works on a foe already next to you too. Elites stop one tile short of you. If it lands on a trap, the trap hurts it. Bosses and rooted foes cannot be hooked.',
+    d: 'Drag a foe within 4 tiles next to you and hit it for 0.75x damage. (does not take a turn)',
+    x: 'Bosses and rooted foes cannot be hooked.',
     cd: 6,
     tg: 'foe',
     r: 4
   },
   cry: {
     n: 'Battle cry',
-    d: 'Every foe within 5 rushes you. Each gives 2 rage and heals 3% of your max health. For 8 turns: +3 defense per foe around you.',
-    x: 'It wakes sleepers. Archers and casters come too, and only shoot if their way is blocked. Each foe can heal you only once, summoned foes never. Rooted foes stay where they are.',
+    d: 'Foes within 5 tiles rush you. Each gives 2 rage and heals 3% of your max health. For 8 turns, each foe around you gives +3 defense.',
+    x: 'Archers, casters and sleeping foes come too. Each foe can heal you only once.',
     cd: 9,
     tg: 'none'
   },
   blust: {
     n: 'Bloodlust',
-    d: "Costs 2 health. For 8 turns, your next 6 hits heal you for a third of their damage. Until it ends you can't wait.",
-    x: 'Melee and ability hits count, one for every foe struck. It ends when the hits or the turns run out. Space only takes the stairs until then. The cost never kills you and gives no rage.',
+    d: 'Costs 2 health. For 8 turns, your next 6 hits heal you for a third of their damage.',
+    x: 'Hitting several foes at once uses up one hit for each. You cannot wait until it ends.',
     cd: 11,
     tg: 'none'
   },
   deton: {
     n: 'Detonate',
-    d: 'Mark one of your undead within 7: after your next move it bursts, and all 8 tiles around it take 0.8x its max health + spell power. (does not take a turn)',
-    x: 'It stands still until then; walk into it to swap places. The blast ignores armour. It hits your other undead in full and you for half. Slain early, it bursts at once.',
+    d: 'Pick one of your undead within 7 tiles. After your next turn it explodes and hurts everything around it. (does not take a turn)',
+    x: 'Deals 0.8x its max health + your spell power and ignores armour. It hurts your other undead too, and you for half.',
     cd: 3,
     tg: 'ally',
     r: 7
   },
   dmark: {
     n: 'Death mark',
-    d: 'Mark a foe within 6 for 6 turns: your undead rush it at double speed and deal 1.2x damage to it.',
-    x: 'Only your undead deal more, you do not. They leave everything else for it.',
+    d: 'Mark a foe within 6 tiles for 6 turns. Your undead rush it at double speed and deal 1.2x damage to it.',
+    x: 'You do not deal more damage to it yourself.',
     cd: 8,
     tg: 'foe',
     r: 6
   },
   sac: {
     n: 'Sacrifice',
-    d: 'Sacrifice a companion next to you for good and keep a trophy: +3 max health, +1 attack, its gift, and its essence ability in place of this one.',
-    x: "Every beast has its own gift and essence. Trophies add up, one per kind of beast: you can't tame that kind again this run. Use Tame twice on a later companion to swap essences.",
+    d: 'Sacrifice a companion next to you for good. You get +3 max health, +1 attack, a gift, and its own ability in place of this one.',
+    x: 'Each kind of beast has its own gift and ability, and you cannot tame that kind again this run. To swap abilities later, use Tame twice on a new companion.',
     cd: 4,
     tg: 'pet',
     r: 1
@@ -303,8 +302,8 @@ const ABIL = {
   },
   tox: {
     n: 'Toxic vial',
-    d: 'A 3x3 poison cloud within 5 for 4 turns. Your first melee hit on a poisoned foe always crits.',
-    x: '2 vials per floor, +1 every sixth level. Each turn in the cloud costs a foe 2 + 0.3x your attack, plus the poison itself, which lasts 1 turn longer outside. Armour does not help. Poison hurts a marked foe 1.5x. Never hurts you.',
+    d: 'Throw a 3x3 poison cloud within 5 tiles. It lasts 4 turns. Your first melee hit on a poisoned foe always crits. 2 vials per floor.',
+    x: 'Each turn inside costs a foe 2 + 0.3x your attack, plus poison. It ignores armour and never hurts you.',
     cd: 7,
     tg: 'area',
     r: 5,
@@ -326,14 +325,14 @@ const SUBS = {
       n: 'Warden',
       tag: 'Control',
       d: 'Shield bash hits all 8 tiles around you and stuns for 2 turns.',
-      x: 'It recharges 1 turn faster.'
+      x: 'It also recharges 1 turn faster.'
     },
     {
       id: 'exec',
       n: 'Executioner',
       tag: 'Aggression',
-      d: 'Shield bash becomes Execute: 2.5x damage, and it kills foes left at 30% health or less.',
-      x: 'No stun. Not diagonally. A kill readies it once more, for 6 turns; the second use always goes on cooldown. Bosses cannot be executed.'
+      d: 'Shield bash becomes Execute: 2.5x damage, and foes left at 30% health or less die. It no longer stuns. A kill resets it once.',
+      x: 'Bosses cannot be executed.'
     }
   ],
   rogue: [
@@ -341,15 +340,15 @@ const SUBS = {
       id: 'assassin',
       n: 'Assassin',
       tag: 'Single target',
-      d: 'All your hits on the marked foe deal 2x damage, and killing it hides you.',
-      x: 'Multiplies with crits. Hidden for 2 more turns: foes lose you and your melee hits always crit. A marked kill no longer readies your other ability. Hits on unmarked foes deal 15% less.'
+      d: 'All your hits on the marked foe deal 2x damage. Killing it hides you for 2 turns.',
+      x: 'Foes that are not marked take 15% less damage from you. A marked kill no longer readies your other ability.'
     },
     {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'All your hits on the marked foe deal 1.3x damage; when it dies, the mark jumps on.',
-      x: 'It jumps to the nearest foe within 4 for 4 more turns. A marked kill pays gold (not with Coin shot) and readies your other ability. Summoned foes give neither.'
+      d: 'All your hits on the marked foe deal 1.3x damage. When it dies, you earn gold and the mark jumps to another foe.',
+      x: 'A marked kill still readies your other ability.'
     }
   ],
   pyro: [
@@ -357,15 +356,14 @@ const SUBS = {
       id: 'spellblade',
       n: 'Spellblade',
       tag: 'Melee mage',
-      d: 'Magic missile becomes Spellstrike: only 2 tiles of reach, but it powers your next 3 melee hits.',
-      x: 'Each of them adds your spell power.'
+      d: 'Magic missile becomes Spellstrike. It only reaches 2 tiles, but your next 3 melee hits add your spell power.'
     },
     {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: a bolt at every foe in sight within 7.',
-      x: '2 mana. A lone foe takes half damage. Your mana pool grows by 2.'
+      d: 'Magic missile becomes Arcane barrage. It hits every foe in sight within 7 tiles.',
+      x: 'It costs 2 mana, and a lone foe takes half damage. You also get 2 more max mana.'
     }
   ],
   berserker: [
@@ -373,15 +371,15 @@ const SUBS = {
       id: 'deathsdoor',
       n: "Death's door",
       tag: 'Gambler',
-      d: 'Whirlwind costs 5 health but hits 1.5x to 4x near death.',
-      x: 'The cost can kill you. It still gives 1 rage.'
+      d: 'Whirlwind costs 5 health and deals 1.5x to 4x damage, more the lower your health is.',
+      x: 'The cost can kill you.'
     },
     {
       id: 'rampage',
       n: 'Rampage',
       tag: 'Mobile',
-      d: 'Whirlwind becomes a 3-turn spin with no health cost.',
-      x: 'Hits now and at the end of each of the next 2 turns, wherever you go. You cannot wait while spinning. Recharges in 8 turns.'
+      d: 'Whirlwind becomes a 3-turn spin that costs no health.',
+      x: 'It recharges in 8 turns. You cannot wait while spinning.'
     }
   ],
   necro: [
@@ -389,15 +387,15 @@ const SUBS = {
       id: 'horde',
       n: 'Horde',
       tag: 'Swarm',
-      d: 'Command up to 8 thralls, and each Raise dead raises 2 corpses, 25% weaker.',
-      x: 'You keep the thralls you have at full strength. The second corpse is the closest one within 5 of you, for the same charge.'
+      d: 'Command up to 8 thralls. Raise dead raises 2 corpses at once, but each is 25% weaker.',
+      x: 'Thralls you already have keep their strength.'
     },
     {
       id: 'champion',
       n: 'Bone champion',
       tag: 'One leader',
-      d: 'Your strongest thrall becomes a champion at 1.75x strength, with 2 thralls beside it.',
-      x: 'It draws foes, fights like the foe it was (a raised archer shoots) and alone gives the full +2 defense. It grows as you level. When it falls, the next corpse you raise becomes your champion.'
+      d: 'Your strongest thrall becomes a champion with 1.75x strength. You can have 2 other thralls beside it.',
+      x: 'It grows as you level. When it falls, the next corpse you raise becomes your champion.'
     }
   ],
   tamer: [
@@ -405,15 +403,15 @@ const SUBS = {
       id: 'pack',
       n: 'Packmaster',
       tag: 'Pack',
-      d: 'Lead up to 3 companions; the bigger the pack, the weaker each.',
-      x: "20% weaker with two, 30% with three. Taming adds instead of replacing, and Sic 'em sends them all."
+      d: 'Lead up to 3 companions at once. The more you have, the weaker each one is.',
+      x: 'Two are 20% weaker, three are 30% weaker.'
     },
     {
       id: 'soul',
       n: 'Soulbond',
       tag: 'One bond',
-      d: 'One bond: a single companion that learns traits and grows with your level-ups.',
-      x: 'It has 30% less health and attack, and you get only 1 tame per floor. If it falls, Tame on its remains brings it back at half health, never weaker; leave the floor without it and it is gone. It learns a trait every few levels, every other level-up offers it a bonus, and it gets half of every flask you drink. Use Tame on it twice to release it forever.'
+      d: 'You keep one single companion. It learns traits and grows stronger as you level up.',
+      x: 'It starts with 30% less health and attack, and you get 1 tame per floor. If it falls, revive it before you leave the floor.'
     }
   ]
 };
@@ -424,35 +422,35 @@ const subInfo = id => {
 const SUBAB = {
   warden: {
     bash: {
-      d: 'Hit every foe around you (all 8 tiles) for 1.5x damage and stun them 2 turns.',
-      x: "It also opens a guardian's or the King's guard: until your next turn is over, hits from any side deal full damage. Those two are only stunned if you hit their glowing side, for 1 turn.",
+      d: 'Hit every foe around you for 1.5x damage and stun them for 2 turns.',
+      x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
       cd: 6
     }
   },
   exec: {
     bash: {
       n: 'Execute',
-      d: 'Hit the foes next to you (not diagonally) for 2.5x damage and kill those left at 30% health or less. A kill readies it once more. No stun.',
-      x: "The second use must come within 6 turns and always goes on cooldown. Bosses can't be executed, but it opens a guardian's or the King's guard: until your next turn is over, hits from any side deal full damage."
+      d: 'Hit the foes on your 4 sides for 2.5x damage. Foes left at 30% health or less die. A kill resets it once.',
+      x: 'You have 6 turns for the second use. Bosses cannot be executed, but it opens their guard until the end of your next turn.'
     }
   },
   assassin: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: all your hits on it deal 2.0x damage. Killing it hides you for 2 turns.',
-      x: 'Multiplies with crits. While hidden, foes lose you and your melee hits always crit. Hits on unmarked foes deal 15% less. Poison hurts your mark 1.5x. A marked kill does not ready your other ability.'
+      d: 'Mark a foe within 7 tiles for 4 turns. All your hits on it deal 2.0x damage. Killing it hides you for 2 turns.',
+      x: 'While you are hidden, foes lose you and your melee hits always crit. Foes that are not marked take 15% less damage from you.'
     }
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 for 4 turns: all your hits on it deal 1.3x damage. When it dies, the mark jumps to the nearest foe within 4.',
-      x: 'A marked kill pays gold (not with Coin shot) and readies your other ability. Summoned foes give neither. Poison hurts your mark 1.5x.'
+      d: 'Mark a foe within 7 tiles for 4 turns. Your hits on it deal 1.3x damage. When it dies, you earn gold and the mark jumps to a foe within 4 tiles.',
+      x: 'A marked kill also readies your other ability. Summoned foes give no rewards, and Coin shot kills pay no gold.'
     }
   },
   spellblade: {
     missile: {
       n: 'Spellstrike',
-      d: 'A bolt at a foe within 2 for 0.85x spell power + 2, and your next 3 melee hits add your spell power. 1 mana.',
-      x: 'The bolt ignores armour, the melee hits do not. The charge waits until you use it; casting again sets it back to 3, it does not add up.',
+      d: 'Hit a foe within 2 tiles for 0.85x spell power + 2. Your next 3 melee hits add your spell power. 1 mana.',
+      x: 'The bolt ignores armour. Casting again only refills the 3 hits, they do not add up.',
       r: 2,
       ch: 1
     }
@@ -460,8 +458,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'No aiming: a bolt at every foe in sight within 7, asleep or awake, for 0.8x spell power + 2 each. A lone foe takes only half. 2 mana.',
-      x: 'Ignores armour. Wakes sleeping foes, who take 1.5x damage. No push. Never a critical hit.',
+      d: 'Hit every foe in sight within 7 tiles for 0.8x spell power + 2. A lone foe takes only half. 2 mana.',
+      x: 'Ignores armour. Also hits sleeping foes and wakes them.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -469,41 +467,41 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you (all 8 tiles) for 1.5x to 4.0x damage, more as your health falls. Costs 5 health.',
-      x: 'The cost can kill you, so then it asks you to press again first. It gives 1 rage.'
+      d: 'Hit every foe around you for 1.5x to 4.0x damage, more the lower your health is. Costs 5 health and gives 1 rage.',
+      x: 'The cost can kill you. If it would, the game asks first.'
     }
   },
   rampage: {
     whirl: {
       n: 'Rampage',
-      d: 'Spin for 3 turns, hitting every foe around you (all 8 tiles) for 1.0x damage each turn. No health cost.',
-      x: "It hits now and at the end of your next 2 turns, wherever you go. You can't wait while spinning.",
+      d: 'Spin for 3 turns. Each turn you hit every foe around you for 1.0x damage. No health cost.',
+      x: 'You can move while spinning, but you cannot wait.',
       cd: 8
     }
   },
   horde: {
     raise: {
-      d: 'Raise a corpse within 5, and the closest other one too, as thralls at 0.75x strength. Command up to 8. 1 charge.',
-      x: 'The second corpse must also be within 5 of you. Aim at an empty tile to send thralls to guard it, at yourself to call them back, or at a thrall to release it. Commands are free. At your limit, the oldest thrall falls apart. A thrall that falls is gone for good.'
+      d: 'Raise up to 2 corpses within 5 tiles as thralls, each 25% weaker. Command up to 8. 1 charge.',
+      x: 'Aim at an empty tile to send your thralls there, at yourself to call them back, or at a thrall to release it. Over your limit, the oldest falls apart.'
     }
   },
   champion: {
     raise: {
       n: 'Raise champion',
-      d: "Raise a champion at 1.75x the corpse's strength; it grows as you level. While it stands, raise up to 2 ordinary thralls. 1 charge.",
-      x: 'To replace your champion, aim at it to release it, then raise another corpse. Aim at an empty tile to send your undead to guard it, or at yourself to call them back.'
+      d: 'Raise a corpse within 5 tiles as a champion with 1.75x strength. While it stands, you can raise 2 normal thralls. 1 charge.',
+      x: 'To replace your champion, aim at it to release it. Aim at an empty tile to send your undead there, or at yourself to call them back.'
     }
   },
   pack: {
     tame: {
-      d: 'Tame a beast next to you that is at 40% health or less, up to 3 companions at once. 3 tames per floor.',
-      x: 'Each has 0.8x strength with two, 0.7x with three. A fourth replaces the oldest. No elites. A cowering beast can be tamed even while Tame recharges. Use it on fallen remains to revive that companion at half health, 20% weaker each time.'
+      d: 'Tame a beast next to you that is at 40% health or less. Lead up to 3 at once. 3 tames per floor.',
+      x: 'Two are 20% weaker, three are 30% weaker. Elites cannot be tamed. Use Tame on a fallen companion to revive it at half health, 20% weaker each time.'
     }
   },
   soul: {
     tame: {
-      d: 'Tame a beast next to you that is at 40% health or less. One companion at 0.7x strength that learns traits. 1 tame per floor.',
-      x: 'The same tame brings a fallen companion back: use it on the remains for half health, never weaker. Use it on your living companion twice to release it forever. No elites. A cowering beast can be tamed even while Tame recharges.'
+      d: 'Tame a beast next to you that is at 40% health or less as your only companion. It learns traits, but is 30% weaker. 1 tame per floor.',
+      x: 'Elites cannot be tamed. Use Tame on your fallen companion to revive it at half health, or twice on a living one to release it forever.'
     }
   }
 };
@@ -547,8 +545,8 @@ const ESS = {
   },
   spider: {
     n: 'Web',
-    d: 'Web a foe within 4: it loses 2 turns.',
-    x: 'Guardians and the King are immune, the lords of Hell lose 1.',
+    d: 'Web a foe within 4 tiles. It loses 2 turns.',
+    x: 'Guardians and the King are immune.',
     cd: 6,
     tg: 'foe',
     r: 4,
@@ -557,7 +555,7 @@ const ESS = {
   },
   hound: {
     n: 'Fire breath',
-    d: 'Breathe fire at a foe within 3: it and the foes around it take 1.2x damage and burn for 3 turns.',
+    d: 'Breathe fire at a foe within 3 tiles. It and the foes around it take 1.2x damage and burn for 3 turns.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -566,7 +564,7 @@ const ESS = {
   },
   slime: {
     n: 'Acid touch',
-    d: 'For 6 turns, each melee hit you land strips 1 armour. (does not take a turn)',
+    d: 'For 6 turns, each of your melee hits strips 1 armour. (does not take a turn)',
     cd: 9,
     tg: 'none',
     free: 1,
@@ -584,7 +582,7 @@ const ESS = {
   },
   puffcap: {
     n: 'Spore cloud',
-    d: 'Poison every foe within 2 for 4 turns.',
+    d: 'Poison every foe within 2 tiles for 4 turns.',
     cd: 8,
     tg: 'none',
     gift: '+4 max health',
@@ -592,7 +590,7 @@ const ESS = {
   },
   ashcat: {
     n: 'Pounce',
-    d: 'Pounce on a foe within 3 for 1.5x damage.',
+    d: 'Pounce on a foe within 3 tiles for 1.5x damage.',
     cd: 6,
     tg: 'foe',
     r: 3,
@@ -601,8 +599,8 @@ const ESS = {
   },
   harpy: {
     n: 'Gust',
-    d: 'Blow every foe next to you 2 tiles away.',
-    x: 'Bosses and rooted foes stand firm.',
+    d: 'Blow every foe around you 2 tiles away.',
+    x: 'Bosses and rooted foes do not move.',
     cd: 7,
     tg: 'none',
     gift: 'gales never move you',
@@ -610,7 +608,7 @@ const ESS = {
   },
   gorger: {
     n: 'Devour',
-    d: 'Bite an adjacent foe for 1.5x damage and heal half of it.',
+    d: 'Bite a foe next to you for 1.5x damage and heal for half of it.',
     cd: 8,
     tg: 'foe',
     r: 1,
@@ -619,7 +617,7 @@ const ESS = {
   },
   boar: {
     n: 'Gore',
-    d: 'Charge a foe within 4: 2.0x damage and a 1-turn stun.',
+    d: 'Charge a foe within 4 tiles. It takes 2.0x damage and is stunned for 1 turn.',
     cd: 8,
     tg: 'foe',
     r: 4,
@@ -629,7 +627,7 @@ const ESS = {
   frostfang: {
     n: 'Frost nova',
     d: 'Freeze every foe around you for 2 turns.',
-    x: 'Not guardians or the King.',
+    x: 'Guardians and the King cannot be frozen.',
     cd: 9,
     tg: 'none',
     gift: 'ice never makes you slide',
@@ -775,7 +773,7 @@ const PERKS = [
   {
     id: 'cleave',
     n: 'Cleave',
-    d: 'Your melee hits splash a fourth of their damage onto the other foes next to you (not diagonally). Each rank adds a fourth.',
+    d: 'Your melee hits also deal a quarter of their damage per rank to the other foes on your 4 sides.',
     sm: 1,
     max: 2
   },
@@ -795,7 +793,7 @@ const PERKS = [
     d: '+50% gold from every pile. Foes drop gold twice as often, and every crate holds a reward.',
     max: 1
   },
-  { id: 'brawler', n: 'Brawler', d: '+2 attack and +2 defense per rank while two or more foes are next to you (not diagonally).', max: 2 },
+  { id: 'brawler', n: 'Brawler', d: '+2 attack and +2 defense per rank while 2 or more foes stand on your 4 sides.', max: 2 },
   { id: 'mend', n: 'Mending', d: 'Heal 12% of your health on every new floor.', sm: 1, max: 3 },
   {
     id: 'opport',
@@ -916,7 +914,7 @@ const PERKS = [
     cls: 'berserker',
     sub: 'deathsdoor',
     n: 'Last breath',
-    d: 'Whirlwind cannot drop you below 1 health, and heals 10% of your max health when it hits 3 or more foes.',
+    d: 'Whirlwind can no longer kill you. When it hits 3 or more foes, you heal 10% of your max health.',
     max: 1
   },
   {
@@ -983,8 +981,7 @@ const PERKS = [
     cls: 'tamer',
     sub: 'pack',
     n: 'Pack tactics',
-    d: 'Your pack is less weakened by its size: 0.9x strength with two companions, 0.8x with three.',
-    x: 'Without it, two companions fight at 0.8x and three at 0.7x.',
+    d: 'Your pack is less weakened: 10% with two companions instead of 20%, and 20% with three instead of 30%.',
     max: 1,
     ap: () => petsGrow()
   },
@@ -1014,8 +1011,8 @@ const PERKS = [
     cls: 'tamer',
     ab: 'tame',
     n: 'Beast whisperer',
-    d: 'Tame works on sleeping beasts at any health, with 4 tames per floor.',
-    x: 'Walk up to one before it wakes. Soulbond stays at 1 tame per floor.',
+    d: 'You can tame sleeping beasts at any health. 4 tames per floor.',
+    x: 'Soulbond keeps 1 tame per floor.',
     max: 1,
     ap: p => {
       if (p.sub !== 'soul') p.tameCh = (p.tameCh | 0) + 1;
@@ -1101,7 +1098,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Your hits on the marked foe deal 3.0x damage instead of 2x, and killing it hides you for 3 turns instead of 2.',
+    d: 'Your hits on the marked foe deal 3.0x damage instead of 2x. Killing it hides you for 3 turns instead of 2.',
     max: 1
   },
   {
@@ -1134,7 +1131,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'coin',
     n: 'Heavy purse',
-    d: '25% of the base price of Coin shot lands where the foe stood, per rank. Nothing raises it.',
+    d: 'Coin shot drops 25% of its base price per rank where the foe stood.',
     max: 2
   },
   {
@@ -1142,7 +1139,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'spear',
     n: 'Skewer',
-    d: 'The last 2 tiles of Spear throw both hit hard: 3.0x damage to the first foe there, 2.0x to a second one behind it.',
+    d: 'The last 2 tiles of Spear throw both hit hard: 3.0x damage to the first foe there, 2.0x to a second one.',
     max: 1
   },
   {
@@ -1174,7 +1171,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Deep freeze',
-    d: 'Frost step freezes for 2 turns, and also freezes every foe around where you land.',
+    d: 'Frost step freezes for 2 turns, and also freezes the foes around where you land.',
     x: 'A foe that was frozen before freezes for 1 turn only.',
     max: 1
   },
@@ -1199,7 +1196,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'blust',
     n: 'Red thirst',
-    d: 'Bloodlust lasts 9 hits or 10 turns (was 6 or 8) and heals half the damage instead of a third.',
+    d: 'Bloodlust lasts for 9 hits or 10 turns, and heals half your damage instead of a third.',
     max: 1
   },
   {
@@ -1250,7 +1247,7 @@ const PERKS = [
     cls: 'knight',
     ab: 'charge',
     n: 'Trample',
-    d: 'Charge also hits every foe around the one you strike, for the same damage.',
+    d: 'Charge also hits every foe around your target for the same damage.',
     max: 1
   },
   {
@@ -1290,7 +1287,7 @@ const PERKS = [
     ab: 'step',
     n: 'Smoke trail',
     d: 'Shadowstep stuns the foes around the tile you left for 1 turn.',
-    x: 'That also makes your melee hits on them crit. Guardians and the King resist it.',
+    x: 'Guardians and the King resist it.',
     max: 1
   },
   {
@@ -1352,7 +1349,7 @@ const PERKS = [
     ab: 'mshield',
     n: 'Ice shards',
     d: 'Frost step also deals 0.4x your spell power per rank to every foe it reaches.',
-    x: 'Also to guardians and the Hollow King, who cannot be frozen. With Deep freeze also around where you land.',
+    x: 'Bosses take the damage too.',
     max: 2
   },
   {
@@ -1369,7 +1366,7 @@ const PERKS = [
     cls: 'berserker',
     ab: 'leap',
     n: 'Crater',
-    d: 'Leap also hits every other foe around you where you land, for half the damage.',
+    d: 'Leap also hits the other foes around you for half the damage.',
     max: 1
   },
   {
@@ -1394,7 +1391,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'raise',
     n: 'Last grasp',
-    d: 'When a foe slays one of your undead, the bones hold that foe: it loses its next turn. Not bosses.',
+    d: 'A foe that slays one of your undead loses its next turn. Bosses do not.',
     max: 1
   },
   {
@@ -1418,7 +1415,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'dmark',
     n: 'Death knell',
-    d: 'When a death-marked foe dies, the mark jumps to the nearest foe in sight within 6 tiles, for 6 turns.',
+    d: 'When a death-marked foe dies, the mark jumps to the nearest foe in sight within 6 tiles.',
     max: 1
   },
   {
@@ -1443,7 +1440,7 @@ const PERKS = [
     cls: 'tamer',
     ab: 'spear',
     n: 'Fetch!',
-    d: 'Your companion fetches your spear at double speed, and when it brings it you can throw again at once.',
+    d: 'Your companion fetches your spear at double speed. When it brings it back, you can throw again at once.',
     max: 1
   },
   {

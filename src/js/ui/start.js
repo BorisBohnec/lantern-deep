@@ -38,10 +38,10 @@ function heroKit(k) {
       const A = baseAb(id);
       return `<b>${A.n}</b><span class="d">${liveD(A, A.d)}</span>`;
     };
-  // The card shows the short text; pointing at it gives the details too.
+  // The card shows the short text; pointing at it gives only the details.
   const abTip = id => {
     const A = baseAb(id);
-    return tip(A.n, `${fullD(A)}${cdTxt(A.cd)}`);
+    return tip(A.n, moreD(A) + cdTxt(A.cd));
   };
   const paths = (SUBS[k] || [])
     .map(
