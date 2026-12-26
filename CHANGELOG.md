@@ -7,6 +7,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - Water and lava **fade into the fog** where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.
 - **Rampage** (Berserker) costs **1 health each turn** it spins; it was free. You can no longer attack normally while spinning: walking into a foe uses up a turn of the spin. Each turn also gives **1 rage**. Use Rampage again to **stop at any time**. At 1 health you cannot start it, and a spin stops by itself. **Bloodrage** stays active for the whole spin.
 - **Unending** no longer stuns. Its five turns hit harder and harder instead: **1.0x, 1.25x, 1.5x, 1.75x, then 2.0x** damage.
+- **Whirlwind** (Berserker) now always gives its 1 rage. Before, it gave none on a turn when a foe had already hurt you. With **Death's door** that has not changed.
 
 ## Version 12.4: One Good Blast
 

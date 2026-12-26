@@ -497,6 +497,13 @@ function essCast(k, t, g) {
   }
   return false;
 }
+// Whirlwind and Rampage pay in health for a sure +1 rage, also on a turn when a foe's blow gives one too.
+// Not Death's door: its cost counts as a wound like any other (Boris, 12.5).
+function ragePaid() {
+  if ((P.rage | 0) < rageCap()) P.rage = (P.rage | 0) + 1;
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.4, 'rage ' + P.rage, '#ff6b4a');
+}
 // Blood gale: rage for every foe the axe hits.
 function spinRage(n) {
   if (!P.perks.gale || !n || P.rage >= rageCap()) return;
@@ -516,10 +523,7 @@ function spinCheck() {
 function spinHit(first) {
   P.hp--;
   addFloat(P.x, P.y, '-1', '#ff6b6b');
-  // A sure +1 rage, also on a turn when a foe's blow gives one too.
-  if ((P.rage | 0) < rageCap()) P.rage = (P.rage | 0) + 1;
-  P.rageAct = RUN.turn;
-  addFloat(P.x, P.y - 0.4, 'rage ' + P.rage, '#ff6b4a');
+  ragePaid();
   P.spinN = first ? 0 : (P.spinN | 0) + 1;
   // Unending: 1.0x, then 0.25x more each turn.
   const w = P.perks.unend ? 1 + 0.25 * P.spinN : 1;
@@ -1063,7 +1067,7 @@ function cast(id, t) {
     } else if (P.hp > 3) {
       P.hp -= 3;
       addFloat(P.x, P.y, '-3', '#ff6b6b');
-      rageHurt();
+      ragePaid();
     }
     log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     spinFx(P.x, P.y, '#e9dcc0');
