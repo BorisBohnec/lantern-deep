@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '12.6',
+    t: 'Heavy Swings',
+    l: [
+      "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x."
+    ]
+  },
+  {
     v: '12.5',
     t: 'Still Waters',
     l: [

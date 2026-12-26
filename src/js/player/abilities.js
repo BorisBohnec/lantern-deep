@@ -1062,8 +1062,8 @@ function cast(id, t) {
       }
       if (c > 0) hurtP(c, 'your own fury', 'dot');
       if (!RUN.active || P.dead) return true;
-      wm = 1.5 + 2.5 * Math.max(0, 1 - P.hp / P.mhp);
-      if (wm >= 2.5) addFloat(P.x, P.y - 0.4, "death's door", '#ff6b4a');
+      wm = 2 + 2 * Math.max(0, 1 - P.hp / P.mhp);
+      if (wm >= 2.8) addFloat(P.x, P.y - 0.4, "death's door", '#ff6b4a');
     } else if (P.hp > 3) {
       P.hp -= 3;
       addFloat(P.x, P.y, '-3', '#ff6b6b');

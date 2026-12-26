@@ -371,7 +371,7 @@ const SUBS = {
       id: 'deathsdoor',
       n: "Death's door",
       tag: 'Gambler',
-      d: 'Whirlwind costs 5 health and deals 1.5x to 4x damage, more the lower your health is. It can kill you.'
+      d: 'Whirlwind costs 5 health and deals 2x to 4x damage, more the lower your health is. It can kill you.'
     },
     {
       id: 'rampage',
@@ -466,7 +466,7 @@ const SUBAB = {
   },
   deathsdoor: {
     whirl: {
-      d: 'Hit every foe around you for 1.5x to 4.0x damage, more the lower your health is. Costs 5 health.',
+      d: 'Hit every foe around you for 2.0x to 4.0x damage, more the lower your health is. Costs 5 health.',
       x: 'The cost can kill you. If it would, the game asks first. It gives 1 rage, but not if you were already hurt this turn.'
     }
   },
