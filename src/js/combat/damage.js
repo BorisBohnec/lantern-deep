@@ -121,6 +121,7 @@ function rageHurt() {
     addFloat(P.x, P.y, 'rage ' + P.rage, '#ff6b4a');
   }
 }
+// Returns the health it cost, or nothing if the blow was stopped.
 function hurtP(d, src, kind) {
   if (!RUN.active || P.dead) return;
   if (kind !== 'dot' || P.hp - d <= P.mhp * 0.35) hitStopsWalk();
@@ -161,18 +162,14 @@ function hurtP(d, src, kind) {
   }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 0 && msOk(src)) {
-    // A blow of 1 is blocked whole (11.6); of a bigger one at least 1 damage gets through (11.2).
-    const bl = d === 1 ? 1 : Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5)));
+    // At least 1 damage always gets through (12.2). A blow of 1 is not blocked, but still stores 1.
+    const bl = Math.min(d - 1, Math.round(d * (P.perks.ironwill ? 0.75 : 0.5))),
+      kept = Math.max(1, bl);
     d -= bl;
-    P.brp = (P.brp | 0) + bl;
+    P.brp = (P.brp | 0) + kept;
     addGuard(bl);
     addBurst(P.x, P.y, '#ffd166', 6);
-    addFloat(P.x, P.y - 0.4, `braced ${bl}`, '#ffd166');
-    if (d <= 0) {
-      snd('block');
-      hitReact(P, src && typeof src === 'object' && src.x != null ? src : null, 0.7);
-      return;
-    }
+    addFloat(P.x, P.y - 0.4, `braced ${kept}`, '#ffd166');
   }
   // Bone armour takes the hit first; what it cannot hold goes through.
   if (P.mail && kind !== 'dot' && d > 0) {
@@ -237,7 +234,7 @@ function hurtP(d, src, kind) {
       addBurst(P.x, P.y, '#e5414f', 30);
       banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
       log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good', SEEN);
-      return;
+      return d;
     }
     if (hasR('phoenix') && !P.phoenixUsed) {
       P.phoenixUsed = 1;
@@ -254,13 +251,13 @@ function hurtP(d, src, kind) {
         '#ffcf5a'
       );
       log('Phoenix feather: full health, and 5 turns of double damage, half taken.', 'good', SEEN);
-      return;
+      return d;
     }
     P.hp = 0;
     P.dead = 1;
     addBurst(P.x, P.y, '#e5414f', 18);
     endRun('dead', causeOf(src), src);
-    return;
+    return d;
   }
   if (hasR('smokev') && !RUN.smokeUsed && P.hp < P.mhp * 0.3) {
     RUN.smokeUsed = 1;
@@ -271,6 +268,13 @@ function hurtP(d, src, kind) {
     smokePuff();
     log(`Your smoke vial shatters${k ? `, stunning ${k} foe${k > 1 ? 's' : ''}` : ''}.`, 'good', SEEN);
   }
+  return d;
+}
+// A monster's blow: its line in the log says what it really cost, after Brace, blocks and armour (12.2).
+function hurtBy(m, d, who) {
+  const line = log(`${who} hits you for ${d}.`, 'bad', SEEN),
+    got = hurtP(d, m, 'greedy') || 0;
+  if (got !== d) line.t = got ? `${who} hits you for ${got}.` : `${who} hits you, but does no damage.`;
 }
 function mailBreak() {
   P.mail = null;
@@ -1016,9 +1020,8 @@ function hitP(m) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))} hits you for ${d}.`, 'bad', SEEN);
   const mail = !!P.mail;
-  hurtP(d, m, 'greedy');
+  hurtBy(m, d, cap(nm(m)));
   if (P.dead || !RUN.active) return;
   if (B.thief && P.gold > 0 && !m.flee) {
     const g = Math.min(P.gold, 8 + 2 * RUN.floor);
@@ -1039,7 +1042,7 @@ function hitP(m) {
   let back = 0;
   if (P.perks.thorns) back += P.perks.thorns;
   if (hasR('spikes')) back += Math.floor(defP() * 0.5 * relN('spikes'));
-  if (hasR('thornc')) back += raw * 2;
+  if (hasR('thornc')) back += raw;
   if (P.perks.jagged && mail) back += Math.round(spP() / 2);
   if (back && !m.dead) damageMon(m, back, false, 'thorn');
   if (P.perks.riposte && !m.dead && RUN.active && R() < 0.3) {
@@ -1183,8 +1186,7 @@ function shootP(m, kind) {
   addGuard(raw - d);
   d = Math.round(d * hurtMul());
   d = Math.round(d * wrathM() * (wkOn(m) ? 1 - (m.wkA || 0.25) : 1));
-  log(`${cap(nm(m))}'s ${what} hits you for ${d}.`, 'bad', SEEN);
-  hurtP(d, m, 'greedy');
+  hurtBy(m, d, `${cap(nm(m))}'s ${what}`);
   if (kind === 'fire' && RUN.active && !fireproof()) {
     if (!P.burn) log('You catch fire!', 'bad', SEEN);
     P.burn = Math.max(P.burn, 2);

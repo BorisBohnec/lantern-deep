@@ -237,7 +237,7 @@ const ABIL = {
   stance: {
     n: 'Brace',
     d: 'Block 50% of all enemy damage until your next turn. Your next attack deals that much more.',
-    x: 'A hit for 1 damage is blocked completely. Of a bigger hit, at least 1 damage gets through. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
+    x: 'At least 1 damage always gets through. A hit for 1 damage still adds 1 to your next attack. Bracing again replaces the stored damage. Traps, lava and hazards are not blocked.',
     cd: 6,
     tg: 'none'
   },

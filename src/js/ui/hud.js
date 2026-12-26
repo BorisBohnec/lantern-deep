@@ -6,15 +6,17 @@ const SEEN = 1,
 let told = { run: null, set: new Set() };
 function log(t, c, how) {
   if (!RUN) return;
-  RUN.log.push({ t, c: c || '' });
+  const line = { t, c: c || '' };
+  RUN.log.push(line);
   if (RUN.log.length > 30) RUN.log.shift();
-  if (how === SEEN) return;
+  if (how === SEEN) return line;
   if (how === ONCE) {
     if (told.run !== RUN) told = { run: RUN, set: new Set() };
-    if (told.set.has(t)) return;
+    if (told.set.has(t)) return line;
     told.set.add(t);
   }
   news(t, c);
+  return line;
 }
 // The whole recent log (the last 30 messages), opened by the button next to the zoom.
 function openLog() {

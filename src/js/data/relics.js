@@ -661,7 +661,7 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
+    d: 'Cursed. Melee attackers take their own blow back; your melee hits deal 40% less.',
     x: 'Counts the blow before your defense.',
     cursed: 1,
     tier: 'x',
