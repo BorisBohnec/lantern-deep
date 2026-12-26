@@ -57,7 +57,7 @@ function pathTo(tx, ty, risk, flat) {
         if (blockAt(nx, ny) || (tiles[j] === 3 && !risk)) continue;
         const tr = trapAt(nx, ny);
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
-        if (warned.has(j)) w += 6;
+        if (warned.has(j) || fuseHurts(nx, ny)) w += 6;
         // Go around a monster you can see where there is room.
         if (show[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
@@ -286,7 +286,7 @@ function stepOk(dx, dy) {
       by = y + dy;
     return inb(bx, by) && !solid(I(bx, by)) && !occupied(bx, by) && !isBlock(itemAt(bx, by)) ? 1 : -1;
   }
-  if (RUN.warn.some(w => w.x === x && w.y === y)) return -1;
+  if (RUN.warn.some(w => w.x === x && w.y === y) || fuseHurts(x, y)) return -1;
   if (at) return 1;
   if (tiles[i] === 3 && tiles[here] !== 3 && !fireproof()) return -1;
   if (fstyle[i] === 11 && fstyle[here] !== 11) return -1;
@@ -350,7 +350,8 @@ const plain = (x, y) => {
     !blockAt(x, y) &&
     !(tr && tr.seen) &&
     !(show[i] && monAt(x, y)) &&
-    !RUN.warn.some(w => w.x === x && w.y === y)
+    !RUN.warn.some(w => w.x === x && w.y === y) &&
+    !fuseHurts(x, y)
   );
 };
 function zigzag(p, g) {
@@ -481,7 +482,7 @@ function watchOut(g, m) {
       if (!m) stop = 1;
     }
   }
-  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y);
+  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y) || fuseHurts(P.x, P.y);
 }
 // You were hit. Holding the mouse on a foe keeps up the fight, unless your health runs low.
 function hitStopsWalk() {

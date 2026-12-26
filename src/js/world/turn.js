@@ -288,6 +288,12 @@ function endTurn() {
   if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);
   flow();
   allyTurn();
+  fuseTurn();
+  if (!RUN.active) {
+    monPhase = false;
+    renderUI();
+    return;
+  }
   for (const m of RUN.mons.slice()) {
     if (!RUN.active) break;
     if (m.dead) continue;

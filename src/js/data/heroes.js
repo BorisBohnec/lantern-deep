@@ -265,8 +265,8 @@ const ABIL = {
   },
   deton: {
     n: 'Detonate',
-    d: 'Burst one of your undead within 7: everything next to it takes 0.8x its max health + spell power.',
-    x: 'Hurts you and your other undead too.',
+    d: 'Mark one of your undead within 7: after your next move it bursts, and all 8 tiles around it take 0.8x its max health + spell power. (does not take a turn)',
+    x: 'It stands still until then; walk into it to swap places. Hurts you and your other undead too. Slain early, it bursts at once.',
     cd: 3,
     tg: 'ally',
     r: 7
@@ -1374,11 +1374,11 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'plague',
+    id: 'grasp',
     cls: 'necro',
     ab: 'raise',
-    n: 'Grave rot',
-    d: 'Undead you raise poison the foes they hit.',
+    n: 'Last grasp',
+    d: 'When a foe slays one of your undead, the bones hold that foe: it loses its next turn. Not bosses.',
     max: 1
   },
   {
@@ -1394,7 +1394,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'deton',
     n: 'Grave harvest',
-    d: 'A detonation that kills gives back 1 bone charge.',
+    d: 'Every 2 foes killed by the same detonation give 1 bone charge.',
     max: 1
   },
   {

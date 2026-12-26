@@ -482,6 +482,7 @@ function placeAllies() {
   const keep = [];
   for (const a of RUN.allies) {
     if (a.dead) continue;
+    a.fuse = 0;
     let spot = null;
     for (let r = 1; r <= 3 && !spot; r++)
       for (let dy = -r; dy <= r && !spot; dy++)

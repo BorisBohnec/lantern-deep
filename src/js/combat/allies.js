@@ -30,8 +30,6 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
-  // Grave rot: the bites of the undead poison.
-  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -71,6 +69,62 @@ function biteHit(a, tgt, mult) {
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
     else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
+  }
+}
+// ---------- Detonate (12.1) ----------
+// Marking (a.fuse) is free. A marked undead stands still and bursts after your next move, before the foes act, so
+// whoever stands next to it then is hit. Walking into it still swaps places. Slain early, it bursts at once.
+const thralls = () => (RUN.allies || []).filter(a => !a.dead && !a.pet);
+const fuseAt = (x, y) => thralls().find(a => a.fuse && cheb(a, { x, y }) <= 1);
+// Would standing on (x, y) hurt you when a marked undead bursts?
+const fuseHurts = (x, y) => !P.perks.volatile && !!fuseAt(x, y);
+function fuseTurn() {
+  for (const a of thralls()) if (a.fuse && !a.dead && RUN.active) burstAlly(a);
+}
+function burstAlly(a) {
+  const dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1)),
+    from = fxFrom;
+  let slain = 0;
+  a.fuse = 0;
+  a.dead = 1;
+  snd('detonate', a.x, a.y);
+  shake(8);
+  FX.flash = { t: fxT(), c: '#a8e070' };
+  ring(a.x, a.y, '#a8e070', 2.2, { w: 0.22, dur: 420 });
+  ring(a.x, a.y, '#d8e4ff', 1.4, { w: 0.1, dur: 280 });
+  ring(a.x, a.y, '#a8e070', 1.8, { gnd: 1, dur: 520 });
+  spark(a.x, a.y, '#d8e4ff', 1);
+  hitStop(110);
+  log('Your undead bursts apart in a spray of bone.', 'good', SEEN);
+  for (let y = a.y - 1; y <= a.y + 1; y++)
+    for (let x = a.x - 1; x <= a.x + 1; x++) {
+      if (!inb(x, y)) continue;
+      if (tiles[I(x, y)] === 5) {
+        openSecret(x, y);
+        log('The blast caves in a cracked wall.', 'gold');
+        continue;
+      }
+      if (solid(I(x, y))) continue;
+      addBurst(x, y, RC() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
+      fxFrom = { x: a.x, y: a.y };
+      const m = monAt(x, y);
+      if (m && !m.dead) {
+        damageMon(m, dmg, false, 'blast');
+        if (m.dead) slain++;
+      }
+      for (const o of thralls()) if (o.x === x && o.y === y) hurtAlly(o, dmg);
+      const kg = itemAt(x, y);
+      if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
+      if (x === P.x && y === P.y && !P.perks.volatile && RUN.active)
+        hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
+    }
+  fxFrom = from;
+  RUN.allies = RUN.allies.filter(q => !q.dead);
+  // Grave harvest (12.1): 1 charge for every 2 foes that one burst kills.
+  const n = P.perks.harvest ? Math.min(Math.floor(slain / 2), maxCh() - P.charges) : 0;
+  if (n > 0) {
+    P.charges += n;
+    addFloat(P.x, P.y, `+${n} charge${n > 1 ? 's' : ''}`, '#a8e070');
   }
 }
 const allyTgt = new WeakMap();
@@ -332,6 +386,7 @@ function weakNear(a, m) {
   return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
 }
 function allyAct(a) {
+  if (a.fuse) return;
   if (a.fetch && fetchAct(a)) return;
   const thrall = !a.pet;
   let tgt = null,
@@ -464,10 +519,23 @@ function allyHurt(m, a) {
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
-  if (a.hp <= 0) allyDies(a);
+  if (a.hp > 0) return;
+  allyDies(a);
+  if (a.dead && !a.pet) lastGrasp(m, a);
+}
+// Last grasp (12.1): the bones of a slain undead hold its killer for one turn. Guardians and bosses shake them off.
+function lastGrasp(m, a) {
+  if (!P.perks.grasp || m.dead || isBoss(m) || isMini(m) || !stunMon(m, 1)) return;
+  if (man(a, m) > 1) zapFx(a.x, a.y, m.x, m.y, '#d8e4ff', 200);
+  addBurst(m.x, m.y, '#d8e4ff', 10);
+  addFloat(m.x, m.y, 'held', '#d8e4ff');
 }
 function allyDies(a) {
   {
+    if (a.fuse) {
+      burstAlly(a);
+      return;
+    }
     if (a.champ && P.perks.undying && !RUN.undyUsed) {
       RUN.undyUsed = 1;
       a.hp = Math.ceil(a.mhp / 2);

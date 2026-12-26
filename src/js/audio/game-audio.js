@@ -69,7 +69,7 @@ const ABSND = {
   blust: 'bloodlust',
   raise: 'raise',
   bonearm: 'boneArmour',
-  deton: 'detonate',
+  deton: 'deathMark',
   dmark: 'deathMark',
   sic: 'sic',
   tame: 'tame',
