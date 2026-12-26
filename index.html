@@ -6476,7 +6476,7 @@ const ABIL = {
     // The number shown for {dmg} in its text.
     dv: () =>
       Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
-    x: 'The damage is 1.0x your spell power and ignores armour. If you kill 3 foes with a single Fireball, you get 1 mana back.',
+    x: 'The damage is 1.0x your spell power and ignores armour. Every 3 foes killed by a single cast give 1 mana back. Foes that die to its burning count too.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -7498,7 +7498,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'ball',
     n: 'Afterglow',
-    d: 'A single Fireball only has to kill 2 foes instead of 3 to give 1 mana back.',
+    d: 'Fireball gives 1 mana back for every 2 foes killed by a single cast, instead of every 3.',
     max: 1
   },
   {
@@ -15145,7 +15145,7 @@ const coinN = () => (RUN.coin && RUN.coin.at === coinAt() ? RUN.coin.n : 0);
 const coinBase = () => 8 + 3 * RUN.floor;
 const coinCost = () => Math.round(coinBase() * (1 + 0.05 * coinN()));
 const toxR = () => (P.perks.miasma ? 2 : 1);
-// Kills with one Fireball needed for 1 mana back.
+// Kills with one Fireball needed for each mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
 const flexOf = k => {
@@ -24496,11 +24496,12 @@ function killMon(m) {
       }
     }
   }
-  // Fireball: enough kills with one cast give 1 mana back, once per cast (12.4).
-  if (m.fbK >= RUN.turn && m.fbId && P.cls === 'pyro' && !m.sum) {
+  // Fireball: every few kills with the same cast give 1 mana back (12.4). Only its blast and its own
+  // burning count (m.fbHit is set while they strike), not other hits, items or companions.
+  if (m.fbHit && P.cls === 'pyro' && !m.sum) {
     RUN.fbMana = RUN.fbMana || {};
-    RUN.fbMana[m.fbId] = (RUN.fbMana[m.fbId] | 0) + 1;
-    if (RUN.fbMana[m.fbId] === fbPer() && P.charges < maxCh()) {
+    RUN.fbMana[m.fbHit] = (RUN.fbMana[m.fbHit] | 0) + 1;
+    if (RUN.fbMana[m.fbHit] % fbPer() === 0 && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
     }
@@ -26840,10 +26841,13 @@ function endTurn() {
           if (o && !o.dead) {
             if (w.fb) {
               o.fbK = RUN.turn + 8;
-              o.fbId = w.fb;
+              o.fbId = o.fbHit = w.fb;
             }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
+            o.fbHit = 0;
             if (w.fb && !o.dead) {
+              // Turns of burning that are this Fireball's own.
+              o.fbBurn = 3 + (P.perks.pyromania | 0);
               o.burn = Math.max(o.burn || 0, 3 + (P.perks.pyromania | 0));
               o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
             }
@@ -27085,8 +27089,13 @@ function endTurn() {
     }
     if (m.burn > 0) {
       m.burn--;
+      if (m.fbBurn > 0) {
+        m.fbBurn--;
+        m.fbHit = m.fbId;
+      }
       damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
-      if (!m.burn) m.burnD = 0;
+      m.fbHit = 0;
+      if (!m.burn) m.burnD = m.fbBurn = 0;
       if (m.dead || !RUN.active) continue;
     }
     if (m.poison > 0) {
@@ -32175,7 +32184,8 @@ const NOTES = [
     v: '12.4',
     t: 'One Good Blast',
     l: [
-      '<b>Fireball</b> (Mage) gives 1 mana back only when <b>a single cast kills 3 foes</b>. Before, kills added up over several casts. With <b>Afterglow</b>, 2 are enough.'
+      '<b>Fireball</b> (Mage) gives 1 mana back for <b>every 3 foes killed by a single cast</b>: 6 give 2, 9 give 3. With <b>Afterglow</b> it is every 2. Before, kills added up over several casts.',
+      'Only foes killed by <b>the blast or its burning</b> count for that. Before, any foe that died soon after being hit counted, no matter what killed it.'
     ]
   },
   {
@@ -40169,7 +40179,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '102e3e7fb5';
+const BUILDID = '6ae6dc8a5b';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

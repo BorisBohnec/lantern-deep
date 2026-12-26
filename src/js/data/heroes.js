@@ -132,7 +132,7 @@ const ABIL = {
     // The number shown for {dmg} in its text.
     dv: () =>
       Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
-    x: 'The damage is 1.0x your spell power and ignores armour. If you kill 3 foes with a single Fireball, you get 1 mana back.',
+    x: 'The damage is 1.0x your spell power and ignores armour. Every 3 foes killed by a single cast give 1 mana back. Foes that die to its burning count too.',
     cd: 2,
     tg: 'area',
     r: 7,
@@ -1154,7 +1154,7 @@ const PERKS = [
     cls: 'pyro',
     ab: 'ball',
     n: 'Afterglow',
-    d: 'A single Fireball only has to kill 2 foes instead of 3 to give 1 mana back.',
+    d: 'Fireball gives 1 mana back for every 2 foes killed by a single cast, instead of every 3.',
     max: 1
   },
   {

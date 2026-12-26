@@ -700,11 +700,12 @@ function killMon(m) {
       }
     }
   }
-  // Fireball: enough kills with one cast give 1 mana back, once per cast (12.4).
-  if (m.fbK >= RUN.turn && m.fbId && P.cls === 'pyro' && !m.sum) {
+  // Fireball: every few kills with the same cast give 1 mana back (12.4). Only its blast and its own
+  // burning count (m.fbHit is set while they strike), not other hits, items or companions.
+  if (m.fbHit && P.cls === 'pyro' && !m.sum) {
     RUN.fbMana = RUN.fbMana || {};
-    RUN.fbMana[m.fbId] = (RUN.fbMana[m.fbId] | 0) + 1;
-    if (RUN.fbMana[m.fbId] === fbPer() && P.charges < maxCh()) {
+    RUN.fbMana[m.fbHit] = (RUN.fbMana[m.fbHit] | 0) + 1;
+    if (RUN.fbMana[m.fbHit] % fbPer() === 0 && P.charges < maxCh()) {
       P.charges++;
       addFloat(P.x, P.y - 0.4, '+1 mana', '#ff9f5a');
     }
