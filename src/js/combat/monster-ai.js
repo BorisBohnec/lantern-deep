@@ -242,6 +242,8 @@ function searchAct(m, B, d) {
   if (B.caster && m.cd > 0) m.cd--;
   const al = (RUN.allies || []).find(a => !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y));
   if (al) return hitAlly(m, al);
+  const prey = petPrey(m, 99);
+  if (prey && huntPet(m, prey)) return;
   if (!m.reached) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
@@ -671,6 +673,8 @@ function bossAct(m, d, seenM) {
       }
     }
   }
+  const prey = petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   if (d === 1) return hitP(m);
   stepToward(m);
 }
@@ -740,6 +744,9 @@ function monAct1(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  // A companion nearer than you draws it (12.0).
+  const prey = !(m.flee > 0) && petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   // A monster you cannot see cannot shoot, throw or hex you: it has to come closer first.
   if (B.lob) {
     if (m.cd > 0) m.cd--;

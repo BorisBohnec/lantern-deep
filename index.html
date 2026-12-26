@@ -22789,6 +22789,8 @@ function satanAct(m, d) {
     cast(['burst', 'cross', 'diag', 'stripes', 'ring', 'rain']);
     return;
   }
+  const prey = petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   if (d === 1) return hitP(m);
   stepToward(m);
 }
@@ -23174,7 +23176,8 @@ function biteHit(a, tgt, mult) {
     a.hp += h;
     addFloat(a.x, a.y, '+' + h, '#5be0b1');
   }
-  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
+  // Companions never stun a boss (12.0).
+  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead && !(a.pet && isBoss(tgt))) {
     a.fz = (a.fz | 0) + 1;
     if (a.fz % 3 === 0 && stunMon(tgt, 1, 'ice')) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
   }
@@ -23268,6 +23271,69 @@ function petsFloorHit(due) {
     const w = due.find(q => petMark(q) && q.x === a.x && q.y === a.y);
     if (w && w.d > 0) hurtAlly(a, w.d - Math.floor(a.def / 2) - (a.kind === 'boar' ? 2 : 0));
   }
+}
+// ---------- foes that go for a companion (12.0) ----------
+// The companion foe m goes for instead of you: one it sees that is nearer to it than you are (hd steps away; 99 if
+// it cannot see you). Walkers count the way they have to walk, all others the straight line. Raised undead are not hunted.
+function petPrey(m, hd) {
+  const B = MON[m.t],
+    walks = !(B.phase || B.ranged || B.caster || B.lob),
+    dp = dist[I(m.x, m.y)];
+  let best = null,
+    bd = hd < 99 && walks && dp >= 0 ? dp : hd;
+  for (const a of pets()) {
+    const d = man(a, m);
+    if (d >= bd || d > sightR() || (d > 1 && !los(a.x, a.y, m.x, m.y))) continue;
+    if (walks && d > 1) {
+      const w = bfs(a.x, a.y, Math.min(bd, 20), true, preyBuf)[I(m.x, m.y)];
+      if (w < 0 || w >= bd) continue;
+      bd = w;
+    } else bd = d;
+    best = a;
+  }
+  return best;
+}
+const preyBuf = new Int16Array(MW * MH);
+// Foe m spends its action on companion a: strikes, shoots, throws or walks up to it. False if it can do nothing.
+function huntPet(m, a) {
+  const B = MON[m.t],
+    d = man(a, m);
+  if (d <= 1) {
+    if (B.lob || B.caster) m.cd = Math.max(0, (m.cd | 0) - 1);
+    hitAlly(m, a);
+    return true;
+  }
+  if (B.erratic && R() < 0.45) {
+    randomStep(m);
+    return true;
+  }
+  if (B.lob || B.caster) {
+    if (m.cd > 0) m.cd--;
+    if (B.lob && d <= B.lr) {
+      if (m.cd <= 0) lobAt(m, a);
+      m.busyT = RUN.turn;
+      faceDir(m, a.x - m.x, a.y - m.y);
+      return true;
+    }
+    if (B.caster && d <= 6 && m.cd <= 0) {
+      m.cd = 3;
+      shootPet(m, a, 'hex');
+      return true;
+    }
+  }
+  if (B.ranged && d <= B.ranged && RUN.turn >= (m.shotT | 0)) {
+    if (B.rest) m.shotT = RUN.turn + B.rest + 1;
+    shootPet(m, a, B.fire ? 'fire' : 'arrow');
+    return true;
+  }
+  if (!stepTo(m, a.x, a.y)) return false;
+  m.busyT = RUN.turn;
+  return true;
+}
+function shootPet(m, a, kind) {
+  shotFx(m, a, kind);
+  m.busyT = RUN.turn;
+  allyHurt(m, a);
 }
 const goBuf = new Int16Array(MW * MH);
 function allyPass(a, x, y) {
@@ -23973,6 +24039,8 @@ function damageMon(m, d, crit, kind) {
     return;
   }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
+  // Companions deal half damage to bosses (12.0), and fill no stagger bar (miniGuard).
+  if (kind === 'ally' && dmgFrom && dmgFrom.pet && isBoss(m) && d > 0) d = Math.max(1, Math.round(d / 2));
   if (d > 0) d = Math.round(d * ambush(m, kind));
   if (isMini(m)) d = miniGuard(m, d, kind);
   // First blood and Glass blade: your first hit on each foe.
@@ -24620,10 +24688,11 @@ function hitP(m) {
     attackMon(m, m.x - P.x, m.y - P.y);
   }
 }
-function lobAt(m) {
+// T: who it is thrown at, you or a companion.
+function lobAt(m, T = P) {
   const B = MON[m.t],
-    ddx = m.x - P.x,
-    ddy = m.y - P.y;
+    ddx = m.x - T.x,
+    ddy = m.y - T.y;
   if (!ddx && !ddy) return false;
   const dir = Math.abs(ddx) >= Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)],
     perp = [dir[1], dir[0]];
@@ -24633,21 +24702,21 @@ function lobAt(m) {
   };
   if (B.lob === 'line') {
     for (let k = 1; k <= 3; k++) {
-      const x = P.x + dir[0] * k,
-        y = P.y + dir[1] * k;
+      const x = T.x + dir[0] * k,
+        y = T.y + dir[1] * k;
       if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
       at(x, y);
     }
   } else if (B.lob === 'pair') {
     for (let k = 1; k <= 2; k++) {
-      const x = P.x + dir[0] * k,
-        y = P.y + dir[1] * k;
+      const x = T.x + dir[0] * k,
+        y = T.y + dir[1] * k;
       if (!inb(x, y) || solid(I(x, y)) || (x === m.x && y === m.y)) break;
       at(x, y);
     }
   } else {
-    const cx0 = P.x + dir[0],
-      cy0 = P.y + dir[1];
+    const cx0 = T.x + dir[0],
+      cy0 = T.y + dir[1];
     if (inb(cx0, cy0) && !solid(I(cx0, cy0))) {
       at(cx0, cy0);
       at(cx0 + perp[0], cy0 + perp[1]);
@@ -24656,8 +24725,8 @@ function lobAt(m) {
   }
   if (!pts.length) return false;
   // About a third of the time the throw also covers the tile you stand on, so waiting is not always safe.
-  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(P.x, P.y)] !== 3;
-  if (onYou) pts.unshift({ x: P.x, y: P.y });
+  const onYou = R() < (TUNE('lobYou') ?? 0.33) && tiles[I(T.x, T.y)] !== 3;
+  if (onYou) pts.unshift({ x: T.x, y: T.y });
   m.cd = B.lcd;
   faceDir(m, -ddx, -ddy);
   monAnim(m, 'throw');
@@ -24701,7 +24770,7 @@ function lobAt(m) {
     c: B.lob === 'wall' ? '#a8e070' : B.lob === 'pair' ? '#ffb04a' : '#efe2c6',
     ...(B.lob === 'pair' ? { pic: 'bomb', arc: 1 } : {})
   });
-  if (vis[I(m.x, m.y)])
+  if (T === P && vis[I(m.x, m.y)])
     log(
       (B.lob === 'line'
         ? `${cap(nm(m))} hurls bone spears into your path`
@@ -24712,15 +24781,16 @@ function lobAt(m) {
     );
   return true;
 }
-function shootP(m, kind) {
-  faceDir(m, P.x - m.x, P.y - m.y);
+// The shot itself, at you or a companion; it has arrived when this returns.
+function shotFx(m, T, kind) {
+  faceDir(m, T.x - m.x, T.y - m.y);
   monAnim(m, { arrow: 'shoot', hex: 'cast', fire: 'fire' }[kind]);
   beat(FXC.lunge);
   FX.proj.push({
     x0: m.x,
     y0: m.y,
-    x1: P.x,
-    y1: P.y,
+    x1: T.x,
+    y1: T.y,
     t: fxT(),
     dur: kind === 'hex' ? 260 : 180,
     c: { arrow: '#efe2c6', hex: '#c08cff', fire: '#ff8a3d' }[kind]
@@ -24731,6 +24801,9 @@ function shootP(m, kind) {
     if (kind === 'hex') monSnd(m, 'atk');
   }
   beat(kind === 'hex' ? 260 : 180);
+}
+function shootP(m, kind) {
+  shotFx(m, P, kind);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
   if (R() < dodgeP()) {
@@ -25004,6 +25077,8 @@ function searchAct(m, B, d) {
   if (B.caster && m.cd > 0) m.cd--;
   const al = (RUN.allies || []).find(a => !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y));
   if (al) return hitAlly(m, al);
+  const prey = petPrey(m, 99);
+  if (prey && huntPet(m, prey)) return;
   if (!m.reached) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
@@ -25433,6 +25508,8 @@ function bossAct(m, d, seenM) {
       }
     }
   }
+  const prey = petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   if (d === 1) return hitP(m);
   stepToward(m);
 }
@@ -25502,6 +25579,9 @@ function monAct1(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  // A companion nearer than you draws it (12.0).
+  const prey = !(m.flee > 0) && petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   // A monster you cannot see cannot shoot, throw or hex you: it has to come closer first.
   if (B.lob) {
     if (m.cd > 0) m.cd--;
@@ -25620,13 +25700,14 @@ function onWeak(m, q) {
 let dmgFrom = null;
 // Half damage unless the hit comes from the glowing side, or the boss is exposed. Burning and
 // poison always do half. Only hits on the glowing side fill the stagger bar and can stun (11.5, m.lit),
-// also while the boss is exposed.
+// also while the boss is exposed. A companion's bite never does either (12.0).
 function miniGuard(m, d, kind) {
   if (m.ws == null || d <= 0) return d;
   const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
     dot = kind === 'burn' || kind === 'poison';
-  m.lit = !dot && onWeak(m, src) ? 1 : 0;
-  if (m.lit || (!dot && isExposed(m))) {
+  const weak = !dot && onWeak(m, src);
+  m.lit = weak && !(kind === 'ally' && src.pet) ? 1 : 0;
+  if (weak || (!dot && isExposed(m))) {
     if (MARKK[kind] || kind === 'ally')
       addFloat(m.x, m.y - 0.45, isExposed(m) ? 'exposed' : 'weak spot', '#fff1a8');
     if (m.lit) miniStagger(m, d * WSK.stagWeak());
@@ -26136,12 +26217,17 @@ function miniAct(m, d) {
     return;
   }
   if (m.still >= RUN.turn) return;
+  const prey = petPrey(m, d);
+  if (prey && man(prey, m) === 1) return hitAlly(m, prey);
   if (d === 1) return hitP(m);
   // Face me: he stands his ground.
   if (B.rooted || law === 'face') return;
   // Slower than you: a step every other turn, never out of its arena. The raging King keeps pace.
   m.mvT = (m.mvT | 0) + 1;
-  if (m.mvT % 2 === 0 || m.enraged || law) miniStep(m);
+  if (m.mvT % 2 === 0 || m.enraged || law) {
+    if (prey) m.busyT = RUN.turn;
+    miniStep(m, prey ? bfs(prey.x, prey.y, 45, true, preyBuf) : dist);
+  }
 }
 // The tutorial's practice guardian (m.prac): it stands still, never falls, and only uses its gaze, and
 // that only while the tutorial teaches it. Its guard moves to another side after each stagger.
@@ -26161,15 +26247,16 @@ function pracAct(m) {
   monAnim(m, HART[artName(m)]?.anims.gaze ? 'gaze' : 'spell', BOSS_T);
   m.cool = MINI_PAT.gaze(m) + 1;
 }
-function miniStep(m) {
-  const cur = dist[I(m.x, m.y)];
+// to: the walking distances it follows down, to you or to a companion.
+function miniStep(m, to = dist) {
+  const cur = to[I(m.x, m.y)];
   let best = null,
     bd = cur < 0 ? 1e9 : cur;
   for (const [dx, dy] of DIRS) {
     const nx = m.x + dx,
       ny = m.y + dy;
     if (!inb(nx, ny) || !inAr(m, nx, ny)) continue;
-    const v = dist[I(nx, ny)];
+    const v = to[I(nx, ny)];
     if (v < 0 || v >= bd || !canStep(nx, ny)) continue;
     bd = v;
     best = [dx, dy];
@@ -26197,6 +26284,12 @@ function bossSees(m, d) {
       addFloat(m.x, m.y, '?', '#ffd166');
       log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
+  }
+  // Out of your sight it still strikes a companion that bites it.
+  const prey = !m.go && !m.gz && !(m.still >= RUN.turn) && petPrey(m, 99);
+  if (prey && man(prey, m) === 1) {
+    hitAlly(m, prey);
+    return false;
   }
   if (MON[m.t].rooted) return false;
   if (isMini(m) && (m.mvT = (m.mvT | 0) + 1) % 2) return false;
@@ -31883,7 +31976,9 @@ const NOTES = [
       'The spear <b>flies over lava and water</b>. If it would come down in lava, it skips on to the nearest bank.',
       'It <b>sticks in crates and powder kegs</b>. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.',
       "<b>Attacks on the floor hurt companions now</b>: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.",
-      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.'
+      'A companion <b>steps out of marked tiles</b>, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.',
+      '<b>Enemies go for whoever is closer</b>, you or your companion. They walk up to it, shoot it and throw at it, bosses too. Before, most of them ran past it to you. Raised undead are not hunted like this.',
+      '<b>Companions against bosses</b>: their bites deal half damage, and no longer fill the stagger bar or stun. Breaking a boss is up to you.'
     ]
   },
   {
@@ -39802,7 +39897,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'a3a3ab4b77';
+const BUILDID = '076a695177';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
