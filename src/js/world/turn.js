@@ -6,6 +6,7 @@ function endTurn() {
     return;
   }
   RUN.turn++;
+  trialMove();
   monPhase = true;
   // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.
   if (fxCur > now()) beat(FXC.reply);
@@ -362,7 +363,7 @@ function endTurn() {
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
       const d = man(m, P),
-        lunge = !hasR('boots') && RUN.turn <= (m.kited || 0);
+        lunge = !hasR('boots') && P.cls !== 'dancer' && RUN.turn <= (m.kited || 0);
       if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {
         if (lunge) {
           m.tire = 0;

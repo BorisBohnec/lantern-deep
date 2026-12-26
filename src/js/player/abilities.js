@@ -111,6 +111,11 @@ function useAbility(slot) {
     say('You have no companion to sacrifice.');
     return;
   }
+  const cant = TRIAL_AB.has(id) && !(P.cds[slot] > 0) && trialCant(id);
+  if (cant) {
+    say(cant);
+    return;
+  }
   const cowerOk =
     id === 'tame' && P.cls === 'tamer' && RUN.mons.some(m => m.subdued && !m.dead && man(m, P) === 1);
   // Blood ink pays for an ability that recharges or lacks mana; finishCast takes the health.
@@ -235,6 +240,7 @@ function finishCast(slot, id) {
     id === 'step' ||
     id === 'hook' ||
     id === 'deton' ||
+    TRIAL_FREE[id] ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -656,6 +662,7 @@ function leapSpot(m) {
   return best;
 }
 function targets(id) {
+  if (TRIAL_AB.has(id)) return trialTargets(id);
   const A = ABIL[id],
     out = [];
   if (A.tg === 'ally') {
@@ -767,6 +774,8 @@ function targets(id) {
   return out;
 }
 function defaultTarget(id, vt) {
+  const own = TRIAL_AB.has(id) && trialAim(id, vt);
+  if (own != null && own !== false) return own;
   const A = ABIL[id],
     xy = i => ({ x: i % MW, y: (i - (i % MW)) / MW });
   const foes = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]).sort((a, b) => man(a, P) - man(b, P));
@@ -946,6 +955,7 @@ function cast(id, t) {
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim(),
     arc = 1 + 0.2 * (P.perks.arcane | 0);
+  if (TRIAL_AB.has(id)) return trialCast(id, t, g);
   if (id === 'bash') {
     const sb = P.sub,
       slam = P.perks.slam ? defP() : 0,

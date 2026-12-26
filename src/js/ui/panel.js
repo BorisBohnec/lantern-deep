@@ -63,6 +63,7 @@ function heroFx() {
   if (P.bark > 0) add('bark', P.bark, 'Ironbark', 'You take half damage.');
   if (P.horn > 0) add('horn', P.horn, 'War horn', 'You deal 40% more damage.');
   if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
+  o.push(...trialFx());
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
     for (const c of RUN.petCorpses || [])
@@ -191,7 +192,9 @@ function renderPanel() {
       ) +
       (P.cls === 'berserker'
         ? bar('rage', 'ab:t_burn', rg, rc2, `+${rg} attack`, 'Rage', `${rg} of ${rc2}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn.`, rg >= rc2 ? 'full' : '')
-        : '')
+        : P.cls === 'dancer'
+          ? bar('rage', 'ab:s_dodge', P.beats | 0, beatCap(), `${P.beats | 0} beat${P.beats === 1 ? '' : 's'}`, 'Rhythm', `${P.beats | 0} of ${beatCap()} beats: +${pct(beatMul() - 1)} damage, +${pct(beatDodge())} dodge.`, P.beats >= beatCap() ? 'full' : '')
+          : '')
   );
   setH(
     q('.hu-fx'),

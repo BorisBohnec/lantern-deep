@@ -46,7 +46,7 @@ function snd(name, x, y, o) {
 }
 // One sound for a hit landing on a foe, by kind; several foes hit at once play it once (cd).
 function hitSnd(m, crit, kind) {
-  if (kind === 'burn' || kind === 'poison' || kind === 'thorn') return;
+  if (kind === 'burn' || kind === 'poison' || kind === 'thorn' || kind === 'thread') return;
   if (kind === 'blast') return;
   snd(crit ? 'crit' : 'hit', m.x, m.y, kind === 'ally' ? { vol: 0.45, pitch: 1.15 } : null);
 }
@@ -74,7 +74,15 @@ const ABSND = {
   sic: 'sic',
   tame: 'tame',
   sac: 'sacrifice',
-  spear: 'charge'
+  spear: 'charge',
+  slip: 'shadowstep',
+  swap: 'shadowstep',
+  finale: 'whirl',
+  tango: 'mark',
+  thread: 'mark',
+  yank: 'hook',
+  needle: 'coin',
+  cocoon: 'curse'
 };
 // castSnd: 0 normal, 1 the cast already played its own sounds (barrage), or a sound name to play
 // instead (an essence power cast through Sacrifice).

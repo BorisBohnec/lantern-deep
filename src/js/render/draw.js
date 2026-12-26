@@ -1432,6 +1432,7 @@ function drawAll(t, dt) {
     if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
+  trialDraw(t, ox, oy);
   drawShouts(t, ox, oy);
   drawGaze(t);
   {
@@ -1489,7 +1490,7 @@ function drawAll(t, dt) {
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
     if (A.tg === 'area' || aim.id === 'deton') {
-      const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
+      const ar = aim.id === 'tox' ? toxR() : (A.ar ?? 1);
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {
           if (!inb(ax + dx, ay + dy) || solid(I(ax + dx, ay + dy))) continue;

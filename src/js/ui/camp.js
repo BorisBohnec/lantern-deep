@@ -216,7 +216,9 @@ const GEMC = {
   pyro: '#ff4b3a',
   berserker: '#ff9a2e',
   necro: '#a46bff',
-  tamer: '#86d94f'
+  tamer: '#86d94f',
+  dancer: '#ff6f9c',
+  weaver: '#c9b6ff'
 };
 const gemCache = {};
 const shade = (hex, f) => {

@@ -29,6 +29,7 @@ const sheetFit = s =>
 // The picture file of figure, tile or object sheet A. The page only knows its measures (A.file, tools/build.js): the
 // picture comes as a script when it is first wanted, because a page opened from disk may not read other files.
 function cubeFile(A) {
+  if (A.base) return cubeFile(A.base);
   if (A.blob) return A.blob;
   const blob = src => {
     const raw = atob(src.slice(src.indexOf(',') + 1)),
