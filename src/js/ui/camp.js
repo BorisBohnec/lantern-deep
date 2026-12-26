@@ -75,14 +75,6 @@ function openSettings(from) {
         ['off', 'Off']
       ],
       'Footsteps'
-    )}</div><div class="setrow"><div><b>Tips</b><div class="mute small">A short note the first time you meet something new. Turning them on shows them all again.</div></div>${seg(
-      'tips',
-      META.tipsOff ? 'off' : 'on',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Tips'
     )}</div><div class="setrow"><div><b>Enemy outlines</b><div class="mute small">A thin line around foes: red if they are after you, pale if they have not noticed you.</div></div>${seg(
       'lines',
       foeLines ? 'on' : 'off',
@@ -399,10 +391,6 @@ card.addEventListener('click', e => {
   else if ('pad' in ds) setPad(ds.pad);
   else if ('snd' in ds) setSnd('snd', ds.snd);
   else if ('steps' in ds) setSnd('steps', ds.steps);
-  else if ('tips' in ds) {
-    tipsSet(ds.tips);
-    openSettings(setFrom);
-  }
   else if ('lines' in ds) {
     foeLines = ds.lines === 'on';
     LS.set('ld_lines', ds.lines);

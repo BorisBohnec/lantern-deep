@@ -90,8 +90,8 @@ const TUT = [
   {
     id: 'stairs',
     t: 'Going deeper',
-    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Anything new you meet on the way gets a short tip. Good luck.',
-    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Anything new you meet on the way gets a short tip. Good luck.'
+    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.',
+    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.'
   }
 ];
 let tutCount = 0;
@@ -103,7 +103,7 @@ function tutDraw(pop) {
   const el = $('#coach');
   if (!el) return;
   if (!tutOn()) {
-    el.hidden = !tipNow;
+    el.hidden = true;
     return;
   }
   const st = TUT[META.tut],
@@ -185,7 +185,6 @@ function startTutorial() {
       LS.set('ld_stash', packRun());
     } catch (e) {}
   }
-  tipNow = null;
   META.tut = 0;
   tutCount = 0;
   saveMeta();
@@ -196,7 +195,7 @@ function endTutorial(done) {
   if (!RUN || RUN.mode !== 'tutorial') return;
   RUN.active = 0;
   META.tut = -1;
-  if (done) META.tutDone = META.tut115 = 1;
+  if (done) META.tutDone = 1;
   saveMeta();
   $('#coach').hidden = true;
   const st = LS.get('ld_stash');
@@ -214,141 +213,4 @@ function endTutorial(done) {
   saveRun();
   if (done) banner('Tutorial done', 'Choose a hero and descend', '#ffd166');
   openCamp();
-}
-
-/* ---------- tips ---------- */
-// A short card the first time a run meets something the practice floor cannot show (11.5). Looks only:
-// it never touches the run or its dice. tut: the tutorial teaches it too, so it is skipped for whoever
-// finished that. now: it cannot wait for the tip on screen. Shown ones are kept in META.tips.
-const inSight = k => RUN.items.find(o => o.k === k && vis[I(o.x, o.y)]);
-const TIPS = [
-  {
-    id: 'law',
-    now: 1,
-    t: "The King's laws",
-    when: () => lawKing(),
-    d: 'The Hollow King calls out a law. <b>Two turns later it counts</b>: do what the violet line under his health says until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. Staggering him ends the law.'
-  },
-  {
-    id: 'gaze',
-    tut: 1,
-    now: 1,
-    t: 'Look away',
-    when: () => gazer(),
-    d: 'You face the way you last stepped or struck. When the Bone Warden\'s <b>eyes flare up</b>, step so that you face <b>away</b> from him before they strike.'
-  },
-  {
-    id: 'weak',
-    tut: 1,
-    now: 1,
-    t: 'Weak spots',
-    when: () => RUN.mons.some(m => !m.dead && m.awake && m.ws != null && isMini(m) && vis[I(m.x, m.y)]),
-    d: 'Strike from the <b>gold tile</b>: from any other side you deal half damage. Only hits on the glowing side fill the bar under its health and can stun. Fill it to <b>stagger</b> your foe: it is stunned and open from every side.'
-  },
-  {
-    id: 'sneak',
-    tut: 1,
-    t: 'Sneak attacks',
-    when: () => RUN.mons.some(m => !m.dead && asleep(m) && vis[I(m.x, m.y)] && man(m, P) <= 7),
-    d: 'This one is <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it, so wait a turn or two when its <b>z</b> turns yellow or orange.'
-  },
-  {
-    id: 'ripo',
-    tut: 1,
-    t: 'Riposte',
-    when: () => (P.guard || 0) >= guardCap(),
-    d: 'Your blue <b>Riposte</b> bar is full: your next hit deals 20 extra damage. Half the damage you block or dodge fills it.'
-  },
-  {
-    id: 'spear',
-    t: 'Get your spear back',
-    when: () => spearOut(),
-    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Only then does the throw recharge. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
-  },
-  {
-    id: 'level',
-    tut: 1,
-    t: 'Levels',
-    when: () => P.lvl > 1,
-    d: 'Each level brings a small upgrade, and <b>every fourth level a big perk</b>.'
-  },
-  {
-    id: 'shop',
-    tut: 1,
-    t: 'Merchants',
-    when: () => inSight('merchant'),
-    d: 'Walk into the merchant to trade. Besides a <b>relic</b> and supplies she sells <b>training</b>: choose 1 of 3 small upgrades. Each one costs more than the last.'
-  },
-  {
-    id: 'case',
-    t: 'The locked case',
-    when: () => ((inSight('merchant') || {}).cs || []).length,
-    d: 'From floor 5 merchants have a <b>locked case</b> with five relics: two common, two rare, one legendary. You pay once and get <b>one of them at random</b>. The better it is, the smaller the chance, but luck helps.'
-  },
-  {
-    id: 'luck',
-    t: 'Altar of fortune',
-    when: () => inSight('shrine'),
-    d: 'Offer gold here for <b>luck</b>. Luck raises your critical and dodge chance, helps you spot traps, and gets you rarer relics and better odds at anvils. There is no limit, but each point helps a little less than the one before.'
-  },
-  {
-    id: 'curse',
-    t: 'Cursed relics',
-    when: () => inSight('peddler'),
-    d: 'The hooded peddler sells <b>cursed relics</b>: strong, with a real price, and they never come off. Pay in gold or in max health. Read both halves before you buy.'
-  },
-  {
-    id: 'lair',
-    t: 'A guardian below',
-    when: () => RUN.lair,
-    d: 'The stairs on this floor lead to a <b>guardian</b>, and there is no way back up. Explore and heal first. Beat it for a choice of three relics.'
-  },
-  {
-    id: 'thrall',
-    t: 'Your undead',
-    when: () => P.cls === 'necro' && (RUN.allies || []).some(a => !a.dead && !a.pet),
-    d: 'A thrall rises <b>only once</b>: when it falls it is gone for good. Corpses you can raise glow green.'
-  }
-];
-let tipNow = null;
-function tipHide() {
-  tipNow = null;
-  if (!tutOn()) $('#coach').hidden = true;
-}
-function tipsSet(v) {
-  META.tipsOff = v === 'off' ? 1 : 0;
-  if (v === 'on') {
-    META.tips = {};
-    // On by hand means all of them, those of the tutorial too.
-    META.tut115 = 0;
-  }
-  saveMeta();
-  tipHide();
-}
-// Called whenever the screen is drawn anew after a move (renderUI).
-function tipCheck() {
-  if (!RUN || !P || !META || tutOn()) return;
-  const on = RUN.active && !P.dead && RUN.mode === 'normal';
-  // The card goes by itself once you have clearly moved on.
-  if (
-    tipNow &&
-    (!on || tipNow.run !== RUN || (RUN.turn - tipNow.turn > 25 && performance.now() - tipNow.at > 12000))
-  )
-    tipHide();
-  if (!on || modal || aim || META.tipsOff) return;
-  const q = TIPS.find(
-    q => !META.tips[q.id] && !(q.tut && META.tut115) && (!tipNow || (q.now && !tipNow.now)) && q.when()
-  );
-  if (!q) return;
-  META.tips[q.id] = 1;
-  saveMeta();
-  cancelWalk();
-  tipNow = { run: RUN, turn: RUN.turn, at: performance.now(), now: q.now };
-  const el = $('#coach');
-  el.innerHTML = `<div class="ch"><b>${q.t}</b><span>Tip</span></div><p>${q.d}</p><div class="cb"><button type="button" class="ghost" data-tipsoff>No more tips</button><button type="button" data-tipok>Got it</button></div>`;
-  fixNums(el);
-  el.hidden = false;
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
 }

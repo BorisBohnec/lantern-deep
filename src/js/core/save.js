@@ -23,7 +23,6 @@ function freshMeta() {
   return {
     v: 2,
     tut: 0,
-    tips: {},
     seenVer: GAMEVER,
     unlocked: { knight: 1 },
     boons: {},
@@ -48,15 +47,16 @@ function freshMeta() {
 function fixMeta(m) {
   const hadTut = !!m && typeof m === 'object' && 'tut' in m,
     hadVer = !!m && typeof m === 'object' && 'seenVer' in m;
-  // Whoever has beaten the King starts with the tips off (11.5); Settings turns them on.
-  if (m && typeof m === 'object' && !('tips' in m) && m.stats && m.stats.wins > 0) m.tipsOff = 1;
   const d = freshMeta();
   m = Object.assign(d, m && typeof m === 'object' ? m : {});
   m.unlocked = Object.assign({ knight: 1 }, m.unlocked);
   m.boons = Object.assign({}, m.boons);
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
-  m.tips = Object.assign({}, m.tips);
+  // Left over from the first-time tips (11.5 to 12.4).
+  delete m.tips;
+  delete m.tipsOff;
+  delete m.tut115;
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   // The test copy (tools/build.js --play) has everything open.
   if (window.LDTEST) {

@@ -6,7 +6,8 @@ const NOTES = [
       'Water and lava <b>fade into the fog</b> where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.',
       '<b>Rampage</b> (Berserker) costs <b>1 health each turn</b> it spins; it was free. You can no longer attack normally while spinning: walking into a foe uses up a turn of the spin. Each turn also gives <b>1 rage</b>. Use Rampage again to <b>stop at any time</b>. At 1 health you cannot start it, and a spin stops by itself. <b>Bloodrage</b> stays active for the whole spin.',
       '<b>Unending</b> no longer stuns. Its five turns hit harder and harder instead: <b>1.0x, 1.25x, 1.5x, 1.75x, then 2.0x</b> damage.',
-      '<b>Whirlwind</b> (Berserker) now always gives its 1 rage. Before, it gave none on a turn when a foe had already hurt you. With <b>Death\'s door</b> that has not changed.'
+      '<b>Whirlwind</b> (Berserker) now always gives its 1 rage. Before, it gave none on a turn when a foe had already hurt you. With <b>Death\'s door</b> that has not changed.',
+      'The <b>first-time tips</b> are gone, and so is their switch in Settings. The tutorial is still there.'
     ]
   },
   {
