@@ -234,8 +234,8 @@ const ABIL = {
   },
   mshield: {
     n: 'Frost step',
-    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 2 turns. No mana.',
-    x: 'Freezing a foe for the first time gives you 1 mana. A foe you have frozen before freezes for 1 turn only. Guardians and the Hollow King cannot be frozen.',
+    d: 'Blink to a visible tile within 3 and freeze every foe that was next to you for 1 turn. No mana.',
+    x: 'Freezing a foe for the first time gives you 1 mana. Guardians and the Hollow King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
@@ -364,8 +364,8 @@ const SUBS = {
       id: 'archmage',
       n: 'Archmage',
       tag: 'Caster',
-      d: 'Magic missile becomes Arcane barrage: a bolt at every awake foe.',
-      x: '2 mana. Knocks close foes back. Your mana pool grows by 2.'
+      d: 'Magic missile becomes Arcane barrage: a bolt at every foe in sight.',
+      x: '2 mana. A lone foe takes half damage. Your mana pool grows by 2.'
     }
   ],
   berserker: [
@@ -460,8 +460,8 @@ const SUBAB = {
   archmage: {
     missile: {
       n: 'Arcane barrage',
-      d: 'No aiming: a bolt at every awake foe in sight within 7 for 0.8x spell power + 2 each. Foes within 2 are knocked back. 2 mana.',
-      x: 'Ignores armour. Sleeping foes are only hit within 3.',
+      d: 'No aiming: a bolt at every foe in sight within 7, asleep or awake, for 0.8x spell power + 2 each. A lone foe takes only half. 2 mana.',
+      x: 'Never misses, ignores armour.',
       tg: 'none',
       r: 7,
       ch: 2
@@ -1174,8 +1174,8 @@ const PERKS = [
     cls: 'pyro',
     ab: 'mshield',
     n: 'Deep freeze',
-    d: 'Frost step freezes for 3 turns, and also freezes foes next to where you land.',
-    x: 'A foe you have frozen before still freezes for 1 turn only.',
+    d: 'Frost step freezes for 2 turns, and also freezes foes next to where you land.',
+    x: 'A foe you have frozen before freezes for 1 turn only.',
     max: 1
   },
   {
@@ -1335,7 +1335,7 @@ const PERKS = [
     sub: 'archmage',
     ab: 'missile',
     n: 'Convergence',
-    d: 'Arcane barrage hits twice when only one foe is in its reach.',
+    d: 'Arcane barrage gives 1 mana back when it hits 3 or more foes.',
     max: 1
   },
   {
