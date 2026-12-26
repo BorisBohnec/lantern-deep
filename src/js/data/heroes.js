@@ -1374,11 +1374,11 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'plague',
+    id: 'grasp',
     cls: 'necro',
     ab: 'raise',
-    n: 'Grave rot',
-    d: 'Undead you raise poison the foes they hit.',
+    n: 'Last grasp',
+    d: 'When a foe slays one of your undead, the bones hold that foe: it loses its next turn. Not bosses.',
     max: 1
   },
   {

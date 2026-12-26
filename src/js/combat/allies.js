@@ -30,8 +30,6 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
-  // Grave rot: the bites of the undead poison.
-  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -521,7 +519,16 @@ function allyHurt(m, a) {
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
-  if (a.hp <= 0) allyDies(a);
+  if (a.hp > 0) return;
+  allyDies(a);
+  if (a.dead && !a.pet) lastGrasp(m, a);
+}
+// Last grasp (12.1): the bones of a slain undead hold its killer for one turn. Guardians and bosses shake them off.
+function lastGrasp(m, a) {
+  if (!P.perks.grasp || m.dead || isBoss(m) || isMini(m) || !stunMon(m, 1)) return;
+  if (man(a, m) > 1) zapFx(a.x, a.y, m.x, m.y, '#d8e4ff', 200);
+  addBurst(m.x, m.y, '#d8e4ff', 10);
+  addFloat(m.x, m.y, 'held', '#d8e4ff');
 }
 function allyDies(a) {
   {

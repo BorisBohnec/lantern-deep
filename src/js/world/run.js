@@ -206,10 +206,11 @@ function loadRun(r) {
   }
   if (RUN.P && RUN.P.perks) {
     for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
-    // 11.8: Spear throw takes the place of Snare, and so do its perks.
+    // 11.8: Spear throw takes the place of Snare, and so do its perks. 12.1: Last grasp replaces Grave rot.
     for (const [a, b] of [
       ['barbs', 'skewer'],
-      ['trapper', 'fetch']
+      ['trapper', 'fetch'],
+      ['plague', 'grasp']
     ])
       if (RUN.P.perks[a]) {
         delete RUN.P.perks[a];

@@ -10,7 +10,8 @@ const NOTES = [
       '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.',
       '<b>Battle cry</b> now brings in archers, casters and bomb throwers too. For its 8 turns they walk up to you and fight hand to hand, and only shoot if their way is blocked. Before, they often stayed back and shot, and foes far off on a diagonal lost sight of you.',
       '<b>Detonate</b> (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and <b>bursts after your next move</b>, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.',
-      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.'
+      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.',
+      '<b>Last grasp</b> replaces Grave rot (Necromancer): when a foe slays one of your undead, the bones hold it and it <b>loses its next turn</b>. Bosses shake it off, and a foe that was just held or stunned resists for a few turns.'
     ]
   },
   {

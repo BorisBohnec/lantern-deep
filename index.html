@@ -7699,11 +7699,11 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'plague',
+    id: 'grasp',
     cls: 'necro',
     ab: 'raise',
-    n: 'Grave rot',
-    d: 'Undead you raise poison the foes they hit.',
+    n: 'Last grasp',
+    d: 'When a foe slays one of your undead, the bones hold that foe: it loses its next turn. Not bosses.',
     max: 1
   },
   {
@@ -13290,29 +13290,29 @@ const ABIL_ART = {
     '......kddk..kk........',
     '.......kk.............'
   ],
-  p_plague: [
-    '......................',
-    '........kkk....kkk....',
-    '.......kllmk..kllmk...',
-    '......klLLLmkklLLLmk..',
-    '......klLLLmklLLLLLmk.',
-    '......kmLLLmklLLLLLmk.',
-    '.......kmmmkkmLLLLLmk.',
-    '........kkk.kkmLLLmk..',
-    '............kwkmmmk...',
-    '...........kweEkkk....',
-    '..........kweEk.......',
-    '.........kweEk..kkk...',
-    '........kweEk..kllmk..',
-    '.......kweEkk.klLLLmk.',
-    '......kweEkkmkklLLLmk.',
-    '.....kweEk.kmkkmLLLmk.',
-    '..kkkweEk.klLmkkmmmk..',
-    '.kwwweEk.klLLLmkkkk...',
-    '.kweeEk..kmLLLmk......',
-    '.kEEEk....kmLmk.......',
-    '..kkk......kmk........',
-    '............k.........'
+  p_grasp: [
+    '.......kSSSSSSSdk.....',
+    '.......kSeeeeeedk.....',
+    '.......kSeeeeeedk.....',
+    '.......kSBBBBBBdk.....',
+    '...kkkkkSBBBBBBdk.....',
+    '..kwwwEkkkkkkkkkk.....',
+    '..kweeEkwEwwwEwEk.....',
+    '..kweeEkEEEEEEEEk.....',
+    '..kweeEkkkkkkkkkk.....',
+    '..kweeEkwEwwwEwEk.....',
+    '..kweeEkEEEEEEEEk.....',
+    '..kweeEkkkkkkkkkk.....',
+    '..kweeEkwEwwwEwEk.....',
+    '..kEEEEkEEEEEEEEkkk...',
+    '...kkkkkkkkkkkkkSSdkk.',
+    '...kweEkSBBBBBBBBBBSdk',
+    '...kweEkSBBBBBBBBBBBdk',
+    '..kweeEkSBBBBBBBBBBBdk',
+    '..kweeEkdddddddddddddk',
+    '.mkweEkmkkkkkkkkkkkkk.',
+    '..kweEkmmmmmmmmmmmmm..',
+    '..kweEkmmmmmmmmm......'
   ],
   p_jagged: [
     '...kEk...kEk...kEk....',
@@ -21799,10 +21799,11 @@ function loadRun(r) {
   }
   if (RUN.P && RUN.P.perks) {
     for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
-    // 11.8: Spear throw takes the place of Snare, and so do its perks.
+    // 11.8: Spear throw takes the place of Snare, and so do its perks. 12.1: Last grasp replaces Grave rot.
     for (const [a, b] of [
       ['barbs', 'skewer'],
-      ['trapper', 'fetch']
+      ['trapper', 'fetch'],
+      ['plague', 'grasp']
     ])
       if (RUN.P.perks[a]) {
         delete RUN.P.perks[a];
@@ -23193,8 +23194,6 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
-  // Grave rot: the bites of the undead poison.
-  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -23684,7 +23683,16 @@ function allyHurt(m, a) {
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
-  if (a.hp <= 0) allyDies(a);
+  if (a.hp > 0) return;
+  allyDies(a);
+  if (a.dead && !a.pet) lastGrasp(m, a);
+}
+// Last grasp (12.1): the bones of a slain undead hold its killer for one turn. Guardians and bosses shake them off.
+function lastGrasp(m, a) {
+  if (!P.perks.grasp || m.dead || isBoss(m) || isMini(m) || !stunMon(m, 1)) return;
+  if (man(a, m) > 1) zapFx(a.x, a.y, m.x, m.y, '#d8e4ff', 200);
+  addBurst(m.x, m.y, '#d8e4ff', 10);
+  addFloat(m.x, m.y, 'held', '#d8e4ff');
 }
 function allyDies(a) {
   {
@@ -32141,7 +32149,8 @@ const NOTES = [
       '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.',
       '<b>Battle cry</b> now brings in archers, casters and bomb throwers too. For its 8 turns they walk up to you and fight hand to hand, and only shoot if their way is blocked. Before, they often stayed back and shot, and foes far off on a diagonal lost sight of you.',
       '<b>Detonate</b> (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and <b>bursts after your next move</b>, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.',
-      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.'
+      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.',
+      '<b>Last grasp</b> replaces Grave rot (Necromancer): when a foe slays one of your undead, the bones hold it and it <b>loses its next turn</b>. Bosses shake it off, and a foe that was just held or stunned resists for a few turns.'
     ]
   },
   {
@@ -40089,7 +40098,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'c60152dfe7';
+const BUILDID = '7cee67a107';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
