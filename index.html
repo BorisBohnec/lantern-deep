@@ -31833,7 +31833,8 @@ function buyTraining() {
   renderUI();
 }
 // Locked case (12.1): one price for the case, and one relic out of it at random; then it stays shut.
-const casePrice = () => Math.round((140 + RUN.floor * 12) * (TUNE('case') ?? 1) * mdisc());
+// 350 gold on floor 5, 25 more on each floor below, 450 at most (12.2).
+const casePrice = () => Math.round(Math.min(450, 225 + 25 * RUN.floor) * (TUNE('case') ?? 1) * mdisc());
 const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
 // The chance of each relic in the case. Luck moves some of it from the common ones to the better ones, and
 // the relics of one tier share that tier's chance. A tier that is not in the case leaves its part to the others.
@@ -32146,7 +32147,8 @@ const NOTES = [
     l: [
       '<b>Thorn crown</b> gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.',
       '<b>Brace</b> always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.',
-      'The log now says <b>how much a hit really cost you</b>, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.'
+      'The log now says <b>how much a hit really cost you</b>, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.',
+      'The <b>locked case</b> costs 350 gold on floor 5 and 25 more on each floor below, up to 450. Before, it cost 200 to 248.'
     ]
   },
   {
@@ -40111,7 +40113,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'f1138cf5e8';
+const BUILDID = '00deaf52a9';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

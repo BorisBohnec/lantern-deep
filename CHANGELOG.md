@@ -7,6 +7,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
 - **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
 - The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+- The **locked case** costs 350 gold on floor 5 and 25 more on each floor below, up to 450. Before, it cost 200 to 248.
 
 ## Version 12.1: Pot Luck
 
