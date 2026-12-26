@@ -84,6 +84,17 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
+  // Rampage: pressing it again stops the spin. That takes no turn, and the recharge runs on.
+  if (id === 'whirl' && P.spin > 0) {
+    spinStop('You stop spinning.');
+    saveRun();
+    renderUI();
+    return;
+  }
+  if (id === 'whirl' && P.sub === 'rampage' && P.hp <= 1) {
+    say('Rampage costs 1 health each turn, and you have only 1 left.');
+    return;
+  }
   if (id === 'spear' && spearOut()) {
     orderSpear();
     return;
@@ -493,12 +504,22 @@ function spinRage(n) {
   P.rageAct = RUN.turn;
   addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
 }
-// One turn of Rampage (12.5): it costs 1 health, never your last point and no rage for it, and keeps Bloodrage going.
+function spinStop(t) {
+  P.spin = 0;
+  log(t, 'info', SEEN);
+}
+// At 1 health the spin stops by itself: its cost never kills you.
+function spinCheck() {
+  if (RUN.active && P.spin > 0 && P.hp <= 1) spinStop('Too hurt to go on, you stop spinning.');
+}
+// One turn of Rampage (12.5): it costs 1 health, gives 1 rage, and keeps Bloodrage going.
 function spinHit(first) {
-  if (P.hp > 1) {
-    P.hp--;
-    addFloat(P.x, P.y, '-1', '#ff6b6b');
-  }
+  P.hp--;
+  addFloat(P.x, P.y, '-1', '#ff6b6b');
+  // A sure +1 rage, also on a turn when a foe's blow gives one too.
+  if ((P.rage | 0) < rageCap()) P.rage = (P.rage | 0) + 1;
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.4, 'rage ' + P.rage, '#ff6b4a');
   P.spinN = first ? 0 : (P.spinN | 0) + 1;
   // Unending: 1.0x, then 0.25x more each turn.
   const w = P.perks.unend ? 1 + 0.25 * P.spinN : 1;
