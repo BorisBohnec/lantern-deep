@@ -101,7 +101,7 @@ function heroStats() {
     ['s_def', defP(), 'Defense', P.armor ? `+${P.armor} from anvils.` : '']
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
-  st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
+  st.push(['s_crit', pct(critP()), 'Critical chance', CRIT_D], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
   st.push(['s_luck', luckN(), 'Luck', luckD(luckN(), P.cls)]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
@@ -210,7 +210,7 @@ function renderPanel() {
       small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}${lawHush() ? ' hush' : ''}`;
     b.dataset.n = name;
-    b.dataset.t = `${fullD(A)}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
+    b.dataset.t = `${fullD(A)}${cdTxt(abilCd(id))}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
     b.setAttribute('aria-label', `${name}, ${s.txt}`);
     setH(
       b,

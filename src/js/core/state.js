@@ -350,6 +350,9 @@ const nm = m => {
 // Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
 // An ability's text with its live numbers filled in ({dmg} -> dv()).
 const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
+// What every ability's details end with: how long it recharges (c turns; an ability on 1 rests every other turn).
+const cdTxt = c => (c === 1 ? ' Can be used every other turn.' : ` Recharges in ${c} turns.`);
+const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells never are.";
 const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
 const attr = s =>
   String(s == null ? '' : s)
