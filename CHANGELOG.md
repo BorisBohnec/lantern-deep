@@ -2,13 +2,127 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.6: Heavy Swings
+
+- **Death's door** (Berserker) now deals **2x to 4x** damage, more the lower your health is. It was 1.5x to 4x.
+
+## Version 12.5: Still Waters
+
+- Water and lava **fade into the fog** where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.
+- **Rampage** (Berserker) costs **1 health each turn** it spins; it was free. You can no longer attack normally while spinning: walking into a foe uses up a turn of the spin. Each turn also gives **1 rage**. Use Rampage again to **stop at any time**. At 1 health you cannot start it, and a spin stops by itself. **Bloodrage** stays active for the whole spin.
+- **Unending** no longer stuns. Its five turns hit harder and harder instead: **1.0x, 1.25x, 1.5x, 1.75x, then 2.0x** damage.
+- **Whirlwind** (Berserker) now always gives its 1 rage. Before, it gave none on a turn when a foe had already hurt you. With **Death's door** that has not changed.
+- The **first-time tips** are gone, and so is their switch in Settings. The tutorial is still there.
+
+## Version 12.4: One Good Blast
+
+- **Fireball** (Mage) gives 1 mana back for **every 3 foes killed by a single cast**: 6 give 2, 9 give 3. With **Afterglow** it is every 2. Before, kills added up over several casts.
+- Only foes killed by **the blast or its burning** count for that. Before, any foe that died soon after being hit counted, no matter what killed it.
+
+## Version 12.3: Plain Words
+
+- **Every ability text is written new**, short and simple: the card says what the ability does, and nothing else. The rules themselves did not change.
+- Pointing at an ability no longer repeats its text. It only adds **the few things worth knowing**, such as what does not work on bosses, and the recharge.
+
+## Version 12.2: Fair Trade
+
+- **Thorn crown** gives a melee attacker its own blow back once, not twice. Your melee hits still deal 40% less.
+- **Brace** always lets at least 1 damage through, so weak hits are no longer blocked completely. A hit for 1 damage still adds 1 to your next attack.
+- The log now says **how much a hit really cost you**, after Brace, Shield block and armour. Before, it named the damage they had yet to stop.
+- The **locked case** costs 350 gold on floor 5 and 25 more on each floor below, up to 450. Before, it cost 200 to 248.
+- **Arcane barrage** (Mage) is for groups now. Two or more foes take the same damage as before, but a **lone foe takes only half**. It no longer pushes foes back, and it **hits sleeping foes** anywhere in its reach, not just within 3 tiles.
+- **Convergence** (Mage) no longer shoots a lone foe twice. Instead, a barrage that hits **3 or more foes gives 1 mana back**.
+- **Frost step** (Mage) freezes for 1 turn instead of 2. With **Deep freeze** it is 2 turns instead of 3, and it still freezes foes next to where you land.
+- Every perk, small upgrade and relic on offer shows a **small count in its corner**, such as 1/3: how many you have, out of how many you can get.
+- **Clearer ability texts**: every ability, path and essence, and many perks, now say who they hit, what they leave out and what they do to bosses. For example, **Toxic vial** and **Venom blades** now say that the Rogue always crits on a poisoned foe.
+- Pointing at an ability shows **how many turns it recharges**, also on the start screen, where you now see the details too. The critical chance says what can be critical: melee hits, not abilities.
+
+## Version 12.1: Pot Luck
+
+- The merchant's **locked case** now shows five relics: two common, two rare and one legendary. You pay one price and get **one of them at random**. Each shows its chance: a legendary comes up about once in 20 cases, and luck raises that a little.
+- The case costs 200 gold on floor 5 and a little more on each floor below. Before, you chose from three rare or legendary relics and paid 390 gold or more.
+- **Pinned down** (Beast tamer) is now **Skewer**: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.
+- **Spear throw only recharges once you have the spear back**. With **Fetch!** you can throw again at once when your companion brings it.
+- **Bloodlust** (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.
+- **Battle cry** now brings in archers, casters and bomb throwers too. For its 8 turns they walk up to you and fight hand to hand, and only shoot if their way is blocked. Before, they often stayed back and shot, and foes far off on a diagonal lost sight of you.
+- **Detonate** (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and **bursts after your next move**, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.
+- **Grave harvest** (Necromancer) gives 1 bone charge for every **2 foes killed by the same detonation**. Before, a single kill was enough, so you never ran out of skeletons.
+- **Last grasp** replaces Grave rot (Necromancer): when a foe slays one of your undead, the bones hold it and it **loses its next turn**. Bosses shake it off, and a foe that was just held or stunned resists for a few turns.
+
+## Version 12.0: No Free Bites
+
+- **Pack gear** no longer offers bites that heal your companion. One that has them picks another piece instead.
+- **Spear throw**: the last tile still deals 3.0x damage, but foes on the way take only 0.5x (was 1.5x). Aim well, or you gave your spear away for little.
+- The spear **flies over lava and water**. If it would come down in lava, it skips on to the nearest bank.
+- It **sticks in crates and powder kegs**. A crate cracks, and breaks at the second hit or if it stands on the last tile. A keg catches fire and blows up after your next move. Walk into the crate or keg to pull your spear out, or send your companion.
+- **Attacks on the floor hurt companions now**: bombs, spores, guardians' marked tiles, kegs, fire vents. Your own bombs still spare them.
+- A companion **steps out of marked tiles**, and does not walk onto them. With another enemy within 3 tiles, besides the attacker, it keeps fighting and can be hit.
+- **Enemies go for whoever is closer**, you or your companion. They walk up to it, shoot it and throw at it, bosses too. Before, most of them ran past it to you. Raised undead are not hunted like this.
+- **Companions against bosses**: their bites deal half damage, and no longer fill the stagger bar or stun. Breaking a boss is up to you.
+
+## Version 11.9: Clear View
+
+- **The message bar at the bottom is gone** and the map is bigger for it. What you need to know shows on the map for a moment. Everything else you already see happen: hits, dodges, kills and your own abilities no longer write a line. The whole log is behind the button next to the zoom.
+- A guardian's attack is explained in words only the first time you meet it in a run.
+- **Nothing covers the fight**. Tips, messages, titles, the aiming bar and the text about what you point at sit at the top or bottom edge, whichever hides less, and turn see-through if somebody still stands behind them. The big titles across the middle are smaller and moved there too.
+- **Enemies have a thin outline**: red if they are after you, pale if they have not noticed you, and elites in their own colour. You can turn it off in Settings.
+- Zoomed in, **an arrow at the edge** points to every enemy you can see that is outside the picture.
+- Numbers and words over figures no longer grow with the zoom, and the screen flashes are weaker.
+
+## Version 11.8: One Good Bond
+
+- **Soulbond**: you can tame only 1 beast per floor, so choose well. Beast whisperer does not raise that.
+- **Bloodsucker** is gone: no companion can learn or be given the trait that heals it with every bite. Bats and gorgers keep their own healing.
+- A Soulbond companion no longer gets back up by itself. Use **Tame** on its remains, which costs the one tame of that floor: it returns at half health with everything it has learned, never weaker. Leave the floor without it and it is gone.
+- A Soulbond companion is 30% weaker instead of 20%, and **Kindred** no longer doubles its level-up bonuses.
+- **Beast tamer: Spear throw replaces Snare**. Throw your spear 5 tiles in one of the four directions. It goes through every foe on the way for 1.5x damage, and deals **3.0x on the last tile**. A wall, an object or lava stops it early.
+- The spear stays where it lands. **Until you have it back, your hits deal a third less damage.** Walk over it to pick it up, or press the ability again: your companion stops fighting and brings it to you.
+- Its perks: **Pinned down** stuns a foe on the last tile for 2 turns, and with **Fetch!** your companion fetches twice as fast and the throw is ready again at once. They replace Barbed snares and Trapper.
+
+## Version 11.7: Hands On
+
+- **Pushing looks like pushing**. Your hero leans in, puts both hands on the crate, keg or boulder and walks it along, instead of it floating off by itself. Pushing is a little slower than walking. If it will not move, your hero shoves against it.
+- A crate pushed into lava now visibly goes under before the crust forms, and one pushed at a foe is driven into it before it bursts.
+- **Every item has its own animation**, for all six heroes: drinking flasks and draughts, unrolling and reading scrolls, pouring oil over your weapon, blowing the horn, smashing the frost vial, scattering caltrops, and throwing bombs, knives and nets. What an item does now happens when the animation gets there.
+- The **Scroll of mapping** uncovers the floor outward from you as you read it.
+- **Bombs stay on the ground** with a burning fuse until they explode, yours and the Sapper's. A lit keg also stays until its blast.
+- **The Forge Tyrant fights differently**. He **charges** down a lane three tiles wide: get out of it and he stands winded with his back glowing. He **leaps** onto the spot where you stood, and a ring of fire bursts around him a turn later. At half health he turns white-hot: he keeps pace with you, rests less, adds his fire cracks and hammer quake, and his charge leaves fire behind. Stun him before he moves and his charge or leap is off.
+- **The Forge Tyrant and the Hollow King are tougher**: 50% more health, and they hit about 25% harder.
+- **Rogue**: her hits on stunned or staggered guardians and the King are no longer sure criticals. Her other sure criticals stay, and so do those on any other stunned foe.
+- **First blood** (cursed relic): your first hit on each foe deals 1.75x damage, was 2.5x. Later hits deal 30% less, was 50% less.
+
+## Version 11.6: Firm Footing
+
+- **Brace** now works on weak hits: a hit for 1 damage is blocked completely, and your next attack deals 1 more for each. Before, Brace did nothing against them.
+- **Bounty hunter**: leftover damage from a marked kill no longer hits another foe. The mark still jumps on, with its gold and the ready ability. To hit a second foe, take the Coin shot perk **Ricochet**.
+- **Coin shot** costs you now: it recharges in 4 turns instead of 3, and each throw on the same floor costs 5% more. The ability shows the price. The damage does not climb with it.
+- At most half the base price of a Coin shot comes back, with 2 ranks of **Heavy purse**. Scavenger and gold relics no longer raise that gold, and Coin shot kills pay no bounty gold.
+
+## Version 11.5: Show, Don't Tell
+
+- **The tutorial is up to date**. Three new rooms let you try sneak attacks on sleepers, a practice guardian (weak spot, stagger, its gaze and your Riposte) and a merchant with training. It also explains levels and luck. Play it from the start screen or from Help.
+- **Guardians and the Hollow King are harder to stun**. Only damage on the **glowing side** fills the stagger bar now. Abilities, perks and relics that stun with a blow work on them only from that side too, and stuns without a blow (frost, smoke, nets, webs, a roar) do nothing to them.
+- **Tips**: a short note the first time you meet something new in a run, like the locked case, an altar of fortune, cursed relics or the laws of the Hollow King. Turn them on or off in Settings. If you have already beaten the King they start switched off.
+- New rare relic, the **Bandolier**: your belt holds 1 more kind of item. You can carry two, for 5 belt slots instead of 3. The new slots use the keys **5** and **6**.
+- **Drag the items on your belt** to the slot you want, with the mouse or a finger. Two items trade places, and it takes no turn.
+- **The Ember Forge is an old smithy now**, not a hall of steel plates: worn cobbles, walls of rough stone under timber beams, hammers and tongs on the walls, brick fire pits, and hearths whose fire lights the rooms. Firewood, water tubs and bellows lie about its workshops.
+
 ## Version 11.4: Softer Landing
 
 - **Leap** deals 1.0x damage at full health, up to 2.0x as your health falls, instead of 1.5x up to 3.0x. The landing blow of **Crater** is still half of that.
-- **Heat has five new curses**, in place of Dim lantern, Hunters, Frenzy, Unstable and Tyrants. **Heat 1, Burning low**: after 300 turns on a floor an elite that carries nothing hunts you down, then another every 150 turns.
-- **Heat 7, Alarm**: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. **Heat 8, Restless dead**: slain monsters get up once more after 8 turns with half their health, unless you step on them.
-- **Heat 9, The King's reach**: the Bone Warden, the Mother Spore and the Forge Tyrant speak the King's laws. **Heat 10, The King rises**: slain, the Hollow King gets up again with full health and all four laws. Beat him there and that hero wears gold.
-- **Sharpened** (heat 6) starts at +1 attack and grows to +3 by floor 7, instead of +3 from the start. With **Swarm** (heat 3) each monster gives a little less experience, so it no longer makes a run easier.
+- **Luck is a stat now**, shown at camp and in the hero panel. Every hero starts with some: Rogue 8, Beast tamer 5, Mage 4, Knight 3, Berserker 2, Necromancer 1. It has no cap any more, but each point helps a little less than the one before. Luck is now a part of the usual odds: with 4 luck, critical, dodge, anvils, relics, coin flips and spotting traps are about what they were.
+- Luck raises your critical and dodge chance, the odds of anvils and of a merchant's coin flip, the rarity of relics (in the locked case below too) and, new, your chance to spot traps. Point at it to see what yours gives. **Rabbit's foot** gives +5 luck instead of +3.
+- **Stronger perks**: **Brawler** also gives +2 defense per rank. **Opportunist** also works on poisoned, burning, cursed and marked foes. **Finisher** works on foes under half health instead of 30%. **Dreadful roar** stuns for 2 turns instead of 1.
+- **Scavenger** also gives 50% more gold from every pile. The small upgrade **Greed** is gone; a run that has it keeps it.
+- **Stronger small upgrades**: **Keen edge** gives 8% critical chance instead of 5%, **Mending** heals 12% on every new floor instead of 8%, and **Flask belt** also gives you a flask right away.
+- **Toughness** can be taken 3 times in a run instead of 8.
+- **Weaker perks**: **Ice shards** deals 0.4x your spell power per rank instead of 0.5x, **Festering curse** takes 5% of your spell power each turn instead of 15%, and **Bone lord** gives 40% more health and attack instead of 50%.
+- **Cartographer's map** now shows the whole floor live: every monster, item, trap and hidden room, wherever you stand. Monsters notice you as before, and your abilities still need a clear line to their target.
+- **Gold** comes earlier: the first floors hold up to 2.5x as much, so you can usually buy a relic at the first merchant. Floors 6 and deeper hold less.
+- **Merchants** sell **training**: choose 1 of 3 small upgrades for 150 gold. Each one costs 150 more than the last.
+- From floor 5, merchants have a **locked case** with three rare or legendary relics. You can buy one of them, for 1.5x the usual price.
+- A merchant now also waits on floor 9, your last chance to spend before the Hollow King.
+- The **Rogue** now also comes free after 2 lost runs that reach floor 4. The runs do not have to be in a row, and you can still free her from the Hollow King. Point at her on the start screen to see how far you are. Only runs from now on count.
 
 ## Version 11.3: Blood Price
 

@@ -82,19 +82,20 @@ function closeModal() {
   renderUI();
   if (!modal) tutDraw();
 }
-// "Rare, you have 1 of 2" style label for a relic offer.
+// "1/3" in the corner of an upgrade on offer: how many you have, out of how many you can get (12.2).
+const countTag = (n, max) => `<span class="cnt" title="You have ${n} of ${max}">${n}/${max}</span>`;
+const relicCount = id => (RL[id].purse ? '' : countTag(relN(id), RL[id].max || 1));
+// The tier of a relic on offer.
 function relicTag(id) {
   const r = RL[id];
   if (!r || !r.tier) return '';
-  const n = relN(id),
-    T = TIER[r.tier];
-  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
+  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : TIER[r.tier].n}</span>`;
 }
 const attrEsc = s => attr(s);
 function relicCard(id, i, attr) {
   const r = RL[id];
   const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
-  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}">${relicCount(id)}<img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
@@ -153,15 +154,15 @@ function pickFree(i) {
   saveRun();
   closeModal();
 }
-// Anvil (8.0): strike your weapon or armour. Odds of the next level: +1 100%, +2 75%, +3 50%, +4 30%,
-// +5 15%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
+// Anvil (8.0): strike your weapon or armour. Odds of the next level before luck: +1 100%, +2 68%, +3 43%,
+// +4 23%, +5 8%. After a success you may strike again or stop (the anvil goes cold, you keep it all). A failed
 // strike cracks the anvil and puts the item back to the level it had when you arrived.
-const FORGE_ODDS = [1, 0.75, 0.5, 0.3, 0.15];
+const FORGE_ODDS = [1, 0.68, 0.43, 0.23, 0.08];
 const FORGE_MAX = 5;
 let forgeObj = null;
 const forgeLv = k => (k === 'weapon' ? P.weapon : P.armor) | 0;
 const forgeOdds = k =>
-  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + 0.03 * luckN()));
+  forgeLv(k) >= FORGE_MAX ? 0 : Math.max(0.05, Math.min(1, FORGE_ODDS[forgeLv(k)] + luckUp(LUCK_UP.anvil)));
 function openForge(o) {
   forgeObj = o;
   const row = (k, name, stat) => {
@@ -288,7 +289,7 @@ function pickGear(i) {
   a.gearN--;
   RUN.gearOpts = null;
   petRestat(a);
-  log(`Your ${petN(a)} gets ${q.n}.`, 'good');
+  log(`Your ${petN(a)} gets ${q.n}.`, 'good', SEEN);
   saveRun();
   closeModal();
 }
@@ -298,24 +299,25 @@ const pickLv = () => {
   return q.length >= RUN.pending && q.length ? q[0] : null;
 };
 const pickBig = () => {
+  if (RUN.paidUp) return false;
   const l = pickLv();
   return l == null || bigLv(l);
 };
+const perkOk = p =>
+  !p.off &&
+  (!p.cls || p.cls === P.cls) &&
+  (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
+  (!p.sub || p.sub === P.sub) &&
+  // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
+  !(p.id === 'slots' && hasR('leech')) &&
+  (P.perks[p.id] || 0) < p.max;
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
     RUN.pupOpts = null;
-    const ok = p =>
-      !p.off &&
-      (!p.cls || p.cls === P.cls) &&
-      (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
-      (!p.sub || p.sub === P.sub) &&
-      // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
-      !(p.id === 'slots' && hasR('leech')) &&
-      (P.perks[p.id] || 0) < p.max;
     // Big perks every 4th level, small upgrades otherwise; if one kind has run out, the other.
-    let pool = shuffle(PERKS.filter(p => ok(p) && !p.sm === big));
-    if (!pool.length) pool = shuffle(PERKS.filter(ok));
+    let pool = shuffle(PERKS.filter(p => perkOk(p) && !p.sm === big));
+    if (!pool.length) pool = shuffle(PERKS.filter(perkOk));
     const nOpt = 3;
     // 8.8: a big pick always offers at least one perk of your hero, while any are left.
     if (big && !pool.slice(0, nOpt).some(p => p.cls)) {
@@ -327,17 +329,17 @@ function openPerk() {
   }
   // Soulbond companion bonuses come with every other pick (odd levels), as often as before 7.9.
   const pl = pickLv();
-  if (P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
+  if (!RUN.paidUp && P.cls === 'tamer' && P.sub === 'soul' && (pl == null || pl % 2 === 1)) {
     if (!RUN.pupOpts || RUN.pupOpts.length !== RUN.perkOpts.length)
       RUN.pupOpts = RUN.perkOpts.map(() => rollPup());
   } else RUN.pupOpts = null;
   openModal(
     'perk',
-    `<h2>Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}</h2><p class="mute">${big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
+    `<h2>${RUN.paidUp ? 'Paid training: small upgrade' : `Level ${pickLv() || P.lvl}: ${big ? 'big perk' : 'small upgrade'}`}</h2><p class="mute">${RUN.paidUp ? 'Choose an upgrade.' : big ? 'Choose a perk.' : `Choose an upgrade. Big perks come every 4th level (next at level ${Math.ceil(((pickLv() || P.lvl) + 1) / 4) * 4}).`} Keys 1 to ${RUN.perkOpts.length} pick too.</p><div class="choices">${RUN.perkOpts
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
-        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><img class="pi" src="${icon(perkIcon(id))}" alt=""><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
+        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}">${countTag(r, p.max)}<span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><img class="pi" src="${icon(perkIcon(id))}" alt=""><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
       })
       .join(
         ''
@@ -358,13 +360,19 @@ function pickPerk(i) {
   snd('select', null, null, { now: 1 });
   P.perks[id] = (P.perks[id] || 0) + 1;
   if (p.ap) p.ap(P);
-  if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
-  RUN.pending = Math.max(0, RUN.pending - 1);
+  const paid = RUN.paidUp;
+  RUN.paidUp = 0;
+  if (!paid) {
+    if ((RUN.pendQ || []).length >= RUN.pending) RUN.pendQ.shift();
+    RUN.pending = Math.max(0, RUN.pending - 1);
+  }
   RUN.perkOpts = null;
   RUN.pupOpts = null;
-  log(`Perk gained: ${p.n}.`, 'good');
+  log(`Perk gained: ${p.n}.`, 'good', SEEN);
   if (pu) givePup(pu);
   computeFOV();
   saveRun();
   closeModal();
+  // Bought from a merchant: back to her wares (after a reload she has to be walked into again).
+  if (paid && shopObj && !modal) openShop(shopObj);
 }

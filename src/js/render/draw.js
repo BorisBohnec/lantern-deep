@@ -304,7 +304,10 @@ const CRIT_T = [60, 130, 300, 400, 490, 570],
 // Which strip a figure uses: a raised thrall looks like what it was, a companion like its kind.
 // The Necromancer in his bone armour has a figure of his own, if the graphics card draws them.
 const boned = e => e === P && P.mail && P.cls === 'necro' && camera && heroArt('necro_mail3d');
-const artName = e => (boned(e) ? 'necro_mail3d' : name3d(artName0(e)));
+// The Beast tamer after his spear has left the hand, likewise.
+const unarmed = e =>
+  e === P && P.cls === 'tamer' && RUN.spear && !(now() < RUN.spear._t) && camera && heroArt('tamer_bare3d');
+const artName = e => (boned(e) ? 'necro_mail3d' : unarmed(e) ? 'tamer_bare3d' : name3d(artName0(e)));
 const artName0 = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
 // A slime is smaller each time it has split (gen), once the picture has got that far.
@@ -371,8 +374,11 @@ function artFrame0(e, t) {
     if (s && !s.drag && s.on) return A.anims.charge[((t / 60) | 0) % 4];
     if (e.chg || (s && !s.drag)) return A.anims.paw[((t / 150) | 0) % 4];
   }
+  // The Forge Tyrant runs while he charges (goTurn, combat/miniboss.js).
+  if (e._slide && e._slide.run && e._slide.on) return A.walk[((t / 70) | 0) % A.walk.length];
   const a = artOn(e, t),
     f = a && A.anims[a.id];
+  if (e === P && P._push && !(f && t >= a.t)) return pushFrame(A, t);
   // The Warden keeps his eyes on you until the gaze strikes.
   if (e.gz && A.anims.gaze && !(a && a.id === 'gaze' && t < a.t + 400))
     return A.anims.gaze[5 + (((t / 160) | 0) % 2)];
@@ -425,7 +431,10 @@ function artLoop(A, e, t) {
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
 function artAnim(id, T) {
-  if (HART[P.cls] && HART[P.cls].anims[id] != null) P._art = { id, t: now(), T };
+  const { anims } = HART[name3d(P.cls)] || HART[P.cls] || { anims: {} };
+  // Only the graphics card has the throw.
+  if (id === 'spear' && !anims.spear) id = 'attack';
+  if (anims[id] != null) P._art = { id, t: now(), T };
 }
 // The hero gets out of the way of m's blow or shot, on the timeline: crouched just before it lands and gone
 // as it does. Turned to m while it lasts (face), so the hop always goes away from it. Several dodges can wait
@@ -464,7 +473,8 @@ const figSc = (name, sc) => (HART[name] && MON[plainName(name)] && MON[plainName
 const figTop = (name, sc) => (HART[name] && HART[name].top ? HART[name].top * figSc(name, sc) - 0.9 : 0);
 // Same placement rules as spr(), but the figure is size tiles tall with its feet 0.1 tile above
 // the tile's bottom edge (as the art studio previews it).
-function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
+// line: the colour of an outline, or nothing.
+function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot, line) {
   const A = HART[cls],
     H = TS * A.size * (scale || 1),
     fw = A.fw;
@@ -473,6 +483,7 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot) {
   cx.translate(px + TS / 2, py + TS * (0.9 - A.lift));
   if (rot) cx.rotate(rot);
   cx.scale((flip ? -1 : 1) * (1 + (sq || 0)), 1 - (sq || 0) * 0.8);
+  if (line && A.cut) drawLine(c.img, A, cls, k, -H / 2, -H, H, line);
   putFrame(cx, c.img, A, k, -H / 2, -H, H);
   const rl = c.r ? rageLook() : '';
   if (rl) {
@@ -638,7 +649,7 @@ function ent(e, t) {
     [bx0, by0, fp, al, , fsc, , lean] = pose,
     body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
   if (body) statusBack(st, body, t);
-  if (art) artSpr(art, fig, fk, ...pose);
+  if (art) artSpr(art, fig, fk, ...pose, isP || statue ? '' : foeLine(e));
   else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
   if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
@@ -765,6 +776,7 @@ function entAlly(a, t) {
     asc = (a.kind === 'troll' && !HART.troll ? 1.1 : 1) * ssc;
   if (a.src && !a.pet) spr(fig, px, py, f, 0.92, Math.max(0.38, fl * 0.85), ssc, 0, 0, k);
   else spr(fig, px, py, f, 1, fl * 0.85, asc, 0, 0, k);
+  heldSpear(a, px, py);
   if (a.hp < a.mhp) {
     const w = TS * 0.8,
       h = Math.max(2, Math.round(TS * 0.09)),
@@ -783,6 +795,7 @@ function frame() {
     dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000));
   lastT = t;
   try {
+    newsTick();
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
     else if (modal === 'defeat') drawDefeat(performance.now());
@@ -796,8 +809,7 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-let coachEl = null,
-  camFx = 0,
+let camFx = 0,
   camFy = 0;
 const snap = v => Math.round(v * DPR) / DPR;
 // Where the map's corner sits when the view centres on tile (x, y), kept inside the map's edges.
@@ -809,8 +821,52 @@ function viewAt(x, y, W, H) {
     mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
   ];
 }
+// Is the figure on the screen, with room for a big one? The Cartographer's map shows the whole floor.
+const inView = e => {
+  const x = OX + (e._dx + 0.5) * TS,
+    y = OY + (e._dy + 0.5) * TS;
+  return x > -3 * TS && y > -3 * TS && x < stage.clientWidth + 3 * TS && y < stage.clientHeight + 3 * TS;
+};
+// Foes you can see that the zoom has left outside the picture: an arrow at the edge, red once they are after you.
+function drawOutside(ox, oy) {
+  const W = stage.clientWidth,
+    H = stage.clientHeight,
+    r = 9,
+    pad = r + 5;
+  for (const m of RUN.mons) {
+    if (m.dead || !vis[I(m.x, m.y)] || budding(m) || (m.st === 'statue' && !m.awake)) continue;
+    const x = ox + (m._dx + 0.5) * TS,
+      y = oy + (m._dy + 0.5) * TS,
+      out = TS * 0.2;
+    if (x > -out && y > -out && x < W + out && y < H + out) continue;
+    const ex = clamp(x, pad, W - pad),
+      ey = clamp(y, pad, H - pad);
+    cx.save();
+    cx.translate(ex, ey);
+    cx.rotate(Math.atan2(y - ey, x - ex));
+    cx.beginPath();
+    cx.moveTo(r, 0);
+    cx.lineTo(-r * 0.7, -r * 0.85);
+    cx.lineTo(-r * 0.7, r * 0.85);
+    cx.closePath();
+    cx.lineWidth = 4;
+    cx.lineJoin = 'round';
+    cx.strokeStyle = 'rgba(10,6,14,.9)';
+    cx.stroke();
+    cx.fillStyle = m.awake ? '#ff5a4d' : '#cfc3dc';
+    cx.fill();
+    cx.restore();
+  }
+}
+// The merchant's map is read once his window is closed.
 function draw(t, dt) {
-  coachEl = coachEl || $('#coach');
+  if (P && P._reads && !modal) {
+    P._reads = 0;
+    useArt('map');
+  }
+  withFog(t, () => drawAll(t, dt));
+}
+function drawAll(t, dt) {
   const W = stage.clientWidth,
     H = stage.clientHeight,
     bi = bioNow(),
@@ -841,13 +897,6 @@ function draw(t, dt) {
   }
   OX = ox;
   OY = oy;
-  if (coachEl && !coachEl.hidden) {
-    const py = oy + (P._dy + 0.5) * TS,
-      ch = coachEl.offsetHeight,
-      top = coachEl.classList.contains('top');
-    if (!top && py > H - ch - TS * 1.2 && py > H * 0.5) coachEl.classList.add('top');
-    else if (top && (py < H - ch - TS * 2.5 || py < H * 0.4)) coachEl.classList.remove('top');
-  }
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   cx.imageSmoothingEnabled = false;
   cx.fillStyle = pal.bg;
@@ -857,14 +906,14 @@ function draw(t, dt) {
     x1 = Math.min(MW - 1, Math.ceil((W - ox) / TS)),
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
-  if (TILE_ART) drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr);
+  if (TILE_ART) withLava(t, () => drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr));
   else
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const i = I(x, y);
         if (!seen[i]) continue;
         let L = 0;
-        if (vis[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
+        if (show[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
         tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
       }
   drawTorchlight(t, ox, oy);
@@ -874,21 +923,21 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + d.x * TS,
       py = oy + d.y * TS;
-    if (d.k === 'candle' && vis[i]) {
+    if (d.k === 'candle' && show[i]) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS * 0.4, 0, px + TS / 2, py + TS * 0.4, TS * 1.1);
       g.addColorStop(0, `rgba(255,190,110,${0.22 + (reduced ? 0 : 0.05 * Math.sin(t / 120 + d.x))})`);
       g.addColorStop(1, 'rgba(255,190,110,0)');
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
-    if (TILE_ART && decoProp(d, px, py, t, vis[i])) continue;
+    if (TILE_ART && decoProp(d, px, py, t, show[i])) continue;
     const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
       h = (d.x * 73 + d.y * 37) % 7,
       ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
       oy2 = Math.round((((h >> 1) % 3) - 1) * TS * 0.1),
       sp = decoSprite(d.k);
     cx.save();
-    cx.globalAlpha = vis[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
+    cx.globalAlpha = show[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
     cx.translate(Math.round(px + TS / 2 + ox2), Math.round(py + TS / 2 + oy2));
     if ((d.x * 7 + d.y) % 2 === 1) cx.scale(-1, 1);
     cx.drawImage(sp, -ds / 2, -ds / 2, ds, ds);
@@ -903,7 +952,7 @@ function draw(t, dt) {
           dn = sp.done || (it && (it.k === 'crate' || it.k === 'keg' || it.k === 'boulder'));
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
-          a = vis[pi] ? 1 : 0.45;
+          a = show[pi] ? 1 : 0.45;
         if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
         cx.globalAlpha = a;
         cx.fillStyle = dn ? '#3a3440' : '#6b6474';
@@ -919,7 +968,7 @@ function draw(t, dt) {
       if (seen[ri2] && !sp.done) {
         const px = ox + (sp.reset.x + 0.5) * TS,
           py = oy + (sp.reset.y + 0.5) * TS;
-        cx.globalAlpha = vis[ri2] ? 0.9 : 0.4;
+        cx.globalAlpha = show[ri2] ? 0.9 : 0.4;
         cx.strokeStyle = '#5aa0ff';
         cx.lineWidth = Math.max(2, TS * 0.07);
         cx.beginPath();
@@ -942,7 +991,7 @@ function draw(t, dt) {
           py = oy + (q.y + 0.5) * TS,
           lit = sp.done || sp.lit.indexOf(q.g) >= 0,
           c = lit ? '#ffd166' : '#9e8fb0';
-        cx.globalAlpha = vis[i] ? 1 : 0.4;
+        cx.globalAlpha = show[i] ? 1 : 0.4;
         if (lit) {
           const g3 = cx.createRadialGradient(px, py, 0, px, py, TS * 0.7);
           g3.addColorStop(0, 'rgba(255,209,102,.45)');
@@ -958,7 +1007,7 @@ function draw(t, dt) {
             py - TS / 2,
             t,
             false,
-            vis[i] ? 1 : 0.4
+            show[i] ? 1 : 0.4
           )
         ) {
           cx.globalAlpha = 1;
@@ -1020,14 +1069,14 @@ function draw(t, dt) {
           px = ox + x * TS,
           py = oy + y * TS,
           bw = Math.max(2, Math.round(TS * 0.08));
-        cx.fillStyle = vis[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
+        cx.fillStyle = show[i] ? 'rgba(30,27,36,.9)' : 'rgba(30,27,36,.5)';
         for (let k = 1; k <= 3; k++)
           cx.fillRect(px + Math.round((TS * k) / 4 - bw / 2), py, bw, Math.round(TS * 0.22));
         cx.fillRect(px, py + Math.round(TS * 0.18), TS, bw);
       }
   }
   for (const tr of RUN.traps || []) {
-    if (!tr.seen || !seen[I(tr.x, tr.y)]) continue;
+    if (t < tr._at || !tr.seen || !seen[I(tr.x, tr.y)]) continue;
     if (
       TILE_ART &&
       prop(
@@ -1036,26 +1085,25 @@ function draw(t, dt) {
         oy + tr.y * TS,
         t,
         false,
-        vis[I(tr.x, tr.y)] ? 1 : 0.45
+        show[I(tr.x, tr.y)] ? 1 : 0.45
       )
     )
       continue;
-    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, vis[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
+    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, show[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
   }
   if (TILE_ART) drawCorpses(t, ox, oy, false);
   else if (P.cls === 'necro')
     for (const c of RUN.corpses || []) {
-      if (!vis[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
+      if (!show[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
       spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
     }
-  drawRestless(t, ox, oy);
   if (RUN.clouds && RUN.clouds.length) {
     for (const c of RUN.clouds)
       for (let dy = -(c.r || 1); dy <= (c.r || 1); dy++)
         for (let dx = -(c.r || 1); dx <= (c.r || 1); dx++) {
           const x = c.x + dx,
             y = c.y + dy;
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y))) continue;
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
           const px = ox + x * TS,
             py = oy + y * TS;
           cx.fillStyle = `rgba(110,210,90,${reduced ? 0.22 : 0.16 + 0.07 * Math.sin(t / 260 + x + y)})`;
@@ -1064,7 +1112,7 @@ function draw(t, dt) {
   }
   if (RUN.warn.length) {
     for (const w of RUN.warn) {
-      if (!vis[I(w.x, w.y)]) continue;
+      if (!show[I(w.x, w.y)]) continue;
       const rem = w.t - RUN.turn + 1,
         a = (rem <= 1 ? 0.36 : 0.2) + 0.14 * Math.sin(t / (rem <= 1 ? 70 : 140)),
         px = ox + w.x * TS,
@@ -1076,6 +1124,7 @@ function draw(t, dt) {
       cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
       if (
         TS >= 18 &&
+        !w.bomb &&
         !monAt(w.x, w.y) &&
         !itemAt(w.x, w.y) &&
         tiles[I(w.x, w.y)] !== 2 &&
@@ -1091,6 +1140,21 @@ function draw(t, dt) {
         );
     }
   }
+  // Undead marked by Detonate: the tiles their burst will hit, red where it would hurt you.
+  for (const a of thralls())
+    if (a.fuse)
+      for (let y = a.y - 1; y <= a.y + 1; y++)
+        for (let x = a.x - 1; x <= a.x + 1; x++) {
+          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
+          const px = ox + x * TS,
+            py = oy + y * TS,
+            c = x === P.x && y === P.y && fuseHurts(x, y) ? '240,70,60' : '168,224,112';
+          cx.fillStyle = `rgba(${c},${reduced ? 0.38 : 0.34 + 0.16 * Math.sin(t / 90)})`;
+          cx.fillRect(px, py, TS, TS);
+          cx.strokeStyle = `rgba(${c},.9)`;
+          cx.lineWidth = 1;
+          cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
+        }
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
@@ -1118,13 +1182,19 @@ function draw(t, dt) {
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
-    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !vis[I(m.x, m.y)]) continue;
+    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !show[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
       pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
     if (!ex)
       for (let y = m.y - 5; y <= m.y + 5; y++)
         for (let x = m.x - 5; x <= m.x + 5; x++) {
-          if (!inb(x, y) || !vis[I(x, y)] || solid(I(x, y)) || cheb(m, { x, y }) <= 1 || !onWeak(m, { x, y }))
+          if (
+            !inb(x, y) ||
+            !show[I(x, y)] ||
+            solid(I(x, y)) ||
+            cheb(m, { x, y }) <= 1 ||
+            !onWeak(m, { x, y })
+          )
             continue;
           cx.fillStyle = `rgba(255,226,120,${0.13 + 0.05 * pz})`;
           cx.fillRect(ox + x * TS, oy + y * TS, TS, TS);
@@ -1158,10 +1228,10 @@ function draw(t, dt) {
     }
   }
   // Loot first, so a crate or keg pushed onto it is drawn on top.
-  for (const o of RUN.items.filter(q => !isBlock(q)).concat(RUN.items.filter(isBlock))) {
+  for (const o of [...RUN.items.filter(q => !isBlock(q)), ...floorExtras(t), ...RUN.items.filter(isBlock)]) {
     const i = I(o.x, o.y);
     if (!seen[i]) continue;
-    const v = vis[i];
+    const v = show[i];
     if (o.k === 'cage') {
       // A caged hero: chain, dark back, the hero darkened, bars in front, a slow sway.
       const px = ox + o.x * TS,
@@ -1204,10 +1274,14 @@ function draw(t, dt) {
             ? RL[o.id].ic
             : 'relic'
           : ISPR[o.k];
-    const small = !isBlock(o),
+    const sink = o._sink || 0,
+      small = !isBlock(o) && !o.lit && !FLATP[o.k],
       bob = !reduced && v && small ? Math.sin(t / 320 + o.x * 1.7) * TS * 0.05 : 0,
-      px = ox + o.x * TS,
-      py = oy + o.y * TS;
+      // Pushed: where the hands have got it to (render/hands.js).
+      dx = o._dx === undefined ? o.x : o._dx,
+      dy = o._dx === undefined ? o.y : o._dy,
+      px = ox + dx * TS,
+      py = oy + dy * TS;
     if (v && (o.k === 'relic' || o.k === 'lockchest' || ((o.k === 'altar' || o.k === 'shrine') && !o.used))) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.9);
       g.addColorStop(0, 'rgba(245,208,74,.35)');
@@ -1223,8 +1297,8 @@ function draw(t, dt) {
       cx.fill();
       if (!reduced && RC() < 0.5)
         FX.parts.push({
-          x: o.x + 0.5 + (RC() - 0.5) * 0.3,
-          y: o.y + 0.15,
+          x: dx + 0.5 + (RC() - 0.5) * 0.3,
+          y: dy + 0.15,
           vx: (RC() - 0.5) * 1.5,
           vy: -1.5 - RC(),
           c: RC() < 0.5 ? '#ffd166' : '#ff8a3d',
@@ -1233,7 +1307,30 @@ function draw(t, dt) {
           g: 0
         });
     }
-    if (v) shadow(px, py, small ? 0.7 : 1);
+    if (sink) {
+      // Going under: cut off at the surface.
+      cx.save();
+      cx.beginPath();
+      cx.rect(px - TS, py - TS * 2, TS * 3, TS * 2.8);
+      cx.clip();
+      prop(o.k, px, py, 0, false, 1, 1, -sink * sink * TS * 1.1);
+      cx.restore();
+      continue;
+    }
+    if (v && o.k === 'bomb' && o.lit) {
+      // A lit bomb throbs, and stays until it blows.
+      const q = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 55);
+      cx.fillStyle = `rgba(255,110,40,${0.16 + 0.2 * q})`;
+      cx.beginPath();
+      cx.ellipse(px + TS / 2, py + TS * 0.78, TS * 0.42, TS * 0.2, 0, 0, 6.3);
+      cx.fill();
+      shadow(px, py, 0.7);
+      if (!(TILE_ART && prop('bomb', px, py, 0, false, 1, 1 + 0.07 * q)))
+        spr('bomb', px, py, false, 1, 0.4 * q, 0.82);
+      fuse(o.x, o.y, 0.62);
+      continue;
+    }
+    if (v && !FLATP[o.k]) shadow(px, py, small ? 0.7 : 1);
     if (
       TILE_ART &&
       prop(
@@ -1266,7 +1363,7 @@ function draw(t, dt) {
     if (!seen[i]) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
-      v = vis[i];
+      v = show[i];
     if (v && (P.tameCh | 0) > 0) {
       const g = cx.createRadialGradient(px + TS / 2, py + TS / 2, 0, px + TS / 2, py + TS / 2, TS * 0.8);
       g.addColorStop(0, `rgba(126,224,106,${0.25 + 0.12 * Math.sin(t / 300)})`);
@@ -1296,21 +1393,7 @@ function draw(t, dt) {
     cx.lineTo(rx + TS * 0.03, ry - TS * 0.14);
     cx.fill();
   }
-  for (const q of RUN.snares || []) {
-    if (!seen[I(q.x, q.y)]) continue;
-    const px = ox + q.x * TS + TS / 2,
-      py = oy + q.y * TS + TS / 2;
-    cx.strokeStyle = 'rgba(214,204,210,.8)';
-    cx.lineWidth = Math.max(1.5, TS * 0.06);
-    cx.beginPath();
-    cx.arc(px, py, TS * 0.26, 0, 6.3);
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 6.28;
-      cx.moveTo(px + Math.cos(a) * TS * 0.14, py + Math.sin(a) * TS * 0.14);
-      cx.lineTo(px + Math.cos(a) * TS * 0.34, py + Math.sin(a) * TS * 0.34);
-    }
-    cx.stroke();
-  }
+  drawSpear(t, ox, oy);
   if (
     RUN.bait &&
     seen[I(RUN.bait.x, RUN.bait.y)] &&
@@ -1322,7 +1405,7 @@ function draw(t, dt) {
         oy + RUN.bait.y * TS,
         t,
         false,
-        vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
+        show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
       )
     )
   )
@@ -1331,20 +1414,22 @@ function draw(t, dt) {
       ox + RUN.bait.x * TS,
       oy + RUN.bait.y * TS,
       false,
-      vis[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
+      show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
       0,
       0.75
     );
   juiceUnder(t, ox, oy);
   castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
-  for (const m of RUN.mons.filter(q => !q.dead && vis[I(q.x, q.y)] && !budding(q)).sort((a, b) => a.y - b.y))
+  for (const m of RUN.mons
+    .filter(q => !q.dead && show[I(q.x, q.y)] && inView(q) && !budding(q))
+    .sort((a, b) => a.y - b.y))
     ent(m, t);
   juiceDead(t, ox, oy);
-  for (const a of RUN.allies || []) if (!a.dead && vis[I(a.x, a.y)]) entAlly(a, t);
+  for (const a of RUN.allies || []) if (!a.dead && show[I(a.x, a.y)] && inView(a)) entAlly(a, t);
   ent(P, t);
   for (const m of RUN.mons) {
-    if (!m.dead && vis[I(m.x, m.y)] && !budding(m)) statusMarks(m, t);
+    if (!m.dead && show[I(m.x, m.y)] && inView(m) && !budding(m)) statusMarks(m, t);
     drawBackMark(m, t);
   }
   drawShouts(t, ox, oy);
@@ -1376,6 +1461,8 @@ function draw(t, dt) {
   if (aim) {
     const A = ABIL[aim.id],
       pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 160);
+    // The spear flies the whole line you point at; its last tile hits hardest, if it gets that far.
+    const line = aim.id === 'spear' ? spearPath(...spearDir(aim.cur)) : [];
     for (const i of aim.valid) {
       const x = i % MW,
         y = (i - x) / MW,
@@ -1387,10 +1474,21 @@ function draw(t, dt) {
       cx.lineWidth = 1;
       cx.strokeRect(px + 0.5, py + 0.5, TS - 1, TS - 1);
     }
+    line.forEach((q, k) => {
+      const px = ox + q.x * TS,
+        py = oy + q.y * TS,
+        last = spearEnd(k);
+      cx.fillStyle = last ? `rgba(255,209,102,${0.3 + 0.2 * pulse})` : `rgba(255,120,60,${0.16 + 0.1 * pulse})`;
+      cx.fillRect(px, py, TS, TS);
+      if (!last) return;
+      cx.strokeStyle = '#ffd166';
+      cx.lineWidth = Math.max(2, TS * 0.07);
+      cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
+    });
     const ax = aim.cur % MW,
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
-    if (A.tg === 'area') {
+    if (A.tg === 'area' || aim.id === 'deton') {
       const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {
@@ -1410,23 +1508,6 @@ function draw(t, dt) {
     cx.strokeStyle = okT ? `rgba(255,217,168,${0.7 + 0.3 * pulse})` : 'rgba(229,65,79,.85)';
     cx.lineWidth = Math.max(2, TS * 0.08);
     cx.strokeRect(ox + ax * TS + 1.5, oy + ay * TS + 1.5, TS - 3, TS - 3);
-    if (okT) {
-      const lab = coarseQ.matches ? A.n : `${A.n}  ${aim.key || (aim.slot ? 'E' : 'Q')}`,
-        fz = Math.max(12, Math.round(TS * 0.36));
-      cx.font = `600 ${fz}px Rubik,system-ui,sans-serif`;
-      const tw = cx.measureText(lab).width + 12,
-        lx = ox + (ax + 0.5) * TS - tw / 2,
-        ly = oy + ay * TS - fz - 10;
-      cx.fillStyle = 'rgba(27,20,32,.92)';
-      cx.fillRect(lx, ly, tw, fz + 8);
-      cx.strokeStyle = 'rgba(255,217,168,.8)';
-      cx.lineWidth = 1;
-      cx.strokeRect(lx + 0.5, ly + 0.5, tw - 1, fz + 7);
-      cx.fillStyle = '#ffd9a8';
-      cx.textAlign = 'center';
-      cx.textBaseline = 'middle';
-      cx.fillText(lab, ox + (ax + 0.5) * TS, ly + (fz + 8) / 2);
-    }
   }
   FX.slash = FX.slash.filter(f => {
     const q = (t - f.t) / (f.big ? 230 : 170);
@@ -1471,6 +1552,11 @@ function draw(t, dt) {
     };
     const [x, y] = at(q),
       [tx, ty] = at(Math.max(0, q - (p.arc ? 0.08 : 0.15)));
+    if (p.pic) {
+      thrown(p, x, y, q);
+      if (p.pic === 'bomb') fuse((x - ox) / TS - 0.5, (y - oy) / TS - 0.72, 0.2);
+      return true;
+    }
     cx.strokeStyle = p.c;
     cx.lineWidth = Math.max(2, TS * (p.big ? 0.22 : 0.1));
     cx.lineCap = 'round';
@@ -1511,7 +1597,8 @@ function draw(t, dt) {
     cx.globalAlpha = 1;
     return true;
   });
-  const fs = Math.max(15, Math.round(TS * 0.56));
+  // Zoomed in, the map grows but the writing on it does not, or it would hide the figures.
+  const fs = clamp(Math.round(TS * 0.5), 14, 20);
   if (FX.rise) {
     const q = (t - FX.rise.t) / 1400;
     if (q >= 1) FX.rise = null;
@@ -1539,7 +1626,7 @@ function draw(t, dt) {
     const q = (t - FX.flash.t) / 450;
     if (q >= 1) FX.flash = null;
     else if (q >= 0) {
-      cx.globalAlpha = 0.35 * (1 - q);
+      cx.globalAlpha = 0.14 * (1 - q);
       cx.fillStyle = FX.flash.c;
       cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
       cx.globalAlpha = 1;
@@ -1569,18 +1656,20 @@ function draw(t, dt) {
     if (q < 0) return true;
     // 7.6: numbers pop in large, then rise quickly and hang. f.z sizes crits and big hits.
     const e = (t - f.t) / 130,
-      pop = reduced || e >= 1 ? 1 : 1 + 0.65 * (1 - e) * (1 - e),
-      rise = reduced ? q * 0.75 : 0.8 * (1 - (1 - q) * (1 - q));
+      pop = reduced || e >= 1 ? 1 : 1 + 0.4 * (1 - e) * (1 - e),
+      rise = reduced ? q * 0.5 : 0.55 * (1 - (1 - q) * (1 - q)),
+      word = !/^[-+]?\d+!?$/.test(f.s);
     txt(
       f.s,
       ox + (f.x + 0.5) * TS,
-      oy + (f.y + 0.15 - rise) * TS,
+      oy + (f.y - 0.1 - rise) * TS,
       f.c,
-      Math.round(fs * (f.z || 1) * pop),
+      Math.round(fs * (word ? 0.8 : 1) * Math.min(1.35, f.z || 1) * pop),
       1 - q * q * q
     );
     return true;
   });
+  drawOutside(ox, oy);
   if (hoverT && seen[I(hoverT.x, hoverT.y)]) {
     cx.strokeStyle = 'rgba(255,217,168,.55)';
     cx.lineWidth = 1;

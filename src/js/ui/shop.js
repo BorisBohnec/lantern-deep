@@ -87,9 +87,9 @@ function restock() {
   renderUI();
 }
 // Try your luck (8.8): some merchants offer one bet. You stake half your gold: win and the stake
-// comes back doubled, lose and it is gone. 45% to win, +3% per point of luck, 75% at most.
+// comes back doubled, lose and it is gone. 40% to win, better with luck, 75% at most.
 const gambleStake = () => Math.max(10, Math.floor(P.gold / 2));
-const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.45 + 0.03 * luckN()));
+const gambleOdds = () => Math.max(0.2, Math.min(0.75, 0.4 + luckUp(LUCK_UP.bet)));
 function gamble(roll) {
   if (!shopObj || shopObj.gamble !== 1 || P.gold < 10) return snd('denied', null, null, { now: 1 });
   const st = gambleStake();
@@ -115,6 +115,105 @@ function stockOf() {
 }
 const TIERCOST = { c: 0.7, r: 1.3, l: 2.6 };
 const relicPrice = id => Math.round((140 + RUN.floor * 12) * (TIERCOST[(RL[id] || {}).tier] || 1) * mdisc());
+// Paid training (11.4): a small upgrade for gold. Each one costs 150 more than the last, all run long.
+const trainPrice = () => Math.round((TUNE('train') ?? 150) * (1 + (RUN.trained | 0)) * mdisc());
+const canTrain = () => PERKS.some(p => p.sm && perkOk(p));
+function buyTraining() {
+  const c = trainPrice();
+  if (!shopObj || RUN.paidUp || !canTrain() || P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  RUN.trained = (RUN.trained | 0) + 1;
+  RUN.paidUp = 1;
+  RUN.perkOpts = null;
+  log(`You pay ${c} gold for training.`, 'gold', SEEN);
+  // The choices are rolled before the save, so a reload shows the same ones.
+  openPerk();
+  tutEv('shop');
+  saveRun();
+  renderUI();
+}
+// Locked case (12.1): one price for the case, and one relic out of it at random; then it stays shut.
+// 350 gold on floor 5, 25 more on each floor below, 450 at most (12.2).
+const casePrice = () => Math.round(Math.min(450, 225 + 25 * RUN.floor) * (TUNE('case') ?? 1) * mdisc());
+const caseIds = () => (hasR('magpie') || !shopObj ? [] : (shopObj.cs || []).filter(id => RL[id] && canGain(id)));
+// The chance of each relic in the case. Luck moves some of it from the common ones to the better ones, and
+// the relics of one tier share that tier's chance. A tier that is not in the case leaves its part to the others.
+const caseOdds = ids => {
+  const l = (TUNE('caseL') ?? 0.04) + luckUp(LUCK_UP.leg),
+    r = (TUNE('caseR') ?? 0.25) + luckUp(LUCK_UP.rare),
+    W = { l, r, c: 1 - l - r },
+    w = ids.map(id => W[RL[id].tier] / ids.filter(q => RL[q].tier === RL[id].tier).length),
+    sum = w.reduce((a, b) => a + b, 0);
+  return w.map(x => x / sum);
+};
+// While the light still runs over the case: { o: the merchant, at: the relic it is on }.
+let caseSpin = null;
+function buyCase() {
+  const ids = caseIds(),
+    c = casePrice();
+  if (!ids.length || shopObj.csSold || P.gold < c) return snd('denied', null, null, { now: 1 });
+  snd('buy', null, null, { now: 1 });
+  P.gold -= c;
+  tallyAdd('spend', c);
+  const odds = caseOdds(ids);
+  let x = R(),
+    k = 0;
+  while (k < ids.length - 1 && (x -= odds[k]) >= 0) k++;
+  shopObj.cs = ids;
+  shopObj.csSold = ids[k];
+  // The relic is yours and saved at once. The light only shows which one it is, and the fanfare waits for it.
+  gainRelic(ids[k], 1);
+  tutEv('shop');
+  saveRun();
+  spinCase(ids, k);
+}
+function spinCase(ids, k) {
+  const o = shopObj,
+    run = RUN,
+    last = ids.length * 2 + k;
+  const sp = (caseSpin = { o, at: 0 });
+  let n = 0;
+  const step = () => {
+    if (RUN !== run) return;
+    if (reduced || n > last || shopObj !== o || modal !== 'shop') {
+      if (caseSpin === sp) caseSpin = null;
+      relicFanfare(ids[k]);
+      if (modal === 'shop' && shopObj === o) renderShop();
+      renderUI();
+      return;
+    }
+    sp.at = n % ids.length;
+    for (const [i, el] of card.querySelectorAll('.cr').entries()) el.classList.toggle('on', i === sp.at);
+    n++;
+    // Slower towards the end, with a breath on the last one.
+    setTimeout(step, n > last ? 550 : 60 + 200 * (n / last) ** 3);
+  };
+  renderShop();
+  step();
+}
+function caseHtml() {
+  const sold = shopObj.csSold,
+    spin = caseSpin && caseSpin.o === shopObj,
+    ids = sold ? (shopObj.cs || []).filter(id => RL[id]) : caseIds();
+  if (!ids.length) return '';
+  const odds = caseOdds(ids),
+    c = casePrice(),
+    pc = p => (p < 0.1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
+  return `<div class="shcase"><div><b>Locked case</b> <span class="mute">${
+    !sold
+      ? 'Pay once and get one of these at random. Luck helps.'
+      : spin
+        ? 'Which one will it be?'
+        : `You got the ${RL[sold].n}.`
+  }</span></div>${sold ? '' : `<button type="button" data-case ${P.gold < c ? 'disabled' : ''}>${c} gold</button>`}</div><div class="crs">${ids
+    .map((id, i) => {
+      const r = RL[id];
+      return `<div class="cr t-${r.tier}${!sold ? '' : spin ? (i === caseSpin.at ? ' on' : '') : id === sold ? ' on' : ' lost'}" title="${attr(fullD(r))}">${sold ? '' : relicCount(id)}<img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${TIER[r.tier].n}${sold ? '' : ', ' + pc(odds[i])}</span><span class="mute">${r.d}</span></div>`;
+    })
+    .join('')}</div>`;
+}
 function openShop(o) {
   shopObj = o;
   // Merchants from before 8.8 may hold two relics; keep the first.
@@ -122,6 +221,12 @@ function openShop(o) {
   if (o.gamble == null) o.gamble = R() < 0.4 ? 1 : 0;
   openModal('shop', '');
   renderShop();
+}
+function shopExtras() {
+  const c = trainPrice(),
+    left = canTrain(),
+    cs = caseHtml();
+  return `<div class="srow"><img src="${icon(perkIcon('str'))}" alt=""><div><b>Training</b><div class="mute">Choose 1 of 3 small upgrades. Each one costs more than the last.</div></div><button type="button" data-train ${!left || P.gold < c ? 'disabled' : ''}>${left ? c + ' gold' : 'Nothing left'}</button></div>${cs && cs + '<p class="shwares"><b>Wares</b></p>'}`;
 }
 function renderShop() {
   const rl = ((shopObj && shopObj.relics) || []).filter(
@@ -132,9 +237,9 @@ function renderShop() {
       const r = RL[id],
         rp = relicPrice(id),
         left = relLeft(id);
-      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
+      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicCount(id)}${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
-    .join('')}${SHOP.map((s, i) => {
+    .join('')}${shopExtras()}${SHOP.map((s, i) => {
     const st = stockOf(),
       left = st[s.k] | 0;
     if (!(s.k in st) || (s.k === 'potion' && hasR('leech'))) return '';
@@ -190,6 +295,7 @@ function buy(i, want) {
     n > 1 ? `You buy ${n} of: ${s.n.toLowerCase()}, for ${c * n} gold.` : `You buy a ${s.n.toLowerCase()}.`,
     'gold'
   );
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();
@@ -247,6 +353,7 @@ function buyRelic(id) {
   }
   tallyAdd('spend', rp);
   gainRelic(id);
+  tutEv('shop');
   saveRun();
   renderShop();
   renderUI();
@@ -275,7 +382,7 @@ function openAltar(o) {
     g = altarGold();
   openModal(
     'altar',
-    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
+    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}">${relicCount(o.relic)}<img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
   );
 }
 function acceptAltar() {
@@ -296,7 +403,7 @@ function acceptAltar() {
   closeModal();
 }
 // Fortune altar (8.8): a quiet room with one altar by the wall. Each offering buys 1 luck; the price
-// rises by half each time, 3 offerings per altar, 10 luck at most.
+// rises by half each time, 3 offerings per altar.
 let shrineObj = null;
 const SHRINE_MAX = 3;
 // 9.0: dearer. (40 + 10 per floor), then +75% for each offering at the same altar.
@@ -310,23 +417,22 @@ function openShrine(o) {
   shrineObj = o;
   const n = o.n | 0,
     c = shrineCost(o),
-    full = luckN() >= LUCK_MAX,
     done = n >= SHRINE_MAX;
   openModal(
     'shrine',
-    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>${full ? ' (as lucky as anyone gets)' : ''}. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Luck makes anvil strikes, a merchant's bet, the rarity of relics, your critical hits and your dodges go your way a little more often.</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || full || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : full ? 'No more luck to gain' : `Offer ${c} gold: +1 luck`}</button></div>`
+    `<h2>Altar of fortune</h2><p class="mute">Coins glitter in a shallow bowl of still water. Your luck: <b class="px" style="color:var(--gold)">${luckN()}</b>. You carry <b class="px" style="color:var(--gold)">${P.gold} gold</b>.</p><p>Your luck gives you ${luckD(luckN(), P.cls)}</p><div class="foot"><button type="button" class="ghost" data-close>Leave</button><button type="button" class="go" data-shrine ${done || P.gold < c ? 'disabled' : ''}>${done ? 'The bowl is full' : `Offer ${c} gold: +1 luck`}</button></div>`
   );
 }
 function offerShrine() {
   const o = shrineObj;
-  if (!o || (o.n | 0) >= SHRINE_MAX || luckN() >= LUCK_MAX) return;
+  if (!o || (o.n | 0) >= SHRINE_MAX) return;
   const c = shrineCost(o);
   if (P.gold < c) return snd('denied', null, null, { now: 1 });
   P.gold -= c;
   tallyAdd('spend', c);
   o.n = (o.n | 0) + 1;
   if (o.n >= SHRINE_MAX) o.used = 1;
-  RUN.luck = altarLuck() + 1;
+  RUN.luck = (RUN.luck | 0) + 1;
   snd('relic', null, null, { now: 1 });
   addBurst(o.x, o.y, '#6cc04a', 14);
   log(`The coins sink without a sound. You feel luckier (luck ${luckN()}).`, 'gold');

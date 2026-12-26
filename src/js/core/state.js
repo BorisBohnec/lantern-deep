@@ -12,7 +12,10 @@ let hoverT = null;
 let tiles = new Uint8Array(MW * MH),
   seen = new Uint8Array(MW * MH),
   fstyle = new Uint8Array(MW * MH);
+// vis: the tiles in the hero's line of sight; every rule reads this one. show: the tiles drawn live, which is
+// the same unless the Cartographer's map lays the whole floor open. Both are set by computeFOV.
 const vis = new Uint8Array(MW * MH),
+  show = new Uint8Array(MW * MH),
   dist = new Int16Array(MW * MH),
   noise = new Float32Array(MW * MH);
 // Visual effects. 7.6 added the game-feel lists made in render/juice.js: shq (queued shakes),
@@ -30,6 +33,8 @@ const FX = {
   ghost: [],
   dead: [],
   zap: [],
+  gone: [],
+  fog: null,
   kick: null
 };
 let banT = 0;
@@ -44,14 +49,13 @@ function banner(title, sub, color) {
   FX.flash = { t: now(), c: color };
 }
 function slash(x, y, dx, dy, c, big) {
-  if (reduced || !vis[I(x, y)]) return;
+  if (reduced || !show[I(x, y)]) return;
   FX.slash.push({ x, y, a: Math.atan2(dy || 0, dx || (dy ? 0 : 1)), t: fxT(), c, big: big ? 1 : 0 });
 }
 const stage = $('#stage'),
   cv = $('#map'),
   cx = cv.getContext('2d'),
-  card = $('#card'),
-  logEl = $('#log');
+  card = $('#card');
 let TS = 20,
   OX = 0,
   OY = 0,
@@ -164,6 +168,8 @@ const curse = id => !!(RUN && RUN.curses && RUN.curses.indexOf(id) >= 0);
 const heatOf = list => list.reduce((a, id) => a + ((CURSES.find(c => c.id === id) || {}).h || 0), 0);
 const isElite = m => !!(m.afx && m.afx.length);
 const isBoss = m => !!MON[m.t].boss;
+// Foes next to you, not counting the diagonals.
+const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
@@ -179,6 +185,7 @@ function defP() {
   d += relN('tower');
   if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
+  if (P.perks.brawler && RUN && RUN.mons && crowded() >= 2) d += 2 * P.perks.brawler;
   return Math.max(0, d);
 }
 function atkP() {
@@ -199,7 +206,7 @@ function atkP() {
   if (P.howl > (RUN ? RUN.turn : 0)) a += 3;
   if (hasR('medal')) a += Math.floor((RUN.relics || []).filter(id => RL[id] && !RL[id].cursed).length / 5);
   if (RUN && RUN.mons && (hasR('banner') || P.perks.brawler)) {
-    const adj = RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
+    const adj = crowded();
     if (hasR('banner')) a += adj * relN('banner');
     if (adj >= 2) a += 2 * (P.perks.brawler | 0);
   }
@@ -256,7 +263,7 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
-  (TUNE('luckCrit') ?? 0.01) * luckN() +
+  luckUp(LUCK_UP.crit) +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
   (hasR('bpact') ? 0.1 : 0) +
@@ -267,7 +274,7 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      (TUNE('luckDodge') ?? 0.01) * luckN() +
+      luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +
       (hasR('bell') ? 0.2 : 0) +
@@ -279,6 +286,7 @@ const visP = () =>
     (hasR('candle') && !candleLeft() ? -99 : P.vis) +
       (essB('bat') ? 1 : 0) +
       relN('cat') -
+      (curse('dim') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
@@ -295,8 +303,13 @@ const costOf = id => ABIL[id].ch || 0;
 // Toxic vials per floor: 2, +1 at levels 4, 7 and 10 (like mana). Miasma: 5x5 clouds.
 const toxMax = () => 2 + Math.floor((lvE() - 1) / 3);
 const toxLeft = () => (P.toxCh == null ? toxMax() : P.toxCh);
+// Coin shot: the base price grows with the floor, and each throw on the same floor (Arena: wave) adds 5%.
+const coinAt = () => `${RUN.floor}:${RUN.wave | 0}`;
+const coinN = () => (RUN.coin && RUN.coin.at === coinAt() ? RUN.coin.n : 0);
+const coinBase = () => 8 + 3 * RUN.floor;
+const coinCost = () => Math.round(coinBase() * (1 + 0.05 * coinN()));
 const toxR = () => (P.perks.miasma ? 2 : 1);
-// Fireball kills needed for 1 mana back.
+// Kills with one Fireball needed for each mana back.
 const fbPer = () => (P.perks.kindle ? 2 : 3);
 const pAbs = () => (P && P.abs) || CLASSES[P.cls].abs;
 const flexOf = k => {
@@ -337,7 +350,12 @@ const nm = m => {
 // Card text plus its edge cases (the optional x field), for tooltips and the hero screen.
 // An ability's text with its live numbers filled in ({dmg} -> dv()).
 const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
+// What every ability's details end with: how long it recharges (c turns; an ability on 1 rests every other turn).
+const cdTxt = c => (c === 1 ? ' Can be used every other turn.' : ` Recharges in ${c} turns.`);
+const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells never are.";
 const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
+// Only the details, for tooltips next to the short text.
+const moreD = o => (o && o.x ? liveD(o, o.x) : '');
 const attr = s =>
   String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -358,28 +376,38 @@ const relicPool = t =>
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
       relN(r.id) < (r.max || 1)
   ).map(r => r.id);
-// Luck (8.8), from fortune altars: +3% anvil odds, +3% to win a merchant's bet, and better relic
-// tiers (+0.5% legendary, +2% rare) per point. 10 at most.
-// 9.0: the Rabbit's foot adds luck too. Each point is also +1% critical chance and, since 9.2, +1% dodge chance.
-const LUCK_MAX = 10,
-  LUCK_MIN = -5;
-const luckRel = () =>
-  (TUNE('luckClover') ?? 1) * relN('clover') + (TUNE('luckFoot') ?? 3) * relN('rabbit');
-const luckOf = n => (RUN && P ? Math.max(LUCK_MIN, Math.min(LUCK_MAX, ((RUN.luck | 0) + n) | 0)) : 0);
-const luckN = () => luckOf(luckRel());
-// The fortune altar only counts luck it gave you toward its cap.
-const altarLuck = () => (RUN && RUN.luck) | 0;
+// Luck (11.4) is a stat every hero has (CLASSES[k].luck), raised by fortune altars and relics, with no cap.
+// It helps less the more you have: luckUp(max) is the bonus luck gives now, max * luck / (luck + 20), so
+// 5 luck gives a fifth of the maximum, 10 a third, 20 half, and nobody ever reaches all of it.
+// The base odds it adds to are set so that a hero with 4 luck (the average start) has the odds from before 11.4.
+const LUCK_HALF = 20;
+const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
+const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
+const luckBase = () => TUNE('luckBase') ?? ((P && CLASSES[P.cls].luck) || 0);
+const luckRel = () => relN('clover') + (TUNE('luckFoot') ?? 5) * relN('rabbit');
+const luckN = () => (RUN && P ? Math.max(0, luckBase() + (RUN.luck | 0) + luckRel()) : 0);
+const luckUp = max => luckAt(max, luckN());
+// What luck l gives hero k, for tooltips. The Rogue sees every trap anyway.
+const luckD = (l, k) => {
+  const p = u => '+' + Math.round(luckAt(LUCK_UP[u], l) * 100) + '%';
+  return `${p('crit')} critical, ${p('dodge')} dodge, ${p('anvil')} on anvils, ${p('bet')} on a merchant's coin flip, ${p('rare')} rare relics, +${(luckAt(LUCK_UP.leg, l) * 100).toFixed(1)}% legendary ones${k === 'rogue' ? '' : `, ${p('trap')} to spot traps`}. Each point helps a little less than the one before.`;
+};
 // Tier odds: ordinary drops are mostly common; a boss's pick-one-of-three leans rare.
 const rollTier = o => {
   const x = R(),
-    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.1 : 0.03)) + 0.005 * luckN(),
-    r = (o && o.boss ? 0.45 : 0.25) + 0.02 * luckN();
+    l = o && o.noL ? 0 : (TUNE(o && o.boss ? 'legB' : 'leg') ?? (o && o.boss ? 0.0875 : 0.0175)) + luckUp(LUCK_UP.leg),
+    r = (o && o.boss ? 0.4 : 0.2) + luckUp(LUCK_UP.rare);
   return x < l ? 'l' : x < l + r ? 'r' : 'c';
 };
+// How much richer or poorer gold is by floor (11.4): plenty on the first floors, so the merchant on floor 2
+// is worth a visit, and less from floor 6 on. The Arena keeps its own pace.
+const GOLDMUL = [2.5, 2, 1.5, 1.2, 1, 0.8];
+const goldFor = v =>
+  Math.round(v * (RUN.mode === 'normal' ? (GOLDMUL[RUN.floor - 1] ?? TUNE('goldLate') ?? 0.7) : 1));
 const floorOffers = () =>
   RUN && RUN.items
     ? RUN.items.flatMap(o =>
-        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? o.relics || [] : []
+        o.k === 'altar' ? [o.relic] : o.k === 'relic' ? [o.id] : o.k === 'merchant' ? (o.relics || []).concat(o.cs || []) : []
       )
     : [];
 // n relic offers. Each rolls its tier; when that tier has nothing left the offer becomes a purse of gold,
@@ -398,6 +426,20 @@ const offerRelics = (n, ex, o) => {
     if (pool.length) out.push(pool[0]);
     else if (!(o && o.noPurse)) out.push(PURSE[t]);
   }
+  return out;
+};
+// The merchant's locked case (12.1): five relics on show, two common, two rare and one legendary. A tier with
+// nothing left to offer is filled from the nearest one. Whoever pays gets one of them at random (buyCase).
+const mkCase = ex => {
+  const no = new Set(floorOffers().concat(ex || [])),
+    out = [];
+  for (const t of 'ccrrl')
+    for (const t2 of { c: 'crl', r: 'rcl', l: 'lrc' }[t]) {
+      const pool = relicPool(t2).filter(id => !no.has(id) && !out.includes(id));
+      if (!pool.length) continue;
+      out.push(pick(pool));
+      break;
+    }
   return out;
 };
 const BLOOD_NO = ['glass', 'chalice', 'sandals', 'dragon'];

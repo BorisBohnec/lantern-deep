@@ -77,8 +77,9 @@ function petStats(kind, a) {
     m =
       (P.perks.alpha ? 1.3 : 1) *
       (P.perks.menagerie ? 1 + 0.06 * Math.min(5, (RUN.tamed || []).length) : 1) *
-      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.8 : 1),
-    w = Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
+      (P.sub === 'pack' ? packMul() : P.sub === 'soul' ? TUNE('soulW') || 0.7 : 1),
+    // A Soulbond companion never comes back weaker (11.8).
+    w = P.sub === 'soul' ? 1 : Math.max(0.4, 1 - 0.2 * ((a && a.weak) || 0)),
     tr = (a && a.tr) || [];
   let mhp = Math.round((14 + 4 * lvE()) * B.hp * m * (hasR('kinship') ? 1.3 : 1) * w),
     atk = Math.max(1, Math.round((2 + 0.7 * lvE()) * B.atk * m * w)),
@@ -100,7 +101,7 @@ function petStats(kind, a) {
 const SBT = {
   wolf: ['pounce', 'maul', 'swift', 'guard'],
   rat: ['swift', 'venom', 'twin', 'tough'],
-  bat: ['leech', 'swift', 'twin', 'maul'],
+  bat: ['shred', 'swift', 'twin', 'maul'],
   spider: ['venom', 'shred', 'tough', 'pounce'],
   hound: ['burn', 'swift', 'maul', 'pounce'],
   slime: ['shred', 'tough', 'hide', 'guard'],
@@ -108,7 +109,7 @@ const SBT = {
   puffcap: ['tough', 'guard', 'hide', 'shred'],
   ashcat: ['pounce', 'twin', 'swift', 'maul'],
   harpy: ['pounce', 'swift', 'shred', 'twin'],
-  gorger: ['leech', 'tough', 'guard', 'maul'],
+  gorger: ['shred', 'tough', 'guard', 'maul'],
   boar: ['hide', 'guard', 'maul', 'tough'],
   frostfang: ['freeze', 'swift', 'maul', 'pounce'],
   cerbpup: ['burn', 'maul', 'guard', 'twin']
@@ -121,7 +122,6 @@ const SBTN = {
   venom: 'Venom: its bites poison',
   twin: 'Flurry: a third of its bites strike twice',
   tough: 'Thick-skinned: 30% more health',
-  leech: 'Bloodsucker: its bites heal it',
   shred: 'Rend: its bites strip armour',
   burn: 'Ember fangs: its bites set foes alight',
   hide: 'Iron hide: +2 defense',
@@ -129,7 +129,6 @@ const SBTN = {
 };
 const KINR = {
   ember: 'burn',
-  fang: 'leech',
   whet: 'maul',
   troll: 'tough',
   tower: 'hide',
@@ -165,18 +164,12 @@ function soulPet() {
   if (!RUN || P.sub !== 'soul') return null;
   const a = pets()[0];
   if (a) return a;
-  const q = (RUN.petDown || []).find(q => q.a);
+  const q = (RUN.petCorpses || []).find(q => q.a);
   return q ? q.a : null;
 }
 function rollPup() {
-  const o = [],
-    n = P.perks.kindred ? 2 : 1;
-  for (let g = 0; g < 30 && o.length < n; g++) {
-    const r = R(),
-      k = r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def';
-    if (o.indexOf(k) < 0) o.push(k);
-  }
-  return o;
+  const r = R();
+  return [r < 0.4 ? 'hp' : r < 0.8 ? 'atk' : 'def'];
 }
 function petRestat(a) {
   sbTraits(a);
@@ -273,7 +266,6 @@ function gearList() {
   if (P.weapon > 0) o.push({ k: 'blade', v: Math.max(1, Math.ceil(P.weapon / 2)), n: 'part of your weapon' });
   if (P.armor > 0) o.push({ k: 'hide', v: Math.max(1, Math.ceil(P.armor / 2)), n: 'scraps of your armour' });
   if (hasR('ember')) o.push({ k: 'ember', n: 'burning bites' });
-  if (hasR('fang')) o.push({ k: 'fang', n: 'bites that heal it' });
   if (P.perks.venom) o.push({ k: 'venom', n: 'poisoned bites' });
   o.push({ k: 'collar', n: 'a sturdy collar' });
   return o;
@@ -283,14 +275,14 @@ const gearTxt = q =>
     blade: `+${q.v} attack.`,
     hide: `+${q.v} defense.`,
     ember: 'Its bites set foes burning.',
-    fang: 'Each bite heals it 2.',
     venom: 'Its bites poison foes.',
     collar: '15% more health.'
   })[q.k];
 const canShare = a => !!a && !a.dead && a.pet;
 const sharerAtP = () => (RUN.allies || []).find(a => !a.dead && a.x === P.x && a.y === P.y);
 let monPhase = false;
-const tameMax = () => (P && P.perks && P.perks.whisper ? 4 : 3);
+// Soulbond gets a single tame per floor (11.8), also with Beast whisperer.
+const tameMax = () => (P && P.sub === 'soul' ? 1 : P && P.perks && P.perks.whisper ? 4 : 3);
 function canSubdue(m, kind) {
   return (
     P.cls === 'tamer' &&
@@ -311,7 +303,7 @@ function subdue(m) {
   m.stun = 0;
   allyTgt.delete && 0;
   addFloat(m.x, m.y, 'cowering', '#7ee06a');
-  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good');
+  log(`${cap(nm(m))} cowers at 1 health. Tame it now (${tameKey()}), or it dies.`, 'good', SEEN);
   toast(`${cap(nm(m))} cowers. Tame it now (${tameKey()}), or it dies.`);
 }
 const tameKey = () => (TAME_I_() === 1 ? 'E' : 'Q');
@@ -364,30 +356,6 @@ const canTame = m =>
       !MON[m.t].boss &&
       m.st !== 'statue' &&
       (m.subdued || m.hp <= m.mhp * tameTh(m))));
-function petReturn() {
-  const due = (RUN.petDown || []).filter(q => RUN.turn >= q.t);
-  if (!due.length) return;
-  for (const q of due) {
-    let spot = null;
-    for (let r = 1; r <= 3 && !spot; r++)
-      for (let dy = -r; dy <= r && !spot; dy++)
-        for (let dx = -r; dx <= r && !spot; dx++) {
-          const x = P.x + dx,
-            y = P.y + dy;
-          if (inb(x, y) && tiles[I(x, y)] === 1 && !occupied(x, y) && !itemAt(x, y)) spot = { x, y };
-        }
-    if (!spot) continue;
-    const a = q.a
-      ? Object.assign(q.a, { dead: 0, x: spot.x, y: spot.y, _dx: spot.x, _dy: spot.y, en: 0 })
-      : makePet(q.kind, spot.x, spot.y);
-    if (q.a) petRestat(a);
-    a.hp = Math.ceil(a.mhp * (q.a ? 0.4 : 0.5));
-    RUN.allies.push(a);
-    RUN.petDown.splice(RUN.petDown.indexOf(q), 1);
-    addBurst(a.x, a.y, '#7ee06a', 10);
-    log(`Your ${petN(a)} limps back to your side.`, 'good');
-  }
-}
 // Champion strength against an ordinary thrall (2.5 before 9.5, 2 before 9.7). Its growth per level was halved in 9.5.
 const CHAMP = 1.75;
 function makeChamp(o, b) {
@@ -495,7 +463,7 @@ function champShoot(a, tgt, bd) {
 }
 function thrallStats(c) {
   // All raised undead are 25% weaker (9.7): the Necromancer won far more than any other hero.
-  const m = 0.75 * (P.perks.bonelord ? 1.5 : 1),
+  const m = 0.75 * (P.perks.bonelord ? 1.4 : 1),
     b = hasR('kinship') ? 1.3 : 1;
   if (!c.t) {
     const hp = Math.round((9 + 2.4 * lvE()) * m * b);
@@ -510,14 +478,11 @@ function thrallStats(c) {
   };
 }
 function placeAllies() {
-  // A fallen companion is back at once on a new floor, but not in the same floor's miniboss room.
-  if (!RUN.inLair && RUN.petDown && RUN.petDown.length) {
-    for (const q of RUN.petDown) q.t = Math.min(q.t, RUN.turn);
-  }
   if (!RUN.allies || !RUN.allies.length) return;
   const keep = [];
   for (const a of RUN.allies) {
     if (a.dead) continue;
+    a.fuse = 0;
     let spot = null;
     for (let r = 1; r <= 3 && !spot; r++)
       for (let dy = -r; dy <= r && !spot; dy++)

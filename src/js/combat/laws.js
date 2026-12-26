@@ -58,7 +58,7 @@ function lawForbids(L, x, y) {
 const mayLaw = (m, k) =>
   m.t === 'king'
     ? k !== 'decree'
-    : curse('reach') && isMini(m) && !m.gz && !RUN.warn.some(w => w.t >= RUN.turn + LAWK.notice());
+    : curse('reach') && isMini(m) && !m.gz && !m.go && !RUN.warn.some(w => w.t >= RUN.turn + LAWK.notice());
 // A law's text, with whoever spoke it for the $.
 const lawTxt = (s, m) => s.replace('$', nm(m));
 function lawSpeak(m) {
@@ -77,11 +77,12 @@ function lawSpeak(m) {
   bossSnd(m, { force: 1 });
   log(
     `${cap(nm(m))} speaks a law: ${A.n}. ${lawTxt(A.d, m)}, or a shadow strikes you. It counts in ${n} turns.`,
-    'bad'
+    'bad',
+    SEEN
   );
   if (!RUN.lawTold) {
     RUN.lawTold = 1;
-    log('The law binds both of you: until it ends, no new attack begins.', 'info');
+    log('The law binds both of you: until it ends, no new attack begins.', 'info', ONCE);
   }
 }
 // Remembers where you both stand as your next move begins. Called once a turn, after everyone moved.
@@ -123,7 +124,7 @@ function lawTurn() {
   if (m.stun > 0) {
     lawEnd(m);
     addFloat(m.x, m.y - 1.2, 'law broken off', '#fff1a8');
-    log(`${cap(nm(m))} reels, and the law is forgotten.`, 'good');
+    log(`${cap(nm(m))} reels, and the law is forgotten.`, 'good', SEEN);
     return;
   }
   if (a < L.at) return;
@@ -134,14 +135,14 @@ function lawTurn() {
     ring(P.x, P.y, '#6a3fa0', 1.6, { w: 0.2, dur: 420 });
     shake(9);
     snd('b_dark', P.x, P.y);
-    log(`You broke the law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad');
+    log(`You broke the law (${LAWS[L.id].n}). A shadow hand strikes you down.`, 'bad', SEEN);
     hurtP(Math.ceil(P.mhp * LAWK.hit()), 'the shadow of the law');
     return;
   }
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good');
+    log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good', SEEN);
     return;
   }
   if (L.nw) return;

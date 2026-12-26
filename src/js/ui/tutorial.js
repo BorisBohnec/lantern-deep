@@ -4,14 +4,8 @@ const TUT = [
     id: 'move',
     t: 'Moving',
     need: 3,
-    d: 'Use the <b>arrow keys</b> or <b>WASD</b> to walk. You can also click a tile to walk there, or hold the mouse button to keep walking.',
-    m: 'Use the <b>arrow pad</b> to walk; hold an arrow to keep going. You can also tap a tile to walk there.'
-  },
-  {
-    id: 'zoom',
-    t: 'Zooming',
-    d: 'Scroll the <b>mouse wheel</b>, or press <b>+</b> and <b>&minus;</b>, to zoom the map in and out. The buttons in the top corner do the same.',
-    m: 'Use the <b>+</b> and <b>&minus;</b> buttons in the top corner of the map to zoom in and out.'
+    d: 'Use the <b>arrow keys</b> or <b>WASD</b> to walk. You can also click a tile to walk there, or hold the mouse button to keep walking. The <b>mouse wheel</b> zooms.',
+    m: 'Use the <b>arrow pad</b> to walk; hold an arrow to keep going. You can also tap a tile to walk there. <b>+</b> and <b>&minus;</b> in the top corner zoom.'
   },
   {
     id: 'wait',
@@ -56,13 +50,52 @@ const TUT = [
     d: 'Walk into a <b>crate</b> to push it. Crates make bridges over lava, jam traps and vents, and slam monsters; shove one into a wall twice and it breaks open. Walk into a <b>powder keg</b> and it rolls; if it cannot move, its fuse lights. Push the crate out of the corridor ahead.'
   },
   {
+    id: 'sneak',
+    ev: 'ambush',
+    t: 'Sneak attacks',
+    d: 'The goblins here are <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it: watch its <b>z</b> turn yellow, then orange. Press <b>Space</b> a time or two until it is calm again, then take the next step.',
+    m: 'The goblins here are <b>asleep</b>. Your first hit on a sleeper deals <b>1.5x damage</b>; the Rogue always crits. Steps close by wake it: watch its <b>z</b> turn yellow, then orange. Tap <b>Wait</b> a time or two until it is calm again, then take the next step.'
+  },
+  {
+    id: 'weak',
+    ev: 'stagger',
+    t: 'Guardians and weak spots',
+    d: 'Guardians block every side but the one that <b>glows gold</b>. Stand on the gold tile and strike: anywhere else you deal half damage. Only hits on the glowing side fill the bar under its health. <b>Fill it to stagger the guardian</b>: it is stunned and open from every side.'
+  },
+  {
+    id: 'gaze',
+    ev: 'gazeok',
+    t: 'Look away',
+    d: 'You face the way you last stepped or struck. When the guardian\'s <b>eyes flare up</b>, step so that you face <b>away</b> from it before they strike. The line under its health tells you if you are safe.'
+  },
+  {
+    id: 'ripo',
+    ev: 'riposte',
+    t: 'Riposte',
+    d: 'Half the damage you <b>block or dodge</b> fills the blue Riposte bar, and staggering a guardian fills half of it. When it is full, your next hit deals <b>20 extra damage</b>. We filled it for you: strike the guardian.'
+  },
+  {
+    id: 'shop',
+    ev: 'shop',
+    t: 'Merchants',
+    d: 'Pick up the gold and walk into the <b>merchant</b>. She sells a <b>relic</b>, <b>training</b> (choose 1 of 3 small upgrades) and supplies. Buy something. From floor 5 she also has a <b>locked case</b>: it shows five relics, and you pay to get one of them at random.'
+  },
+  {
+    id: 'stats',
+    next: 1,
+    t: 'Levels and luck',
+    d: 'Kills give experience. Each level brings a small upgrade, <b>every fourth level a big perk</b>. Your stats are in the panel on the right; point at one to read it. <b>Luck</b> raises your critical and dodge chance and gets you rarer relics and better odds at anvils.',
+    m: 'Kills give experience. Each level brings a small upgrade, <b>every fourth level a big perk</b>. Tap <b>Details</b> to see your stats. <b>Luck</b> raises your critical and dodge chance and gets you rarer relics and better odds at anvils.'
+  },
+  {
     id: 'stairs',
     t: 'Going deeper',
-    d: 'Find the stairs, stand on them and press <b>Space</b> to go down. Ten floors lead to the Hollow King. Good luck.',
-    m: 'Find the stairs, stand on them and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King. Good luck.'
+    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.',
+    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.'
   }
 ];
 let tutCount = 0;
+const tutAt = id => tutOn() && TUT[META.tut].id === id;
 function tutOn() {
   return META && META.tut >= 0 && META.tut < TUT.length && RUN && RUN.active && RUN.mode === 'tutorial';
 }
@@ -103,9 +136,13 @@ function tutGo(n) {
     addFloat(P.x, P.y, 'ouch', '#ff6b6b');
     renderUI();
   }
+  if (st && st.id === 'ripo') {
+    P.guard = guardCap();
+    renderUI();
+  }
   tutDraw(true);
 }
-function tutEv(ev) {
+function tutEv(ev, to) {
   if (!tutOn()) return;
   const st = TUT[META.tut];
   if (ev === 'floor') {
@@ -115,9 +152,19 @@ function tutEv(ev) {
     log('Tutorial finished. You can replay it from Help.', 'info');
     return;
   }
+  // Walking into a room goes on to what it teaches, never back.
+  if (ev === 'room') {
+    const n = TUT.findIndex(q => q.id === to);
+    if (n > META.tut) tutGo(n);
+    return;
+  }
+  if (st.ev) {
+    if (st.ev === ev) tutGo(META.tut + 1);
+    return;
+  }
   if (st.id === 'move' && ev === 'move') {
     if (++tutCount >= st.need) tutGo(META.tut + 1);
-  } else if (st.id === 'zoom' && ev === 'zoom') tutGo(META.tut + 1);
+  }
   else if (st.id === 'wait' && ev === 'wait')
     setTimeout(() => {
       if (tutOn() && TUT[META.tut].id === 'wait') tutGo(META.tut + 1);

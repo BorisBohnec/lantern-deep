@@ -56,6 +56,12 @@ function computeFOV() {
         }
     }
   for (let i = 0; i < vis.length; i++) if (vis[i]) seen[i] = 1;
+  show.set(vis);
+  // The Cartographer's map (11.4) shows the whole floor live, but reaches no further with abilities.
+  if (hasR('mapr')) {
+    revealAll();
+    show.fill(1);
+  }
 }
 
 /* ---------- run flow ---------- */
@@ -99,7 +105,6 @@ function newRun(cls, mode, seed) {
     v: 3,
     mode: mode === 'arena' ? 'arena' : mode === 'tutorial' ? 'tutorial' : 'normal',
     wave: 0,
-    petDown: [],
     petCorpses: [],
     allies: [],
     corpses: [],
@@ -148,8 +153,8 @@ function newRun(cls, mode, seed) {
     );
     spawnWave();
   } else if (RUN.mode === 'tutorial')
-    log(`The training grounds: walk east through each room. ${C.n}.`, 'info');
-  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info');
+    log(`The training grounds: go through the rooms one by one. ${C.n}.`, 'info');
+  else log(`A new descent begins: ${C.n}${RUN.heat ? `, heat ${RUN.heat}` : ''}. ${BIOMES[0]}.`, 'info', SEEN);
   saveRun();
   renderUI();
 }
@@ -182,7 +187,7 @@ function loadRun(r) {
     RUN.P &&
     CLASSES[RUN.P.cls] &&
     (!Array.isArray(RUN.P.abs) ||
-      !RUN.P.abs.every(id => ABIL[id]) ||
+      !RUN.P.abs.every(id => ABIL[id] || id === 'snare') ||
       RUN.P.abs.indexOf('smoke') >= 0 ||
       RUN.P.abs.indexOf('bolt') >= 0)
   ) {
@@ -197,10 +202,20 @@ function loadRun(r) {
   if (RUN.P && RUN.P.abs) {
     const ab = RUN.P.abs;
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
-    if (RUN.P.cls === 'tamer' && ab[1] === 'bait') ab[1] = 'snare';
+    if (RUN.P.cls === 'tamer' && (ab[1] === 'bait' || ab[1] === 'snare')) ab[1] = 'spear';
   }
   if (RUN.P && RUN.P.perks) {
     for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
+    // 11.8: Spear throw takes the place of Snare, and so do its perks. 12.1: Last grasp replaces Grave rot.
+    for (const [a, b] of [
+      ['barbs', 'skewer'],
+      ['trapper', 'fetch'],
+      ['plague', 'grasp']
+    ])
+      if (RUN.P.perks[a]) {
+        delete RUN.P.perks[a];
+        RUN.P.perks[b] = 1;
+      }
   }
   if (!RUN.m51) {
     RUN.m51 = 1;
@@ -225,11 +240,36 @@ function loadRun(r) {
     delete RUN.endless;
     if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
+  delete RUN.snares;
   RUN.v = 3;
   RUN.special = RUN.special || [];
-  RUN.petDown = RUN.petDown || [];
   RUN.petCorpses = RUN.petCorpses || [];
-  if (RUN.P && RUN.P.cls === 'tamer' && RUN.P.tameCh == null) RUN.P.tameCh = 3;
+  // Until 11.8 a Soulbond companion got back up by itself; one that was down now lies where it fell.
+  for (const q of RUN.petDown || [])
+    if (q.a) RUN.petCorpses.push({ x: q.a.x, y: q.a.y, kind: q.kind, weak: 0, gear: q.a.gear || null, a: q.a });
+  delete RUN.petDown;
+  if (RUN.P && RUN.P.cls === 'tamer') {
+    if (RUN.P.tameCh == null) RUN.P.tameCh = 3;
+    if (RUN.P.sub === 'soul') RUN.P.tameCh = Math.min(1, RUN.P.tameCh);
+    // Kindred's Bloodsucker is gone (11.8): a companion that had it picks another power.
+    for (const a of (RUN.allies || []).concat(RUN.petCorpses.map(q => q.a))) {
+      if (!a || !a.pet) continue;
+      a.tr = (a.tr || []).filter(t => t !== 'leech');
+      if (a.kin === 'leech') {
+        delete a.kin;
+        RUN.kinPend = 1;
+      }
+    }
+    RUN.kinOpts = null;
+    // So are Pack gear's healing bites (12.0): a companion that wears them picks another piece.
+    const noFang = o => (o.gear || []).some(g => g.k === 'fang') && (o.gear = o.gear.filter(g => g.k !== 'fang'));
+    for (const a of RUN.allies || []) if (a.pet && noFang(a)) a.gearN = (a.gearN | 0) + 1;
+    for (const c of RUN.petCorpses) {
+      noFang(c);
+      if (c.a && noFang(c.a)) c.a.gearN = (c.a.gearN | 0) + 1;
+    }
+    RUN.gearOpts = null;
+  }
   RUN.mode = RUN.mode || 'normal';
   RUN.allies = RUN.allies || [];
   // Fallen thralls left corpses until 11.1.
@@ -254,7 +294,10 @@ function loadRun(r) {
     if (o.k === 'relic' && !RL[o.id]) {
       o.k = 'gold';
       o.v = 30 + RUN.floor * 5;
-    } else if (o.k === 'merchant' && o.relics) o.relics = o.relics.filter(id => RL[id]);
+    } else if (o.k === 'merchant' && o.relics) {
+      o.relics = o.relics.filter(id => RL[id]);
+      if (o.cs) o.cs = o.cs.filter(id => RL[id]);
+    }
   RUN.curses = (RUN.curses || []).map(id => CURSE_WAS[id] || id);
   P.perks = P.perks || {};
   for (const e of [P, ...RUN.mons, ...RUN.allies]) {
@@ -289,13 +332,13 @@ function enterFloor(f) {
   P.toxCh = toxMax();
   RUN.rally = null;
   RUN.mud = -1;
-  RUN.sbDowns = 0;
   RUN.clouds = [];
   RUN.wkC = {};
   RUN.undyUsed = 0;
   RUN.relArm = null;
   RUN.floor = f;
   RUN.inLair = 0;
+  RUN.inTomb = 0;
   RUN.fT = RUN.turn;
   if (hasR('famine')) RUN.fast = (RUN.fast | 0) + 1;
   genFloor(f);
@@ -309,7 +352,7 @@ function enterFloor(f) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.08 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.12 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
@@ -333,7 +376,8 @@ function enterFloor(f) {
       c >= 10
         ? `The Pit. ${CIRCLE_D[c]}`
         : `The ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle: ${CIRCLES[c]}. ${CIRCLE_D[c]}`,
-      'gold'
+      'gold',
+      SEEN
     );
     if (c === 9) feat('circle9');
     if (c === 5) feat('circle5');
@@ -343,7 +387,7 @@ function enterFloor(f) {
       'gold'
     );
     if (bi === 1) feat('first');
-  } else log(`You descend to floor ${f}.`, 'info');
+  } else log(`You descend to floor ${f}.`, 'info', SEEN);
   if (RUN.hell && corrupt()) {
     const bm = RUN.mons.find(q => MON[q.t].boss);
     if (bm)
@@ -379,7 +423,7 @@ function enterLair() {
   genFloor(RUN.floor);
   const n = MON[BOSSES[RUN.floor]].n;
   banner(n.toUpperCase(), 'The stairs down are sealed until it falls.', '#ff8a5a');
-  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad');
+  log(`${cap(n)} waits in the middle of the room. The stairs down are sealed until it falls.`, 'bad', SEEN);
   saveRun();
 }
 function descend() {
@@ -430,7 +474,7 @@ function pickSub(i) {
   const go = RUN.subPend === 'descend';
   RUN.subPend = 0;
   banner(q.n.toUpperCase(), q.d, '#ffd166');
-  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold');
+  log(`You walk the path of the ${q.n}. ${q.d}`, 'gold', SEEN);
   tutEv('sub');
   if (go) {
     enterFloor(RUN.floor + 1);
@@ -616,7 +660,7 @@ function hellDress(rooms, st) {
         const x = ri(r.x, r.x + r.w - 1),
           y = ri(r.y, r.y + r.h - 1);
         if (ok(x, y) && !itemAt(x, y) && !occupied(x, y)) {
-          RUN.items.push({ k: 'gold', x, y, v: ri(8, 14) + RUN.floor * 2 });
+          RUN.items.push({ k: 'gold', x, y, v: goldFor(ri(8, 14) + RUN.floor * 2) });
           break;
         }
       }
@@ -629,7 +673,7 @@ function fakeStair() {
   shake(8);
   addBurst(P.x, P.y, '#c08cff', 20);
   banner('A LIE', 'The stairs dissolve into a grinning illusion.', '#c08cff');
-  log('The stairs were a lie! Deceivers step out of the air.', 'bad');
+  log('The stairs were a lie! Deceivers step out of the air.', 'bad', SEEN);
   let n = 0;
   for (const [dx, dy] of shuffle(DIRS.slice())) {
     if (n >= 2) break;
@@ -648,7 +692,7 @@ function hellTurn() {
   if (c === 5 && tiles[I(P.x, P.y)] === 4) {
     if (!RUN.styxTold) {
       RUN.styxTold = 1;
-      log('The Styx boils your skin. Get out of the water!', 'bad');
+      log('The Styx boils your skin. Get out of the water!', 'bad', ONCE);
     }
     hurtP(2 + Math.floor(RUN.floor / 5), 'the Styx', 'dot');
     if (!RUN.active) return;
@@ -707,7 +751,7 @@ function hellTurn() {
           m.x = x;
           m.y = y;
           damageMon(m, 999, false, 'blast');
-          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good');
+          if (vis[I(x, y)]) log(`The gale hurls ${nm(m)} into the lava!`, 'good', SEEN);
           continue;
         }
         m.x = x;
@@ -716,7 +760,7 @@ function hellTurn() {
       RUN.mons = RUN.mons.filter(m => !m.dead);
       if ((RUN.braceT | 0) >= g.t - 1 || essB('harpy')) {
         addFloat(P.x, P.y, 'braced', '#c9bcc4');
-        log('You brace yourself and the gale howls past.', 'good');
+        log('You brace yourself and the gale howls past.', 'good', SEEN);
       } else {
         let k = 0;
         for (; k < 2; k++) {
@@ -742,9 +786,9 @@ function hellTurn() {
         if (k) {
           cancelWalk();
           addFloat(P.x, P.y, 'thrown', '#e9c6ff');
-          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad');
+          log(`The gale throws you ${k} tile${k > 1 ? 's' : ''}.`, 'bad', SEEN);
           pickup();
-        } else log('The gale slams you into the wall.', 'info');
+        } else log('The gale slams you into the wall.', 'info', SEEN);
       }
       flow();
     }
@@ -814,7 +858,7 @@ function hellTurn() {
         }
       if (vis[I(o.x, o.y)] && !RUN.tombTold) {
         RUN.tombTold = 1;
-        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad');
+        log('A tomb roars with flame. Get clear of the marked tiles!', 'bad', ONCE);
       }
     }
   }

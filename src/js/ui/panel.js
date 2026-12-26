@@ -7,7 +7,8 @@ const setH = (el, html) => {
   el.innerHTML = html;
 };
 const tip = (n, t) => `data-n="${attr(n)}" data-t="${attr(t || '')}"`;
-const beltHTML = [0, 1, 2, 3]
+// The flask, the 3 belt slots and the 2 that Bandoliers add (hidden until you have them).
+const beltHTML = [0, 1, 2, 3, 4, 5]
   .map(
     i =>
       `<button type="button" class="slot" data-i="${i}"><span class="k">${i + 1}</span><img alt=""><span class="c">0</span></button>`
@@ -48,7 +49,7 @@ function heroFx() {
   if (P.brp > 0) add('ab:stance', '+' + bracePow(), 'Braced', `Your next attack deals +${bracePow()}.`, 'gold');
   if (hidP()) add('ab:t_hide', P.hide - T, 'Unseen', 'Foes cannot see you, and your hits are backstabs.', 'gold');
   if (P.sbl > 0) add('ab:missile_spellblade', P.sbl, 'Charged', 'Your next melee hits add your spell power.', 'gold');
-  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'You hit every foe around you each turn.', 'gold');
+  if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'Each turn costs 1 health and hits every foe around you. No normal attacks. Press Rampage again to stop.', 'gold');
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
@@ -64,11 +65,9 @@ function heroFx() {
   if (P.oil > 0) add('oil', P.oil, 'Fire oil', 'Your next hits set foes on fire.');
   if (P.cls === 'tamer') {
     for (const a of pets()) add(a.kind, `${a.hp}/${a.mhp}`, cap(petN(a)), `Your companion: ${a.hp} of ${a.mhp} health, attack ${a.atk}.`);
-    for (const q of RUN.petDown || [])
-      add('ab:t_down', Math.max(1, q.t - T), cap(BEAST[q.kind].n), 'Down. The number is the turns until it is back.', 'bad');
     for (const c of RUN.petCorpses || [])
       add('ab:t_down', '', cap(BEAST[c.kind].n), 'Fallen. Use Tame next to its remains to bring it back.', 'bad');
-    for (const q of RUN.snares || []) add('ab:snare', q.t - T, 'Snare', 'Turns until your snare falls apart.');
+    if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');
   } else if (RUN.allies && RUN.allies.length)
     add('ab:t_thrall', RUN.allies.length, 'Thralls', `${RUN.allies.length} undead follow you.`);
   if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready: a killing blow leaves you at 1 health, once.');
@@ -102,8 +101,8 @@ function heroStats() {
     ['s_def', defP(), 'Defense', P.armor ? `+${P.armor} from anvils.` : '']
   ];
   if (P.sp) st.push(['s_spell', spP(), 'Spell power', '']);
-  st.push(['s_crit', pct(critP()), 'Critical chance', ''], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
-  if (luckN()) st.push(['s_luck', luckN(), 'Luck', `Better anvil odds, bets and relics, and +1% critical and dodge per point.`]);
+  st.push(['s_crit', pct(critP()), 'Critical chance', CRIT_D], ['s_dodge', pct(dodgeP()), 'Dodge chance', '']);
+  st.push(['s_luck', luckN(), 'Luck', luckD(luckN(), P.cls)]);
   st.push(['s_gold', P.gold, 'Gold', '']);
   return st;
 }
@@ -211,7 +210,7 @@ function renderPanel() {
       small = s.blood ? `<i class="bl">-${s.blood} health</i>` : abSmall(s, cd);
     b.className = `hab${s.ready ? ' ready' : ''}${aim && aim.slot === slot ? ' aiming' : ''}${lawHush() ? ' hush' : ''}`;
     b.dataset.n = name;
-    b.dataset.t = `${fullD(A)}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
+    b.dataset.t = `${moreD(A)}${cdTxt(abilCd(id))}${abPerks(id).map(p => ` ${perkName(p)}: ${perkFull(p)}`).join('')} (${s.txt})`;
     b.setAttribute('aria-label', `${name}, ${s.txt}`);
     setH(
       b,

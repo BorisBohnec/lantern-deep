@@ -50,9 +50,23 @@ function aside(ms, f) {
 }
 // A new floor (or a test) starts with no effects in flight and the clock running.
 function fxClear() {
-  for (const k of ['float', 'parts', 'proj', 'slash', 'shq', 'spark', 'ring', 'spin', 'ghost', 'dead', 'zap'])
+  for (const k of [
+    'float',
+    'parts',
+    'proj',
+    'slash',
+    'shq',
+    'spark',
+    'ring',
+    'spin',
+    'ghost',
+    'dead',
+    'zap',
+    'gone'
+  ])
     FX[k] = [];
-  FX.kick = null;
+  FX.kick = FX.fog = null;
+  if (P) P._push = null;
   vStops.length = 0;
   fxCur = fxSplit = 0;
   fxFrom = null;
@@ -84,7 +98,7 @@ function kick(dx, dy, n) {
   FX.kick = { dx: Math.sign(dx), dy: Math.sign(dy), n: n || 3, t: fxT() };
 }
 function onScreen(x, y) {
-  return inb(x, y) && (vis[I(x, y)] || (P && x === P.x && y === P.y));
+  return inb(x, y) && (show[I(x, y)] || (P && x === P.x && y === P.y));
 }
 function spark(x, y, c, big) {
   if (reduced || !onScreen(x, y)) return;
@@ -167,7 +181,7 @@ function hitReact(e, from, p) {
 }
 // A slain foe: it holds its pose until the blow lands (finishing any drag or step first, moveFig), flashes white, then bursts into its pixels.
 function shatter(m) {
-  if (!vis[I(m.x, m.y)]) return;
+  if (!show[I(m.x, m.y)]) return;
   const B = MON[m.t],
     sc = B && B.boss ? B.sc : isElite(m) ? 1.12 : 1,
     t = fxT(),
@@ -619,6 +633,7 @@ function wayOf(old, at, on) {
   return { sx, sy, vx: sx + (corner ? old.sx : 0), vy: sy + (corner ? old.sy : 0) };
 }
 function moveFig(e, t) {
+  if (e === P && e._push && pushFig(t)) return;
   if (e._slide && slideFig(e, t)) return;
   // Waiting to be dragged: still at the old tile, as far as the picture goes.
   const at = e._slide ? { x: e._slide.x0, y: e._slide.y0 } : e;
@@ -683,7 +698,7 @@ function moveFig(e, t) {
       // Speed lost over the glide: from standing it ends at rest, in a run it nearly keeps its speed.
       head: chained ? MOVE.head : 1
     };
-    if (e === P && walk && foot && !half && vis[I(e.x, e.y)]) dust(fx, fy);
+    if (e === P && walk && foot && !half && show[I(e.x, e.y)]) dust(fx, fy);
   }
   e._mt = t;
   if (m.done) return;

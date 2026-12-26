@@ -2,6 +2,9 @@
 // up to 2 copies) and legendary (one copy, deliberately too strong). Every `d` describes ONE copy.
 // Cursed relics sit outside the tiers: one copy each, sold by the peddler. `cls`: only these heroes find it.
 // `off`: no longer in the game (11.2); a run that already carries one keeps it.
+// The numbers are in LUCK_UP (core/state.js).
+const LUCK_TXT =
+  'Luck raises critical and dodge chance, anvil and coin flip odds, relic rarity and spotting traps. Each point helps a little less than the one before.';
 const RELICS = [
   {
     id: 'whet',
@@ -47,7 +50,7 @@ const RELICS = [
     n: 'Four-leaf clover',
     ic: 'clover',
     d: '+1 luck per copy.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    x: LUCK_TXT,
     off: 1,
     tier: 'c',
     max: 3,
@@ -57,8 +60,8 @@ const RELICS = [
     id: 'rabbit',
     n: "Rabbit's foot",
     ic: 'rabbit',
-    d: '+3 luck.',
-    x: 'Luck: better anvil odds, bets and relic rarity, and +1% critical and dodge chance per point.',
+    d: '+5 luck.',
+    x: LUCK_TXT,
     tier: 'r',
     max: 1,
     start: 1
@@ -259,6 +262,16 @@ const RELICS = [
     start: 1
   },
   {
+    id: 'bandolier',
+    n: 'Bandolier',
+    ic: 'knives',
+    d: 'Your belt holds 1 more kind of item per copy.',
+    x: 'Use the new slots with the keys 5 and 6.',
+    tier: 'r',
+    max: 2,
+    start: 1
+  },
+  {
     id: 'gambeson',
     n: 'Padded gambeson',
     ic: 'gambeson',
@@ -290,8 +303,8 @@ const RELICS = [
     id: 'mapr',
     n: "Cartographer's map",
     ic: 'scrollM',
-    d: 'You see every floor whole, and can walk through cracked walls.',
-    x: 'Rooms, items, stairs, traps and hidden rooms.',
+    d: 'You see the whole floor and everyone on it, live, and can walk through cracked walls.',
+    x: 'Monsters, items, stairs, traps and hidden rooms. Abilities still need a clear line to their target.',
     tier: 'l',
     max: 1
   },
@@ -648,7 +661,7 @@ const RELICS = [
     id: 'thornc',
     n: 'Thorn crown',
     ic: 'crown2',
-    d: 'Cursed. Melee attackers take twice their own blow back; your melee hits deal 40% less.',
+    d: 'Cursed. Melee attackers take their own blow back; your melee hits deal 40% less.',
     x: 'Counts the blow before your defense.',
     cursed: 1,
     tier: 'x',
@@ -715,7 +728,7 @@ const RELICS = [
     id: 'fblood',
     n: 'First blood',
     ic: 'fang',
-    d: 'Cursed. Your first hit on each foe deals 2.5x damage; every later one deals 50% less.',
+    d: 'Cursed. Your first hit on each foe deals 1.75x damage; every later one deals 30% less.',
     x: 'Melee, abilities, spells and knives. Burning, poison and allies do not count.',
     cursed: 1,
     tier: 'x',
@@ -786,28 +799,24 @@ for (const k in RL) {
   const a = RL[k].purse ? 'purse' : k;
   if (RELIC_ART[a]) RL[k].ic = 'relic:' + a;
 }
+// Boris's ladder (12.6): heat N turns on the first N.
 const CURSES = [
-  {
-    id: 'linger',
-    n: 'Burning low',
-    d: 'After 300 turns on a floor an elite hunts you down, then another every 150 turns. They carry nothing.',
-    h: 1
-  },
-  { id: 'hard', n: 'Hardened', d: 'Monsters have 40% more health.', h: 1 },
-  { id: 'swarm', n: 'Swarm', d: '40% more monsters on every floor, each worth a little less experience.', h: 1 },
-  { id: 'barren', n: 'Barren', d: 'No fountains and half as many healing flasks.', h: 1 },
-  { id: 'champ', n: 'Champions', d: 'Twice as many elites, each with an extra affix.', h: 1 },
-  { id: 'sharp', n: 'Sharpened', d: 'Monsters have +1 attack, +2 from floor 4 and +3 from floor 7.', h: 1 },
+  { id: 'dim', n: 'Dim lantern', d: 'Your lantern radius is 2 smaller.', h: 1 },
+  { id: 'hard', n: 'Hardened', d: 'Monsters have 25% more health.', h: 1 },
+  { id: 'swarm', n: 'Swarm', d: '30% more monsters on every floor.', h: 1 },
+  { id: 'barren', n: 'Barren', d: 'Half as many healing fountains and healing flasks.', h: 1 },
+  { id: 'champ', n: 'Champions', d: 'Twice as many elites.', h: 1 },
   {
     id: 'alarm',
     n: 'Alarm',
     d: 'A monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or leave its sight first.',
     h: 1
   },
+  { id: 'affix', n: 'Twisted elites', d: 'Elites have an extra modifier 80% of the time.', h: 1 },
   {
-    id: 'restless',
-    n: 'Restless dead',
-    d: 'Slain monsters get up once more after 8 turns with half their health, unless you step on them.',
+    id: 'guard',
+    n: 'Mighty guardians',
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health.',
     h: 1
   },
   {
@@ -819,12 +828,12 @@ const CURSES = [
   {
     id: 'rise',
     n: 'The King rises',
-    d: 'Slain, the Hollow King gets up again with full health and all four laws. Beat him and your hero wears gold.',
+    d: 'Slain, the Hollow King gets up again in his tomb with full health and all four laws. Beat him and your hero wears gold.',
     h: 1
   }
 ];
-// The curses these replaced in 11.4, for runs saved before.
-const CURSE_WAS = { dim: 'linger', hunters: 'alarm', frenzy: 'restless', volatile: 'reach', tyrant: 'rise' };
+// The curses that stood in the same places before 12.6, for runs saved with them.
+const CURSE_WAS = { sharp: 'alarm', hunters: 'affix', frenzy: 'guard', volatile: 'reach', tyrant: 'rise' };
 // Camp boons were removed in 9.0. Old saves may still list them in META.boons; nothing reads it.
 const BOONS = [];
 // Feats unlock things. u: what it unlocks ('ab:id', 'relic:id', 'mode:id'), or none.
@@ -883,7 +892,7 @@ const FEATS = [
     u: 'ab:sac',
     p: { k: 'tame', n: 3, cls: 'tamer' }
   },
-  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:snare' },
+  { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:spear' },
   {
     id: 'elites',
     n: 'Champion hunter',

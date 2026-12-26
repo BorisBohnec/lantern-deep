@@ -127,6 +127,7 @@ if (TESTMODE)
     beltAddT: beltAdd,
     useSlotT: useSlot,
     doSwapT: doSwap,
+    moveBeltT: moveBelt,
     hurtAllyT: hurtAlly,
     itemNameT: itemName,
     losT: los,

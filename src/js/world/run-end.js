@@ -32,6 +32,15 @@ function hasUnl(u) {
 // Unlock something for good. quiet: no banner (save migration).
 // Every hero freed from the Hollow King's cages: only then is Satan's way open.
 const allFree = () => Object.keys(CLASSES).every(k => META.unlocked[k]);
+// The Rogue also comes free without beating the King: lose this many runs that reach this floor (11.4).
+const ROGUE_LOSS = { n: 2, floor: 4 };
+const rogueHow = () =>
+  `lose ${ROGUE_LOSS.n} runs that reach floor ${ROGUE_LOSS.floor} (${Math.min(META.stats.deepLoss | 0, ROGUE_LOSS.n)}/${ROGUE_LOSS.n})`;
+function countLoss() {
+  if (RUN.mode === 'arena' || RUN.won || RUN.floor < ROGUE_LOSS.floor) return;
+  META.stats.deepLoss = (META.stats.deepLoss | 0) + 1;
+  if (META.stats.deepLoss >= ROGUE_LOSS.n && grant('hero:rogue')) RUN.brokeOut = 1;
+}
 function grant(u, quiet) {
   if (!u || hasUnl(u)) return false;
   const [k, id] = u.split(':');
@@ -44,7 +53,7 @@ function grant(u, quiet) {
     RUN.newUnl = (RUN.newUnl || []).concat(u);
     if (k !== 'hero') snd('unlock', null, null, { now: 1, at: 0.2 });
     banner('UNLOCKED', unlockName(u), '#ffd166');
-    log(`Unlocked: ${unlockName(u)}.`, 'gold');
+    log(`Unlocked: ${unlockName(u)}.`, 'gold', SEEN);
   }
   return true;
 }
@@ -127,6 +136,7 @@ function endRun(kind, cause, src) {
   RUN.active = 0;
   META.stats.runs++;
   META.stats.kills += RUN.kills;
+  if (kind === 'dead') countLoss();
   if (!arena) META.stats.best = Math.max(META.stats.best, RUN.floor);
   if (arena) {
     META.bestWave = Object.assign({}, META.bestWave);
@@ -169,6 +179,7 @@ function endRun(kind, cause, src) {
     title,
     line: line + (fe.length ? ` Feats earned: ${fe.join(', ')}.` : ''),
     unl: (RUN.newUnl || []).map(unlockName),
+    brokeOut: !!RUN.brokeOut,
     items: [
       arena ? ['Wave', RUN.wave] : ['Floor', RUN.floor],
       ['Level', P.lvl],
@@ -219,7 +230,7 @@ function enterHell() {
   closeModal();
   shake(10);
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-  log('The Key to Hell turns. The stair below glows red.', 'gold');
+  log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
 }
 function spawnWave() {
@@ -282,7 +293,7 @@ function spawnWave() {
   };
   let n = Math.min(15, 2 + Math.floor(w * 0.55));
   if (w % 10 === 0) n = Math.floor(n / 2);
-  if (curse('swarm')) n = Math.round(n * 1.4);
+  if (curse('swarm')) n = Math.round(n * HEATK.swarm());
   const fresh = [];
   if (w % 10 === 0) {
     const p = free();

@@ -30,8 +30,6 @@ function biteHit(a, tgt, mult) {
     P.gold += gg;
     addFloat(tgt.x, tgt.y, `+${gg} gold`, '#f5d04a');
   }
-  // Grave rot: the bites of the undead poison.
-  if (!a.pet && P.perks.plague && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 2);
   if (bk && !tgt.dead) {
     if (bk === 'spider' || MB.poison || has('venom')) tgt.poison = Math.max(tgt.poison || 0, 3);
     if (bk === 'hound' || bk === 'cerbpup' || MB.fire || has('burn')) tgt.burn = Math.max(tgt.burn || 0, 2);
@@ -40,7 +38,7 @@ function biteHit(a, tgt, mult) {
       addFloat(tgt.x, tgt.y, '-1 armour', '#a8e070');
     }
   }
-  if (bk === 'bat' || MB.drain || has('leech')) {
+  if (bk === 'bat' || MB.drain) {
     const h = Math.min(a.mhp - a.hp, Math.floor(d / (MB.drain ? 2 : 4)));
     if (h > 0) {
       a.hp += h;
@@ -63,14 +61,70 @@ function biteHit(a, tgt, mult) {
     a.hp += h;
     addFloat(a.x, a.y, '+' + h, '#5be0b1');
   }
-  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead) {
+  // Companions never stun a boss (12.0).
+  if ((bk === 'frostfang' || has('freeze')) && !tgt.dead && !(a.pet && isBoss(tgt))) {
     a.fz = (a.fz | 0) + 1;
     if (a.fz % 3 === 0 && stunMon(tgt, 1, 'ice')) addFloat(tgt.x, tgt.y, 'frozen', '#a8f0ff');
   }
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
     else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
-    else if (q.k === 'fang' && a.hp < a.mhp) a.hp = Math.min(a.mhp, a.hp + 2);
+  }
+}
+// ---------- Detonate (12.1) ----------
+// Marking (a.fuse) is free. A marked undead stands still and bursts after your next move, before the foes act, so
+// whoever stands next to it then is hit. Walking into it still swaps places. Slain early, it bursts at once.
+const thralls = () => (RUN.allies || []).filter(a => !a.dead && !a.pet);
+const fuseAt = (x, y) => thralls().find(a => a.fuse && cheb(a, { x, y }) <= 1);
+// Would standing on (x, y) hurt you when a marked undead bursts?
+const fuseHurts = (x, y) => !P.perks.volatile && !!fuseAt(x, y);
+function fuseTurn() {
+  for (const a of thralls()) if (a.fuse && !a.dead && RUN.active) burstAlly(a);
+}
+function burstAlly(a) {
+  const dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1)),
+    from = fxFrom;
+  let slain = 0;
+  a.fuse = 0;
+  a.dead = 1;
+  snd('detonate', a.x, a.y);
+  shake(8);
+  FX.flash = { t: fxT(), c: '#a8e070' };
+  ring(a.x, a.y, '#a8e070', 2.2, { w: 0.22, dur: 420 });
+  ring(a.x, a.y, '#d8e4ff', 1.4, { w: 0.1, dur: 280 });
+  ring(a.x, a.y, '#a8e070', 1.8, { gnd: 1, dur: 520 });
+  spark(a.x, a.y, '#d8e4ff', 1);
+  hitStop(110);
+  log('Your undead bursts apart in a spray of bone.', 'good', SEEN);
+  for (let y = a.y - 1; y <= a.y + 1; y++)
+    for (let x = a.x - 1; x <= a.x + 1; x++) {
+      if (!inb(x, y)) continue;
+      if (tiles[I(x, y)] === 5) {
+        openSecret(x, y);
+        log('The blast caves in a cracked wall.', 'gold');
+        continue;
+      }
+      if (solid(I(x, y))) continue;
+      addBurst(x, y, RC() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
+      fxFrom = { x: a.x, y: a.y };
+      const m = monAt(x, y);
+      if (m && !m.dead) {
+        damageMon(m, dmg, false, 'blast');
+        if (m.dead) slain++;
+      }
+      for (const o of thralls()) if (o.x === x && o.y === y) hurtAlly(o, dmg);
+      const kg = itemAt(x, y);
+      if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
+      if (x === P.x && y === P.y && !P.perks.volatile && RUN.active)
+        hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
+    }
+  fxFrom = from;
+  RUN.allies = RUN.allies.filter(q => !q.dead);
+  // Grave harvest (12.1): 1 charge for every 2 foes that one burst kills.
+  const n = P.perks.harvest ? Math.min(Math.floor(slain / 2), maxCh() - P.charges) : 0;
+  if (n > 0) {
+    P.charges += n;
+    addFloat(P.x, P.y, `+${n} charge${n > 1 ? 's' : ''}`, '#a8e070');
   }
 }
 const allyTgt = new WeakMap();
@@ -83,12 +137,152 @@ function petsAssist(m) {
     allyTgt.set(a, m);
   }
 }
+// ---------- companions and marked tiles (12.0) ----------
+// Attacks on the floor hurt companions, all but your own bomb (a fireball of yours always did). They step out of
+// the marks, unless a foe other than the attacker is near: then they fight on. w.by is the attacker's wid.
+const PET_NEAR = 3;
+const warnBy = m => (m.wid = m.wid || (RUN.widN = (RUN.widN | 0) + 1));
+const petMark = w => !w.fb && w.src !== 'your own bomb';
+function petWary(a) {
+  if (!a.pet || !RUN.warn.some(petMark)) return false;
+  const by = new Set(RUN.warn.map(w => w.by).filter(Boolean));
+  return !RUN.mons.some(
+    m =>
+      !m.dead &&
+      m.awake &&
+      !m.subdued &&
+      m.st !== 'statue' &&
+      !by.has(m.wid) &&
+      man(m, a) <= (TUNE('petNear') ?? PET_NEAR)
+  );
+}
+// The tiles a wary companion does not step onto; null while it does not care. Read by allyPass.
+let petShun = null;
+const petMarks = () => new Set(RUN.warn.filter(petMark).map(w => I(w.x, w.y)));
+// One step out of the marks. It leaves at once, but with a foe to bite (busy) only when no turn is left to spare.
+// A mark lands after T - RUN.turn + 2 more steps, counting this one; true if it moved.
+function petDodge(a, busy) {
+  const at = i => RUN.warn.filter(w => petMark(w) && I(w.x, w.y) === i),
+    here = at(I(a.x, a.y));
+  if (!here.length) return false;
+  const T = Math.min(...here.map(w => w.t)),
+    left = T - RUN.turn + 2,
+    marks = petMarks(),
+    ft = allyTgt.get(a),
+    to = ft && !ft.dead ? ft : P,
+    from = new Set([I(a.x, a.y)]);
+  let ring0 = [{ x: a.x, y: a.y, s: null }];
+  for (let k = 1; k <= left; k++) {
+    const next = [];
+    let best = null;
+    for (const c of ring0)
+      for (const [dx, dy] of DIRS) {
+        const x = c.x + dx,
+          y = c.y + dy,
+          i = I(x, y);
+        if ((x === P.x && y === P.y) || !allyPass(a, x, y) || from.has(i)) continue;
+        from.add(i);
+        // Something else lands there just as it would arrive.
+        if (at(i).some(w => w.t === RUN.turn + k - 2)) continue;
+        const q = { x, y, s: c.s || [dx, dy] };
+        next.push(q);
+        if (!marks.has(i) && (!best || man(q, to) < man(best, to))) best = q;
+      }
+    if (best) {
+      if (busy && k < left) return false;
+      a.x += best.s[0];
+      a.y += best.s[1];
+      if (best.s[0]) a.face = best.s[0] < 0 ? -1 : 1;
+      return true;
+    }
+    ring0 = next;
+  }
+  return false;
+}
+// Before the marks land: whoever stands on one that goes off now jumps aside, and pays with its next action.
+function petsDodge() {
+  for (const a of pets()) {
+    if ((a.en || 0) + (a.sp || 100) < 100 || !petWary(a)) continue;
+    if (petDodge(a, true)) a.en = (a.en || 0) - 100;
+  }
+}
+// The marks have landed: a companion takes one hit, like you, and half its defense counts, like yours.
+function petsFloorHit(due) {
+  for (const a of pets()) {
+    const w = due.find(q => petMark(q) && q.x === a.x && q.y === a.y);
+    if (w && w.d > 0) hurtAlly(a, w.d - Math.floor(a.def / 2) - (a.kind === 'boar' ? 2 : 0));
+  }
+}
+// ---------- foes that go for a companion (12.0) ----------
+// The companion foe m goes for instead of you: one it sees that is nearer to it than you are (hd steps away; 99 if
+// it cannot see you). Walkers count the way they have to walk, all others the straight line. Raised undead are not hunted.
+function petPrey(m, hd) {
+  const B = MON[m.t],
+    walks = !(B.phase || B.ranged || B.caster || B.lob),
+    dp = dist[I(m.x, m.y)];
+  let best = null,
+    bd = hd < 99 && walks && dp >= 0 ? dp : hd;
+  for (const a of pets()) {
+    const d = man(a, m);
+    if (d >= bd || d > sightR() || (d > 1 && !los(a.x, a.y, m.x, m.y))) continue;
+    if (walks && d > 1) {
+      const w = bfs(a.x, a.y, Math.min(bd, 20), true, preyBuf)[I(m.x, m.y)];
+      if (w < 0 || w >= bd) continue;
+      bd = w;
+    } else bd = d;
+    best = a;
+  }
+  return best;
+}
+const preyBuf = new Int16Array(MW * MH);
+// Foe m spends its action on companion a: strikes, shoots, throws or walks up to it. False if it can do nothing.
+function huntPet(m, a) {
+  const B = MON[m.t],
+    d = man(a, m);
+  if (d <= 1) {
+    if (B.lob || B.caster) m.cd = Math.max(0, (m.cd | 0) - 1);
+    hitAlly(m, a);
+    return true;
+  }
+  if (B.erratic && R() < 0.45) {
+    randomStep(m);
+    return true;
+  }
+  if (B.lob || B.caster) {
+    if (m.cd > 0) m.cd--;
+    if (B.lob && d <= B.lr) {
+      if (m.cd <= 0) lobAt(m, a);
+      m.busyT = RUN.turn;
+      faceDir(m, a.x - m.x, a.y - m.y);
+      return true;
+    }
+    if (B.caster && d <= 6 && m.cd <= 0) {
+      m.cd = 3;
+      shootPet(m, a, 'hex');
+      return true;
+    }
+  }
+  if (B.ranged && d <= B.ranged && RUN.turn >= (m.shotT | 0)) {
+    if (B.rest) m.shotT = RUN.turn + B.rest + 1;
+    shootPet(m, a, B.fire ? 'fire' : 'arrow');
+    return true;
+  }
+  if (!stepTo(m, a.x, a.y)) return false;
+  m.busyT = RUN.turn;
+  return true;
+}
+function shootPet(m, a, kind) {
+  shotFx(m, a, kind);
+  m.busyT = RUN.turn;
+  allyHurt(m, a);
+}
 const goBuf = new Int16Array(MW * MH);
 function allyPass(a, x, y) {
   if (!inb(x, y)) return false;
   const i = I(x, y);
   if (solid(i) || (tiles[i] === 3 && a.kind !== 'harpy' && a.src !== 'harpy') || blockAt(x, y) || monAt(x, y))
     return false;
+  if (petShun && petShun.has(i)) return false;
   if (x === P.x && y === P.y) {
     const sh = sharerAtP();
     return !sh || sh === a;
@@ -192,6 +386,8 @@ function weakNear(a, m) {
   return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
 }
 function allyAct(a) {
+  if (a.fuse) return;
+  if (a.fetch && fetchAct(a)) return;
   const thrall = !a.pet;
   let tgt = null,
     bd = 99,
@@ -271,7 +467,6 @@ function allyAct(a) {
   if (lead) allyGo(a, home, false);
 }
 function allyTurn() {
-  if (RUN.petDown && RUN.petDown.length) petReturn();
   if (P.sub === 'pack') {
     const n = pets().length;
     if (n !== RUN.packN) {
@@ -286,7 +481,18 @@ function allyTurn() {
     while (a.en >= 100 && n < 2 && !a.dead && RUN.active) {
       a.en -= 100;
       n++;
+      if (petWary(a)) {
+        if (
+          petDodge(
+            a,
+            RUN.mons.some(m => !m.dead && !m.subdued && m.awake && man(m, a) === 1)
+          )
+        )
+          continue;
+        petShun = petMarks();
+      }
       allyAct(a);
+      petShun = null;
     }
   }
   RUN.allies = (RUN.allies || []).filter(a => !a.dead);
@@ -313,16 +519,29 @@ function allyHurt(m, a) {
   a.hp -= d;
   a._flash = fxT();
   addFloat(a.x, a.y, '-' + d, '#ffb3b3');
-  if (a.hp <= 0) allyDies(a);
+  if (a.hp > 0) return;
+  allyDies(a);
+  if (a.dead && !a.pet) lastGrasp(m, a);
+}
+// Last grasp (12.1): the bones of a slain undead hold its killer for one turn. Guardians and bosses shake them off.
+function lastGrasp(m, a) {
+  if (!P.perks.grasp || m.dead || isBoss(m) || isMini(m) || !stunMon(m, 1)) return;
+  if (man(a, m) > 1) zapFx(a.x, a.y, m.x, m.y, '#d8e4ff', 200);
+  addBurst(m.x, m.y, '#d8e4ff', 10);
+  addFloat(m.x, m.y, 'held', '#d8e4ff');
 }
 function allyDies(a) {
   {
+    if (a.fuse) {
+      burstAlly(a);
+      return;
+    }
     if (a.champ && P.perks.undying && !RUN.undyUsed) {
       RUN.undyUsed = 1;
       a.hp = Math.ceil(a.mhp / 2);
       addBurst(a.x, a.y, '#a8e070', 20);
       addFloat(a.x, a.y, 'undying', '#a8e070');
-      log('Your champion falls, and rises again. Undying.', 'good');
+      log('Your champion falls, and rises again. Undying.', 'good', SEEN);
       return;
     }
     a.dead = 1;
@@ -332,7 +551,7 @@ function allyDies(a) {
         P.hp -= h;
         addFloat(P.x, P.y, '-' + h, '#c08cff');
         zapFx(a.x, a.y, P.x, P.y, '#b04ae0', 220);
-        log(`The soul tether snaps back: you lose ${h} health.`, 'bad');
+        log(`The soul tether snaps back: you lose ${h} health.`, 'bad', SEEN);
       }
     }
     if (a.champ) {
@@ -349,16 +568,6 @@ function allyDies(a) {
         addBurst(a.x, a.y, B.spores ? '#7ee06a' : '#ff8a3d', 18);
       }
     }
-    if (a.pet && P.sub === 'soul') {
-      const dn = (TUNE('soulT') || 15) + 5 * (RUN.sbDowns | 0);
-      RUN.sbDowns = (RUN.sbDowns | 0) + 1;
-      RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== a.kind);
-      RUN.petDown.push({ kind: a.kind, t: RUN.turn + dn, a });
-      addBurst(a.x, a.y, '#ff8f8f', 12);
-      log(`Your ${petN(a)} goes down! Your bond holds: it gets back up in ${dn} turns.`, 'bad');
-      toast(`Your ${petN(a)} is down for ${dn} turns.`);
-      return;
-    }
     if (a.pet) {
       addBurst(a.x, a.y, '#ff8f8f', 12);
       (RUN.petCorpses = RUN.petCorpses || []).push({
@@ -366,9 +575,14 @@ function allyDies(a) {
         y: a.y,
         kind: a.kind,
         weak: a.weak || 0,
-        gear: a.gear || null
+        gear: a.gear || null,
+        // A Soulbond companion comes back as itself, with all it has learned.
+        a: P.sub === 'soul' ? a : null
       });
-      log(`Your ${petN(a)} falls! Tame its remains to bring it back, weaker.`, 'bad');
+      log(
+        `Your ${petN(a)} falls! Tame its remains to bring it back${P.sub === 'soul' ? '' : ', weaker'}.`,
+        'bad'
+      );
       toast(`Your ${petN(a)} falls. Tame its remains to bring it back.`);
       return;
     }

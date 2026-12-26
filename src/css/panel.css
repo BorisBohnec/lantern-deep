@@ -325,6 +325,49 @@
 #hud .slot img {
   width: calc(var(--u) * 20);
 }
+/* dragging a belt item to another slot */
+.slot:not([data-i='0']):not(.empty) {
+  touch-action: none;
+}
+.slot.dragged img {
+  opacity: 0.3;
+}
+#hud .slot.drop,
+.mpack .slot.drop {
+  --fr: #fff;
+}
+.dragitem {
+  position: fixed;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* with a Bandolier the slots shrink to share the row */
+.hu-belt.more {
+  gap: 7px;
+}
+#hud .more .slot {
+  flex: 0 1 calc(var(--u) * 25);
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+#hud .more .slot img {
+  width: 80%;
+}
+/* touch: two rows of three keep them big enough for a finger */
+.mpack.more {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mpack.more .slot {
+  height: 40px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .mpack.more .slot {
+    height: 36px;
+  }
+}
 #hud .slot .c {
   right: 3px;
   bottom: 0;

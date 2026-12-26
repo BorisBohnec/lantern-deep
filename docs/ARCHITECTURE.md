@@ -55,6 +55,7 @@ src/
                          derived player stats (atkP, defP, critP, dodgeP), TUNE()
     render/juice.js      game feel (7.6): the effect timeline (fxT, beat), hit stop, shake, kick, sparks,
                          rings, afterimages, pixel shatters, and the drawing for them
+    render/hands.js      pushing (pushFx), item moves (useArt), lit bombs and thrown things, the map unrolling (11.7)
     audio/sfx.js         sound engine (7.7): every sound's recipe (SND), synthesis, reverb, limiter,
                          volumes (VOL); the sound test page in the dev repo plays this same file
     audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
@@ -70,21 +71,23 @@ src/
     world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
     combat/allies.js     companion and thrall movement, targeting and attacks
     combat/damage.js     floating text, healing, damage to the player and to monsters, kills, XP and levels, melee
-    combat/heat.js       the heat curses that change play: hunters, alarm, restless dead, the King rising, gold heroes
+    combat/heat.js       the heat curses that change play: half the fountains, alarm, the King's second fight in his tomb, gold heroes
     combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
-    player/belt.js       flasks and belt items
+    player/spear.js      the Beast tamer's Spear throw: RUN.spear while it is out, pickup, the companion that fetches it, looks
+    player/belt.js       flasks and belt items; the belt has beltN() slots (3, +1 per Bandolier), moveBelt() swaps two
     player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
     ui/modals.js         modal open/close, relic, Kindred and perk choices
     ui/shop.js           merchant, peddler, altars
-    ui/tutorial.js       the practice floor
+    ui/tutorial.js       the practice floor (TUT, one step per thing taught)
     ui/camp.js           Help, Settings, the Unlocks and Relics pages, camp's buttons
     ui/start.js          the start screen (camp): heroes in the dungeon, abilities with their perks
     ui/defeat.js         the defeat screen: the killer over the fallen hero, how the run went
     ui/panel.js          the hero panel beside the map (renderPanel, css/panel.css): statuses (heroFx), stats, relics, perks (perkList), ability ranks (abRank), tooltips
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
-    ui/hud.js            message log, ability state, mobile HUD, hero screen
+    ui/news.js           messages on the map (news), and keepClear: boxes on the map move out of the way of figures
+    ui/hud.js            message log (log(text, colour, SEEN or ONCE) says if a message also shows on the map), ability state, mobile HUD, hero screen
     render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
@@ -118,6 +121,7 @@ That means:
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
+| `vis`, `show` | `vis`: tiles in the hero's line of sight, for every rule (targets, automatic hits). `show`: tiles drawn live, the whole floor with the Cartographer's map. Only drawing and hover text read `show` | rebuilt by `computeFOV` |
 
 Rules for state:
 - A new field must work on old saves. Read it with a default (`P.toxCh == null ? 2 : P.toxCh`,
@@ -135,13 +139,19 @@ Rules for state:
 - Speed is energy. Each turn a monster gains `sp` energy and acts once per 100. So `sp: 80` acts
   4 turns in 5, and `sp: 150` acts 3 times in 2 turns. The player always acts once per turn.
 - Telegraphed attacks (`RUN.warn`) go off when `w.t < RUN.turn`.
+- Marked tiles and companions (12.0, `combat/allies.js`): `petsDodge()` moves them just before the marks land and
+  `petsFloorHit()` hurts those still there. Give a new marked attack `by: warnBy(m)`, so its attacker is known: only
+  other foes nearby keep a companion from dodging.
+- Who a foe goes for (12.0, `combat/allies.js`): `petPrey(m, d)` is the companion nearer to it than you, `huntPet()`
+  spends its action on it. Boss patterns still aim at you. A new foe that acts in its own way must ask `petPrey` before it
+  walks or strikes.
 - Stuns (7.3): `m.stun` is how many enemy turns a foe loses. It counts down at the start of the
   foe's turn in `endTurn()`, not in `monAct()`, and a stun applied since the last count (`m.stunN`)
   holds once, so the foe is still stunned during the player's next turn. Apply stuns with
   `stunMon()`, or set `m.stunN = 1` beside a direct `m.stun` write.
 - Ability rules are checked one by one in the dev repo's `tests/m73.py`; run it after changing any.
 - Brace (9.2, ability id `stance`): `P.brT` is the turn it covers; `hurtP` blocks there and stores the
-  amount in `P.brp`, `damageMon` spends it. Frost step has the id `mshield`. Both ids are the old
+  amount in `P.brp`, `damageMon` spends it. At least 1 damage always gets through; a blow of 1 is not blocked but still stores 1 (12.2). Frost step has the id `mshield`. Both ids are the old
   abilities', so unlocks and saves carry over.
 - Guard / Riposte meter (7.8): `P.gIdle` counts turns with no fight (`P.fightT`, set by `hurtP` from a
   real foe, `addGuard` and `damageMon`) and no awake foe in sight; past `guardIdle()` (10, TUNE
@@ -163,6 +173,8 @@ Rules for state:
 - Death mark (8.6, no health cost since 8.7): `m.dmark` (turn it ends) and `m.foc`. Undead deal `dmarkMul(m)` (1.2x, Reaper 1.5x) in
   `allyBite` and `champShoot`; in `allyAct` a thrall heading for a marked focus foe takes a second step
   (no second attack). A marked foe no longer rises; bosses can be marked.
+- Detonate (12.1) is free: it sets `a.fuse` on an undead. `fuseTurn` (combat/allies.js, after `allyTurn` in `endTurn`, before
+  the foes act) bursts it; `fuseHurts(x, y)` says whether a tile would hurt you, for walking and drawing.
 - Bone armour (9.5, id `bonearm`): `P.mail` = { hp, mhp, atk, src }, sized by `mailOf` in `world/companions.js`. `hurtP` takes
   hits from it first (not 'dot' damage), `atkP` adds its attack. It is not health: nothing may heal it, and wearing a
   thrall must not count as its death (`allyDies` heals 3).
@@ -177,8 +189,15 @@ Rules for state:
   15x11 room (`carveArena` in `genFloor`: crypt with pillars, spore grove, forge with fire vents),
   holding the boss and the stairs, with no other monsters, traps or loot. A boss is exposed (`m.exp`)
   only through the player: a full stagger bar or Shield bash (the free opening after every second
-  pattern went in 9.2). Only damage dealt to it fills the bar, not damage the Knight blocks.
+  pattern went in 9.2). Only damage dealt to its glowing side fills the bar (11.5), also while it is exposed. `miniGuard` notes that in
+  `m.lit`, and `stunMon` does nothing to a miniboss without it. A stun that comes without a blow must call `stunDry`,
+  which never stuns a miniboss.
   A break fills half the Riposte bar (9.4, `WSK.stagRip`; it filled all of it), the Hollow King's too.
+- The Forge Tyrant (11.7) plays `tyrant` (drop, charge, rain), then `tyrant2` below half health (`m.enraged`, as the
+  King). Charge and leap move him: the pattern marks tiles with `go: 1` and sets `m.go` ({ k, t }), he holds still,
+  and `goTurn` (start of `endTurn`, before the marks land) moves him, so he arrives with the blow. `goOff` calls it
+  off when he is stunned or dies. A charge runs 2 tiles past you, turns his glowing side (`m.ws`) to his back and
+  leaves him winded (`m.still`). `wayOff` swaps a lane you could not leave in two steps for the leap.
 - Miniboss rooms (9.2): floors 3, 6 and 9 are normal floors with `RUN.lair` = the boss's MON id. Their
   stairs call `enterLair()` (run.js), which sets `RUN.inLair` and runs `genFloor` again on the same floor
   number for the arena alone. It is still the same floor: no healing, recharges, interest or returning
@@ -204,14 +223,20 @@ Rules for state:
   walk into it this floor; the card doesn't say so, Boris's call), `akit` (`RUN.akit`, mends a cracked
   or cold anvil you walk into) and `token` (+1 `RUN.rerolls`). One relic, one copy; Restock leaves it.
   `o.gamble` (40% of merchants): one "Try your luck?" bet of half your gold.
+- Gold (11.4): `goldFor(v)` (state.js) scales every pile and chest by floor (`GOLDMUL`, 2.5x on floor 1
+  down to 0.7x from floor 7; not in the Arena). Use it for any new gold. Merchants stand on floors 2, 5,
+  8, 9, then 12, 15, 18. They sell training (`buyTraining`: a paid small upgrade through the perk window,
+  `RUN.paidUp`, 150 x (1 + `RUN.trained`)) and, from floor 5, a locked case (`mkCase`, `o.cs`: five
+  relics, `buyCase` sells one of them at random by `caseOdds`, one sale).
 - Haggler's coin (8.9, rare relic `haggler`): first restock free, restocks x0.75, merchant goods and
   the merchant's relic x0.95 (`mdisc()`); not the peddler or altars. It replaced the Friendly haggler
   boon (the Arena wave-20 feat now unlocks nothing). Merchants carry at most 3 belt items (Wider
   wares: always 3); Restock rerolls the relic until it is bought.
-- Luck (8.8): `RUN.luck` / `luckN()` (max 10) from fortune altars (`k: 'shrine'`, `ui/shop.js`
-  `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it): +3% anvil odds
-  (`forgeOdds`), +3% bet odds (`gambleOdds`), +0.5% legendary and +2% rare per point (`rollTier`),
-  +1% crit (`critP`) and +1% dodge (`dodgeP`, softened past 30% by `softDodge`).
+- Luck (11.4): `luckN()` = the hero's own `CLASSES[k].luck` + `RUN.luck` from fortune altars (`k: 'shrine'`,
+  `ui/shop.js` `openShrine`, 3 offerings per altar, `fixed: 1` so the blocking-item pass leaves it) + relics. No
+  cap. Everything luck touches asks `luckUp(max)` = max * luck / (luck + 20) with its maximum from `LUCK_UP`:
+  crit (`critP`), dodge (`dodgeP`, softened past 30% by `softDodge`), anvils (`forgeOdds`), the merchant's flip
+  (`gambleOdds`), relic tiers (`rollTier`) and spotting traps (`trapSpot`). TUNE `luckBase`, `luckHalf`.
 - Rune chambers (8.6): each rune's 8 neighbours are open floor in the room (no wall, water, bars,
   blocking object or trap; the tablet keeps off them too), and a rune already lit in this attempt
   (`sp.lit`) does nothing when crossed again.
@@ -246,7 +271,7 @@ Rules for state:
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
 | A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub, off) and its picture `p_<id>` in the art studio's perks.py | Read it with `P.perks.id` where it matters |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
-| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) and a drawing in `relic-art.js` | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
 | A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
@@ -487,6 +512,8 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `combat/facing.js`: where everyone looks, the ambush on sleepers (1.5x, `ambushMul`) and the Bone Warden's gaze. Foes notice all round, as before the cubes; the sight cones, doubt and backstabs of 11.0 are gone since 11.1 (Boris). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
+- `tools/live/spear.js` (11.8): the Beast tamer's throw and `tamer_bare`, the tamer without his spear. `artName` picks it from the moment the spear leaves the hand (`RUN.spear._t`). Without a graphics card he plays `attack` and keeps the spear in hand.
+- `tools/live/use.js` (11.7): pushing and using items, one set of poses for all six heroes, plus the things they hold. A new belt item: add its part and a `use_<item>` move there, rebuild the models, give it a time in `USE_AT` (`render/hands.js`: when it takes effect) and start its effect with `fxStart(); beat(useArt(k))`. These moves have no photographs: without a graphics card there is no pose and the effect comes at once.
 - `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.
 - `ui/testbar.js`: buttons for trying things out. Only in the test copy, `node tools/build.js --play <folder>`, which also opens all heroes and has its own saves (`ldall_`).

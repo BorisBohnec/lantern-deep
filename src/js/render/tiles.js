@@ -10,7 +10,7 @@ const TX = 32;
 const TEXS = [
   { f: 'flag', w: 'brick', dim: 0.82 },
   { f: 'dirt', w: 'rock', a: 'moss' },
-  { f: 'steel', w: 'iron', a: 'heat' },
+  { f: 'flag', w: 'rock', a: 'ember' },
   { f: 'royal', w: 'panel' },
   { f: 'royal', w: 'crystal' },
   { f: 'sand', w: 'block' },
@@ -909,11 +909,15 @@ function wallTex(bi, v, m, cr, lit) {
     return lerp3(pal.wa[0], pal.wa[1], b).map(q => q * ft * (S.dim || 1));
   }));
 }
+// Remembered lava and water: this much of their own colour is kept, the rest is the area's fog, darker than on floors
+// because pools are so much brighter.
+const POOL_KEEP = 0.36,
+  poolMem = bi => PALS[bi].mf.map(q => q * 0.6);
 // Lava and water: four frames that flow into each other. par: 2x2 tiles make one pattern. m: sides with a shore.
 const LAVA = ['#8a2a14', '#b93c18', '#e2641e', '#f79a34', '#ffd56a'].map(hexc),
   WATER = ['#173c5c', '#1f5377', '#2d6f97', '#4b9abd', '#c9efff'].map(hexc);
 function poolTex(bi, lava, par, m, k, lit) {
-  const c3 = cubeArea(bi) && cubePool(bi, lava, par, m, k, lit, PALS[bi].mf);
+  const c3 = cubeArea(bi) && cubePool(bi, lava, par, m, k, lit, poolMem(bi));
   if (c3) return c3;
   const key = `p${bi},${+lava},${par},${m},${k},${+lit}`;
   if (texCache[key]) return texCache[key];
@@ -958,7 +962,7 @@ function poolTex(bi, lava, par, m, k, lit) {
         const o = (i * 7 + par * 5) % 11 < 4 ? 1 : 0;
         for (let j = d; j <= d + o; j++) G.col(...f(i, j), lava ? LAVA[4] : WATER[4]);
       }
-  return (texCache[key] = texCanvas(G, (t, c) => (lit ? c : lerp3(pal.mf, c, lava ? 0.42 : 0.4))));
+  return (texCache[key] = texCanvas(G, (t, c) => (lit ? c : lerp3(poolMem(bi), c, POOL_KEEP))));
 }
 function stairTex(bi, lit) {
   const c3 = cubeArea(bi) && cubeTile(bi, 's', 0, lit, PALS[bi].mf);
@@ -1036,6 +1040,11 @@ function tileTex(x, y, bi, t, lit) {
       (isKnownOpen(x + 1, y) << 1) |
       (isKnownOpen(x, y + 1) << 2) |
       (isKnownOpen(x - 1, y) << 3);
+    if (bi === 2 && m & 4 && hearthAt(i)) {
+      const k = reduced || !lit ? 0 : ((t / 150 + x * 1.7) | 0) % 4,
+        c = cubeTile(bi, `H${m}${k}`, 0, lit, PALS[bi].mw);
+      if (c) return c;
+    }
     return wallTex(bi, (v & 3) | (v & 4), m, tt === 5 && lit, lit);
   }
   const wl = (a, b) => (inb(a, b) ? tiles[I(a, b)] === 0 || tiles[I(a, b)] === 5 : true),
@@ -1046,7 +1055,7 @@ function tileTex(x, y, bi, t, lit) {
       tt === 3,
       (x & 1) | ((y & 1) << 1),
       df((a, b) => !inb(a, b) || tiles[I(a, b)] !== tt),
-      reduced || !lit ? 0 : ((t / (tt === 3 ? 320 : 420)) | 0) % 4,
+      reduced ? 0 : ((t / (tt === 3 ? 320 : 420)) | 0) % 4,
       lit
     );
   const sh = +wl(x, y - 1) | (+wl(x - 1, y) << 1) | (+wl(x + 1, y) << 2);
@@ -1074,25 +1083,73 @@ function sized(c, w, h) {
   x.drawImage(c, 0, 0, w, h);
   return d;
 }
+// Where a pool runs on into the fog it fades out over one tile. poolEdge: the corners of remembered pool tile (x, y)
+// that touch a part of the pool in sight (1 top left, 2 top right, 4 bottom left, 8 bottom right).
+function poolEdge(x, y) {
+  const tt = tiles[I(x, y)];
+  if (tt !== 3 && tt !== 4) return 0;
+  const on = (a, b) => inb(a, b) && show[I(a, b)] && tiles[I(a, b)] === tt,
+    at = (a, b) => +(on(x + a, y) || on(x, y + b) || on(x + a, y + b));
+  return at(-1, -1) | (at(1, -1) << 1) | (at(-1, 1) << 2) | (at(1, 1) << 3);
+}
+// How much fog lies on such a tile: none at the corners in m, all of it at the others.
+const fadePics = [];
+function fadePic(m) {
+  if (fadePics[m]) return fadePics[m];
+  const n = 32,
+    c = (fadePics[m] = document.createElement('canvas')),
+    x = c.getContext('2d'),
+    d = x.createImageData(n, n),
+    fog = k => (m & k ? 0 : 1);
+  c.width = c.height = n;
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1),
+        v = j / (n - 1),
+        a = (fog(1) * (1 - u) + fog(2) * u) * (1 - v) + (fog(4) * (1 - u) + fog(8) * u) * v;
+      d.data[(j * n + i) * 4 + 3] = 255 * a * a * (3 - 2 * a);
+    }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+let fadeC = null;
+// Picture c with the fade m cut out of it. Always the same canvas: use it at once.
+function faded(c, m) {
+  fadeC = fadeC || document.createElement('canvas');
+  fadeC.width = c.width;
+  fadeC.height = c.height;
+  const x = fadeC.getContext('2d');
+  x.drawImage(c, 0, 0);
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(fadePic(m), 0, 0, c.width, c.height);
+  return fadeC;
+}
 // Everything under the figures: the tiles in sight, the lantern's light over them, then the remembered ones.
 function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
+  torches();
   // Zooming or reaching a new area starts the enlarged copies afresh.
   if (sizeFor !== `${TS},${DPR},${bi}`) {
     sizeFor = `${TS},${DPR},${bi}`;
     sizeMap = new Map();
   }
   const px = k => Math.round(k * DPR) / DPR;
-  const put = (x, y, lit) => {
+  const put = (x, y, lit, edge) => {
     const a = px(ox + x * TS),
       b = px(oy + y * TS);
     const w = px(ox + (x + 1) * TS) - a,
       h = px(oy + (y + 1) * TS) - b;
-    cx.drawImage(sized(tileTex(x, y, bi, t, lit), Math.round(w * DPR), Math.round(h * DPR)), a, b, w, h);
+    const c = sized(tileTex(x, y, bi, t, lit), Math.round(w * DPR), Math.round(h * DPR));
+    cx.drawImage(edge ? faded(c, edge) : c, a, b, w, h);
   };
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (!seen[i] || !vis[i]) continue;
+      if (!seen[i]) continue;
+      if (!show[i]) {
+        // Under the fade below.
+        if (poolEdge(x, y)) put(x, y, true);
+        continue;
+      }
       put(x, y, true);
       if (fstyle[i] === 5 && tiles[i] === 1) {
         // A flame vent breathes.
@@ -1111,18 +1168,17 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
   gr.addColorStop(0.86, `rgba(${r},${g},${b},.46)`);
   gr.addColorStop(1, `rgba(${r},${g},${b},.5)`);
   cx.fillStyle = gr;
-  const far = (visP() + 3) * TS;
-  cx.fillRect(c0 - far, c1 - far, far * 2, far * 2);
+  cx.fillRect(0, 0, stage.clientWidth, stage.clientHeight);
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const i = I(x, y);
-      if (seen[i] && !vis[i]) put(x, y, false);
+      if (seen[i] && !show[i]) put(x, y, false, poolEdge(x, y));
       if (seen[i] && tiles[i] === 2) {
         cx.strokeStyle = RUN.bossAlive
           ? 'rgba(229,65,79,.8)'
           : RUN.lair
             ? 'rgba(255,138,90,.8)'
-            : vis[i]
+            : show[i]
               ? 'rgba(63,207,156,.8)'
               : 'rgba(63,207,156,.35)';
         cx.lineWidth = Math.max(1, TS / 16);
@@ -1230,13 +1286,13 @@ function drawCorpses(t, ox, oy, souls) {
   if (P.cls !== 'necro') return;
   for (const c of RUN.corpses || []) {
     const i = I(c.x, c.y),
-      v = vis[i];
+      v = show[i];
     if (v) corpseSeen.add(c);
     else if (!corpseSeen.has(c)) continue;
     const px = ox + c.x * TS,
       py = oy + c.y * TS,
       busy = occupied(c.x, c.y),
-      near = v && !busy && man(c, P) <= ABIL.raise.r,
+      near = vis[i] && !busy && man(c, P) <= ABIL.raise.r,
       w = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 300 + c.x + c.y);
     if (!souls) {
       if (near) prop('raiseRing', px, py, t, false, 0.55 + 0.45 * w);

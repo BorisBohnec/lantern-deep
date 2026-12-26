@@ -131,6 +131,8 @@ function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
   return d <= sightR() && los(P.x, P.y, m.x, m.y);
 }
+// Battle cry: until it fades, a foe it drew comes at you (12.1). It holds its fire while it can still get closer.
+const drawnIn = m => (m.drawn | 0) > RUN.turn;
 function alertMon(m) {
   m.awake = 1;
   if (m.ai !== 'hunt') {
@@ -144,7 +146,7 @@ function alertMon(m) {
 function noticeP(m) {
   alertMon(m);
   monSnd(m, 'alert');
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
   shoutStart(m);
   for (const o of RUN.mons)
     if (
@@ -157,7 +159,7 @@ function noticeP(m) {
       cheb(o, m) <= 3
     ) {
       alertMon(o);
-      if (vis[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
+      if (show[I(o.x, o.y)]) addFloat(o.x, o.y, '!', '#ffd166');
     }
 }
 // Sleep level (7.8): noise near a sleeper raises it, a quiet turn lowers it by 1; at SLEEP_WAKE it wakes.
@@ -183,7 +185,7 @@ function sleepTick(m) {
       noticeP(m);
       return;
     }
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   } else if (m.slp > 0) m.slp--;
 }
 function giveUp(m) {
@@ -194,7 +196,7 @@ function giveUp(m) {
   m.sp2 = null;
   m.rt = 0;
   if (m.st === 'sleep') m.st = 'guard';
-  if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
+  if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'lost you', '#c9bcc4');
 }
 function calmAct(m, B, d) {
   const st = m.st || 'sleep';
@@ -243,11 +245,13 @@ function searchAct(m, B, d) {
   if (B.caster && m.cd > 0) m.cd--;
   const al = (RUN.allies || []).find(a => !a.dead && man(a, m) === 1 && !(a.x === P.x && a.y === P.y));
   if (al) return hitAlly(m, al);
+  const prey = petPrey(m, 99);
+  if (prey && huntPet(m, prey)) return;
   if (!m.reached) {
     if (m.lkp && stepTo(m, m.lkp.x, m.lkp.y) && m.lost < 30) return;
     m.reached = 1;
     m.srch = ri(6, 10);
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, '?', '#ffd166');
   }
   if (--m.srch <= 0) return giveUp(m);
   const c = m.lkp || { x: m.x, y: m.y };
@@ -287,7 +291,8 @@ function fireFan(m) {
         poison: 0,
         burst: dmg,
         fire: 1,
-        soft: 1
+        soft: 1,
+        by: warnBy(m)
       });
     }
   }
@@ -301,7 +306,7 @@ function fireFan(m) {
     c: '#ff8a3d'
   });
   snd('b_fireBreath', m.x, m.y);
-  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad');
+  log('Cerberus draws breath through three throats. Get out of the fan!', 'bad', ONCE);
 }
 function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
   let n = 0;
@@ -309,7 +314,7 @@ function warnArea(cx0, cy0, r, dmg, src, poison, skip, delay) {
     for (let x = cx0 - r; x <= cx0 + r; x++) {
       if (!inb(x, y) || solid(I(x, y))) continue;
       if (skip && x === skip.x && y === skip.y) continue;
-      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0 });
+      RUN.warn.push({ x, y, t: RUN.turn + (delay || 2) - 1, d: dmg, src, poison: poison || 0, by: skip ? warnBy(skip) : 0 });
       n++;
     }
   return n;
@@ -355,7 +360,7 @@ function summon(m, t, k) {
       m.atk = Math.round(m.atk * 1.5);
       shake(12);
       banner('FURY', `The ${nm2} has called thirty waves and grows stronger.`, '#ff5a5a');
-      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad');
+      log(`The ${nm2} is consumed by fury: faster and deadlier.`, 'bad', SEEN);
     }
   }
   return n;
@@ -472,7 +477,7 @@ function specialTurn() {
               RUN.items.push(
                 id
                   ? { k: 'relic', id, x: spots[1].x, y: spots[1].y }
-                  : { k: 'gold', v: 15 + RUN.floor * 3, x: spots[1].x, y: spots[1].y }
+                  : { k: 'gold', v: goldFor(15 + RUN.floor * 3), x: spots[1].x, y: spots[1].y }
               );
             }
             log("The bars grind open. The chamber's hoard is yours.", 'gold');
@@ -590,7 +595,7 @@ function bossAct(m, d, seenM) {
       shake(10);
     }
     if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
-      log('Cerberus calls the pack.', 'bad');
+      log('Cerberus calls the pack.', 'bad', ONCE);
       return;
     }
     if (seenM && d <= 6 && m.tick % 5 === 2) {
@@ -661,15 +666,18 @@ function bossAct(m, d, seenM) {
             d: Math.round(m.atk * 1.4),
             src: 'the Minotaur',
             poison: 0,
-            burst: 0
+            burst: 0,
+            by: warnBy(m)
           });
         faceDir(m, dx, dy);
         snd('b_paw', m.x, m.y);
-        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad');
+        log('The Minotaur lowers its horns and paws the ground. Get off the line!', 'bad', ONCE);
         return;
       }
     }
   }
+  const prey = petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   if (d === 1) return hitP(m);
   stepToward(m);
 }
@@ -693,7 +701,7 @@ function monAct1(m) {
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
   if (m.stun > 0) return shoutOff(m);
   if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
-  if (hasR('horde') || m.hunter) hordeHunt(m);
+  if (hasR('horde')) hordeHunt(m);
   if (shoutAct(m)) return;
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
@@ -708,6 +716,7 @@ function monAct1(m) {
     return calmAct(m, B, d);
   }
   if (B.boss) {
+    if (m.prac) return pracAct(m);
     if (!bossSees(m, d)) return;
     return bossAct(m, d, seenM);
   }
@@ -721,9 +730,10 @@ function monAct1(m) {
     return searchAct(m, B, d);
   }
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
-  const sees = seesP(m, d);
+  const drawn = drawnIn(m),
+    sees = drawn || seesP(m, d);
   if (sees) {
-    if (m.ai === 'search' && vis[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
+    if (m.ai === 'search' && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
     m.lkp = { x: P.x, y: P.y };
     m.lost = 0;
@@ -735,10 +745,22 @@ function monAct1(m) {
     m.sp2 = null;
     if (vis[I(m.x, m.y)] && RUN.mode !== 'arena') {
       addFloat(m.x, m.y, '?', '#ffd166');
-      log(`${cap(nm(m))} loses sight of you.`, 'info');
+      log(`${cap(nm(m))} loses sight of you.`, 'info', SEEN);
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  if (drawn) {
+    if (d === 1) return hitP(m);
+    const x = m.x,
+      y = m.y;
+    if (B.phase) phaseStep(m);
+    else stepToward(m);
+    if (m.dead || m.x !== x || m.y !== y) return;
+    // The way is blocked: it fights from where it stands, but does not back off.
+  }
+  // A companion nearer than you draws it (12.0).
+  const prey = !(m.flee > 0) && petPrey(m, d);
+  if (prey && huntPet(m, prey)) return;
   // A monster you cannot see cannot shoot, throw or hex you: it has to come closer first.
   if (B.lob) {
     if (m.cd > 0) m.cd--;
@@ -750,7 +772,7 @@ function monAct1(m) {
       m.backs = 0;
       return;
     }
-    if (d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
+    if (!drawn && d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
       m.backs = (m.backs | 0) + 1;
       return;
     }
@@ -762,7 +784,7 @@ function monAct1(m) {
     if (R() < 0.3) return stepToward(m);
     return;
   }
-  if (m.flee > 0) {
+  if (m.flee > 0 && !drawn) {
     m.flee--;
     if (stepAway(m)) return;
   }
@@ -783,7 +805,7 @@ function monAct1(m) {
       }
     }
   }
-  if (B.erratic && R() < 0.45) return randomStep(m);
+  if (B.erratic && !drawn && R() < 0.45) return randomStep(m);
   if (B.ranged) {
     if (d === 1) {
       if (R() < 0.5 && stepAway(m)) return;

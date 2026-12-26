@@ -11,7 +11,10 @@ function endTurn() {
   if (fxCur > now()) beat(FXC.reply);
   // A slime comes apart before anyone answers.
   if (fxSplit > fxT()) beat(fxSplit - fxT());
+  goTurn();
+  spearTurn();
   if (RUN.warn.length) {
+    petsDodge();
     const due = RUN.warn.filter(w => w.t < RUN.turn);
     if (due.length) {
       RUN.warn = RUN.warn.filter(w => w.t >= RUN.turn);
@@ -25,8 +28,8 @@ function endTurn() {
           FX.parts.push({
             x: w.x + 0.5,
             y: w.y + 0.5,
-            vx: (R() - 0.5) * 2,
-            vy: -1 - R() * 2,
+            vx: (RC() - 0.5) * 2,
+            vy: -1 - RC() * 2,
             c: w.poison ? '#7ee06a' : '#ff8a3d',
             t: fxT(),
             life: 500
@@ -36,7 +39,7 @@ function endTurn() {
       const hit = due.find(w => w.x === P.x && w.y === P.y);
       if (hit) {
         if (hit.poison && !hasR('ward')) {
-          if (!P.poison) log('Spores fill your lungs.', 'bad');
+          if (!P.poison) log('Spores fill your lungs.', 'bad', SEEN);
           P.poison = Math.max(P.poison, hit.poison);
         }
         const vent = hit.src === 'a flame vent' ? ventMul() : 1,
@@ -45,11 +48,14 @@ function endTurn() {
         if (vent) hurtP(hd, hit.src);
         if (hit.fire && RUN.active && !fireproof()) P.burn = Math.max(P.burn, 2);
       } else if (due.some(w => cheb(w, P) <= 1)) {
-        log('You slip clear of the blast.', 'info');
+        log('You slip clear of the blast.', 'info', SEEN);
         tutEv('warnok');
       }
+      petsFloorHit(due);
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
+      // The bomb or keg is seen until then.
+      for (const w of due) if (w.bomb) goneFx({ k: 'bomb', x: w.x, y: w.y, lit: 1 });
       for (const c of booms) {
         snd(c.fb ? 'fireBlast' : 'explosion', c.x, c.y);
         const big = c.fb ? 2.6 : 1.7,
@@ -76,10 +82,13 @@ function endTurn() {
           if (o && !o.dead) {
             if (w.fb) {
               o.fbK = RUN.turn + 8;
-              o.fbId = w.fb;
+              o.fbId = o.fbHit = w.fb;
             }
             damageMon(o, w.burst, false, w.fb ? 'fire' : 'blast');
+            o.fbHit = 0;
             if (w.fb && !o.dead) {
+              // Turns of burning that are this Fireball's own.
+              o.fbBurn = 3 + (P.perks.pyromania | 0);
               o.burn = Math.max(o.burn || 0, 3 + (P.perks.pyromania | 0));
               o.burnD = Math.max(o.burnD || 0, Math.round(spP() / 6));
             }
@@ -87,7 +96,7 @@ function endTurn() {
           for (const al of (RUN.allies || []).slice())
             if (!al.dead && (!al.pet || w.fb) && al.x === w.x && al.y === w.y) {
               hurtAlly(al, w.burst);
-              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info');
+              if (vis[I(al.x, al.y)] && al.dead) log('A thrall is blown apart.', 'info', SEEN);
             }
         }
       fxFrom = null;
@@ -103,6 +112,7 @@ function endTurn() {
         }
         if (it.k === 'keg') {
           if (w.keg && it.lit) {
+            goneFx(it);
             removeItem(it);
             addBurst(it.x, it.y, '#ffb347', 26);
             shake(10);
@@ -172,25 +182,25 @@ function endTurn() {
     if (P.exRe && k >= 0 && !P.cds[k]) {
       P.cds[k] = abilCd('bash');
       P.exRe = 0;
-      log("Execute's second wind passes. It goes on cooldown.", 'info');
+      log("Execute's second wind passes. It goes on cooldown.", 'info', ONCE);
     }
   }
-  for (let k = 0; k < 2; k++) if (P.cds[k] > 0) P.cds[k]--;
+  for (let k = 0; k < 2; k++) if (P.cds[k] > 0 && !spearHolds(k)) P.cds[k]--;
   if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
     P.charges++;
     addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
   }
   if (P.cry && RUN.turn === P.cry) {
-    log('Your battle cry fades.', 'info');
+    log('Your battle cry fades.', 'info', SEEN);
   }
   if (P.blust > 0 && RUN.turn > (P.blustT | 0)) {
     P.blust = 0;
-    log('Your bloodlust ebbs.', 'info');
+    log('Your bloodlust ebbs.', 'info', SEEN);
   }
   if (P.sacT && RUN.turn === P.sacT) {
     P.sacA = 0;
     P.sacD = 0;
-    log('The strength your companion gave you fades.', 'info');
+    log('The strength your companion gave you fades.', 'info', SEEN);
   }
   for (const m of RUN.mons)
     if (m.wkT && m.wkT <= RUN.turn) {
@@ -203,28 +213,30 @@ function endTurn() {
   }
   if (P.bark > 0) {
     P.bark--;
-    if (!P.bark) log('The ironbark wears off.', 'info');
+    if (!P.bark) log('The ironbark wears off.', 'info', SEEN);
   }
   if (P.horn > 0) {
     P.horn--;
-    if (!P.horn) log("The war horn's fury fades.", 'info');
+    if (!P.horn) log("The war horn's fury fades.", 'info', SEEN);
   }
   if (P.acid > 0) {
     P.acid--;
-    if (!P.acid) log('The acid on your weapon dries up.', 'info');
+    if (!P.acid) log('The acid on your weapon dries up.', 'info', SEEN);
   }
   // Festering: a cursed foe loses health each turn.
   if (P.perks.fester)
     for (const m of RUN.mons.slice())
-      if (!m.dead && wkOn(m) && m.st !== 'statue') damageMon(m, Math.max(1, Math.round(spP() * 0.15)), false, 'poison');
+      if (!m.dead && wkOn(m) && m.st !== 'statue')
+        damageMon(m, Math.max(1, Math.round(spP() * 0.05)), false, 'poison');
   if (!RUN.active) {
     renderUI();
     return;
   }
+  spinCheck();
   if (P.spin > 0 && RUN.turn > (P.spinFrom | 0) && RUN.active) {
     spinHit();
     P.spin--;
-    if (!P.spin) log('Your spin slows to a stop.', 'info');
+    if (!P.spin) log('Your spin slows to a stop.', 'info', SEEN);
     if (!RUN.active) {
       renderUI();
       return;
@@ -256,7 +268,7 @@ function endTurn() {
     (!P.perks.fury || RUN.turn % 2 === 0)
   ) {
     P.rage--;
-    if (!P.rage) log('Your rage cools.', 'info');
+    if (!P.rage) log('Your rage cools.', 'info', SEEN);
   }
   for (const tr of RUN.traps || []) {
     if (!tr.seen && !tr.rolled && cheb(tr, P) <= 1) {
@@ -273,14 +285,19 @@ function endTurn() {
   for (const rm of RUN.rooms || []) {
     if (!rm.seen && P.x >= rm.x && P.x < rm.x + rm.w && P.y >= rm.y && P.y < rm.y + rm.h) {
       rm.seen = 1;
-      log(`You enter ${rm.n}.`, 'info');
+      log(`You enter ${rm.n}.`, 'info', SEEN);
+      if (rm.tut) tutEv('room', rm.tut);
     }
   }
   if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);
   flow();
-  lingerTurn();
-  restlessTurn();
   allyTurn();
+  fuseTurn();
+  if (!RUN.active) {
+    monPhase = false;
+    renderUI();
+    return;
+  }
   for (const m of RUN.mons.slice()) {
     if (!RUN.active) break;
     if (m.dead) continue;
@@ -296,7 +313,7 @@ function endTurn() {
       if (RUN.turn > m.subdued) {
         m.subdued = 0;
         m.hp = 0;
-        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info');
+        if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} gives up the ghost.`, 'info', SEEN);
         killMon(m);
       }
       continue;
@@ -314,8 +331,13 @@ function endTurn() {
     }
     if (m.burn > 0) {
       m.burn--;
+      if (m.fbBurn > 0) {
+        m.fbBurn--;
+        m.fbHit = m.fbId;
+      }
       damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
-      if (!m.burn) m.burnD = 0;
+      m.fbHit = 0;
+      if (!m.burn) m.burnD = m.fbBurn = 0;
       if (m.dead || !RUN.active) continue;
     }
     if (m.poison > 0) {
@@ -335,7 +357,7 @@ function endTurn() {
       if (m.shieldT <= 0) {
         m.shield = 1;
         m.shieldT = 0;
-        if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
+        if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
       }
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
@@ -353,11 +375,11 @@ function endTurn() {
               addFloat(m.x, m.y, 'lunge', '#ff8f8f');
               if (!m.lunged) {
                 m.lunged = 1;
-                log(`${cap(nm(m))} lunges after you.`, 'bad');
+                log(`${cap(nm(m))} lunges after you.`, 'bad', SEEN);
               }
             }
           }
-        } else {
+        } else if (!drawnIn(m)) {
           m.chase = 0;
           m.tire = (m.tire || 0) + 1;
           if (m.tire >= 3) {
@@ -384,14 +406,10 @@ function endTurn() {
     while (m.en >= 100 && !m.dead && RUN.active) {
       m.en -= 100;
       monAct(m);
-      if (RUN.snares && RUN.snares.length && !m.dead) snareCheck(m);
     }
     m.lastD = man(m, P);
   }
-  if (RUN.snares && RUN.snares.some(q => !(q.t > RUN.turn))) {
-    RUN.snares = RUN.snares.filter(q => q.t > RUN.turn);
-    log('Your snare falls apart.', 'info');
-  }
+  if (RUN.active) spearTurn();
   RUN.noise = null;
   RUN.mons = RUN.mons.filter(m => !m.dead);
   if (RUN.active) specialTurn();
@@ -406,6 +424,8 @@ function endTurn() {
     }
   }
   monPhase = false;
+  spinCheck();
+  if (RUN.active) fallTurn();
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active && !modal) {
@@ -416,7 +436,8 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.pending > 0 || RUN.pendingWin || RUN.subPend) cancelWalk();
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend)
+    cancelWalk();
 }
 function resumePending() {
   if (!RUN || !RUN.active || modal) return;
@@ -454,7 +475,7 @@ function resumePending() {
     openRelicChoice();
     if (modal) return;
   }
-  if (RUN.pending > 0) openPerk();
+  if (RUN.paidUp || RUN.pending > 0) openPerk();
 }
 
 /* ---------- player actions ---------- */
@@ -468,7 +489,8 @@ function act(dx, dy) {
   RUN.noise = m ? 'fight' : 'move';
   if (m) {
     RUN.did |= 1;
-    attackMon(m, dx, dy);
+    // Rampage (12.5): no normal attack while spinning. Walking into a foe uses up a turn of the spin.
+    if (!(P.spin > 0)) attackMon(m, dx, dy);
     endTurn();
     return true;
   }
@@ -487,7 +509,7 @@ function act(dx, dy) {
     addBurst(P.x, P.y, '#8a6a3a', 6);
     if (!RUN.mudTold) {
       RUN.mudTold = 1;
-      log('Stuck in the mud: that move only freed your boots.', 'bad');
+      log('Stuck in the mud: that move only freed your boots.', 'bad', ONCE);
     }
     endTurn();
     return true;
@@ -543,12 +565,12 @@ function act(dx, dy) {
   tutEv('move');
   if (tiles[I(nx, ny)] === 4 && P.burn) {
     P.burn = 0;
-    log('The water douses the flames.', 'good');
+    log('The water douses the flames.', 'good', ONCE);
   }
   const tr = trapAt(nx, ny);
   if (tr) springTrap(tr);
   if (tiles[I(nx, ny)] === 3) {
-    if (!hasR('dragon')) log('The lava sears you!', 'bad');
+    if (!hasR('dragon')) log('The lava sears you!', 'bad', ONCE);
     if (!fireproof()) P.burn = Math.max(P.burn, 2);
     if (!hasR('dragon'))
       hurtP(Math.ceil((3 + Math.floor(RUN.floor / 2)) * (P.perks.sure ? 0.5 : 1)), 'lava', 'dot');
@@ -590,14 +612,14 @@ function act(dx, dy) {
     if (k) {
       if (!RUN.iceTold) {
         RUN.iceTold = 1;
-        log('You slide across the ice until something stops you.', 'info');
+        log('You slide across the ice until something stops you.', 'info', SEEN);
       }
     }
   }
   if (RUN.active && fstyle[I(P.x, P.y)] === 11) {
     if (!RUN.thornTold) {
       RUN.thornTold = 1;
-      log('Thorns rake your legs. Step around them when you can.', 'bad');
+      log('Thorns rake your legs. Step around them when you can.', 'bad', ONCE);
     }
     hurtP(Math.ceil((2 + Math.floor(RUN.floor / 6)) * (P.perks.sure ? 0.5 : 1)), 'thorns', 'dot');
   }
@@ -638,13 +660,13 @@ function springTrap(t) {
   snd('trap', t.x, t.y, { now: 1 });
   addBurst(t.x, t.y, '#d9dde6', 12);
   shake(6);
-  log('Spikes burst from the floor!', 'bad');
+  log('Spikes burst from the floor!', 'bad', SEEN);
   hurtP(d, 'trap');
 }
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0.08, 0.08 + 0.07 * (visP() - 4)) + 0.08 * relN('cat'));
+    : Math.min(0.9, Math.max(0, 0.07 * (visP() - 4) - 0.02) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;
@@ -652,7 +674,7 @@ function monTrap(m) {
     RUN.traps.splice(RUN.traps.indexOf(t), 1);
     if (vis[I(m.x, m.y)]) {
       addBurst(m.x, m.y, '#b3bac6', 8);
-      log(`${cap(nm(m))} steps on your caltrops!`, 'good');
+      log(`${cap(nm(m))} steps on your caltrops!`, 'good', SEEN);
     }
     damageMon(m, 3 + Math.floor(RUN.floor), false, 'thorn');
     if (!m.dead) stunMon(m, 1);
@@ -663,7 +685,7 @@ function monTrap(m) {
   if (vis[I(m.x, m.y)]) {
     t.seen = 1;
     addBurst(m.x, m.y, '#b3bac6', 10);
-    log(`${cap(nm(m))} steps on a spike trap!`, 'good');
+    log(`${cap(nm(m))} steps on a spike trap!`, 'good', SEEN);
   }
   damageMon(m, d, false, 'blast');
 }
@@ -676,7 +698,7 @@ function waitOrDescend() {
     return;
   }
   if (P.spin > 0 && !(tiles[I(P.x, P.y)] === 2 && canDescend())) {
-    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Keep moving.`);
+    say(`You are still spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Move, walk into a foe, or press Rampage again to stop.`);
     return;
   }
   if (hasR('bell') && !(tiles[I(P.x, P.y)] === 2 && canDescend() && !RUN.bossAlive)) {

@@ -145,6 +145,7 @@ const BELT = {
   frost: {
     n: 'Frost vial',
     d: 'Freeze every foe within 2 for 2 turns.',
+    x: 'Not guardians or the Hollow King.',
     x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
@@ -178,7 +179,7 @@ const BELT = {
   net: {
     n: 'Weighted net',
     d: 'Tangle a foe within 4: it cannot act for 3 turns.',
-    x: 'Bosses for 1 turn.',
+    x: 'Not guardians or the Hollow King. Other bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',
@@ -203,12 +204,15 @@ const randBelt = () =>
     'ether',
     'net'
   ]);
+// Belt slots besides the flask: 3, and one more per Bandolier (11.5).
+const beltN = () => 3 + relN('bandolier');
 function beltIdx(k) {
   return (RUN.belt || []).indexOf(k);
 }
 function beltClean() {
   RUN.belt = RUN.belt || [null, null, null];
-  for (let i = 0; i < 3; i++) {
+  while (RUN.belt.length < beltN()) RUN.belt.push(null);
+  for (let i = 0; i < RUN.belt.length; i++) {
     const k = RUN.belt[i];
     if (k && !((RUN.pack[k] | 0) > 0)) RUN.belt[i] = null;
   }
@@ -242,7 +246,7 @@ function beltAdd(k, n) {
 function giveItem(k, n, x, y) {
   const got = beltAdd(k, n || 1);
   if (got > 0) {
-    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good');
+    log(`You get ${got > 1 ? got + ' ' : 'a '}${PK[k].n.toLowerCase()}.`, 'good', SEEN);
     return;
   }
   RUN.items.push({ k, x, y, n: n || 1 });

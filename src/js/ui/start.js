@@ -21,11 +21,12 @@ function heroTop(k) {
       ['ab:s_def', C.def, 'Defense']
     ];
   if (C.sp) st.push(['ab:s_spell', C.sp, 'Spell power']);
-  st.push(['ab:s_crit', pct(C.crit), 'Critical chance'], ['ab:s_dodge', pct(C.dodge), 'Dodge chance']);
+  // As in the hero panel, luck's share is already in them.
+  st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance', CRIT_D], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
   const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
     wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
   return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won${goldWon(k) ? ' gold' : ''}">${won}</span>` : ''}${goldWon(k) ? `<button type="button" class="st-gold" data-gold="${k}" aria-pressed="${isGold(k)}">Gold look: ${isGold(k) ? 'on' : 'off'}</button>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
-<div class="st-stats">${st.map(([ic, v, n]) => `<span ${tip(n)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
+<div class="st-stats">${st.map(([ic, v, n, d]) => `<span ${tip(n, d)}><img src="${icon(ic)}" alt="${n}"><b>${v}</b></span>`).join('')}</div>`;
 }
 // Q, the hero's passive and the three choices for E, each with its own perks on the right.
 function heroKit(k) {
@@ -37,6 +38,11 @@ function heroKit(k) {
       const A = baseAb(id);
       return `<b>${A.n}</b><span class="d">${liveD(A, A.d)}</span>`;
     };
+  // The card shows the short text; pointing at it gives only the details.
+  const abTip = id => {
+    const A = baseAb(id);
+    return tip(A.n, moreD(A) + cdTxt(A.cd));
+  };
   const paths = (SUBS[k] || [])
     .map(
       q =>
@@ -48,14 +54,14 @@ function heroKit(k) {
       const un = i === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<div class="st-row pick${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-show="${id}"><button type="button" class="st-ab" data-flex="${id}" aria-pressed="${sel}"${un ? '' : ' disabled'}><span class="pic"><img src="${icon('ab:' + id)}" alt="">${sel ? '<kbd>E</kbd>' : ''}</span><span class="tx">${txt(id)}${un ? '' : `<span class="lockby">To unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</span></button>${of(id)}</div>`;
+      return `<div class="st-row pick${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-show="${id}"><button type="button" class="st-ab" data-flex="${id}" aria-pressed="${sel}"${un ? '' : ' disabled'}><span class="pic"><img src="${icon('ab:' + id)}" alt="">${sel ? '<kbd>E</kbd>' : ''}</span><span class="tx" ${abTip(id)}>${txt(id)}${un ? '' : `<span class="lockby">To unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</span></button>${of(id)}</div>`;
     })
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
 <div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
-<div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx">${txt(C.sig)}</span></div>${of(C.sig)}</div>
+<div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx" ${abTip(C.sig)} tabindex="0">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
 <div class="st-hd"><h3>Pick one${RUN && RUN.active ? ' for your next run' : ''}</h3></div>${flex}</section>`;
 }
@@ -71,7 +77,7 @@ function heroesHTML() {
       const on = !!META.unlocked[k],
         sel = META.cls === k,
         gem = `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt=""></span>`;
-      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, 'Beat the Hollow King and free this hero from his throne room.')}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
+      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, `Beat the Hollow King and free this hero from his throne room${k === 'rogue' ? `, or ${rogueHow()}` : ''}.`)}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
     })
     .join('');
   return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;

@@ -57,9 +57,9 @@ function pathTo(tx, ty, risk, flat) {
         if (blockAt(nx, ny) || (tiles[j] === 3 && !risk)) continue;
         const tr = trapAt(nx, ny);
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
-        if (warned.has(j)) w += 6;
+        if (warned.has(j) || fuseHurts(nx, ny)) w += 6;
         // Go around a monster you can see where there is room.
-        if (vis[j] && monAt(nx, ny)) w += 12;
+        if (show[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
         if (fstyle[j] === 9) w += 3;
         if (fstyle[j] === 11) w += 8;
@@ -253,7 +253,7 @@ function tapDir(d) {
 function walkTo(x, y) {
   // Only to tiles you have seen: a click into the fog does nothing and gives nothing away.
   if (!canWalk() || !inb(x, y) || !seen[I(x, y)]) return;
-  newGo({ t: { x, y }, foe: vis[I(x, y)] ? monAt(x, y) : null, first: 1 });
+  newGo({ t: { x, y }, foe: show[I(x, y)] ? monAt(x, y) : null, first: 1 });
   if (man({ x, y }, P) === 1) {
     const i = I(x, y);
     if (shy && shy.i === i && shy.until > performance.now()) {
@@ -286,7 +286,7 @@ function stepOk(dx, dy) {
       by = y + dy;
     return inb(bx, by) && !solid(I(bx, by)) && !occupied(bx, by) && !isBlock(itemAt(bx, by)) ? 1 : -1;
   }
-  if (RUN.warn.some(w => w.x === x && w.y === y)) return -1;
+  if (RUN.warn.some(w => w.x === x && w.y === y) || fuseHurts(x, y)) return -1;
   if (at) return 1;
   if (tiles[i] === 3 && tiles[here] !== 3 && !fireproof()) return -1;
   if (fstyle[i] === 11 && fstyle[here] !== 11) return -1;
@@ -313,7 +313,7 @@ function goNext() {
   }
   if (g.follow && mouse && (mouse.moved || (g.t.x === P.x && g.t.y === P.y) || g.idle)) {
     const t = mouseTile();
-    if (mouse.moved) g.foe = inb(t.x, t.y) && vis[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
+    if (mouse.moved) g.foe = inb(t.x, t.y) && show[I(t.x, t.y)] ? monAt(t.x, t.y) : null;
     mouse.moved = 0;
     if (t.x !== g.t.x || t.y !== g.t.y) g.goal = null;
     g.t = t;
@@ -349,8 +349,9 @@ const plain = (x, y) => {
     [5, 9, 10, 11].indexOf(fstyle[i]) < 0 &&
     !blockAt(x, y) &&
     !(tr && tr.seen) &&
-    !(vis[i] && monAt(x, y)) &&
-    !RUN.warn.some(w => w.x === x && w.y === y)
+    !(show[i] && monAt(x, y)) &&
+    !RUN.warn.some(w => w.x === x && w.y === y) &&
+    !fuseHurts(x, y)
   );
 };
 function zigzag(p, g) {
@@ -406,7 +407,9 @@ function goStep() {
     ran = 0;
   else if (across(d, g.prev) && !stepDiag && !chord) ran = Math.max(0, ran - 2);
   stepLone = ran ? 0 : 1;
-  const gap = RAMP[ran] ?? STEP_MS;
+  // Pushing has its own, slower pace (render/hands.js).
+  const heavy = !wait && !m && pushing(itemAt(x0 + d[0], y0 + d[1]));
+  const gap = heavy ? PUSH.ms : (RAMP[ran] ?? STEP_MS);
   stepGap = stepDiag ? (gap * DIAG_MS) / STEP_MS : g.last && g.held[0] === d ? Math.max(FIRST_MS, gap) : gap;
   g.at = now0;
   g.fight = m && g.t;
@@ -415,19 +418,22 @@ function goStep() {
   else act(d[0], d[1]);
   // A slide or a long push takes its picture longer to play.
   const far = Math.max(Math.abs(P.x - x0), Math.abs(P.y - y0)),
-    ms = m
-      ? STRIKE_MS
-      : wait && !fresh
-        ? WAIT_MS
-        : far > 1
-          ? Math.min(220, 70 + 30 * far)
-          : stepDiag
-            ? stepGap
-            : gap;
+    ms =
+      heavy && far
+        ? PUSH.ms + (P._push ? P._push.lead : 0)
+        : m
+          ? STRIKE_MS
+          : wait && !fresh
+            ? WAIT_MS
+            : far > 1
+              ? Math.min(220, 70 + 30 * far)
+              : stepDiag
+                ? stepGap
+                : gap;
   paceAt = Math.max(beat0 + ms, now0 + ms * 0.6);
   blowAt = now0 + BLOW_MS;
   ran = far && !m ? ran + 1 : 0;
-  wentAt = far === 1 && !m ? now0 : 0;
+  wentAt = far === 1 && !m && !heavy ? now0 : 0;
   againAt = beat0 + Math.max(ms, wait ? WAIT_MS : FIRST_MS);
   shy = null;
   if (m) {
@@ -476,7 +482,7 @@ function watchOut(g, m) {
       if (!m) stop = 1;
     }
   }
-  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y);
+  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y) || fuseHurts(P.x, P.y);
 }
 // You were hit. Holding the mouse on a foe keeps up the fight, unless your health runs low.
 function hitStopsWalk() {

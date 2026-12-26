@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.4';
+const GAMEVER = '12.6';
 function freshMeta() {
   return {
     v: 2,
@@ -53,17 +53,21 @@ function fixMeta(m) {
   m.boons = Object.assign({}, m.boons);
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
+  // Left over from the first-time tips (11.5 to 12.4).
+  delete m.tips;
+  delete m.tipsOff;
+  delete m.tut115;
   m.stats = Object.assign({ runs: 0, wins: 0, best: 0, kills: 0, secrets: 0 }, m.stats);
   // The test copy (tools/build.js --play) has everything open.
   if (window.LDTEST) {
     for (const k in CLASSES) m.unlocked[k] = 1;
-    m.abUn = [...new Set([...m.abUn, 'stance', 'hook'])];
+    m.abUn = [...new Set([...m.abUn, ...Object.values(CLASSES).flatMap(c => c.flex.slice(1))])];
   }
   if (!hadTut) m.tut = m.stats.runs > 0 || window.LDTEST ? -1 : 0;
   if (!hadVer) m.seenVer = m.stats.runs > 0 ? '3.8' : GAMEVER;
   m.relicsUnlocked = Array.isArray(m.relicsUnlocked) ? m.relicsUnlocked.filter(id => RL[id]) : [];
   m.load = Object.assign({}, m.load);
-  m.abUn = Array.isArray(m.abUn) ? m.abUn.filter(id => ABIL[id]) : [];
+  m.abUn = Array.isArray(m.abUn) ? m.abUn : [];
   if (!m.m60) {
     m.m60 = 1;
     m.relicsUnlocked = m.relicsUnlocked.filter(id => !RL[id].cursed);
@@ -72,6 +76,9 @@ function fixMeta(m) {
     if (m.load.rogue === 'snare') m.load.rogue = 'tox';
     if (m.load.tamer === 'bait') m.load.tamer = 'snare';
   }
+  // 11.8: Spear throw takes the place of Snare.
+  m.abUn = [...new Set(m.abUn.map(id => (id === 'snare' ? 'spear' : id)))].filter(id => ABIL[id]);
+  if (m.load.tamer === 'snare') m.load.tamer = 'spear';
   m.curses = Array.isArray(m.curses) ? m.curses.filter(id => CURSES.some(c => c.id === id)) : [];
   if ((m.maxDepth | 0) > 0 || m.stats.wins > 0) m.cursesOpen = 1;
   if (!m.cursesOpen) m.curses = [];

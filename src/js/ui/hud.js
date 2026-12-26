@@ -1,11 +1,24 @@
 /* ---------- interface ---------- */
-function log(t, c) {
+// Every message goes into the log. It also shows on the map for a moment (ui/news.js), unless how is SEEN: the map or
+// the panel shows it already. ONCE: shown the first time in a run, for attacks you know once you have met them.
+const SEEN = 1,
+  ONCE = 2;
+let told = { run: null, set: new Set() };
+function log(t, c, how) {
   if (!RUN) return;
-  RUN.log.push({ t, c: c || '' });
+  const line = { t, c: c || '' };
+  RUN.log.push(line);
   if (RUN.log.length > 30) RUN.log.shift();
-  renderLog();
+  if (how === SEEN) return line;
+  if (how === ONCE) {
+    if (told.run !== RUN) told = { run: RUN, set: new Set() };
+    if (told.set.has(t)) return line;
+    told.set.add(t);
+  }
+  news(t, c);
+  return line;
 }
-// The whole recent log (the last 30 messages), opened by clicking or tapping the log.
+// The whole recent log (the last 30 messages), opened by the button next to the zoom.
 function openLog() {
   if (!RUN || modal) return;
   openModal(
@@ -16,26 +29,6 @@ function openLog() {
       .map(m => `<li class="${m.c || ''}">${attr(m.t)}</li>`)
       .join('')}</ol><div class="foot"><button type="button" class="go" data-close>Close</button></div>`
   );
-}
-function renderLog() {
-  const L = RUN ? RUN.log.slice(-3) : [];
-  logEl.textContent = '';
-  L.forEach((m, i) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = String(i === L.length - 1 ? 1 : i === L.length - 2 ? 0.7 : 0.45);
-    logEl.appendChild(li);
-  });
-  const ml = $('#mlog');
-  ml.textContent = '';
-  L.slice(-2).forEach((m, i, a) => {
-    const li = document.createElement('li');
-    li.textContent = m.t;
-    if (m.c) li.className = m.c;
-    li.style.opacity = i === a.length - 1 ? '1' : '.6';
-    ml.appendChild(li);
-  });
 }
 function hideTip() {
   $('#tip').hidden = true;
@@ -49,12 +42,12 @@ function showHover() {
   const { x, y } = hoverT,
     i = I(x, y);
   let s = '';
-  if (vis[i]) {
+  if (show[i]) {
     const m = monAt(x, y);
     if (m) {
       const B = MON[m.t],
         el2 = isElite(m);
-      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.shout ? ' About to raise the alarm: kill it, stun it or get out of its sight.' : ''}${m.hunter ? ' It hunts you wherever you go, and carries nothing.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && asleep(m) ? (P.cls === 'rogue' ? ' Your first hit is a sure critical.' : ' Your first hit deals 1.5x.') : ''}${statusWords(m)}`;
+      s = `${el2 ? m.afx.map(k => AFX[k].n).join(' ') + ' ' : ''}${B.n}${el2 ? ' (elite)' : ''}: ${Math.max(0, m.hp)}/${m.mhp} health, attack ${m.atk}${m.def ? `, defense ${m.def}` : ''}. ${B.note}.${P.cls === 'tamer' && TAMEABLE[m.t] && !el2 ? ' A beast: you can tame it.' : ''}${el2 ? ' ' + cap(m.afx.map(k => AFX[k].d).join(', ')) + '.' : ''}${m.dummy ? ' A training dummy: it never fights back.' : ''}${m.shout ? ' About to raise the alarm: kill it, stun it or get out of its sight.' : ''}${m.subdued ? ' Cowering at 1 health: Tame it now, or it dies.' : ''}${m.shield ? ` Shield up (${m.shield}).` : ''}${m.st === 'statue' && !m.awake ? ` It stands as still as stone. Its eyes seem to follow the relic.` : ''}${m.awake ? (m.ai === 'search' ? ' Lost sight of you and is searching.' : RUN.turn <= (m.kited || 0) && !B.ranged && !B.boss && !hasR('boots') ? ' You just hit it: it lunges if you back away.' : '') : B.boss || (m.st || 'sleep') === 'sleep' ? (m.slp ? ` Asleep but stirring (${m.slp}/3): wait a turn or two and it settles.` : ' Asleep. Moving close or fighting nearby wakes it; waiting lets it settle.') : m.ai === 'return' ? ' Gave up and is heading back.' : m.st === 'wander' ? ' Wandering. It has not noticed you.' : ' On guard. It has not noticed you.'}${!m.dead && asleep(m) ? (P.cls === 'rogue' ? ' Your first hit is a sure critical.' : ' Your first hit deals 1.5x.') : ''}${statusWords(m)}`;
     }
   }
   if (!s && seen[i] && !itemAt(x, y) && !(x === P.x && y === P.y)) {
@@ -70,6 +63,9 @@ function showHover() {
           crate: 'A broken crate. Nothing inside.',
           barrel: 'An empty barrel.',
           coal: 'Burnt-out coal. Just scenery.',
+          logs: 'Firewood for the hearths. Just scenery.',
+          quench: 'A tub of water for cooling hot iron. Just scenery.',
+          bellows: 'Old bellows. Just scenery.',
           chain: 'A rusted chain.',
           books: 'Mouldering books on a fallen shelf.'
         }[d.k] || '';
@@ -89,14 +85,14 @@ function showHover() {
   if (!s && seen[i]) {
     const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
     if (pc)
-      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back, 20% weaker. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
+      s = `Your ${BEAST[pc.kind].n}'s remains. Stand next to them and use Tame to bring it back at half health${P.sub === 'soul' ? '' : ', 20% weaker'}. ${P.tameCh | 0} of ${tameMax()} tames left this floor.`;
   }
-  if (!s && vis[i]) {
+  if (!s && show[i]) {
     const a = allyAt(x, y);
     if (a)
       s = a.pet
-        ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
-        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.`;
+        ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak && P.sub !== 'soul' ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
+        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.${a.fuse ? ' It bursts after your next move.' : ''}`;
   }
   if (!s && x === P.x && y === P.y)
     s = `You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i] === 2 && canDescend() ? (RUN.bossAlive ? ' The stairs are sealed.' : ' Press Space to descend.') : ''}`;
@@ -125,7 +121,7 @@ function showHover() {
         'Slick ice. Step onto it and you slide until something stops you: a wall, a foe, or anything lying on the ice.';
     else if (fstyle[i] === 11) s = 'Thorns. Walking through them cuts you.';
     else if (fstyle[i] === 5) s = 'A flame vent. It flares every third turn: watch for the marked tiles.';
-    else if (tiles[i] === 5 && vis[i])
+    else if (tiles[i] === 5 && show[i])
       s =
         P && P.cls === 'pyro' && pAbs().indexOf('ball') >= 0
           ? 'This wall is cracked. Blast it open with a fireball, a fire bomb or a keg.'
@@ -140,9 +136,6 @@ function showHover() {
         st = thrallStats(c);
       s = `${c.t ? `A dead ${MON[c.t].n.toLowerCase()}${c.el ? ' (elite)' : ''}` : 'A corpse'}. Raised, it would have ${st.hp} health and attack ${st.atk}.`;
     } else if (tiles[i] === 3) s = 'Lava. Walking through it burns.';
-    const rc = vis[i] && (RUN.corpses || []).find(c => c.rise && c.x === x && c.y === y);
-    if (rc && !monAt(x, y))
-      s = `${s ? s + ' ' : `A dead ${MON[rc.t].n.toLowerCase()}. `}It gets up again in ${Math.max(1, rc.rise - RUN.turn)} turns, unless you step on it.`;
   }
   el.hidden = !s;
   el.textContent = s;
@@ -151,7 +144,9 @@ $('#mpack').innerHTML = beltHTML;
 function paintSlots(root) {
   if (!RUN) return;
   beltClean();
+  root.classList.toggle('more', RUN.belt.length > 3);
   root.querySelectorAll('.slot').forEach(b => {
+    b.hidden = +b.dataset.i > RUN.belt.length;
     const i = +b.dataset.i,
       k = i === 0 ? 'potion' : RUN.belt[i - 1],
       it = k ? PK[k] : null,
@@ -203,6 +198,13 @@ function abState0(slot) {
       fill: 100,
       ready: true
     };
+  if (id === 'whirl' && P.spin > 0)
+    return {
+      txt: `Spinning: ${P.spin} more turn${P.spin > 1 ? 's' : ''}. Press to stop`,
+      short: 'Stop',
+      fill: 100,
+      ready: true
+    };
   if (id === 'blust' && P.blust > 0)
     return {
       txt: `Active: ${P.blust} more hit${P.blust > 1 ? 's' : ''} heal you, ${blustLeft()} turn${blustLeft() > 1 ? 's' : ''} left`,
@@ -226,6 +228,20 @@ function abState0(slot) {
     };
   if (aim && aim.slot === slot)
     return { txt: 'Aiming: pick a target', short: 'Aiming', fill: 100, ready: true };
+  if (id === 'spear' && spearOut()) {
+    const a = fetcher(),
+      p = a || pets()[0];
+    return {
+      txt: a
+        ? `Your ${petN(a)} is ${a.fetch === 2 ? 'bringing it back' : 'on its way to it. Press again to call it back'}`
+        : p
+          ? `Thrown. Press to send your ${petN(p)} for it, or walk over it`
+          : 'Thrown. Walk over it to pick it up',
+      short: a ? 'fetching' : p ? 'fetch it' : 'thrown',
+      fill: 100,
+      ready: !a && !!p
+    };
+  }
   if (id === 'tox') {
     const ch = toxLeft(),
       mx = toxMax();
@@ -256,6 +272,15 @@ function abState0(slot) {
       short: `${ch}/${mc} ${u}${cd ? `, ${cd}` : ''}`,
       fill: (100 * ch) / mc,
       ready: ch >= A.ch && !cd
+    };
+  }
+  if (id === 'coin') {
+    const c = coinCost();
+    return {
+      txt: `Costs ${c} gold${P.gold < c ? `, you have ${P.gold}` : ''}${cd ? `, ready in ${cd}` : ''}`,
+      short: `${c} gold${cd ? `, ${cd}` : ''}`,
+      fill: 100 * (1 - cd / (abilCd(id) + 1)),
+      ready: !cd && P.gold > 0
     };
   }
   const mx = abilCd(id) + 1;
@@ -327,10 +352,8 @@ function renderUI() {
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
   if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
-    for (const q of RUN.snares || []) st.push(`<span class="tag">Snare ${q.t - RUN.turn}</span>`);
+    if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
-    for (const q of RUN.petDown || [])
-      st.push(`<span class="tag warn">${cap(BEAST[q.kind].n)} back in ${Math.max(1, q.t - RUN.turn)}</span>`);
     for (const c of RUN.petCorpses || [])
       st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
   } else if (RUN.allies && RUN.allies.length) {
@@ -360,7 +383,7 @@ function renderUI() {
       bb = $('#bossbar');
     bb.hidden = !bm;
     if (bm) {
-      $('#bbN').textContent = MON[bm.t].n + (bm.risen ? ', risen' : '');
+      $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n + (bm.risen ? ', risen' : '');
       $('#bbF').style.width = clamp((100 * bm.hp) / bm.mhp, 0, 100) + '%';
       $('#bbT').textContent = bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
@@ -382,7 +405,6 @@ function renderUI() {
       }
     }
   }
-  renderLog();
   renderPanel();
   renderMobile();
   showHover();
@@ -463,11 +485,11 @@ function openHero() {
     'hero',
     `<h2>${C.n}, level ${P.lvl}</h2><p class="mute">${Math.max(0, P.hp)} of ${P.mhp} health, ${P.xp} of ${need(P.lvl)} XP. ${where()}, ${BIOMES[bi]}${RUN.heat ? `, heat ${RUN.heat}` : ''}.${(P.hpMul || 1) < 0.999 ? ` Max health gains are ${Math.round((1 - (P.hpMul || 1)) * 100)}% smaller for the rest of the run.` : ''}${corrupt() ? ` <b style="color:#c08cff">Corruption ${corrupt()}</b>: the lords of Hell have ${12 * corrupt()}% more health and ${corrupt()} more attack.` : ''}</p><dl class="stats" style="margin-top:12px">${heroStats()
       .map(
-        ([ic, v, n]) =>
-          `<div title="${n}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
+        ([ic, v, n, t]) =>
+          `<div title="${attr(t ? n + ': ' + t : n)}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
       )
       .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
-      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
+      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}${cdTxt(abilCd(id))}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
         ? `<h3>Trophies</h3>${Object.keys(P.essB)

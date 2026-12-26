@@ -867,6 +867,27 @@
 .card .df-unl {
   color: #bdf3dc;
 }
+.df-rogue {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-left: 3px solid #bdf3dc;
+  background: rgba(255, 255, 255, 0.05);
+}
+.df-rogue img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.card .df-rogue p {
+  margin: 0;
+}
+.df-rogue b {
+  display: block;
+  color: #bdf3dc;
+}
 .df-acts {
   display: flex;
   flex-wrap: wrap;

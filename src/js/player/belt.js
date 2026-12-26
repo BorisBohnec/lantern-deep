@@ -5,12 +5,24 @@ function useSlot(i) {
     return;
   }
   beltClean();
+  if (i > RUN.belt.length) return;
   const k = RUN.belt[i - 1];
   if (!k) {
     say('Empty belt slot. Bombs, knives, vials, draughts and scrolls you find go here.');
     return;
   }
   usePack(k);
+}
+// Dragging an item to another belt slot (1 is the first after the flask); two items trade places. Takes no turn.
+function moveBelt(a, b) {
+  if (!RUN || !RUN.active || P.dead || modal) return;
+  beltClean();
+  const B = RUN.belt;
+  if (a === b || !(a >= 1 && b >= 1 && a <= B.length && b <= B.length) || !B[a - 1]) return;
+  [B[a - 1], B[b - 1]] = [B[b - 1], B[a - 1]];
+  if (aim && aim.item) aim.key = String(beltIdx(aim.item) + 2);
+  saveRun();
+  renderUI();
 }
 function usePack(k) {
   if (!RUN || !RUN.active || P.dead || modal || !PK[k]) return;
@@ -53,11 +65,13 @@ function usePack(k) {
     return;
   }
   if (k === 'frost') {
-    const t = RUN.mons.filter(m => !m.dead && Math.max(Math.abs(m.x - P.x), Math.abs(m.y - P.y)) <= 2);
+    const t = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 2 && !isMini(m));
     if (!t.length) {
-      say('No foe within 2 tiles to freeze.');
+      say('No foe within 2 tiles to freeze. Guardians and the King cannot be frozen.');
       return;
     }
+    fxStart();
+    beat(useArt('frost'));
     FX.flash = { t: fxT(), c: '#71e3d6' };
     for (const m of t) {
       stunLook(m, 'ice');
@@ -80,8 +94,10 @@ function usePack(k) {
   }
   if (k === 'bark') {
     P.bark = 6;
+    fxStart();
+    beat(useArt('bark'));
     addBurst(P.x, P.y, '#8fbf5a', 12);
-    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good');
+    log('Bark-hard skin spreads over you: half damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -90,8 +106,10 @@ function usePack(k) {
   }
   if (k === 'oil') {
     P.oil = 6;
+    fxStart();
+    beat(useArt('oil'));
     addBurst(P.x, P.y, '#ff9f5a', 10);
-    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good');
+    log('You coat your weapon in fire oil: your next 6 hits burn.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -100,9 +118,11 @@ function usePack(k) {
   }
   if (k === 'horn') {
     P.horn = 6;
+    fxStart();
+    beat(useArt('horn'));
     shake(5);
     addBurst(P.x, P.y, '#f5d04a', 14);
-    log('You sound the war horn: 40% more damage for 6 turns.', 'good');
+    log('You sound the war horn: 40% more damage for 6 turns.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -115,10 +135,12 @@ function usePack(k) {
       return;
     }
     P.cds = [0, 0];
+    fxStart();
+    beat(useArt('ether'));
     if (usesCh()) P.charges = Math.min(maxCh(), (P.charges | 0) + 2);
     addBurst(P.x, P.y, '#71e3d6', 14);
     addFloat(P.x, P.y, 'recharged', '#71e3d6');
-    log('The ether clears your head. Your abilities are ready.', 'good');
+    log('The ether clears your head. Your abilities are ready.', 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -126,22 +148,30 @@ function usePack(k) {
     return;
   }
   if (k === 'caltrops') {
-    let n = 0;
+    const out = [];
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
         const x = P.x + dx,
           y = P.y + dy;
         if (!inb(x, y) || tiles[I(x, y)] !== 1 || trapAt(x, y) || isBlock(itemAt(x, y))) continue;
-        RUN.traps.push({ x, y, seen: 1, own: 1 });
-        n++;
+        out.push({ x, y, seen: 1, own: 1 });
       }
+    const n = out.length;
     if (!n) {
       say('No open ground around you to scatter caltrops on.');
       return;
     }
-    addBurst(P.x, P.y, '#b3bac6', 10);
-    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good');
+    fxStart();
+    beat(useArt('caltrops'));
+    // They fly out as the hero turns, and lie there once they have landed.
+    out.forEach((c, i) => {
+      const t = fxT() + i * 22;
+      FX.proj.push({ x0: P.x, y0: P.y, x1: c.x, y1: c.y, t, dur: 170, c: '#b3bac6', arc: 1 });
+      c._at = t + 170;
+      RUN.traps.push(c);
+    });
+    log(`You scatter caltrops on ${n} tile${n > 1 ? 's' : ''} around you.`, 'good', SEEN);
     spend(k);
     packSnd(k);
     beltClean();
@@ -157,12 +187,14 @@ function usePack(k) {
     }
     P.poison = 0;
     P.burn = 0;
+    fxStart();
+    beat(useArt('potion'));
     RUN.pots = (RUN.pots || 0) + 1;
     if (hasR('famine') && RUN.fast) {
       log('The starving sigil goes quiet: its attack is gone.', 'bad');
       RUN.fast = 0;
     }
-    snd('flask', null, null, { now: 1 });
+    snd('flask');
     const fh = flaskHeal();
     healQuiet = 1;
     healP(fh);
@@ -173,7 +205,7 @@ function usePack(k) {
       sp.hp += sg;
       addFloat(sp.x, sp.y, '+' + sg, '#5be0b1');
     }
-    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good');
+    log(`You drink a healing flask.${sg ? ` Your ${petN(sp)} shares it: +${sg} health.` : ''}`, 'good', SEEN);
   } else if (k === 'flame') {
     const t = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]);
     if (!t.length && !RUN.items.some(o => o.k === 'keg' && !o.lit && vis[I(o.x, o.y)])) {
@@ -181,7 +213,9 @@ function usePack(k) {
       return;
     }
     const d = 9 + Math.round(RUN.floor * 2.4);
-    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good');
+    fxStart();
+    beat(useArt('flame'));
+    log(`Flames roar through the room, scorching ${t.length} foe${t.length > 1 ? 's' : ''}.`, 'good', SEEN);
     shake(8);
     FX.flash = { t: fxT(), c: '#ff8a3d' };
     t.forEach(m => {
@@ -212,6 +246,8 @@ function usePack(k) {
         best = i;
       }
     }
+    fxStart();
+    beat(useArt('blink'));
     if (best < 0) {
       log('The scroll fizzles: there is nowhere safe to go.', 'info');
     } else {
@@ -220,8 +256,8 @@ function usePack(k) {
       addBurst(P.x, P.y, '#4f8fe0', 16);
       P.x = best % MW;
       P.y = (best - P.x) / MW;
-      P._dx = P.x;
-      P._dy = P.y;
+      // Gone only once the scroll has been read.
+      slideTo(P, ox2, oy2, fxT(), 0);
       addBurst(P.x, P.y, '#4f8fe0', 16);
       let n = 0;
       for (const m of hunt) {
@@ -243,6 +279,9 @@ function usePack(k) {
       );
     }
   } else {
+    fxStart();
+    beat(useArt('map'));
+    mapFog(seen.slice());
     const hid = revealFloor();
     log(
       `The floor unfolds in your mind: stairs, ${RUN.traps.length} trap${RUN.traps.length === 1 ? '' : 's'}${hid ? ` and ${hid} hidden room${hid > 1 ? 's' : ''}` : ''}.`,
@@ -266,12 +305,17 @@ function useAimedItem(k, t) {
   if (!RUN.pack[k]) return false;
   fxStart();
   RUN.noise = 'fight';
-  if (k === 'bomb') snd('fireball', null, null, { now: 1, vol: 0.6, pitch: 1.3 });
-  else snd('miss', null, null, { now: 1, pitch: k === 'net' ? 0.8 : 1.2 });
   tutEv('belt');
+  // It leaves the hand at the end of the swing.
+  const windup = () => {
+    beat(useArt(k, t.x, t.y));
+    if (k === 'bomb') snd('fireball', null, null, { vol: 0.6, pitch: 1.3 });
+    else snd('miss', null, null, { pitch: k === 'net' ? 0.8 : 1.2 });
+  };
   if (k === 'bomb') {
     const d = 6 + Math.round(RUN.floor * 1.8);
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, c: '#ffb347', big: 1, arc: 1 });
+    windup();
+    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 260, pic: 'bomb', arc: 1 });
     beat(260);
     ring(t.x, t.y, '#ffb347', 1.5, { gnd: 1, w: 0.06 });
     for (let dy = -1; dy <= 1; dy++)
@@ -287,14 +331,21 @@ function useAimedItem(k, t) {
           src: 'your own bomb',
           poison: 0,
           burst: d + 2,
-          boom: !dx && !dy ? 1 : 0
+          boom: !dx && !dy ? 1 : 0,
+          bomb: !dx && !dy ? 1 : 0,
+          _at: fxT()
         });
       }
-    log('The bomb lands with a hiss. It blows after your next move.', 'info');
+    log('The bomb lands with a hiss. It blows after your next move.', 'info', SEEN);
   } else if (k === 'net') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#94603a', arc: 1 });
+    if (isMini(m)) {
+      say(`A net cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
+    windup();
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, pic: 'net', arc: 1 });
     beat(200);
     snd('snare', m.x, m.y, { vol: 0.7, pitch: 1.2 });
     ringIn(m.x, m.y, '#e9d6a4', 1);
@@ -310,12 +361,13 @@ function useAimedItem(k, t) {
       m.stunN = 1;
       m.sres = MON[m.t].boss ? 8 : 0;
       addFloat(m.x, m.y, 'netted', '#e9d6a4');
-      log(`The net tangles ${nm(m)}.`, 'good');
+      log(`The net tangles ${nm(m)}.`, 'good', SEEN);
     }
   } else if (k === 'knives') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 150, c: '#d9dde6', big: 1 });
+    windup();
+    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 150, pic: 'knife' });
     beat(150);
     lookAt(m);
     const kc = P.cls === 'rogue' && (P.smoke > 0 || m.stun > 0 || !m.awake);
@@ -326,7 +378,7 @@ function useAimedItem(k, t) {
         Math.floor((m.def || 0) / 2)
     );
     m.awake = 1;
-    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good');
+    log(kc ? `Your knife finds a weak spot in ${nm(m)}!` : `Your knife strikes ${nm(m)}.`, 'good', SEEN);
     damageMon(m, d, kc, 'knife');
     if (!m.dead) afterHit(m, d);
   }
@@ -359,6 +411,7 @@ function revealAll() {
 function floorMap() {
   revealFloor();
   RUN.mapF = RUN.floor;
+  P._reads = 1;
   computeFOV();
-  log('You unfold the map. The whole floor lies before you.', 'good');
+  log('You unfold the map. The whole floor lies before you.', 'good', SEEN);
 }

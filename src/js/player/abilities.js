@@ -1,22 +1,23 @@
-let aim = null,
-  toastT = 0;
+let aim = null;
 function toast(msg) {
-  const el = $('#toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('on');
-  clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove('on'), 2600);
+  news(msg, 'info');
 }
 function say(msg) {
   snd('denied', null, null, { now: 1 });
-  log(msg, 'info');
-  toast(msg);
+  if (RUN) log(msg, 'info');
+  else toast(msg);
 }
 function aimMove(dx, dy) {
   if (!aim) return;
   const cx0 = aim.cur % MW,
     cy0 = (aim.cur - cx0) / MW;
+  // The spear has four ways to go, and always goes all the way.
+  if (aim.id === 'spear') {
+    const q = spearPath(dx, dy).pop();
+    if (q) aim.cur = I(q.x, q.y);
+    showAimBar();
+    return;
+  }
   let best = null,
     bs = 1e9;
   for (const i of aim.valid) {
@@ -45,9 +46,17 @@ function aimLabel() {
     x = aim.cur % MW,
     y = (aim.cur - x) / MW,
     m = monAt(x, y);
+  if (aim.id === 'spear') {
+    const n = spearHits(spearPath(...spearDir(aim.cur))).length;
+    return n ? (n > 1 ? `${n} foes` : '1 foe') : 'nobody in this line';
+  }
   if (m) return nm(m);
   const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
   if (pc) return `your ${BEAST[pc.kind].n}'s remains`;
+  if (aim.id === 'deton') {
+    const n = RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && cheb(q, { x, y }) <= 1).length;
+    return `${n ? (n > 1 ? `${n} foes` : '1 foe') : 'no foes'} next to it now`;
+  }
   if (A.tg === 'corpse') {
     if (x === P.x && y === P.y) return 'yourself: call your thralls back';
     const th = (RUN.allies || []).find(a => !a.dead && !a.pet && a.x === x && a.y === y);
@@ -75,12 +84,27 @@ function useAbility(slot) {
     cancelAim();
   }
   P.cds = P.cds || [0, 0];
+  // Rampage: pressing it again stops the spin. That takes no turn, and the recharge runs on.
+  if (id === 'whirl' && P.spin > 0) {
+    spinStop('You stop spinning.');
+    saveRun();
+    renderUI();
+    return;
+  }
+  if (id === 'whirl' && P.sub === 'rampage' && P.hp <= 1) {
+    say('Rampage costs 1 health each turn, and you have only 1 left.');
+    return;
+  }
+  if (id === 'spear' && spearOut()) {
+    orderSpear();
+    return;
+  }
   if (id === 'coin' && P.gold < 1) {
     say('You have no gold to throw.');
     return;
   }
-  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet)) {
-    say(`You have no undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
+  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet && !a.fuse)) {
+    say(`You have no ${thralls().length ? 'other ' : ''}undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
     return;
   }
   if (id === 'sac' && !P.ess && !pets().length) {
@@ -195,7 +219,7 @@ function finishCast(slot, id) {
     P.hp -= h;
     addFloat(P.x, P.y, '-' + h, '#c08cff');
     addBurst(P.x, P.y, '#b40a3a', 10);
-    log(`You write ${A.n} in blood: ${h} health.`, 'bad');
+    log(`You write ${A.n} in blood: ${h} health.`, 'bad', SEEN);
   }
   inkPay = 0;
   if (A.ch && !freeCast) P.charges = Math.max(0, (P.charges || 0) - costOf(id));
@@ -205,12 +229,12 @@ function finishCast(slot, id) {
   const echo = !rf && hasR('echo') && R() < 0.15 * relN('echo');
   if (echo) {
     addFloat(P.x, P.y - 0.4, 'echo!', '#c08cff');
-    log(`The echo stone hums: ${A.n} is ready again.`, 'good');
+    log(`The echo stone hums: ${A.n} is ready again.`, 'good', SEEN);
   }
   if (
     id === 'step' ||
     id === 'hook' ||
-    id === 'snare' ||
+    id === 'deton' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -220,7 +244,7 @@ function finishCast(slot, id) {
     renderUI();
     return;
   }
-  // An ability that takes a turn is loud; free ones (Shadowstep, Snare...) are not.
+  // An ability that takes a turn is loud; free ones (Shadowstep, Chain hook...) are not.
   RUN.noise = 'fight';
   P.cds[slot] = echo || rf ? 0 : abilCd(id) + 1;
   endTurn();
@@ -266,7 +290,6 @@ function sacrifice(a) {
   applySub(P.sub || null);
   a.dead = 1;
   RUN.allies = RUN.allies.filter(q => !q.dead);
-  RUN.petDown = (RUN.petDown || []).filter(q => q.kind !== k);
   RUN.banned = RUN.banned || {};
   RUN.banned[k === 'cerbpup' ? 'cerberus' : k] = 1;
   addBurst(a.x, a.y, '#e5414f', 22);
@@ -319,17 +342,21 @@ function essCast(k, t, g) {
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
-    log('You scurry away.', 'good');
+    log('You scurry away.', 'good', SEEN);
     return true;
   }
   if (k === 'bat') {
     P.bbite = 1;
     addBurst(P.x, P.y, '#e5414f', 10);
-    log('Your next hit will drink deep.', 'good');
+    log('Your next hit will drink deep.', 'good', SEEN);
     return true;
   }
   if (k === 'spider') {
     if (!m) return false;
+    if (isMini(m)) {
+      say(`A web cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      return false;
+    }
     m.sres = 0;
     stunLook(m, 'web');
     m.stun = Math.max(m.stun || 0, MON[m.t].boss ? 1 : 2);
@@ -339,7 +366,7 @@ function essCast(k, t, g) {
     FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 200, c: '#e9e4f0' });
     beat(200);
     addFloat(m.x, m.y, 'webbed', '#e9e4f0');
-    log(`A web pins ${nm(m)}.`, 'good');
+    log(`A web pins ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'hound') {
@@ -352,13 +379,13 @@ function essCast(k, t, g) {
         if (!o.dead) o.burn = Math.max(o.burn || 0, 3);
       }
     addBurst(m.x, m.y, '#ff8a3d', 16);
-    log('You breathe fire.', 'good');
+    log('You breathe fire.', 'good', SEEN);
     return true;
   }
   if (k === 'slime') {
     P.acid = 6;
     addBurst(P.x, P.y, '#a8e070', 12);
-    log('Acid coats your weapon for 6 turns.', 'good');
+    log('Acid coats your weapon for 6 turns.', 'good', SEEN);
     return true;
   }
   if (k === 'puffcap') {
@@ -373,13 +400,13 @@ function essCast(k, t, g) {
       addBurst(o.x, o.y, '#7ee06a', 8);
     }
     ring(P.x, P.y, '#7ee06a', 2.4, { w: 0.16, dur: 420 });
-    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`Spores choke ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (k === 'troll') {
     P.brute = 1;
     addBurst(P.x, P.y, '#c9a06a', 12);
-    log('You gather a brutal blow.', 'good');
+    log('You gather a brutal blow.', 'good', SEEN);
     return true;
   }
   if (k === 'ashcat' || k === 'boar') {
@@ -398,7 +425,7 @@ function essCast(k, t, g) {
     essHit(m, k === 'boar' ? 2 : 1.5, g);
     if (k === 'boar' && !m.dead) stunMon(m, 1);
     shake(5);
-    log(k === 'boar' ? `You gore ${nm(m)}.` : `You pounce on ${nm(m)}.`, 'good');
+    log(k === 'boar' ? `You gore ${nm(m)}.` : `You pounce on ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'harpy') {
@@ -423,7 +450,7 @@ function essCast(k, t, g) {
       addFloat(o.x, o.y, 'gust', '#d9e4ff');
     }
     addBurst(P.x, P.y, '#d9e4ff', 16);
-    log(`A gust throws back ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`A gust throws back ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (k === 'gorger') {
@@ -432,20 +459,20 @@ function essCast(k, t, g) {
     essHit(m, 1.5, g);
     const h = Math.round(Math.max(0, h0 - Math.max(0, m.hp)) / 2);
     if (h > 0) healP(h);
-    log(`You devour a chunk of ${nm(m)}.`, 'good');
+    log(`You devour a chunk of ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   if (k === 'frostfang') {
-    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue');
+    const adj = RUN.mons.filter(o => !o.dead && cheb(o, P) === 1 && o.st !== 'statue' && !isMini(o));
     if (!adj.length) {
-      say('No foe around you to freeze.');
+      say('No foe around you to freeze. Guardians and the King cannot be frozen.');
       return false;
     }
     for (const o of adj) {
       if (stunMon(o, 2, 'ice')) addFloat(o.x, o.y, 'frozen', '#a8f0ff');
     }
     addBurst(P.x, P.y, '#a8f0ff', 18);
-    log('Frost bursts out around you.', 'good');
+    log('Frost bursts out around you.', 'good', SEEN);
     return true;
   }
   if (k === 'cerbpup') {
@@ -459,16 +486,23 @@ function essCast(k, t, g) {
       if (!o.dead) o.burn = Math.max(o.burn || 0, 3);
     }
     addBurst(P.x, P.y, '#ff8a3d', 18);
-    log('Three heads bite at once.', 'good');
+    log('Three heads bite at once.', 'good', SEEN);
     return true;
   }
   if (k === 'wolf') {
     P.howl = RUN.turn + 6;
     addBurst(P.x, P.y, '#c9bcc4', 14);
-    log('You howl: +3 attack for 6 turns.', 'good');
+    log('You howl: +3 attack for 6 turns.', 'good', SEEN);
     return true;
   }
   return false;
+}
+// Whirlwind and Rampage pay in health for a sure +1 rage, also on a turn when a foe's blow gives one too.
+// Not Death's door: its cost counts as a wound like any other (Boris, 12.5).
+function ragePaid() {
+  if ((P.rage | 0) < rageCap()) P.rage = (P.rage | 0) + 1;
+  P.rageAct = RUN.turn;
+  addFloat(P.x, P.y - 0.4, 'rage ' + P.rage, '#ff6b4a');
 }
 // Blood gale: rage for every foe the axe hits.
 function spinRage(n) {
@@ -477,7 +511,24 @@ function spinRage(n) {
   P.rageAct = RUN.turn;
   addFloat(P.x, P.y - 0.8, 'rage ' + P.rage, '#ff6b4a');
 }
+function spinStop(t) {
+  P.spin = 0;
+  log(t, 'info', SEEN);
+}
+// At 1 health the spin stops by itself: its cost never kills you.
+function spinCheck() {
+  if (RUN.active && P.spin > 0 && P.hp <= 1) spinStop('Too hurt to go on, you stop spinning.');
+}
+// One turn of Rampage (12.5): it costs 1 health, gives 1 rage, and keeps Bloodrage going.
 function spinHit(first) {
+  P.hp--;
+  addFloat(P.x, P.y, '-1', '#ff6b6b');
+  ragePaid();
+  P.spinN = first ? 0 : (P.spinN | 0) + 1;
+  // Unending: 1.0x, then 0.25x more each turn.
+  const w = P.perks.unend ? 1 + 0.25 * P.spinN : 1;
+  // The turn has already counted up here, except on the first hit: so Bloodrage lasts as long as after any ability.
+  P.abT = first ? RUN.turn : RUN.turn - 1;
   const adj = RUN.mons.filter(m => !m.dead && cheb(m, P) === 1 && !(m.st === 'statue' && !m.awake));
   spinFx(P.x, P.y, '#e9dcc0');
   snd('whirl', null, null, { now: 1 });
@@ -500,9 +551,7 @@ function spinHit(first) {
   }
   if (adj.length) shake(5);
   for (const m of adj) {
-    damageMon(m, Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * grim()) - m.def), false, 'ability');
-    // Unending: only the first of the five turns stuns.
-    if (!m.dead && P.perks.unend && first) stunMon(m, 1);
+    damageMon(m, Math.max(1, Math.round(roll(atkP() * w) * dmgMul(m) * grim()) - m.def), false, 'ability');
   }
   spinRage(adj.length);
   // One Whirlwind spin counts its kills over all its turns.
@@ -534,43 +583,13 @@ function hookSpot(m) {
     }
   return best;
 }
-// 9.2: one snare at a time, and it falls apart after this many turns (expiry in world/turn.js).
-const SNARE_T = 10;
-// It catches the foe that steps on it and every foe next to that one.
-function snareCheck(m) {
-  const i = (RUN.snares || []).findIndex(q => q.x === m.x && q.y === m.y);
-  if (i < 0) return;
-  RUN.snares.splice(i, 1);
-  const near = RUN.mons.filter(o => o !== m && !o.dead && o.st !== 'statue' && cheb(o, m) <= 1);
-  addBurst(m.x, m.y, '#c9bcc4', 12);
-  ring(m.x, m.y, '#e9d6a4', 1.8, { gnd: 1 });
-  if (vis[I(m.x, m.y)]) log(`${cap(nm(m))} steps into your snare!`, 'good');
-  for (const o of [m, ...near]) snareHit(o);
-}
-function snareHit(m) {
-  const d = Math.max(1, Math.round(roll(atkP() * (P.perks.barbs ? 1.5 : 1)) * dmgMul(m)));
-  damageMon(m, d, false, 'ability');
-  if (!m.dead) {
-    stunMon(m, P.perks.barbs ? 4 : 3, 'trap');
-    if (P.cls === 'rogue') {
-      for (const o of RUN.mons)
-        if (o !== m && o.mark) {
-          o.mark = 0;
-          o.markB = 0;
-        }
-      m.mark = RUN.turn + 4;
-      m.markB = 1;
-      addFloat(m.x, m.y - 0.4, 'marked', '#ff5a5a');
-    }
-  }
-}
 function baitAct(m) {
   const b = RUN.bait;
   if (!b || RUN.turn > b.t || !TAMEABLE[m.t]) return false;
   if (m.eat > 0) {
     m.eat--;
     m.fed = 1;
-    if (!m.eat && vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
+    if (!m.eat && show[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
     return true;
   }
   if (m.ate) return false;
@@ -584,7 +603,7 @@ function baitAct(m) {
     m.eat = 3;
     m.ate = 1;
     m.fed = 1;
-    if (vis[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
+    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
     return true;
   }
   let best = null,
@@ -641,7 +660,7 @@ function targets(id) {
     out = [];
   if (A.tg === 'ally') {
     for (const a of RUN.allies || [])
-      if (!a.dead && !a.pet && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
+      if (!a.dead && !a.pet && !a.fuse && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
     return out;
   }
   if (A.tg === 'pet') {
@@ -693,10 +712,8 @@ function targets(id) {
         )
           continue;
         if (
-          (id === 'snare' || id === 'bait') &&
-          (itemAt(x, y) ||
-            t === 4 ||
-            (id === 'snare' && (RUN.snares || []).some(q => q.x === x && q.y === y)))
+          id === 'bait' &&
+          (itemAt(x, y) || t === 4)
         )
           continue;
         out.push(i);
@@ -709,6 +726,8 @@ function targets(id) {
         if (vis[i] !== 1 || solid(i) || man({ x, y }, P) > A.r) continue;
         out.push(i);
       }
+  } else if (id === 'spear') {
+    for (const [dx, dy] of DIRS) out.push(...spearPath(dx, dy).map(q => I(q.x, q.y)));
   } else if (A.tg === 'line') {
     for (const [dx, dy] of DIRS)
       for (let k = 1; k <= A.r; k++) {
@@ -775,6 +794,7 @@ function defaultTarget(id, vt) {
     return best;
   }
   if (A.tg === 'pet') return vt[0];
+  if (id === 'spear') return spearAim();
   if (id === 'mark' || id === 'dmark') {
     const tgt = foes
       .filter(m => vt.indexOf(I(m.x, m.y)) >= 0)
@@ -887,8 +907,8 @@ function showAimBar() {
   $('#aimbar').hidden = false;
   document.body.classList.add('aiming');
   $('#aimtxt').innerHTML = coarseQ.matches
-    ? `<b>${A.n}</b> on ${aimLabel()}. Tap <b>Use</b>, or tap another lit tile. Tap anywhere else to cancel.`
-    : `<b>${A.n}</b> on ${aimLabel()}. Press <b>${k}</b> again or click a lit tile to use it. Arrows pick another target. <b>Esc</b>, right-click or a click elsewhere cancels.`;
+    ? `<b>${A.n}</b> on ${aimLabel()}`
+    : `<b>${A.n}</b> on ${aimLabel()}`;
   $('#aimgo').textContent = coarseQ.matches ? 'Use' : `Use (${k})`;
   $('#aimx').textContent = coarseQ.matches ? 'Cancel' : 'Cancel (Esc)';
 }
@@ -904,7 +924,6 @@ function confirmAim(i) {
   freeCast = false;
   if (i == null || aim.valid.indexOf(i) < 0) {
     cancelAim();
-    toast('Cancelled.');
     return;
   }
   const slot = aim.slot,
@@ -935,7 +954,7 @@ function cast(id, t) {
       log('No foe is close enough to bash.', 'info');
       return false;
     }
-    log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good');
+    log(`You slam your shield into ${adj.length > 1 ? adj.length + ' foes' : nm(adj[0])}.`, 'good', SEEN);
     // The shield drives into each foe: a lunge at the first, then one heavy impact for all.
     // A parry: he takes the foe's weight on the shield first, then whips it aside in a wide arc (10.0).
     beat(Math.max(0, artWait('bash', 1) - FXC.lunge));
@@ -985,7 +1004,7 @@ function cast(id, t) {
         );
       } else {
         P.exRe = 0;
-        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good');
+        if (ex) log(ex > 1 ? `${ex} executions!` : 'Execution!', 'good', SEEN);
       }
     } else
       adj.forEach(m => {
@@ -997,9 +1016,9 @@ function cast(id, t) {
     return true;
   }
   if (id === 'smoke') {
-    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)]);
+    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)] && !isMini(m));
     if (!tg.length) {
-      log('No foe is close enough for smoke.', 'info');
+      log('No foe close enough that smoke can stun. Guardians and the King shrug it off.', 'info');
       return false;
     }
     tg.forEach(m => {
@@ -1010,14 +1029,14 @@ function cast(id, t) {
     ring(P.x, P.y, '#8d8296', 3.2, { w: 0.2, dur: 420 });
     ring(P.x, P.y, '#b9b0c4', 2.4, { gnd: 1, dur: 520 });
     for (const m of tg) ringIn(m.x, m.y, '#ffd166', 0.9, { delay: 120 });
-    log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
+    log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (id === 'whirl' && P.sub === 'rampage') {
     P.spinId = (P.spinId | 0) + 1;
     P.spin = (P.perks.unend ? 5 : 3) - 1;
     P.spinFrom = RUN.turn + 1;
-    log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good');
+    log(`You start to spin! ${P.spin + 1} turns of whirling steel.`, 'good', SEEN);
     spinHit(1);
     return true;
   }
@@ -1043,14 +1062,14 @@ function cast(id, t) {
       }
       if (c > 0) hurtP(c, 'your own fury', 'dot');
       if (!RUN.active || P.dead) return true;
-      wm = 1.5 + 2.5 * Math.max(0, 1 - P.hp / P.mhp);
-      if (wm >= 2.5) addFloat(P.x, P.y - 0.4, "death's door", '#ff6b4a');
+      wm = 2 + 2 * Math.max(0, 1 - P.hp / P.mhp);
+      if (wm >= 2.8) addFloat(P.x, P.y - 0.4, "death's door", '#ff6b4a');
     } else if (P.hp > 3) {
       P.hp -= 3;
       addFloat(P.x, P.y, '-3', '#ff6b6b');
-      rageHurt();
+      ragePaid();
     }
-    log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good');
+    log(`You whirl through ${adj.length} foe${adj.length > 1 ? 's' : ''}.`, 'good', SEEN);
     spinFx(P.x, P.y, '#e9dcc0');
     beat(110);
     shake(6);
@@ -1137,10 +1156,10 @@ function cast(id, t) {
         }
         if (P.perks.bastion2) stunMon(hit, 1);
       }
-      log(`You charge into ${nm(hit)}!`, 'good');
+      log(`You charge into ${nm(hit)}!`, 'good', SEEN);
       shake(9);
       ring(P.x, P.y, '#c9bcc4', 0.9, { gnd: 1 });
-    } else log('You charge forward.', 'info');
+    } else log('You charge forward.', 'info', SEEN);
     return true;
   }
   if (id === 'step') {
@@ -1151,7 +1170,7 @@ function cast(id, t) {
     // Smoke trail: whoever stood next to you chokes in it.
     if (P.perks.strail) {
       smokePuff();
-      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunMon(m, 1);
+      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunDry(m, 1);
     }
     P.x = t.x;
     P.y = t.y;
@@ -1165,7 +1184,7 @@ function cast(id, t) {
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
-    log('You step through the shadows. Your next hit will be critical.', 'good');
+    log('You step through the shadows. Your next hit will be critical.', 'good', SEEN);
     return true;
   }
   if (id === 'missile' && P.sub === 'archmage') {
@@ -1174,13 +1193,14 @@ function cast(id, t) {
         !m.dead &&
         vis[I(m.x, m.y)] === 1 &&
         man(m, P) <= 7 &&
-        !(m.st === 'statue' && !m.awake) &&
-        (m.awake || man(m, P) <= 3)
+        !(m.st === 'statue' && !m.awake)
     );
     if (!tg.length) {
-      say('No awake foe in sight within 7 tiles for Arcane barrage.');
+      say('No foe in sight within 7 tiles for Arcane barrage.');
       return false;
     }
+    // It is made for groups: a lone foe takes half (12.2).
+    const lone = tg.length === 1 ? 0.5 : 1;
     const t0 = fxT();
     let end = t0;
     tg.forEach((m, i) => {
@@ -1191,24 +1211,12 @@ function cast(id, t) {
       castSnd = 1;
       fxCur = t0 + i * 55 + fly;
       end = Math.max(end, fxCur);
-      if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
-        const bx = m.x + Math.sign(m.x - P.x),
-          by = m.y + Math.sign(m.y - P.y);
-        if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
-          m._hold = fxCur;
-          m.x = bx;
-          m.y = by;
-        }
-      }
-      const bolt = () => damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
-      bolt();
-      // Convergence: a lone foe takes a second bolt.
-      if (P.perks.converge && tg.length === 1 && !m.dead) {
-        FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + 90, dur: fly, c: '#9fc4ff', big: 1 });
-        fxCur += 90;
-        end = fxCur;
-        bolt();
-      }
+      damageMon(
+        m,
+        Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
+        false,
+        'spell'
+      );
       if (P.perks.wildfire && !m.dead) {
         m.burn = Math.max(m.burn || 0, 2);
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
@@ -1217,7 +1225,12 @@ function cast(id, t) {
     });
     fxCur = end;
     shake(4);
-    log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good');
+    log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
+    // Convergence: catching a group gives mana back (finishCast takes the cost after this).
+    if (P.perks.converge && tg.length >= 3 && !(freeCast && P.charges >= maxCh())) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 mana', '#9fc4ff');
+    }
     return true;
   }
   if (id === 'missile') {
@@ -1227,7 +1240,7 @@ function cast(id, t) {
     beat(200);
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
-    log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good');
+    log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good', SEEN);
     damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
       P.sbl = P.perks.runeblade ? 5 : 3;
@@ -1283,12 +1296,12 @@ function cast(id, t) {
     );
     return true;
   }
-  // Frost step (9.2, id 'mshield'). 9.4: the full freeze works once on each foe (m.frz), then 1 turn,
-  // so one foe cannot be kited forever.
+  // Frost step (9.2, id 'mshield'). 12.2: 1 turn, or 2 with Deep freeze, whose second turn works
+  // only once on each foe (m.frz), so one foe cannot be kited forever.
   if (id === 'mshield') {
     if (!t || occupied(t.x, t.y)) return false;
     const from = { x: P.x, y: P.y },
-      n = P.perks.award ? 3 : 2;
+      n = P.perks.award ? 2 : 1;
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
     const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
@@ -1319,7 +1332,7 @@ function cast(id, t) {
         !m.dead &&
         m.st !== 'statue' &&
         (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)) &&
-        stunMon(m, m.frz ? 1 : n, 'ice')
+        stunDry(m, m.frz ? 1 : n, 'ice')
       ) {
         k++;
         m.awake = 1;
@@ -1337,7 +1350,7 @@ function cast(id, t) {
     if (P.perks.iceshard)
       for (const m of RUN.mons.slice())
         if (!m.dead && m.st !== 'statue' && (cheb(m, from) <= 1 || (P.perks.award && cheb(m, P) <= 1)))
-          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.5 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
+          damageMon(m, Math.max(1, Math.round(roll(spP() * 0.4 * P.perks.iceshard) * dmgMul(m))), false, 'spell');
     if (!RUN.active) return true;
     pickup();
     const tr = trapAt(P.x, P.y);
@@ -1360,7 +1373,7 @@ function cast(id, t) {
     hitStop(60);
     ring(P.x, P.y, '#c9ccd6', 1.5, { gnd: 1, w: 0.14, dur: 380 });
     ringIn(P.x, P.y, '#c9ccd6', 1.2);
-    log('You brace behind your shield.', 'good');
+    log('You brace behind your shield.', 'good', SEEN);
     return true;
   }
   if (id === 'hook') {
@@ -1426,9 +1439,12 @@ function cast(id, t) {
   if (id === 'coin') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    const th = Math.min(P.gold, 8 + 3 * RUN.floor);
+    const base = coinBase(),
+      cost = coinCost(),
+      th = Math.min(P.gold, cost);
     if (th < 1) return false;
     P.gold -= th;
+    RUN.coin = { at: coinAt(), n: coinN() + 1 };
     lookAt(m);
     // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
     const cf = HART[P.cls] && HART[P.cls].coinAt,
@@ -1447,11 +1463,12 @@ function cast(id, t) {
     beat(wait + (cf ? 90 : 170));
     if (cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
-    const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(th * 0.6)) * dmgMul(m) * g));
+    const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(((base * th) / cost) * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
     const mx = m.x,
       my = m.y;
-    log(`You hurl ${th} gold at ${nm(m)}.`, 'good');
+    log(`You hurl ${th} gold at ${nm(m)}.`, 'good', SEEN);
+    coinHit = true;
     damageMon(m, d, false, 'ability');
     // Ricochet: on to a second foe for half the damage.
     if (P.perks.ricochet) {
@@ -1463,11 +1480,13 @@ function cast(id, t) {
         damageMon(o, Math.max(1, Math.round(d / 2)), false, 'ability');
       }
     }
-    const back = Math.floor(th * 0.25 * (P.perks.purse | 0));
+    coinHit = false;
+    // Heavy purse: a share of the base price, never of the climb. `back` is gold no perk or relic multiplies.
+    const back = Math.floor(Math.min(th, base) * 0.25 * (P.perks.purse | 0));
     if (back > 0) {
       const ex = itemAt(mx, my);
-      if (ex && ex.k === 'gold') ex.v += back;
-      else if (!ex && tiles[I(mx, my)] === 1) RUN.items.push({ k: 'gold', x: mx, y: my, v: back });
+      if (ex && ex.k === 'gold') ex.back = (ex.back | 0) + back;
+      else if (!ex && tiles[I(mx, my)] === 1) RUN.items.push({ k: 'gold', x: mx, y: my, v: 0, back });
       else P.gold += back;
     }
     return true;
@@ -1487,19 +1506,10 @@ function cast(id, t) {
       for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
     for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= cr && m.st !== 'statue') m.awake = 1;
-    log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good');
+    log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good', SEEN);
     return true;
   }
-  if (id === 'snare') {
-    RUN.snares = RUN.snares || [];
-    const max = P.perks.trapper ? 2 : 1;
-    if (RUN.snares.length >= max) log('Your old snare comes loose.', 'info');
-    RUN.snares = RUN.snares.concat({ x: t.x, y: t.y, t: RUN.turn + SNARE_T }).slice(-max);
-    addBurst(t.x, t.y, '#c9bcc4', 6);
-    ringIn(t.x, t.y, '#e9d6a4', 0.9, { gnd: 1 });
-    log(`You hide a snare. It holds for ${SNARE_T} turns.`, 'good');
-    return true;
-  }
+  if (id === 'spear') return throwSpear(t, g);
   if (id === 'cry') {
     const tg = RUN.mons.filter(
       m =>
@@ -1519,8 +1529,10 @@ function cast(id, t) {
     for (const m of tg) {
       m.awake = 1;
       m.ai = 'hunt';
+      m.lkp = { x: P.x, y: P.y };
       if (m.st === 'sleep') m.st = '';
       if (!MON[m.t].boss) {
+        m.drawn = RUN.turn + 9;
         m.en += 100;
       }
       addFloat(m.x, m.y, '!', '#f2eee6');
@@ -1533,7 +1545,7 @@ function cast(id, t) {
     hitStop(90);
     for (const m of tg) hitReact(m, null, 0.7);
     // Dreadful roar: the ones next to you freeze in fear.
-    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunMon(m, 1);
+    if (P.perks.dread) for (const m of tg) if (cheb(m, P) <= 1) stunDry(m, 2);
     P.cry = RUN.turn + 9;
     P.rage = Math.min(rageCap(), (P.rage | 0) + 2 * tg.length);
     P.rageAct = RUN.turn;
@@ -1562,8 +1574,8 @@ function cast(id, t) {
     return true;
   }
   if (id === 'blust') {
-    // It costs 5% of your current health, at least 1 but never your last, and gives no rage for it (11.3).
-    const c = Math.min(P.hp - 1, Math.max(1, Math.round(P.hp * 0.05)));
+    // It costs a flat 2 health, so more max health never makes it dearer (12.1). Never your last point, and no rage for it.
+    const c = Math.min(P.hp - 1, 2);
     if (c > 0) {
       P.hp -= c;
       addFloat(P.x, P.y, '-' + c, '#ff6b6b');
@@ -1587,48 +1599,13 @@ function cast(id, t) {
     return true;
   }
   if (id === 'deton') {
-    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && q.x === t.x && q.y === t.y);
+    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && !q.fuse && q.x === t.x && q.y === t.y);
     if (!a) return false;
-    const r = 1,
-      dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1));
-    a.dead = 1;
-    shake(8);
-    FX.flash = { t: fxT(), c: '#a8e070' };
-    const k0 = RUN.kills;
-    ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
-    ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
-    ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
-    spark(a.x, a.y, '#d8e4ff', 1);
-    hitStop(110);
-    fxFrom = { x: a.x, y: a.y };
-    for (let dy = -r; dy <= r; dy++)
-      for (let dx = -r; dx <= r; dx++) {
-        const x = a.x + dx,
-          y = a.y + dy;
-        if (!inb(x, y)) continue;
-        if (tiles[I(x, y)] === 5) {
-          openSecret(x, y);
-          log('The blast caves in a cracked wall.', 'gold');
-          continue;
-        }
-        if (solid(I(x, y))) continue;
-        addBurst(x, y, R() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
-        const m = monAt(x, y);
-        if (m && !m.dead) damageMon(m, dmg, false, 'blast');
-        for (const o of (RUN.allies || []).slice())
-          if (o !== a && !o.dead && o.x === x && o.y === y && !o.pet) hurtAlly(o, dmg);
-        const kg = itemAt(x, y);
-        if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
-        if (x === P.x && y === P.y && !P.perks.volatile)
-          hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
-      }
-    fxFrom = null;
-    RUN.allies = RUN.allies.filter(q => !q.dead);
-    log('Your thrall bursts apart in a spray of bone.', 'good');
-    if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y, '+1 charge', '#a8e070');
-    }
+    a.fuse = 1;
+    zapFx(P.x, P.y, a.x, a.y, 'rgba(168,224,112,.5)', 160);
+    ringIn(a.x, a.y, '#a8e070', 1.8, { w: 0.14, dur: 320 });
+    motes(a.x, a.y, '#a8e070', 10);
+    log('The bones begin to crack: it bursts after your next move.', 'good', SEEN);
     return true;
   }
   if (id === 'bonearm') {
@@ -1664,7 +1641,7 @@ function cast(id, t) {
     addBurst(m.x, m.y, '#a8e070', 10);
     ringIn(m.x, m.y, '#a8e070', 1.4, { w: 0.12, dur: 340 });
     zapFx(P.x, P.y, m.x, m.y, 'rgba(168,224,112,.6)', 180);
-    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good');
+    log(`Death marks ${nm(m)}. Your undead rush it.`, 'good', SEEN);
     return true;
   }
   if (id === 'sac' && P.ess && ESS[P.ess]) return essCast(P.ess, t, g);
@@ -1679,7 +1656,7 @@ function cast(id, t) {
     beat(200);
     addBurst(t.x, t.y, '#e5414f', 8);
     ring(t.x, t.y, '#e58a7a', 1.2, { gnd: 1, dur: 420 });
-    log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good');
+    log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good', SEEN);
     return true;
   }
   if (id === 'bolt') {
@@ -1696,7 +1673,7 @@ function cast(id, t) {
     beat(220);
     ring(m.x, m.y, '#ff9f5a', 1.1, { w: 0.14, dur: 300 });
     lookAt(m);
-    log(`Your firebolt engulfs ${nm(m)}.`, 'good');
+    log(`Your firebolt engulfs ${nm(m)}.`, 'good', SEEN);
     damageMon(
       m,
       Math.max(
@@ -1762,7 +1739,7 @@ function cast(id, t) {
         n++;
       }
     addBurst(t.x, t.y, '#ff9f5a', 10);
-    log('Your fireball bursts!', 'good');
+    log('Your fireball bursts!', 'good', SEEN);
     return true;
   }
   if (id === 'leap') {
@@ -1786,7 +1763,7 @@ function cast(id, t) {
     hitStop(110);
     ring(P.x, P.y, '#c9bcc4', 1.6, { gnd: 1, w: 0.14, dur: 380 });
     ring(m.x, m.y, '#ff6b4a', 1.1, { w: 0.14 });
-    log(`You leap onto ${nm(m)}!`, 'good');
+    log(`You leap onto ${nm(m)}!`, 'good', SEEN);
     damageMon(m, Math.max(1, Math.round(roll(atkP() * lm) * dmgMul(m) * g) - m.def), false, 'ability');
     if (!m.dead) stunMon(m, 1);
     // Crater: the landing shakes everyone else around you.
@@ -1803,7 +1780,7 @@ function cast(id, t) {
       if (!th.length) return false;
       RUN.rally = null;
       freeCast = true;
-      log('You call your thralls back to your side.', 'info');
+      log('You call your thralls back to your side.', 'info', SEEN);
       return true;
     }
     const own = th.find(a => a.x === t.x && a.y === t.y);
@@ -1834,10 +1811,10 @@ function cast(id, t) {
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
     if (live.length >= capN) {
-      const old = live.filter(a => !a.champ)[0] || live[0];
+      const old = live.find(a => !a.champ && !a.fuse) || live.find(a => !a.champ) || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
-      log('Your oldest thrall falls apart to make room.', 'info');
+      log('Your oldest thrall falls apart to make room.', 'info', SEEN);
     }
     const up = q => {
       RUN.corpses.splice(RUN.corpses.indexOf(q), 1);
@@ -1867,7 +1844,8 @@ function cast(id, t) {
   if (id === 'sic') {
     const m = monAt(t.x, t.y);
     if (!m) return false;
-    let n = 0;
+    let n = 0,
+      lit = 0;
     for (const a of pets()) {
       if (m.dead) break;
       const sp = sicSpot(a, m);
@@ -1889,6 +1867,7 @@ function cast(id, t) {
       beat(FXC.lunge);
       allyTgt.set(a, m);
       biteHit(a, m, P.perks.throat ? 2 : 1.5);
+      lit |= m.lit;
       n++;
     }
     fxFrom = null;
@@ -1898,6 +1877,8 @@ function cast(id, t) {
       n > 1 ? `Your companions lunge at ${nm(m)} together!` : `Your ${petN(pets()[0])} lunges at ${nm(m)}!`,
       'good'
     );
+    // One bite on a guardian's glowing side is enough.
+    m.lit = lit;
     if (P.perks.feral && !m.dead) stunMon(m, 1);
     shake(4);
     return true;
@@ -1927,7 +1908,6 @@ function cast(id, t) {
         RUN.banned[k] = 1;
         own.dead = 1;
         RUN.allies = RUN.allies.filter(q => !q.dead);
-        RUN.petDown = [];
         addBurst(own.x, own.y, '#c9bcc4', 18);
         log(`You release your ${petN(own)}. No ${petN(own)} will follow you again this run.`, 'bad');
         saveRun();
@@ -1946,19 +1926,22 @@ function cast(id, t) {
         const old = ps0[0];
         old.dead = 1;
         addBurst(old.x, old.y, '#c9bcc4', 8);
-        log(`Your ${petN(old)} slips away into the dark.`, 'info');
+        log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       RUN.petCorpses.splice(RUN.petCorpses.indexOf(pc), 1);
-      const a = makePet(pc.kind, pc.x, pc.y, {
-        weak: (pc.weak || 0) + 1,
-        gear: pc.gear
-      });
+      const bond = P.sub === 'soul' && pc.a,
+        a = bond
+          ? Object.assign(pc.a, { dead: 0, x: pc.x, y: pc.y, _dx: pc.x, _dy: pc.y, en: 0 })
+          : makePet(pc.kind, pc.x, pc.y, { weak: (pc.weak || 0) + 1, gear: pc.gear });
+      if (bond) petRestat(a);
       a.hp = Math.ceil(a.mhp * 0.5);
       RUN.allies.push(a);
       addBurst(a.x, a.y, '#7ee06a', 14);
       log(
-        `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
+        P.sub === 'soul'
+          ? `Your ${petN(a)} gets back up at half health, as strong as before.`
+          : `Your ${petN(a)} gets back up, ${Math.round(Math.min(60, 20 * a.weak))}% weaker than when tamed.`,
         'good'
       );
       return true;
@@ -1976,7 +1959,7 @@ function cast(id, t) {
         const old = ps1[0];
         old.dead = 1;
         addBurst(old.x, old.y, '#c9bcc4', 8);
-        log(`Your ${petN(old)} slips away into the dark.`, 'info');
+        log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
       }
       RUN.allies = RUN.allies.filter(a => !a.dead);
       m.dead = 1;
@@ -1999,10 +1982,9 @@ function cast(id, t) {
       const old = ps[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#c9bcc4', 8);
-      log(`Your ${petN(old)} slips away into the dark.`, 'info');
+      log(`Your ${petN(old)} slips away into the dark.`, 'info', SEEN);
     }
     RUN.allies = RUN.allies.filter(a => !a.dead);
-    RUN.petDown = [];
     m.dead = 1;
     RUN.mons = RUN.mons.filter(q => q !== m);
     const a = makePet(m.t, m.x, m.y, null);
@@ -2037,7 +2019,7 @@ function cast(id, t) {
       ringIn(P.x, P.y, '#a8e070', 1);
       healP(Math.round(dealt * (P.perks.siphon ? 1 : 0.5)));
     }
-    log(`You drain the life from ${nm(m)}.`, 'good');
+    log(`You drain the life from ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   return false;

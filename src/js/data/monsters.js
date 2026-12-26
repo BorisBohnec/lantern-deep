@@ -137,8 +137,8 @@ const MON = {
   },
   tyrant: {
     n: 'The Forge Tyrant',
-    hp: 170,
-    atk: 11,
+    hp: 255,
+    atk: 14,
     def: 4,
     xp: 50,
     sp: 100,
@@ -146,12 +146,12 @@ const MON = {
     mini: 1,
     sc: 1.5,
     glow: '255,140,60',
-    note: 'Slow and heavy. Molten rain, hammer quakes and fire cracks: leave the marked tiles. Half damage except from the side that glows'
+    note: 'Charges across the forge, leaps onto you and rains fire; at half health he burns hotter, quicker, and leaves fire behind. Leave the marked tiles; after a charge his back glows. Half damage except from the side that glows'
   },
   king: {
     n: 'The Hollow King',
-    hp: 290,
-    atk: 14,
+    hp: 435,
+    atk: 18,
     def: 3,
     xp: 0,
     sp: 100,
@@ -509,21 +509,21 @@ const PALS = [
   },
   {
     fl: [
-      [24, 23, 30],
-      [108, 104, 116]
+      [27, 23, 25],
+      [106, 92, 86]
     ],
     wa: [
-      [38, 34, 42],
-      [148, 140, 152]
+      [44, 30, 28],
+      [148, 108, 92]
     ],
     fa: [
-      [22, 20, 26],
-      [78, 72, 84]
+      [24, 19, 20],
+      [80, 66, 62]
     ],
-    mf: [25, 23, 29],
-    mw: [44, 39, 47],
-    mfa: [28, 25, 31],
-    bg: '#0a0709'
+    mf: [27, 23, 25],
+    mw: [48, 35, 33],
+    mfa: [30, 25, 27],
+    bg: '#0a0707'
   },
   {
     fl: [

@@ -124,6 +124,9 @@ class Camera {
     const pose = t => {
       const p = m ? poseAt(d.rest, m, t) : d.rest;
       f.pose(p);
+      // What is held for a move is only there in it.
+      f.scroll = /^use_(map|flame|blink)$/.test(move);
+      for (const q of d.parts) if (q.use) f.mesh[q.id].visible = q.use.includes(move);
       for (const q of d.parts) if (q.mail) f.mesh[q.id].visible = move !== 'bonearm' || p.bones > 0.5;
     };
     if (d.rest) pose(ms);

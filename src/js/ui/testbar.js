@@ -207,8 +207,8 @@ if (window.LDTEST) {
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
   });
-  // The same rooms and bosses at any heat (0, 1, 7, 8, 9, 10), and the gold look.
-  const HEATS = [0, 1, 7, 8, 9, 10];
+  // The same rooms and bosses at heat 0, 1, 5, 6, 9 and 10, and the gold look.
+  const HEATS = [0, 1, 5, 6, 9, 10];
   btn(
     'Heat',
     () => {

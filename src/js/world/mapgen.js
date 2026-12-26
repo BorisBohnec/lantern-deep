@@ -32,8 +32,8 @@ function addMon(t, x, y, awake) {
     hp *= Math.pow(1.1, f - 10);
     atk += Math.round((f - 10) * 0.6);
   }
-  if (curse('hard')) hp *= 1.4;
-  if (curse('sharp')) atk += sharpA();
+  if (curse('hard')) hp *= HEATK.hard();
+  if (curse('guard') && B.mini && t !== 'king') hp *= HEATK.guard();
   if (hasR('crown')) atk += 1;
   hp = Math.round(hp);
   const cor = B.boss && RUN.route === 'hell' && RUN.floor > 10 ? corrupt() : 0;
@@ -82,6 +82,7 @@ function addMon(t, x, y, awake) {
 }
 function makeElite(m, n) {
   const keys = Object.keys(AFX);
+  if (curse('affix') && R() < HEATK.affix()) n = Math.min(3, n + 1);
   m.afx = [];
   while (m.afx.length < n) {
     const k = pick(keys);
@@ -120,11 +121,11 @@ function genFloor(f) {
   RUN.fakes = [];
   RUN.hell = hellC();
   RUN.gale = null;
-  RUN.snares = [];
+  spearHome();
   RUN.bait = null;
   RUN.lair = null;
-  // A miniboss room is still the same floor, so what lasts "this floor" carries into it.
-  if (!RUN.inLair) {
+  // A miniboss room or the King's tomb is still the same floor, so what lasts "this floor" carries into it.
+  if (!RUN.inLair && !RUN.inTomb) {
     RUN.floorKills = 0;
     RUN.smokeUsed = 0;
     RUN.noTame = {};
@@ -187,7 +188,7 @@ function genFloor(f) {
         deco(pick([r.x + 1, r.x + r.w - 2]), ri(r.y + 2, r.y + r.h - 3), pick(['skull', 'bones']));
     } else {
       for (let k = 0; k < 8; k++)
-        deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['coal', 'chain']));
+        deco(ri(r.x + 2, r.x + r.w - 3), pick([r.y + 1, r.y + r.h - 2]), pick(['coal', 'logs', 'quench', 'chain']));
       r.braz = [
         [r.x + 2, r.y + 2],
         [r.x + r.w - 3, r.y + 2],
@@ -199,46 +200,75 @@ function genFloor(f) {
   if (RUN.route === 'hell' && f === 20) {
     genPit(carve, deco);
   } else if (RUN.mode === 'tutorial') {
-    carve(2, 11, 7, 7);
-    carve(9, 14, 3, 1);
-    carve(12, 11, 7, 7);
-    carve(19, 14, 3, 1);
-    carve(22, 11, 7, 7);
-    carve(29, 14, 3, 1);
-    carve(32, 11, 7, 7);
-    carve(39, 14, 3, 1);
-    carve(42, 11, 5, 7);
-    tiles[I(45, 14)] = 2;
+    // The practice floor: east along the top row, down, and back west along the bottom row.
+    // Each room teaches the steps of TUT (ui/tutorial.js) named in its tut; walking in goes to that step.
+    const room = (x, y, w, h, n, tut) => {
+      carve(x, y, w, h);
+      RUN.rooms.push({ x, y, w, h, n, tut, seen: 0 });
+    };
+    room(2, 4, 7, 7, 'the first room. Move, zoom and get your bearings');
+    carve(9, 7, 3, 1);
+    room(12, 4, 7, 7, 'a room with a rat and a goblin. Let them come to you', 'fight');
+    carve(19, 7, 3, 1);
+    room(22, 4, 7, 7, 'a vent hall. Watch the red tiles', 'danger');
+    carve(29, 7, 3, 1);
+    room(32, 4, 7, 7, 'the training yard. Try your abilities and your belt on the dummies', 'abil');
+    carve(39, 7, 3, 1);
+    room(42, 4, 5, 7, 'a quiet corner with a chest. The way on leads south');
+    carve(44, 11, 1, 4);
+    room(35, 15, 11, 7, 'a den. Something sleeps in here', 'sneak');
+    carve(32, 18, 3, 1);
+    room(19, 14, 13, 9, "the practice guardian's hall", 'weak');
+    carve(16, 18, 3, 1);
+    room(9, 15, 7, 7, "a merchant's corner", 'shop');
+    carve(7, 18, 2, 1);
+    room(2, 15, 5, 7, 'the last room. The stairs end the tutorial', 'stats');
+    tiles[I(3, 18)] = 2;
     P.x = 4;
-    P.y = 14;
+    P.y = 7;
     for (const [x, y] of [
-      [2, 11],
-      [8, 11],
-      [2, 17],
-      [8, 17],
-      [12, 11],
-      [18, 17],
-      [32, 11],
-      [38, 17],
-      [42, 11],
-      [46, 17]
+      [2, 4],
+      [8, 4],
+      [2, 10],
+      [8, 10],
+      [12, 4],
+      [18, 10],
+      [32, 4],
+      [38, 10],
+      [42, 4],
+      [46, 10],
+      [35, 15],
+      [45, 21],
+      [19, 14],
+      [31, 14],
+      [19, 22],
+      [31, 22],
+      [9, 15],
+      [15, 21],
+      [2, 15],
+      [2, 21]
     ])
       deco(x, y, 'candle');
-    const rat = addMon('rat', 17, 14);
-    rat.st = 'guard';
-    const gob = addMon('goblin', 17, 12);
-    gob.st = 'guard';
+    addMon('rat', 17, 7).st = 'guard';
+    addMon('goblin', 17, 5).st = 'guard';
+    // Two sleepers, far enough apart that a fight with the first leaves the second one asleep.
+    addMon('goblin', 41, 20).st = 'sleep';
+    addMon('goblin', 36, 16).st = 'sleep';
+    // The practice guardian (pracAct in combat/miniboss.js): a Bone Warden that never moves or falls.
+    const pg = addMon('warden', 25, 18);
+    pg.prac = 1;
+    pg.atk = 3;
     const vents = [];
-    for (let y = 11; y < 18; y++)
+    for (let y = 4; y < 11; y++)
       for (let x = 22; x < 29; x++)
-        if ((x + y) % 2 === 0 && !(y === 14 && (x === 22 || x === 28))) {
+        if ((x + y) % 2 === 1 && !(y === 7 && (x === 22 || x === 28))) {
           vents.push(I(x, y));
           fstyle[I(x, y)] = 5;
         }
-    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 11, w: 7, h: 7, vents, ph: 0 });
+    RUN.special.push({ k: 'vent', id: 1, x: 22, y: 4, w: 7, h: 7, vents, ph: 0 });
     for (const [x, y] of [
-      [36, 12],
-      [36, 16]
+      [36, 5],
+      [36, 9]
     ]) {
       const d = addMon('skel', x, y, 1);
       d.dummy = 1;
@@ -249,27 +279,16 @@ function genFloor(f) {
       d.awake = 1;
     }
     RUN.items.push(
-      { k: 'bomb', x: 33, y: 12, n: 1 },
-      { k: 'keg', x: 35, y: 14 },
-      { k: 'crate', x: 40, y: 14 },
-      { k: 'chest', x: 44, y: 12 },
-      { k: 'potion', x: 34, y: 16 }
+      { k: 'bomb', x: 33, y: 5, n: 1 },
+      { k: 'keg', x: 35, y: 7 },
+      { k: 'crate', x: 40, y: 7 },
+      { k: 'chest', x: 44, y: 5 },
+      { k: 'potion', x: 34, y: 9 },
+      { k: 'gold', x: 14, y: 18, v: 400 },
+      Object.assign({ k: 'merchant', x: 12, y: 16, stock: mkStock(), gamble: 0 }, mkRelics())
     );
-    for (let y = 11; y < 18; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
-    RUN.rooms.push(
-      { x: 2, y: 11, w: 7, h: 7, n: 'the first room. Move, zoom and get your bearings', seen: 0 },
-      { x: 12, y: 11, w: 7, h: 7, n: 'a room with a rat and a goblin. Let them come to you', seen: 0 },
-      { x: 22, y: 11, w: 7, h: 7, n: 'a vent hall. Watch the red tiles', seen: 0 },
-      {
-        x: 32,
-        y: 11,
-        w: 7,
-        h: 7,
-        n: 'the training yard. Try your abilities and your belt on the dummies',
-        seen: 0
-      },
-      { x: 42, y: 11, w: 5, h: 7, n: 'the last room. The stairs end the tutorial', seen: 0 }
-    );
+    for (let y = 4; y < 11; y++) for (let x = 42; x < 47; x++) fstyle[I(x, y)] = 2;
+    for (let y = 15; y < 22; y++) for (let x = 2; x < 7; x++) fstyle[I(x, y)] = 2;
   } else if (RUN.mode === 'arena') {
     carve(6, 3, 36, 24);
     for (const [x, y] of [
@@ -333,6 +352,39 @@ function genFloor(f) {
     }
     addMon(arena.arena, st.x - 1, st.y - 1).ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
     RUN.bossAlive = 1;
+  } else if (f === 10 && RUN.inTomb) {
+    // Heat 10: the King's tomb under his hall (fallTurn in combat/heat.js). You land at the south end and
+    // he gets up at the north end, out of your light. No fountain here, and no way back.
+    const ar = { x: 10, y: 3, w: 28, h: 22 };
+    carve(ar.x, ar.y, ar.w, ar.h);
+    for (const x of [10, 11, 36, 37]) for (const y of [3, 24]) tiles[I(x, y)] = 0;
+    for (const y of [4, 23]) for (const x of [10, 37]) tiles[I(x, y)] = 0;
+    // Pillars in two rows, two wide.
+    for (const y of [8, 13, 18]) for (const x of [15, 31]) carve(x, y, 2, 2, 0);
+    for (let y = ar.y; y < ar.y + ar.h; y++) for (let x = 23; x <= 24; x++) fstyle[I(x, y)] = 1;
+    for (let y = 4; y <= 8; y++) for (let x = 21; x <= 26; x++) fstyle[I(x, y)] = 1;
+    P.x = 24;
+    P.y = 23;
+    RUN.rooms.push({ ...ar, n: "the King's tomb", seen: 0 });
+    const k = addMon('king', 24, 6, 1);
+    // He rages from the start and calls no one.
+    Object.assign(k, { ar, risen: 1, enraged: 1, called: 1 });
+    RUN.bossAlive = 1;
+    Object.keys(CLASSES)
+      .filter(c => !META.unlocked[c])
+      .forEach((c, i) => i < 5 && RUN.items.push({ k: 'cage', cls: c, x: [20, 28, 17, 31, 14][i], y: 3 }));
+    for (const [x, y] of [
+      [22, 4],
+      [26, 4],
+      [13, 5],
+      [34, 5],
+      [13, 22],
+      [34, 22],
+      [18, 13],
+      [30, 13]
+    ])
+      deco(x, y, 'candle');
+    for (let i = 0; i < 14; i++) deco(ri(11, 36), ri(9, 22), pick(['bones', 'skull', 'bones']));
   } else if (f === 10) {
     carve(8, 2, 32, 14);
     carve(19, 21, 10, 6);
@@ -641,7 +693,7 @@ function genFloor(f) {
       return pool[0][0];
     };
     let n = (RUN.hell ? 15 : Math.min(5 + Math.floor(f * 1.4), f > 10 ? 22 : 18)) - (bossT ? 2 : 0);
-    if (curse('swarm')) n = Math.round(n * 1.4);
+    if (curse('swarm')) n = Math.round(n * HEATK.swarm());
     for (let i = 0; i < n; ) {
       const p = spot(7);
       if (!p) break;
@@ -673,7 +725,7 @@ function genFloor(f) {
     if (curse('champ')) ne *= 2;
     shuffle(RUN.mons.filter(m => !MON[m.t].boss))
       .slice(0, ne)
-      .forEach(m => makeElite(m, Math.min(3, (f >= 7 ? 2 : 1) + (curse('champ') ? 1 : 0))));
+      .forEach(m => makeElite(m, f >= 7 ? 2 : 1));
     const put = (o, inner) => {
       const p = spot(0, inner);
       if (p) {
@@ -692,9 +744,9 @@ function genFloor(f) {
       }
       return false;
     };
-    let pots = curse('barren') ? (R() < 0.5 ? 1 : 0) : ri(0, 1) + (f % 2);
+    let pots = ri(0, 1) + (f % 2);
     if (relN('kit') >= 2) pots++;
-    for (let i = pots; i > 0; i--) put({ k: 'potion' });
+    for (let i = pots; i > 0; i--) if (!barrenCut()) put({ k: 'potion' });
     for (
       let i = ri(0, 1) + (f % 2 ? 0 : 1);
       i > 0;
@@ -703,7 +755,7 @@ function genFloor(f) {
       const k = randBelt();
       put({ k, n: BELT[k].pick || 1 });
     }
-    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: ri(4, 9) + f * 2 });
+    for (let i = ri(0, 2); i > 0; i--) put({ k: 'gold', v: goldFor(ri(4, 9) + f * 2) });
     // Anvils (8.0) replace weapon and armour drops: about every other floor up to 9, never two floors in a
     // row and never three without one.
     if (f <= 9 && RUN.mode !== 'arena' && RUN.route !== 'hell') {
@@ -714,10 +766,11 @@ function genFloor(f) {
       }
     }
     if (R() < 0.3) put({ k: 'chest' }, 1);
-    if (f >= 2 && R() < 0.3 && !curse('barren')) put({ k: 'fountain' }, 1);
+    if (f >= 2 && R() < 0.3 && !barrenCut()) put({ k: 'fountain' }, 1);
     if ((f === 3 || f === 6 || f === 9 || f === 13 || f === 17) && R() < 0.6) put({ k: 'peddler' }, 1);
-    if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0)) {
+    if (f === 2 || f === 5 || f === 8 || f === 9 || (f > 10 && f % 3 === 0)) {
       const mo = Object.assign({ k: 'merchant', stock: mkStock() }, mkRelics());
+      if (f >= 5) mo.cs = mkCase(mo.relics);
       const sr = shuffle(
         rooms
           .slice(1)
@@ -744,7 +797,7 @@ function genFloor(f) {
         : [
             ['bones', 'skull', 'candle'],
             ['mushroom', 'crystal', 'mushroom'],
-            ['coal', 'chain', 'skull'],
+            ['coal', 'logs', 'skull', 'quench'],
             ['candle'],
             ['crystal', 'skull', 'chain']
           ][bi] || ['bones'];
@@ -798,25 +851,25 @@ function genFloor(f) {
         fill(r, ['bones', 'skull'], 3);
       } else if (th === 'ossuary') {
         fill(r, ['bones', 'skull', 'bones'], ri(6, 9));
-        if (R() < 0.6) putIn(r, { k: 'gold', v: ri(6, 12) + f * 2 });
+        if (R() < 0.6) putIn(r, { k: 'gold', v: goldFor(ri(6, 12) + f * 2) });
       } else if (th === 'library') {
         fill(r, ['books', 'candle', 'books', 'books'], ri(4, 6));
         if (R() < 0.6) putIn(r, { k: pick(['flame', 'blink', 'map']) });
       } else if (th === 'garden') {
         fill(r, 'mushroom', ri(6, 10));
-        if (R() < 0.3) putIn(r, { k: 'potion' });
+        if (R() < 0.3 && !barrenCut()) putIn(r, { k: 'potion' });
       } else if (th === 'crystal') {
         fill(r, 'crystal', ri(5, 8));
-        putIn(r, { k: 'gold', v: ri(8, 14) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(8, 14) + f * 2) });
       } else if (th === 'workshop') {
-        fill(r, ['coal', 'chain', 'coal'], ri(3, 5));
+        fill(r, ['coal', 'bellows', 'logs', 'quench', 'chain'], ri(3, 5));
         for (let k = ri(2, 3); k > 0; k--) putIn(r, { k: 'crate' }, 1);
         if (f >= 2) putIn(r, { k: 'keg' }, 1);
-        if (R() < 0.5) putIn(r, { k: 'gold', v: ri(10, 16) + f * 3 });
+        if (R() < 0.5) putIn(r, { k: 'gold', v: goldFor(ri(10, 16) + f * 3) });
       } else if (th === 'shrine') {
         fill(r, 'candle', 4);
         const a = RUN.items.some(o => o.k === 'altar') ? null : mkAltar();
-        if (!a || !a.relic || !putIn(r, a, 1)) putIn(r, { k: 'fountain' }, 1);
+        if ((!a || !a.relic || !putIn(r, a, 1)) && !barrenCut()) putIn(r, { k: 'fountain' }, 1);
         RUN.items = RUN.items.filter(o => o.k !== 'altar' || o.relic);
       } else if (th === 'traps') {
         for (let k = ri(3, 5); k > 0; k--) {
@@ -825,7 +878,7 @@ function genFloor(f) {
             RUN.traps.push({ x: p.x, y: p.y, seen: 0 });
         }
         fill(r, 'bones', 2);
-        putIn(r, { k: 'gold', v: ri(10, 18) + f * 2 });
+        putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 2) });
       }
     });
     if (f >= 2)
@@ -1284,7 +1337,7 @@ function genFloor(f) {
               break;
             }
           }
-          putIn(r, { k: 'gold', v: ri(10, 18) + f * 3 });
+          putIn(r, { k: 'gold', v: goldFor(ri(10, 18) + f * 3) });
           RUN.rooms.push({
             x: r.x,
             y: r.y,
@@ -1512,13 +1565,10 @@ function genFloor(f) {
       if (plain.length) {
         for (let k = ri(1, 3); k > 0; k--) {
           const p = spotIn(plain, 4, 1);
-          if (p && !trapAt(p.x, p.y))
-            RUN.items.push({
-              k: 'crate',
-              x: p.x,
-              y: p.y,
-              loot: R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null
-            });
+          if (p && !trapAt(p.x, p.y)) {
+            const loot = R() < 0.55 ? pick(['gold', 'gold', 'potion', randBelt(), randBelt()]) : null;
+            RUN.items.push({ k: 'crate', x: p.x, y: p.y, loot: loot === 'potion' && barrenCut() ? null : loot });
+          }
         }
         if (f >= 2)
           for (let k = ri(0, 2); k > 0; k--) {
@@ -1588,14 +1638,14 @@ function genFloor(f) {
         const roll2 = R();
         if (roll2 < 0.4) add({ k: 'chest' });
         else if (roll2 < 0.7) {
-          add({ k: 'fountain' });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'fountain' });
+          if (!barrenCut()) add({ k: 'potion' });
         } else {
           const k = randBelt();
           add({ k, n: BELT[k].pick || 1 });
-          add({ k: 'potion' });
+          if (!barrenCut()) add({ k: 'potion' });
         }
-        add({ k: 'gold', v: ri(15, 25) + f * 3 });
+        add({ k: 'gold', v: goldFor(ri(15, 25) + f * 3) });
         for (let k = 0; k < 2; k++) {
           const p = at();
           if (p) deco(p.x, p.y, 'candle');
@@ -1740,8 +1790,6 @@ function genFloor(f) {
   P._dy = P.y;
   fxClear();
   placeAllies();
-  if (RUN.petDown && RUN.petDown.length) petReturn();
-  if (hasR('mapr')) revealAll();
   computeFOV();
   if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();

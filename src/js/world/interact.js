@@ -27,7 +27,7 @@ function itemName(o) {
   if (o.k === 'potion') return 'A healing flask. Heals about a third of your health.';
   if (BELT[o.k])
     return `${o.n > 1 ? o.n + ' ' : ''}${BELT[o.k].n}${o.n > 1 && o.k === 'knives' ? '' : ''}. ${BELT[o.k].d}`;
-  if (o.k === 'gold') return `${o.v} gold.`;
+  if (o.k === 'gold') return `${o.v + (o.back | 0)} gold.`;
   if (o.k === 'weapon') return `${WN[o.v]}, +${o.v} attack.`;
   if (o.k === 'armor') return `${AN[o.v]}, +${o.v} defense.`;
   if (o.k === 'forge')
@@ -64,7 +64,18 @@ function relicGold(t, why) {
   const g = purseGold(t);
   P.gold += g;
   addFloat(P.x, P.y, `+${g} gold`, '#f0c548');
-  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold');
+  log(why ? `${why} You take ${g} gold instead.` : `A purse of gold: ${g}.`, 'gold', why ? 0 : SEEN);
+}
+// Sound and sparks for a relic you just got.
+function relicFanfare(id) {
+  const r = RL[id];
+  snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
+  if (r.tier === 'l') {
+    FX.flash = { t: fxT(), c: TIER.l.col };
+    banner('LEGENDARY', r.n, TIER.l.col);
+  }
+  addFloat(P.x, P.y, r.n, '#ffd9a8');
+  addBurst(P.x, P.y, '#f5d04a', 14);
 }
 function gainRelic(id, quiet) {
   const r = RL[id];
@@ -100,33 +111,26 @@ function gainRelic(id, quiet) {
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
   if (RUN.mons && RUN.mons.length) {
-    if (id === 'mapr') revealAll();
     if (id === 'cat' && relN('cat') >= 3)
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
     computeFOV();
   }
-  if (!quiet) snd(r.tier === 'l' ? 'legendary' : 'relic', null, null, { now: 1 });
-  if (r.tier === 'l' && !quiet) {
-    FX.flash = { t: fxT(), c: TIER.l.col };
-    banner('LEGENDARY', r.n, TIER.l.col);
-  }
-  if (!quiet) {
-    addFloat(P.x, P.y, r.n, '#ffd9a8');
-    addBurst(P.x, P.y, '#f5d04a', 14);
-  }
+  if (!quiet) relicFanfare(id);
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
   tallySet('relics', RUN.relics.length);
 }
 function take(o) {
   if (o.k === 'gold') {
-    const v = Math.round(
-      o.v *
-        (1 + 0.25 * (P.perks.greed | 0)) *
-        (hasR('gchain') ? 1.75 : 1) *
-        (hasR('crown') ? 1.4 : 1) *
-        (1 + 0.25 * relN('idol'))
-    );
+    const v =
+      (o.back | 0) +
+      Math.round(
+        o.v *
+          (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
+          (hasR('gchain') ? 1.75 : 1) *
+          (hasR('crown') ? 1.4 : 1) *
+          (1 + 0.25 * relN('idol'))
+      );
     P.gold += v;
     snd('gold', null, null, { now: 1 });
     addFloat(P.x, P.y, `+${v} gold`, '#f0c548');
@@ -155,7 +159,7 @@ function take(o) {
     }
     RUN.pack.potion++;
     snd('pickup', null, null, { now: 1 });
-    log('You pick up a healing flask.');
+    log('You pick up a healing flask.', '', SEEN);
     return true;
   }
   if (BELT[o.k]) {
@@ -163,7 +167,7 @@ function take(o) {
       got = beltAdd(o.k, n);
     if (got > 0) {
       snd('pickup', null, null, { now: 1 });
-      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`);
+      log(`You pick up ${got > 1 ? got + ' ' : 'a '}${BELT[o.k].n.toLowerCase()}.`, '', SEEN);
       if (got < n) {
         o.n = n - got;
         return false;
@@ -219,11 +223,11 @@ function smashObj(o, noLoot) {
     o.loot ||
     (P.perks.scav ? (R() < 0.5 ? 'gold' : R() < 0.25 ? 'potion' : randBelt()) : R() < 0.3 ? 'gold' : null);
   if (!l) return;
-  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: ri(8, 16) + RUN.floor * 2 });
+  if (l === 'gold') RUN.items.push({ k: 'gold', x: o.x, y: o.y, v: goldFor(ri(8, 16) + RUN.floor * 2) });
   else if (l === 'potion') RUN.items.push({ k: 'potion', x: o.x, y: o.y });
   else RUN.items.push({ k: l, x: o.x, y: o.y, n: BELT[l].pick || 1 });
   if (vis[I(o.x, o.y)])
-    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold');
+    log(l === 'gold' ? 'Coins spill out of the crate.' : 'Something spills out of the crate.', 'gold', SEEN);
 }
 function lightKeg(o) {
   if (o.lit) return;
@@ -263,27 +267,36 @@ function checkPlates() {
   }
 }
 function pushObj(o, dx, dy) {
+  if (o.spear) {
+    pullSpear(o, dx, dy);
+    return;
+  }
   tutEv('push');
   const bx = o.x + dx,
     by = o.y + dy,
     sp = o.sp ? (RUN.special || []).find(q => q.id === o.sp) : null,
     inRoom = !sp || (bx >= sp.x && by >= sp.y && bx < sp.x + sp.w && by < sp.y + sp.h);
-  bump(P, dx, dy);
-  faceDir(P, dx, dy);
   if (o.k === 'keg' && o.lit) {
+    bump(P, dx, dy);
     log('The fuse is burning. Get away from it!', 'bad');
     return;
   }
   const m = inb(bx, by) ? monAt(bx, by) : null;
   if (m && !m.dead) {
+    shoveFx(dx, dy);
+    beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
-      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good');
+      log(`You jam the keg against ${nm(m)} and light the fuse!`, 'good', SEEN);
       endTurn();
       return;
     }
     const d = 3 + RUN.floor;
-    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good');
+    log(`The crate slams into ${nm(m)} and bursts apart!`, 'good', SEEN);
+    // It is driven into the foe first.
+    const t0 = fxT();
+    beat(90);
+    goneFx(o, { jolt: [dx, dy], t0 });
     smashObj(o, true);
     damageMon(m, d, false, 'slam');
     if (!m.dead) stunMon(m, 1);
@@ -292,6 +305,8 @@ function pushObj(o, dx, dy) {
   }
   const t = inb(bx, by) ? tiles[I(bx, by)] : 0;
   if (!inRoom || !(t === 1 || t === 3 || t === 4) || occupied(bx, by) || isBlock(itemAt(bx, by))) {
+    shoveFx(dx, dy);
+    beat(FXC.lunge);
     if (o.k === 'keg') {
       lightKeg(o);
       log('The keg will not budge, so you light the fuse. Run!', 'bad');
@@ -300,8 +315,9 @@ function pushObj(o, dx, dy) {
     }
     o.cr = (o.cr || 0) + 1;
     if (o.cr >= 2) {
+      goneFx(o);
       smashObj(o);
-      log('You smash the stuck crate to splinters.', 'info');
+      log('You smash the stuck crate to splinters.', 'info', SEEN);
     } else {
       addFloat(o.x, o.y, 'crack', '#c9a27a');
       log('The crate will not budge that way. Hit it once more to smash it.', 'info');
@@ -314,8 +330,12 @@ function pushObj(o, dx, dy) {
   o.x = bx;
   o.y = by;
   o.cr = 0;
+  const px0 = P.x,
+    py0 = P.y;
   P.x = ox0;
   P.y = oy0;
+  // What comes of it waits until the thing has got there.
+  beat(pushFx(o, px0, py0));
   pickup();
   addBurst(bx, by, '#9a8676', 4);
   if (t === 3) {
@@ -323,8 +343,9 @@ function pushObj(o, dx, dy) {
       tiles[I(bx, by)] = 1;
       fstyle[I(bx, by)] = 8;
       removeItem(o);
+      P._push.o = pushedGone(o, { sink: 420, lava: I(bx, by) });
       addBurst(bx, by, '#ff8a3d', 16);
-      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good');
+      log('The crate sinks into the lava and the crust cools hard. A bridge!', 'good', SEEN);
       flow();
     } else {
       log('The keg rolls into the lava. Run!', 'bad');
@@ -334,6 +355,8 @@ function pushObj(o, dx, dy) {
     const tr = trapAt(bx, by);
     if (tr && o.k === 'crate') {
       RUN.traps.splice(RUN.traps.indexOf(tr), 1);
+      if (tr.seen) goneFx({ k: tr.own ? 'caltropsOut' : 'trap', x: bx, y: by });
+      P._push.o = pushedGone(o);
       smashObj(o, true);
       log('The crate crushes the spike trap flat.', 'good');
     } else {
@@ -344,8 +367,8 @@ function pushObj(o, dx, dy) {
       if (vs) {
         vs.vents.splice(vs.vents.indexOf(I(bx, by)), 1);
         fstyle[I(bx, by)] = 0;
-        log('The crate jams the vent shut.', 'good');
-      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info');
+        log('The crate jams the vent shut.', 'good', SEEN);
+      } else log(`You push the ${o.k === 'keg' ? 'keg' : 'crate'}.`, 'info', SEEN);
     }
   }
   checkPlates();
@@ -405,7 +428,7 @@ function interact(o, dx, dy) {
       trapAt(bx, by) ||
       (bsp && (bx < bsp.x || by < bsp.y || bx >= bsp.x + bsp.w || by >= bsp.y + bsp.h))
     ) {
-      bump(P, dx, dy);
+      shoveFx(dx, dy);
       log('The boulder will not budge that way.', 'info');
       return;
     }
@@ -414,12 +437,13 @@ function interact(o, dx, dy) {
     P.x += dx;
     P.y += dy;
     faceDir(P, dx, dy);
+    beat(pushFx(o, P.x - dx, P.y - dy));
     addBurst(bx, by, '#b3bac6', 5);
     const sp = (RUN.special || []).find(q => q.id === o.sp);
     if (sp && !sp.done && bx === sp.plate.x && by === sp.plate.y)
       openVault(sp, 'The boulder settles on the plate with a deep clunk. The bars slide open.');
     else {
-      log('You heave the boulder along.', 'info');
+      log('You heave the boulder along.', 'info', SEEN);
       checkPlates();
     }
     endTurn();
@@ -493,7 +517,7 @@ function interact(o, dx, dy) {
     RUN.items.splice(RUN.items.indexOf(o), 1);
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
-    const g = 20 + RUN.floor * 4;
+    const g = goldFor(20 + RUN.floor * 4);
     P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
@@ -525,21 +549,21 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
-        (1 + 0.25 * (P.perks.greed | 0)) *
+        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
         (hasR('gchain') ? 1.75 : 1) *
         (hasR('crown') ? 1.4 : 1) *
         (1 + 0.25 * relN('idol')),
-      g0 = ri(6, 12) + RUN.floor * 2,
+      g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;
     const r = R();
-    log(`The chest holds ${g} gold.`, 'gold');
+    log(`The chest holds ${g} gold.`, 'gold', SEEN);
     if (r < 0.55) {
       const b = Math.round(g0 * 0.75 * mul);
       P.gold += b;
-      log(`Under it, a purse of ${b} gold.`, 'gold');
+      log(`Under it, a purse of ${b} gold.`, 'gold', SEEN);
     } else if (r < 0.97) {
-      take({ k: 'potion' });
+      if (!barrenCut()) take({ k: 'potion' });
       giveItem(randBelt(), 0, o.x, o.y);
     } else {
       const id = offerRelics(1)[0];

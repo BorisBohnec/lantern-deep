@@ -37,7 +37,7 @@ function openDefeat() {
       .map(([k, v]) => `<span><b>${v}</b>${k}</span>`)
       .join(
         ''
-      )}</div>${S.relics.length ? `<div class="df-relics" aria-label="Relics you carried">${S.relics.map(id => `<img src="${icon('relic:' + id)}" alt="${RL[id] ? RL[id].n : id}" title="${RL[id] ? RL[id].n : id}">`).join('')}</div>` : ''}${C.unl && C.unl.length ? `<p class="df-unl"><b>New unlocks:</b> ${C.unl.join(', ')}</p>` : ''}<div class="df-acts"><button type="button" class="go" data-again>${again}</button><button type="button" class="st-second" data-tocamp>Back to camp</button>${C.rp ? '<button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button>' : ''}</div></section></div>`
+      )}</div>${S.relics.length ? `<div class="df-relics" aria-label="Relics you carried">${S.relics.map(id => `<img src="${icon('relic:' + id)}" alt="${RL[id] ? RL[id].n : id}" title="${RL[id] ? RL[id].n : id}">`).join('')}</div>` : ''}${C.brokeOut ? `<div class="df-rogue"><img src="${icon('rogue')}" alt=""><p><b>The Rogue</b>“I got bored waiting for you to come save me down on the tenth floor, so I broke out on my own... skill issue.”</p></div>` : ''}${C.unl && C.unl.length ? `<p class="df-unl"><b>New unlocks:</b> ${C.unl.join(', ')}</p>` : ''}<div class="df-acts"><button type="button" class="go" data-again>${again}</button><button type="button" class="st-second" data-tocamp>Back to camp</button>${C.rp ? '<button type="button" class="ghost" data-export title="Save every move of this run as a file, so it can be played back">Export run</button>' : ''}</div></section></div>`
   );
   card.querySelector('.df-stage').prepend(campCv);
   drawDefeat(performance.now());
