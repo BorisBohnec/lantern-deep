@@ -82,19 +82,20 @@ function closeModal() {
   renderUI();
   if (!modal) tutDraw();
 }
-// "Rare, you have 1 of 2" style label for a relic offer.
+// "1/3" in the corner of an upgrade on offer: how many you have, out of how many you can get (12.2).
+const countTag = (n, max) => `<span class="cnt" title="You have ${n} of ${max}">${n}/${max}</span>`;
+const relicCount = id => (RL[id].purse ? '' : countTag(relN(id), RL[id].max || 1));
+// The tier of a relic on offer.
 function relicTag(id) {
   const r = RL[id];
   if (!r || !r.tier) return '';
-  const n = relN(id),
-    T = TIER[r.tier];
-  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : T.n}${!r.purse && (r.max || 1) > 1 ? `, up to ${r.max} copies` : ''}${n && !r.purse ? `, you have ${n}` : ''}</span>`;
+  return `<span class="tier t-${r.tier}">${r.purse ? 'Gold' : TIER[r.tier].n}</span>`;
 }
 const attrEsc = s => attr(s);
 function relicCard(id, i, attr) {
   const r = RL[id];
   const d = r.purse ? `${r.d} ${purseGold(r.tier)} gold.` : r.d;
-  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
+  return `<button type="button" class="choice t-${r.tier}" ${attr}="${i}" title="${attrEsc(fullD(r))}">${relicCount(id)}<img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(id)}<span>${d}</span></button>`;
 }
 function openRelicChoice() {
   const ids = (RUN.relicOpts || []).filter(id => canGain(id));
@@ -338,7 +339,7 @@ function openPerk() {
       .map((id, i) => {
         const p = PERKS.find(q => q.id === id),
           r = P.perks[id] || 0;
-        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}"><span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><img class="pi" src="${icon(perkIcon(id))}" alt=""><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
+        return `<button type="button" class="choice" data-perk="${i}" title="${attr(perkFull(p))}">${countTag(r, p.max)}<span class="k">${i + 1}${p.sub ? `, ${subInfo(p.sub).n} only` : p.cls ? `, ${CLASSES[p.cls].n} only` : ''}</span><img class="pi" src="${icon(perkIcon(id))}" alt=""><span class="t">${p.n}${p.max > 1 && r ? ' ' + ROMAN[r + 1] : ''}</span><span>${perkD(p)}</span>${RUN.pupOpts && RUN.pupOpts[i] ? `<span class="pup"><b>Companion</b> ${RUN.pupOpts[i].map(k => PUPN[k]).join(', ')}</span>` : ''}</button>`;
       })
       .join(
         ''

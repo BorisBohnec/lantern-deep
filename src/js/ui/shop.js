@@ -210,7 +210,7 @@ function caseHtml() {
   }</span></div>${sold ? '' : `<button type="button" data-case ${P.gold < c ? 'disabled' : ''}>${c} gold</button>`}</div><div class="crs">${ids
     .map((id, i) => {
       const r = RL[id];
-      return `<div class="cr t-${r.tier}${!sold ? '' : spin ? (i === caseSpin.at ? ' on' : '') : id === sold ? ' on' : ' lost'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${TIER[r.tier].n}${sold ? '' : ', ' + pc(odds[i])}</span><span class="mute">${r.d}</span></div>`;
+      return `<div class="cr t-${r.tier}${!sold ? '' : spin ? (i === caseSpin.at ? ' on' : '') : id === sold ? ' on' : ' lost'}" title="${attr(fullD(r))}">${sold ? '' : relicCount(id)}<img src="${icon(r.ic)}" alt=""><b>${r.n}</b><span class="tier">${TIER[r.tier].n}${sold ? '' : ', ' + pc(odds[i])}</span><span class="mute">${r.d}</span></div>`;
     })
     .join('')}</div>`;
 }
@@ -237,7 +237,7 @@ function renderShop() {
       const r = RL[id],
         rp = relicPrice(id),
         left = relLeft(id);
-      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
+      return `<div class="srow${left ? '' : ' sold'}" title="${attr(fullD(r))}"><img src="${icon(r.ic)}" alt="" class="ri t-${r.tier}"><div><b>Relic: ${r.n}</b> ${relicCount(id)}${relicTag(id)} <span class="mute">${left ? `${left} in stock` : 'sold out'}</span><div class="mute">${r.d}</div></div><button type="button" data-buyrelic="${id}" ${!left || P.gold < rp ? 'disabled' : ''}>${left ? rp + ' gold' : 'Sold out'}</button></div>`;
     })
     .join('')}${shopExtras()}${SHOP.map((s, i) => {
     const st = stockOf(),
@@ -382,7 +382,7 @@ function openAltar(o) {
     g = altarGold();
   openModal(
     'altar',
-    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}"><img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
+    `<h2>${blood ? 'Blood altar' : 'Golden altar'}</h2><p class="mute">${blood ? `It asks for ${loss} of your max health, for good.` : `It asks for ${g} gold.`} In return it offers:</p><div class="choices"><div class="choice static t-${r.tier}">${relicCount(o.relic)}<img src="${icon(r.ic)}" alt="" class="ri"><span class="t">${r.n}</span>${relicTag(o.relic)}<span>${r.d}</span></div></div><div class="foot"><button type="button" class="ghost" data-close>Leave it</button><button type="button" class="go" data-altar ${!blood && P.gold < g ? 'disabled' : ''}>${blood ? `Give ${loss} max health` : `Pay ${g} gold`}</button></div>`
   );
 }
 function acceptAltar() {

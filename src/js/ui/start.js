@@ -22,7 +22,7 @@ function heroTop(k) {
     ];
   if (C.sp) st.push(['ab:s_spell', C.sp, 'Spell power']);
   // As in the hero panel, luck's share is already in them.
-  st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance'], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
+  st.push(['ab:s_crit', pct(C.crit + luckAt(LUCK_UP.crit, C.luck)), 'Critical chance', CRIT_D], ['ab:s_dodge', pct(C.dodge + luckAt(LUCK_UP.dodge, C.luck)), 'Dodge chance'], ['ab:s_luck', C.luck, 'Luck', luckD(C.luck, k)]);
   const won = META.wonWith[k] ? `Won${META.best[k] ? ` at heat ${META.best[k]}` : ''}` : '',
     wave = META.bestWave && META.bestWave[k] ? `Arena wave ${META.bestWave[k]}` : '';
   return `<div class="st-top"><h2>${C.n}</h2><span class="st-role">${ROLE[k] || ''}</span>${won ? `<span class="st-won">${won}</span>` : ''}${wave ? `<span class="st-won">${wave}</span>` : ''}</div>
@@ -38,6 +38,11 @@ function heroKit(k) {
       const A = baseAb(id);
       return `<b>${A.n}</b><span class="d">${liveD(A, A.d)}</span>`;
     };
+  // The card shows the short text; pointing at it gives the details too.
+  const abTip = id => {
+    const A = baseAb(id);
+    return tip(A.n, `${fullD(A)}${cdTxt(A.cd)}`);
+  };
   const paths = (SUBS[k] || [])
     .map(
       q =>
@@ -49,14 +54,14 @@ function heroKit(k) {
       const un = i === 0 || (META.abUn || []).indexOf(id) >= 0,
         sel = cur === id,
         f = featFor('ab:' + id);
-      return `<div class="st-row pick${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-show="${id}"><button type="button" class="st-ab" data-flex="${id}" aria-pressed="${sel}"${un ? '' : ' disabled'}><span class="pic"><img src="${icon('ab:' + id)}" alt="">${sel ? '<kbd>E</kbd>' : ''}</span><span class="tx">${txt(id)}${un ? '' : `<span class="lockby">To unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</span></button>${of(id)}</div>`;
+      return `<div class="st-row pick${sel ? ' sel' : ''}${un ? '' : ' locked'}" data-show="${id}"><button type="button" class="st-ab" data-flex="${id}" aria-pressed="${sel}"${un ? '' : ' disabled'}><span class="pic"><img src="${icon('ab:' + id)}" alt="">${sel ? '<kbd>E</kbd>' : ''}</span><span class="tx" ${abTip(id)}>${txt(id)}${un ? '' : `<span class="lockby">To unlock: ${f ? f.d : 'locked'}${progTxt(f)}</span>`}</span></button>${of(id)}</div>`;
     })
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
 <div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
-<div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx">${txt(C.sig)}</span></div>${of(C.sig)}</div>
+<div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx" ${abTip(C.sig)} tabindex="0">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
 <div class="st-hd"><h3>Pick one${RUN && RUN.active ? ' for your next run' : ''}</h3></div>${flex}</section>`;
 }

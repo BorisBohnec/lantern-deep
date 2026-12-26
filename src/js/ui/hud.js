@@ -483,7 +483,7 @@ function openHero() {
           `<div title="${attr(t ? n + ': ' + t : n)}"><dt><img src="${icon('ab:' + ic)}" alt="${n}"></dt><dd>${v}</dd></div>`
       )
       .join('')}</dl><h3>Abilities${P.sub ? `: ${subInfo(P.sub).n}` : ''}</h3>${pAbs()
-      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}</p>`)
+      .map((id, k) => `<p><b>${k ? 'E' : 'Q'}: ${ABIL[id].n}.</b> ${fullD(ABIL[id])}${cdTxt(abilCd(id))}</p>`)
       .join('')}${
       P.essB && Object.keys(P.essB).length
         ? `<h3>Trophies</h3>${Object.keys(P.essB)

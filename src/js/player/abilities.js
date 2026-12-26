@@ -1160,13 +1160,14 @@ function cast(id, t) {
         !m.dead &&
         vis[I(m.x, m.y)] === 1 &&
         man(m, P) <= 7 &&
-        !(m.st === 'statue' && !m.awake) &&
-        (m.awake || man(m, P) <= 3)
+        !(m.st === 'statue' && !m.awake)
     );
     if (!tg.length) {
-      say('No awake foe in sight within 7 tiles for Arcane barrage.');
+      say('No foe in sight within 7 tiles for Arcane barrage.');
       return false;
     }
+    // It is made for groups: a lone foe takes half (12.2).
+    const lone = tg.length === 1 ? 0.5 : 1;
     const t0 = fxT();
     let end = t0;
     tg.forEach((m, i) => {
@@ -1177,24 +1178,12 @@ function cast(id, t) {
       castSnd = 1;
       fxCur = t0 + i * 55 + fly;
       end = Math.max(end, fxCur);
-      if (man(m, P) <= 2 && !MON[m.t].boss && !MON[m.t].rooted) {
-        const bx = m.x + Math.sign(m.x - P.x),
-          by = m.y + Math.sign(m.y - P.y);
-        if ((bx !== m.x || by !== m.y) && canStep(bx, by) && !itemAt(bx, by)) {
-          m._hold = fxCur;
-          m.x = bx;
-          m.y = by;
-        }
-      }
-      const bolt = () => damageMon(m, Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
-      bolt();
-      // Convergence: a lone foe takes a second bolt.
-      if (P.perks.converge && tg.length === 1 && !m.dead) {
-        FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: t0 + 90, dur: fly, c: '#9fc4ff', big: 1 });
-        fxCur += 90;
-        end = fxCur;
-        bolt();
-      }
+      damageMon(
+        m,
+        Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
+        false,
+        'spell'
+      );
       if (P.perks.wildfire && !m.dead) {
         m.burn = Math.max(m.burn || 0, 2);
         m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
@@ -1204,6 +1193,11 @@ function cast(id, t) {
     fxCur = end;
     shake(4);
     log(`Arcane bolts streak out at ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
+    // Convergence: catching a group gives mana back (finishCast takes the cost after this).
+    if (P.perks.converge && tg.length >= 3 && !(freeCast && P.charges >= maxCh())) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 mana', '#9fc4ff');
+    }
     return true;
   }
   if (id === 'missile') {
@@ -1269,12 +1263,12 @@ function cast(id, t) {
     );
     return true;
   }
-  // Frost step (9.2, id 'mshield'). 9.4: the full freeze works once on each foe (m.frz), then 1 turn,
-  // so one foe cannot be kited forever.
+  // Frost step (9.2, id 'mshield'). 12.2: 1 turn, or 2 with Deep freeze, whose second turn works
+  // only once on each foe (m.frz), so one foe cannot be kited forever.
   if (id === 'mshield') {
     if (!t || occupied(t.x, t.y)) return false;
     const from = { x: P.x, y: P.y },
-      n = P.perks.award ? 3 : 2;
+      n = P.perks.award ? 2 : 1;
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
     const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
