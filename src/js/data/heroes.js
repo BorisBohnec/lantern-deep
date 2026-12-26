@@ -252,7 +252,7 @@ const ABIL = {
   cry: {
     n: 'Battle cry',
     d: 'Foes within 5 rush you. Each gives 2 rage and heals 3%. +3 defense per adjacent foe for 8 turns.',
-    x: 'Each foe can heal you only once. Summoned foes never do.',
+    x: 'Archers and casters come too, and only shoot if their way is blocked. Each foe can heal you only once. Summoned foes never do.',
     cd: 9,
     tg: 'none'
   },

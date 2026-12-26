@@ -370,7 +370,7 @@ function endTurn() {
               }
             }
           }
-        } else {
+        } else if (!drawnIn(m)) {
           m.chase = 0;
           m.tire = (m.tire || 0) + 1;
           if (m.tire >= 3) {

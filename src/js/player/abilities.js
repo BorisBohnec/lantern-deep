@@ -1502,8 +1502,10 @@ function cast(id, t) {
     for (const m of tg) {
       m.awake = 1;
       m.ai = 'hunt';
+      m.lkp = { x: P.x, y: P.y };
       if (m.st === 'sleep') m.st = '';
       if (!MON[m.t].boss) {
+        m.drawn = RUN.turn + 9;
         m.en += 100;
       }
       addFloat(m.x, m.y, '!', '#f2eee6');

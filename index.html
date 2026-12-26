@@ -6577,7 +6577,7 @@ const ABIL = {
   cry: {
     n: 'Battle cry',
     d: 'Foes within 5 rush you. Each gives 2 rage and heals 3%. +3 defense per adjacent foe for 8 turns.',
-    x: 'Each foe can heal you only once. Summoned foes never do.',
+    x: 'Archers and casters come too, and only shoot if their way is blocked. Each foe can heal you only once. Summoned foes never do.',
     cd: 9,
     tg: 'none'
   },
@@ -6590,8 +6590,8 @@ const ABIL = {
   },
   deton: {
     n: 'Detonate',
-    d: 'Mark one of your undead within 7: after your next move it bursts, and all 8 tiles around it take 0.8x its max health + spell power. (does not take a turn)',
-    x: 'It stands still until then; walk into it to swap places. Hurts you and your other undead too. Slain early, it bursts at once.',
+    d: 'Burst one of your undead within 7: everything next to it takes 0.8x its max health + spell power.',
+    x: 'Hurts you and your other undead too.',
     cd: 3,
     tg: 'ally',
     r: 7
@@ -7719,7 +7719,7 @@ const PERKS = [
     cls: 'necro',
     ab: 'deton',
     n: 'Grave harvest',
-    d: 'Every 2 foes killed by the same detonation give 1 bone charge.',
+    d: 'A detonation that kills gives back 1 bone charge.',
     max: 1
   },
   {
@@ -18231,7 +18231,7 @@ const ABSND = {
   blust: 'bloodlust',
   raise: 'raise',
   bonearm: 'boneArmour',
-  deton: 'deathMark',
+  deton: 'detonate',
   dmark: 'deathMark',
   sic: 'sic',
   tame: 'tame',
@@ -21568,7 +21568,6 @@ function placeAllies() {
   const keep = [];
   for (const a of RUN.allies) {
     if (a.dead) continue;
-    a.fuse = 0;
     let spot = null;
     for (let r = 1; r <= 3 && !spot; r++)
       for (let dy = -r; dy <= r && !spot; dy++)
@@ -23236,62 +23235,6 @@ function biteHit(a, tgt, mult) {
     else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
   }
 }
-// ---------- Detonate (12.1) ----------
-// Marking (a.fuse) is free. A marked undead stands still and bursts after your next move, before the foes act, so
-// whoever stands next to it then is hit. Walking into it still swaps places. Slain early, it bursts at once.
-const thralls = () => (RUN.allies || []).filter(a => !a.dead && !a.pet);
-const fuseAt = (x, y) => thralls().find(a => a.fuse && cheb(a, { x, y }) <= 1);
-// Would standing on (x, y) hurt you when a marked undead bursts?
-const fuseHurts = (x, y) => !P.perks.volatile && !!fuseAt(x, y);
-function fuseTurn() {
-  for (const a of thralls()) if (a.fuse && !a.dead && RUN.active) burstAlly(a);
-}
-function burstAlly(a) {
-  const dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1)),
-    from = fxFrom;
-  let slain = 0;
-  a.fuse = 0;
-  a.dead = 1;
-  snd('detonate', a.x, a.y);
-  shake(8);
-  FX.flash = { t: fxT(), c: '#a8e070' };
-  ring(a.x, a.y, '#a8e070', 2.2, { w: 0.22, dur: 420 });
-  ring(a.x, a.y, '#d8e4ff', 1.4, { w: 0.1, dur: 280 });
-  ring(a.x, a.y, '#a8e070', 1.8, { gnd: 1, dur: 520 });
-  spark(a.x, a.y, '#d8e4ff', 1);
-  hitStop(110);
-  log('Your undead bursts apart in a spray of bone.', 'good', SEEN);
-  for (let y = a.y - 1; y <= a.y + 1; y++)
-    for (let x = a.x - 1; x <= a.x + 1; x++) {
-      if (!inb(x, y)) continue;
-      if (tiles[I(x, y)] === 5) {
-        openSecret(x, y);
-        log('The blast caves in a cracked wall.', 'gold');
-        continue;
-      }
-      if (solid(I(x, y))) continue;
-      addBurst(x, y, RC() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
-      fxFrom = { x: a.x, y: a.y };
-      const m = monAt(x, y);
-      if (m && !m.dead) {
-        damageMon(m, dmg, false, 'blast');
-        if (m.dead) slain++;
-      }
-      for (const o of thralls()) if (o.x === x && o.y === y) hurtAlly(o, dmg);
-      const kg = itemAt(x, y);
-      if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
-      if (x === P.x && y === P.y && !P.perks.volatile && RUN.active)
-        hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
-    }
-  fxFrom = from;
-  RUN.allies = RUN.allies.filter(q => !q.dead);
-  // Grave harvest (12.1): 1 charge for every 2 foes that one burst kills.
-  const n = P.perks.harvest ? Math.min(Math.floor(slain / 2), maxCh() - P.charges) : 0;
-  if (n > 0) {
-    P.charges += n;
-    addFloat(P.x, P.y, `+${n} charge${n > 1 ? 's' : ''}`, '#a8e070');
-  }
-}
 const allyTgt = new WeakMap();
 function petsAssist(m) {
   if (!m || m.dead || m.subdued || m.st === 'statue') return;
@@ -23551,7 +23494,6 @@ function weakNear(a, m) {
   return allyPass(a, x, y) && !(x === P.x && y === P.y) && man(a, { x, y }) <= 3;
 }
 function allyAct(a) {
-  if (a.fuse) return;
   if (a.fetch && fetchAct(a)) return;
   const thrall = !a.pet;
   let tgt = null,
@@ -23688,10 +23630,6 @@ function allyHurt(m, a) {
 }
 function allyDies(a) {
   {
-    if (a.fuse) {
-      burstAlly(a);
-      return;
-    }
     if (a.champ && P.perks.undying && !RUN.undyUsed) {
       RUN.undyUsed = 1;
       a.hp = Math.ceil(a.mhp / 2);
@@ -25077,6 +25015,8 @@ function seesP(m, d) {
   if (RUN.mode === 'arena' || d <= 1) return true;
   return d <= sightR() && los(P.x, P.y, m.x, m.y);
 }
+// Battle cry: until it fades, a foe it drew comes at you (12.1). It holds its fire while it can still get closer.
+const drawnIn = m => (m.drawn | 0) > RUN.turn;
 function alertMon(m) {
   m.awake = 1;
   if (m.ai !== 'hunt') {
@@ -25672,7 +25612,8 @@ function monAct1(m) {
     return searchAct(m, B, d);
   }
   if (m.ai !== 'hunt' && m.ai !== 'search') alertMon(m);
-  const sees = seesP(m, d);
+  const drawn = drawnIn(m),
+    sees = drawn || seesP(m, d);
   if (sees) {
     if (m.ai === 'search' && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';
@@ -25690,6 +25631,15 @@ function monAct1(m) {
     }
   }
   if (m.ai === 'search') return searchAct(m, B, d);
+  if (drawn) {
+    if (d === 1) return hitP(m);
+    const x = m.x,
+      y = m.y;
+    if (B.phase) phaseStep(m);
+    else stepToward(m);
+    if (m.dead || m.x !== x || m.y !== y) return;
+    // The way is blocked: it fights from where it stands, but does not back off.
+  }
   // A companion nearer than you draws it (12.0).
   const prey = !(m.flee > 0) && petPrey(m, d);
   if (prey && huntPet(m, prey)) return;
@@ -25704,7 +25654,7 @@ function monAct1(m) {
       m.backs = 0;
       return;
     }
-    if (d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
+    if (!drawn && d === 2 && (m.backs | 0) < 2 && R() < 0.6 && stepAway(m)) {
       m.backs = (m.backs | 0) + 1;
       return;
     }
@@ -25716,7 +25666,7 @@ function monAct1(m) {
     if (R() < 0.3) return stepToward(m);
     return;
   }
-  if (m.flee > 0) {
+  if (m.flee > 0 && !drawn) {
     m.flee--;
     if (stepAway(m)) return;
   }
@@ -25737,7 +25687,7 @@ function monAct1(m) {
       }
     }
   }
-  if (B.erratic && R() < 0.45) return randomStep(m);
+  if (B.erratic && !drawn && R() < 0.45) return randomStep(m);
   if (B.ranged) {
     if (d === 1) {
       if (R() < 0.5 && stepAway(m)) return;
@@ -26989,12 +26939,6 @@ function endTurn() {
   if (RUN.clouds && RUN.clouds.length) RUN.clouds = RUN.clouds.filter(c => c.t >= RUN.turn);
   flow();
   allyTurn();
-  fuseTurn();
-  if (!RUN.active) {
-    monPhase = false;
-    renderUI();
-    return;
-  }
   for (const m of RUN.mons.slice()) {
     if (!RUN.active) break;
     if (m.dead) continue;
@@ -27071,7 +27015,7 @@ function endTurn() {
               }
             }
           }
-        } else {
+        } else if (!drawnIn(m)) {
           m.chase = 0;
           m.tire = (m.tire || 0) + 1;
           if (m.tire >= 3) {
@@ -28051,10 +27995,6 @@ function aimLabel() {
   if (m) return nm(m);
   const pc = (RUN.petCorpses || []).find(c => c.x === x && c.y === y);
   if (pc) return `your ${BEAST[pc.kind].n}'s remains`;
-  if (aim.id === 'deton') {
-    const n = RUN.mons.filter(q => !q.dead && show[I(q.x, q.y)] && cheb(q, { x, y }) <= 1).length;
-    return `${n ? (n > 1 ? `${n} foes` : '1 foe') : 'no foes'} next to it now`;
-  }
   if (A.tg === 'corpse') {
     if (x === P.x && y === P.y) return 'yourself: call your thralls back';
     const th = (RUN.allies || []).find(a => !a.dead && !a.pet && a.x === x && a.y === y);
@@ -28090,8 +28030,8 @@ function useAbility(slot) {
     say('You have no gold to throw.');
     return;
   }
-  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet && !a.fuse)) {
-    say(`You have no ${thralls().length ? 'other ' : ''}undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
+  if ((id === 'deton' || id === 'bonearm') && !(RUN.allies || []).some(a => !a.dead && !a.pet)) {
+    say(`You have no undead to ${id === 'deton' ? 'detonate' : 'wear'}. Raise some first.`);
     return;
   }
   if (id === 'sac' && !P.ess && !pets().length) {
@@ -28221,7 +28161,6 @@ function finishCast(slot, id) {
   if (
     id === 'step' ||
     id === 'hook' ||
-    id === 'deton' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -28625,7 +28564,7 @@ function targets(id) {
     out = [];
   if (A.tg === 'ally') {
     for (const a of RUN.allies || [])
-      if (!a.dead && !a.pet && !a.fuse && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
+      if (!a.dead && !a.pet && vis[I(a.x, a.y)] && man(a, P) <= A.r) out.push(I(a.x, a.y));
     return out;
   }
   if (A.tg === 'pet') {
@@ -29500,8 +29439,10 @@ function cast(id, t) {
     for (const m of tg) {
       m.awake = 1;
       m.ai = 'hunt';
+      m.lkp = { x: P.x, y: P.y };
       if (m.st === 'sleep') m.st = '';
       if (!MON[m.t].boss) {
+        m.drawn = RUN.turn + 9;
         m.en += 100;
       }
       addFloat(m.x, m.y, '!', '#f2eee6');
@@ -29568,13 +29509,48 @@ function cast(id, t) {
     return true;
   }
   if (id === 'deton') {
-    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && !q.fuse && q.x === t.x && q.y === t.y);
+    const a = (RUN.allies || []).find(q => !q.dead && !q.pet && q.x === t.x && q.y === t.y);
     if (!a) return false;
-    a.fuse = 1;
-    zapFx(P.x, P.y, a.x, a.y, 'rgba(168,224,112,.5)', 160);
-    ringIn(a.x, a.y, '#a8e070', 1.8, { w: 0.14, dur: 320 });
-    motes(a.x, a.y, '#a8e070', 10);
-    log('The bones begin to crack: it bursts after your next move.', 'good', SEEN);
+    const r = 1,
+      dmg = Math.round((a.mhp * 0.8 + spP()) * (P.perks.volatile ? 1.5 : 1));
+    a.dead = 1;
+    shake(8);
+    FX.flash = { t: fxT(), c: '#a8e070' };
+    const k0 = RUN.kills;
+    ring(a.x, a.y, '#a8e070', r + 1.2, { w: 0.22, dur: 420 });
+    ring(a.x, a.y, '#d8e4ff', r + 0.4, { w: 0.1, dur: 280 });
+    ring(a.x, a.y, '#a8e070', r + 0.8, { gnd: 1, dur: 520 });
+    spark(a.x, a.y, '#d8e4ff', 1);
+    hitStop(110);
+    fxFrom = { x: a.x, y: a.y };
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        const x = a.x + dx,
+          y = a.y + dy;
+        if (!inb(x, y)) continue;
+        if (tiles[I(x, y)] === 5) {
+          openSecret(x, y);
+          log('The blast caves in a cracked wall.', 'gold');
+          continue;
+        }
+        if (solid(I(x, y))) continue;
+        addBurst(x, y, R() < 0.5 ? '#a8e070' : '#d8e4ff', 5);
+        const m = monAt(x, y);
+        if (m && !m.dead) damageMon(m, dmg, false, 'blast');
+        for (const o of (RUN.allies || []).slice())
+          if (o !== a && !o.dead && o.x === x && o.y === y && !o.pet) hurtAlly(o, dmg);
+        const kg = itemAt(x, y);
+        if (kg && kg.k === 'keg' && !kg.lit) lightKeg(kg);
+        if (x === P.x && y === P.y && !P.perks.volatile)
+          hurtP(Math.max(1, Math.round(dmg * 0.5) - Math.floor(defP() / 2)), 'your own undead');
+      }
+    fxFrom = null;
+    RUN.allies = RUN.allies.filter(q => !q.dead);
+    log('Your thrall bursts apart in a spray of bone.', 'good', SEEN);
+    if (P.perks.harvest && RUN.kills > k0 && P.charges < maxCh()) {
+      P.charges++;
+      addFloat(P.x, P.y, '+1 charge', '#a8e070');
+    }
     return true;
   }
   if (id === 'bonearm') {
@@ -29780,7 +29756,7 @@ function cast(id, t) {
     const capN = thrallCap(),
       live = RUN.allies.filter(a => !a.dead && !a.pet);
     if (live.length >= capN) {
-      const old = live.find(a => !a.champ && !a.fuse) || live.find(a => !a.champ) || live[0];
+      const old = live.filter(a => !a.champ)[0] || live[0];
       old.dead = 1;
       addBurst(old.x, old.y, '#a8e070', 8);
       log('Your oldest thrall falls apart to make room.', 'info', SEEN);
@@ -30860,7 +30836,7 @@ function pathTo(tx, ty, risk, flat) {
         if (blockAt(nx, ny) || (tiles[j] === 3 && !risk)) continue;
         const tr = trapAt(nx, ny);
         if (tr && tr.seen && !tr.own) w += risk ? 10 : 30;
-        if (warned.has(j) || fuseHurts(nx, ny)) w += 6;
+        if (warned.has(j)) w += 6;
         // Go around a monster you can see where there is room.
         if (show[j] && monAt(nx, ny)) w += 12;
         if (fstyle[j] === 5) w += 1;
@@ -31089,7 +31065,7 @@ function stepOk(dx, dy) {
       by = y + dy;
     return inb(bx, by) && !solid(I(bx, by)) && !occupied(bx, by) && !isBlock(itemAt(bx, by)) ? 1 : -1;
   }
-  if (RUN.warn.some(w => w.x === x && w.y === y) || fuseHurts(x, y)) return -1;
+  if (RUN.warn.some(w => w.x === x && w.y === y)) return -1;
   if (at) return 1;
   if (tiles[i] === 3 && tiles[here] !== 3 && !fireproof()) return -1;
   if (fstyle[i] === 11 && fstyle[here] !== 11) return -1;
@@ -31153,8 +31129,7 @@ const plain = (x, y) => {
     !blockAt(x, y) &&
     !(tr && tr.seen) &&
     !(show[i] && monAt(x, y)) &&
-    !RUN.warn.some(w => w.x === x && w.y === y) &&
-    !fuseHurts(x, y)
+    !RUN.warn.some(w => w.x === x && w.y === y)
   );
 };
 function zigzag(p, g) {
@@ -31285,7 +31260,7 @@ function watchOut(g, m) {
       if (!m) stop = 1;
     }
   }
-  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y) || fuseHurts(P.x, P.y);
+  return stop || RUN.warn.some(w => w.x === P.x && w.y === P.y);
 }
 // You were hit. Holding the mouse on a foe keeps up the fight, unless your health runs low.
 function hitStopsWalk() {
@@ -32125,8 +32100,7 @@ const NOTES = [
       '<b>Pinned down</b> (Beast tamer) is now <b>Skewer</b>: no stun, but the last 2 tiles of Spear throw both hit hard. The first foe there takes 3.0x damage, a second one behind it 2.0x.',
       '<b>Spear throw only recharges once you have the spear back</b>. With <b>Fetch!</b> you can throw again at once when your companion brings it.',
       '<b>Bloodlust</b> (Berserker) costs a flat 2 health instead of 5% of your current health, so building max health no longer makes it cost more. It still can never kill you.',
-      '<b>Detonate</b> (Necromancer) no longer takes a turn. It marks one of your undead, which stands still and <b>bursts after your next move</b>, hitting all 8 tiles around it. The tiles light up until then, red where you would be hurt. Use that move to step clear, or to lure another foe in.',
-      '<b>Grave harvest</b> (Necromancer) gives 1 bone charge for every <b>2 foes killed by the same detonation</b>. Before, a single kill was enough, so you never ran out of skeletons.'
+      '<b>Battle cry</b> now brings in archers, casters and bomb throwers too. For its 8 turns they walk up to you and fight hand to hand, and only shoot if their way is blocked. Before, they often stayed back and shot, and foes far off on a diagonal lost sight of you.'
     ]
   },
   {
@@ -35127,7 +35101,7 @@ function showHover() {
     if (a)
       s = a.pet
         ? `Your ${petN(a)}: ${a.hp}/${a.mhp} health, attack ${a.atk}. ${BEAST[a.kind].tr}${a.weak && P.sub !== 'soul' ? ` Brought back ${a.weak} time${a.weak > 1 ? 's' : ''}: ${Math.min(60, 20 * a.weak)}% weaker.` : ''}${a.gear ? ` Carries ${a.gear.map(q => q.n).join(' and ')}.` : ''}`
-        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.${a.fuse ? ' It bursts after your next move.' : ''}`;
+        : `${a.champ ? `Your champion${a.src ? `, a risen ${MON[a.src].n.toLowerCase()}` : ''}` : a.src ? `Your risen ${MON[a.src].n.toLowerCase()}` : 'Your thrall'}: ${a.hp}/${a.mhp} health, attack ${a.atk}${a.def ? `, defense ${a.def}` : ''}.`;
   }
   if (!s && x === P.x && y === P.y)
     s = `You, the ${CLASSES[P.cls].n.toLowerCase()}.${tiles[i] === 2 && canDescend() ? (RUN.bossAlive ? ' The stairs are sealed.' : ' Press Space to descend.') : ''}`;
@@ -39017,21 +38991,6 @@ function drawAll(t, dt) {
         );
     }
   }
-  // Undead marked by Detonate: the tiles their burst will hit, red where it would hurt you.
-  for (const a of thralls())
-    if (a.fuse)
-      for (let y = a.y - 1; y <= a.y + 1; y++)
-        for (let x = a.x - 1; x <= a.x + 1; x++) {
-          if (!inb(x, y) || !show[I(x, y)] || solid(I(x, y))) continue;
-          const px = ox + x * TS,
-            py = oy + y * TS,
-            c = x === P.x && y === P.y && fuseHurts(x, y) ? '240,70,60' : '168,224,112';
-          cx.fillStyle = `rgba(${c},${reduced ? 0.38 : 0.34 + 0.16 * Math.sin(t / 90)})`;
-          cx.fillRect(px, py, TS, TS);
-          cx.strokeStyle = `rgba(${c},.9)`;
-          cx.lineWidth = 1;
-          cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
-        }
   // The King's law in force: violet crosses on the tiles beside you that would break it.
   const law = lawNow();
   if (law)
@@ -39364,7 +39323,7 @@ function drawAll(t, dt) {
     const ax = aim.cur % MW,
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;
-    if (A.tg === 'area' || aim.id === 'deton') {
+    if (A.tg === 'area') {
       const ar = aim.id === 'tox' ? toxR() : A.ar || 1;
       for (let dy = -ar; dy <= ar; dy++)
         for (let dx = -ar; dx <= ar; dx++) {
@@ -40074,7 +40033,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '6ae6dbcd75';
+const BUILDID = '27aa1e40c5';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
