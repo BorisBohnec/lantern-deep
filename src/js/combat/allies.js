@@ -70,7 +70,6 @@ function biteHit(a, tgt, mult) {
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
     else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
-    else if (q.k === 'fang' && a.hp < a.mhp) a.hp = Math.min(a.mhp, a.hp + 2);
   }
 }
 const allyTgt = new WeakMap();

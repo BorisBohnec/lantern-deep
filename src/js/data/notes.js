@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '12.0',
+    t: 'No Free Bites',
+    l: [
+      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.'
+    ]
+  },
+  {
     v: '11.9',
     t: 'Clear View',
     l: [

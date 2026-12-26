@@ -7236,7 +7236,7 @@ const PERKS = [
     cls: 'tamer',
     n: 'Pack gear',
     d: 'Each beast you tame or revive gets two pieces of your kit (you pick).',
-    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning, healing or venom effect.',
+    x: 'Part of your weapon or armour, a sturdy collar, or a copy of your burning or venom effect.',
     max: 1
   },
   {
@@ -18305,7 +18305,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '11.9';
+const GAMEVER = '12.0';
 function freshMeta() {
   return {
     v: 2,
@@ -21303,7 +21303,6 @@ function gearList() {
   if (P.weapon > 0) o.push({ k: 'blade', v: Math.max(1, Math.ceil(P.weapon / 2)), n: 'part of your weapon' });
   if (P.armor > 0) o.push({ k: 'hide', v: Math.max(1, Math.ceil(P.armor / 2)), n: 'scraps of your armour' });
   if (hasR('ember')) o.push({ k: 'ember', n: 'burning bites' });
-  if (hasR('fang')) o.push({ k: 'fang', n: 'bites that heal it' });
   if (P.perks.venom) o.push({ k: 'venom', n: 'poisoned bites' });
   o.push({ k: 'collar', n: 'a sturdy collar' });
   return o;
@@ -21313,7 +21312,6 @@ const gearTxt = q =>
     blade: `+${q.v} attack.`,
     hide: `+${q.v} defense.`,
     ember: 'Its bites set foes burning.',
-    fang: 'Each bite heals it 2.',
     venom: 'Its bites poison foes.',
     collar: '15% more health.'
   })[q.k];
@@ -21805,6 +21803,14 @@ function loadRun(r) {
       }
     }
     RUN.kinOpts = null;
+    // So are Pack gear's healing bites (12.0): a companion that wears them picks another piece.
+    const noFang = o => (o.gear || []).some(g => g.k === 'fang') && (o.gear = o.gear.filter(g => g.k !== 'fang'));
+    for (const a of RUN.allies || []) if (a.pet && noFang(a)) a.gearN = (a.gearN | 0) + 1;
+    for (const c of RUN.petCorpses) {
+      noFang(c);
+      if (c.a && noFang(c.a)) c.a.gearN = (c.a.gearN | 0) + 1;
+    }
+    RUN.gearOpts = null;
   }
   RUN.mode = RUN.mode || 'normal';
   RUN.allies = RUN.allies || [];
@@ -23175,7 +23181,6 @@ function biteHit(a, tgt, mult) {
   for (const q of (a.pet && a.gear) || []) {
     if (q.k === 'ember' && !tgt.dead) tgt.burn = Math.max(tgt.burn || 0, 2);
     else if (q.k === 'venom' && !tgt.dead) tgt.poison = Math.max(tgt.poison || 0, 3);
-    else if (q.k === 'fang' && a.hp < a.mhp) a.hp = Math.min(a.mhp, a.hp + 2);
   }
 }
 const allyTgt = new WeakMap();
@@ -31684,6 +31689,13 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '12.0',
+    t: 'No Free Bites',
+    l: [
+      '<b>Pack gear</b> no longer offers bites that heal your companion. One that has them picks another piece instead.'
+    ]
+  },
+  {
     v: '11.9',
     t: 'Clear View',
     l: [
@@ -39599,7 +39611,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'de1945623d';
+const BUILDID = '5981bef777';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
