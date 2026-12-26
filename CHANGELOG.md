@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.5: Still Waters
+
+- Water and lava **fade into the fog** where only a part of them is in sight. The part you only remember is darker now and flows on with the rest. Before, it stood still, and the pool looked cut in two.
+
 ## Version 12.4: One Good Blast
 
 - **Fireball** (Mage) gives 1 mana back for **every 3 foes killed by a single cast**: 6 give 2, 9 give 3. With **Afterglow** it is every 2. Before, kills added up over several casts.
