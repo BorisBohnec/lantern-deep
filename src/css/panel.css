@@ -169,6 +169,11 @@
   --b2: #ff6a3a;
   --b3: #b8341c;
 }
+.hb.beats {
+  --b1: #ffb3cc;
+  --b2: #ff6f9c;
+  --b3: #b8285c;
+}
 .hb.full .tr {
   --fr: #ffd166;
 }

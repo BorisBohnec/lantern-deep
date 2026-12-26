@@ -13,24 +13,10 @@ Object.assign(CLASSES, {
     abs: ['slip', 'swap'],
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
-    pas: ' Each beat gives +15% damage and +2% dodge. A hit uses up 2 beats, and standing still loses them all.',
-    pasx: 'Foes never lunge after you when you step away. With no awake foe in sight you lose 1 beat a turn.'
+    pas: 'Rhythm: end a step next to a foe, corners count, to get 1 beat from it, up to 5. The same foe gives another only after you land a hit. Each beat gives +15% damage and +2% dodge.',
+    pasx: 'A hit uses up 1 beat. A step or a wait that ends with no foe next to you loses 1. Only awake foes that are not stunned count. Foes never lunge after you.'
   }
 });
-/* How a step earns a beat, being tried out (the test copy has a switch): 'any' step, a 'turn' (a step in a new direction,
-   not straight back), or a 'mark' that lights up beside her. */
-const BEAT_BY = {
-  any: 'Rhythm: each step while an awake foe can see you gives 1 beat, up to 5.',
-  turn: 'Rhythm: each step in a new direction while an awake foe can see you gives 1 beat, up to 5. Going straight on or straight back gives none.',
-  mark: 'Rhythm: while an awake foe can see you, a tile next to you lights up. Step on it for 2 beats, up to 5.'
-};
-const RHYTHM = CLASSES.dancer.pas;
-let beatBy = 'turn';
-function setBeatBy(k) {
-  beatBy = BEAT_BY[k] ? k : 'turn';
-  CLASSES.dancer.pas = BEAT_BY[beatBy] + RHYTHM;
-  LS.set('ld_beatby', beatBy);
-}
 Object.assign(ABIL, {
   slip: {
     n: 'Slip',
@@ -91,7 +77,7 @@ Object.assign(SUBAB, {
 Object.assign(SUBPERK, { acrobat: 'flow', star: 'spotlight' });
 PERKS.push(
   { id: 'encore', cls: 'dancer', n: 'Encore', d: 'Each kill gives 2 beats.', max: 1 },
-  { id: 'fullhouse', cls: 'dancer', n: 'Full house', d: 'While 3 or more foes watch you, each step gives 2 beats.', max: 1 },
+  { id: 'fullhouse', cls: 'dancer', n: 'Full house', d: 'While 3 or more foes are next to you, your hits use up no beats.', max: 1 },
   { id: 'grace', cls: 'dancer', n: 'Grace', d: 'Each beat gives 2% more dodge per rank.', max: 2 },
   { id: 'dizzy', cls: 'dancer', ab: 'slip', n: 'Dizzy', d: 'Foes you slip through are stunned for 1 turn.', max: 1 },
   { id: 'cutin', cls: 'dancer', ab: 'swap', n: 'Cut in', d: 'Change partners reaches 6 tiles and stuns the foe for 1 turn.', max: 1 },
@@ -100,44 +86,13 @@ PERKS.push(
   { id: 'flow', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Flow', d: 'Slip recharges 2 turns faster.', max: 1 },
   { id: 'spotlight', cls: 'dancer', sub: 'star', n: 'Spotlight', d: '+25% critical chance while you have 6 or more beats.', max: 1 }
 );
-// Which figure each one borrows, its new colours, and which of its moves stand for the abilities.
-const DANCE_LOOK = {
-  dancer: {
-    of: 'rogue',
-    pal: { t: '#d63a5e', c: '#8f1f45', a: '#5a2140', f: '#e59a6a', b: '#6b2a48', B: '#a8485f', E: '#7be0c8' },
-    fx: { v: 'q', x: 'r', G: 'Q', w: 'w' },
-    moves: { attack: 'attack', crit: 'crit', dodge: 'dodge', slip: 'step', swap: 'step', finale: 'crit', sweep: 'attack' }
-  }
-};
-for (const k in DANCE_LOOK) {
-  const T = DANCE_LOOK[k],
-    own = (A, id) => {
-      const anims = { ...A.anims },
-        S = { ...A.T };
-      for (const m in T.moves)
-        if (A.anims[T.moves[m]]) {
-          anims[m] = A.anims[T.moves[m]];
-          if (A.T && A.T[T.moves[m]]) S[m] = A.T[T.moves[m]];
-        }
-      return { ...A, id, anims, T: S, base: A };
-    };
-  SPR[k] = SPR[T.of];
-  if (HART[T.of]) HART[k] = own(HART[T.of]);
-  if (CUBE_ART.figs[T.of + '3d']) HART[k + '3d'] = CUBE_ART.figs[k + '3d'] = own(CUBE_ART.figs[T.of + '3d'], k);
-}
-// Their models, once the models are there (render/live.js).
-function danceModels() {
-  const M = window.CUBE_MODELS;
-  if (!M || M.dancer) return;
-  for (const k in DANCE_LOOK) {
-    const T = DANCE_LOOK[k],
-      O = M[T.of],
-      moves = { ...O.moves },
-      dye = c => (Array.isArray(c) ? c.map(q => T.fx[q] || q) : c && c.replace(/./g, q => T.fx[q] || q));
-    for (const m in T.moves) {
-      const q = O.moves[T.moves[m]];
-      moves[m] = q.fx ? { ...q, fx: q.fx.map(f => (f.cols ? { ...f, cols: dye(f.cols) } : f)) } : q;
-    }
-    M[k] = { ...O, pal: { ...O.pal, ...T.pal }, moves };
-  }
+// The drawn look (without the cubes) has no pictures of her: she borrows the Rogue's there.
+SPR.dancer = SPR.rogue;
+if (HART.rogue) {
+  const { anims, T } = HART.rogue;
+  HART.dancer = {
+    ...HART.rogue,
+    anims: { ...anims, slip: anims.step, swap: anims.step, finale: anims.crit, sweep: anims.attack },
+    T: { ...T, swap: [30, 70, 180, 270, 370, 470], finale: [40, 90, 250, 400, 520, 700], sweep: [30, 60, 200, 330, 410, 520] }
+  };
 }

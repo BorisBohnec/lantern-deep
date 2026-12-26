@@ -3,7 +3,7 @@
 // so the slider can run back and forth. `at` is a place [forward, up, left], or a name from anchors() in rig.js, or [name, [x, y, z]].
 import * as T from 'three';
 import { PX } from './rig.js';
-const C = { k: '#14101b', w: '#ffffff', W: '#c9cfe0', g: '#87899f', G: '#66537a', y: '#fcce56', Y: '#fdd433', a: '#e39b2d', o: '#ff7a2a', O: '#c8431a', r: '#b93c4e', R: '#862435', q: '#fb384b', Q: '#b10233', l: '#d3f7a6', L: '#4fd64a', m: '#0b7a1f', p: '#b765ad', v: '#dcb0ff', x: '#7f6bf0', V: '#a03bea', c: '#8fd8f0', u: '#0a97e3', U: '#0161b8', A: '#f5fcff', b: '#655446', B: '#936151', S: '#c79a59', d: '#552d34', s: '#e7e0dd' };
+const C = { k: '#14101b', w: '#ffffff', W: '#c9cfe0', g: '#87899f', G: '#66537a', y: '#fcce56', Y: '#fdd433', a: '#e39b2d', o: '#ff7a2a', O: '#c8431a', r: '#b93c4e', R: '#862435', q: '#fb384b', Q: '#b10233', l: '#d3f7a6', L: '#4fd64a', m: '#0b7a1f', p: '#b765ad', v: '#dcb0ff', x: '#7f6bf0', V: '#a03bea', c: '#8fd8f0', u: '#0a97e3', U: '#0161b8', A: '#f5fcff', b: '#655446', B: '#936151', S: '#c79a59', d: '#552d34', s: '#e7e0dd', f: '#ff8db1', F: '#d8386f' };
 const MAX = 5000, TAU = Math.PI * 2, clamp = v => Math.max(0, Math.min(1, v)), V = (x, y, z) => new T.Vector3(x, y, z);
 const rnd = (i, s = 0) => { let h = Math.imul(i * 127 + s * 911 + 17, 374761393); h ^= h >>> 13; return ((Math.imul(h, 1274126177) >>> 0) % 10000) / 10000; };
 const colour = {}; for (const c in C) colour[c] = new T.Color(C[c]);

@@ -169,11 +169,10 @@ if (window.LDTEST) {
   const bar = document.createElement('div');
   bar.style.cssText =
     'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(16,10,22,.88);border:1px solid #5a4a66;font:600 12px Rubik,system-ui,sans-serif';
-  const BEAT_NAME = { turn: 'Beats: new direction', mark: 'Beats: lit tiles', any: 'Beats: any step' };
   const btn = (name, f, on) => {
     const b = document.createElement('button'),
       show = () => {
-        b.textContent = name === 'Beats' ? BEAT_NAME[beatBy] : name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
+        b.textContent = name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
         b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
         b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
       };
@@ -188,16 +187,6 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
-  // How the Dancer earns her beats; it can be changed in the middle of a fight.
-  btn('Beats', () => {
-    const L = Object.keys(BEAT_NAME);
-    setBeatBy(L[(L.indexOf(beatBy) + 1) % L.length]);
-    if (modal === 'camp') renderCamp();
-    else if (P && P.cls === 'dancer') {
-      danceMark();
-      renderUI();
-    }
-  });
   // A whole floor of the Crypt, from the stairs down, as a run begins.
   btn(
     'Crypt floor',

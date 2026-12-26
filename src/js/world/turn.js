@@ -429,7 +429,6 @@ function endTurn() {
   if (RUN.active) fallTurn();
   if (RUN.active) lawSnap();
   computeFOV();
-  if (RUN.active) danceMark();
   if (RUN.active && !modal) {
     cancelWalkIfPending();
     resumePending();

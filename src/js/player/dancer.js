@@ -1,76 +1,46 @@
 /* ---------- the Dancer's rules (data/dancer.js) ----------
-   The rest of the game asks here at a few places: beatMul (dmgMul), beatDodge (dodgeP), beatCrit (critP), danceTurn and
-   danceMark (endTurn), danceHit (attackMon), danceHurt (hurtP), danceKill (killMon), danceGround and danceDraw (draw). */
+   The rest of the game asks here at a few places: beatMul (dmgMul), beatDodge (dodgeP), beatCrit (critP), danceTurn (endTurn),
+   danceHit (attackMon), danceHurt (hurtP), danceKill (killMon), danceNotes and danceDraw (draw). */
 const RED = '#ff4d6d';
-Object.assign(ABIL_ART, {
-  slip: ABIL_ART.step,
-  swap: ABIL_ART.p_shadow,
-  finale: ABIL_ART.whirl,
-  sweep: ABIL_ART.p_flank,
-  slip_acrobat: ABIL_ART.p_trample,
-  p_encore: ABIL_ART.p_blood,
-  p_fullhouse: ABIL_ART.p_brawler,
-  p_grace: ABIL_ART.p_nimble,
-  p_dizzy: ABIL_ART.p_strail,
-  p_cutin: ABIL_ART.p_ghost,
-  p_bow: ABIL_ART.p_award,
-  p_wide: ABIL_ART.p_trample,
-  p_flow: ABIL_ART.p_slip,
-  p_spotlight: ABIL_ART.p_deadeye
-});
-
-setBeatBy(LS.get('ld_beatby'));
 const beatCap = () => (P.sub === 'star' ? 8 : 5);
+const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
+const BEATUSE = 1;
 const beatMul = () => (P && P.beats ? 1 + 0.15 * P.beats : 1);
 const beatDodge = () => (P.beats | 0) * 0.02 * (1 + (P.perks.grace | 0));
 const beatCrit = () => (P.perks.spotlight && P.beats >= 6 ? 0.25 : 0);
-// The awake foes who can see you.
-const watchers = () =>
-  RUN.mons.filter(
-    m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && man(m, P) <= visP() + 2 && los(P.x, P.y, m.x, m.y)
-  );
+/* A foe gives a beat for the first step that ends beside it, corners too, and not again before she lands a hit (m.danced).
+   So there is nothing to gain from walking in circles or running, and the most in the middle of a crowd.
+   It has to be able to fight: awake, not stunned, not cowering. */
+const partner = m => !m.dead && m.awake && !(m.stun > 0) && !m.subdued && m.st !== 'statue';
+const beside = () => RUN.mons.filter(m => partner(m) && cheb(m, P) === 1);
 function addBeats(n) {
   const b = P.beats | 0;
   P.beats = clamp(b + n, 0, beatCap());
   P._beatT = fxT();
-  // Each beat sounds a little higher than the one before.
-  if (P.beats > b) snd('click', null, null, { pitch: 0.9 + 0.14 * P.beats, vol: 0.7, force: 1 });
+  if (P.beats <= b) return;
+  // Each beat is the next note of a scale, and the last one rings.
+  snd('beat', null, null, { pitch: SCALE[P.beats - 1], force: 1 });
+  if (P.beats === beatCap()) snd('beatFull', null, null, { at: 0.05 });
 }
-// Start of endTurn: what she did with this turn.
+// Start of endTurn: a step or a turn of waiting. Blows and abilities (they make noise) are paid for where they happen.
 function danceTurn() {
   if (P.cls !== 'dancer') return;
-  const dx = P.x - P.lx,
-    dy = P.y - P.ly,
-    step = RUN.floor === P.lf && Math.abs(dx) + Math.abs(dy) === 1,
-    eyes = watchers().length;
-  if (step) {
-    const d = P.stepD,
-      on = P.dmark && P.dmark.x === P.x && P.dmark.y === P.y,
-      fits = beatBy === 'any' ? 1 : beatBy === 'mark' ? on : !d || dx * d[0] + dy * d[1] === 0;
-    if (eyes && fits) addBeats((beatBy === 'mark' ? 2 : 1) + (P.perks.fullhouse && eyes >= 3 ? 1 : 0));
-    P.stepD = [dx, dy];
-  } else if (!RUN.noise && P.beats) {
-    P.beats = 0;
-    addFloat(P.x, P.y - 0.4, 'rhythm lost', '#c9bcc4');
+  const L = beside(),
+    step = RUN.floor === P.lf && Math.abs(P.x - P.lx) + Math.abs(P.y - P.ly) === 1;
+  if (!L.length) {
+    if (P.beats && (step || !RUN.noise)) {
+      P.beats--;
+      if (!P.beats) snd('beatLost');
+    }
+  } else if (step) {
+    const fresh = L.filter(m => !m.danced);
+    fresh.forEach(m => (m.danced = 1));
+    if (fresh.length) addBeats(fresh.length);
   }
-  if (!eyes && P.beats) P.beats--;
   keepPlace();
 }
-// The tile that lights up for her next step. One she has not taken keeps its place while she can still reach it.
-function danceMark() {
-  if (P.cls !== 'dancer') return;
-  const free = q => canStep(q.x, q.y) && !trapAt(q.x, q.y) && !RUN.warn.some(w => w.x === q.x && w.y === q.y);
-  if (beatBy !== 'mark' || !watchers().length) {
-    P.dmark = null;
-    return;
-  }
-  if (P.dmark && man(P.dmark, P) === 1 && free(P.dmark)) return;
-  const d = P.stepD || [0, 0],
-    L = DIRS.map(([a, b]) => ({ x: P.x + a, y: P.y + b, back: a === -d[0] && b === -d[1] })).filter(free),
-    on = L.filter(q => !q.back),
-    q = (on.length ? on : L)[Math.floor(R() * (on.length || L.length))];
-  P.dmark = q ? { x: q.x, y: q.y } : null;
-}
+// She landed a hit: every foe can give a beat again.
+const newDance = () => RUN.mons.forEach(m => (m.danced = 0));
 // Where the hero stands now, for the next turn's step.
 function keepPlace() {
   P.lx = P.x;
@@ -101,7 +71,10 @@ function danceHurt() {
   if (P.cls === 'dancer' && P.sub === 'star' && P.beats) P.beats--;
 }
 function danceHit() {
-  if (P.cls === 'dancer' && P.beats) P.beats = Math.max(0, P.beats - 2);
+  if (P.cls !== 'dancer') return;
+  snd('ringCut');
+  if (!(P.perks.fullhouse && beside().length >= 3)) P.beats = Math.max(0, (P.beats | 0) - BEATUSE);
+  newDance();
 }
 function danceKill(m) {
   if (P.cls === 'dancer' && P.perks.encore && !m.sum) addBeats(2);
@@ -127,7 +100,7 @@ const sweepHits = (dx, dy, n) =>
 const DANCE_AB = new Set(['slip', 'swap', 'finale', 'sweep']);
 // Why an ability cannot be used now, or nothing.
 function danceCant(id) {
-  if (id === 'finale' && !P.beats) return 'You have no beats. Keep moving while foes watch you.';
+  if (id === 'finale' && !P.beats) return 'You have no beats. Step up beside a foe to get one.';
   if (id === 'slip' && !targets(id).length) return 'Slip needs a foe next to you with a free tile behind it.';
 }
 function danceTargets(id) {
@@ -172,6 +145,7 @@ function danceCast(id, t, g) {
       damageMon(o, danceDmg(o, P.sub === 'acrobat' ? 1 : 0.75, g), false, 'ability');
       if (!o.dead && P.perks.dizzy) stunMon(o, 1);
     });
+    newDance();
     beat(40);
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
     if (P.sub === 'acrobat' && s.L.some(o => o.dead)) {
@@ -229,13 +203,14 @@ function danceCast(id, t, g) {
       return false;
     }
     P.beats = 0;
-    spinFx(P.x, P.y, RED);
-    beat(110);
+    // Her rings swing round for the first time.
+    beat(170);
     shake(4 + n);
     hitStop(60 + 10 * n);
     ring(P.x, P.y, RED, 1.6, { w: 0.2, dur: 420 });
     motes(P.x, P.y, RED, 4 * n);
     for (const o of L) damageMon(o, danceDmg(o, 0.4 * n, g), false, 'ability');
+    newDance();
     if (P.perks.bow) P.beats = Math.max(P.beats, 2);
     log(`Grand finale: ${n} beat${n > 1 ? 's' : ''} into ${L.length} foe${L.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
@@ -259,7 +234,10 @@ function danceCast(id, t, g) {
       damageMon(o, danceDmg(o, P.perks.wide ? 1.1 : 0.8, g), false, 'ability');
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
-    if (L.length) addBeats(L.length);
+    if (L.length) {
+      newDance();
+      addBeats(L.length);
+    }
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
     log(L.length ? `Your flourish cuts ${L.length > 1 ? L.length + ' foes' : nm(L[0])}.` : 'You dance across the floor.', 'good', SEEN);
     if (RUN.active) landHere();
@@ -272,46 +250,29 @@ function landHere() {
   pickup();
   const tr = trapAt(P.x, P.y);
   if (tr) springTrap(tr);
-  // A move of an ability is no dance step: the next one may go anywhere.
-  P.stepD = null;
   keepPlace();
-  danceMark();
 }
 
 /* ---------- looks ---------- */
-// The lit tile for her next step, on the floor under the figures.
-function danceGround(t, ox, oy) {
-  const q = P.cls === 'dancer' && P.dmark;
-  if (!q || !show[I(q.x, q.y)]) return;
-  const x = ox + (q.x + 0.5) * TS,
-    y = oy + (q.y + 0.5) * TS,
-    p = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t / 170);
-  cx.save();
-  cx.fillStyle = `rgba(255,77,109,${0.2 + 0.14 * p})`;
-  cx.fillRect(x - TS * 0.46, y - TS * 0.46, TS * 0.92, TS * 0.92);
-  cx.strokeStyle = '#ff8aa0';
-  cx.lineWidth = Math.max(2, TS * 0.05);
-  cx.strokeRect(x - TS * 0.43, y - TS * 0.43, TS * 0.86, TS * 0.86);
-  // Two footprints, pointing the way she steps.
-  cx.translate(x, y);
-  cx.rotate(Math.atan2(q.y - P.y, q.x - P.x));
-  cx.fillStyle = '#ffd3dc';
-  for (const [a, b] of [[-0.1, -0.12], [0.08, 0.12]]) {
-    cx.beginPath();
-    cx.ellipse(a * TS, b * TS, TS * 0.12, TS * 0.065, 0, 0, 6.3);
-    cx.fill();
-    cx.beginPath();
-    cx.ellipse((a - 0.17) * TS, b * TS, TS * 0.05, TS * 0.045, 0, 0, 6.3);
-    cx.fill();
+// A note over each foe near her that has a beat to give.
+const noteImg = new Image();
+function danceNotes(t, ox, oy) {
+  if (P.cls !== 'dancer') return;
+  if (!noteImg.src) noteImg.src = icon('ab:s_beat');
+  if (!noteImg.complete) return;
+  const w = TS * 0.42;
+  for (const m of RUN.mons) {
+    if (!partner(m) || m.danced || man(m, P) > 5 || !show[I(m.x, m.y)]) continue;
+    const up = reduced ? 0 : Math.sin(t / 260 + m.x) * TS * 0.04;
+    cx.drawImage(noteImg, ox + (m._dx + 0.72) * TS, oy + (m._dy - 0.62) * TS + up, w, w);
   }
-  cx.restore();
 }
 // The beats at her feet.
 function danceDraw(t, ox, oy) {
   if (P.cls !== 'dancer' || P._dx === undefined) return;
   const n = beatCap(),
     b = P.beats | 0;
-  if (!b && !watchers().length) return;
+  if (!b && !RUN.mons.some(m => partner(m) && man(m, P) <= 5)) return;
   const w = Math.min(TS * 0.2, (TS * 1.3) / n),
     x = ox + (P._dx + 0.5) * TS - ((n - 1) * w) / 2,
     y = oy + (P._dy + 1.08) * TS,

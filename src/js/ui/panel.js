@@ -192,7 +192,7 @@ function renderPanel() {
       (P.cls === 'berserker'
         ? bar('rage', 'ab:t_burn', rg, rc2, `+${rg} attack`, 'Rage', `${rg} of ${rc2}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn.`, rg >= rc2 ? 'full' : '')
         : P.cls === 'dancer'
-          ? bar('rage', 'ab:s_dodge', P.beats | 0, beatCap(), `${P.beats | 0} beat${P.beats === 1 ? '' : 's'}`, 'Rhythm', `${P.beats | 0} of ${beatCap()} beats: +${pct(beatMul() - 1)} damage, +${pct(beatDodge())} dodge.`, P.beats >= beatCap() ? 'full' : '')
+          ? bar('beats', 'ab:s_beat', P.beats | 0, beatCap(), `${P.beats | 0} beat${P.beats === 1 ? '' : 's'}`, 'Rhythm', `${P.beats | 0} of ${beatCap()} beats: +${pct(beatMul() - 1)} damage, +${pct(beatDodge())} dodge.`, P.beats >= beatCap() ? 'full' : '')
           : '')
   );
   setH(
