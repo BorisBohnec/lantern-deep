@@ -263,7 +263,7 @@ const TIPS = [
     id: 'spear',
     t: 'Get your spear back',
     when: () => spearOut(),
-    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
+    d: 'Your spear stays where it landed, and your hits are <b>a third weaker</b> until you have it. Only then does the throw recharge. Walk over it, or use the ability again to send your <b>companion</b>: it stops fighting until it has brought the spear to you.'
   },
   {
     id: 'level',

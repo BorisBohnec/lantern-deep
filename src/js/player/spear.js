@@ -9,6 +9,8 @@ const SPEAR = {
   mul: () => TUNE('spMul') ?? 0.5,
   // A foe on the very last tile.
   end: () => TUNE('spEnd') ?? 3,
+  // With Skewer: a second foe hit on the last two tiles.
+  second: () => TUNE('spTwo') ?? 2,
   // Your hits without it.
   bare: () => TUNE('spBare') ?? 2 / 3,
   // When it leaves the hand, and how long it flies per tile (ms).
@@ -61,7 +63,19 @@ const spearDir = i => {
 const spearHits = path =>
   path.map(q => monAt(q.x, q.y)).filter(m => m && !m.subdued && !(m.st === 'statue' && !m.awake));
 // Is this tile of the path the one that hits harder?
-const spearEnd = k => k === SPEAR.len - 1;
+const spearEnd = k => k >= SPEAR.len - (P.perks.skewer ? 2 : 1);
+// Every foe on the way: { m, k: which tile, big, mul: how hard }.
+function spearBlows(path) {
+  let big = 0;
+  return path.flatMap((q, k) => {
+    const m = spearHits([q])[0];
+    if (!m) return [];
+    if (!spearEnd(k)) return [{ m, k, mul: SPEAR.mul() }];
+    return [{ m, k, big: 1, mul: big++ ? SPEAR.second() : SPEAR.end() }];
+  });
+}
+// The throw recharges only while the spear is in your hand: is ability k waiting for it?
+const spearHolds = k => spearOut() && pAbs()[k] === 'spear';
 // Where to aim first: the direction that does the most, then the way you look.
 function spearAim() {
   let best = null,
@@ -70,9 +84,7 @@ function spearAim() {
     const path = spearPath(dx, dy);
     if (!path.length) return;
     let v = (fd === fdOf(P) ? 0.5 : 0) + path.length / 100;
-    path.forEach((q, k) => {
-      if (vis[I(q.x, q.y)] && spearHits([q]).length) v += spearEnd(k) ? SPEAR.end() : SPEAR.mul();
-    });
+    for (const b of spearBlows(path)) if (vis[I(b.m.x, b.m.y)]) v += b.mul;
     if (v > bs) {
       bs = v;
       best = path[path.length - 1];
@@ -104,22 +116,16 @@ function throwSpear(t, g) {
     hop = man(at, end) ? SPEAR.hop : 0;
   RUN.spear = { x: at.x, y: at.y, dx, dy, _t: t0, _at: t0 + path.length * SPEAR.fly + hop };
   if (box) RUN.spear.box = box.spear = 1;
-  path.forEach((q, k) => {
-    const m = monAt(q.x, q.y);
-    if (!hit.includes(m)) return;
-    const last = spearEnd(k);
+  for (const { m, k, big, mul } of spearBlows(path))
     aside((k + 1) * SPEAR.fly, () => {
       m.awake = 1;
-      if (last) {
+      if (big) {
         addFloat(m.x, m.y - 0.4, 'full reach!', '#ffd166');
         ring(m.x, m.y, '#ffd166', 1.3, { w: 0.14 });
         shake(5);
       }
-      const k2 = last ? SPEAR.end() : SPEAR.mul();
-      damageMon(m, Math.max(1, Math.round(roll(atkP() * k2) * dmgMul(m) * g) - m.def), false, 'ability');
-      if (last && P.perks.skewer && !m.dead) stunMon(m, 2);
+      damageMon(m, Math.max(1, Math.round(roll(atkP() * mul) * dmgMul(m) * g) - m.def), false, 'ability');
     });
-  });
   beat(path.length * SPEAR.fly);
   if (box) spearInto(box, spearEnd(path.length - 1));
   else addBurst(end.x, end.y, tiles[I(end.x, end.y)] === 3 ? '#ff8a3d' : '#b8a894', 5);
@@ -201,10 +207,9 @@ function spearBack(a, o) {
   for (const q of RUN.allies || []) q.fetch = 0;
   addFloat(P.x, P.y, 'spear', '#ffd166');
   snd('pickup', P.x, P.y);
-  if (a && P.perks.fetch) {
-    const k = pAbs().indexOf('spear');
-    if (k >= 0) P.cds[k] = 0;
-  }
+  // On your own turn the first turn of it is about to pass; a companion comes after that.
+  const k = pAbs().indexOf('spear');
+  if (a && k >= 0) P.cds[k] = P.perks.fetch ? 0 : Math.min(P.cds[k], abilCd('spear'));
   log(a ? `Your ${petN(a)} brings your spear back.` : `You pull your spear out of the ${o ? o.k : 'floor'}.`, 'good', SEEN);
 }
 // One step on the shortest way that is free, round foes and friends (allyGo waits behind them for its turn to bite).
@@ -291,6 +296,8 @@ function spearTurn() {
 }
 // A new floor: it comes along.
 function spearHome() {
+  const k = P ? pAbs().indexOf('spear') : -1;
+  if (RUN.spear && k >= 0) P.cds[k] = Math.min(P.cds[k], abilCd('spear'));
   RUN.spear = null;
   for (const a of RUN.allies || []) a.fetch = 0;
 }

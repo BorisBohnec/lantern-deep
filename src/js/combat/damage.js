@@ -754,7 +754,7 @@ function killMon(m) {
   if (sumK && hasR('hunger')) healP(Math.max(4, Math.round(P.mhp * 0.1)));
   if (sumK && P.perks.blood) healP(P.perks.blood | 0);
   if (sumK && P.perks.bloodrage && rageFed(m)) healP((P.perks.bloodrage | 0) * (el ? 2 : 1));
-  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - relN('axe')));
+  if (sumK && hasR('axe') && P.cds) P.cds = P.cds.map((c, k) => (spearHolds(k) ? c : Math.max(0, c - relN('axe'))));
   const free = !m.sum && tiles[I(m.x, m.y)] === 1 && !itemAt(m.x, m.y);
   if (el && free) {
     if (R() < (hasR('horde') ? 0.36 : 0.12)) {
@@ -950,7 +950,7 @@ function attackMon(m, dx, dy) {
     if (crit && hasR('wyrm'))
       for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
         damageMon(o, d, false, 'blast');
-    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map(c => Math.max(0, c - 1));
+    if (crit && hasR('bonedice') && P.cds) P.cds = P.cds.map((c, k) => (spearHolds(k) ? c : Math.max(0, c - 1)));
     afterHit(m, d);
     if (brute && !m.dead) stunMon(m, 1);
     if (P.bbite && h === 0) {
