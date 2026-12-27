@@ -1,6 +1,6 @@
 const NOTES = [
   {
-    v: '12.8',
+    v: '12.9',
     t: 'The Right Note',
     l: [
       'The Dancer no longer gets bonuses for <b>holding</b> notes. Their effects on a hit are stronger instead, and she starts with <b>32 health</b> (was 28) and <b>3 defense</b> (was 2).',
@@ -11,6 +11,19 @@ const NOTES = [
       '<b>Long leap</b> (Acrobat): from 2 tiles away you land next to the foe, from right beside it you land 2 tiles behind it.',
       '<b>Acrobat</b>: the dashes hit for 1.0x, 1.5x and 2.0x damage again (was 1.0x, 1.25x and 1.5x).',
       'The window where you choose your path shows the picture of each one.'
+    ]
+  },
+  {
+    v: '12.8',
+    t: 'Hushed Halls',
+    l: [
+      '<b>Heat 6, Alarm</b> is milder. Only <b>elites</b> call for help now, other monsters very rarely. The call takes <b>5 turns</b> instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.',
+      '<b>Bounty hunter</b> (Rogue): your hits on the marked foe deal <b>1.5x</b> damage. It was 1.3x, so after the first hit the path was weaker than no path at all.',
+      '<b>Deadeye</b> (Assassin): hits on the marked foe deal <b>2.5x</b> damage (was 3x), and killing it hides you for <b>4 turns</b> (was 3). Hitting a foe now ends that hiding.',
+      '<b>Weak point</b> (Rogue) counts for <b>all your attacks</b> on the marked foe, not only melee: Coin shot, knives and bombs can now be critical on it.',
+      '<b>Cutthroat</b> (Rogue) has <b>2 ranks</b>, and each makes critical hits 0.25x stronger: 2.25x, then 2.5x. It gave 2.5x at once.',
+      '<b>Ghost</b> (Rogue) is gone. A saved run that has it keeps it.',
+      'Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.'
     ]
   },
   {

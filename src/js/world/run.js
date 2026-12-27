@@ -125,6 +125,7 @@ function newRun(cls, mode, seed) {
     pending: 0,
     pendQ: [],
     m79: 1,
+    m128: 1,
     perkOpts: null,
     relicOpts: null,
     relics: [],
@@ -216,6 +217,11 @@ function loadRun(r) {
         delete RUN.P.perks[a];
         RUN.P.perks[b] = 1;
       }
+  }
+  // 12.8: Cutthroat has 2 ranks of +0.25x. A run saved with the old one (2.5x at once) keeps its strength.
+  if (!RUN.m128) {
+    RUN.m128 = 1;
+    if (RUN.P && RUN.P.perks && RUN.P.perks.cutthroat) RUN.P.perks.cutthroat = 2;
   }
   if (!RUN.m51) {
     RUN.m51 = 1;

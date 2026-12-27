@@ -1,6 +1,6 @@
 // The heat curses that change how you play (12.6); the ladder itself is CURSES in data/relics.js.
 //   barren    Barren: half of the fountains and flasks you would find are missing
-//   alarm     Alarm: whoever spots you stops to call the others, unless you prevent it
+//   alarm     Alarm: an elite that spots you (rarely another foe) calls the others, unless you prevent it
 //   reach     The King's reach: the three minibosses speak his laws (miniAct in miniboss.js)
 //   rise      The King rises: he gets up once more in his tomb, with all four laws
 // Boris sets the numbers; window.__tune overrides them for testing.
@@ -9,8 +9,9 @@ const HEATK = {
   swarm: () => TUNE('swarm') ?? 1.3,
   affix: () => TUNE('affix') ?? 0.8,
   guard: () => TUNE('guard') ?? 1.4,
-  // Alarm: moves you get before the shout, and how far it carries.
-  shoutT: () => TUNE('shoutT') ?? 2,
+  // Alarm: moves you get before the shout, how far it carries, and how many foes that are no elites can call at all.
+  shoutT: () => TUNE('shoutT') ?? 5,
+  shoutP: () => TUNE('shoutP') ?? 0.05,
   shoutR: () => TUNE('shoutR') ?? 10,
   // Turns the ones it called come running, and how many times as fast.
   rushT: () => TUNE('rushT') ?? 10,
@@ -22,28 +23,38 @@ const barrenCut = () => curse('barren') && R() < 0.5;
 /* ---------- Alarm ---------- */
 const deaf = o => o.dead || o.awake || o.st === 'statue' || o.subdued || MON[o.t].boss;
 const inShout = m => RUN.mons.filter(o => o !== m && !deaf(o) && cheb(o, m) <= HEATK.shoutR());
-// m has just noticed you: does it stop to call the others?
+// Can m call for help at all? Rolled once for each foe.
+const caller = m => isElite(m) || (m.loud ??= R() < HEATK.shoutP() ? 1 : 0) > 0;
+// m has just noticed you: will it call the others? m.call: it wants to, m.shout: the turn it does.
 function shoutStart(m) {
-  if (!curse('alarm') || RUN.mode === 'arena' || MON[m.t].boss || m.sum) return false;
-  if (RUN.mons.some(o => o.shout && !o.dead && cheb(o, m) <= HEATK.shoutR()) || !inShout(m).length)
-    return false;
-  m.shout = RUN.turn + HEATK.shoutT();
+  m.call = m.shout = 0;
+  if (!curse('alarm') || RUN.mode === 'arena' || MON[m.t].boss || m.sum || !caller(m)) return;
+  if (RUN.mons.some(o => o.call && !o.dead && cheb(o, m) <= HEATK.shoutR()) || !inShout(m).length) return;
+  m.call = 1;
+  shoutCount(m);
   if (vis[I(m.x, m.y)]) {
     cancelWalk();
-    log(`${cap(nm(m))} draws breath to shout. Kill it, stun it or get out of its sight!`, 'bad');
+    log(`${cap(nm(m))} is about to call for help. Kill it, stun it or get out of its sight!`, 'bad');
   }
-  return true;
 }
-// Its turn while it draws breath. True: that was its turn.
+function shoutCount(m) {
+  m.shout = RUN.turn + HEATK.shoutT();
+}
+// Its turn while it wants to call. It fights on as it counts down, and out of its sight the count starts over.
+// True: the shout was its turn.
 function shoutAct(m) {
-  if (!m.shout) return false;
+  if (!m.call) m.shout = 0;
+  if (!m.call || !m.awake) return false;
   if (hidP() || !seesP(m, man(m, P))) {
-    shoutOff(m);
+    m.shout = 0;
     return false;
   }
-  if (RUN.turn < m.shout) return true;
-  m.shout = 0;
+  if (!m.shout) shoutCount(m);
+  if (RUN.turn < m.shout) return false;
+  m.call = m.shout = 0;
   const L = inShout(m);
+  // Everyone near has noticed you by now.
+  if (!L.length) return false;
   monSnd(m, 'alert');
   ring(m.x, m.y, '#ffb347', 3, { w: 0.15, dur: 520 });
   if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'ALARM!', '#ffb347', 1.3);
@@ -67,11 +78,11 @@ function rushing(m) {
   return d > 1 && !((B.ranged || B.lob || B.caster) && playerSees(m.x, m.y));
 }
 function shoutOff(m) {
-  if (!m.shout) return;
-  m.shout = 0;
+  if (!m.call) return;
+  m.call = m.shout = 0;
   if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'silenced', '#c9bcc4');
 }
-// Over a foe that draws breath: the moves you have left.
+// Over a foe that is about to call: the moves you have left.
 function drawShouts(t, ox, oy) {
   for (const m of RUN.mons) {
     if (!m.shout || m.dead || !show[I(m.x, m.y)]) continue;
@@ -173,7 +184,8 @@ function gilded(im) {
 }
 // Hero k has won or changed the gold look: its pictures are made anew.
 function goldFresh(k) {
-  const own = A => A.goldOf === k;
+  // Sheets of the start screen have no figure of their own.
+  const own = A => !!A && A.goldOf === k;
   for (const s of liveAll) if (own(s.art)) for (const f of [...s.cells.keys()]) liveDrop(s, f);
   for (const s of sheets) if (own(s.art) && !isLive(s)) ((s.first = null), askSheet(s));
   if (campCubes[k]) {

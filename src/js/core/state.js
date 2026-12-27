@@ -234,6 +234,8 @@ const HAZSRC = new Set([
 const msOk = src => (typeof src === 'object' && !!src) || !HAZSRC.has(src);
 // P.hide is the last turn foes cannot see you. During the foes' move (monPhase) that turn still counts;
 // on your own move it has already passed, so your hits stop being backstabs as the hiding ends.
+// The turn of yours that is being played out; the foes' answer belongs to it.
+const actTurn = () => RUN.turn - (monPhase ? 1 : 0);
 const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
@@ -261,6 +263,10 @@ const adjMul = () => {
   return (n === 1 ? 1 + 0.15 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
 };
 const grim = () => 1 + 0.25 * relN('grimoire');
+// What a critical hit multiplies damage by (Cutthroat: +0.25 per rank).
+const critMul = () => 2 + 0.25 * (P.perks.cutthroat | 0);
+// Weak point: extra critical chance against the Rogue's marked foe.
+const weakPt = m => (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
 const critP = () =>
   P.crit +
   luckUp(LUCK_UP.crit) +
@@ -352,7 +358,7 @@ const nm = m => {
 const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
 // What every ability's details end with: how long it recharges (c turns; an ability on 1 rests every other turn).
 const cdTxt = c => (c === 1 ? ' Can be used every other turn.' : ` Recharges in ${c} turns.`);
-const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells never are.";
+const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells are not, unless a perk says so.";
 const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
 // Only the details, for tooltips next to the short text.
 const moreD = o => (o && o.x ? liveD(o, o.x) : '');

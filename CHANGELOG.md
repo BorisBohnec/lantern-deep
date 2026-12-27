@@ -2,16 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
-## Version 12.8: The Right Note
+## Version 12.8: Hushed Halls
 
-- The Dancer no longer gets bonuses for **holding** notes. Their effects on a hit are stronger instead, and she starts with **32 health** (was 28) and **3 defense** (was 2).
-- **Red**: +30% damage, or +90% on a foe above half health (was +50% always). **Gold**: also +150% damage on a foe below 40% health. **Green**: 4 turns (was 3), and 2 more on a foe that has no ailment yet. **Blue**: blocks 75% of the next blow (was 50%), and blocking a boss or an elite gives you a random note.
-- Her **note upgrades** are now big perks like all others. Every big pick has at least one of them, while any are left.
-- **Harmony**: a hit plays 2 notes of the same colour together, wherever they are, for twice the effect. With no pair it plays 1 note for half the effect, without its upgrade. The panel shows your pairs side by side.
-- New Harmony perk **Refrain**, instead of Triad: playing a pair gives you 1 random note.
-- **Long leap** (Acrobat): from 2 tiles away you land next to the foe, from right beside it you land 2 tiles behind it.
-- **Acrobat**: the dashes hit for 1.0x, 1.5x and 2.0x damage again (was 1.0x, 1.25x and 1.5x).
-- The window where you choose your path shows the picture of each one.
+- **Heat 6, Alarm** is milder. Only **elites** call for help now, other monsters very rarely. The call takes **5 turns** instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.
+- **Bounty hunter** (Rogue): your hits on the marked foe deal **1.5x** damage. It was 1.3x, so after the first hit the path was weaker than no path at all.
+- **Deadeye** (Assassin): hits on the marked foe deal **2.5x** damage (was 3x), and killing it hides you for **4 turns** (was 3). Hitting a foe now ends that hiding.
+- **Weak point** (Rogue) counts for **all your attacks** on the marked foe, not only melee: Coin shot, knives and bombs can now be critical on it.
+- **Cutthroat** (Rogue) has **2 ranks**, and each makes critical hits 0.25x stronger: 2.25x, then 2.5x. It gave 2.5x at once.
+- **Ghost** (Rogue) is gone. A saved run that has it keeps it.
+- Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.
 
 ## Version 12.7: Second Dance
 

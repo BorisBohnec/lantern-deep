@@ -347,7 +347,7 @@ const SUBS = {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'All your hits on the marked foe deal 1.3x damage. When it dies, you earn gold and the mark jumps to another foe.',
+      d: 'All your hits on the marked foe deal 1.5x damage. When it dies, you earn gold and the mark jumps to another foe.',
       x: 'A marked kill still readies your other ability.'
     }
   ],
@@ -441,7 +441,7 @@ const SUBAB = {
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 tiles for 4 turns. Your hits on it deal 1.3x damage. When it dies, you earn gold and the mark jumps to a foe within 4 tiles.',
+      d: 'Mark a foe within 7 tiles for 4 turns. Your hits on it deal 1.5x damage. When it dies, you earn gold and the mark jumps to a foe within 4 tiles.',
       x: 'A marked kill also readies your other ability. Summoned foes give no rewards, and Coin shot kills pay no gold.'
     }
   },
@@ -866,8 +866,8 @@ const PERKS = [
     id: 'cutthroat',
     cls: 'rogue',
     n: 'Cutthroat',
-    d: 'Your melee crits deal 2.5x damage instead of 2x.',
-    max: 1
+    d: 'Your critical hits deal 0.25x more damage per rank. Without it they deal 2x.',
+    max: 2
   },
   {
     id: 'kindling',
@@ -906,6 +906,7 @@ const PERKS = [
     ab: 'step',
     n: 'Ghost',
     d: 'Shadowstep recharges 2 turns faster.',
+    off: 1,
     max: 1
   },
   {
@@ -1097,7 +1098,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Your hits on the marked foe deal 3.0x damage instead of 2x. Killing it hides you for 3 turns instead of 2.',
+    d: 'Your hits on the marked foe deal 2.5x damage instead of 2x. Killing it hides you for 4 turns instead of 2, but hitting a foe ends the hiding.',
     max: 1
   },
   {
@@ -1269,7 +1270,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'mark',
     n: 'Weak point',
-    d: '+20% critical chance for your melee hits on the marked foe, per rank.',
+    d: '+20% critical chance for all your hits on the marked foe, per rank. Abilities, knives and bombs can be critical too.',
     max: 2
   },
   {
