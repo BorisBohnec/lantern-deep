@@ -14,7 +14,7 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: '',
-    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 3, 6, 16 and 22 you upgrade one of your notes.'
+    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 5, 9, 15 and 21 you upgrade one of your notes.'
   }
 });
 /* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
@@ -61,17 +61,12 @@ const STEPS = {
     up: { n: 'Cold shoulder', d: 'The foe whose blow you block is stunned for 1 turn.' }
   }
 };
-/* She upgrades one note at each of these levels, set by how fast runs level up: 1 or 2 before the boss of floor 3, 2 or 3
-   before the one of floor 6 and all four before the King. TUNE_FLOOR holds the fewest and the most at any place, for runs that are
-   much slower or faster: [up to this floor, fewest, most]. */
-const TUNE_AT = [3, 6, 16, 22];
-const TUNE_FLOOR = [
-  [2, 0, 2],
-  [3, 1, 2],
-  [5, 1, 3],
-  [6, 2, 3],
-  [8, 2, 4],
-  [Infinity, 4, 4]
+/* She upgrades one note at each of these levels. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
+   that 2 are there for the boss of floor 6 and all four for the King. */
+const TUNE_AT = [5, 9, 15, 21];
+const TUNE_LATE = [
+  [6, 2],
+  [9, 4]
 ];
 // Being tried out: whether a note also gives a little while she holds it (the test copy has a switch).
 let held = true;
@@ -88,7 +83,7 @@ const STEPR = 4;
 Object.assign(ABIL, {
   slip: {
     n: 'Slip',
-    d: 'Slip through a foe next to you to the tile behind it, and hit it for 1.0x damage. Gives 2 random notes. (does not take a turn)',
+    d: 'Slip through a foe on any of your 8 sides to the tile behind it, and hit it for 1.0x damage. Gives 2 random notes. (does not take a turn)',
     x: 'There has to be a free tile behind the foe.',
     cd: 5,
     tg: 'foe',
@@ -124,7 +119,7 @@ Object.assign(SUBS, {
       id: 'acrobat',
       n: 'Acrobat',
       tag: 'Mobile',
-      d: 'Slip goes on through a foe next to where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
+      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
     },
     {
       id: 'harmony',
@@ -137,13 +132,13 @@ Object.assign(SUBS, {
 Object.assign(SUBAB, {
   acrobat: {
     slip: {
-      d: 'Slip through a foe next to you for 1.0x damage. Go on through a foe next to where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
+      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
       x: 'Each foe only once, and there has to be a free tile behind it.'
     }
   },
   harmony: {
     slip: {
-      d: 'Slip through a foe next to you to the tile behind it, and hit it for 1.0x damage. Gives 2 notes of the same colour. (does not take a turn)'
+      d: 'Slip through a foe on any of your 8 sides to the tile behind it, and hit it for 1.0x damage. Gives 2 notes of the same colour. (does not take a turn)'
     }
   }
 });

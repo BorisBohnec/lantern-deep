@@ -149,8 +149,8 @@ function tuneDue() {
   if (P.cls !== 'dancer') return false;
   let n = TUNE_AT.filter(l => P.lvl >= l).length;
   if (RUN.mode !== 'arena') {
-    const [, least, most] = TUNE_FLOOR.find(q => RUN.floor <= q[0]);
-    n = clamp(n, least, most);
+    const late = TUNE_LATE.filter(q => RUN.floor >= q[0]).pop();
+    if (late) n = Math.max(n, late[1]);
   }
   return STEPK.length - tuneOpts().length < Math.min(STEPK.length, n + (P.tuneX | 0));
 }
@@ -177,11 +177,12 @@ function pickTune(i) {
 }
 
 /* ---------- where her moves go ---------- */
-// Where a slip through m ends, or nothing.
+// Where a slip through m ends, or nothing. Any of the 8 sides will do, but on a diagonal not between two walls.
 function slipPath(m) {
   const dx = m.x - P.x,
-    dy = m.y - P.y;
-  return Math.abs(dx) + Math.abs(dy) === 1 && canStep(m.x + dx, m.y + dy) ? { x: m.x + dx, y: m.y + dy } : null;
+    dy = m.y - P.y,
+    gap = (x, y) => !dx || !dy || !solid(I(x + dx, y)) || !solid(I(x, y + dy));
+  return cheb(m, P) === 1 && canStep(m.x + dx, m.y + dy) && gap(P.x, P.y) && gap(m.x, m.y) ? { x: m.x + dx, y: m.y + dy } : null;
 }
 const slipMax = () => (P.sub === 'acrobat' ? (P.perks.fourth ? 4 : 3) : 1);
 const movable = m => !MON[m.t].boss && !MON[m.t].rooted && m.st !== 'statue';
@@ -208,12 +209,12 @@ const DANCE_AB = new Set(['slip', 'swap', 'finale', 'sweep']);
 // Why an ability cannot be used now, or nothing.
 function danceCant(id) {
   if (id === 'finale' && !beatN()) return 'You have no notes. Step on a lit tile to get one.';
-  if (id === 'slip' && !targets(id).length) return 'Slip needs a foe next to you with a free tile behind it.';
+  if (id === 'slip' && !targets(id).length) return 'Slip needs a foe on one of your 8 sides with a free tile behind it.';
 }
 function danceTargets(id) {
   const at = m => I(m.x, m.y),
     see = r => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[at(m)] === 1 && man(m, P) <= r);
-  if (id === 'slip') return see(1).filter(m => slipPath(m) && !(chain && chain.hit.includes(m))).map(at);
+  if (id === 'slip') return see(2).filter(m => slipPath(m) && !(chain && chain.hit.includes(m))).map(at);
   if (id === 'swap') return see(ABIL.swap.r).filter(movable).map(at);
   if (id === 'sweep') return DIRS.flatMap(([dx, dy]) => sweepPath(dx, dy).map(at));
   return [];
