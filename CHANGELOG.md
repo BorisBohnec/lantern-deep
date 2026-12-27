@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.2: Longer Dance
+
+- The **Dancer's** tiles light up from **5 tiles** away (was 4).
+- She **keeps her notes** while she can see a foe, however far away. Waiting still costs a note from the second turn in a row on.
+
 ## Version 13.1: Short Shadows
 
 - **Shadowstep** (Rogue) reaches **3 tiles** (was 5), and its sure critical only counts **in the turn you teleport**. Moving, waiting or anything else that takes a turn loses it.

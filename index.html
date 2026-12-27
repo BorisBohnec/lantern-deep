@@ -7916,7 +7916,7 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit uses your oldest note.',
-    pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe near.'
+    pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe in sight.'
   }
 });
 /* The kinds of note (Boris's numbers, 13.0). up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it
@@ -7983,7 +7983,7 @@ const passHTML = C =>
         .join('')}</span>${C.pasx}`;
 const STEPK = Object.keys(STEPS);
 // How near a foe has to be.
-const STEPR = 4;
+const STEPR = 5;
 Object.assign(ABIL, {
   slip: {
     n: 'Slip',
@@ -19228,7 +19228,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.1';
+const GAMEVER = '13.2';
 function freshMeta() {
   return {
     v: 2,
@@ -31670,6 +31670,8 @@ const crowd = () =>
   RUN.mons.filter(
     m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && man(m, P) <= STEPR && los(P.x, P.y, m.x, m.y)
   );
+// She keeps her notes while she sees a foe, however far away. A statue that is not awake yet does not give itself away.
+const foeSeen = () => crowd().length > 0 || RUN.mons.some(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)] === 1);
 const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
 // New notes, by kind. Past the limit one goes (dropNote).
 function addBeats(L) {
@@ -31694,7 +31696,7 @@ function danceTurn() {
     }
     P.lit = null;
     P.waits = 0;
-  } else if (RUN.noise || !crowd().length) P.waits = 0;
+  } else if (RUN.noise || !foeSeen()) P.waits = 0;
   else {
     P.waits = (P.waits | 0) + 1;
     if (P.waits > 1 && beatN()) loseNote();
@@ -31711,7 +31713,7 @@ function loseNote() {
   dropNote();
   if (!beatN()) snd('beatLost');
 }
-// End of endTurn: light the tiles, or let the oldest note go when nobody is near.
+// End of endTurn: light the tiles, or let the oldest note go when she sees nobody.
 function danceLight() {
   if (P.cls !== 'dancer') return;
   // A blue note blocks only in the turn it was played.
@@ -31721,7 +31723,7 @@ function danceLight() {
     return;
   }
   P.lit = null;
-  if (beatN()) loseNote();
+  if (beatN() && !foeSeen()) loseNote();
 }
 function lightUp() {
   P.lit = STEPK.slice();
@@ -33947,6 +33949,14 @@ function offerShrine() {
 
 // ==== js/data/notes.js ====
 const NOTES = [
+  {
+    v: '13.2',
+    t: 'Longer Dance',
+    l: [
+      "The <b>Dancer's</b> tiles light up from <b>5 tiles</b> away (was 4).",
+      'She <b>keeps her notes</b> while she can see a foe, however far away. Waiting still costs a note from the second turn in a row on.'
+    ]
+  },
   {
     v: '13.1',
     t: 'Short Shadows',
@@ -41962,7 +41972,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '77ad556c21';
+const BUILDID = '30c88aaf54';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

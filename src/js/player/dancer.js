@@ -14,6 +14,8 @@ const crowd = () =>
   RUN.mons.filter(
     m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && man(m, P) <= STEPR && los(P.x, P.y, m.x, m.y)
   );
+// She keeps her notes while she sees a foe, however far away. A statue that is not awake yet does not give itself away.
+const foeSeen = () => crowd().length > 0 || RUN.mons.some(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[I(m.x, m.y)] === 1);
 const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
 // New notes, by kind. Past the limit one goes (dropNote).
 function addBeats(L) {
@@ -38,7 +40,7 @@ function danceTurn() {
     }
     P.lit = null;
     P.waits = 0;
-  } else if (RUN.noise || !crowd().length) P.waits = 0;
+  } else if (RUN.noise || !foeSeen()) P.waits = 0;
   else {
     P.waits = (P.waits | 0) + 1;
     if (P.waits > 1 && beatN()) loseNote();
@@ -55,7 +57,7 @@ function loseNote() {
   dropNote();
   if (!beatN()) snd('beatLost');
 }
-// End of endTurn: light the tiles, or let the oldest note go when nobody is near.
+// End of endTurn: light the tiles, or let the oldest note go when she sees nobody.
 function danceLight() {
   if (P.cls !== 'dancer') return;
   // A blue note blocks only in the turn it was played.
@@ -65,7 +67,7 @@ function danceLight() {
     return;
   }
   P.lit = null;
-  if (beatN()) loseNote();
+  if (beatN() && !foeSeen()) loseNote();
 }
 function lightUp() {
   P.lit = STEPK.slice();
