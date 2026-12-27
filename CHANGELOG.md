@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.8: Hushed Halls
+
+- **Heat 6, Alarm** is milder. Only **elites** call for help now, other monsters very rarely. The call takes **5 turns** instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.
+- Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.
+
 ## Version 12.7: Second Dance
 
 - **Flourish** (Dancer) now goes **right through foes**. It cuts those in its way for 0.75x damage, and each cut plays your oldest note. It used to cut the foes beside the way for 1.0x. An arrow key aims it all the way in that direction, the same key again stops you a tile sooner, and the whole way is shown before you go.
