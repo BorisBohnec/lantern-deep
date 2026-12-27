@@ -918,7 +918,7 @@ function attackMon(m, dx, dy) {
     if (ven) m.psn = 1;
     const heldMul = dmgMul(m) * bareMul(),
       note = playNote(m),
-      crit = back || ven || (note && note.crit) || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
+      crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -1013,14 +1013,12 @@ function hitP(m) {
   beat(FXC.lunge);
   monSnd(m, 'atk');
   const raw = roll(m.atk);
-  const step = noteDodge();
-  if (step || R() < dodgeP()) {
+  if (R() < dodgeP()) {
     hitStopsWalk();
     dodgeAnim(m);
     snd('dodge', m.x, m.y);
     dodgeFloat();
     addGuard(raw * (hasR('bell') ? 2 : 1));
-    if (step) noteCounter(m);
     return;
   }
   slash(P.x, P.y, P.x - m.x, P.y - m.y, '#ff5a5a');
@@ -1180,8 +1178,7 @@ function shootP(m, kind) {
   shotFx(m, P, kind);
   const what = kind === 'hex' ? 'hex' : kind === 'fire' ? 'fire' : 'arrow';
   const raw = roll(m.atk);
-  const step = noteDodge();
-  if (step || R() < dodgeP()) {
+  if (R() < dodgeP()) {
     hitStopsWalk();
     dodgeAnim(m);
     snd('dodge');

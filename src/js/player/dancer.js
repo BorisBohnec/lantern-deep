@@ -3,8 +3,8 @@
    P.beats holds her notes, the oldest first. A hit plays the oldest one (playNote). P.lit holds the kinds of the four
    tiles, in the order of DIRS.
    The rest of the game asks here at a few places: beatMul (dmgMul), beatCrit (critP), beatDodge (dodgeP), beatDef (defP),
-   danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteDodge (hitP, shootP), noteBlock (hurtP),
-   slipOn (confirmAim), danceTiles and danceDraw (draw). */
+   danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteBlock (hurtP), slipOn (confirmAim),
+   tuneDue (resumePending), danceTiles and danceDraw (draw). */
 const RED = '#ff4d6d';
 setHeld(LS.get('ld_held') !== false);
 // A slip that can go on: n dashes made, hit the foes it went through.
@@ -13,10 +13,10 @@ const beatCap = () => 5;
 const beatN = () => (P.beats || []).length;
 // Notes of a kind that also help while she holds them; none with the switch of the test copy off.
 const beatOf = k => (held && P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
-const beatMul = () => 1 + STEPS.dmg.v * beatOf('dmg');
-const beatCrit = () => STEPS.crit.v * beatOf('crit');
-const beatDodge = () => STEPS.dodge.v * beatOf('dodge');
-const beatDef = () => STEPS.def.v * beatOf('def');
+const beatMul = () => 1 + STEPS.red.v * beatOf('red');
+const beatCrit = () => STEPS.gold.v * beatOf('gold');
+const beatDodge = () => STEPS.green.v * beatOf('green');
+const beatDef = () => STEPS.blue.v * beatOf('blue');
 // The awake foes near enough to dance for.
 const crowd = () =>
   RUN.mons.filter(
@@ -41,7 +41,6 @@ function danceTurn() {
     const k = P.lit && P.lit[d];
     if (k) {
       addBeats([k]);
-      addFloat(P.x, P.y - 0.4, STEPS[k].t, STEPS[k].c);
     }
     P.lit = null;
   } else if (!RUN.noise && beatN() && crowd().length) loseNote();
@@ -59,7 +58,7 @@ function danceLight() {
     return;
   }
   P.lit = null;
-  P.ndodge = P.nblock = 0;
+  P.nblock = 0;
   if (beatN()) loseNote();
 }
 function lightUp() {
@@ -76,57 +75,102 @@ function keepPlace() {
   P.lf = RUN.floor;
 }
 /* ---------- playing notes ----------
-   A hit on foe m uses up her oldest note. Returns what it does to the blow: k the kind, mul the damage, crit a sure critical.
+   A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, r its upgrades and mul the damage of the blow.
    On the Harmony path notes of one colour in a row play together (n of them). */
+const tuned = k => (P.tuned && P.tuned[k]) | 0;
 function playNote(m) {
   if (P.cls !== 'dancer' || !beatN()) return null;
   const k = P.beats[0],
+    r = tuned(k),
     max = P.sub === 'harmony' ? (P.perks.triad ? 3 : 2) : 1;
   let n = 1;
   while (n < max && P.beats[n] === k) n++;
   if (P.leadin) P.leadin = 0;
   else P.beats.splice(0, n);
-  if (k === 'dodge') P.ndodge = Math.max(P.ndodge | 0, n);
-  if (k === 'def') P.nblock = Math.max(P.nblock | 0, n);
-  addFloat(m.x, m.y - 0.5, STEPS[k].hit(n), STEPS[k].c);
+  // Half a blow each, or a whole one.
+  if (k === 'blue') P.nblock = Math.max(P.nblock | 0, n * (r > 1 ? 2 : 1));
   motes(m.x, m.y, STEPS[k].c, 5 * n);
-  return { k, mul: k === 'dmg' ? 1 + 0.5 * n : k === 'crit' ? 1 + 0.5 * (n - 1) : 1, crit: k === 'crit' };
+  const mul = k === 'red' ? 1 + n * (r > 1 ? 1 : 0.5) : k === 'gold' && r > 1 ? 1 + n * Math.min(0.5, 0.1 * Math.floor(P.gold / 50)) : 1;
+  if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
+  if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
+  return { k, n, r, mul };
 }
-// After a blow of d damage that played a note.
+// After a blow of d damage on m that played a note.
 function noteAfter(note, m, d) {
   if (!note || !RUN.active) return;
-  if (note.k === 'dmg' && P.perks.splash)
-    RUN.mons
-      .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
-      .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
-  if (note.k === 'crit' && P.perks.ovation && m.dead) addBeats(anyBeats(2));
+  const near = (c, all) => RUN.mons.filter(o => o !== m && !o.dead && !o.subdued && cheb(o, c) === 1 && (all || o.awake) && !(o.st === 'statue' && !o.awake));
+  if (note.k === 'red' && note.r)
+    near(P, 1).forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
+  if (note.k === 'gold' && m.dead && !m.sum) {
+    const g = note.n * (2 + RUN.floor);
+    P.gold += g;
+    snd('gold');
+    addFloat(m.x, m.y - 0.5, `+${g} gold`, '#f5d04a');
+    if (note.r) addBeats(anyBeats(2));
+  }
+  if (note.k === 'green') {
+    const L = shuffle(['poison', 'burn', 'curse']).slice(0, note.n + (note.r ? 1 : 0));
+    [m, ...(note.r > 1 ? near(m) : [])].forEach(o => !o.dead && ail(o, L));
+  }
+}
+// Ailments for 3 turns.
+function ail(m, L) {
+  if (L.includes('poison')) m.poison = Math.max(m.poison || 0, 3);
+  if (L.includes('burn')) m.burn = Math.max(m.burn || 0, 3);
+  if (L.includes('curse')) {
+    // Like the Mage's curse: no armour and weaker blows, but it takes no more damage than that.
+    if (!wkOn(m)) {
+      m.wkDef = m.def;
+      m.def = 0;
+      m.wkA = 0.25;
+      m.wkB = 0.001;
+    }
+    m.wkT = Math.max(m.wkT | 0, RUN.turn + 4);
+  }
+  addFloat(m.x, m.y - 0.5, L.map(k => ({ poison: 'poison', burn: 'fire', curse: 'curse' })[k]).join(' + '), STEPS.green.c);
 }
 function danceHit() {
   if (P.cls === 'dancer') snd('ringCut');
 }
-// A played green note: this attack misses.
-function noteDodge() {
-  if (!(P.ndodge > 0)) return false;
-  P.ndodge--;
-  return true;
-}
-// Her answer to a foe beside her that missed.
-function noteCounter(m) {
-  if (!P.perks.answer || m.dead || man(m, P) !== 1) return;
-  slash(m.x, m.y, m.x - P.x, m.y - P.y, STEPS.dodge.c);
-  snd('ringCut');
-  damageMon(m, danceDmg(m, 1, 1), false, 'melee');
-}
-// A played blue note takes half of a blow, two of them all of it. Returns what is left of d.
+// A played blue note takes half of a blow, two halves all of it. Returns what is left of d.
 function noteBlock(d, src) {
   const h = Math.min(2, P.nblock);
   P.nblock -= h;
   const left = h > 1 ? 0 : Math.floor(d / 2);
   snd('block');
-  addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.def.c);
+  addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.blue.c);
   addGuard(d - left);
-  if (P.perks.chill && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
+  if (tuned('blue') && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
   return left;
+}
+
+/* ---------- upgrading a note ----------
+   Its own pick, on top of the perks: P.tuned counts the upgrades of each kind. */
+const tuneDue = () =>
+  P.cls === 'dancer' &&
+  STEPK.reduce((n, k) => n + tuned(k), 0) < Math.min(2 * STEPK.length, Math.floor((P.lvl - TUNE1) / TUNE_EVERY) + 1 + (P.tuneX | 0));
+const tuneOpts = () => STEPK.filter(k => tuned(k) < 2);
+// The upgrades she has, for the panel.
+const tuneList = () => STEPK.flatMap(k => STEPS[k].up.slice(0, tuned(k)).map(u => ({ n: u.n, d: `${STEPS[k].n}. ${u.d}` })));
+function openTune() {
+  const L = tuneOpts();
+  openModal(
+    'tune',
+    `<h2>Upgrade a note</h2><p class="mute">Each note has 2 upgrades. Keys 1 to ${L.length} pick too.</p><div class="choices">${L.map((k, i) => {
+      const r = tuned(k),
+        u = STEPS[k].up[r];
+      return `<button type="button" class="choice" data-tune="${i}" style="border-color:${STEPS[k].c}">${countTag(r, 2)}<span class="k">${i + 1}, ${STEPS[k].n.toLowerCase()}</span><img class="pi" src="${icon(`ab:n_${k}${r + 1}`)}" alt=""><span class="t">${u.n}</span><span>${u.d}</span></button>`;
+    }).join('')}</div>`
+  );
+}
+function pickTune(i) {
+  const k = tuneOpts()[i];
+  if (!k) return;
+  snd('select', null, null, { now: 1 });
+  P.tuned = { ...P.tuned, [k]: tuned(k) + 1 };
+  log(`${STEPS[k].n} upgraded: ${STEPS[k].up[tuned(k) - 1].n}.`, 'good', SEEN);
+  saveRun();
+  closeModal();
 }
 
 /* ---------- where her moves go ---------- */
@@ -267,13 +311,11 @@ function danceCast(id, t, g) {
       slash(o.x, o.y, dx || o.x - x0, dy || o.y - y0, RED);
       // The held notes count for the blow, also the one it plays.
       const base = danceDmg(o, 1, g),
-        kind = P.beats && P.beats[0],
         note = playNote(o),
-        crit = !!(note && note.crit),
-        d = Math.round(base * (note ? note.mul : 1) * (crit ? 2 : 1));
-      damageMon(o, d, crit, 'ability');
+        d = Math.round(base * (note ? note.mul : 1));
+      damageMon(o, d, false, 'ability');
       noteAfter(note, o, d);
-      if (o.dead && note && P.perks.replay) addBeats([kind]);
+      if (o.dead && note && P.perks.replay) addBeats([note.k]);
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
@@ -404,7 +446,7 @@ function danceDraw(t, ox, oy) {
 function beatBar() {
   const L = P.beats || [],
     sum = STEPK.filter(beatOf).map(k => STEPS[k].say(beatOf(k)));
-  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays the first note: ${STEPS[L[0]].next}.` : 'Step on a lit tile to get a note.'}${sum.length ? ` Held notes give ${sum.join(', ')}.` : ''}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
+  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays the first note: ${STEPS[L[0]].does(tuned(L[0]))}.` : 'Step on a lit tile to get a note.'}${sum.length ? ` Held notes give ${sum.join(', ')}.` : ''}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
     { length: beatCap() },
     (_, i) => (L[i] ? `<i${i ? '' : ' class="next"'} style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
   ).join('')}</div></div>`;

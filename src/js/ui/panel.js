@@ -53,7 +53,6 @@ function heroFx() {
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
-  if (P.ndodge > 0) add('ab:s_dodge', P.ndodge > 1 ? P.ndodge : '', 'Light feet', 'You dodge the next attack.', 'gold');
   if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${P.nblock > 1 ? 'all' : 'half'} of the next blow.`, 'gold');
   if (P.leadin) add('ab:p_leadin', '', 'Lead in', 'Your next hit does not use up its note.', 'gold');
   if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
@@ -135,6 +134,7 @@ function perkList() {
   const own = ownPerks(),
     word = (cls, n, t) => `<span class="${cls}" tabindex="0" ${tip(n, t)}>${n}</span>`;
   return [
+    ...tuneList().map(u => word('big', u.n, u.d)),
     ...own.filter(p => !p.sm).map(p => word('big', perkName(p), perkFull(p))),
     ...own.filter(p => p.sm).map(p => word('', perkName(p), perkFull(p))),
     ...Object.keys(P.essB || {}).map(k => word('', `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`))
@@ -146,7 +146,7 @@ const FITS = 7;
 let fitKey = '';
 function fitPanel() {
   const H = $('#hud'),
-    k = [$('#relics').childElementCount, JSON.stringify(P.perks), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
+    k = [$('#relics').childElementCount, JSON.stringify([P.perks, P.tuned]), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
   if (k === fitKey || !H.clientHeight) return;
   fitKey = k;
   const spare = heroFx().length ? 0 : 34,

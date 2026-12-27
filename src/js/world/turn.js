@@ -438,7 +438,7 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend)
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend || tuneDue())
     cancelWalk();
 }
 function resumePending() {
@@ -477,7 +477,11 @@ function resumePending() {
     openRelicChoice();
     if (modal) return;
   }
-  if (RUN.paidUp || RUN.pending > 0) openPerk();
+  if (RUN.paidUp || RUN.pending > 0) {
+    openPerk();
+    return;
+  }
+  if (tuneDue()) openTune();
 }
 
 /* ---------- player actions ---------- */

@@ -14,23 +14,74 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: '',
-    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles.'
+    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At level 2 and every 4th level after it you upgrade one of your notes.'
   }
 });
-// The kinds of note. v: what one gives while she holds it, say: that in words. hit: the word over a foe hit by n of
-// them together. next: what it does to the next hit.
+/* The kinds of note. v: what one gives while she holds it, say: that in words. up: its two upgrades (P.tuned holds how many
+   she has). does: what a hit that plays it does, at rank r. */
 const STEPS = {
-  dmg: { v: 0.1, c: '#ff4d5e', ic: 's_atk', t: 'damage', say: n => `+${10 * n}% damage`, hit: n => `+${50 * n}%`, next: '+50% damage' },
-  crit: { v: 0.08, c: '#ffc83d', ic: 's_crit', t: 'critical', say: n => `+${8 * n}% critical chance`, hit: n => 'critical' + '!'.repeat(n - 1), next: 'a sure critical' },
-  dodge: { v: 0.04, c: '#3fd67c', ic: 's_dodge', t: 'dodge', say: n => `+${4 * n}% dodge`, hit: n => 'light feet' + '!'.repeat(n - 1), next: 'you dodge the next attack' },
-  def: { v: 1, c: '#4c9dff', ic: 's_def', t: 'defense', say: n => `+${n} defense`, hit: n => (n > 1 ? 'full guard' : 'guard'), next: 'it blocks half of the next blow' }
+  red: {
+    n: 'Red note',
+    v: 0.1,
+    c: '#ff4d5e',
+    ic: 's_atk',
+    t: 'red',
+    say: n => `+${10 * n}% damage`,
+    does: r => `+${r > 1 ? 100 : 50}% damage${r ? ', and half of it to every other foe around you' : ''}`,
+    up: [
+      { n: 'Wide red', d: 'The hit also deals half its damage to every other foe around you.' },
+      { n: 'Deep red', d: 'The hit deals +100% damage instead of +50%.' }
+    ]
+  },
+  gold: {
+    n: 'Gold note',
+    v: 0.08,
+    c: '#ffc83d',
+    ic: 's_gold',
+    t: 'gold',
+    say: n => `+${8 * n}% critical chance`,
+    does: r => `${r > 1 ? '+10% damage for each 50 gold you carry, and ' : ''}a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
+    up: [
+      { n: 'Ovation', d: 'A kill with it also gives 2 random notes.' },
+      { n: 'Golden touch', d: 'The hit deals +10% damage for each 50 gold you carry, up to +50%. It costs no gold.' }
+    ]
+  },
+  green: {
+    n: 'Green note',
+    v: 0.04,
+    c: '#3fd67c',
+    ic: 't_poison',
+    t: 'green',
+    say: n => `+${4 * n}% dodge`,
+    does: r => `${r ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for 3 turns${r > 1 ? ', also on foes next to it' : ''}`,
+    up: [
+      { n: 'Double dose', d: 'The hit puts 2 different ailments on the foe instead of 1.' },
+      { n: 'Outbreak', d: 'Foes next to the one you hit get the same ailments.' }
+    ]
+  },
+  blue: {
+    n: 'Blue note',
+    v: 1,
+    c: '#4c9dff',
+    ic: 's_def',
+    t: 'blue',
+    say: n => `+${n} defense`,
+    does: r => `blocks ${r > 1 ? 'all' : 'half'} of the next blow${r ? ' and stuns the attacker' : ''}`,
+    up: [
+      { n: 'Cold shoulder', d: 'The foe whose blow you block is stunned for 1 turn.' },
+      { n: 'Closed door', d: 'It blocks the next blow completely.' }
+    ]
+  }
 };
+// She upgrades one note at level 2 and every 4th level after it, so all four can have both by level 30.
+const TUNE1 = 2,
+  TUNE_EVERY = 4;
 // Being tried out: whether a note also gives a little while she holds it (the test copy has a switch).
 let held = true;
 function setHeld(on) {
   held = !!on;
   CLASSES.dancer.pas =
-    'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit plays your oldest note: red +50% damage, gold a sure critical, green dodges the next attack, blue blocks half of the next blow.' +
+    'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit plays your oldest note: red deals +50% damage, gold gives extra gold for a kill, green poisons, burns or curses the foe, blue blocks half of the next blow.' +
     (held ? ' A note you hold also gives +10% damage, +8% critical chance, +4% dodge or +1 defense.' : '');
   LS.set('ld_held', held);
 }
@@ -101,10 +152,6 @@ Object.assign(SUBAB, {
 });
 Object.assign(SUBPERK, { acrobat: 'fourth', harmony: 'triad' });
 PERKS.push(
-  { id: 'splash', cls: 'dancer', n: 'Wide red', d: 'A hit that plays a red note also deals half its damage to every other foe around you.', max: 1 },
-  { id: 'ovation', cls: 'dancer', n: 'Ovation', d: 'A kill with a gold note gives 2 random notes.', max: 1 },
-  { id: 'answer', cls: 'dancer', n: 'Answer', d: 'When a green note dodges a foe next to you, you hit it back for 1.0x damage.', max: 1 },
-  { id: 'chill', cls: 'dancer', n: 'Cold shoulder', d: 'When a blue note blocks a blow, the attacker is stunned for 1 turn.', max: 1 },
   { id: 'leadin', cls: 'dancer', ab: 'slip', n: 'Lead in', d: 'After Slip, your next hit plays its note without using it up.', max: 1 },
   { id: 'request', cls: 'dancer', ab: 'swap', n: 'By request', d: 'Each foe that hits your partner gives you 1 random note.', max: 1 },
   { id: 'curtain', cls: 'dancer', ab: 'finale', n: 'Curtain call', d: 'Grand finale with 5 notes stuns every foe it hits for 1 turn.', max: 1 },
