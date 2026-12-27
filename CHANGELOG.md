@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.0: Softer Notes
+
+- The Dancer's notes are weaker, and so are their upgrades.
+- **Red**: 1.75x damage on a foe above 90% health (was 1.9x above half), otherwise 1.3x as before. **Wide red**: 2.25x and 1.5x, and no longer hits the foes around you.
+- **Gold**: 1.4x damage on a foe below 50% health (was 2.5x below 40%). A kill gives 3 gold plus the floor number. **Ovation**: 1.6x damage and twice the gold, but no more notes.
+- **Green**: poison, fire or a curse for 2 turns (was 4 or more). **Double dose**: for 3 turns and twice as strong, but 1 of them instead of 2.
+- **Blue**: blocks 50% of all damage in the turn you play it (was 75% of the next blow), and at least 1 always gets through. Only blocking a boss gives a note now, not an elite. **Cold shoulder** stuns the attacker, but blocks no more than that.
+- **Harmony**: a green pair gives 2 of poison, fire and curse, not all 3.
+
 ## Version 12.9: The Right Note
 
 - The Dancer no longer gets bonuses for **holding** notes. Their effects on a hit are stronger instead, and she starts with **32 health** (was 28) and **3 defense** (was 2).

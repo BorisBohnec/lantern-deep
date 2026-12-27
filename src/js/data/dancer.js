@@ -17,60 +17,61 @@ Object.assign(CLASSES, {
     pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe near.'
   }
 });
-/* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
-   e how many times the effect (noteForce). pow: how strong that is, before and after the upgrade: red and gold the extra
-   damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.9): red counts twice on a foe above
-   half health, gold only hurts more below 40%, green lasts 2 turns longer on a foe without an ailment, and a blue one
-   that blocks a boss or an elite gives a note. */
-const notePct = v => Math.round(100 * v) + '%';
+/* The kinds of note (Boris's numbers, 13.0). up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it
+   does, in short, does: the same in words for the panel, r once it is upgraded, e how many times the effect (noteForce).
+   pow: how strong that is, before and after the upgrade: red and gold the extra damage, green the turns, blue the part of
+   the damage it blocks. top: red's extra damage on a foe above 90% health. */
+const noteX = v => +(1 + v).toFixed(2) + 'x';
 const STEPS = {
   red: {
     n: 'Red note',
-    hit: '+30% damage, +90% on a foe above half health',
+    hit: '1.3x damage, 1.75x on a foe above 90% health',
     c: '#ff4d5e',
     ic: 's_atk',
     t: 'red',
-    pow: [0.3, 0.45],
-    does: (r, e) => `+${notePct(STEPS.red.pow[r] * e)} damage, or +${notePct(3 * STEPS.red.pow[r] * e)} on a foe above half health${r ? ', and half of the hit goes to every other foe around you' : ''}`,
-    up: { n: 'Wide red', d: '+45% damage instead of +30%, or +135% on a foe above half health. Half of the hit goes to every other foe around you.' }
+    pow: [0.3, 0.5],
+    top: [0.75, 1.25],
+    does: (r, e) => `${noteX(STEPS.red.pow[r] * e)} damage, or ${noteX(STEPS.red.top[r] * e)} on a foe above 90% health`,
+    up: { n: 'Wide red', d: '1.5x damage instead of 1.3x, and 2.25x instead of 1.75x on a foe above 90% health.' }
   },
   gold: {
     n: 'Gold note',
-    hit: '+150% damage on a foe below 40% health, a kill gives gold',
+    hit: '1.4x damage on a foe below 50% health, a kill gives gold',
     c: '#ffc83d',
     ic: 's_gold',
     t: 'gold',
-    pow: [1.5, 2],
-    does: (r, e) => `+${notePct(STEPS.gold.pow[r] * e)} damage on a foe below 40% health, and a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: { n: 'Ovation', d: '+200% damage instead of +150% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
+    pow: [0.4, 0.6],
+    does: (r, e) => `${noteX(STEPS.gold.pow[r] * e)} damage on a foe below 50% health, and a kill gives ${noteGold(r, e)} gold`,
+    up: { n: 'Ovation', d: '1.6x damage instead of 1.4x on a foe below 50% health. A kill gives twice the gold.' }
   },
   green: {
     n: 'Green note',
-    hit: 'Poison, fire or a curse, longer on a foe that has none',
+    hit: 'Poison, fire or a curse for 2 turns',
     c: '#3fd67c',
     ic: 't_poison',
     t: 'green',
-    pow: [4, 6],
+    pow: [2, 3],
     does: (r, e) => {
-      const n = ailN(r, e);
-      return `${n > 2 ? 'poison, fire and a curse' : n > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${ailT(r, e, 1)} turns, or ${ailT(r, e)} on a foe that has none of them`;
+      const t = ailT(r, e);
+      return `${e > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${t} turn${t > 1 ? 's' : ''}${r ? ', twice as strong' : ''}`;
     },
-    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 6 turns instead of 4. 2 turns longer on a foe that has none.' }
+    up: { n: 'Double dose', d: 'Poison, fire and curse last 3 turns instead of 2 and are twice as strong.' }
   },
   blue: {
     n: 'Blue note',
-    hit: 'Blocks 75% of the next blow, and a boss or elite gives you a note',
+    hit: 'Blocks 50% of the damage you take this turn, and blocking a boss gives you a note',
     c: '#4c9dff',
     ic: 's_def',
     t: 'blue',
-    pow: [0.75, 1],
-    does: (r, e) => `blocks ${notePct(Math.min(1, STEPS.blue.pow[r] * e))} of the next blow${r ? ' and stuns the attacker' : ''}. Blocking a boss or an elite gives a random note`,
-    up: { n: 'Cold shoulder', d: 'Blocks all of the blow instead of 75%, and stuns the attacker for 1 turn.' }
+    pow: [0.5, 0.5],
+    does: (r, e) => `blocks ${Math.round(100 * Math.min(1, STEPS.blue.pow[r] * e))}% of the damage you take this turn, but at least 1 gets through${e < 1 ? '' : `${r ? '. Stuns the attacker' : ''}. Blocking a boss gives a random note`}`,
+    up: { n: 'Cold shoulder', d: 'Stuns a foe whose attack you block for 1 turn.' }
   }
 };
-// A green note played with e times the effect: how many ailments, and for how many turns.
-const ailN = (r, e) => (e > 1 ? 3 : e < 1 ? 1 : 1 + r);
-const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e < 1 ? e : 1)));
+// The gold of a kill with a gold note.
+const noteGold = (r, e) => Math.ceil(e * (1 + r) * (3 + RUN.floor));
+// The turns the ailments of a green note last.
+const ailT = (r, e) => Math.max(1, Math.floor(STEPS.green.pow[r] * Math.min(1, e)));
 // Her passive as the start screen and the hero page show it: a line with a coloured dot for each note.
 const passHTML = C =>
   C !== CLASSES.dancer

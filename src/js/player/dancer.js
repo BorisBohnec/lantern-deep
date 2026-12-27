@@ -58,12 +58,13 @@ function loseNote() {
 // End of endTurn: light the tiles, or let the oldest note go when nobody is near.
 function danceLight() {
   if (P.cls !== 'dancer') return;
+  // A blue note blocks only in the turn it was played.
+  P.nblock = 0;
   if (crowd().length) {
     if (!P.lit) lightUp();
     return;
   }
   P.lit = null;
-  P.nblock = 0;
   if (beatN()) loseNote();
 }
 function lightUp() {
@@ -114,59 +115,56 @@ function noteGroups() {
   }
   return out;
 }
-const ailing = m => m.poison > 0 || m.burn > 0 || wkOn(m);
 function playNote(m) {
   if (P.cls !== 'dancer' || !beatN()) return null;
   const k = P.beats[0],
-    r = tuned(k),
     n = noteRun(P.beats, 0),
     e = noteForce(n),
+    // A weak note has nothing of its upgrade.
+    r = e < 1 ? 0 : tuned(k),
     hp = m.hp / m.mhp;
   if (P.leadin) P.leadin = 0;
   else P.beats.splice(0, n);
   tallyAdd('notes', n);
-  // nfull: only a full note stuns the attacker and gives one back.
-  if (k === 'blue') {
-    P.nfull = e < 1 ? (P.nblock ? P.nfull | 0 : 0) : 1;
-    P.nblock = Math.max(P.nblock || 0, e);
-  }
+  if (k === 'blue') P.nblock = Math.max(P.nblock || 0, e);
   motes(m.x, m.y, STEPS[k].c, 5 * n);
-  const mul = 1 + (k === 'red' ? notePow(k) * e * (hp > 0.5 ? 3 : 1) : k === 'gold' && hp < 0.4 ? notePow(k) * e : 0);
+  const mul = 1 + e * (k === 'red' ? (hp > 0.9 ? STEPS.red.top[r] : STEPS.red.pow[r]) : k === 'gold' && hp < 0.5 ? STEPS.gold.pow[r] : 0);
   if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
   if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
-  // A weak note has nothing of its upgrade but the bigger number.
   // Refrain: a pair gives a note back.
   if (n > 1 && P.perks.triad) addBeats(anyBeats(1));
-  return { k, n, e, r: e < 1 ? 0 : r, mul };
+  return { k, n, e, r, mul };
 }
-// After a blow of d damage on m that played a note.
-function noteAfter(note, m, d) {
+// After a blow on m that played a note.
+function noteAfter(note, m) {
   if (!note || !RUN.active) return;
-  if (note.k === 'red' && note.r)
-    RUN.mons
-      .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
-      .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
   if (note.k === 'gold' && m.dead && !m.sum) {
-    const g = Math.ceil(note.e * (1 + note.r) * (2 + RUN.floor));
+    const g = noteGold(note.r, note.e);
     P.gold += g;
     snd('gold');
     addFloat(m.x, m.y - 0.5, `+${g} gold`, '#f5d04a');
-    if (note.r) addBeats(anyBeats(2));
   }
-  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, ailN(note.r, note.e)), ailT(note.r, note.e, ailing(m)));
+  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, note.e > 1 ? 2 : 1), ailT(note.r, note.e), 1 + note.r);
 }
-// Ailments L for n turns.
-function ail(m, L, n) {
-  if (L.includes('poison')) m.poison = Math.max(m.poison || 0, n);
-  if (L.includes('burn')) m.burn = Math.max(m.burn || 0, n);
+// Ailments L for n turns, x times as strong (psX and burnX, in endTurn).
+function ail(m, L, n, x) {
+  if (L.includes('poison')) {
+    m.poison = Math.max(m.poison || 0, n);
+    m.psX = Math.max(m.psX || 1, x);
+  }
+  if (L.includes('burn')) {
+    m.burn = Math.max(m.burn || 0, n);
+    m.burnX = Math.max(m.burnX || 1, x);
+  }
   if (L.includes('curse')) {
     // Like the Mage's curse: no armour and weaker blows, but it takes no more damage than that.
     if (!wkOn(m)) {
       m.wkDef = m.def;
       m.def = 0;
-      m.wkA = 0.25;
+      m.wkA = 0;
       m.wkB = 0.001;
     }
+    m.wkA = Math.max(m.wkA, 0.25 * x);
     m.wkT = Math.max(m.wkT | 0, RUN.turn + n + 1);
   }
   addFloat(m.x, m.y - 0.5, L.map(k => ({ poison: 'poison', burn: 'fire', curse: 'curse' })[k]).join(' + '), STEPS.green.c);
@@ -174,20 +172,17 @@ function ail(m, L, n) {
 function danceHit() {
   if (P.cls === 'dancer') snd('ringCut');
 }
-// The part of the next blow that the played blue notes take, at most all of it.
+// The part of the damage that the blue note she played blocks this turn.
 const guardPart = () => Math.min(1, P.nblock * notePow('blue'));
-// Returns what is left of a blow of d.
+// Returns what is left of a blow of d, at least 1. Only a full note stuns the attacker and gives one back.
 function noteBlock(d, src) {
-  const left = Math.floor(d * (1 - guardPart()));
-  P.nblock = Math.max(0, P.nblock - 1 / notePow('blue'));
-  if (P.nblock < 0.01) P.nblock = 0;
+  const left = Math.max(1, Math.floor(d * (1 - guardPart())));
   snd('block');
   addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.blue.c);
   addGuard(d - left);
-  const full = P.nfull;
-  if (!P.nblock) P.nfull = 0;
-  if (full && tuned('blue') && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
-  if (full && src && typeof src === 'object' && src.t && (MON[src.t].boss || isMini(src) || isElite(src))) addBeats(anyBeats(1));
+  if (P.nblock < 1 || !src || typeof src !== 'object') return left;
+  if (tuned('blue') && src.en != null && !src.dead) stunMon(src, 1);
+  if (src.t && (MON[src.t].boss || isMini(src))) addBeats(anyBeats(1));
   return left;
 }
 
@@ -409,7 +404,7 @@ function danceCast(id, t, g) {
         note = on.includes(o) ? playNote(o) : null,
         d = Math.round(base * (note ? note.mul : 1));
       damageMon(o, d, false, 'ability');
-      noteAfter(note, o, d);
+      noteAfter(note, o);
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
