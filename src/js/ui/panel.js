@@ -53,6 +53,8 @@ function heroFx() {
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
+  if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${Math.round(100 * guardPart())}% of the next blow.`, 'gold');
+  if (P.leadin) add('ab:p_leadin', '', 'Lead in', 'Your next hit does not use up its note.', 'gold');
   if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');
   if (P.bbite) add('bat', '', 'Blood bite', 'Your next melee hit heals half its damage.', 'gold');
@@ -132,6 +134,7 @@ function perkList() {
   const own = ownPerks(),
     word = (cls, n, t) => `<span class="${cls}" tabindex="0" ${tip(n, t)}>${n}</span>`;
   return [
+    ...tuneList().map(u => word('big', u.n, u.d)),
     ...own.filter(p => !p.sm).map(p => word('big', perkName(p), perkFull(p))),
     ...own.filter(p => p.sm).map(p => word('', perkName(p), perkFull(p))),
     ...Object.keys(P.essB || {}).map(k => word('', `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`))
@@ -143,7 +146,7 @@ const FITS = 7;
 let fitKey = '';
 function fitPanel() {
   const H = $('#hud'),
-    k = [$('#relics').childElementCount, JSON.stringify(P.perks), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
+    k = [$('#relics').childElementCount, JSON.stringify([P.perks, P.tuned]), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
   if (k === fitKey || !H.clientHeight) return;
   fitKey = k;
   const spare = heroFx().length ? 0 : 34,
@@ -191,7 +194,9 @@ function renderPanel() {
       ) +
       (P.cls === 'berserker'
         ? bar('rage', 'ab:t_burn', rg, rc2, `+${rg} attack`, 'Rage', `${rg} of ${rc2}: +1 attack for each turn you are hurt. After 3 calm turns it drops 1 a turn.`, rg >= rc2 ? 'full' : '')
-        : '')
+        : P.cls === 'dancer'
+          ? beatBar()
+          : '')
   );
   setH(
     q('.hu-fx'),

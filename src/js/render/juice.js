@@ -259,7 +259,8 @@ const CAST_C = {
   pyro: '#ff9f5a',
   berserker: '#e5414f',
   necro: '#a8e070',
-  tamer: '#7ee06a'
+  tamer: '#7ee06a',
+  dancer: '#ff4d6d'
 };
 let castAt = null;
 function castGlyph(c) {
@@ -616,8 +617,18 @@ function slideFig(e, t) {
   const p = s.dur > 0 ? Math.min(1, (t - s.t) / s.dur) : 1,
     q = 0.5 * p + 0.5 * p * p * (3 - 2 * p),
     was = Math.floor(Math.hypot(e._dx - s.fx, e._dy - s.fy) * 2);
-  e._dx = s.fx + (s.x - s.fx) * q;
-  e._dy = s.fy + (s.y - s.fy) * q;
+  if (s.pts) {
+    // Through several places on the way, the same time for each.
+    const k = Math.min(s.pts.length - 1, Math.floor(p * s.pts.length)),
+      a = k ? s.pts[k - 1] : { x: s.fx, y: s.fy },
+      b = s.pts[k],
+      u = p * s.pts.length - k;
+    e._dx = a.x + (b.x - a.x) * u;
+    e._dy = a.y + (b.y - a.y) * u;
+  } else {
+    e._dx = s.fx + (s.x - s.fx) * q;
+    e._dy = s.fy + (s.y - s.fy) * q;
+  }
   // A dragged foe scrapes up dust every half tile.
   if (s.drag && !reduced && Math.floor(Math.hypot(e._dx - s.fx, e._dy - s.fy) * 2) > was)
     dust(e._dx, e._dy, t);

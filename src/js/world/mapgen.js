@@ -372,7 +372,7 @@ function genFloor(f) {
     RUN.bossAlive = 1;
     Object.keys(CLASSES)
       .filter(c => !META.unlocked[c])
-      .forEach((c, i) => i < 5 && RUN.items.push({ k: 'cage', cls: c, x: [20, 28, 17, 31, 14][i], y: 3 }));
+      .forEach((c, i) => i < 6 && RUN.items.push({ k: 'cage', cls: c, x: [20, 28, 17, 31, 14, 34][i], y: 3 }));
     for (const [x, y] of [
       [22, 4],
       [26, 4],
@@ -412,7 +412,8 @@ function genFloor(f) {
       [28, 2],
       [16, 2],
       [32, 2],
-      [12, 2]
+      [12, 2],
+      [36, 2]
     ];
     Object.keys(CLASSES)
       .filter(k => !META.unlocked[k])

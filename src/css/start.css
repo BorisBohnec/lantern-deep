@@ -169,6 +169,12 @@
   text-decoration: underline 2px;
   text-underline-offset: 5px;
 }
+/* Seven heroes on the wall: long names take two lines instead of touching. */
+.st-stage[style*='--n: 7'] .n {
+  font-size: 14px;
+  max-width: 88px;
+  text-align: center;
+}
 .st-hero.sel .n {
   color: var(--lit);
 }
@@ -619,8 +625,8 @@
   .st-stage .st-hero {
     padding-top: calc(var(--head, 40px) - 26px);
   }
-  /* six names do not fit; the chosen one is right below */
-  .st-hero .n {
+  /* the names do not fit; the chosen one is right below */
+  .st-stage .st-hero .n {
     font-size: 0;
   }
   .st-stage .gem img {

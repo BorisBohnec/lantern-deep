@@ -187,6 +187,13 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
+  // The Dancer: one more note upgrade right away.
+  btn('Upgrade a note', () => {
+    if (!P || P.cls !== 'dancer' || modal || !tuneLeft().length) return;
+    P.tuneX = (P.tuneX | 0) + 1;
+    while (!tuneDue()) P.tuneX++;
+    openTune();
+  });
   // A whole floor of the Crypt, from the stairs down, as a run begins.
   btn(
     'Crypt floor',

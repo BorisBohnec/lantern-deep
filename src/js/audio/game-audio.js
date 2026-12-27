@@ -74,7 +74,11 @@ const ABSND = {
   sic: 'sic',
   tame: 'tame',
   sac: 'sacrifice',
-  spear: 'charge'
+  spear: 'charge',
+  slip: 'danceSlip',
+  swap: 'danceSwap',
+  finale: 'danceFinale',
+  sweep: 'danceSweep'
 };
 // castSnd: 0 normal, 1 the cast already played its own sounds (barrage), or a sound name to play
 // instead (an essence power cast through Sacrifice).

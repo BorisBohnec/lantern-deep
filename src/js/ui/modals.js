@@ -128,7 +128,7 @@ function openFree() {
   }
   openModal(
     'free',
-    `<h2>Free a prisoner</h2><p class="mute">The King's cages hang open. Choose one hero to free; they wait for you at camp from now on. Keys 1 to ${ids.length} pick too.</p><div class="choices">${ids
+    `<h2>Free a prisoner</h2><p class="mute">The King's cages hang open. Choose one hero to free; they wait for you at camp from now on.${ids.length > 1 ? ` Keys 1 to ${ids.length} pick too.` : ''}</p><div class="choices">${ids
       .map(
         (k, i) =>
           `<button type="button" class="choice" data-free="${i}"><img src="${icon(k)}" alt="" class="ri"><span class="t">${CLASSES[k].n}</span><span class="tier">${ROLE[k] || ''}</span><span>Signature: ${baseAb(CLASSES[k].sig).n}</span></button>`

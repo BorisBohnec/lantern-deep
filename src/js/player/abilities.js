@@ -111,6 +111,11 @@ function useAbility(slot) {
     say('You have no companion to sacrifice.');
     return;
   }
+  const cant = DANCE_AB.has(id) && !(P.cds[slot] > 0) && danceCant(id);
+  if (cant) {
+    say(cant);
+    return;
+  }
   const cowerOk =
     id === 'tame' && P.cls === 'tamer' && RUN.mons.some(m => m.subdued && !m.dead && man(m, P) === 1);
   // Blood ink pays for an ability that recharges or lacks mana; finishCast takes the health.
@@ -235,6 +240,7 @@ function finishCast(slot, id) {
     id === 'step' ||
     id === 'hook' ||
     id === 'deton' ||
+    id === 'slip' ||
     (id === 'sac' && P.ess && ESS[P.ess] && ESS[P.ess].free && RUN._sacJ !== RUN.turn)
   ) {
     P.cds[slot] = echo || rf ? 0 : abilCd(id);
@@ -656,6 +662,7 @@ function leapSpot(m) {
   return best;
 }
 function targets(id) {
+  if (DANCE_AB.has(id)) return danceTargets(id);
   const A = ABIL[id],
     out = [];
   if (A.tg === 'ally') {
@@ -767,6 +774,8 @@ function targets(id) {
   return out;
 }
 function defaultTarget(id, vt) {
+  const own = DANCE_AB.has(id) && danceAim(id, vt);
+  if (own != null && own !== false) return own;
   const A = ABIL[id],
     xy = i => ({ x: i % MW, y: (i - (i % MW)) / MW });
   const foes = RUN.mons.filter(m => !m.dead && vis[I(m.x, m.y)]).sort((a, b) => man(a, P) - man(b, P));
@@ -915,6 +924,7 @@ function showAimBar() {
 function cancelAim() {
   if (!aim) return;
   aim = null;
+  chain = null;
   $('#aimbar').hidden = true;
   document.body.classList.remove('aiming');
   renderUI();
@@ -936,7 +946,10 @@ function confirmAim(i) {
     if (!useAimedItem(itm, { x: i % MW, y: (i - (i % MW)) / MW })) renderUI();
     return;
   }
-  if (cast(id, { x: i % MW, y: (i - (i % MW)) / MW })) finishCast(slot, id);
+  if (cast(id, { x: i % MW, y: (i - (i % MW)) / MW })) {
+    finishCast(slot, id);
+    slipOn(slot);
+  }
   else renderUI();
 }
 function cast(id, t) {
@@ -946,6 +959,7 @@ function cast(id, t) {
   castAt = { t: now(), x: P.x, y: P.y };
   const g = grim(),
     arc = 1 + 0.2 * (P.perks.arcane | 0);
+  if (DANCE_AB.has(id)) return danceCast(id, t, g);
   if (id === 'bash') {
     const sb = P.sub,
       slam = P.perks.slam ? defP() : 0,

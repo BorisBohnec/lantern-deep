@@ -295,6 +295,97 @@ const SND = {
       { f: 220, fm: 1.41, mi: 3, dt: 0.35, d: 1.4, v: 0.12 }
     ]
   },
+  // The Dancer: a heel on the floor with a note that climbs with each beat (addBeats), and her ring blades.
+  beat: {
+    k: 'l',
+    pv: 0,
+    rv: 0.18,
+    cd: 30,
+    L: [
+      { n: 'bandpass', f: 2300, q: 1.4, d: 0.018, v: 0.5 },
+      { f: 190, f1: 90, d: 0.05, v: 0.45 },
+      { f: 587, fm: 3, mi: 1.2, d: 0.26, v: 0.2 },
+      { w: 'triangle', f: 1174, d: 0.12, v: 0.06 }
+    ]
+  },
+  beatFull: {
+    k: 'l',
+    pv: 0,
+    rv: 0.35,
+    L: [
+      { f: 1174, fm: 3, mi: 1, d: 0.3, v: 0.16 },
+      { f: 1480, fm: 3, mi: 1, dt: 0.05, d: 0.32, v: 0.14 },
+      { f: 1760, fm: 3, mi: 1, dt: 0.1, d: 0.45, v: 0.14 }
+    ]
+  },
+  beatLost: {
+    k: 'l',
+    pv: 0.02,
+    rv: 0.2,
+    L: [
+      { w: 'triangle', f: 587, f1: 415, d: 0.2, v: 0.2 },
+      { w: 'triangle', f: 440, f1: 277, dt: 0.1, d: 0.3, v: 0.2 },
+      { n: 'lowpass', f: 700, f1: 200, d: 0.2, v: 0.12 }
+    ]
+  },
+  ringCut: {
+    k: 'l',
+    pv: 0.05,
+    rv: 0.2,
+    L: [
+      { n: 'bandpass', f: 5200, f1: 2600, q: 1.6, a: 0.01, d: 0.07, v: 0.4 },
+      { f: 1960, fm: 1.41, mi: 2, dt: 0.02, d: 0.28, v: 0.12 },
+      { f: 2940, fm: 1.41, mi: 1, dt: 0.02, d: 0.18, v: 0.07 }
+    ]
+  },
+  danceSlip: {
+    k: 'm',
+    pv: 0.04,
+    rv: 0.25,
+    L: [
+      { n: 'bandpass', f: 700, f1: 3400, q: 1.3, a: 0.05, d: 0.12, v: 0.4 },
+      { f: 1568, fm: 1.41, mi: 2, dt: 0.09, d: 0.3, v: 0.12 },
+      { n: 'bandpass', f: 2300, q: 1.4, dt: 0.19, d: 0.02, v: 0.4 },
+      { f: 180, f1: 90, dt: 0.19, d: 0.06, v: 0.35 }
+    ]
+  },
+  danceSwap: {
+    k: 'm',
+    pv: 0.03,
+    rv: 0.35,
+    L: [
+      { n: 'bandpass', f: 600, f1: 2400, q: 1.1, a: 0.08, d: 0.12, v: 0.3 },
+      { n: 'bandpass', f: 2400, f1: 600, q: 1.1, dt: 0.14, a: 0.04, d: 0.14, v: 0.3 },
+      { f: 784, fm: 3, mi: 1, dt: 0.03, d: 0.25, v: 0.13 },
+      { f: 988, fm: 3, mi: 1, dt: 0.1, d: 0.25, v: 0.13 },
+      { f: 1175, fm: 3, mi: 1, dt: 0.17, d: 0.4, v: 0.13 }
+    ]
+  },
+  danceFinale: {
+    k: 'h',
+    pv: 0.02,
+    rv: 0.4,
+    L: [
+      { n: 'bandpass', f: 500, f1: 3000, q: 1, a: 0.12, d: 0.08, v: 0.35 },
+      { n: 'bandpass', f: 3000, f1: 700, q: 1.2, dt: 0.16, a: 0.02, d: 0.14, v: 0.4 },
+      { n: 'bandpass', f: 3400, f1: 800, q: 1.2, dt: 0.3, a: 0.02, d: 0.16, v: 0.34 },
+      { f: 120, f1: 45, dt: 0.16, d: 0.3, v: 0.8 },
+      { f: 587, fm: 1.41, mi: 2.5, dt: 0.16, d: 0.7, v: 0.14 },
+      { f: 740, fm: 1.41, mi: 2, dt: 0.18, d: 0.7, v: 0.12 },
+      { f: 880, fm: 1.41, mi: 2, dt: 0.2, d: 0.8, v: 0.12 }
+    ]
+  },
+  danceSweep: {
+    k: 'm',
+    pv: 0.04,
+    rv: 0.25,
+    L: [
+      { n: 'bandpass', f: 500, f1: 2800, q: 1, a: 0.08, h: 0.06, d: 0.18, v: 0.4 },
+      { f: 1318, fm: 1.41, mi: 2, dt: 0.06, d: 0.35, v: 0.1 },
+      { f: 1760, fm: 1.41, mi: 2, dt: 0.14, d: 0.4, v: 0.1 },
+      { f: 160, f1: 70, dt: 0.3, d: 0.08, v: 0.35 }
+    ]
+  },
   shadowstep: {
     k: 'm',
     pv: 0.05,
@@ -1663,7 +1754,7 @@ const SND = {
     ]
   }
 };
-let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneArmour":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"victory":0.987,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535};
+let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneArmour":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"victory":0.987,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535,"beat":0.481,"beatFull":0.81,"beatLost":0.849,"ringCut":0.929,"danceSlip":1.289,"danceSwap":1.376,"danceFinale":0.388,"danceSweep":1.202};
 // Loudness each class is balanced to (dB, the loudest 50 ms of the sound).
 const SNDK = { u: -31, l: -25, m: -21, h: -18, x: -15 };
 const SFXMAX = 24;

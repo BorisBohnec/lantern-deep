@@ -160,6 +160,10 @@ function hurtP(d, src, kind) {
     if (real) addGuard(d - h);
     d = h;
   }
+  if (real && P.nblock > 0) {
+    d = noteBlock(d, src);
+    if (!d) return;
+  }
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 0 && msOk(src)) {
     // At least 1 damage always gets through (12.2). A blow of 1 is not blocked, but still stores 1.
@@ -912,7 +916,9 @@ function attackMon(m, dx, dy) {
     // Rogue (9.2): the first melee hit on a poisoned foe always crits, once per poisoning.
     const ven = !back && P.cls === 'rogue' && m.poison > 0 && !m.psn;
     if (ven) m.psn = 1;
-    const crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
+    const heldMul = dmgMul(m) * bareMul(),
+      note = playNote(m),
+      crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -922,7 +928,8 @@ function attackMon(m, dx, dy) {
       }
     }
     slash(m.x, m.y, dx, dy, crit ? critCol('melee') : '#ffffff', crit);
-    let d = Math.max(1, Math.round(roll(atkP()) * dmgMul(m) * bareMul()) - m.def);
+    let d = Math.max(1, Math.round(roll(atkP()) * heldMul) - m.def);
+    if (note) d = Math.round(d * note.mul);
     if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
@@ -952,6 +959,7 @@ function attackMon(m, dx, dy) {
     }
     damageMon(m, d, crit, 'melee');
     last = d;
+    noteAfter(note, m, d);
     if (crit && hasR('wyrm'))
       for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
         damageMon(o, d, false, 'blast');
@@ -977,6 +985,7 @@ function attackMon(m, dx, dy) {
       addFloat(P.x, P.y, '-1', '#ff9f5a');
     }
   }
+  danceHit();
   // Cleave (8.8): a fourth of the hit per rank.
   if (P.perks.cleave && RUN.active)
     RUN.mons

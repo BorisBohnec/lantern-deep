@@ -216,7 +216,8 @@ const GEMC = {
   pyro: '#ff4b3a',
   berserker: '#ff9a2e',
   necro: '#a46bff',
-  tamer: '#86d94f'
+  tamer: '#86d94f',
+  dancer: '#ff6f9c'
 };
 const gemCache = {};
 const shade = (hex, f) => {
@@ -358,7 +359,7 @@ function unlocksHTML() {
         `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
     )
     .join('');
-  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero. Free them all to face Satan.${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero.${allFree() ? '' : ' Free them all to face Satan.'}${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t),
         dn = L.filter(f => META.feats[f.id]).length;
@@ -383,6 +384,7 @@ card.addEventListener('click', e => {
   else if ('notes' in ds) openNotes(false);
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
+  else if ('tune' in ds) pickTune(+ds.tune);
   else if ('kin' in ds) pickKin(+ds.kin);
   else if ('gear' in ds) pickGear(+ds.gear);
   else if ('sub' in ds) pickSub(+ds.sub);
