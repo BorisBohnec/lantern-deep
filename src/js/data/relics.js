@@ -809,7 +809,7 @@ const CURSES = [
   {
     id: 'alarm',
     n: 'Alarm',
-    d: 'A monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or leave its sight first.',
+    d: 'An elite that spots you calls for help after 5 turns, and everything nearby comes running. Kill it or stun it first. Out of its sight, the count starts over. Other monsters rarely call.',
     h: 1
   },
   { id: 'affix', n: 'Twisted elites', d: 'Elites have an extra modifier 80% of the time.', h: 1 },

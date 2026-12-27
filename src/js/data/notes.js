@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '12.8',
+    t: 'Hushed Halls',
+    l: [
+      '<b>Heat 6, Alarm</b> is milder. Only <b>elites</b> call for help now, other monsters very rarely. The call takes <b>5 turns</b> instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.',
+      'Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.'
+    ]
+  },
+  {
     v: '12.7',
     t: 'Second Dance',
     l: [
