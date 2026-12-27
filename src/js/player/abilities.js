@@ -924,6 +924,7 @@ function showAimBar() {
 function cancelAim() {
   if (!aim) return;
   aim = null;
+  chain = null;
   $('#aimbar').hidden = true;
   document.body.classList.remove('aiming');
   renderUI();
@@ -945,7 +946,10 @@ function confirmAim(i) {
     if (!useAimedItem(itm, { x: i % MW, y: (i - (i % MW)) / MW })) renderUI();
     return;
   }
-  if (cast(id, { x: i % MW, y: (i - (i % MW)) / MW })) finishCast(slot, id);
+  if (cast(id, { x: i % MW, y: (i - (i % MW)) / MW })) {
+    finishCast(slot, id);
+    slipOn(slot);
+  }
   else renderUI();
 }
 function cast(id, t) {

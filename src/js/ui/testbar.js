@@ -187,6 +187,16 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
+  // The Dancer: whether held notes also give a little.
+  btn(
+    'Held notes',
+    () => {
+      setHeld(!held);
+      if (modal === 'camp') renderCamp();
+      else if (P) renderUI();
+    },
+    () => held
+  );
   // A whole floor of the Crypt, from the stairs down, as a run begins.
   btn(
     'Crypt floor',

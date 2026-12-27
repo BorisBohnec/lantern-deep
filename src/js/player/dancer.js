@@ -1,16 +1,21 @@
 /* ---------- the Dancer's rules (data/dancer.js) ----------
-   While a foe is near, the four tiles beside her light up, one for each kind of buff (STEPS), and a step onto one gives it.
-   P.beats holds her buffs, the oldest first. P.lit holds the kinds of the four tiles, in the order of DIRS.
+   While a foe is near, the four tiles beside her light up, one for each kind of note (STEPS), and a step onto one gives it.
+   P.beats holds her notes, the oldest first. A hit plays the oldest one (playNote). P.lit holds the kinds of the four
+   tiles, in the order of DIRS.
    The rest of the game asks here at a few places: beatMul (dmgMul), beatCrit (critP), beatDodge (dodgeP), beatDef (defP),
-   danceTurn and danceLight (endTurn), danceHit (attackMon), danceHurt (hurtP), danceKill (killMon), danceTiles and
-   danceDraw (draw). */
+   danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteDodge (hitP, shootP), noteBlock (hurtP),
+   slipOn (confirmAim), danceTiles and danceDraw (draw). */
 const RED = '#ff4d6d';
-const beatCap = () => (P.sub === 'star' ? 8 : 5);
+setHeld(LS.get('ld_held') !== false);
+// A slip that can go on: n dashes made, hit the foes it went through.
+let chain = null;
+const beatCap = () => 5;
 const beatN = () => (P.beats || []).length;
-const beatOf = k => (P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
+// Notes of a kind that also help while she holds them; none with the switch of the test copy off.
+const beatOf = k => (held && P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
 const beatMul = () => 1 + STEPS.dmg.v * beatOf('dmg');
-const beatCrit = () => STEPS.crit.v * beatOf('crit') + (P.perks.spotlight && beatN() >= 6 ? 0.25 : 0);
-const beatDodge = () => (STEPS.dodge.v + 0.02 * (P.perks.grace | 0)) * beatOf('dodge');
+const beatCrit = () => STEPS.crit.v * beatOf('crit');
+const beatDodge = () => STEPS.dodge.v * beatOf('dodge');
 const beatDef = () => STEPS.def.v * beatOf('def');
 // The awake foes near enough to dance for.
 const crowd = () =>
@@ -18,31 +23,35 @@ const crowd = () =>
     m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && man(m, P) <= STEPR && los(P.x, P.y, m.x, m.y)
   );
 const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
-// New buffs, by kind. Past the limit the oldest one goes.
+// New notes, by kind. Past the limit the oldest one goes.
 function addBeats(L) {
   const n = beatN();
   P.beats = [...(P.beats || []), ...L].slice(-beatCap());
   P._beatT = fxT();
-  // Each buff is the next note of a scale, and the last one rings.
+  // Each one is the next note of a scale, and the last one rings.
   snd('beat', null, null, { pitch: SCALE[P.beats.length - 1], force: 1 });
   if (n < beatCap() && P.beats.length === beatCap()) snd('beatFull', null, null, { at: 0.05 });
 }
 const anyBeats = n => Array.from({ length: n }, () => STEPK[Math.floor(R() * STEPK.length)]);
-// Start of endTurn: the buff of the tile she stepped on. The tiles are new after every step, and only then.
+// Start of endTurn: the note of the tile she stepped on; waiting loses the oldest one. The tiles are new after every step, and only then.
 function danceTurn() {
   if (P.cls !== 'dancer') return;
   const d = RUN.floor === P.lf ? DIRS.findIndex(([a, b]) => P.x - P.lx === a && P.y - P.ly === b) : -1;
   if (d >= 0) {
     const k = P.lit && P.lit[d];
     if (k) {
-      addBeats(P.perks.fullhouse && crowd().length >= 3 ? [k, k] : [k]);
+      addBeats([k]);
       addFloat(P.x, P.y - 0.4, STEPS[k].t, STEPS[k].c);
     }
     P.lit = null;
-  }
+  } else if (!RUN.noise && beatN() && crowd().length) loseNote();
   keepPlace();
 }
-// End of endTurn: light the tiles, or let the oldest buff go when nobody is near.
+function loseNote() {
+  P.beats.shift();
+  if (!beatN()) snd('beatLost');
+}
+// End of endTurn: light the tiles, or let the oldest note go when nobody is near.
 function danceLight() {
   if (P.cls !== 'dancer') return;
   if (crowd().length) {
@@ -50,9 +59,8 @@ function danceLight() {
     return;
   }
   P.lit = null;
-  if (!beatN()) return;
-  P.beats.shift();
-  if (!beatN()) snd('beatLost');
+  P.ndodge = P.nblock = 0;
+  if (beatN()) loseNote();
 }
 function lightUp() {
   P.lit = STEPK.slice();
@@ -67,39 +75,74 @@ function keepPlace() {
   P.ly = P.y;
   P.lf = RUN.floor;
 }
-// The foes a slip toward m would go through, and where it ends.
-function slipPath(m) {
-  const dx = m.x - P.x,
-    dy = m.y - P.y,
-    L = [];
-  if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
-  let x = m.x,
-    y = m.y,
-    o = m;
-  while (o && L.length < (P.sub === 'acrobat' ? 3 : 1)) {
-    L.push(o);
-    x += dx;
-    y += dy;
-    o = monAt(x, y);
-  }
-  return canStep(x, y) ? { L, x, y } : null;
+/* ---------- playing notes ----------
+   A hit on foe m uses up her oldest note. Returns what it does to the blow: k the kind, mul the damage, crit a sure critical.
+   On the Harmony path notes of one colour in a row play together (n of them). */
+function playNote(m) {
+  if (P.cls !== 'dancer' || !beatN()) return null;
+  const k = P.beats[0],
+    max = P.sub === 'harmony' ? (P.perks.triad ? 3 : 2) : 1;
+  let n = 1;
+  while (n < max && P.beats[n] === k) n++;
+  if (P.leadin) P.leadin = 0;
+  else P.beats.splice(0, n);
+  if (k === 'dodge') P.ndodge = Math.max(P.ndodge | 0, n);
+  if (k === 'def') P.nblock = Math.max(P.nblock | 0, n);
+  addFloat(m.x, m.y - 0.5, STEPS[k].hit(n), STEPS[k].c);
+  motes(m.x, m.y, STEPS[k].c, 5 * n);
+  return { k, mul: k === 'dmg' ? 1 + 0.5 * n : k === 'crit' ? 1 + 0.5 * (n - 1) : 1, crit: k === 'crit' };
 }
-const swapR = () => (P.perks.cutin ? 6 : ABIL.swap.r);
-const movable = m => !MON[m.t].boss && !MON[m.t].rooted && m.st !== 'statue';
-
-function danceHurt() {
-  if (P.cls === 'dancer' && P.sub === 'star' && beatN()) P.beats.shift();
+// After a blow of d damage that played a note.
+function noteAfter(note, m, d) {
+  if (!note || !RUN.active) return;
+  if (note.k === 'dmg' && P.perks.splash)
+    RUN.mons
+      .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
+      .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
+  if (note.k === 'crit' && P.perks.ovation && m.dead) addBeats(anyBeats(2));
 }
 function danceHit() {
   if (P.cls === 'dancer') snd('ringCut');
 }
-function danceKill(m) {
-  if (P.cls === 'dancer' && P.perks.encore && !m.sum) addBeats(anyBeats(2));
+// A played green note: this attack misses.
+function noteDodge() {
+  if (!(P.ndodge > 0)) return false;
+  P.ndodge--;
+  return true;
 }
+// Her answer to a foe beside her that missed.
+function noteCounter(m) {
+  if (!P.perks.answer || m.dead || man(m, P) !== 1) return;
+  slash(m.x, m.y, m.x - P.x, m.y - P.y, STEPS.dodge.c);
+  snd('ringCut');
+  damageMon(m, danceDmg(m, 1, 1), false, 'melee');
+}
+// A played blue note takes half of a blow, two of them all of it. Returns what is left of d.
+function noteBlock(d, src) {
+  const h = Math.min(2, P.nblock);
+  P.nblock -= h;
+  const left = h > 1 ? 0 : Math.floor(d / 2);
+  snd('block');
+  addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.def.c);
+  addGuard(d - left);
+  if (P.perks.chill && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
+  return left;
+}
+
+/* ---------- where her moves go ---------- */
+// Where a slip through m ends, or nothing.
+function slipPath(m) {
+  const dx = m.x - P.x,
+    dy = m.y - P.y;
+  return Math.abs(dx) + Math.abs(dy) === 1 && canStep(m.x + dx, m.y + dy) ? { x: m.x + dx, y: m.y + dy } : null;
+}
+const slipMax = () => (P.sub === 'acrobat' ? (P.perks.fourth ? 4 : 3) : 1);
+const movable = m => !MON[m.t].boss && !MON[m.t].rooted && m.st !== 'statue';
+
 // The free tiles of a Flourish in one direction, and the foes beside the way to tile n of it.
 const sweepPath = (dx, dy) => {
   const out = [];
-  for (let k = 1; k <= (P.perks.wide ? 6 : ABIL.sweep.r); k++) {
+  for (let k = 1; k <= ABIL.sweep.r; k++) {
     const q = { x: P.x + dx * k, y: P.y + dy * k };
     if (!canStep(q.x, q.y)) break;
     out.push(q);
@@ -117,14 +160,14 @@ const sweepHits = (dx, dy, n) =>
 const DANCE_AB = new Set(['slip', 'swap', 'finale', 'sweep']);
 // Why an ability cannot be used now, or nothing.
 function danceCant(id) {
-  if (id === 'finale' && !beatN()) return 'You have no buffs. Step on a lit tile to get one.';
+  if (id === 'finale' && !beatN()) return 'You have no notes. Step on a lit tile to get one.';
   if (id === 'slip' && !targets(id).length) return 'Slip needs a foe next to you with a free tile behind it.';
 }
 function danceTargets(id) {
   const at = m => I(m.x, m.y),
     see = r => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[at(m)] === 1 && man(m, P) <= r);
-  if (id === 'slip') return see(1).filter(slipPath).map(at);
-  if (id === 'swap') return see(swapR()).filter(movable).map(at);
+  if (id === 'slip') return see(1).filter(m => slipPath(m) && !(chain && chain.hit.includes(m))).map(at);
+  if (id === 'swap') return see(ABIL.swap.r).filter(movable).map(at);
   if (id === 'sweep') return DIRS.flatMap(([dx, dy]) => sweepPath(dx, dy).map(at));
   return [];
 }
@@ -147,32 +190,7 @@ function danceCast(id, t, g) {
   const m = t && monAt(t.x, t.y),
     x0 = P.x,
     y0 = P.y;
-  if (id === 'slip') {
-    const s = m && slipPath(m);
-    if (!s) return false;
-    lookAt(m);
-    ghost(P.cls, x0, y0, P.face < 0, 0, 0.6);
-    P.x = s.x;
-    P.y = s.y;
-    slideTo(P, x0, y0, fxT(), 90 + 50 * s.L.length);
-    addBeats(anyBeats(2));
-    s.L.forEach(o => {
-      beat(50);
-      slash(o.x, o.y, s.x - x0, s.y - y0, RED);
-      damageMon(o, danceDmg(o, P.sub === 'acrobat' ? 1 : 0.75, g), false, 'ability');
-      if (!o.dead && P.perks.dizzy) stunMon(o, 1);
-    });
-    beat(40);
-    ring(P.x, P.y, RED, 0.9, { gnd: 1 });
-    if (P.sub === 'acrobat' && s.L.some(o => o.dead)) {
-      castRefund = true;
-      addFloat(P.x, P.y - 0.4, 'again!', RED);
-    }
-    if (!RUN.active) return true;
-    landHere();
-    log(`You slip through ${s.L.length > 1 ? s.L.length + ' foes' : nm(m)}.`, 'good', SEEN);
-    return true;
-  }
+  if (id === 'slip') return !!m && danceSlip(m, g);
   if (id === 'swap') {
     if (!m) return false;
     const crowd = RUN.mons.filter(
@@ -202,7 +220,7 @@ function danceCast(id, t, g) {
       damageMon(m, Math.max(1, roll(o.atk) - m.def), false, 'ally');
       fxFrom = null;
     }
-    if (!m.dead && P.perks.cutin) stunMon(m, 1);
+    if (P.perks.request && crowd.length) addBeats(anyBeats(crowd.length));
     if (RUN.active) landHere();
     log(
       `You swap places with ${nm(m)}${crowd.length ? `, and ${crowd.length > 1 ? crowd.length + ' foes hit' : 'a foe hits'} it instead of you` : ''}.`,
@@ -224,10 +242,11 @@ function danceCast(id, t, g) {
     hitStop(60 + 10 * n);
     ring(P.x, P.y, RED, 1.6, { w: 0.2, dur: 420 });
     motes(P.x, P.y, RED, 4 * n);
-    for (const o of L) damageMon(o, danceDmg(o, 0.4 * n, g), false, 'ability');
+    for (const o of L) damageMon(o, danceDmg(o, 0.5 * n, g), false, 'ability');
     // They still count for the finale itself.
-    P.beats = P.perks.bow ? P.beats.slice(-2) : [];
-    log(`Grand finale: ${n} buff${n > 1 ? 's' : ''} into ${L.length} foe${L.length > 1 ? 's' : ''}.`, 'good', SEEN);
+    P.beats = [];
+    if (P.perks.curtain && n >= 5) L.forEach(o => !o.dead && stunMon(o, 1));
+    log(`Grand finale: ${n} note${n > 1 ? 's' : ''} into ${L.length} foe${L.length > 1 ? 's' : ''}.`, 'good', SEEN);
     return true;
   }
   if (id === 'sweep') {
@@ -246,16 +265,81 @@ function danceCast(id, t, g) {
       const k = Math.abs((o.x - x0) * dx + (o.y - y0) * dy);
       fxCur = Math.max(fxCur, t0 + ms * k);
       slash(o.x, o.y, dx || o.x - x0, dy || o.y - y0, RED);
-      damageMon(o, danceDmg(o, P.perks.wide ? 1.1 : 0.8, g), false, 'ability');
+      // The held notes count for the blow, also the one it plays.
+      const base = danceDmg(o, 1, g),
+        kind = P.beats && P.beats[0],
+        note = playNote(o),
+        crit = !!(note && note.crit),
+        d = Math.round(base * (note ? note.mul : 1) * (crit ? 2 : 1));
+      damageMon(o, d, crit, 'ability');
+      noteAfter(note, o, d);
+      if (o.dead && note && P.perks.replay) addBeats([kind]);
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
-    if (L.length) addBeats(anyBeats(L.length));
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
     log(L.length ? `Your flourish cuts ${L.length > 1 ? L.length + ' foes' : nm(L[0])}.` : 'You dance across the floor.', 'good', SEEN);
     if (RUN.active) landHere();
     return true;
   }
   return false;
+}
+/* A slip through m. An Acrobat goes on through a foe beside the place where she lands, each foe once: by herself if there
+   is one, and if there are more the player picks (chain, slipOn). */
+function danceSlip(m, g) {
+  const c = chain || { n: 0, hit: [] },
+    t0 = fxT(),
+    x0 = P.x,
+    y0 = P.y,
+    ms = 140,
+    pts = [];
+  chain = null;
+  if (!slipPath(m)) return false;
+  if (!c.n) addBeats(P.sub === 'harmony' ? (k => [k, k])(anyBeats(1)[0]) : anyBeats(2));
+  for (let o = m; o; ) {
+    const s = slipPath(o),
+      dx = s.x - P.x,
+      dy = s.y - P.y;
+    lookAt(o);
+    ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.6);
+    P.x = s.x;
+    P.y = s.y;
+    pts.push(s);
+    fxCur = Math.max(fxCur, t0 + ms * (pts.length - 0.5));
+    slash(o.x, o.y, dx, dy, RED);
+    damageMon(o, danceDmg(o, 1 + 0.5 * c.n, g), false, 'ability');
+    c.n++;
+    c.hit.push(o);
+    if (!RUN.active) return true;
+    landHere();
+    if (P.dead || !RUN.active) return true;
+    o = null;
+    if (c.n < slipMax()) {
+      chain = c;
+      computeFOV();
+      const L = danceTargets('slip');
+      if (L.length === 1) o = monAt(L[0] % MW, Math.floor(L[0] / MW));
+      if (L.length < 2) chain = null;
+    }
+  }
+  slideTo(P, x0, y0, t0, ms * pts.length);
+  P._slide.pts = pts;
+  fxCur = Math.max(fxCur, t0 + ms * pts.length);
+  ring(P.x, P.y, RED, 0.9, { gnd: 1 });
+  if (P.perks.leadin) P.leadin = 1;
+  log(`You slip through ${c.n > 1 ? c.n + ' foes' : nm(m)}.`, 'good', SEEN);
+  return true;
+}
+// After a slip that can go on: pick the next foe.
+function slipOn(slot) {
+  if (!chain) return;
+  const vt = chain.n < slipMax() ? targets('slip') : [];
+  if (!vt.length || !RUN.active || P.dead) {
+    chain = null;
+    return;
+  }
+  aim = { slot, id: 'slip', valid: vt, cur: defaultTarget('slip', vt) };
+  showAimBar();
+  renderUI();
 }
 // After a move that is not a step.
 function landHere() {
@@ -268,7 +352,7 @@ function landHere() {
 }
 
 /* ---------- looks ---------- */
-// The lit tiles beside her, on the floor under the figures: the colour and the picture of their buff.
+// The lit tiles beside her, on the floor under the figures: the colour and the picture of their note.
 const stepImg = {};
 function danceTiles(t, ox, oy) {
   if (P.cls !== 'dancer' || !P.lit || P.x !== P.lx || P.y !== P.ly) return;
@@ -294,7 +378,7 @@ function danceTiles(t, ox, oy) {
     cx.restore();
   });
 }
-// Her buffs as dots at her feet, the oldest on the left.
+// Her notes as dots at her feet, the oldest, which plays next, on the left.
 function danceDraw(t, ox, oy) {
   if (P.cls !== 'dancer' || P._dx === undefined) return;
   const n = beatCap(),
@@ -316,12 +400,12 @@ function danceDraw(t, ox, oy) {
     cx.fill();
   }
 }
-// Her buffs in the panel, a slot for each.
+// Her notes in the panel, a slot for each, the one that plays next first.
 function beatBar() {
   const L = P.beats || [],
     sum = STEPK.filter(beatOf).map(k => STEPS[k].say(beatOf(k)));
-  return `<div class="hb beats" ${tip('Rhythm', `${L.length} of ${beatCap()} buffs${sum.length ? ': ' + sum.join(', ') : ''}. A new one replaces the oldest.`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
+  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays the first note: ${STEPS[L[0]].next}.` : 'Step on a lit tile to get a note.'}${sum.length ? ` Held notes give ${sum.join(', ')}.` : ''}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
     { length: beatCap() },
-    (_, i) => (L[i] ? `<i style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
+    (_, i) => (L[i] ? `<i${i ? '' : ' class="next"'} style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
   ).join('')}</div></div>`;
 }
