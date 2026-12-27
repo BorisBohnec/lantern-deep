@@ -715,15 +715,16 @@ function targets(id) {
     }
   if (A.tg === 'foe') {
   } else if (A.tg === 'tile') {
-    for (let y = P.y - A.r; y <= P.y + A.r; y++)
-      for (let x = P.x - A.r; x <= P.x + A.r; x++) {
+    const r = A.r + (id === 'step' && P.perks.longstep ? 1 : 0);
+    for (let y = P.y - r; y <= P.y + r; y++)
+      for (let x = P.x - r; x <= P.x + r; x++) {
         if (!inb(x, y)) continue;
         const i = I(x, y),
           t = tiles[i];
         if (
           vis[i] !== 1 ||
           (t !== 1 && t !== 2 && t !== 4) ||
-          man({ x, y }, P) > A.r ||
+          man({ x, y }, P) > r ||
           occupied(x, y) ||
           dist[i] < 0
         )
@@ -1209,7 +1210,7 @@ function cast(id, t) {
     pickup();
     const tr = trapAt(P.x, P.y);
     if (tr) springTrap(tr);
-    log('You step through the shadows. Your next hit will be critical.', 'good', SEEN);
+    log('You step through the shadows. A hit this turn is a sure critical.', 'good', SEEN);
     return true;
   }
   if (id === 'missile' && P.sub === 'archmage') {

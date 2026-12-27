@@ -8,6 +8,16 @@ const NOTES = [
     ]
   },
   {
+    v: '13.1',
+    t: 'Short Shadows',
+    l: [
+      '<b>Shadowstep</b> (Rogue) reaches <b>3 tiles</b> (was 5), and its sure critical only counts <b>in the turn you teleport</b>. Moving, waiting or anything else that takes a turn loses it.',
+      '<b>Shadow strike</b> has 1 rank: 25% more damage, also only in the turn you teleport. A saved run with 2 ranks keeps them.',
+      'New perk <b>Long shadow</b>: Shadowstep reaches 1 tile further.',
+      '<b>Smoke trail</b> is gone. A saved run that has it keeps it.'
+    ]
+  },
+  {
     v: '13.0',
     t: 'Softer Notes',
     l: [
