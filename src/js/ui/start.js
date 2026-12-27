@@ -12,6 +12,9 @@ function perkPic(p) {
   return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
 }
 const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
+// The Dancer's four note upgrades, in a square.
+const tuneCell = () =>
+  `<div class="st-perks four">${STEPK.map(k => `<span class="st-perk big" tabindex="0" ${tip(STEPS[k].up.n, `${STEPS[k].n}: ${STEPS[k].up.d} You pick one of 2 upgrades at levels ${TUNE_AT.slice(0, -1).join(', ')} and ${TUNE_AT[TUNE_AT.length - 1]}.`)}><img src="${icon('ab:n_' + k)}" alt="${STEPS[k].up.n}"></span>`).join('')}</div>`;
 const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
 function heroTop(k) {
   const C = CLASSES[k],
@@ -59,7 +62,7 @@ function heroKit(k) {
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
-<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${C.pas}${C.pasx ? ' ' + C.pasx : ''}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
+<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${passHTML(C)}</span></span></div>${k === 'dancer' ? tuneCell() : perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
 <div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx" ${abTip(C.sig)} tabindex="0">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
@@ -281,7 +284,7 @@ function campCube(k) {
           }),
           full = await createImageBitmap(file),
           [, , w, h] = A.cut,
-          last = Math.max(...A.idle, ...A.walk, ...(k === 'berserker' ? A.anims.leap : [])),
+          last = Math.max(...A.idle, ...A.walk, ...(k === 'berserker' ? A.anims.leap : k === 'dancer' ? A.anims.swap : [])),
           rows = (a, b) => createImageBitmap(full, 0, a * h, w * A.cols, (b - a) * h),
           r0 = (A.dirs[3] / A.cols) | 0;
         c.right = await rows(0, Math.ceil(A.dirs[1] / A.cols));
@@ -425,14 +428,15 @@ function campFig(k, f, x, y, s, flip, dark) {
 }
 // Each hero comes to the front in its own way, playing its strip's enter frames (or walking, without them).
 // ms: one round of them, in: the whole way. The Berserker's round is one big jump, on the ground in the first
-// frame and the last; nobody can see the Rogue until she is there; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides.
+// frame and the last; nobody can see the Rogue until she is there; the Mage floats; the Necromancer sits on a litter two undead carry; the Beast tamer rides; the Dancer dances.
 const CAMP_WAY = {
     knight: { ms: 560, in: 1400 },
     rogue: { ms: 720, in: 1700 },
     pyro: { ms: 720, in: 1600 },
     berserker: { ms: 1400, in: 1400, hop: 52 },
     necro: { ms: 720, in: 2000 },
-    tamer: { ms: 540, in: 1300 }
+    tamer: { ms: 540, in: 1300 },
+    dancer: { ms: 2640, in: 2640 }
   },
   CAMP_OUT = 520; // the plain walk back
 const campWay = k => {
@@ -442,9 +446,12 @@ const campWay = k => {
   // blow), the Mage and the Necromancer stand.
   const f =
     A.enter ||
+    A.anims.enter ||
     (A.dirs &&
       (k === 'berserker'
         ? [1, 3, 3, 3, 3, 3, 2, 9].map(i => A.anims.leap[i])
+        : k === 'dancer'
+          ? [...A.walk, ...A.walk, ...A.anims.swap, ...A.walk, ...A.anims.swap]
         : k === 'pyro' || k === 'necro'
           ? A.idle
           : 0)) ||

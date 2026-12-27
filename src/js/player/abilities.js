@@ -18,6 +18,11 @@ function aimMove(dx, dy) {
     showAimBar();
     return;
   }
+  if (aim.id === 'sweep') {
+    sweepTurn(dx, dy);
+    showAimBar();
+    return;
+  }
   let best = null,
     bs = 1e9;
   for (const i of aim.valid) {
@@ -48,6 +53,11 @@ function aimLabel() {
     m = monAt(x, y);
   if (aim.id === 'spear') {
     const n = spearHits(spearPath(...spearDir(aim.cur))).length;
+    return n ? (n > 1 ? `${n} foes` : '1 foe') : 'nobody in this line';
+  }
+  if (aim.id === 'sweep') {
+    const { on, side } = sweepHits(sweepTo(aim.cur)),
+      n = on.length + side.length;
     return n ? (n > 1 ? `${n} foes` : '1 foe') : 'nobody in this line';
   }
   if (m) return nm(m);
@@ -932,6 +942,7 @@ function cancelAim() {
 function confirmAim(i) {
   if (!aim) return;
   freeCast = false;
+  if (aim.id === 'sweep' && i != null) i = sweepNear(i);
   if (i == null || aim.valid.indexOf(i) < 0) {
     cancelAim();
     return;

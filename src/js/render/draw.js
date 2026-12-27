@@ -1487,6 +1487,7 @@ function drawAll(t, dt) {
       cx.lineWidth = Math.max(2, TS * 0.07);
       cx.strokeRect(px + 1.5, py + 1.5, TS - 3, TS - 3);
     });
+    if (aim.id === 'sweep') sweepDraw(ox, oy, pulse);
     const ax = aim.cur % MW,
       ay = (aim.cur - ax) / MW,
       okT = aim.valid.indexOf(aim.cur) >= 0;

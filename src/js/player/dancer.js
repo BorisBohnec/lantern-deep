@@ -8,7 +8,7 @@
 const RED = '#ff4d6d';
 // A slip that can go on: n dashes made, hit the foes it went through.
 let chain = null;
-const beatCap = () => 5;
+const beatCap = () => (P && P.sub === 'harmony' ? 6 : 5);
 const beatN = () => (P.beats || []).length;
 // Notes of a kind she holds: each also helps a little.
 const beatOf = k => (P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
@@ -180,62 +180,129 @@ function pickTune(i) {
 }
 
 /* ---------- where her moves go ---------- */
-// Where a slip through m ends, or nothing. Any of the 8 sides will do, but on a diagonal not between two walls.
+/* Where a slip through m ends, or nothing. Any of the 8 sides will do, but on a diagonal not between two walls.
+   With Long leap m may be 2 tiles away in a straight line, with a free tile between. */
 function slipPath(m) {
-  const dx = m.x - P.x,
-    dy = m.y - P.y,
+  const n = cheb(m, P),
+    dx = Math.sign(m.x - P.x),
+    dy = Math.sign(m.y - P.y),
     gap = (x, y) => !dx || !dy || !solid(I(x + dx, y)) || !solid(I(x, y + dy));
-  return cheb(m, P) === 1 && canStep(m.x + dx, m.y + dy) && gap(P.x, P.y) && gap(m.x, m.y) ? { x: m.x + dx, y: m.y + dy } : null;
+  if (!n || n > slipReach() || m.x !== P.x + dx * n || m.y !== P.y + dy * n) return null;
+  for (let k = 0; k <= n; k++) {
+    const x = P.x + dx * k,
+      y = P.y + dy * k;
+    if (!gap(x, y) || (k !== n - 1 && !canStep(x + dx, y + dy))) return null;
+  }
+  return { x: m.x + dx, y: m.y + dy };
 }
-const slipMax = () => (P.sub === 'acrobat' ? (P.perks.fourth ? 4 : 3) : 1);
+const slipReach = () => (P.perks.fourth ? 2 : 1);
+const slipMax = () => (P.sub === 'acrobat' ? 3 : 1);
 const movable = m => !MON[m.t].boss && !MON[m.t].rooted && m.st !== 'statue';
 
-// The free tiles of a Flourish in one direction, and the foes beside the way to tile n of it.
+/* The way of a Flourish in one direction, through foes, up to its last free tile: [{ x, y, m }], m the foe that stands there. */
 const sweepPath = (dx, dy) => {
   const out = [];
   for (let k = 1; k <= ABIL.sweep.r; k++) {
-    const q = { x: P.x + dx * k, y: P.y + dy * k };
-    if (!canStep(q.x, q.y)) break;
-    out.push(q);
+    const x = P.x + dx * k,
+      y = P.y + dy * k,
+      m = inb(x, y) && monAt(x, y);
+    if (m ? m.st === 'statue' || solid(I(x, y)) : !canStep(x, y)) break;
+    out.push({ x, y, m });
   }
+  while (out.length && out[out.length - 1].m) out.pop();
   return out;
 };
-const sweepHits = (dx, dy, n) =>
-  RUN.mons.filter(m => {
-    const a = (m.x - P.x) * dx + (m.y - P.y) * dy,
-      b = Math.abs((m.x - P.x) * dy + (m.y - P.y) * dx);
-    return !m.dead && !m.subdued && b === 1 && a >= 0 && a <= n && !(m.st === 'statue' && !m.awake);
-  });
+// Aimed at tile i: the way to it, or past it if a foe stands there.
+const sweepTo = i => {
+  const L = sweepPath(...spearDir(i)),
+    k = L.findIndex(q => I(q.x, q.y) === i),
+    n = L.findIndex((q, j) => j >= k && !q.m);
+  return k < 0 ? [] : L.slice(0, n + 1);
+};
+// The foes it cuts: on the way, and beside it with Wide skirt.
+const sweepHits = L => {
+  const on = L.map(q => q.m).filter(m => m && !m.subdued),
+    side = P.perks.replay ? RUN.mons.filter(m => !m.dead && !m.subdued && !on.includes(m) && !(m.st === 'statue' && !m.awake) && L.length && (L[0].x === P.x ? m.x !== P.x : m.y !== P.y) && [P, ...L].some(q => man(q, m) === 1)) : [];
+  return { on, side };
+};
 
 /* ---------- aiming ---------- */
 const DANCE_AB = new Set(['slip', 'swap', 'finale', 'sweep']);
 // Why an ability cannot be used now, or nothing.
 function danceCant(id) {
   if (id === 'finale' && !beatN()) return 'You have no notes. Step on a lit tile to get one.';
-  if (id === 'slip' && !targets(id).length) return 'Slip needs a foe on one of your 8 sides with a free tile behind it.';
+  if (id === 'sweep' && !targets(id).length) return 'Flourish needs a free tile to stop on.';
+  if (id === 'slip' && !targets(id).length) return `Slip needs a foe ${slipReach() > 1 ? 'up to 2 tiles away in a straight line' : 'on one of your 8 sides'} with a free tile behind it.`;
 }
 function danceTargets(id) {
   const at = m => I(m.x, m.y),
     see = r => RUN.mons.filter(m => !m.dead && !m.subdued && m.st !== 'statue' && vis[at(m)] === 1 && man(m, P) <= r);
-  if (id === 'slip') return see(2).filter(m => slipPath(m) && !(chain && chain.hit.includes(m))).map(at);
+  if (id === 'slip') return see(2 * slipReach()).filter(m => slipPath(m) && !(chain && chain.hit.includes(m))).map(at);
   if (id === 'swap') return see(ABIL.swap.r).filter(movable).map(at);
-  if (id === 'sweep') return DIRS.flatMap(([dx, dy]) => sweepPath(dx, dy).map(at));
+  if (id === 'sweep') return DIRS.flatMap(d => sweepPath(...d).map(at));
   return [];
 }
-// Flourish starts aimed at the shortest way past the most foes.
+// Flourish starts aimed at the shortest way through the most foes.
 function danceAim(id, vt) {
   if (id !== 'sweep') return null;
-  let best = vt[0],
+  let best = null,
     n = 0;
-  for (const [dx, dy] of DIRS)
-    sweepPath(dx, dy).forEach((q, k) => {
-      const c = sweepHits(dx, dy, k + 1).length;
-      if (c > n) [best, n] = [I(q.x, q.y), c];
-    });
-  return best;
+  for (const i of vt.filter(i => !monAt(i % MW, Math.floor(i / MW)))) {
+    const { on, side } = sweepHits(sweepTo(i)),
+      c = on.length * 10 + side.length;
+    if (c > n) [best, n] = [i, c];
+  }
+  if (best != null) return best;
+  // Nobody to cut: all the way where she looks, else the longest way.
+  const L = [[P.face < 0 ? -1 : 1, 0], ...DIRS].map(d => sweepPath(...d)),
+    q = (L[0].length ? L[0] : L.sort((a, b) => b.length - a.length)[0]).slice(-1)[0];
+  return I(q.x, q.y);
+}
+// An arrow key aims a Flourish all the way in that direction; the same key again stops her a tile sooner.
+function sweepTurn(dx, dy) {
+  const free = sweepPath(dx, dy)
+    .filter(q => !q.m)
+    .map(q => I(q.x, q.y));
+  if (!free.length) return;
+  const way = sweepTo(aim.cur).slice(-1)[0],
+    k = free.indexOf(I(way.x, way.y));
+  aim.cur = free[(k > 0 && aim.dir === dx + 2 * dy ? k : free.length) - 1];
+  aim.dir = dx + 2 * dy;
+}
+// The tile a click on tile i stops her at: past a foe, and beside the way in the direction it lies in.
+function sweepNear(i) {
+  const to = sweepTo(i).pop();
+  if (to) return I(to.x, to.y);
+  const dx = (i % MW) - P.x,
+    dy = Math.floor(i / MW) - P.y,
+    d = Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)],
+    L = sweepPath(...d),
+    n = Math.min(L.length, Math.max(Math.abs(dx), Math.abs(dy))),
+    q = L.find((q, k) => k >= n - 1 && !q.m);
+  return q ? I(q.x, q.y) : i;
+}
+// The way while she aims a Flourish: gold where she stops, red on the foes she cuts.
+function sweepDraw(ox, oy, pulse) {
+  const L = sweepTo(aim.cur),
+    end = L[L.length - 1],
+    { on, side } = sweepHits(L),
+    box = (q, c, a) => {
+      cx.globalAlpha = a;
+      cx.fillStyle = c;
+      cx.fillRect(ox + q.x * TS, oy + q.y * TS, TS, TS);
+      cx.globalAlpha = 1;
+    };
+  for (const q of L) if (!q.m) box(q, '#ffd9a8', 0.18);
+  for (const m of [...on, ...side]) box(m, '#ff4d5e', 0.3 + 0.15 * pulse);
+  if (end) box(end, '#ffd166', 0.35 + 0.2 * pulse);
 }
 
 /* ---------- casting ---------- */
+// Foe m does nothing in the turn that ends now, however fast it is.
+function skipTurn(m) {
+  m.en = -(m.sp || MON[m.t].sp);
+  m.lastD = null;
+}
 const danceDmg = (m, k, g) => Math.max(1, Math.round(roll(atkP() * k) * dmgMul(m) * g) - m.def);
 function danceCast(id, t, g) {
   const m = t && monAt(t.x, t.y),
@@ -255,6 +322,8 @@ function danceCast(id, t, g) {
     m.x = x0;
     m.y = y0;
     m.awake = 1;
+    // Else it would step out of her old place at once, and it would not look like a swap.
+    skipTurn(m);
     slideTo(P, x0, y0, fxT(), 180);
     slideTo(m, mx, my, fxT(), 180, 1);
     beat(180);
@@ -263,7 +332,7 @@ function danceCast(id, t, g) {
     monTrap(m);
     for (const o of crowd) {
       if (m.dead) break;
-      o.en -= 100;
+      skipTurn(o);
       bump(o, m.x - o.x, m.y - o.y);
       beat(FXC.lunge);
       slash(m.x, m.y, m.x - o.x, m.y - o.y, '#ff5a5a');
@@ -301,32 +370,35 @@ function danceCast(id, t, g) {
     return true;
   }
   if (id === 'sweep') {
-    const dx = Math.sign(t.x - x0),
-      dy = Math.sign(t.y - y0),
-      n = man(t, P),
-      L = sweepHits(dx, dy, n).sort((a, b) => man(a, P) - man(b, P)),
+    const way = sweepTo(I(t.x, t.y)),
+      end = way[way.length - 1];
+    if (!end) return false;
+    const [dx, dy] = spearDir(I(t.x, t.y)),
+      { on, side } = sweepHits(way),
+      far = o => (o.x - x0) * dx + (o.y - y0) * dy,
+      n = way.length,
       t0 = fxT(),
       ms = 70;
-    lookAt(t);
-    P.x = t.x;
-    P.y = t.y;
+    lookAt(end);
+    P.x = end.x;
+    P.y = end.y;
     slideTo(P, x0, y0, t0, ms * n);
-    for (const o of L) {
+    for (const o of [...on, ...side].sort((a, b) => far(a) - far(b))) {
       if (!RUN.active) break;
-      const k = Math.abs((o.x - x0) * dx + (o.y - y0) * dy);
-      fxCur = Math.max(fxCur, t0 + ms * k);
-      slash(o.x, o.y, dx || o.x - x0, dy || o.y - y0, RED);
-      // The held notes count for the blow, also the one it plays.
-      const base = danceDmg(o, 1, g),
-        note = playNote(o),
+      if (o.dead) continue;
+      fxCur = Math.max(fxCur, t0 + ms * Math.max(0, far(o)));
+      slash(o.x, o.y, dx, dy, RED);
+      // The held notes count for the blow, also the one it plays. The foes beside her play none.
+      const base = danceDmg(o, 0.75, g),
+        note = on.includes(o) ? playNote(o) : null,
         d = Math.round(base * (note ? note.mul : 1));
       damageMon(o, d, false, 'ability');
       noteAfter(note, o, d);
-      if (o.dead && note && P.perks.replay) addBeats([note.k]);
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
-    log(L.length ? `Your flourish cuts ${L.length > 1 ? L.length + ' foes' : nm(L[0])}.` : 'You dance across the floor.', 'good', SEEN);
+    const c = on.length + side.length;
+    log(c ? `Your flourish cuts ${c > 1 ? c + ' foes' : nm(on[0] || side[0])}.` : 'You dance across the floor.', 'good', SEEN);
     if (RUN.active) landHere();
     return true;
   }

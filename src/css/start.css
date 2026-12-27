@@ -368,6 +368,35 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+.st-perks.four {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+}
+/* the Dancer's notes: a dot in their colour, a line each (also on the hero page) */
+.notes {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0;
+}
+.notes > span {
+  position: relative;
+  padding-left: 18px;
+  color: var(--ink);
+}
+.notes > span::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.3em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.notes em {
+  font-style: normal;
+  color: var(--mute);
+}
 .st-perk {
   padding: 2px;
   background: var(--st2);

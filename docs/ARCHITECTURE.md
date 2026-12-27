@@ -515,6 +515,7 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
 - `tools/live/spear.js` (11.8): the Beast tamer's throw and `tamer_bare`, the tamer without his spear. `artName` picks it from the moment the spear leaves the hand (`RUN.spear._t`). Without a graphics card he plays `attack` and keeps the spear in hand.
+- `tools/live/dancer.js` (12.7): how the Dancer comes to the front of the start screen (`enter`; `CAMP_WAY.dancer` in `ui/start.js` has the same length). `tools/live/dancer-strip.py` (12.6) makes her drawn look.
 - `tools/live/use.js` (11.7): pushing and using items, one set of poses for all six heroes, plus the things they hold. A new belt item: add its part and a `use_<item>` move there, rebuild the models, give it a time in `USE_AT` (`render/hands.js`: when it takes effect) and start its effect with `fxStart(); beat(useArt(k))`. These moves have no photographs: without a graphics card there is no pose and the effect comes at once.
 - `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.

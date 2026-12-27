@@ -40,6 +40,8 @@ for (const id of heroes) M[id].moves.push = use.pushWalk(M[id].moves.walk);
 const spear = require('./spear.js');
 M.tamer.moves.spear = spear.move;
 delete M.tamer.moves.snare;
+// The Dancer's way to the front of the start screen (dancer.js).
+M.dancer.moves.enter = require('./dancer.js').enter;
 const shared = `for (const k of ${JSON.stringify(heroes)}) { const h = CUBE_MODELS[k]; h.moves = { ...h.moves, ...U.moves }; h.parts = [...h.parts, ...U.parts]; }`;
 // The Necromancer in his bone armour: necro with more parts (mail.js), stored as what is added.
 const mail = require('./mail.js');
