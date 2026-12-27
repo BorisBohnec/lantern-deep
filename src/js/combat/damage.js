@@ -160,10 +160,7 @@ function hurtP(d, src, kind) {
     if (real) addGuard(d - h);
     d = h;
   }
-  if (real && P.nblock > 0) {
-    d = noteBlock(d, src);
-    if (!d) return;
-  }
+  if (real && P.nblock > 0) d = noteBlock(d, src);
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 0 && msOk(src)) {
     // At least 1 damage always gets through (12.2). A blow of 1 is not blocked, but still stores 1.
@@ -970,7 +967,7 @@ function attackMon(m, dx, dy) {
     }
     damageMon(m, d, crit, 'melee');
     last = d;
-    noteAfter(note, m, d);
+    noteAfter(note, m);
     if (crit && hasR('wyrm'))
       for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
         damageMon(o, d, false, 'blast');

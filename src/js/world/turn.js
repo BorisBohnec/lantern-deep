@@ -336,16 +336,17 @@ function endTurn() {
         m.fbBurn--;
         m.fbHit = m.fbId;
       }
-      damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
+      damageMon(m, Math.max((1 + Math.floor(RUN.floor / 3)) * (m.burnX || 1), m.burnD || 0), false, 'burn');
       m.fbHit = 0;
-      if (!m.burn) m.burnD = m.fbBurn = 0;
+      if (!m.burn) m.burnD = m.fbBurn = m.burnX = 0;
       if (m.dead || !RUN.active) continue;
     }
     if (m.poison > 0) {
       m.poison--;
       m.psT = RUN.turn;
-      if (!m.poison) m.psn = 0;
-      damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
+      const px = m.psX || 1;
+      if (!m.poison) m.psn = m.psX = 0;
+      damageMon(m, (2 + Math.floor(RUN.floor / 4)) * px, false, 'poison');
       if (m.dead || !RUN.active) continue;
     }
     if (!m.burn && m.hp < m.mhp && (MB.regen || af.indexOf('regen') >= 0))

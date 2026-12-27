@@ -7910,60 +7910,61 @@ Object.assign(CLASSES, {
     pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe near.'
   }
 });
-/* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
-   e how many times the effect (noteForce). pow: how strong that is, before and after the upgrade: red and gold the extra
-   damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.9): red counts twice on a foe above
-   half health, gold only hurts more below 40%, green lasts 2 turns longer on a foe without an ailment, and a blue one
-   that blocks a boss or an elite gives a note. */
-const notePct = v => Math.round(100 * v) + '%';
+/* The kinds of note (Boris's numbers, 13.0). up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it
+   does, in short, does: the same in words for the panel, r once it is upgraded, e how many times the effect (noteForce).
+   pow: how strong that is, before and after the upgrade: red and gold the extra damage, green the turns, blue the part of
+   the damage it blocks. top: red's extra damage on a foe above 90% health. */
+const noteX = v => +(1 + v).toFixed(2) + 'x';
 const STEPS = {
   red: {
     n: 'Red note',
-    hit: '+30% damage, +90% on a foe above half health',
+    hit: '1.3x damage, 1.75x on a foe above 90% health',
     c: '#ff4d5e',
     ic: 's_atk',
     t: 'red',
-    pow: [0.3, 0.45],
-    does: (r, e) => `+${notePct(STEPS.red.pow[r] * e)} damage, or +${notePct(3 * STEPS.red.pow[r] * e)} on a foe above half health${r ? ', and half of the hit goes to every other foe around you' : ''}`,
-    up: { n: 'Wide red', d: '+45% damage instead of +30%, or +135% on a foe above half health. Half of the hit goes to every other foe around you.' }
+    pow: [0.3, 0.5],
+    top: [0.75, 1.25],
+    does: (r, e) => `${noteX(STEPS.red.pow[r] * e)} damage, or ${noteX(STEPS.red.top[r] * e)} on a foe above 90% health`,
+    up: { n: 'Wide red', d: '1.5x damage instead of 1.3x, and 2.25x instead of 1.75x on a foe above 90% health.' }
   },
   gold: {
     n: 'Gold note',
-    hit: '+150% damage on a foe below 40% health, a kill gives gold',
+    hit: '1.4x damage on a foe below 50% health, a kill gives gold',
     c: '#ffc83d',
     ic: 's_gold',
     t: 'gold',
-    pow: [1.5, 2],
-    does: (r, e) => `+${notePct(STEPS.gold.pow[r] * e)} damage on a foe below 40% health, and a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: { n: 'Ovation', d: '+200% damage instead of +150% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
+    pow: [0.4, 0.6],
+    does: (r, e) => `${noteX(STEPS.gold.pow[r] * e)} damage on a foe below 50% health, and a kill gives ${noteGold(r, e)} gold`,
+    up: { n: 'Ovation', d: '1.6x damage instead of 1.4x on a foe below 50% health. A kill gives twice the gold.' }
   },
   green: {
     n: 'Green note',
-    hit: 'Poison, fire or a curse, longer on a foe that has none',
+    hit: 'Poison, fire or a curse for 2 turns',
     c: '#3fd67c',
     ic: 't_poison',
     t: 'green',
-    pow: [4, 6],
+    pow: [2, 3],
     does: (r, e) => {
-      const n = ailN(r, e);
-      return `${n > 2 ? 'poison, fire and a curse' : n > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${ailT(r, e, 1)} turns, or ${ailT(r, e)} on a foe that has none of them`;
+      const t = ailT(r, e);
+      return `${e > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${t} turn${t > 1 ? 's' : ''}${r ? ', twice as strong' : ''}`;
     },
-    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 6 turns instead of 4. 2 turns longer on a foe that has none.' }
+    up: { n: 'Double dose', d: 'Poison, fire and curse last 3 turns instead of 2 and are twice as strong.' }
   },
   blue: {
     n: 'Blue note',
-    hit: 'Blocks 75% of the next blow, and a boss or elite gives you a note',
+    hit: 'Blocks 50% of the damage you take this turn, and blocking a boss gives you a note',
     c: '#4c9dff',
     ic: 's_def',
     t: 'blue',
-    pow: [0.75, 1],
-    does: (r, e) => `blocks ${notePct(Math.min(1, STEPS.blue.pow[r] * e))} of the next blow${r ? ' and stuns the attacker' : ''}. Blocking a boss or an elite gives a random note`,
-    up: { n: 'Cold shoulder', d: 'Blocks all of the blow instead of 75%, and stuns the attacker for 1 turn.' }
+    pow: [0.5, 0.5],
+    does: (r, e) => `blocks ${Math.round(100 * Math.min(1, STEPS.blue.pow[r] * e))}% of the damage you take this turn, but at least 1 gets through${e < 1 ? '' : `${r ? '. Stuns the attacker' : ''}. Blocking a boss gives a random note`}`,
+    up: { n: 'Cold shoulder', d: 'Stuns a foe whose attack you block for 1 turn.' }
   }
 };
-// A green note played with e times the effect: how many ailments, and for how many turns.
-const ailN = (r, e) => (e > 1 ? 3 : e < 1 ? 1 : 1 + r);
-const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e < 1 ? e : 1)));
+// The gold of a kill with a gold note.
+const noteGold = (r, e) => Math.ceil(e * (1 + r) * (3 + RUN.floor));
+// The turns the ailments of a green note last.
+const ailT = (r, e) => Math.max(1, Math.floor(STEPS.green.pow[r] * Math.min(1, e)));
 // Her passive as the start screen and the hero page show it: a line with a coloured dot for each note.
 const passHTML = C =>
   C !== CLASSES.dancer
@@ -19194,7 +19195,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '12.9';
+const GAMEVER = '13.0';
 function freshMeta() {
   return {
     v: 2,
@@ -24819,10 +24820,7 @@ function hurtP(d, src, kind) {
     if (real) addGuard(d - h);
     d = h;
   }
-  if (real && P.nblock > 0) {
-    d = noteBlock(d, src);
-    if (!d) return;
-  }
+  if (real && P.nblock > 0) d = noteBlock(d, src);
   if (P.reborn > RUN.turn && d > 0) d = Math.max(1, Math.ceil(d / 2));
   if (kind !== 'dot' && P.brT >= RUN.turn && monPhase && d > 0 && msOk(src)) {
     // At least 1 damage always gets through (12.2). A blow of 1 is not blocked, but still stores 1.
@@ -25629,7 +25627,7 @@ function attackMon(m, dx, dy) {
     }
     damageMon(m, d, crit, 'melee');
     last = d;
-    noteAfter(note, m, d);
+    noteAfter(note, m);
     if (crit && hasR('wyrm'))
       for (const o of RUN.mons.filter(o => o !== m && !o.dead && cheb(o, m) === 1 && o.st !== 'statue'))
         damageMon(o, d, false, 'blast');
@@ -28204,16 +28202,17 @@ function endTurn() {
         m.fbBurn--;
         m.fbHit = m.fbId;
       }
-      damageMon(m, Math.max(1 + Math.floor(RUN.floor / 3), m.burnD || 0), false, 'burn');
+      damageMon(m, Math.max((1 + Math.floor(RUN.floor / 3)) * (m.burnX || 1), m.burnD || 0), false, 'burn');
       m.fbHit = 0;
-      if (!m.burn) m.burnD = m.fbBurn = 0;
+      if (!m.burn) m.burnD = m.fbBurn = m.burnX = 0;
       if (m.dead || !RUN.active) continue;
     }
     if (m.poison > 0) {
       m.poison--;
       m.psT = RUN.turn;
-      if (!m.poison) m.psn = 0;
-      damageMon(m, 2 + Math.floor(RUN.floor / 4), false, 'poison');
+      const px = m.psX || 1;
+      if (!m.poison) m.psn = m.psX = 0;
+      damageMon(m, (2 + Math.floor(RUN.floor / 4)) * px, false, 'poison');
       if (m.dead || !RUN.active) continue;
     }
     if (!m.burn && m.hp < m.mhp && (MB.regen || af.indexOf('regen') >= 0))
@@ -31679,12 +31678,13 @@ function loseNote() {
 // End of endTurn: light the tiles, or let the oldest note go when nobody is near.
 function danceLight() {
   if (P.cls !== 'dancer') return;
+  // A blue note blocks only in the turn it was played.
+  P.nblock = 0;
   if (crowd().length) {
     if (!P.lit) lightUp();
     return;
   }
   P.lit = null;
-  P.nblock = 0;
   if (beatN()) loseNote();
 }
 function lightUp() {
@@ -31735,59 +31735,56 @@ function noteGroups() {
   }
   return out;
 }
-const ailing = m => m.poison > 0 || m.burn > 0 || wkOn(m);
 function playNote(m) {
   if (P.cls !== 'dancer' || !beatN()) return null;
   const k = P.beats[0],
-    r = tuned(k),
     n = noteRun(P.beats, 0),
     e = noteForce(n),
+    // A weak note has nothing of its upgrade.
+    r = e < 1 ? 0 : tuned(k),
     hp = m.hp / m.mhp;
   if (P.leadin) P.leadin = 0;
   else P.beats.splice(0, n);
   tallyAdd('notes', n);
-  // nfull: only a full note stuns the attacker and gives one back.
-  if (k === 'blue') {
-    P.nfull = e < 1 ? (P.nblock ? P.nfull | 0 : 0) : 1;
-    P.nblock = Math.max(P.nblock || 0, e);
-  }
+  if (k === 'blue') P.nblock = Math.max(P.nblock || 0, e);
   motes(m.x, m.y, STEPS[k].c, 5 * n);
-  const mul = 1 + (k === 'red' ? notePow(k) * e * (hp > 0.5 ? 3 : 1) : k === 'gold' && hp < 0.4 ? notePow(k) * e : 0);
+  const mul = 1 + e * (k === 'red' ? (hp > 0.9 ? STEPS.red.top[r] : STEPS.red.pow[r]) : k === 'gold' && hp < 0.5 ? STEPS.gold.pow[r] : 0);
   if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
   if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
-  // A weak note has nothing of its upgrade but the bigger number.
   // Refrain: a pair gives a note back.
   if (n > 1 && P.perks.triad) addBeats(anyBeats(1));
-  return { k, n, e, r: e < 1 ? 0 : r, mul };
+  return { k, n, e, r, mul };
 }
-// After a blow of d damage on m that played a note.
-function noteAfter(note, m, d) {
+// After a blow on m that played a note.
+function noteAfter(note, m) {
   if (!note || !RUN.active) return;
-  if (note.k === 'red' && note.r)
-    RUN.mons
-      .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
-      .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
   if (note.k === 'gold' && m.dead && !m.sum) {
-    const g = Math.ceil(note.e * (1 + note.r) * (2 + RUN.floor));
+    const g = noteGold(note.r, note.e);
     P.gold += g;
     snd('gold');
     addFloat(m.x, m.y - 0.5, `+${g} gold`, '#f5d04a');
-    if (note.r) addBeats(anyBeats(2));
   }
-  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, ailN(note.r, note.e)), ailT(note.r, note.e, ailing(m)));
+  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, note.e > 1 ? 2 : 1), ailT(note.r, note.e), 1 + note.r);
 }
-// Ailments L for n turns.
-function ail(m, L, n) {
-  if (L.includes('poison')) m.poison = Math.max(m.poison || 0, n);
-  if (L.includes('burn')) m.burn = Math.max(m.burn || 0, n);
+// Ailments L for n turns, x times as strong (psX and burnX, in endTurn).
+function ail(m, L, n, x) {
+  if (L.includes('poison')) {
+    m.poison = Math.max(m.poison || 0, n);
+    m.psX = Math.max(m.psX || 1, x);
+  }
+  if (L.includes('burn')) {
+    m.burn = Math.max(m.burn || 0, n);
+    m.burnX = Math.max(m.burnX || 1, x);
+  }
   if (L.includes('curse')) {
     // Like the Mage's curse: no armour and weaker blows, but it takes no more damage than that.
     if (!wkOn(m)) {
       m.wkDef = m.def;
       m.def = 0;
-      m.wkA = 0.25;
+      m.wkA = 0;
       m.wkB = 0.001;
     }
+    m.wkA = Math.max(m.wkA, 0.25 * x);
     m.wkT = Math.max(m.wkT | 0, RUN.turn + n + 1);
   }
   addFloat(m.x, m.y - 0.5, L.map(k => ({ poison: 'poison', burn: 'fire', curse: 'curse' })[k]).join(' + '), STEPS.green.c);
@@ -31795,20 +31792,17 @@ function ail(m, L, n) {
 function danceHit() {
   if (P.cls === 'dancer') snd('ringCut');
 }
-// The part of the next blow that the played blue notes take, at most all of it.
+// The part of the damage that the blue note she played blocks this turn.
 const guardPart = () => Math.min(1, P.nblock * notePow('blue'));
-// Returns what is left of a blow of d.
+// Returns what is left of a blow of d, at least 1. Only a full note stuns the attacker and gives one back.
 function noteBlock(d, src) {
-  const left = Math.floor(d * (1 - guardPart()));
-  P.nblock = Math.max(0, P.nblock - 1 / notePow('blue'));
-  if (P.nblock < 0.01) P.nblock = 0;
+  const left = Math.max(1, Math.floor(d * (1 - guardPart())));
   snd('block');
   addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.blue.c);
   addGuard(d - left);
-  const full = P.nfull;
-  if (!P.nblock) P.nfull = 0;
-  if (full && tuned('blue') && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
-  if (full && src && typeof src === 'object' && src.t && (MON[src.t].boss || isMini(src) || isElite(src))) addBeats(anyBeats(1));
+  if (P.nblock < 1 || !src || typeof src !== 'object') return left;
+  if (tuned('blue') && src.en != null && !src.dead) stunMon(src, 1);
+  if (src.t && (MON[src.t].boss || isMini(src))) addBeats(anyBeats(1));
   return left;
 }
 
@@ -32030,7 +32024,7 @@ function danceCast(id, t, g) {
         note = on.includes(o) ? playNote(o) : null,
         d = Math.round(base * (note ? note.mul : 1));
       damageMon(o, d, false, 'ability');
-      noteAfter(note, o, d);
+      noteAfter(note, o);
     }
     fxCur = Math.max(fxCur, t0 + ms * n);
     ring(P.x, P.y, RED, 0.9, { gnd: 1 });
@@ -33918,6 +33912,18 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '13.0',
+    t: 'Softer Notes',
+    l: [
+      "The Dancer's notes are weaker, and so are their upgrades.",
+      '<b>Red</b>: 1.75x damage on a foe above 90% health (was 1.9x above half), otherwise 1.3x as before. <b>Wide red</b>: 2.25x and 1.5x, and no longer hits the foes around you.',
+      '<b>Gold</b>: 1.4x damage on a foe below 50% health (was 2.5x below 40%). A kill gives 3 gold plus the floor number. <b>Ovation</b>: 1.6x damage and twice the gold, but no more notes.',
+      '<b>Green</b>: poison, fire or a curse for 2 turns (was 4 or more). <b>Double dose</b>: for 3 turns and twice as strong, but 1 of them instead of 2.',
+      '<b>Blue</b>: blocks 50% of all damage in the turn you play it (was 75% of the next blow), and at least 1 always gets through. Only blocking a boss gives a note now, not an elite. <b>Cold shoulder</b> stuns the attacker, but blocks no more than that.',
+      '<b>Harmony</b>: a green pair gives 2 of poison, fire and curse, not all 3.'
+    ]
+  },
+  {
     v: '12.9',
     t: 'The Right Note',
     l: [
@@ -35595,7 +35601,7 @@ function heroFx() {
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
-  if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${Math.round(100 * guardPart())}% of the next blow.`, 'gold');
+  if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${Math.round(100 * guardPart())}% of the damage you take this turn.`, 'gold');
   if (P.leadin) add('ab:p_leadin', '', 'Lead in', 'Your next hit does not use up its note.', 'gold');
   if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');
@@ -41909,7 +41915,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '831643ad54';
+const BUILDID = 'a442c20e72';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

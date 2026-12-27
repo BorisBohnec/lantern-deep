@@ -1,5 +1,17 @@
 const NOTES = [
   {
+    v: '13.0',
+    t: 'Softer Notes',
+    l: [
+      "The Dancer's notes are weaker, and so are their upgrades.",
+      '<b>Red</b>: 1.75x damage on a foe above 90% health (was 1.9x above half), otherwise 1.3x as before. <b>Wide red</b>: 2.25x and 1.5x, and no longer hits the foes around you.',
+      '<b>Gold</b>: 1.4x damage on a foe below 50% health (was 2.5x below 40%). A kill gives 3 gold plus the floor number. <b>Ovation</b>: 1.6x damage and twice the gold, but no more notes.',
+      '<b>Green</b>: poison, fire or a curse for 2 turns (was 4 or more). <b>Double dose</b>: for 3 turns and twice as strong, but 1 of them instead of 2.',
+      '<b>Blue</b>: blocks 50% of all damage in the turn you play it (was 75% of the next blow), and at least 1 always gets through. Only blocking a boss gives a note now, not an elite. <b>Cold shoulder</b> stuns the attacker, but blocks no more than that.',
+      '<b>Harmony</b>: a green pair gives 2 of poison, fire and curse, not all 3.'
+    ]
+  },
+  {
     v: '12.9',
     t: 'The Right Note',
     l: [
