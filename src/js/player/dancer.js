@@ -75,7 +75,7 @@ function keepPlace() {
   P.lf = RUN.floor;
 }
 /* ---------- playing notes ----------
-   A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, r its upgrades and mul the damage of the blow.
+   A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, r if it is upgraded and mul the damage of the blow.
    On the Harmony path notes of one colour in a row play together (n of them). */
 const tuned = k => (P.tuned && P.tuned[k]) | 0;
 function playNote(m) {
@@ -87,10 +87,10 @@ function playNote(m) {
   while (n < max && P.beats[n] === k) n++;
   if (P.leadin) P.leadin = 0;
   else P.beats.splice(0, n);
-  // Half a blow each, or a whole one.
-  if (k === 'blue') P.nblock = Math.max(P.nblock | 0, n * (r > 1 ? 2 : 1));
+  // Half a blow each.
+  if (k === 'blue') P.nblock = Math.max(P.nblock | 0, n);
   motes(m.x, m.y, STEPS[k].c, 5 * n);
-  const mul = k === 'red' ? 1 + n * (r > 1 ? 1 : 0.5) : k === 'gold' && r > 1 ? 1 + n * Math.min(0.5, 0.1 * Math.floor(P.gold / 50)) : 1;
+  const mul = k === 'red' ? 1 + 0.5 * n : 1;
   if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
   if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
   return { k, n, r, mul };
@@ -98,9 +98,10 @@ function playNote(m) {
 // After a blow of d damage on m that played a note.
 function noteAfter(note, m, d) {
   if (!note || !RUN.active) return;
-  const near = (c, all) => RUN.mons.filter(o => o !== m && !o.dead && !o.subdued && cheb(o, c) === 1 && (all || o.awake) && !(o.st === 'statue' && !o.awake));
   if (note.k === 'red' && note.r)
-    near(P, 1).forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
+    RUN.mons
+      .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
+      .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
   if (note.k === 'gold' && m.dead && !m.sum) {
     const g = note.n * (2 + RUN.floor);
     P.gold += g;
@@ -108,10 +109,7 @@ function noteAfter(note, m, d) {
     addFloat(m.x, m.y - 0.5, `+${g} gold`, '#f5d04a');
     if (note.r) addBeats(anyBeats(2));
   }
-  if (note.k === 'green') {
-    const L = shuffle(['poison', 'burn', 'curse']).slice(0, note.n + (note.r ? 1 : 0));
-    [m, ...(note.r > 1 ? near(m) : [])].forEach(o => !o.dead && ail(o, L));
-  }
+  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, note.n + note.r));
 }
 // Ailments for 3 turns.
 function ail(m, L) {
@@ -145,21 +143,26 @@ function noteBlock(d, src) {
 }
 
 /* ---------- upgrading a note ----------
-   Its own pick, on top of the perks: P.tuned counts the upgrades of each kind. */
-const tuneDue = () =>
-  P.cls === 'dancer' &&
-  STEPK.reduce((n, k) => n + tuned(k), 0) < Math.min(2 * STEPK.length, Math.floor((P.lvl - TUNE1) / TUNE_EVERY) + 1 + (P.tuneX | 0));
-const tuneOpts = () => STEPK.filter(k => tuned(k) < 2);
+   Its own pick, on top of the perks, once for each kind. */
+const tuneOpts = () => STEPK.filter(k => !tuned(k));
+function tuneDue() {
+  if (P.cls !== 'dancer') return false;
+  let n = TUNE_AT.filter(l => P.lvl >= l).length;
+  if (RUN.mode !== 'arena') {
+    const [, least, most] = TUNE_FLOOR.find(q => RUN.floor <= q[0]);
+    n = clamp(n, least, most);
+  }
+  return STEPK.length - tuneOpts().length < Math.min(STEPK.length, n + (P.tuneX | 0));
+}
 // The upgrades she has, for the panel.
-const tuneList = () => STEPK.flatMap(k => STEPS[k].up.slice(0, tuned(k)).map(u => ({ n: u.n, d: `${STEPS[k].n}. ${u.d}` })));
+const tuneList = () => STEPK.filter(tuned).map(k => ({ n: STEPS[k].up.n, d: `${STEPS[k].n}. ${STEPS[k].up.d}` }));
 function openTune() {
   const L = tuneOpts();
   openModal(
     'tune',
-    `<h2>Upgrade a note</h2><p class="mute">Each note has 2 upgrades. Keys 1 to ${L.length} pick too.</p><div class="choices">${L.map((k, i) => {
-      const r = tuned(k),
-        u = STEPS[k].up[r];
-      return `<button type="button" class="choice" data-tune="${i}" style="border-color:${STEPS[k].c}">${countTag(r, 2)}<span class="k">${i + 1}, ${STEPS[k].n.toLowerCase()}</span><img class="pi" src="${icon(`ab:n_${k}${r + 1}`)}" alt=""><span class="t">${u.n}</span><span>${u.d}</span></button>`;
+    `<h2>Upgrade a note</h2><p class="mute">Choose which note gets better.${L.length > 1 ? ` Keys 1 to ${L.length} pick too.` : ''}</p><div class="choices">${L.map((k, i) => {
+      const S = STEPS[k];
+      return `<button type="button" class="choice" data-tune="${i}" style="border-color:${S.c}"><span class="k">${i + 1}, ${S.n.toLowerCase()}</span><img class="pi" src="${icon('ab:n_' + k)}" alt=""><span class="t">${S.up.n}</span><span>${S.up.d}</span></button>`;
     }).join('')}</div>`
   );
 }
@@ -167,8 +170,8 @@ function pickTune(i) {
   const k = tuneOpts()[i];
   if (!k) return;
   snd('select', null, null, { now: 1 });
-  P.tuned = { ...P.tuned, [k]: tuned(k) + 1 };
-  log(`${STEPS[k].n} upgraded: ${STEPS[k].up[tuned(k) - 1].n}.`, 'good', SEEN);
+  P.tuned = { ...P.tuned, [k]: 1 };
+  log(`${STEPS[k].n} upgraded: ${STEPS[k].up.n}.`, 'good', SEEN);
   saveRun();
   closeModal();
 }

@@ -3834,7 +3834,7 @@ const ABIL_ART = {
     '.kRRRRRk..............',
     '..kkkkk...............'
   ],
-  n_gold1: [
+  n_gold: [
     '..........kkkk........',
     '........kkqqqRkk......',
     '.......kqqrrrrqRk.....',
@@ -3882,7 +3882,7 @@ const ABIL_ART = {
     'kRRRRRk........kRRRRRk',
     '.kkkkk..........kkkkk.'
   ],
-  n_red1: [
+  n_red: [
     '........kkkkkk........',
     '......kkqqqqqRkk......',
     '....kkqqrrrrrrqRkk....',
@@ -3906,7 +3906,7 @@ const ABIL_ART = {
     '......................',
     '......................'
   ],
-  n_blue1: [
+  n_blue: [
     '..........kYk.........',
     '...k.....kYYYk....k...',
     '..kYk.....kYk....kYk..',
@@ -4050,55 +4050,7 @@ const ABIL_ART = {
     '.kkkk...kkkk...kkkk...',
     '......................'
   ],
-  n_red2: [
-    '...............kkkkkk.',
-    '..............kqqqqqRk',
-    '.............kqrrrrrRk',
-    '............kqrrrrjrRk',
-    '...........kqrrrrjrrrR',
-    '...........kqrrrjrrrrR',
-    '..........kqrrrjrrrrrR',
-    '.........kqrrrjrrrrrRk',
-    '........kqrrrjrrrrrRk.',
-    '.......kqrrrjrrrrrRk..',
-    '...kk.kqrrrjrrrrrRk...',
-    '..kYakkqrrjrrrrRRk....',
-    '..kayakrrjrrrrRkk.....',
-    '...kayakjrrrrRk.......',
-    '....kayakrrrRk........',
-    '.....kkyakrRk.........',
-    '....kSdkyakk..........',
-    '...kSBdkayak..........',
-    '..kSBdk.kayak.........',
-    '.kSBdk...kayak........',
-    'kSBdk.....kaak........',
-    'kddk.......kk.........'
-  ],
-  n_gold2: [
-    '..........kgk.........',
-    '.........kwWgk........',
-    '.........kwWgk........',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '........kwWWWgk.......',
-    '......kkkkkWkkkkk.....',
-    '.....kYYYYakYYYYak....',
-    '....kYyyyykYyyyyyak...',
-    '..kkkYyyyykYyyyyyakk..',
-    '.kYYkayykkkkkkyyyakak.',
-    'kYyyykakYYYYYakaakyyak',
-    'kYyyyykYyyyyyyakkyyyak',
-    'kayyyykYyyyyyyakyyyyak',
-    '.kaaaakayyyyyyakaaaak.',
-    '..kkkkkkaaaaaakkkkkk..'
-  ],
-  n_green1: [
+  n_green: [
     '......................',
     '................k.....',
     '...............kOk....',
@@ -4121,53 +4073,5 @@ const ABIL_ART = {
     '...kmmmmk.....kOoOk...',
     '....kkkk.......kOk....',
     '................k.....'
-  ],
-  n_green2: [
-    '.........klmk.........',
-    '.........klmk.........',
-    '........klLLmk........',
-    '........klLLmk........',
-    '.......klLLLLmk.......',
-    '.......klLLLLmk.......',
-    '.......klLLLLmk.......',
-    '......klLLLLLLmk......',
-    '......klLLLLLLmk......',
-    '......kmLLLLLLmk......',
-    '.......kkLLLLmkkk.....',
-    '......klmkmmmkklmk....',
-    '.....klLmkkkk.klmk....',
-    'k..kkkLmk....kkmkkk..k',
-    'TkkLLTkkTk..kTkkLLTkkT',
-    'kLLmmmLTk....kLLmmmLTk',
-    'kLmmmmmTk....kLmmmmmTk',
-    'kTmymymTk....kTmymymTk',
-    '.kLmmmTk......kLmmmTk.',
-    '.kTmmmTk......kTmmmTk.',
-    '..kTTTk........kTTTk..',
-    '...kkk..........kkk...'
-  ],
-  n_blue2: [
-    '......kkcccccUkk......',
-    '.....kccuuUuuucUk.....',
-    '....kcuuuuUuuuuuUk....',
-    '...kcuuuuuUuuuuuuUk...',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kwwwwwwwwwwwwwwwwk..',
-    '..kwwwwwwwwwwwwwwwwk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuyyuuuUk..',
-    '..kcuuuuuuUuuyyuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kwwwwwwwwwwwwwwwwk..',
-    '..kwwwwwwwwwwwwwwwwk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kcuuuuuuUuuuuuuuUk..',
-    '..kUUUUUUUUUUUUUUUUk..'
   ]
 };

@@ -14,11 +14,11 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: '',
-    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At level 2 and every 4th level after it you upgrade one of your notes.'
+    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 3, 6, 16 and 22 you upgrade one of your notes.'
   }
 });
-/* The kinds of note. v: what one gives while she holds it, say: that in words. up: its two upgrades (P.tuned holds how many
-   she has). does: what a hit that plays it does, at rank r. */
+/* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
+   has upgraded). does: what a hit that plays it does, r once it is upgraded. */
 const STEPS = {
   red: {
     n: 'Red note',
@@ -27,11 +27,8 @@ const STEPS = {
     ic: 's_atk',
     t: 'red',
     say: n => `+${10 * n}% damage`,
-    does: r => `+${r > 1 ? 100 : 50}% damage${r ? ', and half of it to every other foe around you' : ''}`,
-    up: [
-      { n: 'Wide red', d: 'The hit also deals half its damage to every other foe around you.' },
-      { n: 'Deep red', d: 'The hit deals +100% damage instead of +50%.' }
-    ]
+    does: r => `+50% damage${r ? ', and half of it to every other foe around you' : ''}`,
+    up: { n: 'Wide red', d: 'The hit also deals half its damage to every other foe around you.' }
   },
   gold: {
     n: 'Gold note',
@@ -40,11 +37,8 @@ const STEPS = {
     ic: 's_gold',
     t: 'gold',
     say: n => `+${8 * n}% critical chance`,
-    does: r => `${r > 1 ? '+10% damage for each 50 gold you carry, and ' : ''}a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: [
-      { n: 'Ovation', d: 'A kill with it also gives 2 random notes.' },
-      { n: 'Golden touch', d: 'The hit deals +10% damage for each 50 gold you carry, up to +50%. It costs no gold.' }
-    ]
+    does: r => `a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
+    up: { n: 'Ovation', d: 'A kill with it also gives 2 random notes.' }
   },
   green: {
     n: 'Green note',
@@ -53,11 +47,8 @@ const STEPS = {
     ic: 't_poison',
     t: 'green',
     say: n => `+${4 * n}% dodge`,
-    does: r => `${r ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for 3 turns${r > 1 ? ', also on foes next to it' : ''}`,
-    up: [
-      { n: 'Double dose', d: 'The hit puts 2 different ailments on the foe instead of 1.' },
-      { n: 'Outbreak', d: 'Foes next to the one you hit get the same ailments.' }
-    ]
+    does: r => `${r ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for 3 turns`,
+    up: { n: 'Double dose', d: 'The hit puts 2 different ailments on the foe instead of 1.' }
   },
   blue: {
     n: 'Blue note',
@@ -66,16 +57,22 @@ const STEPS = {
     ic: 's_def',
     t: 'blue',
     say: n => `+${n} defense`,
-    does: r => `blocks ${r > 1 ? 'all' : 'half'} of the next blow${r ? ' and stuns the attacker' : ''}`,
-    up: [
-      { n: 'Cold shoulder', d: 'The foe whose blow you block is stunned for 1 turn.' },
-      { n: 'Closed door', d: 'It blocks the next blow completely.' }
-    ]
+    does: r => `blocks half of the next blow${r ? ' and stuns the attacker' : ''}`,
+    up: { n: 'Cold shoulder', d: 'The foe whose blow you block is stunned for 1 turn.' }
   }
 };
-// She upgrades one note at level 2 and every 4th level after it, so all four can have both by level 30.
-const TUNE1 = 2,
-  TUNE_EVERY = 4;
+/* She upgrades one note at each of these levels, set by how fast runs level up: 1 or 2 before the boss of floor 3, 2 or 3
+   before the one of floor 6 and all four before the King. TUNE_FLOOR holds the fewest and the most at any place, for runs that are
+   much slower or faster: [up to this floor, fewest, most]. */
+const TUNE_AT = [3, 6, 16, 22];
+const TUNE_FLOOR = [
+  [2, 0, 2],
+  [3, 1, 2],
+  [5, 1, 3],
+  [6, 2, 3],
+  [8, 2, 4],
+  [Infinity, 4, 4]
+];
 // Being tried out: whether a note also gives a little while she holds it (the test copy has a switch).
 let held = true;
 function setHeld(on) {
