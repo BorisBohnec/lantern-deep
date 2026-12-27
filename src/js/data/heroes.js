@@ -110,11 +110,11 @@ const ABIL = {
   smoke: { n: 'Smoke bomb', d: 'Stun foes within 3 tiles for 2 turns.', cd: 8, tg: 'none' },
   step: {
     n: 'Shadowstep',
-    d: 'Teleport to a tile you can see within 5. Your next melee hit always crits. (does not take a turn)',
-    x: 'The crit waits until you use it. A thrown knife uses it up too.',
+    d: 'Teleport to a tile you can see within 3. A melee hit in the same turn always crits. (does not take a turn)',
+    x: 'Moving, waiting or anything else that takes a turn loses the crit. A thrown knife can use it too.',
     cd: 11,
     tg: 'tile',
-    r: 5
+    r: 3
   },
   bolt: {
     n: 'Firebolt',
@@ -1278,8 +1278,8 @@ const PERKS = [
     cls: 'rogue',
     ab: 'step',
     n: 'Shadow strike',
-    d: 'Your first melee hit after Shadowstep deals 25% more damage per rank.',
-    max: 2
+    d: 'A melee hit in the turn you Shadowstep deals 25% more damage.',
+    max: 1
   },
   {
     id: 'strail',
@@ -1288,6 +1288,15 @@ const PERKS = [
     n: 'Smoke trail',
     d: 'Shadowstep stuns the foes around the tile you left for 1 turn.',
     x: 'Guardians and the King resist it.',
+    off: 1,
+    max: 1
+  },
+  {
+    id: 'longstep',
+    cls: 'rogue',
+    ab: 'step',
+    n: 'Long shadow',
+    d: 'Shadowstep reaches 1 tile further.',
     max: 1
   },
   {

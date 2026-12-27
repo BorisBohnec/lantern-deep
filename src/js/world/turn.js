@@ -6,6 +6,8 @@ function endTurn() {
     return;
   }
   RUN.turn++;
+  // Shadowstep's sure critical (13.1) is only for the turn of the teleport.
+  P.smoke = 0;
   danceTurn();
   monPhase = true;
   // Foes answer a beat after your blow lands (7.6), so each hit reads on its own.

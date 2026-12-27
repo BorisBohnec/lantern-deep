@@ -47,6 +47,7 @@ function heroFx() {
   if (P.mail)
     add('ab:bonearm', P.mail.hp, 'Bone armour', `Blocks ${P.mail.hp} of ${P.mail.mhp} more damage, and +${P.mail.atk} attack.`, 'gold');
   if (P.brp > 0) add('ab:stance', '+' + bracePow(), 'Braced', `Your next attack deals +${bracePow()}.`, 'gold');
+  if (P.smoke > 0) add('ab:step', '', 'From the shadows', 'A melee hit or knife this turn always crits.', 'gold');
   if (hidP()) add('ab:t_hide', P.hide - T, 'Unseen', 'Foes cannot see you, and your hits are backstabs.', 'gold');
   if (P.sbl > 0) add('ab:missile_spellblade', P.sbl, 'Charged', 'Your next melee hits add your spell power.', 'gold');
   if (P.spin > 0) add('ab:whirl_rampage', P.spin, 'Spinning', 'Each turn costs 1 health and hits every foe around you. No normal attacks. Press Rampage again to stop.', 'gold');
