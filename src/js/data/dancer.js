@@ -14,7 +14,7 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit uses your oldest note.',
-    pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe near.'
+    pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe in sight.'
   }
 });
 /* The kinds of note (Boris's numbers, 13.0). up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it
@@ -81,7 +81,7 @@ const passHTML = C =>
         .join('')}</span>${C.pasx}`;
 const STEPK = Object.keys(STEPS);
 // How near a foe has to be.
-const STEPR = 4;
+const STEPR = 5;
 Object.assign(ABIL, {
   slip: {
     n: 'Slip',

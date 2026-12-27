@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '13.2',
+    t: 'Longer Dance',
+    l: [
+      "The <b>Dancer's</b> tiles light up from <b>5 tiles</b> away (was 4).",
+      'She <b>keeps her notes</b> while she can see a foe, however far away. Waiting still costs a note from the second turn in a row on.'
+    ]
+  },
+  {
     v: '13.0',
     t: 'Softer Notes',
     l: [
