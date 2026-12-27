@@ -32,7 +32,7 @@ function abIcon(id) {
   const k = ABIL_ART[id + '_' + P.sub] ? id + '_' + P.sub : id;
   return icon(ABIL_ART[k] ? 'ab:' + k : 'tome');
 }
-const perkIcon = id => (ABIL_ART['p_' + id] ? 'ab:p_' + id : 'tome');
+const perkIcon = id => (ABIL_ART['p_' + id] ? 'ab:p_' + id : id.startsWith('n_') ? 'ab:' + id : 'tome');
 const bar = (k, ic, v, max, txt, n, t, cls) =>
   `<div class="hb ${k}${cls ? ' ' + cls : ''}" ${tip(n, t)}>${ic ? `<img src="${icon(ic)}" alt="">` : ''}<div class="tr"><i style="width:${clamp((100 * v) / max, 0, 100)}%"></i><b>${txt}</b></div></div>`;
 // What is acting on the hero right now: picture, number, name, text, kind (bad, gold or none).
@@ -134,7 +134,6 @@ function perkList() {
   const own = ownPerks(),
     word = (cls, n, t) => `<span class="${cls}" tabindex="0" ${tip(n, t)}>${n}</span>`;
   return [
-    ...tuneList().map(u => word('big', u.n, u.d)),
     ...own.filter(p => !p.sm).map(p => word('big', perkName(p), perkFull(p))),
     ...own.filter(p => p.sm).map(p => word('', perkName(p), perkFull(p))),
     ...Object.keys(P.essB || {}).map(k => word('', `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`))
@@ -146,7 +145,7 @@ const FITS = 7;
 let fitKey = '';
 function fitPanel() {
   const H = $('#hud'),
-    k = [$('#relics').childElementCount, JSON.stringify([P.perks, P.tuned]), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
+    k = [$('#relics').childElementCount, JSON.stringify(P.perks), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
   if (k === fitKey || !H.clientHeight) return;
   fitKey = k;
   const spare = heroFx().length ? 0 : 34,

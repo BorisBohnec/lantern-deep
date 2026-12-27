@@ -1004,6 +1004,11 @@ body.aiming #coach {
     sans-serif;
   color: var(--hi);
 }
+.subc .pi {
+  width: 66px;
+  height: 66px;
+  image-rendering: pixelated;
+}
 .subc .k {
   font-size: 14px;
   color: #ffd166;
@@ -7890,9 +7895,9 @@ const DANCER_ART = {"fw": 80, "size": 2.525, "lift": 0, "icon": [20, 40, 43], "i
 Object.assign(CLASSES, {
   dancer: {
     n: 'Dancer',
-    hp: 28,
+    hp: 32,
     atk: 4,
-    def: 2,
+    def: 3,
     crit: 0.05,
     dodge: 0.05,
     luck: 5,
@@ -7904,8 +7909,7 @@ Object.assign(CLASSES, {
     pasx: 'Waiting loses a note, and so does a turn with no foe near.'
   }
 });
-/* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
-   has upgraded). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
+/* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
    e how many times the effect (noteForce). pow: how strong that is, before and after the upgrade: red and gold the extra
    damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.8): red counts twice on a foe above
    half health, gold only hurts more below 40%, green lasts 2 turns longer on a foe without an ailment, and a blue one
@@ -7914,73 +7918,58 @@ const notePct = v => Math.round(100 * v) + '%';
 const STEPS = {
   red: {
     n: 'Red note',
-    hit: '+20% damage, +60% on a foe above half health',
-    v: 0.07,
+    hit: '+30% damage, +90% on a foe above half health',
     c: '#ff4d5e',
     ic: 's_atk',
     t: 'red',
-    say: n => `+${7 * n}% damage`,
-    pow: [0.2, 0.3],
+    pow: [0.3, 0.45],
     does: (r, e) => `+${notePct(STEPS.red.pow[r] * e)} damage, or +${notePct(3 * STEPS.red.pow[r] * e)} on a foe above half health${r ? ', and half of the hit goes to every other foe around you' : ''}`,
-    up: { n: 'Wide red', d: '+30% damage instead of +20%, or +90% on a foe above half health. Half of the hit goes to every other foe around you.' }
+    up: { n: 'Wide red', d: '+45% damage instead of +30%, or +135% on a foe above half health. Half of the hit goes to every other foe around you.' }
   },
   gold: {
     n: 'Gold note',
-    hit: '+100% damage on a foe below 40% health, a kill gives gold',
-    v: 0.08,
+    hit: '+150% damage on a foe below 40% health, a kill gives gold',
     c: '#ffc83d',
     ic: 's_gold',
     t: 'gold',
-    say: n => `+${8 * n}% crit`,
-    pow: [1, 1.5],
+    pow: [1.5, 2],
     does: (r, e) => `+${notePct(STEPS.gold.pow[r] * e)} damage on a foe below 40% health, and a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: { n: 'Ovation', d: '+150% damage instead of +100% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
+    up: { n: 'Ovation', d: '+200% damage instead of +150% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
   },
   green: {
     n: 'Green note',
     hit: 'Poison, fire or a curse, longer on a foe that has none',
-    v: 0.04,
     c: '#3fd67c',
     ic: 't_poison',
     t: 'green',
-    say: n => `+${4 * n}% dodge`,
-    pow: [3, 5],
+    pow: [4, 6],
     does: (r, e) => {
       const n = ailN(r, e);
       return `${n > 2 ? 'poison, fire and a curse' : n > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${ailT(r, e, 1)} turns, or ${ailT(r, e)} on a foe that has none of them`;
     },
-    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 5 turns instead of 3. 2 turns longer on a foe that has none.' }
+    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 6 turns instead of 4. 2 turns longer on a foe that has none.' }
   },
   blue: {
     n: 'Blue note',
-    hit: 'Blocks half of the next blow, and a boss or elite gives you a note',
-    v: 1,
+    hit: 'Blocks 75% of the next blow, and a boss or elite gives you a note',
     c: '#4c9dff',
     ic: 's_def',
     t: 'blue',
-    say: n => `+${n} defense`,
-    pow: [0.5, 0.75],
+    pow: [0.75, 1],
     does: (r, e) => `blocks ${notePct(Math.min(1, STEPS.blue.pow[r] * e))} of the next blow${r ? ' and stuns the attacker' : ''}. Blocking a boss or an elite gives a random note`,
-    up: { n: 'Cold shoulder', d: 'Blocks 75% of the blow instead of 50%, and stuns the attacker for 1 turn.' }
+    up: { n: 'Cold shoulder', d: 'Blocks all of the blow instead of 75%, and stuns the attacker for 1 turn.' }
   }
 };
 // A green note played with e times the effect: how many ailments, and for how many turns.
 const ailN = (r, e) => (e > 1 ? 3 : e < 1 ? 1 : 1 + r);
-const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e > 3 ? 1.6 : e < 1 ? e : 1)));
+const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e < 1 ? e : 1)));
 // Her passive as the start screen and the hero page show it: a line with a coloured dot for each note.
 const passHTML = C =>
   C !== CLASSES.dancer
     ? `${C.pas}${C.pasx ? ' ' + C.pasx : ''}`
     : `${C.pas}<span class="notes">${Object.values(STEPS)
-        .map(S => `<span style="--c:${S.c}">${S.hit}. <em>Held: ${S.say(1)}</em></span>`)
+        .map(S => `<span style="--c:${S.c}">${S.hit}.</span>`)
         .join('')}</span>${C.pasx}`;
-/* She upgrades one note at each of these levels, picked from 2. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
-   that 2 are there for the boss of floor 6 and all four for the King. */
-const TUNE_AT = [5, 9, 15, 21];
-const TUNE_LATE = [
-  [6, 2],
-  [9, 4]
-];
 const STEPK = Object.keys(STEPS);
 // How near a foe has to be.
 const STEPR = 4;
@@ -8023,20 +8012,20 @@ Object.assign(SUBS, {
       id: 'acrobat',
       n: 'Acrobat',
       tag: 'Mobile',
-      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.25x, then 1.5x damage. With several foes you choose.'
+      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
     },
     {
       id: 'harmony',
       n: 'Harmony',
       tag: 'Planner',
-      d: 'You hold up to 6 notes. 2 of the same colour in a row play together for 3 times the effect. A note without a pair has only half its effect, and is lost first. Slip gives 2 notes of the same colour.'
+      d: 'You hold up to 6 notes. A hit plays 2 of the same colour together for twice the effect, wherever they are. With no pair it plays 1 note for half the effect. Slip gives 2 notes of the same colour.'
     }
   ]
 });
 Object.assign(SUBAB, {
   acrobat: {
     slip: {
-      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.25x, then one more for 1.5x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
+      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
       x: 'Each foe only once, and there has to be a free tile behind it.'
     }
   },
@@ -8052,9 +8041,11 @@ PERKS.push(
   { id: 'request', cls: 'dancer', ab: 'swap', n: 'By request', d: 'Each foe that hits your partner gives you 1 random note.', max: 1 },
   { id: 'curtain', cls: 'dancer', ab: 'finale', n: 'Curtain call', d: 'Grand finale with 5 or more notes stuns every foe it hits for 1 turn.', max: 1 },
   { id: 'replay', cls: 'dancer', ab: 'sweep', n: 'Wide skirt', d: 'Flourish also cuts every foe beside your path.', max: 1 },
-  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Long leap', d: 'Your dashes reach foes up to 2 tiles away.', max: 1 },
-  { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Triad', d: '3 notes of the same colour in a row play together for 5 times the effect.', max: 1 }
+  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Long leap', d: 'Your dashes reach foes 2 tiles away. From there you land next to the foe, from right beside it you land 2 tiles behind.', max: 1 },
+  { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Refrain', d: 'Playing a pair gives you 1 random note.', max: 1 }
 );
+// The upgrades of her notes are big perks like any other. A big pick always has one, while any are left (openPerk).
+PERKS.push(...STEPK.map(k => ({ id: 'n_' + k, cls: 'dancer', n: STEPS[k].up.n, d: `${STEPS[k].n}: ${STEPS[k].up.d}`, max: 1 })));
 // Her drawn look (dancer-art.js), for while the cubes load and where they cannot be shown. Moves end when they do in cubes.
 SPR.dancer = SPR.rogue;
 HART.dancer = {
@@ -14166,25 +14157,25 @@ const ABIL_ART = {
   p_triad: [
     '......................',
     '......................',
-    '....kkkkkkkkkkkkkkkk..',
-    '...kiiiiiiiiiiiiiiiRk.',
-    '...kiIIIIIIIIIIIIIIRk.',
-    '...kiIIIIIIIIIIIIIIRk.',
-    '...kRRRRRRRRRRRRRRRRk.',
-    '...kkkkkkkkkkkkkkkkkk.',
-    '...kiRk...kiRk...kiRk.',
-    '...kiRk...kiRk...kiRk.',
-    '...kiRk...kiRk...kiRk.',
-    '...kiRk...kiRk...kiRk.',
-    '...kiRk...kiRk...kiRk.',
-    '...kiRk...kiRk...kiRk.',
-    '.kkkiRk.kkkiRk.kkkiRk.',
-    'kiiiIRkkiiiIRkkiiiIRk.',
-    'iIIIIRkiIIIIRkiIIIIRk.',
-    'iIIIIRkiIIIIRkiIIIIRk.',
-    'RIIIIRkRIIIIRkRIIIIRk.',
-    'kRRRRk.kRRRRk.kRRRRk..',
-    '.kkkk...kkkk...kkkk...',
+    '......................',
+    '................kkk...',
+    '....kkkkkkkkk..kYYak..',
+    '...kiiiiiiiiRk.kYyak..',
+    '...kiIIIIIIIRkkkYyakkk',
+    '...kiIIIIIIIkYYYyyyYYa',
+    '...kRRRRRRRRkYyyyyyyya',
+    '...kkkkkkkkkkaaayyyaaa',
+    '...kiRk...kiRkkkYyakkk',
+    '...kiRk...kiRk.kYyak..',
+    '...kiRk...kiRk.kaaak..',
+    '...kiRk...kiRk..kkk...',
+    '.kkkiRk.kkkiRk........',
+    'kiiiIRkkiiiIRk........',
+    'iIIIIRkiIIIIRk........',
+    'iIIIIRkiIIIIRk........',
+    'RIIIIRkRIIIIRk........',
+    'kRRRRk.kRRRRk.........',
+    '.kkkk...kkkk..........',
     '......................'
   ],
   n_green: [
@@ -15708,7 +15699,6 @@ const isBoss = m => !!MON[m.t].boss;
 const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
-  d += beatDef();
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
     const n = RUN.mons.filter(m => !m.dead && m.awake && cheb(m, P) === 1).length;
     d += n * (P.perks.warcry ? 4 : 3);
@@ -15778,7 +15768,6 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.5 : 1) *
   (P && P.perks.bfrenzy && P.blust > 0 ? 1.25 : 1) *
   wrathM() *
-  beatMul() *
   (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
   (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.25 * relN('hunter') : 1) *
   (hasR('irons') && m && m.stun > 0 ? 1 + 0.15 * relN('irons') : 1) *
@@ -15801,7 +15790,6 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
-  beatCrit() +
   luckUp(LUCK_UP.crit) +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
@@ -15813,7 +15801,6 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      beatDodge() +
       luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +
@@ -22784,6 +22771,11 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
+  // The Dancer's note upgrades are perks since 12.8.
+  for (const k in P.tuned || {}) P.perks['n_' + k] = 1;
+  delete P.tuned;
+  delete P.tuneO;
+  if (P.beats) sortNotes();
   // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.5): a giant
   // from an older save stays as an ordinary thrall, and Horde thralls no longer crumble.
   for (const a of RUN.allies) {
@@ -22937,7 +22929,7 @@ function openSub() {
     `<h2>Choose your path</h2><p class="mute">Before you go deeper, your ${sig.n} takes one of two forms for the rest of this run. This choice is for good. Keys 1 and 2 pick too.</p><div class="subs">${ss
       .map((q, i) => {
         const pk = PERKS.find(x => x.id === SUBPERK[q.id]);
-        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
+        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><img class="pi" src="${abPic(CLASSES[P.cls].sig, q.id)}" alt=""><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
       })
       .join('')}</div>`
   );
@@ -28278,7 +28270,7 @@ function endTurn() {
   renderUI();
 }
 function cancelWalkIfPending() {
-  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend || tuneDue())
+  if (RUN.relicOpts || RUN.freeOpts || RUN.paidUp || RUN.pending > 0 || RUN.pendingWin || RUN.subPend)
     cancelWalk();
 }
 function resumePending() {
@@ -28319,9 +28311,7 @@ function resumePending() {
   }
   if (RUN.paidUp || RUN.pending > 0) {
     openPerk();
-    return;
   }
-  if (tuneDue()) openTune();
 }
 
 /* ---------- player actions ---------- */
@@ -31597,20 +31587,13 @@ function heldSpear(a, px, py) {
    While a foe is near, the four tiles beside her light up, one for each kind of note (STEPS), and a step onto one gives it.
    P.beats holds her notes, the oldest first. A hit plays the oldest one (playNote). P.lit holds the kinds of the four
    tiles, in the order of DIRS.
-   The rest of the game asks here at a few places: beatMul (dmgMul), beatCrit (critP), beatDodge (dodgeP), beatDef (defP),
-   danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteBlock (hurtP), slipOn (confirmAim),
-   tuneDue (resumePending), danceTiles and danceDraw (draw). */
+   The rest of the game asks here at a few places: danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteBlock (hurtP), slipOn (confirmAim),
+   danceTiles and danceDraw (draw). */
 const RED = '#ff4d6d';
 // A slip that can go on: n dashes made, hit the foes it went through.
 let chain = null;
 const beatCap = () => (P && P.sub === 'harmony' ? 6 : 5);
 const beatN = () => (P.beats || []).length;
-// Notes of a kind she holds: each also helps a little.
-const beatOf = k => (P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
-const beatMul = () => 1 + STEPS.red.v * beatOf('red');
-const beatCrit = () => STEPS.gold.v * beatOf('gold');
-const beatDodge = () => STEPS.green.v * beatOf('green');
-const beatDef = () => STEPS.blue.v * beatOf('blue');
 // The awake foes near enough to dance for.
 const crowd = () =>
   RUN.mons.filter(
@@ -31621,6 +31604,7 @@ const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
 function addBeats(L) {
   const n = beatN();
   P.beats = [...(P.beats || []), ...L];
+  sortNotes();
   while (beatN() > beatCap()) dropNote();
   P._beatT = fxT();
   // Each one is the next note of a scale, and the last one rings.
@@ -31645,6 +31629,7 @@ function danceTurn() {
 function dropNote() {
   const i = P.sub === 'harmony' ? noteGroups().findIndex(g => g.n === 1) : 0;
   P.beats.splice(Math.max(0, i), 1);
+  sortNotes();
 }
 function loseNote() {
   dropNote();
@@ -31677,17 +31662,27 @@ function keepPlace() {
 /* ---------- playing notes ----------
    A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, e how many times the effect, r if it is
    upgraded and mul the damage of the blow.
-   On the Harmony path 2 notes of one colour in a row play together, 3 with Triad, and one alone is weak (noteForce). */
-const tuned = k => (P.tuned && P.tuned[k]) | 0;
+   On the Harmony path 2 notes of one colour play together, and one alone is weak (noteForce). */
+// The upgrade of a note is a perk.
+const tuned = k => P.perks['n_' + k] | 0;
 const notePow = k => STEPS[k].pow[tuned(k)];
-// How many of the notes L play together from place i on. With Triad 4 of a colour are two pairs, not 3 and a weak one.
-function noteRun(L, i) {
-  if (P.sub !== 'harmony') return 1;
-  let n = 1;
-  while (L[i + n] === L[i]) n++;
-  return P.perks.triad && n > 2 && n !== 4 ? 3 : Math.min(n, 2);
+// How many of the notes L play together from place i on (sortNotes puts partners side by side).
+const noteRun = (L, i) => (P.sub === 'harmony' && L[i + 1] === L[i] ? 2 : 1);
+const noteForce = n => (P.sub === 'harmony' ? [0.5, 2][n - 1] : 1);
+// Harmony: any 2 notes of one colour are a pair. The pairs come first, the oldest in front, then the notes without one.
+function sortNotes() {
+  if (P.sub !== 'harmony' || !P.beats) return;
+  const L = P.beats.slice(),
+    pairs = [],
+    lone = [];
+  while (L.length) {
+    const k = L.shift(),
+      i = L.indexOf(k);
+    if (i < 0) lone.push(k);
+    else pairs.push(k, L.splice(i, 1)[0]);
+  }
+  P.beats = [...pairs, ...lone];
 }
-const noteForce = n => (P.sub === 'harmony' ? [0.5, 3, 5][n - 1] : 1);
 // For each note she holds, how many play together with it and its place among them.
 function noteGroups() {
   const L = P.beats || [],
@@ -31720,6 +31715,8 @@ function playNote(m) {
   if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
   if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
   // A weak note has nothing of its upgrade but the bigger number.
+  // Refrain: a pair gives a note back.
+  if (n > 1 && P.perks.triad) addBeats(anyBeats(1));
   return { k, n, e, r: e < 1 ? 0 : r, mul };
 }
 // After a blow of d damage on m that played a note.
@@ -31774,57 +31771,23 @@ function noteBlock(d, src) {
   return left;
 }
 
-/* ---------- upgrading a note ----------
-   Its own pick, on top of the perks, once for each kind. P.tuneO holds the 2 on offer, so that a reload shows the same ones. */
-const tuneLeft = () => STEPK.filter(k => !tuned(k));
-function tuneDue() {
-  if (P.cls !== 'dancer') return false;
-  let n = TUNE_AT.filter(l => P.lvl >= l).length;
-  if (RUN.mode !== 'arena') {
-    const late = TUNE_LATE.filter(q => RUN.floor >= q[0]).pop();
-    if (late) n = Math.max(n, late[1]);
-  }
-  return STEPK.length - tuneLeft().length < Math.min(STEPK.length, n + (P.tuneX | 0));
-}
-// The upgrades she has, for the panel.
-const tuneList = () => STEPK.filter(tuned).map(k => ({ n: STEPS[k].up.n, d: `${STEPS[k].n}. ${STEPS[k].up.d}` }));
-function openTune() {
-  if (!P.tuneO) P.tuneO = shuffle(tuneLeft()).slice(0, 2);
-  const L = P.tuneO;
-  openModal(
-    'tune',
-    `<h2>Upgrade a note</h2><p class="mute">Choose which note gets better.${L.length > 1 ? ` Keys 1 to ${L.length} pick too.` : ''}</p><div class="choices">${L.map((k, i) => {
-      const S = STEPS[k];
-      return `<button type="button" class="choice" data-tune="${i}" style="border-color:${S.c}"><span class="k">${i + 1}, ${S.n.toLowerCase()}</span><img class="pi" src="${icon('ab:n_' + k)}" alt=""><span class="t">${S.up.n}</span><span>${S.up.d}</span></button>`;
-    }).join('')}</div>`
-  );
-}
-function pickTune(i) {
-  const k = P.tuneO && P.tuneO[i];
-  if (!k) return;
-  P.tuneO = null;
-  snd('select', null, null, { now: 1 });
-  P.tuned = { ...P.tuned, [k]: 1 };
-  log(`${STEPS[k].n} upgraded: ${STEPS[k].up.n}.`, 'good', SEEN);
-  saveRun();
-  closeModal();
-}
-
 /* ---------- where her moves go ---------- */
 /* Where a slip through m ends, or nothing. Any of the 8 sides will do, but on a diagonal not between two walls.
-   With Long leap m may be 2 tiles away in a straight line, with a free tile between. */
+   With Long leap m may be 2 tiles away in a straight line, with a free tile between. She always covers 3 tiles then: from
+   there she lands next to m, from beside it a tile further, unless that one is not free. */
 function slipPath(m) {
   const n = cheb(m, P),
     dx = Math.sign(m.x - P.x),
     dy = Math.sign(m.y - P.y),
-    gap = (x, y) => !dx || !dy || !solid(I(x + dx, y)) || !solid(I(x, y + dy));
+    free = k => {
+      const x = P.x + dx * k,
+        y = P.y + dy * k;
+      return (!dx || !dy || !solid(I(x, y - dy)) || !solid(I(x - dx, y))) && (k === n || canStep(x, y));
+    };
   if (!n || n > slipReach() || m.x !== P.x + dx * n || m.y !== P.y + dy * n) return null;
-  for (let k = 0; k <= n; k++) {
-    const x = P.x + dx * k,
-      y = P.y + dy * k;
-    if (!gap(x, y) || (k !== n - 1 && !canStep(x + dx, y + dy))) return null;
-  }
-  return { x: m.x + dx, y: m.y + dy };
+  for (let k = 1; k <= n + 1; k++) if (!free(k)) return null;
+  const k = n < slipReach() && free(n + 2) ? n + 2 : n + 1;
+  return { x: P.x + dx * k, y: P.y + dy * k };
 }
 const slipReach = () => (P.perks.fourth ? 2 : 1);
 const slipMax = () => (P.sub === 'acrobat' ? 3 : 1);
@@ -32060,7 +32023,7 @@ function danceSlip(m, g) {
     pts.push(s);
     fxCur = Math.max(fxCur, t0 + ms * (pts.length - 0.5));
     slash(o.x, o.y, dx, dy, RED);
-    damageMon(o, danceDmg(o, 1 + 0.25 * c.n, g), false, 'ability');
+    damageMon(o, danceDmg(o, 1 + 0.5 * c.n, g), false, 'ability');
     c.n++;
     c.hit.push(o);
     if (!RUN.active) return true;
@@ -32165,9 +32128,8 @@ function danceDraw(t, ox, oy) {
 // Her notes in the panel, a slot for each, the one that plays next first.
 function beatBar() {
   const L = P.beats || [],
-    G = noteGroups(),
-    sum = STEPK.filter(beatOf).map(k => STEPS[k].say(beatOf(k)));
-  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays ${noteRun(L, 0) > 1 ? `the first ${noteRun(L, 0)} notes together` : 'the first note'}: ${STEPS[L[0]].does(noteForce(noteRun(L, 0)) < 1 ? 0 : tuned(L[0]), noteForce(noteRun(L, 0)))}.` : 'Step on a lit tile to get a note.'}${sum.length ? ` Held notes give ${sum.join(', ')}.` : ''}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
+    G = noteGroups();
+  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays ${noteRun(L, 0) > 1 ? `the first ${noteRun(L, 0)} notes together` : 'the first note'}: ${STEPS[L[0]].does(noteForce(noteRun(L, 0)) < 1 ? 0 : tuned(L[0]), noteForce(noteRun(L, 0)))}.` : 'Step on a lit tile to get a note.'}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
     { length: beatCap() },
     (_, i) => (L[i] ? `<i class="${i < noteRun(L, 0) ? 'next' : ''}${P.sub !== 'harmony' ? '' : G[i].n === 1 ? ' lone' : G[i].j ? ' tied' : ''}" style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
   ).join('')}</div></div>`;
@@ -33398,6 +33360,7 @@ const perkOk = p =>
   // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
   !(p.id === 'slots' && hasR('leech')) &&
   (P.perks[p.id] || 0) < p.max;
+const noteUp = id => id.startsWith('n_');
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
@@ -33411,6 +33374,9 @@ function openPerk() {
       const ci = pool.findIndex(p => p.cls);
       if (ci >= nOpt) pool.splice(ri(0, Math.min(nOpt, pool.length) - 1), 0, pool.splice(ci, 1)[0]);
     }
+    // 12.8: and one of the Dancer's note upgrades.
+    const ni = big ? pool.findIndex(p => noteUp(p.id)) : -1;
+    if (ni >= nOpt) pool.splice(ri(0, nOpt - 1), 0, pool.splice(ni, 1)[0]);
     RUN.perkOpts = pool.slice(0, nOpt).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }
@@ -33914,11 +33880,14 @@ const NOTES = [
     v: '12.8',
     t: 'The Right Note',
     l: [
-      'Each of the Dancer\'s notes now has its moment. <b>Red</b>: +20% damage, or +60% on a foe above half health (was +50% always). <b>Gold</b>: now also +100% damage on a foe below 40% health. <b>Green</b>: 2 turns longer on a foe that has no ailment yet. <b>Blue</b>: blocking a hit from a boss or an elite gives you a random note.',
-      'A red note you hold gives <b>+7%</b> damage instead of +10%.',
-      '<b>Harmony</b> (Dancer): 2 notes of the same colour in a row play together for <b>3 times</b> the effect (was 2). A note without a pair has only <b>half</b> its effect, and nothing extra from its upgrade. When you lose a note, one without a pair goes first. Pairs are joined in the panel and at your feet, single notes are smaller.',
-      '<b>Triad</b> (Harmony): 3 in a row now play for 5 times the effect (was 3). 4 in a row play as two pairs.',
-      'Note upgrades: <b>Wide red</b> gives +30% damage, or +90% on a foe above half health. <b>Ovation</b> gives +150% on a foe below 40% health.'
+      'The Dancer no longer gets bonuses for <b>holding</b> notes. Their effects on a hit are stronger instead, and she starts with <b>32 health</b> (was 28) and <b>3 defense</b> (was 2).',
+      '<b>Red</b>: +30% damage, or +90% on a foe above half health (was +50% always). <b>Gold</b>: also +150% damage on a foe below 40% health. <b>Green</b>: 4 turns (was 3), and 2 more on a foe that has no ailment yet. <b>Blue</b>: blocks 75% of the next blow (was 50%), and blocking a boss or an elite gives you a random note.',
+      'Her <b>note upgrades</b> are now big perks like all others. Every big pick has at least one of them, while any are left.',
+      '<b>Harmony</b>: a hit plays 2 notes of the same colour together, wherever they are, for twice the effect. With no pair it plays 1 note for half the effect, without its upgrade. The panel shows your pairs side by side.',
+      'New Harmony perk <b>Refrain</b>, instead of Triad: playing a pair gives you 1 random note.',
+      '<b>Long leap</b> (Acrobat): from 2 tiles away you land next to the foe, from right beside it you land 2 tiles behind it.',
+      '<b>Acrobat</b>: the dashes hit for 1.0x, 1.5x and 2.0x damage again (was 1.0x, 1.25x and 1.5x).',
+      'The window where you choose your path shows the picture of each one.'
     ]
   },
   {
@@ -35440,7 +35409,6 @@ card.addEventListener('click', e => {
   else if ('notes' in ds) openNotes(false);
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
-  else if ('tune' in ds) pickTune(+ds.tune);
   else if ('kin' in ds) pickKin(+ds.kin);
   else if ('gear' in ds) pickGear(+ds.gear);
   else if ('sub' in ds) pickSub(+ds.sub);
@@ -35551,7 +35519,7 @@ function abIcon(id) {
   const k = ABIL_ART[id + '_' + P.sub] ? id + '_' + P.sub : id;
   return icon(ABIL_ART[k] ? 'ab:' + k : 'tome');
 }
-const perkIcon = id => (ABIL_ART['p_' + id] ? 'ab:p_' + id : 'tome');
+const perkIcon = id => (ABIL_ART['p_' + id] ? 'ab:p_' + id : id.startsWith('n_') ? 'ab:' + id : 'tome');
 const bar = (k, ic, v, max, txt, n, t, cls) =>
   `<div class="hb ${k}${cls ? ' ' + cls : ''}" ${tip(n, t)}>${ic ? `<img src="${icon(ic)}" alt="">` : ''}<div class="tr"><i style="width:${clamp((100 * v) / max, 0, 100)}%"></i><b>${txt}</b></div></div>`;
 // What is acting on the hero right now: picture, number, name, text, kind (bad, gold or none).
@@ -35653,7 +35621,6 @@ function perkList() {
   const own = ownPerks(),
     word = (cls, n, t) => `<span class="${cls}" tabindex="0" ${tip(n, t)}>${n}</span>`;
   return [
-    ...tuneList().map(u => word('big', u.n, u.d)),
     ...own.filter(p => !p.sm).map(p => word('big', perkName(p), perkFull(p))),
     ...own.filter(p => p.sm).map(p => word('', perkName(p), perkFull(p))),
     ...Object.keys(P.essB || {}).map(k => word('', `${cap((BEAST[k] || { n: k }).n)} trophy`, `${(ESS[k] || ESS.wolf).gift}.`))
@@ -35665,7 +35632,7 @@ const FITS = 7;
 let fitKey = '';
 function fitPanel() {
   const H = $('#hud'),
-    k = [$('#relics').childElementCount, JSON.stringify([P.perks, P.tuned]), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
+    k = [$('#relics').childElementCount, JSON.stringify(P.perks), P.cls, pAbs(), P.sub, H.clientWidth, H.clientHeight].join();
   if (k === fitKey || !H.clientHeight) return;
   fitKey = k;
   const spare = heroFx().length ? 0 : 34,
@@ -35822,10 +35789,8 @@ function perkPic(p) {
   const n = p.max > 1 ? ` Up to ${p.max} times.` : '';
   return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
 }
-const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
-// The Dancer's four note upgrades, in a square.
-const tuneCell = () =>
-  `<div class="st-perks four">${STEPK.map(k => `<span class="st-perk big" tabindex="0" ${tip(STEPS[k].up.n, `${STEPS[k].n}: ${STEPS[k].up.d} You pick one of 2 upgrades at levels ${TUNE_AT.slice(0, -1).join(', ')} and ${TUNE_AT[TUNE_AT.length - 1]}.`)}><img src="${icon('ab:n_' + k)}" alt="${STEPS[k].up.n}"></span>`).join('')}</div>`;
+// The Dancer's four note upgrades stand in a square.
+const perkCell = L => `<div class="st-perks${L.length === 4 && L.every(p => noteUp(p.id)) ? ' four' : ''}">${L.map(perkPic).join('')}</div>`;
 const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
 function heroTop(k) {
   const C = CLASSES[k],
@@ -35873,7 +35838,7 @@ function heroKit(k) {
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
-<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${passHTML(C)}</span></span></div>${k === 'dancer' ? tuneCell() : perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
+<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${passHTML(C)}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
 <div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx" ${abTip(C.sig)} tabindex="0">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
@@ -41486,9 +41451,6 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'perk' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickPerk(+key - 1);
-    } else if (modal === 'tune' && /^[1-2]$/.test(key)) {
-      e.preventDefault();
-      pickTune(+key - 1);
     } else if (modal === 'kin' && /^[1-5]$/.test(key)) {
       e.preventDefault();
       pickKin(+key - 1);
@@ -41892,7 +41854,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '2a61ea7d50';
+const BUILDID = '53121d00eb';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -41979,7 +41941,6 @@ pickFree = rpAction('pickFree', pickFree);
 pickKin = rpAction('pickKin', pickKin);
 pickGear = rpAction('pickGear', pickGear);
 pickPerk = rpAction('pickPerk', pickPerk);
-pickTune = rpAction('pickTune', pickTune);
 rerollPerks = rpAction('rerollPerks', rerollPerks);
 pickSub = rpAction('pickSub', pickSub);
 forgeStrike = rpAction('forgeStrike', forgeStrike);
@@ -42358,12 +42319,12 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
-  // The Dancer: one more note upgrade right away.
-  btn('Upgrade a note', () => {
-    if (!P || P.cls !== 'dancer' || modal || !tuneLeft().length) return;
-    P.tuneX = (P.tuneX | 0) + 1;
-    while (!tuneDue()) P.tuneX++;
-    openTune();
+  // The Dancer: a big perk pick right away.
+  btn('Big perk', () => {
+    if (!P || P.cls !== 'dancer' || modal) return;
+    RUN.pending = (RUN.pending | 0) + 1;
+    RUN.pendQ = [4, ...(RUN.pendQ || [])];
+    openPerk();
   });
   // A whole floor of the Crypt, from the stairs down, as a run begins.
   btn(

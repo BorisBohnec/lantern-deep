@@ -384,7 +384,6 @@ card.addEventListener('click', e => {
   else if ('notes' in ds) openNotes(false);
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
-  else if ('tune' in ds) pickTune(+ds.tune);
   else if ('kin' in ds) pickKin(+ds.kin);
   else if ('gear' in ds) pickGear(+ds.gear);
   else if ('sub' in ds) pickSub(+ds.sub);

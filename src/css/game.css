@@ -987,6 +987,11 @@ body.aiming #coach {
     sans-serif;
   color: var(--hi);
 }
+.subc .pi {
+  width: 66px;
+  height: 66px;
+  image-rendering: pixelated;
+}
 .subc .k {
   font-size: 14px;
   color: #ffd166;

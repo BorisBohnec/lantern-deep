@@ -311,6 +311,7 @@ const perkOk = p =>
   // Leech crown: you never carry a flask, so a bigger flask belt would do nothing.
   !(p.id === 'slots' && hasR('leech')) &&
   (P.perks[p.id] || 0) < p.max;
+const noteUp = id => id.startsWith('n_');
 function openPerk() {
   const big = pickBig();
   if (!RUN.perkOpts) {
@@ -324,6 +325,9 @@ function openPerk() {
       const ci = pool.findIndex(p => p.cls);
       if (ci >= nOpt) pool.splice(ri(0, Math.min(nOpt, pool.length) - 1), 0, pool.splice(ci, 1)[0]);
     }
+    // 12.8: and one of the Dancer's note upgrades.
+    const ni = big ? pool.findIndex(p => noteUp(p.id)) : -1;
+    if (ni >= nOpt) pool.splice(ri(0, nOpt - 1), 0, pool.splice(ni, 1)[0]);
     RUN.perkOpts = pool.slice(0, nOpt).map(p => p.id);
     if (!RUN.perkOpts.length) RUN.perkOpts = ['vigor'];
   }

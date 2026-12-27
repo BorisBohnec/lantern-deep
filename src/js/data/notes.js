@@ -3,11 +3,14 @@ const NOTES = [
     v: '12.8',
     t: 'The Right Note',
     l: [
-      'Each of the Dancer\'s notes now has its moment. <b>Red</b>: +20% damage, or +60% on a foe above half health (was +50% always). <b>Gold</b>: now also +100% damage on a foe below 40% health. <b>Green</b>: 2 turns longer on a foe that has no ailment yet. <b>Blue</b>: blocking a hit from a boss or an elite gives you a random note.',
-      'A red note you hold gives <b>+7%</b> damage instead of +10%.',
-      '<b>Harmony</b> (Dancer): 2 notes of the same colour in a row play together for <b>3 times</b> the effect (was 2). A note without a pair has only <b>half</b> its effect, and nothing extra from its upgrade. When you lose a note, one without a pair goes first. Pairs are joined in the panel and at your feet, single notes are smaller.',
-      '<b>Triad</b> (Harmony): 3 in a row now play for 5 times the effect (was 3). 4 in a row play as two pairs.',
-      'Note upgrades: <b>Wide red</b> gives +30% damage, or +90% on a foe above half health. <b>Ovation</b> gives +150% on a foe below 40% health.'
+      'The Dancer no longer gets bonuses for <b>holding</b> notes. Their effects on a hit are stronger instead, and she starts with <b>32 health</b> (was 28) and <b>3 defense</b> (was 2).',
+      '<b>Red</b>: +30% damage, or +90% on a foe above half health (was +50% always). <b>Gold</b>: also +150% damage on a foe below 40% health. <b>Green</b>: 4 turns (was 3), and 2 more on a foe that has no ailment yet. <b>Blue</b>: blocks 75% of the next blow (was 50%), and blocking a boss or an elite gives you a random note.',
+      'Her <b>note upgrades</b> are now big perks like all others. Every big pick has at least one of them, while any are left.',
+      '<b>Harmony</b>: a hit plays 2 notes of the same colour together, wherever they are, for twice the effect. With no pair it plays 1 note for half the effect, without its upgrade. The panel shows your pairs side by side.',
+      'New Harmony perk <b>Refrain</b>, instead of Triad: playing a pair gives you 1 random note.',
+      '<b>Long leap</b> (Acrobat): from 2 tiles away you land next to the foe, from right beside it you land 2 tiles behind it.',
+      '<b>Acrobat</b>: the dashes hit for 1.0x, 1.5x and 2.0x damage again (was 1.0x, 1.25x and 1.5x).',
+      'The window where you choose your path shows the picture of each one.'
     ]
   },
   {

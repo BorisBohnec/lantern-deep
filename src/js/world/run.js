@@ -305,6 +305,11 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
+  // The Dancer's note upgrades are perks since 12.8.
+  for (const k in P.tuned || {}) P.perks['n_' + k] = 1;
+  delete P.tuned;
+  delete P.tuneO;
+  if (P.beats) sortNotes();
   // Champions grown by Feed (removed in 9.2) go back to their normal size. Bone merge is gone (9.5): a giant
   // from an older save stays as an ordinary thrall, and Horde thralls no longer crumble.
   for (const a of RUN.allies) {
@@ -458,7 +463,7 @@ function openSub() {
     `<h2>Choose your path</h2><p class="mute">Before you go deeper, your ${sig.n} takes one of two forms for the rest of this run. This choice is for good. Keys 1 and 2 pick too.</p><div class="subs">${ss
       .map((q, i) => {
         const pk = PERKS.find(x => x.id === SUBPERK[q.id]);
-        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
+        return `<button type="button" class="subc" data-sub="${i}" title="${attr(fullD(q))}"><img class="pi" src="${abPic(CLASSES[P.cls].sig, q.id)}" alt=""><span class="k">${i + 1}, ${q.tag}</span><span class="t">${q.n}</span><span class="sd">${q.d}</span>${pk ? `<span class="spk">Path perk: <b>${pk.n}</b>. ${(pk.dsub && pk.dsub[q.id]) || pk.d}</span>` : ''}</button>`;
       })
       .join('')}</div>`
   );

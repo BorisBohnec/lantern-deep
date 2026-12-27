@@ -172,7 +172,6 @@ const isBoss = m => !!MON[m.t].boss;
 const crowded = () => RUN.mons.filter(m => !m.dead && man(m, P) === 1 && m.st !== 'statue').length;
 function defP() {
   let d = P.def + P.armor;
-  d += beatDef();
   if (P.cry > (RUN ? RUN.turn : 0) && RUN && RUN.mons) {
     const n = RUN.mons.filter(m => !m.dead && m.awake && cheb(m, P) === 1).length;
     d += n * (P.perks.warcry ? 4 : 3);
@@ -242,7 +241,6 @@ const dmgMul = m =>
   (P && P.perks.wbast && m && m.stun > 0 ? 1.5 : 1) *
   (P && P.perks.bfrenzy && P.blust > 0 ? 1.25 : 1) *
   wrathM() *
-  beatMul() *
   (hasR('candle') ? (candleLeft() ? 1.5 : 0.75) : 1) *
   (hasR('hunter') && m && (isElite(m) || isBoss(m)) ? 1 + 0.25 * relN('hunter') : 1) *
   (hasR('irons') && m && m.stun > 0 ? 1 + 0.15 * relN('irons') : 1) *
@@ -265,7 +263,6 @@ const adjMul = () => {
 const grim = () => 1 + 0.25 * relN('grimoire');
 const critP = () =>
   P.crit +
-  beatCrit() +
   luckUp(LUCK_UP.crit) +
   0.05 * relN('lucky') +
   (hasR('wyrm') ? 0.2 : 0) +
@@ -277,7 +274,6 @@ const softDodge = d => (d <= 0.3 ? Math.max(0, d) : 0.6 - 0.3 * Math.exp((0.3 - 
 const dodgeP = () =>
   softDodge(
     P.dodge +
-      beatDodge() +
       luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +

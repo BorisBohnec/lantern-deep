@@ -3,9 +3,9 @@
 Object.assign(CLASSES, {
   dancer: {
     n: 'Dancer',
-    hp: 28,
+    hp: 32,
     atk: 4,
-    def: 2,
+    def: 3,
     crit: 0.05,
     dodge: 0.05,
     luck: 5,
@@ -17,8 +17,7 @@ Object.assign(CLASSES, {
     pasx: 'Waiting loses a note, and so does a turn with no foe near.'
   }
 });
-/* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
-   has upgraded). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
+/* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
    e how many times the effect (noteForce). pow: how strong that is, before and after the upgrade: red and gold the extra
    damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.8): red counts twice on a foe above
    half health, gold only hurts more below 40%, green lasts 2 turns longer on a foe without an ailment, and a blue one
@@ -27,73 +26,58 @@ const notePct = v => Math.round(100 * v) + '%';
 const STEPS = {
   red: {
     n: 'Red note',
-    hit: '+20% damage, +60% on a foe above half health',
-    v: 0.07,
+    hit: '+30% damage, +90% on a foe above half health',
     c: '#ff4d5e',
     ic: 's_atk',
     t: 'red',
-    say: n => `+${7 * n}% damage`,
-    pow: [0.2, 0.3],
+    pow: [0.3, 0.45],
     does: (r, e) => `+${notePct(STEPS.red.pow[r] * e)} damage, or +${notePct(3 * STEPS.red.pow[r] * e)} on a foe above half health${r ? ', and half of the hit goes to every other foe around you' : ''}`,
-    up: { n: 'Wide red', d: '+30% damage instead of +20%, or +90% on a foe above half health. Half of the hit goes to every other foe around you.' }
+    up: { n: 'Wide red', d: '+45% damage instead of +30%, or +135% on a foe above half health. Half of the hit goes to every other foe around you.' }
   },
   gold: {
     n: 'Gold note',
-    hit: '+100% damage on a foe below 40% health, a kill gives gold',
-    v: 0.08,
+    hit: '+150% damage on a foe below 40% health, a kill gives gold',
     c: '#ffc83d',
     ic: 's_gold',
     t: 'gold',
-    say: n => `+${8 * n}% crit`,
-    pow: [1, 1.5],
+    pow: [1.5, 2],
     does: (r, e) => `+${notePct(STEPS.gold.pow[r] * e)} damage on a foe below 40% health, and a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: { n: 'Ovation', d: '+150% damage instead of +100% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
+    up: { n: 'Ovation', d: '+200% damage instead of +150% on a foe below 40% health. A kill gives twice the extra gold, and 2 random notes.' }
   },
   green: {
     n: 'Green note',
     hit: 'Poison, fire or a curse, longer on a foe that has none',
-    v: 0.04,
     c: '#3fd67c',
     ic: 't_poison',
     t: 'green',
-    say: n => `+${4 * n}% dodge`,
-    pow: [3, 5],
+    pow: [4, 6],
     does: (r, e) => {
       const n = ailN(r, e);
       return `${n > 2 ? 'poison, fire and a curse' : n > 1 ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for ${ailT(r, e, 1)} turns, or ${ailT(r, e)} on a foe that has none of them`;
     },
-    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 5 turns instead of 3. 2 turns longer on a foe that has none.' }
+    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 6 turns instead of 4. 2 turns longer on a foe that has none.' }
   },
   blue: {
     n: 'Blue note',
-    hit: 'Blocks half of the next blow, and a boss or elite gives you a note',
-    v: 1,
+    hit: 'Blocks 75% of the next blow, and a boss or elite gives you a note',
     c: '#4c9dff',
     ic: 's_def',
     t: 'blue',
-    say: n => `+${n} defense`,
-    pow: [0.5, 0.75],
+    pow: [0.75, 1],
     does: (r, e) => `blocks ${notePct(Math.min(1, STEPS.blue.pow[r] * e))} of the next blow${r ? ' and stuns the attacker' : ''}. Blocking a boss or an elite gives a random note`,
-    up: { n: 'Cold shoulder', d: 'Blocks 75% of the blow instead of 50%, and stuns the attacker for 1 turn.' }
+    up: { n: 'Cold shoulder', d: 'Blocks all of the blow instead of 75%, and stuns the attacker for 1 turn.' }
   }
 };
 // A green note played with e times the effect: how many ailments, and for how many turns.
 const ailN = (r, e) => (e > 1 ? 3 : e < 1 ? 1 : 1 + r);
-const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e > 3 ? 1.6 : e < 1 ? e : 1)));
+const ailT = (r, e, had) => Math.max(1, Math.floor((STEPS.green.pow[r] + (had ? 0 : 2)) * (e < 1 ? e : 1)));
 // Her passive as the start screen and the hero page show it: a line with a coloured dot for each note.
 const passHTML = C =>
   C !== CLASSES.dancer
     ? `${C.pas}${C.pasx ? ' ' + C.pasx : ''}`
     : `${C.pas}<span class="notes">${Object.values(STEPS)
-        .map(S => `<span style="--c:${S.c}">${S.hit}. <em>Held: ${S.say(1)}</em></span>`)
+        .map(S => `<span style="--c:${S.c}">${S.hit}.</span>`)
         .join('')}</span>${C.pasx}`;
-/* She upgrades one note at each of these levels, picked from 2. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
-   that 2 are there for the boss of floor 6 and all four for the King. */
-const TUNE_AT = [5, 9, 15, 21];
-const TUNE_LATE = [
-  [6, 2],
-  [9, 4]
-];
 const STEPK = Object.keys(STEPS);
 // How near a foe has to be.
 const STEPR = 4;
@@ -136,20 +120,20 @@ Object.assign(SUBS, {
       id: 'acrobat',
       n: 'Acrobat',
       tag: 'Mobile',
-      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.25x, then 1.5x damage. With several foes you choose.'
+      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
     },
     {
       id: 'harmony',
       n: 'Harmony',
       tag: 'Planner',
-      d: 'You hold up to 6 notes. 2 of the same colour in a row play together for 3 times the effect. A note without a pair has only half its effect, and is lost first. Slip gives 2 notes of the same colour.'
+      d: 'You hold up to 6 notes. A hit plays 2 of the same colour together for twice the effect, wherever they are. With no pair it plays 1 note for half the effect. Slip gives 2 notes of the same colour.'
     }
   ]
 });
 Object.assign(SUBAB, {
   acrobat: {
     slip: {
-      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.25x, then one more for 1.5x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
+      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
       x: 'Each foe only once, and there has to be a free tile behind it.'
     }
   },
@@ -165,9 +149,11 @@ PERKS.push(
   { id: 'request', cls: 'dancer', ab: 'swap', n: 'By request', d: 'Each foe that hits your partner gives you 1 random note.', max: 1 },
   { id: 'curtain', cls: 'dancer', ab: 'finale', n: 'Curtain call', d: 'Grand finale with 5 or more notes stuns every foe it hits for 1 turn.', max: 1 },
   { id: 'replay', cls: 'dancer', ab: 'sweep', n: 'Wide skirt', d: 'Flourish also cuts every foe beside your path.', max: 1 },
-  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Long leap', d: 'Your dashes reach foes up to 2 tiles away.', max: 1 },
-  { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Triad', d: '3 notes of the same colour in a row play together for 5 times the effect.', max: 1 }
+  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Long leap', d: 'Your dashes reach foes 2 tiles away. From there you land next to the foe, from right beside it you land 2 tiles behind.', max: 1 },
+  { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Refrain', d: 'Playing a pair gives you 1 random note.', max: 1 }
 );
+// The upgrades of her notes are big perks like any other. A big pick always has one, while any are left (openPerk).
+PERKS.push(...STEPK.map(k => ({ id: 'n_' + k, cls: 'dancer', n: STEPS[k].up.n, d: `${STEPS[k].n}: ${STEPS[k].up.d}`, max: 1 })));
 // Her drawn look (dancer-art.js), for while the cubes load and where they cannot be shown. Moves end when they do in cubes.
 SPR.dancer = SPR.rogue;
 HART.dancer = {

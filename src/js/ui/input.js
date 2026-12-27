@@ -115,9 +115,6 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'perk' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickPerk(+key - 1);
-    } else if (modal === 'tune' && /^[1-2]$/.test(key)) {
-      e.preventDefault();
-      pickTune(+key - 1);
     } else if (modal === 'kin' && /^[1-5]$/.test(key)) {
       e.preventDefault();
       pickKin(+key - 1);

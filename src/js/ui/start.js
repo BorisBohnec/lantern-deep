@@ -11,10 +11,8 @@ function perkPic(p) {
   const n = p.max > 1 ? ` Up to ${p.max} times.` : '';
   return `<span class="st-perk${p.sm ? '' : ' big'}" tabindex="0" ${tip(p.n, `${p.d}${p.x ? ' ' + p.x : ''}${n}`)}><img src="${icon(perkIcon(p.id))}" alt="${attr(p.n)}"></span>`;
 }
-const perkCell = L => `<div class="st-perks">${L.map(perkPic).join('')}</div>`;
-// The Dancer's four note upgrades, in a square.
-const tuneCell = () =>
-  `<div class="st-perks four">${STEPK.map(k => `<span class="st-perk big" tabindex="0" ${tip(STEPS[k].up.n, `${STEPS[k].n}: ${STEPS[k].up.d} You pick one of 2 upgrades at levels ${TUNE_AT.slice(0, -1).join(', ')} and ${TUNE_AT[TUNE_AT.length - 1]}.`)}><img src="${icon('ab:n_' + k)}" alt="${STEPS[k].up.n}"></span>`).join('')}</div>`;
+// The Dancer's four note upgrades stand in a square.
+const perkCell = L => `<div class="st-perks${L.length === 4 && L.every(p => noteUp(p.id)) ? ' four' : ''}">${L.map(perkPic).join('')}</div>`;
 const abPic = (id, sub) => icon('ab:' + (ABIL_ART[`${id}_${sub}`] ? `${id}_${sub}` : id));
 function heroTop(k) {
   const C = CLASSES[k],
@@ -62,7 +60,7 @@ function heroKit(k) {
     .join('');
   return `<section class="st-kit" aria-label="${C.n}">${heroTop(k)}
 <div class="st-hd"><h3>Passive</h3><h3>Perks</h3></div>
-<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${passHTML(C)}</span></span></div>${k === 'dancer' ? tuneCell() : perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
+<div class="st-row st-pas"><div class="st-ab"><span class="tx"><span class="d">${passHTML(C)}</span></span></div>${perkCell(L.filter(p => !campOn(p) && !p.sub))}</div>
 <div class="st-hd"><h3>Always yours</h3></div>
 <div class="st-row" data-show="${C.sig}"><div class="st-ab"><span class="pic"><img src="${icon('ab:' + C.sig)}" alt=""><kbd>Q</kbd></span><span class="tx" ${abTip(C.sig)} tabindex="0">${txt(C.sig)}</span></div>${of(C.sig)}</div>
 ${paths ? `<div class="st-paths"><span class="mute">From floor 5</span>${paths}</div>` : ''}
