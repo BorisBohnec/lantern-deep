@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.1: Short Shadows
+
+- **Shadowstep** (Rogue) reaches **3 tiles** (was 5), and its sure critical only counts **in the turn you teleport**. Moving, waiting or anything else that takes a turn loses it.
+- **Shadow strike** has 1 rank: 25% more damage, also only in the turn you teleport. A saved run with 2 ranks keeps them.
+- New perk **Long shadow**: Shadowstep reaches 1 tile further.
+- **Smoke trail** is gone. A saved run that has it keeps it.
+
 ## Version 13.0: Softer Notes
 
 - The Dancer's notes are weaker, and so are their upgrades.
