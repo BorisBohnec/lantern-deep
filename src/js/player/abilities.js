@@ -1456,7 +1456,7 @@ function cast(id, t) {
     zapFx(P.x, P.y, m.x, m.y, 'rgba(255,90,90,.55)', 160);
     addFloat(m.x, m.y, 'marked', '#ff5a5a');
     log(
-      `You mark ${nm(m)}. ${P.sub === 'assassin' ? 'Every hit on it deals double damage.' : P.sub === 'bounty' ? 'Every hit on it deals 30% more.' : 'Your next hit on it lands harder.'}`,
+      `You mark ${nm(m)}. ${P.sub === 'assassin' ? 'Every hit on it deals double damage.' : P.sub === 'bounty' ? 'Every hit on it deals 50% more.' : 'Your next hit on it lands harder.'}`,
       'good'
     );
     return true;

@@ -5,6 +5,11 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 12.8: Hushed Halls
 
 - **Heat 6, Alarm** is milder. Only **elites** call for help now, other monsters very rarely. The call takes **5 turns** instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.
+- **Bounty hunter** (Rogue): your hits on the marked foe deal **1.5x** damage. It was 1.3x, so after the first hit the path was weaker than no path at all.
+- **Deadeye** (Assassin): hits on the marked foe deal **2.5x** damage (was 3x), and killing it hides you for **4 turns** (was 3). Hitting a foe now ends that hiding.
+- **Weak point** (Rogue) counts for **all your attacks** on the marked foe, not only melee: Coin shot, knives and bombs can now be critical on it.
+- **Cutthroat** (Rogue) has **2 ranks**, and each makes critical hits 0.25x stronger: 2.25x, then 2.5x. It gave 2.5x at once.
+- **Ghost** (Rogue) is gone. A saved run that has it keeps it.
 - Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.
 
 ## Version 12.7: Second Dance

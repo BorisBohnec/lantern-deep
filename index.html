@@ -6759,7 +6759,7 @@ const SUBS = {
       id: 'bounty',
       n: 'Bounty hunter',
       tag: 'Crowds',
-      d: 'All your hits on the marked foe deal 1.3x damage. When it dies, you earn gold and the mark jumps to another foe.',
+      d: 'All your hits on the marked foe deal 1.5x damage. When it dies, you earn gold and the mark jumps to another foe.',
       x: 'A marked kill still readies your other ability.'
     }
   ],
@@ -6853,7 +6853,7 @@ const SUBAB = {
   },
   bounty: {
     mark: {
-      d: 'Mark a foe within 7 tiles for 4 turns. Your hits on it deal 1.3x damage. When it dies, you earn gold and the mark jumps to a foe within 4 tiles.',
+      d: 'Mark a foe within 7 tiles for 4 turns. Your hits on it deal 1.5x damage. When it dies, you earn gold and the mark jumps to a foe within 4 tiles.',
       x: 'A marked kill also readies your other ability. Summoned foes give no rewards, and Coin shot kills pay no gold.'
     }
   },
@@ -7278,8 +7278,8 @@ const PERKS = [
     id: 'cutthroat',
     cls: 'rogue',
     n: 'Cutthroat',
-    d: 'Your melee crits deal 2.5x damage instead of 2x.',
-    max: 1
+    d: 'Your critical hits deal 0.25x more damage per rank. Without it they deal 2x.',
+    max: 2
   },
   {
     id: 'kindling',
@@ -7318,6 +7318,7 @@ const PERKS = [
     ab: 'step',
     n: 'Ghost',
     d: 'Shadowstep recharges 2 turns faster.',
+    off: 1,
     max: 1
   },
   {
@@ -7509,7 +7510,7 @@ const PERKS = [
     cls: 'rogue',
     sub: 'assassin',
     n: 'Deadeye',
-    d: 'Your hits on the marked foe deal 3.0x damage instead of 2x. Killing it hides you for 3 turns instead of 2.',
+    d: 'Your hits on the marked foe deal 2.5x damage instead of 2x. Killing it hides you for 4 turns instead of 2, but hitting a foe ends the hiding.',
     max: 1
   },
   {
@@ -7681,7 +7682,7 @@ const PERKS = [
     cls: 'rogue',
     ab: 'mark',
     n: 'Weak point',
-    d: '+20% critical chance for your melee hits on the marked foe, per rank.',
+    d: '+20% critical chance for all your hits on the marked foe, per rank. Abilities, knives and bombs can be critical too.',
     max: 2
   },
   {
@@ -15753,6 +15754,8 @@ const HAZSRC = new Set([
 const msOk = src => (typeof src === 'object' && !!src) || !HAZSRC.has(src);
 // P.hide is the last turn foes cannot see you. During the foes' move (monPhase) that turn still counts;
 // on your own move it has already passed, so your hits stop being backstabs as the hiding ends.
+// The turn of yours that is being played out; the foes' answer belongs to it.
+const actTurn = () => RUN.turn - (monPhase ? 1 : 0);
 const hidP = () => !!(P && RUN && P.hide > RUN.turn - (monPhase ? 1 : 0));
 const dmgMul = m =>
   (P && P.horn > 0 ? 1.4 : 1) *
@@ -15781,6 +15784,10 @@ const adjMul = () => {
   return (n === 1 ? 1 + 0.15 * relN('duel') : 1) * (n >= 2 && hasR('mask') ? 1.4 : 1);
 };
 const grim = () => 1 + 0.25 * relN('grimoire');
+// What a critical hit multiplies damage by (Cutthroat: +0.25 per rank).
+const critMul = () => 2 + 0.25 * (P.perks.cutthroat | 0);
+// Weak point: extra critical chance against the Rogue's marked foe.
+const weakPt = m => (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
 const critP = () =>
   P.crit +
   beatCrit() +
@@ -15874,7 +15881,7 @@ const nm = m => {
 const liveD = (o, s) => (s && o && o.dv && s.indexOf('{dmg}') >= 0 ? s.replace('{dmg}', o.dv()) : s);
 // What every ability's details end with: how long it recharges (c turns; an ability on 1 rests every other turn).
 const cdTxt = c => (c === 1 ? ' Can be used every other turn.' : ` Recharges in ${c} turns.`);
-const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells never are.";
+const CRIT_D = "A critical hit deals 2x damage. Only melee hits can be critical (and the Rogue's thrown knives); abilities and spells are not, unless a perk says so.";
 const fullD = o => (o ? liveD(o, o.d || '') + (o.x ? ' ' + o.x : '') : '');
 // Only the details, for tooltips next to the short text.
 const moreD = o => (o && o.x ? liveD(o, o.x) : '');
@@ -22586,6 +22593,7 @@ function newRun(cls, mode, seed) {
     pending: 0,
     pendQ: [],
     m79: 1,
+    m128: 1,
     perkOpts: null,
     relicOpts: null,
     relics: [],
@@ -22677,6 +22685,11 @@ function loadRun(r) {
         delete RUN.P.perks[a];
         RUN.P.perks[b] = 1;
       }
+  }
+  // 12.8: Cutthroat has 2 ranks of +0.25x. A run saved with the old one (2.5x at once) keeps its strength.
+  if (!RUN.m128) {
+    RUN.m128 = 1;
+    if (RUN.P && RUN.P.perks && RUN.P.perks.cutthroat) RUN.P.perks.cutthroat = 2;
   }
   if (!RUN.m51) {
     RUN.m51 = 1;
@@ -25014,6 +25027,11 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  // Deadeye (12.8): attacking ends the hiding, but not with the rest of the attack that earned it.
+  if (P.perks.deadeye && MARKK[kind] && P.hide && P.hideAt !== actTurn()) {
+    if (hidP()) log('Your attack gives you away.', 'info', SEEN);
+    P.hide = 0;
+  }
   m.lit = 0;
   P.fightT = RUN.turn;
   if (m.inv) {
@@ -25041,6 +25059,11 @@ function damageMon(m, d, crit, kind) {
     addFloat(m.x, m.y, 'miss', '#c9bcc4');
     return;
   }
+  // Weak point (12.8): on the marked foe, abilities, knives and bombs can be critical too. Melee hits roll in attackMon.
+  if (!crit && d > 0 && kind !== 'melee' && MARKK[kind] && weakPt(m) && R() < weakPt(m)) {
+    crit = true;
+    d = Math.round(d * critMul());
+  }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
   // Companions deal half damage to bosses (12.0), and fill no stagger bar (miniGuard).
   if (kind === 'ally' && dmgFrom && dmgFrom.pet && isBoss(m) && d > 0) d = Math.max(1, Math.round(d / 2));
@@ -25060,10 +25083,10 @@ function damageMon(m, d, crit, kind) {
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
-      d = Math.round(d * (P.perks.deadeye ? 3 : 2));
+      d = Math.round(d * (P.perks.deadeye ? 2.5 : 2));
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     } else if (P.sub === 'bounty') {
-      d = Math.round(d * 1.3);
+      d = Math.round(d * 1.5);
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     } else if (m.markB) {
       d = Math.round(d * 1.5);
@@ -25306,8 +25329,9 @@ function killMon(m) {
     m.mark = 0;
     if (P.sub === 'assassin') {
       // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
-      const hn = P.perks.deadeye ? 3 : 2;
+      const hn = P.perks.deadeye ? 4 : 2;
       P.hide = Math.max(P.hide | 0, RUN.turn + hn + (monPhase ? 0 : 1));
+      P.hideAt = actTurn();
       addFloat(P.x, P.y, 'unseen', '#b9b0c4');
       smokePuff();
       for (const o of RUN.mons)
@@ -25554,7 +25578,7 @@ function attackMon(m, dx, dy) {
     if (ven) m.psn = 1;
     const heldMul = dmgMul(m) * bareMul(),
       note = playNote(m),
-      crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
+      crit = back || ven || R() < critP() + weakPt(m);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -25570,7 +25594,7 @@ function attackMon(m, dx, dy) {
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
-    if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
+    if (crit) d = Math.round(d * critMul());
     if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.65));
     let oiled = false;
@@ -30605,7 +30629,7 @@ function cast(id, t) {
     zapFx(P.x, P.y, m.x, m.y, 'rgba(255,90,90,.55)', 160);
     addFloat(m.x, m.y, 'marked', '#ff5a5a');
     log(
-      `You mark ${nm(m)}. ${P.sub === 'assassin' ? 'Every hit on it deals double damage.' : P.sub === 'bounty' ? 'Every hit on it deals 30% more.' : 'Your next hit on it lands harder.'}`,
+      `You mark ${nm(m)}. ${P.sub === 'assassin' ? 'Every hit on it deals double damage.' : P.sub === 'bounty' ? 'Every hit on it deals 50% more.' : 'Your next hit on it lands harder.'}`,
       'good'
     );
     return true;
@@ -32499,7 +32523,7 @@ function useAimedItem(k, t) {
     if (kc) P.smoke = 0;
     const d = Math.max(
       1,
-      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? 2 : 1)) -
+      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? critMul() : 1)) -
         Math.floor((m.def || 0) / 2)
     );
     m.awake = 1;
@@ -33864,6 +33888,11 @@ const NOTES = [
     t: 'Hushed Halls',
     l: [
       '<b>Heat 6, Alarm</b> is milder. Only <b>elites</b> call for help now, other monsters very rarely. The call takes <b>5 turns</b> instead of 2, and the count starts over when you leave its sight. It fights on while it counts, instead of standing still.',
+      '<b>Bounty hunter</b> (Rogue): your hits on the marked foe deal <b>1.5x</b> damage. It was 1.3x, so after the first hit the path was weaker than no path at all.',
+      '<b>Deadeye</b> (Assassin): hits on the marked foe deal <b>2.5x</b> damage (was 3x), and killing it hides you for <b>4 turns</b> (was 3). Hitting a foe now ends that hiding.',
+      '<b>Weak point</b> (Rogue) counts for <b>all your attacks</b> on the marked foe, not only melee: Coin shot, knives and bombs can now be critical on it.',
+      '<b>Cutthroat</b> (Rogue) has <b>2 ranks</b>, and each makes critical hits 0.25x stronger: 2.25x, then 2.5x. It gave 2.5x at once.',
+      '<b>Ghost</b> (Rogue) is gone. A saved run that has it keeps it.',
       'Fixed: the first heat 10 win of a hero could break the game on computers that draw it without the graphics card.'
     ]
   },
@@ -41838,7 +41867,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'af10d6428f';
+const BUILDID = 'b8319405b1';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

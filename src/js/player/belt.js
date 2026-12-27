@@ -374,7 +374,7 @@ function useAimedItem(k, t) {
     if (kc) P.smoke = 0;
     const d = Math.max(
       1,
-      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? 2 : 1)) -
+      Math.round(atkP() * 1.5 * (1 + 0.25 * relN('quiver')) * dmgMul(m) * (kc ? critMul() : 1)) -
         Math.floor((m.def || 0) / 2)
     );
     m.awake = 1;
