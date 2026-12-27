@@ -7978,8 +7978,8 @@ Object.assign(ABIL, {
   },
   swap: {
     n: 'Change partners',
-    d: 'Swap places with a foe within 4 tiles. It loses its turn, and the foes that stood on your 4 sides hit it instead of you.',
-    x: 'Those foes lose their turn too. Bosses and rooted foes cannot be swapped.',
+    d: "Swap places with a foe within 4 tiles. It can't move this turn, and the foes that stood on your 4 sides hit it instead of you.",
+    x: 'Those foes lose their turn. Bosses and rooted foes cannot be swapped.',
     cd: 7,
     tg: 'foe',
     r: 4
@@ -8005,7 +8005,7 @@ Object.assign(SUBS, {
       id: 'acrobat',
       n: 'Acrobat',
       tag: 'Mobile',
-      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
+      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.25x, then 1.5x damage. With several foes you choose.'
     },
     {
       id: 'harmony',
@@ -8018,7 +8018,7 @@ Object.assign(SUBS, {
 Object.assign(SUBAB, {
   acrobat: {
     slip: {
-      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
+      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.25x, then one more for 1.5x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
       x: 'Each foe only once, and there has to be a free tile behind it.'
     }
   },
@@ -25840,8 +25840,11 @@ function shootP(m, kind) {
 }
 
 // ==== js/combat/monster-ai.js ====
+// Set while a foe acts that may not leave its tile (the Dancer just swapped with it).
+let stayPut = false;
 function canStep(x, y) {
   return (
+    !stayPut &&
     inb(x, y) &&
     !solid(I(x, y)) &&
     tiles[I(x, y)] !== 3 &&
@@ -25915,6 +25918,7 @@ function randomStep(m) {
     }
 }
 function phaseStep(m, tx, ty) {
+  if (stayPut) return false;
   const T = { x: tx == null ? P.x : tx, y: ty == null ? P.y : ty },
     d0 = man(m, T);
   let best = null,
@@ -26534,7 +26538,9 @@ function hordeHunt(m) {
   m.reached = 0;
 }
 function monAct(m) {
+  stayPut = m.held === RUN.turn;
   monAct1(m);
+  stayPut = false;
   eyesOnYou(m);
 }
 function monAct1(m) {
@@ -31893,8 +31899,10 @@ function danceCast(id, t, g) {
     m.x = x0;
     m.y = y0;
     m.awake = 1;
-    // Else it would step out of her old place at once, and it would not look like a swap.
-    skipTurn(m);
+    // Else it would step out of her old place at once, and it would not look like a swap. It can still
+    // attack from there. No lastD: it does not lunge.
+    m.held = RUN.turn + 1;
+    m.lastD = null;
     slideTo(P, x0, y0, fxT(), 180);
     slideTo(m, mx, my, fxT(), 180, 1);
     beat(180);
@@ -31998,7 +32006,7 @@ function danceSlip(m, g) {
     pts.push(s);
     fxCur = Math.max(fxCur, t0 + ms * (pts.length - 0.5));
     slash(o.x, o.y, dx, dy, RED);
-    damageMon(o, danceDmg(o, 1 + 0.5 * c.n, g), false, 'ability');
+    damageMon(o, danceDmg(o, 1 + 0.25 * c.n, g), false, 'ability');
     c.n++;
     c.hit.push(o);
     if (!RUN.active) return true;
@@ -33845,8 +33853,9 @@ const NOTES = [
     l: [
       '<b>Flourish</b> (Dancer) now goes <b>right through foes</b>. It cuts those in its way for 0.75x damage, and each cut plays your oldest note. It used to cut the foes beside the way for 1.0x. An arrow key aims it all the way in that direction, the same key again stops you a tile sooner, and the whole way is shown before you go.',
       'Its perk <b>Replay</b> is now <b>Wide skirt</b>: Flourish also cuts every foe beside your path.',
-      '<b>Change partners</b> (Dancer): the foe you swap with now loses its turn, so it stays on the tile you left. Before, it stepped away at once.',
+      '<b>Change partners</b> (Dancer): the foe you swap with now stays on the tile you left for that turn, though it can still attack. Before, it stepped away at once.',
       '<b>Fourth leap</b> (Acrobat) is now <b>Long leap</b>: your dashes reach foes up to 2 tiles away. It used to add a fourth dash.',
+      '<b>Acrobat</b> (Dancer): the three dashes hit for 1.0x, 1.25x and 1.5x damage. It was 1.0x, 1.5x and 2.0x.',
       '<b>Harmony</b> (Dancer) now lets you hold <b>6 notes</b> instead of 5.',
       'The Dancer <b>dances to the front</b> of the start screen. Her notes are listed there with their colours, and her four note upgrades stand beside them.'
     ]
@@ -41809,7 +41818,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'af152beb53';
+const BUILDID = '0f83df48b6';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

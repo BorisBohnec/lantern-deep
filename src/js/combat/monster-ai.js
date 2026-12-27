@@ -1,5 +1,8 @@
+// Set while a foe acts that may not leave its tile (the Dancer just swapped with it).
+let stayPut = false;
 function canStep(x, y) {
   return (
+    !stayPut &&
     inb(x, y) &&
     !solid(I(x, y)) &&
     tiles[I(x, y)] !== 3 &&
@@ -73,6 +76,7 @@ function randomStep(m) {
     }
 }
 function phaseStep(m, tx, ty) {
+  if (stayPut) return false;
   const T = { x: tx == null ? P.x : tx, y: ty == null ? P.y : ty },
     d0 = man(m, T);
   let best = null,
@@ -692,7 +696,9 @@ function hordeHunt(m) {
   m.reached = 0;
 }
 function monAct(m) {
+  stayPut = m.held === RUN.turn;
   monAct1(m);
+  stayPut = false;
   eyesOnYou(m);
 }
 function monAct1(m) {

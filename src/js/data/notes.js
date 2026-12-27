@@ -5,8 +5,9 @@ const NOTES = [
     l: [
       '<b>Flourish</b> (Dancer) now goes <b>right through foes</b>. It cuts those in its way for 0.75x damage, and each cut plays your oldest note. It used to cut the foes beside the way for 1.0x. An arrow key aims it all the way in that direction, the same key again stops you a tile sooner, and the whole way is shown before you go.',
       'Its perk <b>Replay</b> is now <b>Wide skirt</b>: Flourish also cuts every foe beside your path.',
-      '<b>Change partners</b> (Dancer): the foe you swap with now loses its turn, so it stays on the tile you left. Before, it stepped away at once.',
+      '<b>Change partners</b> (Dancer): the foe you swap with now stays on the tile you left for that turn, though it can still attack. Before, it stepped away at once.',
       '<b>Fourth leap</b> (Acrobat) is now <b>Long leap</b>: your dashes reach foes up to 2 tiles away. It used to add a fourth dash.',
+      '<b>Acrobat</b> (Dancer): the three dashes hit for 1.0x, 1.25x and 1.5x damage. It was 1.0x, 1.5x and 2.0x.',
       '<b>Harmony</b> (Dancer) now lets you hold <b>6 notes</b> instead of 5.',
       'The Dancer <b>dances to the front</b> of the start screen. Her notes are listed there with their colours, and her four note upgrades stand beside them.'
     ]

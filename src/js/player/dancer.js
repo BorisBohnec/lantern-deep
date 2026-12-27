@@ -322,8 +322,10 @@ function danceCast(id, t, g) {
     m.x = x0;
     m.y = y0;
     m.awake = 1;
-    // Else it would step out of her old place at once, and it would not look like a swap.
-    skipTurn(m);
+    // Else it would step out of her old place at once, and it would not look like a swap. It can still
+    // attack from there. No lastD: it does not lunge.
+    m.held = RUN.turn + 1;
+    m.lastD = null;
     slideTo(P, x0, y0, fxT(), 180);
     slideTo(m, mx, my, fxT(), 180, 1);
     beat(180);
@@ -427,7 +429,7 @@ function danceSlip(m, g) {
     pts.push(s);
     fxCur = Math.max(fxCur, t0 + ms * (pts.length - 0.5));
     slash(o.x, o.y, dx, dy, RED);
-    damageMon(o, danceDmg(o, 1 + 0.5 * c.n, g), false, 'ability');
+    damageMon(o, danceDmg(o, 1 + 0.25 * c.n, g), false, 'ability');
     c.n++;
     c.hit.push(o);
     if (!RUN.active) return true;
