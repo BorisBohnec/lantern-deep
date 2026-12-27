@@ -1,5 +1,16 @@
 const NOTES = [
   {
+    v: '12.8',
+    t: 'The Right Note',
+    l: [
+      'Each of the Dancer\'s notes now has its moment. <b>Red</b>: +20% damage, or +60% on a foe above half health (was +50% always). <b>Gold</b>: now also +100% damage on a foe below 40% health. <b>Green</b>: 2 turns longer on a foe that has no ailment yet. <b>Blue</b>: blocking a hit from a boss or an elite gives you a random note.',
+      'A red note you hold gives <b>+7%</b> damage instead of +10%.',
+      '<b>Harmony</b> (Dancer): 2 notes of the same colour in a row play together for <b>3 times</b> the effect (was 2). A note without a pair has only <b>half</b> its effect, and nothing extra from its upgrade. When you lose a note, one without a pair goes first. Pairs are joined in the panel and at your feet, single notes are smaller.',
+      '<b>Triad</b> (Harmony): 3 in a row now play for 5 times the effect (was 3). 4 in a row play as two pairs.',
+      'Note upgrades: <b>Wide red</b> gives +30% damage, or +90% on a foe above half health. <b>Ovation</b> gives +150% on a foe below 40% health.'
+    ]
+  },
+  {
     v: '12.7',
     t: 'Second Dance',
     l: [

@@ -2,6 +2,14 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 12.8: The Right Note
+
+- Each of the Dancer's notes now has its moment. **Red**: +20% damage, or +60% on a foe above half health (was +50% always). **Gold**: now also +100% damage on a foe below 40% health. **Green**: 2 turns longer on a foe that has no ailment yet. **Blue**: blocking a hit from a boss or an elite gives you a random note.
+- A red note you hold gives **+7%** damage instead of +10%.
+- **Harmony** (Dancer): 2 notes of the same colour in a row play together for **3 times** the effect (was 2). A note without a pair has only **half** its effect, and nothing extra from its upgrade. When you lose a note, one without a pair goes first. Pairs are joined in the panel and at your feet, single notes are smaller.
+- **Triad** (Harmony): 3 in a row now play for 5 times the effect (was 3). 4 in a row play as two pairs.
+- Note upgrades: **Wide red** gives +30% damage, or +90% on a foe above half health. **Ovation** gives +150% on a foe below 40% health.
+
 ## Version 12.7: Second Dance
 
 - **Flourish** (Dancer) now goes **right through foes**. It cuts those in its way for 0.75x damage, and each cut plays your oldest note. It used to cut the foes beside the way for 1.0x. An arrow key aims it all the way in that direction, the same key again stops you a tile sooner, and the whole way is shown before you go.

@@ -186,6 +186,15 @@
 .hb.beats i.next {
   background: var(--c);
 }
+/* Harmony: notes that play together touch, one without a pair is weak */
+.hb.beats i.tied {
+  margin-left: -4px;
+}
+.hb.beats i.lone {
+  height: 16px;
+  align-self: center;
+  opacity: 0.6;
+}
 .hb.beats i img {
   width: 18px;
   height: 18px;
