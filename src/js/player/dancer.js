@@ -2,37 +2,32 @@
    While a foe is near, the four tiles beside her light up, one for each kind of note (STEPS), and a step onto one gives it.
    P.beats holds her notes, the oldest first. A hit plays the oldest one (playNote). P.lit holds the kinds of the four
    tiles, in the order of DIRS.
-   The rest of the game asks here at a few places: beatMul (dmgMul), beatCrit (critP), beatDodge (dodgeP), beatDef (defP),
-   danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteBlock (hurtP), slipOn (confirmAim),
-   tuneDue (resumePending), danceTiles and danceDraw (draw). */
+   The rest of the game asks here at a few places: danceTurn and danceLight (endTurn), playNote and danceHit (attackMon), noteBlock (hurtP), slipOn (confirmAim),
+   danceTiles and danceDraw (draw). */
 const RED = '#ff4d6d';
 // A slip that can go on: n dashes made, hit the foes it went through.
 let chain = null;
 const beatCap = () => (P && P.sub === 'harmony' ? 6 : 5);
 const beatN = () => (P.beats || []).length;
-// Notes of a kind she holds: each also helps a little.
-const beatOf = k => (P && P.cls === 'dancer' && P.beats ? P.beats.filter(q => q === k).length : 0);
-const beatMul = () => 1 + STEPS.red.v * beatOf('red');
-const beatCrit = () => STEPS.gold.v * beatOf('gold');
-const beatDodge = () => STEPS.green.v * beatOf('green');
-const beatDef = () => STEPS.blue.v * beatOf('blue');
 // The awake foes near enough to dance for.
 const crowd = () =>
   RUN.mons.filter(
     m => !m.dead && m.awake && !m.subdued && m.st !== 'statue' && man(m, P) <= STEPR && los(P.x, P.y, m.x, m.y)
   );
 const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
-// New notes, by kind. Past the limit the oldest one goes.
+// New notes, by kind. Past the limit one goes (dropNote).
 function addBeats(L) {
   const n = beatN();
-  P.beats = [...(P.beats || []), ...L].slice(-beatCap());
+  P.beats = [...(P.beats || []), ...L];
+  sortNotes();
+  while (beatN() > beatCap()) dropNote();
   P._beatT = fxT();
   // Each one is the next note of a scale, and the last one rings.
   snd('beat', null, null, { pitch: SCALE[P.beats.length - 1], force: 1 });
   if (n < beatCap() && P.beats.length === beatCap()) snd('beatFull', null, null, { at: 0.05 });
 }
 const anyBeats = n => Array.from({ length: n }, () => STEPK[Math.floor(R() * STEPK.length)]);
-// Start of endTurn: the note of the tile she stepped on; waiting loses the oldest one. The tiles are new after every step, and only then.
+// Start of endTurn: the note of the tile she stepped on; waiting is free for one turn, then each more in a row loses one. The tiles are new after every step, and only then.
 function danceTurn() {
   if (P.cls !== 'dancer') return;
   const d = RUN.floor === P.lf ? DIRS.findIndex(([a, b]) => P.x - P.lx === a && P.y - P.ly === b) : -1;
@@ -42,11 +37,22 @@ function danceTurn() {
       addBeats([k]);
     }
     P.lit = null;
-  } else if (!RUN.noise && beatN() && crowd().length) loseNote();
+    P.waits = 0;
+  } else if (RUN.noise || !crowd().length) P.waits = 0;
+  else {
+    P.waits = (P.waits | 0) + 1;
+    if (P.waits > 1 && beatN()) loseNote();
+  }
   keepPlace();
 }
+// Which note goes when one has to: the oldest, but on the Harmony path one without a pair first.
+function dropNote() {
+  const i = P.sub === 'harmony' ? noteGroups().findIndex(g => g.n === 1) : 0;
+  P.beats.splice(Math.max(0, i), 1);
+  sortNotes();
+}
 function loseNote() {
-  P.beats.shift();
+  dropNote();
   if (!beatN()) snd('beatLost');
 }
 // End of endTurn: light the tiles, or let the oldest note go when nobody is near.
@@ -74,26 +80,64 @@ function keepPlace() {
   P.lf = RUN.floor;
 }
 /* ---------- playing notes ----------
-   A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, r if it is upgraded and mul the damage of the blow.
-   On the Harmony path notes of one colour in a row play together (n of them). */
-const tuned = k => (P.tuned && P.tuned[k]) | 0;
+   A hit on foe m uses up her oldest note. Returns k the kind, n how many of them, e how many times the effect, r if it is
+   upgraded and mul the damage of the blow.
+   On the Harmony path 2 notes of one colour play together, and one alone is weak (noteForce). */
+// The upgrade of a note is a perk.
+const tuned = k => P.perks['n_' + k] | 0;
 const notePow = k => STEPS[k].pow[tuned(k)];
+// How many of the notes L play together from place i on (sortNotes puts partners side by side).
+const noteRun = (L, i) => (P.sub === 'harmony' && L[i + 1] === L[i] ? 2 : 1);
+const noteForce = n => (P.sub === 'harmony' ? [0.5, 2][n - 1] : 1);
+// Harmony: any 2 notes of one colour are a pair. The pairs come first, the oldest in front, then the notes without one.
+function sortNotes() {
+  if (P.sub !== 'harmony' || !P.beats) return;
+  const L = P.beats.slice(),
+    pairs = [],
+    lone = [];
+  while (L.length) {
+    const k = L.shift(),
+      i = L.indexOf(k);
+    if (i < 0) lone.push(k);
+    else pairs.push(k, L.splice(i, 1)[0]);
+  }
+  P.beats = [...pairs, ...lone];
+}
+// For each note she holds, how many play together with it and its place among them.
+function noteGroups() {
+  const L = P.beats || [],
+    out = [];
+  for (let i = 0; i < L.length; ) {
+    const n = noteRun(L, i);
+    for (let j = 0; j < n; j++) out.push({ n, j });
+    i += n;
+  }
+  return out;
+}
+const ailing = m => m.poison > 0 || m.burn > 0 || wkOn(m);
 function playNote(m) {
   if (P.cls !== 'dancer' || !beatN()) return null;
   const k = P.beats[0],
     r = tuned(k),
-    max = P.sub === 'harmony' ? (P.perks.triad ? 3 : 2) : 1;
-  let n = 1;
-  while (n < max && P.beats[n] === k) n++;
+    n = noteRun(P.beats, 0),
+    e = noteForce(n),
+    hp = m.hp / m.mhp;
   if (P.leadin) P.leadin = 0;
   else P.beats.splice(0, n);
   tallyAdd('notes', n);
-  if (k === 'blue') P.nblock = Math.max(P.nblock | 0, n);
+  // nfull: only a full note stuns the attacker and gives one back.
+  if (k === 'blue') {
+    P.nfull = e < 1 ? (P.nblock ? P.nfull | 0 : 0) : 1;
+    P.nblock = Math.max(P.nblock || 0, e);
+  }
   motes(m.x, m.y, STEPS[k].c, 5 * n);
-  const mul = k === 'red' ? 1 + notePow(k) * n : 1;
+  const mul = 1 + (k === 'red' ? notePow(k) * e * (hp > 0.5 ? 3 : 1) : k === 'gold' && hp < 0.4 ? notePow(k) * e : 0);
   if (mul > 1) addFloat(m.x, m.y - 0.5, `+${Math.round(100 * (mul - 1))}%`, STEPS[k].c);
   if (k === 'blue') addFloat(P.x, P.y - 0.4, 'guard', STEPS.blue.c);
-  return { k, n, r, mul };
+  // A weak note has nothing of its upgrade but the bigger number.
+  // Refrain: a pair gives a note back.
+  if (n > 1 && P.perks.triad) addBeats(anyBeats(1));
+  return { k, n, e, r: e < 1 ? 0 : r, mul };
 }
 // After a blow of d damage on m that played a note.
 function noteAfter(note, m, d) {
@@ -103,16 +147,16 @@ function noteAfter(note, m, d) {
       .filter(o => o !== m && !o.dead && !o.subdued && cheb(o, P) === 1 && !(o.st === 'statue' && !o.awake))
       .forEach(o => damageMon(o, Math.max(1, Math.round(d / 2)), false, 'blast'));
   if (note.k === 'gold' && m.dead && !m.sum) {
-    const g = note.n * notePow('gold') * (2 + RUN.floor);
+    const g = Math.ceil(note.e * (1 + note.r) * (2 + RUN.floor));
     P.gold += g;
     snd('gold');
     addFloat(m.x, m.y - 0.5, `+${g} gold`, '#f5d04a');
     if (note.r) addBeats(anyBeats(2));
   }
-  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, note.n + note.r));
+  if (note.k === 'green' && !m.dead) ail(m, shuffle(['poison', 'burn', 'curse']).slice(0, ailN(note.r, note.e)), ailT(note.r, note.e, ailing(m)));
 }
-function ail(m, L) {
-  const n = notePow('green');
+// Ailments L for n turns.
+function ail(m, L, n) {
   if (L.includes('poison')) m.poison = Math.max(m.poison || 0, n);
   if (L.includes('burn')) m.burn = Math.max(m.burn || 0, n);
   if (L.includes('curse')) {
@@ -135,65 +179,35 @@ const guardPart = () => Math.min(1, P.nblock * notePow('blue'));
 // Returns what is left of a blow of d.
 function noteBlock(d, src) {
   const left = Math.floor(d * (1 - guardPart()));
-  P.nblock = Math.max(0, P.nblock - 2);
+  P.nblock = Math.max(0, P.nblock - 1 / notePow('blue'));
+  if (P.nblock < 0.01) P.nblock = 0;
   snd('block');
   addFloat(P.x, P.y - 0.4, `blocked ${d - left}`, STEPS.blue.c);
   addGuard(d - left);
-  if (tuned('blue') && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
+  const full = P.nfull;
+  if (!P.nblock) P.nfull = 0;
+  if (full && tuned('blue') && src && typeof src === 'object' && src.en != null && !src.dead) stunMon(src, 1);
+  if (full && src && typeof src === 'object' && src.t && (MON[src.t].boss || isMini(src) || isElite(src))) addBeats(anyBeats(1));
   return left;
-}
-
-/* ---------- upgrading a note ----------
-   Its own pick, on top of the perks, once for each kind. P.tuneO holds the 2 on offer, so that a reload shows the same ones. */
-const tuneLeft = () => STEPK.filter(k => !tuned(k));
-function tuneDue() {
-  if (P.cls !== 'dancer') return false;
-  let n = TUNE_AT.filter(l => P.lvl >= l).length;
-  if (RUN.mode !== 'arena') {
-    const late = TUNE_LATE.filter(q => RUN.floor >= q[0]).pop();
-    if (late) n = Math.max(n, late[1]);
-  }
-  return STEPK.length - tuneLeft().length < Math.min(STEPK.length, n + (P.tuneX | 0));
-}
-// The upgrades she has, for the panel.
-const tuneList = () => STEPK.filter(tuned).map(k => ({ n: STEPS[k].up.n, d: `${STEPS[k].n}. ${STEPS[k].up.d}` }));
-function openTune() {
-  if (!P.tuneO) P.tuneO = shuffle(tuneLeft()).slice(0, 2);
-  const L = P.tuneO;
-  openModal(
-    'tune',
-    `<h2>Upgrade a note</h2><p class="mute">Choose which note gets better.${L.length > 1 ? ` Keys 1 to ${L.length} pick too.` : ''}</p><div class="choices">${L.map((k, i) => {
-      const S = STEPS[k];
-      return `<button type="button" class="choice" data-tune="${i}" style="border-color:${S.c}"><span class="k">${i + 1}, ${S.n.toLowerCase()}</span><img class="pi" src="${icon('ab:n_' + k)}" alt=""><span class="t">${S.up.n}</span><span>${S.up.d}</span></button>`;
-    }).join('')}</div>`
-  );
-}
-function pickTune(i) {
-  const k = P.tuneO && P.tuneO[i];
-  if (!k) return;
-  P.tuneO = null;
-  snd('select', null, null, { now: 1 });
-  P.tuned = { ...P.tuned, [k]: 1 };
-  log(`${STEPS[k].n} upgraded: ${STEPS[k].up.n}.`, 'good', SEEN);
-  saveRun();
-  closeModal();
 }
 
 /* ---------- where her moves go ---------- */
 /* Where a slip through m ends, or nothing. Any of the 8 sides will do, but on a diagonal not between two walls.
-   With Long leap m may be 2 tiles away in a straight line, with a free tile between. */
+   With Long leap m may be 2 tiles away in a straight line, with a free tile between. She always covers 3 tiles then: from
+   there she lands next to m, from beside it a tile further, unless that one is not free. */
 function slipPath(m) {
   const n = cheb(m, P),
     dx = Math.sign(m.x - P.x),
     dy = Math.sign(m.y - P.y),
-    gap = (x, y) => !dx || !dy || !solid(I(x + dx, y)) || !solid(I(x, y + dy));
+    free = k => {
+      const x = P.x + dx * k,
+        y = P.y + dy * k;
+      return (!dx || !dy || !solid(I(x, y - dy)) || !solid(I(x - dx, y))) && (k === n || canStep(x, y));
+    };
   if (!n || n > slipReach() || m.x !== P.x + dx * n || m.y !== P.y + dy * n) return null;
-  for (let k = 0; k <= n; k++) {
-    const x = P.x + dx * k,
-      y = P.y + dy * k;
-    if (!gap(x, y) || (k !== n - 1 && !canStep(x + dx, y + dy))) return null;
-  }
-  return { x: m.x + dx, y: m.y + dy };
+  for (let k = 1; k <= n + 1; k++) if (!free(k)) return null;
+  const k = n < slipReach() && free(n + 2) ? n + 2 : n + 1;
+  return { x: P.x + dx * k, y: P.y + dy * k };
 }
 const slipReach = () => (P.perks.fourth ? 2 : 1);
 const slipMax = () => (P.sub === 'acrobat' ? 3 : 1);
@@ -429,7 +443,7 @@ function danceSlip(m, g) {
     pts.push(s);
     fxCur = Math.max(fxCur, t0 + ms * (pts.length - 0.5));
     slash(o.x, o.y, dx, dy, RED);
-    damageMon(o, danceDmg(o, 1 + 0.25 * c.n, g), false, 'ability');
+    damageMon(o, danceDmg(o, 1 + 0.5 * c.n, g), false, 'ability');
     c.n++;
     c.hit.push(o);
     if (!RUN.active) return true;
@@ -511,8 +525,16 @@ function danceDraw(t, ox, oy) {
     x = ox + (P._dx + 0.5) * TS - ((n - 1) * w) / 2,
     y = oy + (P._dy + 1.08) * TS,
     pop = clamp(1 - (t - (P._beatT || -1e9)) / 220, 0, 1);
+  const G = noteGroups(),
+    harm = P.sub === 'harmony';
   for (let i = 0; i < n; i++) {
-    const r = w * 0.36 * (i === b - 1 ? 1 + 0.8 * pop : 1);
+    // Harmony: notes that play together hang on a bar, one without a pair is small.
+    const lone = harm && i < b && G[i].n === 1,
+      r = w * (lone ? 0.24 : 0.36) * (i === b - 1 ? 1 + 0.8 * pop : 1);
+    if (i < b && G[i].j) {
+      cx.fillStyle = STEPS[P.beats[i]].c;
+      cx.fillRect(x + (i - 1) * w, y - w * 0.14, w, w * 0.28);
+    }
     cx.fillStyle = 'rgba(14,8,18,.85)';
     cx.beginPath();
     cx.arc(x + i * w, y, r + 1.5, 0, 6.3);
@@ -526,9 +548,9 @@ function danceDraw(t, ox, oy) {
 // Her notes in the panel, a slot for each, the one that plays next first.
 function beatBar() {
   const L = P.beats || [],
-    sum = STEPK.filter(beatOf).map(k => STEPS[k].say(beatOf(k)));
-  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays the first note: ${STEPS[L[0]].does(tuned(L[0]))}.` : 'Step on a lit tile to get a note.'}${sum.length ? ` Held notes give ${sum.join(', ')}.` : ''}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
+    G = noteGroups();
+  return `<div class="hb beats" ${tip('Rhythm', `${L.length ? `Your next hit plays ${noteRun(L, 0) > 1 ? `the first ${noteRun(L, 0)} notes together` : 'the first note'}: ${STEPS[L[0]].does(noteForce(noteRun(L, 0)) < 1 ? 0 : tuned(L[0]), noteForce(noteRun(L, 0)))}.` : 'Step on a lit tile to get a note.'}`)}><img src="${icon('ab:s_beat')}" alt=""><div class="slots">${Array.from(
     { length: beatCap() },
-    (_, i) => (L[i] ? `<i${i ? '' : ' class="next"'} style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
+    (_, i) => (L[i] ? `<i class="${i < noteRun(L, 0) ? 'next' : ''}${P.sub !== 'harmony' ? '' : G[i].n === 1 ? ' lone' : G[i].j ? ' tied' : ''}" style="--c:${STEPS[L[i]].c}"><img src="${icon('ab:' + STEPS[L[i]].ic)}" alt="${STEPS[L[i]].t}"></i>` : '<i></i>')
   ).join('')}</div></div>`;
 }

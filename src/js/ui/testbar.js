@@ -187,12 +187,12 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
-  // The Dancer: one more note upgrade right away.
-  btn('Upgrade a note', () => {
-    if (!P || P.cls !== 'dancer' || modal || !tuneLeft().length) return;
-    P.tuneX = (P.tuneX | 0) + 1;
-    while (!tuneDue()) P.tuneX++;
-    openTune();
+  // The Dancer: a big perk pick right away.
+  btn('Big perk', () => {
+    if (!P || P.cls !== 'dancer' || modal) return;
+    RUN.pending = (RUN.pending | 0) + 1;
+    RUN.pendQ = [4, ...(RUN.pendQ || [])];
+    openPerk();
   });
   // A whole floor of the Crypt, from the stairs down, as a run begins.
   btn(

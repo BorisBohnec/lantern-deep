@@ -71,8 +71,9 @@ const inPage = `(() => {
     return r;
   };
   healP = function (n) { const g = he0.apply(this, arguments); if (g > 0) { T.healed += g; T.ev.push('  you +' + g + ' health'); } return g; };
-  const fns = { act, waitOrDescend, useSlot, usePack, useAbility, confirmAim, cancelAim, closeModal, pickRelic, pickFree, pickKin, pickPerk, pickTune, rerollPerks, pickSub, forgeStrike, forgeStop, buy, buyRelic, buyCursed, restock, gamble, offerShrine, acceptAltar, doSwap, claimWin, enterHell, endRun, devUnlockAll, saveRun };
+  const fns = { act, waitOrDescend, useSlot, usePack, useAbility, confirmAim, cancelAim, closeModal, pickRelic, pickFree, pickKin, pickPerk, rerollPerks, pickSub, forgeStrike, forgeStop, buy, buyRelic, buyCursed, restock, gamble, offerShrine, acceptAltar, doSwap, claimWin, enterHell, endRun, devUnlockAll, saveRun };
   // Moves that older builds don't have.
+  if (typeof pickTune === 'function') fns.pickTune = pickTune;
   if (typeof pickGear === 'function') fns.pickGear = pickGear;
   if (typeof moveBelt === 'function') fns.moveBelt = moveBelt;
   if (typeof buyTraining === 'function') Object.assign(fns, { buyTraining, buyCase });
