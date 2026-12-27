@@ -100,8 +100,8 @@ Object.assign(ABIL, {
   },
   swap: {
     n: 'Change partners',
-    d: 'Swap places with a foe within 4 tiles. It loses its turn, and the foes that stood on your 4 sides hit it instead of you.',
-    x: 'Those foes lose their turn too. Bosses and rooted foes cannot be swapped.',
+    d: "Swap places with a foe within 4 tiles. It can't move this turn, and the foes that stood on your 4 sides hit it instead of you.",
+    x: 'Those foes lose their turn. Bosses and rooted foes cannot be swapped.',
     cd: 7,
     tg: 'foe',
     r: 4
@@ -127,7 +127,7 @@ Object.assign(SUBS, {
       id: 'acrobat',
       n: 'Acrobat',
       tag: 'Mobile',
-      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.5x, then 2.0x damage. With several foes you choose.'
+      d: 'Slip goes on through a foe around where you land, up to 3 dashes: 1.0x, 1.25x, then 1.5x damage. With several foes you choose.'
     },
     {
       id: 'harmony',
@@ -140,7 +140,7 @@ Object.assign(SUBS, {
 Object.assign(SUBAB, {
   acrobat: {
     slip: {
-      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.5x, then one more for 2.0x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
+      d: 'Slip through a foe on any of your 8 sides for 1.0x damage. Go on through a foe around where you land for 1.25x, then one more for 1.5x. With several foes you choose. Gives 2 random notes. (does not take a turn)',
       x: 'Each foe only once, and there has to be a free tile behind it.'
     }
   },

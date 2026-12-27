@@ -6,8 +6,9 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - **Flourish** (Dancer) now goes **right through foes**. It cuts those in its way for 0.75x damage, and each cut plays your oldest note. It used to cut the foes beside the way for 1.0x. An arrow key aims it all the way in that direction, the same key again stops you a tile sooner, and the whole way is shown before you go.
 - Its perk **Replay** is now **Wide skirt**: Flourish also cuts every foe beside your path.
-- **Change partners** (Dancer): the foe you swap with now loses its turn, so it stays on the tile you left. Before, it stepped away at once.
+- **Change partners** (Dancer): the foe you swap with now stays on the tile you left for that turn, though it can still attack. Before, it stepped away at once.
 - **Fourth leap** (Acrobat) is now **Long leap**: your dashes reach foes up to 2 tiles away. It used to add a fourth dash.
+- **Acrobat** (Dancer): the three dashes hit for 1.0x, 1.25x and 1.5x damage. It was 1.0x, 1.5x and 2.0x.
 - **Harmony** (Dancer) now lets you hold **6 notes** instead of 5.
 - The Dancer **dances to the front** of the start screen. Her notes are listed there with their colours, and her four note upgrades stand beside them.
 
