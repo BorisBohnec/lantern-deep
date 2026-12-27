@@ -46,9 +46,10 @@ function liveLost() {
     delete artCache[n];
   }
 }
-// Moves only the graphics card has: pushing and using items (tools/live/use.js), a frame about every MORE_MS. They come
+// Moves only the graphics card has: pushing and using items (tools/live/use.js), the Dancer's way to the front (dancer.js), a frame about every MORE_MS. They come
 // after the photographed frames of each view, so without a card the sheets fit again.
-const MORE_MS = 30;
+const MORE_MS = 30,
+  ENTER_MS = 40;
 function liveMore(on) {
   shades.clear();
   for (const k in HART) {
@@ -64,9 +65,9 @@ function liveMore(on) {
       T = { ...A.T };
     A.more = n;
     for (const id in moves) {
-      if (!/^(use_|push|shove|spear)/.test(id)) continue;
+      if (!/^(use_|push|shove|spear|enter)/.test(id)) continue;
       const m = moves[id],
-        c = id === 'push' ? 16 : Math.max(3, Math.round(m.len / MORE_MS));
+        c = id === 'push' ? 16 : Math.max(3, Math.round(m.len / (id === 'enter' ? ENTER_MS : MORE_MS)));
       anims[id] = Array.from({ length: c }, (_, i) => n + i);
       T[id] = anims[id].map((_, i) => ((i + 1) * m.len) / c);
       n += c;

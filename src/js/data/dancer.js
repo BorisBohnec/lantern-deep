@@ -13,16 +13,18 @@ Object.assign(CLASSES, {
     abs: ['slip', 'swap'],
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
-    pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit plays your oldest note: red deals +50% damage, gold gives extra gold for a kill, green poisons, burns or curses the foe, blue blocks half of the next blow. A note you hold also gives +10% damage, +8% critical chance, +4% dodge or +1 defense.',
-    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 5, 9, 15 and 21 you upgrade one of 2 notes.'
+    pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit uses your oldest note.',
+    pasx: 'Waiting loses a note, and so does a turn with no foe near.'
   }
 });
 /* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
-   has upgraded). does: what a hit that plays it does, r once it is upgraded. pow: how strong that is, before and after the
+   has upgraded). hit: what a hit that plays it does, in short, does:
+   the same in words, r once it is upgraded. pow: how strong that is, before and after the
    upgrade: red the extra damage, gold how many times the gold, green the turns, blue the part of the blow it blocks. */
 const STEPS = {
   red: {
     n: 'Red note',
+    hit: '+50% damage',
     v: 0.1,
     c: '#ff4d5e',
     ic: 's_atk',
@@ -34,17 +36,19 @@ const STEPS = {
   },
   gold: {
     n: 'Gold note',
+    hit: 'A kill gives extra gold',
     v: 0.08,
     c: '#ffc83d',
     ic: 's_gold',
     t: 'gold',
-    say: n => `+${8 * n}% critical chance`,
+    say: n => `+${8 * n}% crit`,
     pow: [1, 2],
     does: r => `a kill gives ${r ? 'twice the ' : ''}extra gold${r ? ' and 2 random notes' : ''}`,
     up: { n: 'Ovation', d: 'A kill gives twice the extra gold, and 2 random notes.' }
   },
   green: {
     n: 'Green note',
+    hit: 'Poison, fire or a curse',
     v: 0.04,
     c: '#3fd67c',
     ic: 't_poison',
@@ -56,6 +60,7 @@ const STEPS = {
   },
   blue: {
     n: 'Blue note',
+    hit: 'Blocks half of the next blow',
     v: 1,
     c: '#4c9dff',
     ic: 's_def',
@@ -66,6 +71,13 @@ const STEPS = {
     up: { n: 'Cold shoulder', d: 'Blocks 75% of the blow instead of 50%, and stuns the attacker for 1 turn.' }
   }
 };
+// Her passive as the start screen and the hero page show it: a line with a coloured dot for each note.
+const passHTML = C =>
+  C !== CLASSES.dancer
+    ? `${C.pas}${C.pasx ? ' ' + C.pasx : ''}`
+    : `${C.pas}<span class="notes">${Object.values(STEPS)
+        .map(S => `<span style="--c:${S.c}">${S.hit}. <em>Held: ${S.say(1)}</em></span>`)
+        .join('')}</span>${C.pasx}`;
 /* She upgrades one note at each of these levels, picked from 2. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
    that 2 are there for the boss of floor 6 and all four for the King. */
 const TUNE_AT = [5, 9, 15, 21];
@@ -88,8 +100,8 @@ Object.assign(ABIL, {
   },
   swap: {
     n: 'Change partners',
-    d: 'Swap places with a foe within 4 tiles. The foes that stood on your 4 sides hit it instead of you.',
-    x: 'Those foes lose their turn. Bosses and rooted foes cannot be swapped.',
+    d: 'Swap places with a foe within 4 tiles. It loses its turn, and the foes that stood on your 4 sides hit it instead of you.',
+    x: 'Those foes lose their turn too. Bosses and rooted foes cannot be swapped.',
     cd: 7,
     tg: 'foe',
     r: 4
@@ -102,8 +114,8 @@ Object.assign(ABIL, {
   },
   sweep: {
     n: 'Flourish',
-    d: 'Dance up to 4 tiles in a straight line and cut every foe beside your path for 1.0x damage. Each cut plays your oldest note.',
-    x: 'The path must be free of foes. Traps on the way do not go off, only one you stop on.',
+    d: 'Dance up to 4 tiles in a straight line, right through foes, and cut each one you pass through for 0.75x damage. Each of those cuts plays your oldest note.',
+    x: 'You need a free tile to stop on. Traps on the way do not go off, only one you stop on.',
     cd: 6,
     tg: 'line',
     r: 4
@@ -121,7 +133,7 @@ Object.assign(SUBS, {
       id: 'harmony',
       n: 'Harmony',
       tag: 'Planner',
-      d: 'If your 2 oldest notes have the same colour, a hit plays both for twice the effect. Slip gives 2 notes of the same colour.'
+      d: 'You hold up to 6 notes. If your 2 oldest have the same colour, a hit plays both for twice the effect. Slip gives 2 notes of the same colour.'
     }
   ]
 });
@@ -142,9 +154,9 @@ Object.assign(SUBPERK, { acrobat: 'fourth', harmony: 'triad' });
 PERKS.push(
   { id: 'leadin', cls: 'dancer', ab: 'slip', n: 'Lead in', d: 'After Slip, your next hit plays its note without using it up.', max: 1 },
   { id: 'request', cls: 'dancer', ab: 'swap', n: 'By request', d: 'Each foe that hits your partner gives you 1 random note.', max: 1 },
-  { id: 'curtain', cls: 'dancer', ab: 'finale', n: 'Curtain call', d: 'Grand finale with 5 notes stuns every foe it hits for 1 turn.', max: 1 },
-  { id: 'replay', cls: 'dancer', ab: 'sweep', n: 'Replay', d: 'Each foe Flourish kills gives you its note back.', max: 1 },
-  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Fourth leap', d: 'Slip can dash a 4th time, for 2.5x damage.', max: 1 },
+  { id: 'curtain', cls: 'dancer', ab: 'finale', n: 'Curtain call', d: 'Grand finale with 5 or more notes stuns every foe it hits for 1 turn.', max: 1 },
+  { id: 'replay', cls: 'dancer', ab: 'sweep', n: 'Wide skirt', d: 'Flourish also cuts every foe beside your path.', max: 1 },
+  { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Long leap', d: 'Your dashes reach foes up to 2 tiles away.', max: 1 },
   { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Triad', d: '3 notes of the same colour in a row play together for three times the effect.', max: 1 }
 );
 // Her drawn look (dancer-art.js), for while the cubes load and where they cannot be shown. Moves end when they do in cubes.

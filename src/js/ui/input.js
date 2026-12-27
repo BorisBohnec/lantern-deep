@@ -276,8 +276,10 @@ stage.addEventListener('mousemove', e => {
     mouse.y = e.clientY;
     mouse.moved = 1;
   }
-  const t = tileAt(e);
+  const at = i => ({ x: i % MW, y: Math.floor(i / MW) });
+  let t = tileAt(e);
   hoverT = inb(t.x, t.y) ? t : null;
+  if (aim && aim.id === 'sweep' && hoverT) t = at(sweepNear(I(t.x, t.y)));
   if (aim && hoverT && aim.valid.indexOf(I(t.x, t.y)) >= 0 && aim.cur !== I(t.x, t.y)) {
     aim.cur = I(t.x, t.y);
     showAimBar();
