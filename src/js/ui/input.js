@@ -115,7 +115,7 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'perk' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickPerk(+key - 1);
-    } else if (modal === 'tune' && /^[1-4]$/.test(key)) {
+    } else if (modal === 'tune' && /^[1-2]$/.test(key)) {
       e.preventDefault();
       pickTune(+key - 1);
     } else if (modal === 'kin' && /^[1-5]$/.test(key)) {
@@ -127,7 +127,7 @@ window.addEventListener('keydown', e => {
     } else if (modal === 'relic' && /^[1-4]$/.test(key)) {
       e.preventDefault();
       pickRelic(+key - 1);
-    } else if (modal === 'free' && /^[1-5]$/.test(key)) {
+    } else if (modal === 'free' && /^[1-6]$/.test(key)) {
       e.preventDefault();
       pickFree(+key - 1);
     } else if (modal === 'sub' && /^[1-2]$/.test(key)) {

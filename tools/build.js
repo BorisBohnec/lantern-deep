@@ -81,7 +81,7 @@ if (process.argv[2] === '--play') {
   fs.mkdirSync(path.join(dir, 'live'), { recursive: true });
   for (const l of live) fs.writeFileSync(path.join(dir, l.f), l.js);
   const play = fill(page, '<!-- @fonts -->\n', '<script>window.LDTEST=1;</script>\n' + fonts + cubeTags.replace(/\?v=\w+/g, ''));
-  const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Six heroes made of cubes, a crypt, caverns and a forge, ambushes on sleeping monsters. Dark pixel look, keyboard and mouse.';
+  const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Seven heroes made of cubes, a crypt, caverns and a forge, ambushes on sleeping monsters. Dark pixel look, keyboard and mouse.';
   fs.writeFileSync(path.join(dir, 'index.html'), play.replace(/(['"`])ld_/g, '$1ldall_').replace('<title>Lantern Deep<', `<meta name="claude:search" content="${about}">\n<title>Lantern Deep (cube version)<`));
 }
 

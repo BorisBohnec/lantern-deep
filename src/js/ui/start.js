@@ -80,7 +80,7 @@ function heroesHTML() {
       return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, `Beat the Hollow King and free this hero from his throne room${k === 'rogue' ? `, or ${rogueHow()}` : ''}.`)}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
     })
     .join('');
-  return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
+  return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : allFree() ? `Beyond the Hollow King, Satan waits. Heroes free: ${free} of ${ks.length}.` : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
 }
 // How the last run went, or an invitation to the tutorial.
 function startNews() {

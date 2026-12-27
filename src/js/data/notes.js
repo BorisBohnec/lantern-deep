@@ -1,8 +1,12 @@
 const NOTES = [
   {
     v: '12.6',
-    t: 'Heavy Swings',
+    t: 'Seventh Hero',
     l: [
+      "<b>A seventh hero: the Dancer</b>. She waits in the Hollow King's cages like the others, so beat him to free her. If you had already freed the other six, the way to Satan stays open.",
+      '<b>Rhythm</b>: while a foe is near, the 4 tiles beside her light up. Step on one to get its note, up to 5. Each hit plays her oldest note. <b>Red</b> deals +50% damage, <b>gold</b> gives extra gold for a kill, <b>green</b> poisons, burns or curses the foe, <b>blue</b> blocks half of the next blow. Waiting loses a note.',
+      '<b>Slip</b> takes her through a foe on any of her 8 sides and hits it. From floor 5 she becomes an <b>Acrobat</b>, who slips on through up to 3 foes, or learns <b>Harmony</b>, where two notes of the same colour play together.',
+      'At levels <b>5, 9, 15 and 21</b> she upgrades one of 2 notes: a stronger effect and something extra. Her other abilities are <b>Change partners</b>, <b>Grand finale</b> and <b>Flourish</b>; the last two are unlocked by feats.',
       "<b>Death's door</b> (Berserker) now deals <b>2x to 4x</b> damage, more the lower your health is. It was 1.5x to 4x.",
       '<b>Heat has a new ladder.</b> Sharpened, Hunters, Frenzy, Unstable and Tyrants are gone. <b>1</b>: your lantern radius is 2 smaller, as before. <b>2</b>: monsters have 25% more health (was 40%). <b>3</b>: 30% more monsters (was 40%). <b>4</b>: half as many healing fountains and flasks. <b>5</b>: twice as many elites, without the extra modifier.',
       '<b>Heat 6, Alarm</b>: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. <b>Heat 7</b>: elites have an extra modifier 80% of the time. <b>Heat 8</b>: the Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health. <b>Heat 9</b>: those three also speak the King\'s laws.',

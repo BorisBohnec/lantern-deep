@@ -75,6 +75,8 @@ src/
     combat/laws.js       the Hollow King's laws: when they count, what breaks them, the line under his health
     combat/monster-ai.js monster movement, sight, alertness, specials and boss attacks, monAct
     player/abilities.js  aiming, targets(), cast() for every ability, sacrifice and essences
+    data/dancer.js       the Dancer (12.6): her class, notes (STEPS), abilities, paths and perks
+    player/dancer.js     the Dancer's rules: lit tiles, notes and their upgrades, her four abilities, looks
     player/spear.js      the Beast tamer's Spear throw: RUN.spear while it is out, pickup, the companion that fetches it, looks
     player/belt.js       flasks and belt items; the belt has beltN() slots (3, +1 per Bandolier), moveBelt() swaps two
     player/walk.js       path finding, and walking by key, click, held mouse or pad at one pace
@@ -394,7 +396,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
   King's death sets `RUN.freeOpts`; `openFree`/`pickFree` in `ui/modals.js` save META at once).
   With all six free the King gives a boss relic choice instead.
 - Satan gate (8.0): `allFree()` in `world/run-end.js`. `resumePending()` opens the victory choice
-  (claim or the Key to Hell) only when every hero is free; otherwise the King's fall calls
+  (claim or the Key to Hell) only when every hero is free (`allFree()`; `META.satanOpen` keeps it open for saves that had all six before the Dancer, 12.6); otherwise the King's fall calls
   `endRun('win')` and the player goes home. `pickFree` sets `RUN.freedNow`; `endRun` puts it in
   `campSummary.gem` so camp flashes that gem and flies it to its slot (once: `gemDone`).
 - The Endless Deep was removed in 8.0. `loadRun` turns an old Endless run into a normal one, or

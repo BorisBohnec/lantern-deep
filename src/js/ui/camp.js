@@ -359,7 +359,7 @@ function unlocksHTML() {
         `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
     )
     .join('');
-  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero. Free them all to face Satan.${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero.${allFree() ? '' : ' Free them all to face Satan.'}${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t),
         dn = L.filter(f => META.feats[f.id]).length;

@@ -32,7 +32,8 @@ function hasUnl(u) {
 }
 // Unlock something for good. quiet: no banner (save migration).
 // Every hero freed from the Hollow King's cages: only then is Satan's way open.
-const allFree = () => Object.keys(CLASSES).every(k => META.unlocked[k]);
+// (satanOpen: it was open before the Dancer came, 12.6.)
+const allFree = () => !!META.satanOpen || Object.keys(CLASSES).every(k => META.unlocked[k]);
 // The Rogue also comes free without beating the King: lose this many runs that reach this floor (11.4).
 const ROGUE_LOSS = { n: 2, floor: 4 };
 const rogueHow = () =>
@@ -157,7 +158,7 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged: free them all to face Satan.` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = `Run abandoned on floor ${RUN.floor}.`;

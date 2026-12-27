@@ -2,8 +2,12 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
-## Version 12.6: Heavy Swings
+## Version 12.6: Seventh Hero
 
+- **A seventh hero: the Dancer**. She waits in the Hollow King's cages like the others, so beat him to free her. If you had already freed the other six, the way to Satan stays open.
+- **Rhythm**: while a foe is near, the 4 tiles beside her light up. Step on one to get its note, up to 5. Each hit plays her oldest note. **Red** deals +50% damage, **gold** gives extra gold for a kill, **green** poisons, burns or curses the foe, **blue** blocks half of the next blow. Waiting loses a note.
+- **Slip** takes her through a foe on any of her 8 sides and hits it. From floor 5 she becomes an **Acrobat**, who slips on through up to 3 foes, or learns **Harmony**, where two notes of the same colour play together.
+- At levels **5, 9, 15 and 21** she upgrades one of 2 notes: a stronger effect and something extra. Her other abilities are **Change partners**, **Grand finale** and **Flourish**; the last two are unlocked by feats.
 - **Death's door** (Berserker) now deals **2x to 4x** damage, more the lower your health is. It was 1.5x to 4x.
 - **Heat has a new ladder.** Sharpened, Hunters, Frenzy, Unstable and Tyrants are gone. **1**: your lantern radius is 2 smaller, as before. **2**: monsters have 25% more health (was 40%). **3**: 30% more monsters (was 40%). **4**: half as many healing fountains and flasks. **5**: twice as many elites, without the extra modifier.
 - **Heat 6, Alarm**: a monster that spots you shouts after 2 turns, and everything nearby comes running. Kill it, stun it or get out of its sight first. **Heat 7**: elites have an extra modifier 80% of the time. **Heat 8**: the Bone Warden, the Mother Spore and the Forge Tyrant have 40% more health. **Heat 9**: those three also speak the King's laws.

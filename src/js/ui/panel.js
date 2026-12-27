@@ -53,7 +53,7 @@ function heroFx() {
   if (P.cry > T) add('ab:cry', P.cry - T, 'Battle cry', `+${P.perks.warcry ? 4 : 3} defense for each foe next to you.`, 'gold');
   if (P.blust > 0) add('ab:blust', P.blust, 'Bloodlust', `${P.blust} more hits heal you, ${blustLeft()} turns left.`, 'gold');
   if (P.perks.bloodrage && P.abT != null && T - P.abT < 2) add('ab:p_bloodrage', 2 - (T - P.abT), 'Bloodrage', 'Kills heal you now.', 'gold');
-  if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${P.nblock > 1 ? 'all' : 'half'} of the next blow.`, 'gold');
+  if (P.nblock > 0) add('ab:s_def', '', 'Guard', `Blocks ${Math.round(100 * guardPart())}% of the next blow.`, 'gold');
   if (P.leadin) add('ab:p_leadin', '', 'Lead in', 'Your next hit does not use up its note.', 'gold');
   if (P.slip) add('ab:p_slip', '', 'Counterstep', 'Your next melee hit is a critical.', 'gold');
   if (P.brute) add('troll', '', 'Brute force', 'Your next melee hit deals 2.5x damage and stuns.', 'gold');

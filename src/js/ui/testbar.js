@@ -187,19 +187,9 @@ if (window.LDTEST) {
     bar.append(b);
   };
   btn('Next hero', next);
-  // The Dancer: whether held notes also give a little.
-  btn(
-    'Held notes',
-    () => {
-      setHeld(!held);
-      if (modal === 'camp') renderCamp();
-      else if (P) renderUI();
-    },
-    () => held
-  );
   // The Dancer: one more note upgrade right away.
   btn('Upgrade a note', () => {
-    if (!P || P.cls !== 'dancer' || modal || !tuneOpts().length) return;
+    if (!P || P.cls !== 'dancer' || modal || !tuneLeft().length) return;
     P.tuneX = (P.tuneX | 0) + 1;
     while (!tuneDue()) P.tuneX++;
     openTune();

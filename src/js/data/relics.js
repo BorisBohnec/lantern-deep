@@ -894,6 +894,14 @@ const FEATS = [
   },
   { id: 'tyr_tamer', n: 'Taming fire', d: 'Defeat the Forge Tyrant as the Beast tamer.', u: 'ab:spear' },
   {
+    id: 'notes60',
+    n: 'Encore',
+    d: 'Play 60 notes in one run as the Dancer.',
+    u: 'ab:finale',
+    p: { k: 'notes', n: 60, cls: 'dancer' }
+  },
+  { id: 'tyr_dancer', n: 'Dancing on embers', d: 'Defeat the Forge Tyrant as the Dancer.', u: 'ab:sweep' },
+  {
     id: 'elites',
     n: 'Champion hunter',
     d: 'Slay 12 elites in one run.',
@@ -983,7 +991,7 @@ const FEATS = [
     p: { k: 'wave', n: 20 }
   },
   { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.' },
-  { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 6, life: 1 } },
+  { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 7, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },
   { id: 'heat10', n: 'Into the furnace', d: 'Win at heat 10, with every curse active.' }

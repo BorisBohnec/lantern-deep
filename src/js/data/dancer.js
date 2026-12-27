@@ -1,4 +1,4 @@
-/* ---------- the Dancer: a trial hero, in no released version yet ----------
+/* ---------- the Dancer (12.6) ----------
    Her figures, paths, abilities and perks. Rules: player/dancer.js. */
 Object.assign(CLASSES, {
   dancer: {
@@ -13,12 +13,13 @@ Object.assign(CLASSES, {
     abs: ['slip', 'swap'],
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
-    pas: '',
-    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 5, 9, 15 and 21 you upgrade one of your notes.'
+    pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit plays your oldest note: red deals +50% damage, gold gives extra gold for a kill, green poisons, burns or curses the foe, blue blocks half of the next blow. A note you hold also gives +10% damage, +8% critical chance, +4% dodge or +1 defense.',
+    pasx: 'A note past 5 replaces the oldest. Waiting loses the oldest note, and so does each turn with no awake foe within 4 tiles. At levels 5, 9, 15 and 21 you upgrade one of 2 notes.'
   }
 });
 /* The kinds of note. v: what one gives while she holds it, say: that in words. up: its upgrade (P.tuned holds the kinds she
-   has upgraded). does: what a hit that plays it does, r once it is upgraded. */
+   has upgraded). does: what a hit that plays it does, r once it is upgraded. pow: how strong that is, before and after the
+   upgrade: red the extra damage, gold how many times the gold, green the turns, blue the part of the blow it blocks. */
 const STEPS = {
   red: {
     n: 'Red note',
@@ -27,8 +28,9 @@ const STEPS = {
     ic: 's_atk',
     t: 'red',
     say: n => `+${10 * n}% damage`,
-    does: r => `+50% damage${r ? ', and half of it to every other foe around you' : ''}`,
-    up: { n: 'Wide red', d: 'The hit also deals half its damage to every other foe around you.' }
+    pow: [0.5, 0.75],
+    does: r => `+${r ? 75 : 50}% damage${r ? ', and half of it to every other foe around you' : ''}`,
+    up: { n: 'Wide red', d: '+75% damage instead of +50%, and half of the hit goes to every other foe around you.' }
   },
   gold: {
     n: 'Gold note',
@@ -37,8 +39,9 @@ const STEPS = {
     ic: 's_gold',
     t: 'gold',
     say: n => `+${8 * n}% critical chance`,
-    does: r => `a kill gives extra gold${r ? ' and 2 random notes' : ''}`,
-    up: { n: 'Ovation', d: 'A kill with it also gives 2 random notes.' }
+    pow: [1, 2],
+    does: r => `a kill gives ${r ? 'twice the ' : ''}extra gold${r ? ' and 2 random notes' : ''}`,
+    up: { n: 'Ovation', d: 'A kill gives twice the extra gold, and 2 random notes.' }
   },
   green: {
     n: 'Green note',
@@ -47,8 +50,9 @@ const STEPS = {
     ic: 't_poison',
     t: 'green',
     say: n => `+${4 * n}% dodge`,
-    does: r => `${r ? '2 of poison, fire and curse' : 'poison, fire or a curse'} for 3 turns`,
-    up: { n: 'Double dose', d: 'The hit puts 2 different ailments on the foe instead of 1.' }
+    pow: [3, 5],
+    does: r => (r ? '2 of poison, fire and curse for 5 turns' : 'poison, fire or a curse for 3 turns'),
+    up: { n: 'Double dose', d: '2 different ailments instead of 1, for 5 turns instead of 3.' }
   },
   blue: {
     n: 'Blue note',
@@ -57,26 +61,18 @@ const STEPS = {
     ic: 's_def',
     t: 'blue',
     say: n => `+${n} defense`,
-    does: r => `blocks half of the next blow${r ? ' and stuns the attacker' : ''}`,
-    up: { n: 'Cold shoulder', d: 'The foe whose blow you block is stunned for 1 turn.' }
+    pow: [0.5, 0.75],
+    does: r => `blocks ${r ? '75%' : 'half'} of the next blow${r ? ' and stuns the attacker' : ''}`,
+    up: { n: 'Cold shoulder', d: 'Blocks 75% of the blow instead of 50%, and stuns the attacker for 1 turn.' }
   }
 };
-/* She upgrades one note at each of these levels. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
+/* She upgrades one note at each of these levels, picked from 2. TUNE_LATE: slow runs get what they miss on these floors, [floor, how many], so
    that 2 are there for the boss of floor 6 and all four for the King. */
 const TUNE_AT = [5, 9, 15, 21];
 const TUNE_LATE = [
   [6, 2],
   [9, 4]
 ];
-// Being tried out: whether a note also gives a little while she holds it (the test copy has a switch).
-let held = true;
-function setHeld(on) {
-  held = !!on;
-  CLASSES.dancer.pas =
-    'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit plays your oldest note: red deals +50% damage, gold gives extra gold for a kill, green poisons, burns or curses the foe, blue blocks half of the next blow.' +
-    (held ? ' A note you hold also gives +10% damage, +8% critical chance, +4% dodge or +1 defense.' : '');
-  LS.set('ld_held', held);
-}
 const STEPK = Object.keys(STEPS);
 // How near a foe has to be.
 const STEPR = 4;
@@ -151,13 +147,15 @@ PERKS.push(
   { id: 'fourth', cls: 'dancer', sub: 'acrobat', ab: 'slip', n: 'Fourth leap', d: 'Slip can dash a 4th time, for 2.5x damage.', max: 1 },
   { id: 'triad', cls: 'dancer', sub: 'harmony', n: 'Triad', d: '3 notes of the same colour in a row play together for three times the effect.', max: 1 }
 );
-// The drawn look (without the cubes) has no pictures of her: she borrows the Rogue's there.
+// Her drawn look (dancer-art.js), for while the cubes load and where they cannot be shown. Moves end when they do in cubes.
 SPR.dancer = SPR.rogue;
-if (HART.rogue) {
-  const { anims, T } = HART.rogue;
-  HART.dancer = {
-    ...HART.rogue,
-    anims: { ...anims, slip: anims.step, swap: anims.step, finale: anims.crit, sweep: anims.attack },
-    T: { ...T, swap: [30, 70, 180, 270, 370, 470], finale: [40, 90, 250, 400, 520, 700], sweep: [30, 60, 200, 330, 410, 520] }
-  };
-}
+HART.dancer = {
+  ...DANCER_ART,
+  T: {
+    attack: [30, 60, 150, 270, 350, 430],
+    slip: [30, 60, 200, 290, 360, 430],
+    swap: [30, 70, 180, 270, 370, 470],
+    finale: [40, 90, 250, 400, 520, 700],
+    sweep: [30, 60, 200, 330, 410, 520]
+  }
+};

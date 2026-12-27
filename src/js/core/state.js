@@ -342,7 +342,6 @@ const abilCd = a => {
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
     (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0) -
-    (P.perks.flow && a === 'slip' ? 2 : 0) -
     (P.perks.trophy && a === 'sac' && P.ess ? 2 : 0);
   if (hasR('hourglass')) c = Math.ceil(c / 2);
   return Math.max(2, c);

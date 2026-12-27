@@ -625,8 +625,8 @@
   .st-stage .st-hero {
     padding-top: calc(var(--head, 40px) - 26px);
   }
-  /* six names do not fit; the chosen one is right below */
-  .st-hero .n {
+  /* the names do not fit; the chosen one is right below */
+  .st-stage .st-hero .n {
     font-size: 0;
   }
   .st-stage .gem img {

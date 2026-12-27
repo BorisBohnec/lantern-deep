@@ -79,6 +79,11 @@ function fixMeta(m) {
   // 11.8: Spear throw takes the place of Snare.
   m.abUn = [...new Set(m.abUn.map(id => (id === 'snare' ? 'spear' : id)))].filter(id => ABIL[id]);
   if (m.load.tamer === 'snare') m.load.tamer = 'spear';
+  // 12.6: the Dancer came later. Whoever had the six before her free keeps the way to Satan.
+  if (!m.m126) {
+    m.m126 = 1;
+    if (['knight', 'rogue', 'pyro', 'berserker', 'necro', 'tamer'].every(k => m.unlocked[k])) m.satanOpen = 1;
+  }
   m.curses = Array.isArray(m.curses) ? m.curses.filter(id => CURSES.some(c => c.id === id)) : [];
   if ((m.maxDepth | 0) > 0 || m.stats.wins > 0) m.cursesOpen = 1;
   if (!m.cursesOpen) m.curses = [];

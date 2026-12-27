@@ -95,6 +95,7 @@ pickFree = rpAction('pickFree', pickFree);
 pickKin = rpAction('pickKin', pickKin);
 pickGear = rpAction('pickGear', pickGear);
 pickPerk = rpAction('pickPerk', pickPerk);
+pickTune = rpAction('pickTune', pickTune);
 rerollPerks = rpAction('rerollPerks', rerollPerks);
 pickSub = rpAction('pickSub', pickSub);
 forgeStrike = rpAction('forgeStrike', forgeStrike);
