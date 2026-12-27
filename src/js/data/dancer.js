@@ -19,7 +19,7 @@ Object.assign(CLASSES, {
 });
 /* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,
    e how many times the effect (noteForce). pow: how strong that is, before and after the upgrade: red and gold the extra
-   damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.8): red counts twice on a foe above
+   damage, green the turns, blue the part of the blow it blocks. Each has its moment (12.9): red counts twice on a foe above
    half health, gold only hurts more below 40%, green lasts 2 turns longer on a foe without an ailment, and a blue one
    that blocks a boss or an elite gives a note. */
 const notePct = v => Math.round(100 * v) + '%';

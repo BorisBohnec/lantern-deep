@@ -311,7 +311,7 @@ function loadRun(r) {
     e._dy = e.y;
   }
   applySub(P.sub || null);
-  // The Dancer's note upgrades are perks since 12.8.
+  // The Dancer's note upgrades are perks since 12.9.
   for (const k in P.tuned || {}) P.perks['n_' + k] = 1;
   delete P.tuned;
   delete P.tuneO;
