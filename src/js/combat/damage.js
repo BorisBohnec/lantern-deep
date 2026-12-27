@@ -378,6 +378,11 @@ function impactFx(m, d, crit, kind, col) {
 }
 function damageMon(m, d, crit, kind) {
   if (m.dead) return;
+  // Deadeye (12.8): attacking ends the hiding, but not with the rest of the attack that earned it.
+  if (P.perks.deadeye && MARKK[kind] && P.hide && P.hideAt !== actTurn()) {
+    if (hidP()) log('Your attack gives you away.', 'info', SEEN);
+    P.hide = 0;
+  }
   m.lit = 0;
   P.fightT = RUN.turn;
   if (m.inv) {
@@ -405,6 +410,11 @@ function damageMon(m, d, crit, kind) {
     addFloat(m.x, m.y, 'miss', '#c9bcc4');
     return;
   }
+  // Weak point (12.8): on the marked foe, abilities, knives and bombs can be critical too. Melee hits roll in attackMon.
+  if (!crit && d > 0 && kind !== 'melee' && MARKK[kind] && weakPt(m) && R() < weakPt(m)) {
+    crit = true;
+    d = Math.round(d * critMul());
+  }
   if (kind === 'ally' && hasR('tether')) d = Math.round(d * 1.3);
   // Companions deal half damage to bosses (12.0), and fill no stagger bar (miniGuard).
   if (kind === 'ally' && dmgFrom && dmgFrom.pet && isBoss(m) && d > 0) d = Math.max(1, Math.round(d / 2));
@@ -424,10 +434,10 @@ function damageMon(m, d, crit, kind) {
   if (P.sub === 'assassin' && MARKK[kind] && !(m.mark >= RUN.turn)) d = Math.round(d * 0.85);
   if (m.mark >= RUN.turn && MARKK[kind]) {
     if (P.sub === 'assassin') {
-      d = Math.round(d * (P.perks.deadeye ? 3 : 2));
+      d = Math.round(d * (P.perks.deadeye ? 2.5 : 2));
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     } else if (P.sub === 'bounty') {
-      d = Math.round(d * 1.3);
+      d = Math.round(d * 1.5);
       addFloat(m.x, m.y - 0.4, 'mark!', '#ff5a5a');
     } else if (m.markB) {
       d = Math.round(d * 1.5);
@@ -670,8 +680,9 @@ function killMon(m) {
     m.mark = 0;
     if (P.sub === 'assassin') {
       // Hidden for the rest of this turn plus N full turns (your move and the foes' reply).
-      const hn = P.perks.deadeye ? 3 : 2;
+      const hn = P.perks.deadeye ? 4 : 2;
       P.hide = Math.max(P.hide | 0, RUN.turn + hn + (monPhase ? 0 : 1));
+      P.hideAt = actTurn();
       addFloat(P.x, P.y, 'unseen', '#b9b0c4');
       smokePuff();
       for (const o of RUN.mons)
@@ -918,7 +929,7 @@ function attackMon(m, dx, dy) {
     if (ven) m.psn = 1;
     const heldMul = dmgMul(m) * bareMul(),
       note = playNote(m),
-      crit = back || ven || R() < critP() + (m.mark >= RUN.turn ? 0.2 * (P.perks.weakpt | 0) : 0);
+      crit = back || ven || R() < critP() + weakPt(m);
     if (crit) {
       artAnim('crit', CRIT_T);
       // The lunge waits for the longer windup too.
@@ -934,7 +945,7 @@ function attackMon(m, dx, dy) {
     if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
-    if (crit) d = Math.round(d * (P.perks.cutthroat ? 2.5 : 2));
+    if (crit) d = Math.round(d * critMul());
     if (hasR('thornc')) d = Math.max(1, Math.round(d * 0.6));
     if (hasR('die') && !crit) d = Math.max(1, Math.round(d * 0.65));
     let oiled = false;
