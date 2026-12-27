@@ -27,7 +27,7 @@ function addBeats(L) {
   if (n < beatCap() && P.beats.length === beatCap()) snd('beatFull', null, null, { at: 0.05 });
 }
 const anyBeats = n => Array.from({ length: n }, () => STEPK[Math.floor(R() * STEPK.length)]);
-// Start of endTurn: the note of the tile she stepped on; waiting loses the oldest one. The tiles are new after every step, and only then.
+// Start of endTurn: the note of the tile she stepped on; waiting is free for one turn, then each more in a row loses one. The tiles are new after every step, and only then.
 function danceTurn() {
   if (P.cls !== 'dancer') return;
   const d = RUN.floor === P.lf ? DIRS.findIndex(([a, b]) => P.x - P.lx === a && P.y - P.ly === b) : -1;
@@ -37,7 +37,12 @@ function danceTurn() {
       addBeats([k]);
     }
     P.lit = null;
-  } else if (!RUN.noise && beatN() && crowd().length) loseNote();
+    P.waits = 0;
+  } else if (RUN.noise || !crowd().length) P.waits = 0;
+  else {
+    P.waits = (P.waits | 0) + 1;
+    if (P.waits > 1 && beatN()) loseNote();
+  }
   keepPlace();
 }
 // Which note goes when one has to: the oldest, but on the Harmony path one without a pair first.

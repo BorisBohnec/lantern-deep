@@ -14,7 +14,7 @@ Object.assign(CLASSES, {
     sig: 'slip',
     flex: ['swap', 'finale', 'sweep'],
     pas: 'Rhythm: while a foe is near, the 4 tiles beside you light up. Step on one to get its note, up to 5. Each hit uses your oldest note.',
-    pasx: 'Waiting loses a note, and so does a turn with no foe near.'
+    pasx: 'You can wait 1 turn for free, but each more in a row loses a note. So does a turn with no foe near.'
   }
 });
 /* The kinds of note. up: its upgrade, a perk (n_red and so on, below). hit: what a hit that plays it does, in short, does: the same in words for the panel, r once it is upgraded,

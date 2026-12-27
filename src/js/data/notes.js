@@ -8,6 +8,7 @@ const NOTES = [
       'Her <b>note upgrades</b> are now big perks like all others. Every big pick has at least one of them, while any are left.',
       '<b>Harmony</b>: a hit plays 2 notes of the same colour together, wherever they are, for twice the effect. With no pair it plays 1 note for half the effect, without its upgrade. The panel shows your pairs side by side.',
       'New Harmony perk <b>Refrain</b>, instead of Triad: playing a pair gives you 1 random note.',
+      'The Dancer can <b>wait 1 turn</b> without losing a note. From the second turn in a row on, each one costs a note.',
       '<b>Long leap</b> (Acrobat): from 2 tiles away you land next to the foe, from right beside it you land 2 tiles behind it.',
       '<b>Acrobat</b>: the dashes hit for 1.0x, 1.5x and 2.0x damage again (was 1.0x, 1.25x and 1.5x).',
       'The window where you choose your path shows the picture of each one.'
