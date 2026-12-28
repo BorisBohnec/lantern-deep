@@ -46,64 +46,53 @@ function exportRow() {
 }
 function openSettings(from) {
   setFrom = from || null;
-  const p = padSide(),
+  const row = (n, d, ctl, id) =>
+      `<div class="setrow"><div><b>${n}</b><div class="mute small"${id ? ` id="${id}"` : ''}>${d}</div></div>${ctl}</div>`,
     seg = (k, cur, opts, label) =>
-      `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
-  const vol = (k, label) =>
-    `<input type="range" min="0" max="100" step="5" value="${Math.round(VOL[k] * 100)}" data-vol="${k}" aria-label="${label}">`;
+      `<div class="seg" role="group" aria-label="${label}">${opts.map(v => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${cap(v)}</button>`).join('')}</div>`,
+    onOff = (n, d, k, on) => row(n, d, seg(k, on ? 'on' : 'off', ['on', 'off'], n)),
+    vol = (n, d, k, label) =>
+      row(
+        n,
+        d,
+        `<input type="range" min="0" max="100" step="5" value="${Math.round(VOL[k] * 100)}" data-vol="${k}" aria-label="${label}">`
+      );
   openModal(
     'settings',
-    `<h2>Settings</h2><div class="setrow"><div><b>Sound</b><div class="mute small">Turn every sound on or off.</div></div>${seg(
-      'snd',
-      VOL.mute ? 'off' : 'on',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Sound'
-    )}</div><div class="setrow"><div><b>Volume</b><div class="mute small">Everything together.</div></div>${vol(
-      'master',
-      'Volume'
-    )}</div><div class="setrow"><div><b>Effects</b><div class="mute small">Hits, abilities, loot and menus.</div></div>${vol(
-      'sfx',
-      'Effects volume'
-    )}</div><div class="setrow"><div><b>Footsteps</b><div class="mute small">A soft step each time you move.</div></div>${seg(
-      'steps',
-      VOL.steps ? 'on' : 'off',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Footsteps'
-    )}</div><div class="setrow"><div><b>Enemy outlines</b><div class="mute small">A thin line around foes: red if they are after you, pale if they have not noticed you.</div></div>${seg(
-      'lines',
-      foeLines ? 'on' : 'off',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Enemy outlines'
-    )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
-      'pad',
-      p,
-      [
-        ['left', 'Left'],
-        ['right', 'Right']
-      ],
-      'Move pad side'
-    )}</div>${
+    `<h2>Settings</h2>${[
+      onOff('Sound', 'Turn every sound on or off.', 'snd', !VOL.mute),
+      vol('Volume', 'Everything together.', 'master', 'Volume'),
+      vol('Effects', 'Hits, abilities, loot and menus.', 'sfx', 'Effects volume'),
+      onOff('Footsteps', 'A soft step each time you move.', 'steps', VOL.steps),
+      onOff(
+        'Enemy outlines',
+        'A thin line around foes: red if they are after you, pale if they have not noticed you.',
+        'lines',
+        foeLines
+      ),
+      row(
+        'Move pad',
+        "Which side the touch controls' arrows sit on.",
+        seg('pad', padSide(), ['left', 'right'], 'Move pad side')
+      ),
       canFull()
-        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or C closes a window. Esc with nothing open leaves fullscreen.</div></div>${seg(
+        ? onOff(
+            'Fullscreen',
+            'Esc or C closes a window. Esc with nothing open leaves fullscreen.',
             'full',
-            isFull() ? 'on' : 'off',
-            [
-              ['on', 'On'],
-              ['off', 'Off']
-            ],
-            'Fullscreen'
-          )}</div>`
-        : ''
-    }<div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+            isFull()
+          )
+        : '',
+      row(
+        'Code',
+        'Developer and test codes.',
+        '<div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div>',
+        'devMsg'
+      ),
+      exportRow()
+    ].join(
+      ''
+    )}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.

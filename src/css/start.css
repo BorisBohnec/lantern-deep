@@ -75,9 +75,7 @@
 }
 .st-news h2 {
   margin: 0;
-  font:
-    700 22px/1.2 Rubik,
-    sans-serif;
+  font: 700 22px/1.2 var(--rub);
 }
 .st-news p {
   margin: 2px 0 0;
@@ -205,7 +203,6 @@
 }
 .st-kit img {
   display: block;
-  image-rendering: pixelated;
 }
 .st-top {
   display: flex;
@@ -306,9 +303,7 @@
   border-radius: 0;
   background: var(--lit);
   color: #1b1320;
-  font:
-    700 13px/18px Rubik,
-    sans-serif;
+  font: 700 13px/18px var(--rub);
 }
 .st-ab .tx {
   display: block;
@@ -458,9 +453,7 @@
   border: 0;
   background: var(--lit);
   color: #1b1320;
-  font:
-    700 20px Rubik,
-    sans-serif;
+  font: 700 20px var(--rub);
 }
 .st-bar .go:hover:not(:disabled) {
   background: #ffcb88;
@@ -897,7 +890,6 @@
 .df-relics img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .card .df-unl {
   color: #bdf3dc;
@@ -914,7 +906,6 @@
   flex: none;
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
 }
 .card .df-rogue p {
   margin: 0;

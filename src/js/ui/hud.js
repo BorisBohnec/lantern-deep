@@ -317,55 +317,45 @@ function renderUI() {
   hc.textContent = `Heat ${RUN.heat || 0}`;
   stage.style.background = PALS[bi].bg;
   // Everything acting on the hero, in words, for the hero page.
-  const st = [];
-  if (P.weapon)
-    st.push(`<span class="tag" title="+${P.weapon} attack, from anvils">Weapon +${P.weapon}</span>`);
-  if (P.armor)
-    st.push(`<span class="tag" title="+${P.armor} defense, from anvils">Armour +${P.armor}</span>`);
-  if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
-  if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
-  if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);
-  if (hidP())
-    st.push(
-      `<span class="tag" title="Foes cannot see you, and your hits are backstabs">Unseen ${P.hide - RUN.turn}</span>`
-    );
-  if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
-  if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
-  if (P.mail)
-    st.push(`<span class="tag gold">Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack</span>`);
-  if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
-  if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
-  if (P.brute) st.push(`<span class="tag">Brute force</span>`);
-  if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
-  if (P.howl > RUN.turn) st.push(`<span class="tag">Howl ${P.howl - RUN.turn}</span>`);
-  if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) st.push(`<span class="tag warn">Stuck in mud</span>`);
-  if (P.oil > 0) st.push(`<span class="tag">Fire oil ${P.oil}</span>`);
-  if (P.poison) st.push(`<span class="tag warn">Poisoned, ${P.poison} turn${P.poison > 1 ? 's' : ''}</span>`);
-  if (P.burn) st.push(`<span class="tag warn">Burning, ${P.burn} turn${P.burn > 1 ? 's' : ''}</span>`);
-  if (hasR('aegis'))
-    st.push(
-      `<span class="tag${P.aegis ? '' : ' warn'}">Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}</span>`
-    );
-  if (hasR('phoenix') && !P.phoenixUsed) st.push('<span class="tag">Phoenix ready</span>');
-  if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
-  if ((P.guard || 0) >= guardCap()) st.push(`<span class="tag gold">Riposte ready</span>`);
-  if (P.veng) st.push('<span class="tag">Vengeance</span>');
+  const st = [],
+    tag = (txt, k, title) =>
+      st.push(`<span class="tag${k ? ' ' + k : ''}"${title ? ` title="${title}"` : ''}>${txt}</span>`),
+    turns = n => `${n} turn${n > 1 ? 's' : ''}`;
+  if (P.weapon) tag(`Weapon +${P.weapon}`, '', `+${P.weapon} attack, from anvils`);
+  if (P.armor) tag(`Armour +${P.armor}`, '', `+${P.armor} defense, from anvils`);
+  if (P.keys) tag(`Iron key${P.keys > 1 ? ' x' + P.keys : ''}`, 'em-tag');
+  if (P.bark > 0) tag(`Ironbark ${P.bark}`);
+  if (P.horn > 0) tag(`War horn ${P.horn}`);
+  if (hidP()) tag(`Unseen ${P.hide - RUN.turn}`, '', 'Foes cannot see you, and your hits are backstabs');
+  if (P.sbl > 0) tag(`Charged ${P.sbl}`);
+  if (P.spin > 0) tag(`Spinning ${P.spin}`, 'warn');
+  if (P.mail) tag(`Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack`, 'gold');
+  if (P.brp > 0) tag(`Braced: next attack +${bracePow()}`, 'gold');
+  if (P.acid > 0) tag(`Acid ${P.acid}`);
+  if (P.brute) tag('Brute force');
+  if (P.bbite) tag('Blood bite');
+  if (P.howl > RUN.turn) tag(`Howl ${P.howl - RUN.turn}`);
+  if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) tag('Stuck in mud', 'warn');
+  if (P.oil > 0) tag(`Fire oil ${P.oil}`);
+  if (P.poison) tag(`Poisoned, ${turns(P.poison)}`, 'warn');
+  if (P.burn) tag(`Burning, ${turns(P.burn)}`, 'warn');
+  if (hasR('aegis')) tag(`Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}`, P.aegis ? '' : 'warn');
+  if (hasR('phoenix') && !P.phoenixUsed) tag('Phoenix ready');
+  if (P.reborn > RUN.turn) tag(`Reborn ${P.reborn - RUN.turn}`);
+  if ((P.guard || 0) >= guardCap()) tag('Riposte ready', 'gold');
+  if (P.veng) tag('Vengeance');
   if (P.cls === 'tamer') {
-    if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
-    for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
-    for (const c of RUN.petCorpses || [])
-      st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
-  } else if (RUN.allies && RUN.allies.length) {
-    const n = RUN.allies.length;
-    if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
-  }
-  if (P.perks.regen)
-    st.push(
-      `<span class="tag${P.regenLeft > 0 ? '' : ' warn'}">Regeneration: ${P.regenLeft || 0} left this floor</span>`
-    );
+    if (spearOut()) tag('No spear: weak hits', 'warn');
+    for (const a of pets()) tag(`${cap(petN(a))} ${a.hp}/${a.mhp}`);
+    for (const c of RUN.petCorpses || []) tag(`${cap(BEAST[c.kind].n)} fallen`, 'warn');
+  } else if (RUN.allies && RUN.allies.length)
+    tag(`${RUN.allies.length} thrall${RUN.allies.length > 1 ? 's' : ''}`);
+  if (P.perks.regen) tag(`Regeneration: ${P.regenLeft || 0} left this floor`, P.regenLeft > 0 ? '' : 'warn');
   if (RUN.curses.length)
-    st.push(
-      `<span class="tag em-tag" title="${RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', ')}">${RUN.curses.length} curse${RUN.curses.length > 1 ? 's' : ''} active</span>`
+    tag(
+      `${RUN.curses.length} curse${RUN.curses.length > 1 ? 's' : ''} active`,
+      'em-tag',
+      RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', ')
     );
   heroTags = st.join('');
   {

@@ -35,6 +35,9 @@
   --em: #ff8552;
   --gold: #f0c548;
   --hi: #ffd9a8;
+  --pix: 'Pixelify Sans', Rubik, sans-serif;
+  --rub: Rubik, sans-serif;
+  --sys: Rubik, system-ui, sans-serif;
 }
 :root[data-theme='light'],
 :root[data-theme='dark'] {
@@ -44,6 +47,12 @@
   box-sizing: border-box;
   min-width: 0;
 }
+[hidden] {
+  display: none !important;
+}
+img {
+  image-rendering: pixelated;
+}
 html,
 body {
   height: 100%;
@@ -52,10 +61,7 @@ body {
 body {
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px/1.45 Rubik,
-    system-ui,
-    sans-serif;
+  font: 16px/1.45 var(--sys);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -90,26 +96,16 @@ button:disabled {
   cursor: default;
 }
 .px {
-  font-family: 'Pixelify Sans', Rubik, system-ui, sans-serif;
+  font-family: var(--pix);
 }
 .num,
 b.px {
-  font-family: Rubik, system-ui, sans-serif;
+  font-family: var(--sys);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 .mute {
   color: var(--mute);
-}
-.emi {
-  display: inline-block;
-  width: 0.55em;
-  height: 0.55em;
-  background: var(--em);
-  transform: rotate(45deg);
-  margin: 0 0.45em 0.08em 0.1em;
-  border-radius: 1px;
-  box-shadow: 0 0 6px rgba(255, 133, 82, 0.6);
 }
 #app {
   display: grid;
@@ -128,10 +124,7 @@ header {
   border-bottom: 1px solid var(--edge);
 }
 h1 {
-  font:
-    700 26px/1 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 26px/1 var(--pix);
   margin: 0 6px 0 0;
   color: var(--hi);
 }
@@ -142,9 +135,6 @@ h1 {
   border: 1px solid var(--edge);
   font-size: 14px;
   white-space: nowrap;
-}
-.chip[hidden] {
-  display: none;
 }
 .chip.heat {
   background: #33201b;
@@ -186,10 +176,6 @@ header button {
   font-size: 15px;
   line-height: 1.4;
   pointer-events: none;
-}
-#hover[hidden],
-#tip[hidden] {
-  display: none;
 }
 #zoom {
   position: absolute;
@@ -236,9 +222,6 @@ header button {
   line-height: 1.45;
   z-index: 2;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-}
-#coach[hidden] {
-  display: none;
 }
 #hover {
   z-index: 3;
@@ -302,12 +285,6 @@ header button {
     opacity: 1;
   }
 }
-.notes {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 8px;
-}
 #card .note h3 {
   margin: 0 0 6px;
   font-size: 18px;
@@ -333,6 +310,9 @@ header button {
   border-radius: 10px;
   padding: 10px 14px;
   background: rgba(60, 44, 70, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .bar {
   position: relative;
@@ -351,16 +331,11 @@ header button {
   width: 0;
   transition: width 0.25s;
 }
-.bar.hp span {
-  background: linear-gradient(#f2606c, #c42c3e);
-}
 .bar b {
   position: relative;
   display: block;
   text-align: center;
-  font:
-    600 14px/22px Rubik,
-    sans-serif;
+  font: 600 14px/22px var(--rub);
   text-shadow: 0 1px 2px #000;
 }
 /* relic tiers */
@@ -401,16 +376,17 @@ img.t-x,
 }
 .stats {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   margin: 0;
 }
 .stats div {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 1px solid #2c2133;
-  padding-bottom: 3px;
+  padding: 4px 8px;
+  background: var(--raise);
+  border-radius: 8px;
+  align-items: center;
+  gap: 6px;
 }
 .stats dt {
   color: var(--mute);
@@ -418,10 +394,7 @@ img.t-x,
 }
 .stats dd {
   margin: 0;
-  font:
-    600 17px Rubik,
-    system-ui,
-    sans-serif;
+  font: 600 16px var(--sys);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -430,7 +403,6 @@ img.t-x,
   color: var(--mute);
 }
 .mab.aiming {
-  border-color: var(--hi);
   box-shadow: inset 0 0 0 1px var(--hi);
 }
 #bossbar {
@@ -451,14 +423,8 @@ img.t-x,
   z-index: 2;
   font-size: 14px;
 }
-#bossbar[hidden] {
-  display: none;
-}
 #bossbar b {
-  font:
-    700 16px/1 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 16px/1 var(--pix);
   color: #ff8f7a;
 }
 #bossbar .bbt {
@@ -474,10 +440,6 @@ img.t-x,
   background: linear-gradient(90deg, #b3202c, #ff4a3a);
   transition: width 0.2s;
 }
-#bossbar span:last-child {
-  color: #f3d6db;
-  white-space: nowrap;
-}
 #bossbar .bbst {
   grid-column: 1 / -1;
   display: grid;
@@ -486,9 +448,6 @@ img.t-x,
   gap: 8px;
   font-size: 12px;
   color: #f3e2a8;
-}
-#bossbar .bbst[hidden] {
-  display: none;
 }
 #bossbar .bbst em {
   font-style: normal;
@@ -538,10 +497,7 @@ img.t-x,
   top: 10px;
 }
 #banner .bt {
-  font:
-    700 30px/1.1 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 30px/1.1 var(--pix);
   letter-spacing: 0.02em;
   text-shadow:
     0 2px 0 #0a0610,
@@ -550,9 +506,7 @@ img.t-x,
   animation: banIn 2.4s ease-out both;
 }
 #banner .bs {
-  font:
-    600 15px/1.35 Rubik,
-    sans-serif;
+  font: 600 15px/1.35 var(--rub);
   color: #f3e9dc;
   text-shadow:
     0 1px 3px #000,
@@ -650,9 +604,6 @@ img.t-x,
   font-size: 14px;
   z-index: 2;
 }
-#aimbar[hidden] {
-  display: none;
-}
 #aimbar span {
   flex: 1;
 }
@@ -681,33 +632,8 @@ img.t-x,
   padding: 6px 12px;
   font-size: 17px;
 }
-.tutcall {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-  background: rgba(255, 209, 102, 0.08);
-  border: 1px solid #8a6a3a;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin: 8px 0;
-}
-.tutcall button {
-  flex: none;
-}
-@media (max-width: 600px) {
-  .tutcall {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
 body.aiming #coach {
   display: none;
-}
-.pack {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
 }
 .slot {
   position: relative;
@@ -717,12 +643,8 @@ body.aiming #coach {
   place-items: center;
   min-height: 0;
 }
-.slot[hidden] {
-  display: none;
-}
 .slot img {
   width: 60%;
-  image-rendering: pixelated;
 }
 .slot .k {
   position: absolute;
@@ -733,20 +655,13 @@ body.aiming #coach {
   position: absolute;
   right: 7px;
   bottom: 2px;
-  font:
-    700 16px Rubik,
-    system-ui,
-    sans-serif;
+  font: 700 16px var(--sys);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 2px #000;
 }
 .slot.empty img,
 .slot.empty .c {
   opacity: 0.3;
-}
-.slot.aimed {
-  border-color: var(--hi);
-  box-shadow: 0 0 0 2px rgba(255, 217, 168, 0.5);
 }
 .swaps {
   display: flex;
@@ -764,7 +679,6 @@ body.aiming #coach {
 .swaps img {
   width: 28px;
   height: 28px;
-  image-rendering: pixelated;
 }
 .tags {
   display: flex;
@@ -826,9 +740,6 @@ body.aiming #coach {
   padding: 16px;
   background: rgba(8, 5, 11, 0.76);
 }
-#modal[hidden] {
-  display: none;
-}
 .card {
   width: 100%;
   max-width: 820px;
@@ -841,10 +752,7 @@ body.aiming #coach {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 .card h2 {
-  font:
-    700 36px/1.05 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 36px/1.05 var(--pix);
   margin: 0 0 6px;
   color: var(--hi);
   text-wrap: balance;
@@ -922,16 +830,12 @@ body.aiming #coach {
   justify-content: flex-start;
 }
 .choice .t {
-  font:
-    700 20px/1.1 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 20px/1.1 var(--pix);
   color: var(--hi);
 }
 .choice .pi {
   width: 66px;
   height: 66px;
-  image-rendering: pixelated;
 }
 @media (max-width: 600px) {
   .choice .pi {
@@ -975,7 +879,6 @@ body.aiming #coach {
   background: #1f2d28;
   border: 1px solid #2f5a49;
   color: #bdf3dc;
-  font-size: 14px;
 }
 .choice .pup b {
   color: #7ee06a;
@@ -998,16 +901,12 @@ body.aiming #coach {
   border-width: 2px;
 }
 .subc .t {
-  font:
-    700 30px/1.05 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 30px/1.05 var(--pix);
   color: var(--hi);
 }
 .subc .pi {
   width: 66px;
   height: 66px;
-  image-rendering: pixelated;
 }
 .subc .k {
   font-size: 14px;
@@ -1044,7 +943,6 @@ body.aiming #coach {
 .choice .ri {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .choice.static {
   border: 1px solid var(--edge);
@@ -1052,160 +950,13 @@ body.aiming #coach {
   background: var(--raise);
   cursor: default;
 }
-.tabs {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin: 16px 0 6px;
-  border-bottom: 1px solid var(--edge);
-  padding-bottom: 8px;
-}
-.tabs button {
-  min-height: 36px;
-  padding: 6px 14px;
-  background: transparent;
-}
-.tabs button[aria-selected='true'] {
-  background: var(--raise);
-  border-color: #6a5276;
-  color: var(--hi);
-}
-.loadout {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 10px;
-  margin: 8px 0 14px;
-}
-.lo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
-  text-align: left;
-  padding: 12px 14px;
-  font-size: 14px;
-}
-.lo b {
-  font:
-    700 18px 'Pixelify Sans',
-    Rubik,
-    sans-serif;
-}
-.lo .lk {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-.lo.sig {
-  border: 1px dashed #4a3d58;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.02);
-}
-.lo.sel {
-  border-color: var(--xp);
-  box-shadow: inset 0 0 0 1px var(--xp);
-}
-.lo.locked {
-  opacity: 0.75;
-}
-.classes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 10px;
-}
-.cls {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
-  text-align: left;
-  padding: 12px 14px;
-}
-.cls img {
-  width: 44px;
-  height: 44px;
-  image-rendering: pixelated;
-}
-.cls .t {
-  font:
-    700 20px 'Pixelify Sans',
-    Rubik,
-    sans-serif;
-}
-.cls .s {
-  font-size: 14px;
-}
-.cls .pas {
-  font-size: 14px;
-  color: #d9c7ff;
-}
-.cls.sel {
-  border-color: var(--xp);
-  box-shadow: inset 0 0 0 1px var(--xp);
-}
-.cls.locked img {
-  filter: grayscale(1) brightness(0.7);
-}
-.cls.caged img {
-  filter: brightness(0);
-  opacity: 0.8;
-}
-.cls.caged {
-  cursor: default;
-}
 .tag.lockby {
   white-space: normal;
   color: #ffd166;
 }
-.newunl {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border: 1px solid #6b5a2a;
-  border-radius: 10px;
-  background: #2a2218;
-  color: #ffd166;
-}
-.ups {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.up {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 10px;
-  border: 1px solid #2c2133;
-  border-radius: 10px;
-  background: #20172a;
-}
-.up .mute {
-  font-size: 14px;
-}
-.pips {
-  display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  max-width: 80px;
-}
-.pips span {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #3a2c42;
-}
-.pips span.on {
-  background: var(--em);
-}
-.up button {
-  min-width: 84px;
-  white-space: nowrap;
-}
 .codex {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 8px;
 }
 .rc {
@@ -1221,7 +972,6 @@ body.aiming #coach {
 .rc img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
   grid-row: span 3;
 }
 .rc b {
@@ -1236,71 +986,8 @@ body.aiming #coach {
 .rc.locked b {
   color: var(--mute);
 }
-.rc button {
-  justify-self: start;
-  min-height: 34px;
-  padding: 4px 10px;
-  margin-top: 4px;
-}
-.curses {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 8px;
-}
-.cur {
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-}
-.cur b {
+.note.cur b {
   font-size: 15px;
-}
-.cur .mute {
-  font-size: 14px;
-}
-.cur .h {
-  font-size: 14px;
-  color: var(--em);
-}
-.cur.on {
-  border-color: var(--em);
-  background: #33201b;
-  box-shadow: inset 0 0 0 1px var(--em);
-}
-.cur {
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  background: var(--raise);
-}
-.cur.locked {
-  opacity: 0.45;
-}
-.heatline {
-  align-items: center;
-}
-.heatline .hb {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
-}
-.heatline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  margin: 0 0 10px;
-}
-.heatline b {
-  font:
-    700 22px Rubik,
-    system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  color: var(--em);
 }
 .feats {
   display: grid;
@@ -1329,7 +1016,6 @@ body.aiming #coach {
 .feat .fic img {
   width: 32px;
   height: 32px;
-  image-rendering: pixelated;
   filter: grayscale(1) brightness(0.55);
 }
 .feat .fg {
@@ -1345,9 +1031,7 @@ body.aiming #coach {
   border-radius: 50%;
   background: var(--xp);
   color: #10231b;
-  font:
-    700 12px/18px Rubik,
-    sans-serif;
+  font: 700 12px/18px var(--rub);
   text-align: center;
 }
 .feat .fb {
@@ -1443,7 +1127,6 @@ body.aiming #coach {
 .hchip img {
   width: 24px;
   height: 24px;
-  image-rendering: pixelated;
 }
 .hchip.caged {
   border-color: #2c2133;
@@ -1452,38 +1135,6 @@ body.aiming #coach {
 }
 .hchip.caged img {
   filter: grayscale(1) brightness(0.5);
-}
-.bank {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 14px;
-  font-size: 15px;
-}
-.bank b {
-  font-size: 26px;
-  color: var(--hi);
-  margin-right: 4px;
-}
-.sum {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-.sum div {
-  background: #20172a;
-  border: 1px solid #2c2133;
-  border-radius: 10px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-}
-.sum span {
-  font-size: 14px;
-}
-.sum b {
-  font-size: 24px;
 }
 .foot {
   display: flex;
@@ -1495,10 +1146,7 @@ body.aiming #coach {
 .go {
   background: #b8432a;
   border-color: #e0673f;
-  font:
-    700 20px 'Pixelify Sans',
-    Rubik,
-    sans-serif;
+  font: 700 20px var(--pix);
   padding: 10px 24px;
   color: #fff3e6;
 }
@@ -1529,7 +1177,6 @@ body.aiming #coach {
 .foot .restock img {
   width: 20px;
   height: 20px;
-  image-rendering: pixelated;
 }
 .foot .restock:disabled {
   opacity: 0.5;
@@ -1570,7 +1217,6 @@ body.aiming #coach {
 .cr img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .cr .mute {
   font-size: 13px;
@@ -1593,7 +1239,6 @@ body.aiming #coach {
 .srow img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .srow .mute {
   font-size: 14px;
@@ -1631,9 +1276,7 @@ body.aiming #coach {
   margin: 14px 0;
 }
 kbd {
-  font:
-    600 14px Rubik,
-    sans-serif;
+  font: 600 14px var(--rub);
   background: var(--raise);
   border: 1px solid var(--edge);
   border-bottom-width: 2px;
@@ -1668,16 +1311,105 @@ kbd {
   .card h2 {
     font-size: 30px;
   }
-  .up {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .up .pips {
-    display: none;
-  }
 }
+/* The touch bars: shown and placed by the two touch layouts below. */
 #mhud,
 #mctl {
   display: none;
+}
+#mhud {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  background: var(--panel);
+}
+#mhero {
+  min-height: 0;
+  padding: 3px;
+}
+#mhero img {
+  width: 100%;
+  height: 100%;
+}
+.mxp {
+  height: 4px;
+  background: #2a1f2f;
+  border-radius: 2px;
+  margin-top: 3px;
+  overflow: hidden;
+}
+.mxp span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--xp);
+  transition: width 0.25s;
+}
+#mline {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--mute);
+}
+#mline b {
+  color: var(--ink);
+  font-weight: 600;
+}
+#mline .bad {
+  color: #ff9f9f;
+}
+#mctl {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dpad {
+  display: grid;
+}
+.dpad button {
+  padding: 0;
+  min-height: 0;
+  font-size: 22px;
+  touch-action: none;
+}
+.dpad #mwait {
+  font-size: 14px;
+  font-weight: 600;
+}
+.dpad #mwait.down {
+  background: #1f2d28;
+  border-color: var(--xp);
+  color: #bdf3dc;
+}
+.acts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mab {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mab .cd {
+  font-weight: 600;
+  color: var(--mute);
+}
+.mab.ready .cd {
+  color: var(--em);
+}
+.mpack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mpack .slot {
+  aspect-ratio: auto;
+}
+.mpack .slot img {
+  width: auto;
 }
 .bn {
   white-space: nowrap;
@@ -1703,7 +1435,6 @@ kbd {
 .hrow img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .hrow .mute {
   font-size: 14px;
@@ -1773,23 +1504,13 @@ kbd {
   }
   #mhud {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
-    align-items: center;
     padding: 6px 12px;
-    background: var(--panel);
     border-bottom: 1px solid var(--edge);
   }
   #mhero {
     width: 46px;
     height: 46px;
-    min-height: 0;
-    padding: 3px;
-  }
-  #mhero img {
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
   }
   #mhud .bar.hp {
     height: 20px;
@@ -1797,35 +1518,9 @@ kbd {
   #mhud .bar.hp b {
     line-height: 18px;
   }
-  .mxp {
-    height: 4px;
-    background: #2a1f2f;
-    border-radius: 2px;
-    margin-top: 3px;
-    overflow: hidden;
-  }
-  .mxp span {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: var(--xp);
-    transition: width 0.25s;
-  }
   #mline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
     gap: 2px 12px;
-    font-size: 14px;
     margin-top: 4px;
-    color: var(--mute);
-  }
-  #mline b {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  #mline .bad {
-    color: #ff9f9f;
   }
   #mctl {
     display: grid;
@@ -1833,92 +1528,30 @@ kbd {
     gap: 10px;
     padding: 8px 12px 12px;
     background: var(--panel);
-    user-select: none;
-    -webkit-user-select: none;
     touch-action: manipulation;
   }
   .dpad {
-    display: grid;
     grid-template-columns: repeat(3, 54px);
     grid-template-rows: repeat(3, 50px);
-    gap: 5px;
-  }
-  .dpad button {
-    padding: 0;
-    min-height: 0;
-    font-size: 22px;
-    touch-action: none;
-  }
-  .dpad #mwait {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .dpad #mwait.down {
-    background: #1f2d28;
-    border-color: var(--xp);
-    color: #bdf3dc;
   }
   .acts {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     min-width: 0;
   }
   .mabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
     flex: 1;
     min-height: 0;
   }
   .mab {
-    position: relative;
-    overflow: hidden;
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    text-align: left;
-    padding: 8px 12px;
     min-height: 0;
   }
   .mab .n {
-    font:
-      700 15px/1.1 'Pixelify Sans',
-      Rubik,
-      sans-serif;
-  }
-  .mab .cd {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--mute);
-  }
-  .mab.ready {
-    border-color: #8a5a3a;
-  }
-  .mab.ready .cd {
-    color: var(--em);
-  }
-  .mab .fill {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    background: var(--em);
-    transition: width 0.25s;
-  }
-  .mpack {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    font: 700 15px/1.1 var(--pix);
   }
   .mpack .slot {
-    aspect-ratio: auto;
     height: 48px;
   }
   .mpack .slot img {
-    width: auto;
     height: 62%;
   }
   #modal {
@@ -1929,17 +1562,6 @@ kbd {
   }
   .card h2 {
     font-size: 28px;
-  }
-  .up {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .up .pips {
-    display: none;
-  }
-}
-@media (max-width: 380px) {
-  h1 {
-    display: none;
   }
 }
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
@@ -1975,23 +1597,13 @@ kbd {
   #mhud {
     display: grid;
     grid-area: hud;
-    grid-template-columns: auto minmax(0, 1fr);
     gap: 8px;
-    align-items: center;
     padding: 6px 8px;
-    background: var(--panel);
     border-left: 1px solid var(--edge);
   }
   #mhero {
     width: 40px;
     height: 40px;
-    min-height: 0;
-    padding: 3px;
-  }
-  #mhero img {
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
   }
   #mhud .bar.hp {
     height: 18px;
@@ -1999,122 +1611,36 @@ kbd {
   #mhud .bar.hp b {
     line-height: 16px;
   }
-  .mxp {
-    height: 4px;
-    background: #2a1f2f;
-    border-radius: 2px;
-    margin-top: 3px;
-    overflow: hidden;
-  }
-  .mxp span {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: var(--xp);
-  }
   #mline {
-    display: flex;
-    flex-wrap: wrap;
     gap: 0 10px;
-    font-size: 14px;
     margin-top: 2px;
-    color: var(--mute);
-  }
-  #mline b {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  #mline .bad {
-    color: #ff9f9f;
   }
   #mctl {
     display: contents;
-    user-select: none;
-    -webkit-user-select: none;
   }
   .dpad {
     grid-area: pad;
     align-self: center;
-    display: grid;
     grid-template-columns: repeat(3, 50px);
     grid-template-rows: repeat(3, 48px);
-    gap: 5px;
     padding: 8px;
-  }
-  .dpad button {
-    padding: 0;
-    min-height: 0;
-    font-size: 22px;
-    touch-action: none;
-  }
-  .dpad #mwait {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .dpad #mwait.down {
-    background: #1f2d28;
-    border-color: var(--xp);
-    color: #bdf3dc;
   }
   .acts {
     grid-area: act;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
     padding: 6px 8px 8px;
     background: var(--panel);
     border-left: 1px solid var(--edge);
   }
-  .mabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
   .mab {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    text-align: left;
-    padding: 6px 10px;
     min-height: 48px;
   }
   .mab .n {
-    font:
-      700 16px/1.1 'Pixelify Sans',
-      Rubik,
-      sans-serif;
-  }
-  .mab .cd {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--mute);
-  }
-  .mab.ready {
-    border-color: #8a5a3a;
-  }
-  .mab.ready .cd {
-    color: var(--em);
-  }
-  .mab .fill {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    background: var(--em);
-  }
-  .mpack {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    font: 700 16px/1.1 var(--pix);
   }
   .mpack .slot {
-    aspect-ratio: auto;
     height: 42px;
   }
   .mpack .slot img {
-    width: auto;
     height: 60%;
   }
   #modal {
@@ -2131,27 +1657,10 @@ kbd {
 button:hover:not(:disabled) {
   border-color: var(--act);
 }
-.stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.stats div {
-  border: 0;
-  padding: 4px 8px;
-  background: var(--raise);
-  border-radius: 8px;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 6px;
-}
 .stats dt img {
   display: block;
   width: 20px;
   height: 20px;
-  image-rendering: pixelated;
-}
-.stats dd {
-  font-size: 16px;
 }
 .tag.gold {
   border-color: #ffd166;
@@ -2191,9 +1700,6 @@ button:hover:not(:disabled) {
   font-size: 14px;
   line-height: 1.35;
   pointer-events: none;
-}
-#ltip[hidden] {
-  display: none;
 }
 .setrow {
   display: flex;
@@ -2237,38 +1743,7 @@ button:hover:not(:disabled) {
   display: inline-grid;
   place-items: center;
 }
-#fullBtn[hidden] {
-  display: none;
-}
 /* camp: compact hero cards; the selected hero's details sit in one panel below */
-.classes {
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-}
-.cls {
-  padding: 10px 12px;
-  gap: 3px;
-}
-.cls .tier {
-  font-size: 13px;
-}
-.cls.sel {
-  border-color: var(--act);
-  box-shadow: inset 0 0 0 1px var(--act);
-}
-.lo.sel {
-  border-color: var(--act);
-}
-.herodet {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--raise);
-}
-.herodet .psvline {
-  color: #d9c7ff;
-  font-size: 14px;
-  margin: 4px 0 8px;
-}
 /* move pad on the right: mirror the touch controls */
 @media (max-width: 860px) and (pointer: coarse), (max-width: 600px) {
   body.pad-right #mctl {
@@ -2329,30 +1804,8 @@ button:hover:not(:disabled) {
 }
 
 /* 8.0: camp opens on the title and a gem per hero; relic cards are wider. */
-.brand {
-  text-align: center;
-  margin: 2px 0 14px;
-}
-.ldtitle,
-h1.ldtitle {
-  display: block;
-  font:
-    700 34px/1.1 'Pixelify Sans',
-    Rubik,
-    sans-serif;
-  margin: 4px 0 10px;
-  color: #ffd9a0;
-  letter-spacing: 1px;
-}
-.gems {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-}
 .gem img {
-  width: 44px;
   height: auto;
-  image-rendering: pixelated;
   display: block;
 }
 .gem.on img {
@@ -2395,12 +1848,6 @@ h1.ldtitle {
     animation: none;
   }
 }
-.gemline {
-  margin: 8px 0 0;
-}
-.codex {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-}
 .rc {
   align-content: start;
 }
@@ -2424,19 +1871,6 @@ h1.ldtitle {
   color: inherit;
   font: inherit;
 }
-@media (max-width: 600px) {
-  .ldtitle,
-  h1.ldtitle {
-    display: block;
-    font-size: 24px;
-  }
-  .gems {
-    gap: 8px;
-  }
-  .gem img {
-    width: 34px;
-  }
-}
 
 /* ==== css/panel.css ==== */
 /* ---------- hero panel ---------- */
@@ -2457,7 +1891,6 @@ h1.ldtitle {
 }
 #hud img {
   display: block;
-  image-rendering: pixelated;
 }
 #hud button {
   min-height: 0;
@@ -2686,9 +2119,10 @@ h1.ldtitle {
   font-variant-numeric: tabular-nums;
 }
 .hu-st {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6px;
 }
 .hu-st span {
   display: flex;
@@ -2701,7 +2135,8 @@ h1.ldtitle {
 }
 .hu-ab {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 #hud .hab {
   position: relative;
@@ -2738,7 +2173,7 @@ h1.ldtitle {
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 calc(var(--u) * 13) / 1 Rubik, sans-serif;
+  font: 700 calc(var(--u) * 13) / 1 var(--rub);
   text-shadow:
     0 2px 0 #000,
     0 0 6px #000;
@@ -2753,10 +2188,10 @@ h1.ldtitle {
   border-radius: 0;
   background: rgba(10, 7, 14, 0.8);
   color: var(--mute);
-  font: 600 12px/16px Rubik, sans-serif;
+  font: 600 12px/16px var(--rub);
 }
 .hab .n {
-  font: 700 16px/1.1 'Pixelify Sans', Rubik, sans-serif;
+  font: 700 16px/1.1 var(--pix);
 }
 .hab .s {
   font-weight: 600;
@@ -2811,7 +2246,6 @@ h1.ldtitle {
   position: fixed;
   z-index: 100;
   transform: translate(-50%, -50%);
-  image-rendering: pixelated;
   pointer-events: none;
 }
 /* with a Bandolier the slots shrink to share the row */
@@ -2949,16 +2383,6 @@ h1.ldtitle {
     inset var(--u) 0 0 #0a0710,
     inset calc(var(--u) * 2) 0 0 var(--st2);
 }
-.hu-st {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 6px;
-}
-.hu-ab {
-  flex-direction: column;
-  gap: 8px;
-}
 .hab {
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 10px;
@@ -3024,9 +2448,6 @@ h1.ldtitle {
   }
 }
 
-@media (min-width: 1600px) and (min-height: 860px) {
-}
-
 /* touch layouts use their own bars */
 @media (max-width: 860px) and (pointer: coarse), (max-width: 600px) {
   #hud {
@@ -3040,10 +2461,6 @@ h1.ldtitle {
 }
 
 /* touch: the same pictures and frames on its own bars */
-#mhud img,
-#mctl img {
-  image-rendering: pixelated;
-}
 #mhero {
   border: 0;
   border-radius: 0;
@@ -3069,7 +2486,7 @@ h1.ldtitle {
   background: linear-gradient(#ff7a80 0 30%, #e5414f 30% 75%, #a3223a 75%);
 }
 #mline {
-  align-items: center !important;
+  align-items: center;
 }
 #mline span {
   display: inline-flex;
@@ -3086,14 +2503,14 @@ h1.ldtitle {
 .dpad,
 .mabs,
 .mpack {
-  gap: 8px !important;
+  gap: 8px;
 }
 .mab {
   align-items: center;
   justify-content: center;
-  text-align: center !important;
-  gap: 5px !important;
-  padding: 6px 4px !important;
+  text-align: center;
+  gap: 5px;
+  padding: 6px 4px;
 }
 .mab.ready {
   --fr: var(--lit);
@@ -3119,7 +2536,7 @@ h1.ldtitle {
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 26px/1 Rubik, sans-serif;
+  font: 700 26px/1 var(--rub);
   text-shadow:
     0 2px 0 #000,
     0 0 6px #000;
@@ -3128,7 +2545,7 @@ h1.ldtitle {
   position: absolute;
   right: 5px;
   top: 4px;
-  font-size: 13px !important;
+  font-size: 13px;
 }
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
   .mab .pic img {
@@ -3239,9 +2656,7 @@ h1.ldtitle {
 }
 .st-news h2 {
   margin: 0;
-  font:
-    700 22px/1.2 Rubik,
-    sans-serif;
+  font: 700 22px/1.2 var(--rub);
 }
 .st-news p {
   margin: 2px 0 0;
@@ -3369,7 +2784,6 @@ h1.ldtitle {
 }
 .st-kit img {
   display: block;
-  image-rendering: pixelated;
 }
 .st-top {
   display: flex;
@@ -3470,9 +2884,7 @@ h1.ldtitle {
   border-radius: 0;
   background: var(--lit);
   color: #1b1320;
-  font:
-    700 13px/18px Rubik,
-    sans-serif;
+  font: 700 13px/18px var(--rub);
 }
 .st-ab .tx {
   display: block;
@@ -3622,9 +3034,7 @@ h1.ldtitle {
   border: 0;
   background: var(--lit);
   color: #1b1320;
-  font:
-    700 20px Rubik,
-    sans-serif;
+  font: 700 20px var(--rub);
 }
 .st-bar .go:hover:not(:disabled) {
   background: #ffcb88;
@@ -4061,7 +3471,6 @@ h1.ldtitle {
 .df-relics img {
   width: 44px;
   height: 44px;
-  image-rendering: pixelated;
 }
 .card .df-unl {
   color: #bdf3dc;
@@ -4078,7 +3487,6 @@ h1.ldtitle {
   flex: none;
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
 }
 .card .df-rogue p {
   margin: 0;
@@ -17904,7 +17312,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.3';
+const GAMEVER = '13.4';
 function freshMeta() {
   return {
     v: 2,
@@ -32382,6 +31790,11 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '13.4',
+    t: 'Tidy Desk',
+    l: ['The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.']
+  },
+  {
     v: '13.3',
     t: 'Travel Light',
     l: [
@@ -33628,64 +33041,53 @@ function exportRow() {
 }
 function openSettings(from) {
   setFrom = from || null;
-  const p = padSide(),
+  const row = (n, d, ctl, id) =>
+      `<div class="setrow"><div><b>${n}</b><div class="mute small"${id ? ` id="${id}"` : ''}>${d}</div></div>${ctl}</div>`,
     seg = (k, cur, opts, label) =>
-      `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div>`;
-  const vol = (k, label) =>
-    `<input type="range" min="0" max="100" step="5" value="${Math.round(VOL[k] * 100)}" data-vol="${k}" aria-label="${label}">`;
+      `<div class="seg" role="group" aria-label="${label}">${opts.map(v => `<button type="button" data-${k}="${v}" aria-pressed="${cur === v}">${cap(v)}</button>`).join('')}</div>`,
+    onOff = (n, d, k, on) => row(n, d, seg(k, on ? 'on' : 'off', ['on', 'off'], n)),
+    vol = (n, d, k, label) =>
+      row(
+        n,
+        d,
+        `<input type="range" min="0" max="100" step="5" value="${Math.round(VOL[k] * 100)}" data-vol="${k}" aria-label="${label}">`
+      );
   openModal(
     'settings',
-    `<h2>Settings</h2><div class="setrow"><div><b>Sound</b><div class="mute small">Turn every sound on or off.</div></div>${seg(
-      'snd',
-      VOL.mute ? 'off' : 'on',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Sound'
-    )}</div><div class="setrow"><div><b>Volume</b><div class="mute small">Everything together.</div></div>${vol(
-      'master',
-      'Volume'
-    )}</div><div class="setrow"><div><b>Effects</b><div class="mute small">Hits, abilities, loot and menus.</div></div>${vol(
-      'sfx',
-      'Effects volume'
-    )}</div><div class="setrow"><div><b>Footsteps</b><div class="mute small">A soft step each time you move.</div></div>${seg(
-      'steps',
-      VOL.steps ? 'on' : 'off',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Footsteps'
-    )}</div><div class="setrow"><div><b>Enemy outlines</b><div class="mute small">A thin line around foes: red if they are after you, pale if they have not noticed you.</div></div>${seg(
-      'lines',
-      foeLines ? 'on' : 'off',
-      [
-        ['on', 'On'],
-        ['off', 'Off']
-      ],
-      'Enemy outlines'
-    )}</div><div class="setrow"><div><b>Move pad</b><div class="mute small">Which side the touch controls' arrows sit on.</div></div>${seg(
-      'pad',
-      p,
-      [
-        ['left', 'Left'],
-        ['right', 'Right']
-      ],
-      'Move pad side'
-    )}</div>${
+    `<h2>Settings</h2>${[
+      onOff('Sound', 'Turn every sound on or off.', 'snd', !VOL.mute),
+      vol('Volume', 'Everything together.', 'master', 'Volume'),
+      vol('Effects', 'Hits, abilities, loot and menus.', 'sfx', 'Effects volume'),
+      onOff('Footsteps', 'A soft step each time you move.', 'steps', VOL.steps),
+      onOff(
+        'Enemy outlines',
+        'A thin line around foes: red if they are after you, pale if they have not noticed you.',
+        'lines',
+        foeLines
+      ),
+      row(
+        'Move pad',
+        "Which side the touch controls' arrows sit on.",
+        seg('pad', padSide(), ['left', 'right'], 'Move pad side')
+      ),
       canFull()
-        ? `<div class="setrow"><div><b>Fullscreen</b><div class="mute small">Esc or C closes a window. Esc with nothing open leaves fullscreen.</div></div>${seg(
+        ? onOff(
+            'Fullscreen',
+            'Esc or C closes a window. Esc with nothing open leaves fullscreen.',
             'full',
-            isFull() ? 'on' : 'off',
-            [
-              ['on', 'On'],
-              ['off', 'Off']
-            ],
-            'Fullscreen'
-          )}</div>`
-        : ''
-    }<div class="setrow"><div><b>Code</b><div class="mute small" id="devMsg">Developer and test codes.</div></div><div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div></div>${exportRow()}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
+            isFull()
+          )
+        : '',
+      row(
+        'Code',
+        'Developer and test codes.',
+        '<div class="devcode"><input type="text" id="devCode" autocomplete="off" spellcheck="false" aria-label="Code"><button type="button" data-devcode>Apply</button></div>',
+        'devMsg'
+      ),
+      exportRow()
+    ].join(
+      ''
+    )}<div class="foot"><button type="button" class="go" data-setback>${setFrom === 'camp' ? 'Back to camp' : 'Done'}</button></div>`
   );
 }
 // Sound settings (7.7): saved as ld_vol by saveVol() in audio/game-audio.js.
@@ -35606,55 +35008,45 @@ function renderUI() {
   hc.textContent = `Heat ${RUN.heat || 0}`;
   stage.style.background = PALS[bi].bg;
   // Everything acting on the hero, in words, for the hero page.
-  const st = [];
-  if (P.weapon)
-    st.push(`<span class="tag" title="+${P.weapon} attack, from anvils">Weapon +${P.weapon}</span>`);
-  if (P.armor)
-    st.push(`<span class="tag" title="+${P.armor} defense, from anvils">Armour +${P.armor}</span>`);
-  if (P.keys) st.push(`<span class="tag em-tag">Iron key${P.keys > 1 ? ' x' + P.keys : ''}</span>`);
-  if (P.bark > 0) st.push(`<span class="tag">Ironbark ${P.bark}</span>`);
-  if (P.horn > 0) st.push(`<span class="tag">War horn ${P.horn}</span>`);
-  if (hidP())
-    st.push(
-      `<span class="tag" title="Foes cannot see you, and your hits are backstabs">Unseen ${P.hide - RUN.turn}</span>`
-    );
-  if (P.sbl > 0) st.push(`<span class="tag">Charged ${P.sbl}</span>`);
-  if (P.spin > 0) st.push(`<span class="tag warn">Spinning ${P.spin}</span>`);
-  if (P.mail)
-    st.push(`<span class="tag gold">Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack</span>`);
-  if (P.brp > 0) st.push(`<span class="tag gold">Braced: next attack +${bracePow()}</span>`);
-  if (P.acid > 0) st.push(`<span class="tag">Acid ${P.acid}</span>`);
-  if (P.brute) st.push(`<span class="tag">Brute force</span>`);
-  if (P.bbite) st.push(`<span class="tag">Blood bite</span>`);
-  if (P.howl > RUN.turn) st.push(`<span class="tag">Howl ${P.howl - RUN.turn}</span>`);
-  if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) st.push(`<span class="tag warn">Stuck in mud</span>`);
-  if (P.oil > 0) st.push(`<span class="tag">Fire oil ${P.oil}</span>`);
-  if (P.poison) st.push(`<span class="tag warn">Poisoned, ${P.poison} turn${P.poison > 1 ? 's' : ''}</span>`);
-  if (P.burn) st.push(`<span class="tag warn">Burning, ${P.burn} turn${P.burn > 1 ? 's' : ''}</span>`);
-  if (hasR('aegis'))
-    st.push(
-      `<span class="tag${P.aegis ? '' : ' warn'}">Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}</span>`
-    );
-  if (hasR('phoenix') && !P.phoenixUsed) st.push('<span class="tag">Phoenix ready</span>');
-  if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
-  if ((P.guard || 0) >= guardCap()) st.push(`<span class="tag gold">Riposte ready</span>`);
-  if (P.veng) st.push('<span class="tag">Vengeance</span>');
+  const st = [],
+    tag = (txt, k, title) =>
+      st.push(`<span class="tag${k ? ' ' + k : ''}"${title ? ` title="${title}"` : ''}>${txt}</span>`),
+    turns = n => `${n} turn${n > 1 ? 's' : ''}`;
+  if (P.weapon) tag(`Weapon +${P.weapon}`, '', `+${P.weapon} attack, from anvils`);
+  if (P.armor) tag(`Armour +${P.armor}`, '', `+${P.armor} defense, from anvils`);
+  if (P.keys) tag(`Iron key${P.keys > 1 ? ' x' + P.keys : ''}`, 'em-tag');
+  if (P.bark > 0) tag(`Ironbark ${P.bark}`);
+  if (P.horn > 0) tag(`War horn ${P.horn}`);
+  if (hidP()) tag(`Unseen ${P.hide - RUN.turn}`, '', 'Foes cannot see you, and your hits are backstabs');
+  if (P.sbl > 0) tag(`Charged ${P.sbl}`);
+  if (P.spin > 0) tag(`Spinning ${P.spin}`, 'warn');
+  if (P.mail) tag(`Bone armour ${P.mail.hp}/${P.mail.mhp}, +${P.mail.atk} attack`, 'gold');
+  if (P.brp > 0) tag(`Braced: next attack +${bracePow()}`, 'gold');
+  if (P.acid > 0) tag(`Acid ${P.acid}`);
+  if (P.brute) tag('Brute force');
+  if (P.bbite) tag('Blood bite');
+  if (P.howl > RUN.turn) tag(`Howl ${P.howl - RUN.turn}`);
+  if (RUN.mud >= 0 && RUN.mud === I(P.x, P.y)) tag('Stuck in mud', 'warn');
+  if (P.oil > 0) tag(`Fire oil ${P.oil}`);
+  if (P.poison) tag(`Poisoned, ${turns(P.poison)}`, 'warn');
+  if (P.burn) tag(`Burning, ${turns(P.burn)}`, 'warn');
+  if (hasR('aegis')) tag(`Aegis ${P.aegis ? 'ready' : `in ${P.aegisT}`}`, P.aegis ? '' : 'warn');
+  if (hasR('phoenix') && !P.phoenixUsed) tag('Phoenix ready');
+  if (P.reborn > RUN.turn) tag(`Reborn ${P.reborn - RUN.turn}`);
+  if ((P.guard || 0) >= guardCap()) tag('Riposte ready', 'gold');
+  if (P.veng) tag('Vengeance');
   if (P.cls === 'tamer') {
-    if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
-    for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
-    for (const c of RUN.petCorpses || [])
-      st.push(`<span class="tag warn">${cap(BEAST[c.kind].n)} fallen</span>`);
-  } else if (RUN.allies && RUN.allies.length) {
-    const n = RUN.allies.length;
-    if (n) st.push(`<span class="tag">${n} thrall${n > 1 ? 's' : ''}</span>`);
-  }
-  if (P.perks.regen)
-    st.push(
-      `<span class="tag${P.regenLeft > 0 ? '' : ' warn'}">Regeneration: ${P.regenLeft || 0} left this floor</span>`
-    );
+    if (spearOut()) tag('No spear: weak hits', 'warn');
+    for (const a of pets()) tag(`${cap(petN(a))} ${a.hp}/${a.mhp}`);
+    for (const c of RUN.petCorpses || []) tag(`${cap(BEAST[c.kind].n)} fallen`, 'warn');
+  } else if (RUN.allies && RUN.allies.length)
+    tag(`${RUN.allies.length} thrall${RUN.allies.length > 1 ? 's' : ''}`);
+  if (P.perks.regen) tag(`Regeneration: ${P.regenLeft || 0} left this floor`, P.regenLeft > 0 ? '' : 'warn');
   if (RUN.curses.length)
-    st.push(
-      `<span class="tag em-tag" title="${RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', ')}">${RUN.curses.length} curse${RUN.curses.length > 1 ? 's' : ''} active</span>`
+    tag(
+      `${RUN.curses.length} curse${RUN.curses.length > 1 ? 's' : ''} active`,
+      'em-tag',
+      RUN.curses.map(id => CURSES.find(c => c.id === id).n).join(', ')
     );
   heroTags = st.join('');
   {
@@ -39986,7 +39378,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '5e03962167';
+const BUILDID = 'f7630ed90c';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
