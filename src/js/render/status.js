@@ -69,7 +69,6 @@ function statusWords(m) {
   if (m.mark >= RUN.turn) w.push('Marked');
   if (m.dmark >= RUN.turn) w.push('Death marked');
   if (m.enraged) w.push('Enraged');
-  if (m.eat > 0) w.push('Busy eating');
   return w.map(q => ` ${q}.`).join('');
 }
 
@@ -200,7 +199,6 @@ const ST_PIC = {
   dmark: ['.sssss.', 'sssssss', 'skkskks', 'skkskks', 'ssskkss', '.sssss.', '.s.s.s.'],
   mark: ['...r...', '.rrrrr.', '.r...r.', 'rr.w.rr', '.r...r.', '.rrrrr.', '...r...'],
   rage: ['r.......r', 'rrr...rrr', '.rrrrrrr.', '.rwr.rwr.', '..rr.rr..'],
-  eat: ['.mmmm...', 'mmommm..', 'mommmm..', 'mmmmmm..', '.mmmm...', '.....ww.', '......ww', '......w.'],
   tame: ['.g.gg.g.', 'gg.gg.gg', 'gg....gg', '..gggg..', '.gggggg.', '.gggggg.', '..g..g..'],
   lost: ['.yyyy.', 'yy..yy', '....yy', '..yyy.', '..yy..', '......', '..yy..']
 };
@@ -634,7 +632,6 @@ function statusMarks(m, t) {
   add('dmark', stK(m, 'dmark', m.dmark >= RUN.turn, t));
   add('rage', s.rage);
   if (body.length > 1) row.push(...body.filter(q => q[0]));
-  add('eat', stK(m, 'eat', m.eat > 0, t));
   add('tame', stK(m, 'tame', !!m.subdued, t));
   add('lost', stK(m, 'lost', !!m.awake && m.ai === 'search' && !m.stun, t));
   if (!row.length) return;

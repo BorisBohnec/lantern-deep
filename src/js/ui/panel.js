@@ -73,7 +73,6 @@ function heroFx() {
     if (spearOut()) add('ab:t_nospear', '', 'Spear thrown', `Your hits deal ${pct(1 - SPEAR.bare())} less damage until you have your spear back.`, 'bad');
   } else if (RUN.allies && RUN.allies.length)
     add('ab:t_thrall', RUN.allies.length, 'Thralls', `${RUN.allies.length} undead follow you.`);
-  if (P.perks.last && !P.lastUsed) add('ab:t_ready', '', 'Last stand', 'Ready: a killing blow leaves you at 1 health, once.');
   if (P.perks.regen && P.regenLeft > 0) add('ab:t_regen', P.regenLeft, 'Regeneration', 'Health it can still give you on this floor.');
   if (P.keys) add('ab:t_key', P.keys > 1 ? P.keys : '', 'Iron key', 'Opens a locked chest.');
   if (RUN.curses.length)

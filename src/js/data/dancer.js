@@ -155,15 +155,4 @@ PERKS.push(
 );
 // The upgrades of her notes are big perks like any other. A big pick always has one, while any are left (openPerk).
 PERKS.push(...STEPK.map(k => ({ id: 'n_' + k, cls: 'dancer', n: STEPS[k].up.n, d: `${STEPS[k].n}: ${STEPS[k].up.d}`, max: 1 })));
-// Her drawn look (dancer-art.js), for while the cubes load and where they cannot be shown. Moves end when they do in cubes.
 SPR.dancer = SPR.rogue;
-HART.dancer = {
-  ...DANCER_ART,
-  T: {
-    attack: [30, 60, 150, 270, 350, 430],
-    slip: [30, 60, 200, 290, 360, 430],
-    swap: [30, 70, 180, 270, 370, 470],
-    finale: [40, 90, 250, 400, 520, 700],
-    sweep: [30, 60, 200, 330, 410, 520]
-  }
-};

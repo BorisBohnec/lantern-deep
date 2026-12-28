@@ -45,34 +45,15 @@ const SPR = {
   spore: ['..pppp..', '.pwpppw.', 'pppppppp', 'pwpppwpp', '..eeee..', '.ekeeke.', '.eeeeee.', 'eeeeeeee'],
   tyrant: ['o.MMMM.o', '.MyMMyM.', 'MMMMMMMM', 'MoMMMMoM', 'MMooooMM', '.MMMMMM.', 'MM.MM.MM', 'MM....MM'],
   king: ['.y.yy.y.', '.yyyyyy.', '.wkwwkw.', '.wwwwww.', '.PwkkwP.', 'PPPPPPPP', 'PpPyyPpP', 'PP.PP.PP'],
-  merchant: ['..nnnn..', '.nnnnnn.', '..skks..', '..ssss..', '.oooooo.', '.oooooyy', '.oooooyy', '..N..N..'],
   potion: ['........', '...nn...', '...ww...', '..wrrw..', '.wrrrrw.', '.wrRrrw.', '..wwww..', '........'],
   scroll: ['........', '........', '.neeeen.', '..ekke..', '..eeee..', '..ekke..', '.neeeen.', '........'],
   gold: ['........', '........', '........', '...yy...', '..yoyy..', '.yyyoyy.', 'yoyyyyoy', '........'],
-  chest: ['........', '........', '.nnnnnn.', 'nNNNNNNn', 'nnnyynnn', 'nNNyyNNn', 'nnnnnnnn', '........'],
-  lockchest: ['........', '........', '.yyyyyy.', 'yooooooy', 'yyykkyyy', 'yooyyooy', 'yyyyyyyy', '........'],
   key: ['........', '..yyy...', '.y...y..', '.y...y..', '..yyy...', '...y....', '...yy...', '...yyy..'],
-  altar: ['........', '...yy...', '..yrry..', '...yy...', '.mmmmmm.', '..mMMm..', '..mMMm..', '.mmmmmm.'],
-  shrine: ['....g...', '...ggg..', '..gcgcg.', '...ggg..', '.mmmmmm.', '..mMyM..', '..mMMm..', '.mmmmmm.'],
   sword: ['.......w', '......wm', '.....wm.', '....wm..', '.y.wm...', '..yy....', '.n.y....', 'n.......'],
   shield: ['........', '.mmmmmm.', '.mbbbbm.', '.mbyybm.', '.mbyybm.', '..mbbm..', '...mm...', '........'],
-  fountain: ['...cc...', '..c..c..', '.c.cc.c.', '.mmmmmm.', '.mccccm.', '..mmmm..', '...mm...', '.mmmmmm.'],
-  stew: ['........', '..w..w..', '...w..w.', '.oyooyo.', 'nnnnnnnn', '.nNNNNn.', '..nnnn..', '........'],
   heart: ['........', '.rr..rr.', 'rwrrrrrr', 'rrrrrrrr', '.rrrrrr.', '..rrrr..', '...rr...', '........'],
-  feather: ['......oy', '.....oyo', '....oyo.', '...oyo..', '..oyo...', '.oyo....', '.yo.....', 'n.......'],
-  eye: ['........', '..wwww..', '.wwccww.', 'wwckkcww', '.wwccww.', '..wwww..', '........', '........'],
-  idol: ['...yy...', '..yyyy..', '..ykky..', '...yy...', '.yyyyyy.', '...yy...', '..y..y..', '.yy..yy.'],
   coin: ['........', '..yyyy..', '.yyooyy.', '.yoyyoy.', '.yoyyoy.', '.yyooyy.', '..yyyy..', '........'],
-  vial: ['...ww...', '...nn...', '..w..w..', '..wccw..', '.wccccw.', '.wccccw.', '..wwww..', '........'],
-  spikes: ['m......m', 'mm....mm', '.mMmmMm.', 'mmmmmmmm', 'MMmmmmMM', '..MMMM..', '........', '........'],
-  ring: ['...rr...', '..rwrr..', '..yrry..', '.y....y.', '.y....y.', '..y..y..', '...yy...', '........'],
-  boots: ['........', '..nn....', '..nn....', '..nn....', '..nnn...', '..nnnnn.', '.NNNNNN.', '........'],
-  amulet: ['.y....y.', '..y..y..', '...yy...', '..yccy..', '.ycwccy.', '..yccy..', '...yy...', '........'],
   tome: ['........', '.PPPPPP.', '.PyPPyP.', '.PPyyPP.', '.PPyyPP.', '.PyPPyP.', '.PPPPPPw', '..wwwww.'],
-  crown: ['........', 'y..yy..y', 'yy.yy.yy', 'yyyyyyyy', 'yryyyryy', 'yyyyyyyy', '........', '........'],
-  hourglass: ['.nnnnnn.', '..wyyw..', '...yy...', '...ww...', '..w..w..', '..wyyw..', '.nnnnnn.', '........'],
-  gem: ['........', '..cccc..', '.cwcctc.', 'cccccctc', '.cccctc.', '..cctc..', '...cc...', '........'],
-  fang: ['........', 'wwwwwwww', '.w.ww.w.', '.w.ww.w.', '..w..w..', '..w..w..', '........', '........']
 };
 Object.assign(PAL, {
   'h': '#3a2a1a',
@@ -435,63 +416,11 @@ Object.assign(SPR, {
     'PpPPPyyPPPpP',
     'PPPPPPPPPPPP',
     'PP.PPP.PPP.P'
-  ],
-  'merchant': [
-    '...nnnnnn...',
-    '..nnnnnnnn..',
-    'nnnnnnnnnnnn',
-    '...skssks...',
-    '...ssssss...',
-    '....shhs....',
-    '..oooooooo..',
-    '.ooyooooooyy',
-    '.oooooooo.yy',
-    '.oooooooo...',
-    '..oo....oo..',
-    '..NN....NN..'
   ]
-});
-Object.assign(SPR, {
-  'bones': ['........', '........', '........', '..w..w..', '...ww...', '..w..w..', '.w....w.', '........'],
-  'skull': ['........', '........', '...ww...', '..wwww..', '..kwwk..', '...ww...', '........', '........'],
-  'candle': ['........', '...y....', '...o....', '...w....', '...w....', '..www...', '..MMM...', '........'],
-  'mushroom': [
-    '........',
-    '........',
-    '...gg...',
-    '..gwgg..',
-    '...ee...',
-    '...ee...',
-    '........',
-    '........'
-  ],
-  'crystal': ['........', '....c...', '...cv...', '..ccv.c.', '..cvc.v.', '.cccvcv.', '........', '........'],
-  'crate': ['........', '.nnnnnn.', '.nNnnNn.', '.nnNNnn.', '.nnNNnn.', '.nNnnNn.', '.nnnnnn.', '........'],
-  'barrel': ['........', '..nnnn..', '.nMMMMn.', '.nnnnnn.', '.nnnnnn.', '.nMMMMn.', '..nnnn..', '........'],
-  'coal': ['........', '........', '........', '...MM...', '..MmMM..', '.MMMMmM.', '.MmMMMM.', '........'],
-  'logs': ['........', '........', '...nn...', '..nNNn..', '.nnnnnn.', 'nNNnnNNn', '.nnnnnn.', '........'],
-  'quench': ['....m...', '...m....', '.nccccn.', '.nMMMMn.', '.nnnnnn.', '.nMMMMn.', '..nnnn..', '........'],
-  'bellows': ['........', '......n.', '..nnnn..', '.nNNNNn.', 'mmNNNNn.', '..nnnn..', '........', '........'],
-  'chain': ['...m....', '..m.m...', '...m....', '..m.m...', '...m....', '..m.m...', '...m....', '........'],
-  'trap': ['........', '........', '.m.m.m..', '.m.m.m..', 'mmmmmmm.', 'MMMMMMM.', '........', '........']
 });
 const rc = (n, map) => SPR[n].map(r => r.replace(/./g, c => map[c] || c));
 // Anvil you can use (8.0): iron with a glowing top.
 SPR.forge = ['...y..o.', '..o.y...', '.oyyyoo.', 'MMMMMMMM', '.MmmmmM.', '...MM...', '..MMMM..', '.NNNNNN.'];
-// Critical chance icon: an impact burst (7.8; the eye read as sight).
-SPR.crit = [
-  '....r......',
-  '....rr...r.',
-  '.r..rqr.rr.',
-  '..rrqoqrr..',
-  '...qoyyoq..',
-  'rrqoywwyoqr',
-  '..qoyyyyq..',
-  '.rrqooqqrr.',
-  '.r..rq.rr..',
-  '....r...r..',
-  '...........'
-];
 // Berserker rage looks: at 5 rage flushed skin, at 10 red skin, hair and eyes, at 15 bright red hair,
 // glowing eyes and a brighter tunic.
 Object.assign(PAL, { F: '#ec8a6c', H: '#d4533e', Q: '#ff3b24' });
@@ -575,12 +504,7 @@ Object.assign(SPR, {
   ]
 });
 Object.assign(SPR, {
-  boulder: ['..MMMM..', '.MmmmmM.', 'MmmwmmmM', 'MmmmmmMM', 'MmmmmMMM', 'MMmmMMMM', '.MMMMMM.', '........'],
-  tablet: ['..MMMM..', '.MmmmmM.', '.MkmkmM.', '.MmmmmM.', '.MkmkmM.', '.MmmmmM.', '.MmmmmM.', 'MMMMMMMM']
-});
-Object.assign(SPR, {
-  keg: ['........', '..NNNN..', '.NrrrrN.', '.nnnnnn.', '.nnkknn.', '.NrrrrN.', '..NNNN..', '........'],
-  cratei: ['MMMMMMMM', 'MnnnnnnM', 'MnNnnNnM', 'MnnNNnnM', 'MnnNNnnM', 'MnNnnNnM', 'MnnnnnnM', 'MMMMMMMM']
+  keg: ['........', '..NNNN..', '.NrrrrN.', '.nnnnnn.', '.nnkknn.', '.NrrrrN.', '..NNNN..', '........']
 });
 Object.assign(SPR, {
   bomb: ['......y.', '.....o..', '....n...', '..MMMM..', '.MMmMMM.', '.MMMMMM.', '.MMMMMM.', '..MMMM..'],
@@ -603,8 +527,6 @@ Object.assign(SPR, {
   cerberus: ['.M..M..M', 'MrM.MrMM', 'MMM.MMMM', '.MMMMMM.', 'MMMMMMMM', 'MMMMMMMM', '.M.MM.M.', '.M....M.'],
   minotaur: ['w......w', 'ww.nn.ww', '.nnnnnn.', '.nrnnrn.', '..nkkn..', '.NnnnnN.', 'N.nnnn.N', '..N..N..'],
   satan: ['w.rrrr.w', 'wrrrrrrw', '.rykkyr.', '.rrrrrr.', 'RRrkkrRR', 'RRRRRRRR', 'R.RRRR.R', '.RR..RR.'],
-  tomb: ['...oo...', '..oyyo..', '.mmmmmm.', '.mMMMMm.', '.mMkkMm.', '.mMMMMm.', '.mmmmmm.', '........'],
-  brazier: ['..oyyo..', '.oyrryo.', '..oyyo..', '.MMMMMM.', '..MkkM..', '...MM...', '..MMMM..', '........'],
   hellkey: ['..rr....', '.r..r...', '.r..r...', '..rr....', '...r....', '...rr...', '...r....', '...rr...']
 });
 Object.assign(SPR, {
@@ -618,76 +540,16 @@ Object.assign(SPR, {
   caltrops: ['........', '.m...m..', 'mMm.mMm.', '.m...m..', '...m....', '..mMm...', '...m....', '........'],
   horn: ['........', '.....yy.', '...yyyky', '.yyyyyky', 'yyyyy.yy', '.NNN....', '.N.N....', '........'],
   ether: ['...kk...', '...ww...', '...bb...', '..bccb..', '.bccccb.', '.bcwccb.', '.bccccb.', '..bbbb..'],
-  net: ['..nNnN..', '.NnNnNn.', 'nNnNnNnN', 'NnNnNnNn', 'nNnNnNnN', 'NnNnNnNn', '.nNnNnN.', '..NnNn..'],
-  banner: ['.N......', '.Nrrrrr.', '.NrRyRr.', '.Nrrrrr.', '.NrRrRr.', '.N.r.r..', '.N......', '.N......'],
-  cloak: ['...kk...', '..GGGG..', '.GGgGGG.', '.GgGGGG.', 'GGgGGGGG', 'GGgGGGGG', 'GgGGGGGG', 'GGGGGGGG'],
-  axe: ['..mmm...', '.mmwm..n', 'mmwmm.n.', '.mm..n..', '....n...', '...n....', '..n.....', '.n......'],
-  anchor: ['...mm...', '..m..m..', '...mm...', '...mm...', '.m.mm.m.', 'mm.mm.mm', '.mmmmmm.', '...mm...'],
-  piggy: ['........', '..pp.p..', '.pppppp.', 'ppkpppp.', 'pppppppp', '.pppppp.', '..p..p..', '........'],
-  censer: ['...yy...', '..y..y..', '.yyyyyy.', '.yoooy..', '.yoyoyy.', '..yyyy..', '...yy...', '..yyyy..'],
-  medal: ['.r....b.', '..r..b..', '...rb...', '..yyyy..', '.yyooyy.', '.yoyyoy.', '.yyooyy.', '..yyyy..'],
-  pickaxe: ['.mmmmm..', 'm.....m.', '...n....', '...n....', '...n....', '...n....', '...n....', '...N....'],
-  tooth: ['........', '.wwwww..', 'wwwwwww.', 'wwwwwww.', '.wyyyw..', '.yy.yy..', '.y...y..', '........'],
-  sigil: ['.r....r.', '..r..r..', '...rr...', '..rRRr..', '.rRkRRr.', '..rRRr..', '...rr...', '........'],
-  clover: ['.gg..gg.', 'gGgggGg.', 'ggGggGgg', '.ggGGgg.', '.ggGGgg.', 'ggGggGgg', 'gGg.gGg.', '...nn...'],
-  rabbit: ['....ww..', '...www..', '..wwww..', '..wwww..', '.wwwww..', '.wwwwm..', '..yyy...', '..y.y...'],
-  blackcat: ['k.....k.', 'kk...kk.', 'kkkkkkk.', 'kgkkkgk.', 'kkkkkkk.', '.kkrkk..', '..kkk...', '........']
-});
-Object.assign(SPR, {
-  owlf: rc('feather', { o: 'n', y: 'e' }),
-  shard: rc('gem', { c: 'v', t: 'b', w: 'x' }),
-  echo: rc('gem', { c: 'p', t: 'P' }),
-  hbanner: rc('banner', { r: 'P', R: 'k', y: 'r' })
-});
-Object.assign(SPR, {
-  meat: ['........', '..rrr...', '.rRrrr..', '.rrrRrw.', '..rrrrww', '...rr.ww', '......w.', '........']
+  net: ['..nNnN..', '.NnNnNn.', 'nNnNnNnN', 'NnNnNnNn', 'nNnNnNnN', 'NnNnNnNn', '.nNnNnN.', '..NnNn..']
 });
 Object.assign(SPR, {
   cerbpup: ['.r..r..r', 'MrM.MrMM', 'MMM.MMMM', '.MMMMMMy', 'MMMMMMMM', '.MMMMMM.', '.M.MM.M.', '.M....M.']
 });
 Object.assign(SPR, {
-  peddler: ['..pppp..', '.pPPPPp.', '..kggk..', '..PPPP..', '.pPPPPp.', '.pPPPPgg', '.pPPPPgg', '..N..N..']
-});
-Object.assign(SPR, {
-  petbones: ['........', '.w....w.', '..wwww..', '.rrRrrr.', '..wyww..', '.w.ww.w.', 'w......w', '........']
-});
-Object.assign(SPR, {
-  books: ['........', '.r.b....', '.rybg...', '.rybgr..', 'nnnnnnn.', '.bgrry..', '.bgrry..', 'NNNNNNN.']
-});
-Object.assign(SPR, {
   scrollF: rc('scroll', { k: 'r' }),
   scrollB: rc('scroll', { k: 'b' }),
   scrollM: rc('scroll', { k: 'G' }),
-  fountainDry: rc('fountain', { c: 'M' }),
-  blade2: rc('sword', { w: 'c', m: 't' }),
-  shield2: rc('shield', { b: 'y', y: 'r' }),
-  ring2: rc('ring', { r: 'c' }),
-  ring3: rc('ring', { r: 'R', y: 'm' }),
-  amulet2: rc('amulet', { c: 'g', w: 'y' }),
-  amulet3: rc('amulet', { c: 'p', w: 'w' }),
-  idol2: rc('idol', { y: 'r', k: 'y' }),
-  vial2: rc('vial', { c: 'r' }),
-  vial3: rc('vial', { c: 'M' }),
-  tome2: rc('tome', { P: 'n', y: 'e' }),
-  crown2: rc('crown', { y: 'g', r: 'G' }),
-  gem2: rc('gem', { c: 'r', t: 'R' }),
-  heart2: rc('heart', { r: 'p' }),
-  relic: rc('gem', { c: 'y', t: 'o' }),
-  irons: ['........', '.mm..mm.', 'm..mm..m', 'm..mm..m', 'm..mm..m', '.mm..mm.', '...MM...', '...MM...'],
-  glove: ['..e.e...', '.eeeee..', '.eeeee.e', '.eeeeeee', '.eeeeee.', '..eeee..', '..NNNN..', '..NNNN..'],
-  gambeson: ['.e....e.', '.ee..ee.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '.eaeeae.', '.eeeeee.', '..eeee..'],
-  gauntlet: ['........', '.mmmm...', '.mmmmm..', '.mmmmmm.', '.mmmmmmm', '..mmmmm.', '..MMMM..', '..MMMM..'],
-  buckle: ['........', '.yyyyyy.', '.y....y.', '.y.mm.y.', '.y.mm.y.', '.y....y.', '.yyyyyy.', '........'],
-  dice: ['........', '.wwwwww.', '.wkwwkw.', '.wwwwww.', '.wwkkww.', '.wkwwkw.', '.wwwwww.', '........'],
-  mask: ['........', '.rrrrrr.', 'rrrrrrrr', 'rkkrrkkr', 'rrrrrrrr', 'r.rrrr.r', '..r..r..', '........'],
-  sandals: rc('boots', { n: 'a', N: 'n' }),
-  hexward: rc('amulet', { c: 'p', w: 'x' }),
-  idol3: rc('idol', { y: 'r' }),
-  ring4: rc('ring', { r: 'y', w: 'w' }),
-  ring5: rc('ring', { r: 'b', w: 'x' }),
-  heart3: rc('heart', { r: 'o', w: 'y' }),
-  heart4: rc('heart', { r: 'R', w: 'q' }),
-  coin2: rc('coin', { y: 'm', o: 'r' }),
-  eye2: rc('eye', { w: 'l', c: 'g' }),
-  tome3: rc('tome', { P: 'G' })
+  relic: ['........', '..yyyy..', '.ywyyoy.', 'yyyyyyoy', '.yyyyoy.', '..yyoy..', '...yy...', '........']
 });
+// Slimes that have split.
+SPR.slime1 = SPR.slime2 = SPR.slime;

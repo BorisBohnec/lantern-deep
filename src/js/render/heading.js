@@ -3,7 +3,7 @@
 //
 // A `dirs` entry says at which frame each view begins: [right, front, back, left]. The left is a picture of its own
 // and never the right one mirrored, or a shield would change hands. The entry's name is the plain figure's with '3d'
-// behind it, and it is used instead of the plain one while art3d is on.
+// behind it, and it is used instead of the plain one.
 //
 // The headings of SIDES (combat/facing.js).
 const FD_RING = [3, 0, 1, 2],

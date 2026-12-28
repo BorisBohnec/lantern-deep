@@ -107,7 +107,6 @@ const ABIL = {
     tg: 'line',
     r: 5
   },
-  smoke: { n: 'Smoke bomb', d: 'Stun foes within 3 tiles for 2 turns.', cd: 8, tg: 'none' },
   step: {
     n: 'Shadowstep',
     d: 'Teleport to a tile you can see within 3. A melee hit in the same turn always crits. (does not take a turn)',
@@ -115,16 +114,6 @@ const ABIL = {
     cd: 11,
     tg: 'tile',
     r: 3
-  },
-  bolt: {
-    n: 'Firebolt',
-    d: 'Fire at the nearest foe within 8: 1.2x spell power + 2, burns.',
-    x: 'No aiming. Ignores armour. 1 charge.',
-    cd: 1,
-    tg: 'none',
-    r: 8,
-    ch: 1,
-    charges: 4
   },
   ball: {
     n: 'Fireball',
@@ -292,14 +281,6 @@ const ABIL = {
     tg: 'pet',
     r: 1
   },
-  bait: {
-    n: 'Bait',
-    d: 'Toss meat within 5: beasts eat it for 3 turns instead of fighting.',
-    x: 'Other foes ignore it. A beast that has eaten can be tamed under 60% health.',
-    cd: 8,
-    tg: 'tile',
-    r: 5
-  },
   tox: {
     n: 'Toxic vial',
     d: 'Throw a 3x3 poison cloud within 5 tiles. It lasts 4 turns. Your first melee hit on a poisoned foe always crits. 2 vials per floor.',
@@ -309,14 +290,6 @@ const ABIL = {
     r: 5,
     ar: 1
   },
-  drain: {
-    n: 'Life drain',
-    d: 'Hit a foe within 5 for your spell power and heal half.',
-    x: 'Ignores armour.',
-    cd: 3,
-    tg: 'foe',
-    r: 5
-  }
 };
 const SUBS = {
   knight: [
@@ -812,7 +785,6 @@ const PERKS = [
     }
   },
   // No longer offered (11.4): Scavenger gives the gold now. Runs that have it keep it.
-  { id: 'greed', n: 'Greed', d: '+25% gold from every pile.', sm: 1, max: 3, off: 1 },
   // 8.8: flasks cap at 5; each rank holds one more (Boris's new perk).
   {
     id: 'slots',
@@ -836,7 +808,6 @@ const PERKS = [
     }
   },
   // No longer offered (7.9): it matched the Phoenix feather legendary. Runs that have it keep it.
-  { id: 'last', n: 'Last stand', d: 'Once this run, survive a killing blow with 1 health.', max: 1, off: 1 },
   {
     id: 'wbast',
     cls: 'knight',
@@ -897,16 +868,6 @@ const PERKS = [
     ab: 'charge',
     n: 'Juggernaut',
     d: 'Charge also stuns the foe it hits, and recharges 2 turns faster.',
-    max: 1
-  },
-  {
-    id: 'ghost',
-    cls: 'rogue',
-    sub: 'bounty',
-    ab: 'step',
-    n: 'Ghost',
-    d: 'Shadowstep recharges 2 turns faster.',
-    off: 1,
     max: 1
   },
   {
@@ -1110,15 +1071,6 @@ const PERKS = [
     max: 1
   },
   {
-    id: 'virul',
-    cls: 'rogue',
-    ab: 'tox',
-    n: 'Virulence',
-    d: 'Toxic clouds last twice as long and poison twice as hard.',
-    off: 1,
-    max: 1
-  },
-  {
     id: 'miasma',
     cls: 'rogue',
     ab: 'tox',
@@ -1279,16 +1231,6 @@ const PERKS = [
     ab: 'step',
     n: 'Shadow strike',
     d: 'A melee hit in the turn you Shadowstep deals 25% more damage.',
-    max: 1
-  },
-  {
-    id: 'strail',
-    cls: 'rogue',
-    ab: 'step',
-    n: 'Smoke trail',
-    d: 'Shadowstep stuns the foes around the tile you left for 1 turn.',
-    x: 'Guardians and the King resist it.',
-    off: 1,
     max: 1
   },
   {

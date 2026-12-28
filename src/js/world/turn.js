@@ -211,9 +211,6 @@ function endTurn() {
       m.wkT = 0;
       m.wkDef = null;
     }
-  if (RUN.bait && RUN.turn > RUN.bait.t) {
-    RUN.bait = null;
-  }
   if (P.bark > 0) {
     P.bark--;
     if (!P.bark) log('The ironbark wears off.', 'info', SEEN);
@@ -366,7 +363,7 @@ function endTurn() {
     }
     if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
       const d = man(m, P),
-        lunge = !hasR('boots') && RUN.turn <= (m.kited || 0);
+        lunge = RUN.turn <= (m.kited || 0);
       if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {
         if (lunge) {
           m.tire = 0;
@@ -673,7 +670,7 @@ function springTrap(t) {
 const trapSpot = () =>
   P.cls === 'rogue' || essB('rat')
     ? 1
-    : Math.min(0.9, Math.max(0, 0.07 * (visP() - 4) - 0.02) + 0.08 * relN('cat') + luckUp(LUCK_UP.trap));
+    : Math.min(0.9, Math.max(0, 0.07 * (visP() - 4) - 0.02) + luckUp(LUCK_UP.trap));
 function monTrap(m) {
   const t = trapAt(m.x, m.y);
   if (!t || (t.cd && RUN.turn < t.cd) || MON[m.t].erratic || MON[m.t].phase || MON[m.t].boss) return;

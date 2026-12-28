@@ -2,6 +2,11 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.3: Travel Light
+
+- The game file is about **a third smaller to download**. Everything plays and looks the same.
+- Old drawings, abilities, perks and relics that no run could get any more are out of the game. A saved run that still carries one **loses it**: Greed, Last stand, Ghost, Virulence, Smoke trail and ten old relics.
+
 ## Version 13.2: Longer Dance
 
 - The **Dancer's** tiles light up from **5 tiles** away (was 4).

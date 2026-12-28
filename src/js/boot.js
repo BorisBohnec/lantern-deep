@@ -98,7 +98,6 @@ if (TESTMODE)
     restockCostT: () => restockCost(),
     cursedPriceT: () => cursedPrice(),
     relicPriceT: id => relicPrice(id),
-    BOONST: () => BOONS,
     abilCdT: a => abilCd(a),
     forgeOddsK: k => forgeOdds(k),
     miniCycT: () => MINI_CYCLE,

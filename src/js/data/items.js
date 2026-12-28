@@ -145,7 +145,6 @@ const BELT = {
   frost: {
     n: 'Frost vial',
     d: 'Freeze every foe within 2 for 2 turns.',
-    x: 'Not guardians or the Hollow King.',
     x: 'Guardians for 1 turn.',
     spr: 'frost',
     max: 5
@@ -280,38 +279,6 @@ function doSwap(i) {
   saveRun();
   closeModal();
 }
-const ISPR = {
-  caltrops: 'caltrops',
-  horn: 'horn',
-  ether: 'ether',
-  net: 'net',
-  tomb: 'tomb',
-  brazier: 'brazier',
-  peddler: 'peddler',
-  bomb: 'bomb',
-  knives: 'knives',
-  frost: 'frost',
-  bark: 'bark',
-  oil: 'oil',
-  crate: 'cratei',
-  keg: 'keg',
-  boulder: 'boulder',
-  tablet: 'tablet',
-  potion: 'potion',
-  flame: 'scrollF',
-  blink: 'scrollB',
-  map: 'scrollM',
-  gold: 'gold',
-  chest: 'chest',
-  lockchest: 'lockchest',
-  key: 'key',
-  altar: 'altar',
-  shrine: 'shrine',
-  weapon: 'sword',
-  armor: 'shield',
-  forge: 'forge',
-  merchant: 'merchant'
-};
 const WN = ['', 'Short sword', 'Broadsword', 'War axe', 'Runed blade', 'Kingsbane'];
 const AN = ['', 'Leather jerkin', 'Chain shirt', 'Scale coat', 'Plate harness', 'Hollow mail'];
 const MARKK = { melee: 1, ability: 1, knife: 1, fire: 1, spell: 1 };

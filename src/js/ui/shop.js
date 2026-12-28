@@ -1,4 +1,4 @@
-const disc = () => (1 - 0.05 * relN('idol')) * (hasR('ledger') ? 0.6 : 1);
+const disc = () => (hasR('ledger') ? 0.6 : 1);
 const INC = {
   potion: 0.15,
   flame: 0.15,

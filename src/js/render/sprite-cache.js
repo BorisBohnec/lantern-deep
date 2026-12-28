@@ -65,37 +65,6 @@ function sprite(name) {
   const w = mk(x => paint(x, 0, 0, '#ffffff'));
   return (sprCache[name] = { c, w });
 }
-const decoCache = {};
-function decoSprite(name) {
-  if (decoCache[name]) return decoCache[name];
-  const rows = SPR[name] || SPR.bones,
-    N = rows.length,
-    c = document.createElement('canvas');
-  c.width = c.height = N + 1;
-  const x = c.getContext('2d');
-  const dim = (hex, k) => {
-    const v = parseInt(hex.slice(1), 16);
-    return `rgb(${(((v >> 16) & 255) * k) | 0},${(((v >> 8) & 255) * k) | 0},${((v & 255) * k) | 0})`;
-  };
-  const light = name === 'candle' || name === 'crystal';
-  rows.forEach((r, j) => {
-    for (let i = 0; i < r.length; i++) {
-      const ch = r[i];
-      if (ch === '.') continue;
-      x.fillStyle = 'rgba(0,0,0,.45)';
-      x.fillRect(i + 1, j + 1, 1, 1);
-    }
-  });
-  rows.forEach((r, j) => {
-    for (let i = 0; i < r.length; i++) {
-      const ch = r[i];
-      if (ch === '.') continue;
-      x.fillStyle = light ? PAL[ch] || '#fff' : dim(PAL[ch] || '#ffffff', 0.62);
-      x.fillRect(i, j, 1, 1);
-    }
-  });
-  return (decoCache[name] = c);
-}
 // Strips (HART): each is loaded once. Its white copy, for hit flashes, is made the first time it is needed.
 const artCache = {};
 function artTint(img, col) {
@@ -152,8 +121,6 @@ function heroArt(cls) {
     }
     const img = new Image();
     img.onload = () => {
-      // A red copy, laid over the Berserker as rage builds.
-      if (cls === 'berserker') c.r = artTint(img, '#ff2d1f');
       c.img = img;
       c.ok = true;
       // Portraits put on screen before the art had loaded.
@@ -184,7 +151,6 @@ const ICON_PROP = {
   hellkey: 'hellkey',
   gold: 'gold',
   forge: 'forge',
-  meat: 'meat',
   crate: 'crate',
   keg: 'keg'
 };
@@ -207,7 +173,7 @@ function icon(name) {
   c.width = c.height = S;
   const x = c.getContext('2d');
   x.imageSmoothingEnabled = false;
-  const pa = TILE_ART && ICON_PROP[name] && propImg.ok && PROPS.at[ICON_PROP[name]];
+  const pa = ICON_PROP[name] && propImg.ok && PROPS.at[ICON_PROP[name]];
   if (pa) {
     // Small things fill the icon; big ones are shown whole.
     const big = name === 'forge' || name === 'crate' || name === 'keg',
@@ -225,7 +191,7 @@ function icon(name) {
     );
     return (iconCache[name] = c.toDataURL());
   }
-  // A hero with hand-drawn art shows its default pose (until the art has loaded, the old sprite, not cached).
+  // A drawn figure shows its default pose (until the art has loaded, the old sprite, not cached).
   const art = HART[name] && heroArt(name);
   if (HART[name] && !art) {
     x.drawImage(sprite(name).c, 0, 0, 40, 40);

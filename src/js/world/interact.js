@@ -83,9 +83,6 @@ function gainRelic(id, quiet) {
   if (r.purse) return relicGold(r.tier);
   if (!canGain(id)) return relicGold(r.tier, `You cannot carry another ${r.n}.`);
   RUN.relics.push(id);
-  if (id === 'troll') {
-    P.hp += gainMhp(10);
-  }
   if (id === 'kinship')
     for (const a of RUN.allies || [])
       if (a.dead) continue;
@@ -110,11 +107,7 @@ function gainRelic(id, quiet) {
   if (id === 'glass') loseMhpPct(0.25);
   if (id === 'hourglass' && usesCh()) P.charges += 2;
   if (id === 'aegis') P.aegis = 1;
-  if (RUN.mons && RUN.mons.length) {
-    if (id === 'cat' && relN('cat') >= 3)
-      for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
-    computeFOV();
-  }
+  if (RUN.mons && RUN.mons.length) computeFOV();
   if (!quiet) relicFanfare(id);
   const n = relN(id);
   log(`Relic: ${r.n}${n > 1 ? ` (${n} copies)` : ''}. ${r.d}`, 'gold');
@@ -126,10 +119,9 @@ function take(o) {
       (o.back | 0) +
       Math.round(
         o.v *
-          (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
+          (P.perks.scav ? 1.5 : 1) *
           (hasR('gchain') ? 1.75 : 1) *
-          (hasR('crown') ? 1.4 : 1) *
-          (1 + 0.25 * relN('idol'))
+          (hasR('crown') ? 1.4 : 1)
       );
     P.gold += v;
     snd('gold', null, null, { now: 1 });
@@ -518,7 +510,7 @@ function interact(o, dx, dy) {
     snd('chest', null, null, { now: 1 });
     addBurst(o.x, o.y, '#f5d04a', 20);
     const g = goldFor(20 + RUN.floor * 4);
-    P.gold += Math.round(g * (1 + 0.25 * relN('idol')));
+    P.gold += g;
     log(`The lock gives. Inside: ${g} gold.`, 'gold');
     const id = offerRelics(1)[0];
     if (id) gainRelic(id);
@@ -549,10 +541,9 @@ function interact(o, dx, dy) {
     addBurst(o.x, o.y, '#f0c548', 14);
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
-        (1 + 0.25 * (P.perks.greed | 0) + (P.perks.scav ? 0.5 : 0)) *
+        (P.perks.scav ? 1.5 : 1) *
         (hasR('gchain') ? 1.75 : 1) *
-        (hasR('crown') ? 1.4 : 1) *
-        (1 + 0.25 * relN('idol')),
+        (hasR('crown') ? 1.4 : 1),
       g0 = goldFor(ri(6, 12) + RUN.floor * 2),
       g = Math.round(g0 * mul);
     P.gold += g;

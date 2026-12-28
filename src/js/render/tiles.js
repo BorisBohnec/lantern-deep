@@ -3,8 +3,6 @@
 // kept as small canvases. A painter only says how light or dark each pixel is; the colours come from the
 // area's palette (PALS), so an area keeps its mood. A few accents (moss, gold, embers) bring their own.
 // dim: how bright the area is drawn, 1 if left out.
-// TILE_ART false goes back to the flat tiles.
-const TILE_ART = true;
 const TX = 32;
 // Floor and wall painter per area, in the order of PALS: Crypt, Caverns, Forge, King, Deep, Arena, then Hell 1 to 10.
 const TEXS = [
@@ -1189,7 +1187,7 @@ function drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr) {
 
 /* ---------- objects, decor, loot, merchants ---------- */
 const propImg = { ok: false };
-if (TILE_ART) {
+{
   const im = new Image();
   im.onload = () => {
     propImg.c = im;
@@ -1198,7 +1196,7 @@ if (TILE_ART) {
   };
   im.src = PROPS.src;
 }
-// Draws one; false if there is no picture (or it has not loaded), so the old sprite is drawn instead.
+// Draws one; false if there is no picture (or it has not loaded), which callers may draw in another way.
 // The floor line sits 0.1 tile above the tile's lower edge, like the figures'; flat ones fill their tile.
 const FLATP = { trap: 1, plate: 1, plateOn: 1, raiseRing: 1, caltropsOut: 1 };
 function prop(name, px, py, t, flip, alpha, sc, lift) {

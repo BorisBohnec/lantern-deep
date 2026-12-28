@@ -586,7 +586,6 @@ const chargeMs = c => Math.min(300, 60 + 35 * c.n);
 function bossAct(m, d, seenM) {
   m.tick = (m.tick || 0) + 1;
   bossRoar(m);
-  const name = nm(m);
   if (isMini(m)) return miniAct(m, d);
   if (m.t === 'satan') {
     return satanAct(m, d);
@@ -706,7 +705,6 @@ function monAct1(m) {
   if (m.dummy) return;
   // Stun counts down in endTurn, so a stunned foe stays stunned through your next turn.
   if (m.stun > 0) return shoutOff(m);
-  if (RUN.bait && !B.boss && m.st !== 'statue' && baitAct(m)) return;
   if (hasR('horde')) hordeHunt(m);
   if (shoutAct(m)) return;
   const d = man(m, P),

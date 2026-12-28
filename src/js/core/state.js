@@ -182,7 +182,6 @@ function defP() {
       2,
       RUN.allies.filter(a => !a.dead && !a.pet).reduce((v, a) => v + (a.champ ? 2 : 1), 0)
     );
-  d += relN('tower');
   if (hasR('dragon')) d += 2;
   if (P.perks.unstop && P.hp < P.mhp / 2) d += 3;
   if (P.perks.brawler && RUN && RUN.mons && crowded() >= 2) d += 2 * P.perks.brawler;
@@ -192,7 +191,6 @@ function atkP() {
   let a = P.atk + P.weapon;
   if (P.mail) a += P.mail.atk;
   if (P.sacT > (RUN ? RUN.turn : 0)) a += P.sacA | 0;
-  a += relN('whet');
   if (hasR('dragon')) a += 3;
   if (hasR('miser')) a += Math.min(5 * relN('miser'), Math.floor((P.gold | 0) / 100));
   if (hasR('bpact')) a += 3;
@@ -283,15 +281,13 @@ const dodgeP = () =>
       luckUp(LUCK_UP.dodge) +
       0.05 * relN('lucky') +
       0.2 * relN('blackcat') +
-      (hasR('bell') ? 0.2 : 0) +
-      (P.hp > P.mhp / 2 ? 0.06 * relN('cloak') : 0)
+      (hasR('bell') ? 0.2 : 0)
   );
 const visP = () =>
   Math.max(
     2,
     (hasR('candle') && !candleLeft() ? -99 : P.vis) +
-      (essB('bat') ? 1 : 0) +
-      relN('cat') -
+      (essB('bat') ? 1 : 0) -
       (curse('dim') ? 2 : 0) -
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
@@ -326,9 +322,8 @@ const flexOf = k => {
     : C.flex[0];
 };
 const wkOn = m => m && m.wkT > (RUN ? RUN.turn : 0);
-const PYV = () => (typeof window !== 'undefined' && window.__pyroV) || 'lvl';
 const maxCh = () =>
-  (P.cls === 'pyro' && PYV() !== 'kill' ? Math.floor((lvE() - 1) / 3) : 0) +
+  (P.cls === 'pyro' ? Math.floor((lvE() - 1) / 3) : 0) +
   4 +
   (P.sub === 'archmage' ? 2 : 0) +
   (P.perks.focus && P.cls === 'pyro' ? P.perks.focus : 0) +
@@ -342,7 +337,6 @@ const abilCd = a => {
     A.cd -
     (P.perks.focus || 0) -
     ((P.perks.bastion2 && a === 'charge') || (P.perks.skyfall && a === 'leap') ? 2 : 0) -
-    (P.perks.ghost && a === 'step' ? 2 : 0) -
     (P.perks.feral && a === 'sic' ? 1 : 0) -
     (P.perks.trophy && a === 'sac' && P.ess ? 2 : 0);
   if (hasR('hourglass')) c = Math.ceil(c / 2);
@@ -376,7 +370,6 @@ const relicPool = t =>
   RELICS.filter(
     r =>
       !r.cursed &&
-      !r.off &&
       (!r.cls || (P && r.cls.indexOf(P.cls) >= 0)) &&
       (!t || r.tier === t) &&
       (r.start || META.relicsUnlocked.indexOf(r.id) >= 0) &&
@@ -390,7 +383,7 @@ const LUCK_HALF = 20;
 const LUCK_UP = { crit: 0.15, dodge: 0.12, anvil: 0.45, bet: 0.3, rare: 0.3, leg: 0.075, trap: 0.6 };
 const luckAt = (max, l) => (max * l) / (l + (TUNE('luckHalf') ?? LUCK_HALF));
 const luckBase = () => TUNE('luckBase') ?? ((P && CLASSES[P.cls].luck) || 0);
-const luckRel = () => relN('clover') + (TUNE('luckFoot') ?? 5) * relN('rabbit');
+const luckRel = () => (TUNE('luckFoot') ?? 5) * relN('rabbit');
 const luckN = () => (RUN && P ? Math.max(0, luckBase() + (RUN.luck | 0) + luckRel()) : 0);
 const luckUp = max => luckAt(max, luckN());
 // What luck l gives hero k, for tooltips. The Rogue sees every trap anyway.

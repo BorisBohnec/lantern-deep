@@ -205,8 +205,8 @@ function useAbility(slot) {
 }
 // When frame k of the hero's animation for an ability ends (ms), or 0 without one: what the ability's effects wait for.
 const artWait = (id, k) => {
-  const A = HART[P.cls];
-  return (A && A.T && A.T[id] && A.T[id][k]) || 0;
+  const T = HERO_T[P.cls][id];
+  return (T && T[k]) || 0;
 };
 // Where a shot leaves the hero, out tiles ahead and up tiles above. The drawn heroes only ever point left or right.
 function fromHand(out, up) {
@@ -599,48 +599,6 @@ function hookSpot(m) {
     }
   return best;
 }
-function baitAct(m) {
-  const b = RUN.bait;
-  if (!b || RUN.turn > b.t || !TAMEABLE[m.t]) return false;
-  if (m.eat > 0) {
-    m.eat--;
-    m.fed = 1;
-    if (!m.eat && show[I(m.x, m.y)]) addFloat(m.x, m.y, 'fed', '#e58a7a');
-    return true;
-  }
-  if (m.ate) return false;
-  const dd = cheb(m, b);
-  if (dd > 7) return false;
-  if (!m.lure) {
-    if (!los(m.x, m.y, b.x, b.y)) return false;
-    m.lure = 1;
-  }
-  if (dd <= 1) {
-    m.eat = 3;
-    m.ate = 1;
-    m.fed = 1;
-    if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'eating', '#e58a7a');
-    return true;
-  }
-  let best = null,
-    bd = 1e9;
-  for (const [dx, dy] of DIRS) {
-    const x = m.x + dx,
-      y = m.y + dy;
-    if (!canStep(x, y) || (x === P.x && y === P.y) || blockAt(x, y)) continue;
-    const v = cheb({ x, y }, b) * 10 + man({ x, y }, b);
-    if (v < bd) {
-      bd = v;
-      best = { x, y };
-    }
-  }
-  if (best) {
-    if (best.x !== m.x) m.face = best.x < m.x ? -1 : 1;
-    m.x = best.x;
-    m.y = best.y;
-  }
-  return true;
-}
 // The hero flies to a tile in an arc h tiles high; the timeline moves on to the landing.
 function jumpP(q, h) {
   P._jump = { t: fxT(), dur: 220, x0: P.x, y0: P.y, h };
@@ -727,11 +685,6 @@ function targets(id) {
           man({ x, y }, P) > r ||
           occupied(x, y) ||
           dist[i] < 0
-        )
-          continue;
-        if (
-          id === 'bait' &&
-          (itemAt(x, y) || t === 4)
         )
           continue;
         out.push(i);
@@ -825,19 +778,6 @@ function defaultTarget(id, vt) {
           man(a, P) - man(b, P)
       )[0];
     if (tgt) return I(tgt.x, tgt.y);
-  }
-  if (id === 'bait' && foes.length) {
-    let best = vt[0],
-      bd = 1e9;
-    for (const i of vt) {
-      const p = xy(i);
-      const d2 = Math.abs(man(p, foes[0]) - 2) + man(p, P) * 0.1;
-      if (d2 < bd) {
-        bd = d2;
-        best = i;
-      }
-    }
-    return best;
   }
   if (A.tg === 'foe' || A.tg === 'area')
     for (const m of foes) {
@@ -1041,23 +981,6 @@ function cast(id, t) {
     for (const m of adj) if (!m.dead && isMini(m)) miniOpen(m, WSK.bashT());
     return true;
   }
-  if (id === 'smoke') {
-    const tg = RUN.mons.filter(m => !m.dead && cheb(m, P) <= 3 && vis[I(m.x, m.y)] && !isMini(m));
-    if (!tg.length) {
-      log('No foe close enough that smoke can stun. Guardians and the King shrug it off.', 'info');
-      return false;
-    }
-    tg.forEach(m => {
-      m.awake = 1;
-      if (stunMon(m, 2)) addFloat(m.x, m.y, 'stunned', '#ffd166');
-    });
-    smokePuff();
-    ring(P.x, P.y, '#8d8296', 3.2, { w: 0.2, dur: 420 });
-    ring(P.x, P.y, '#b9b0c4', 2.4, { gnd: 1, dur: 520 });
-    for (const m of tg) ringIn(m.x, m.y, '#ffd166', 0.9, { delay: 120 });
-    log(`Smoke chokes ${tg.length} foe${tg.length > 1 ? 's' : ''}.`, 'good', SEEN);
-    return true;
-  }
   if (id === 'whirl' && P.sub === 'rampage') {
     P.spinId = (P.spinId | 0) + 1;
     P.spin = (P.perks.unend ? 5 : 3) - 1;
@@ -1079,8 +1002,7 @@ function cast(id, t) {
       if (
         c >= P.hp &&
         P.ddArm !== RUN.turn &&
-        !(hasR('phoenix') && !P.phoenixUsed) &&
-        !(P.perks.last && !P.lastUsed)
+        !(hasR('phoenix') && !P.phoenixUsed)
       ) {
         P.ddArm = RUN.turn;
         say(`Whirlwind costs ${c} health and you have ${P.hp}: use it again to risk it.`);
@@ -1193,11 +1115,6 @@ function cast(id, t) {
     ghost(P.cls, P.x, P.y, P.face < 0, 0, 0.7);
     ringIn(P.x, P.y, '#71e3d6', 0.9);
     lookAt(t);
-    // Smoke trail: whoever stood next to you chokes in it.
-    if (P.perks.strail) {
-      smokePuff();
-      for (const m of RUN.mons) if (!m.dead && m.st !== 'statue' && cheb(m, P) <= 1) stunDry(m, 1);
-    }
     P.x = t.x;
     P.y = t.y;
     P._dx = P.x;
@@ -1330,7 +1247,7 @@ function cast(id, t) {
       n = P.perks.award ? 2 : 1;
     addBurst(P.x, P.y, '#a8f0ff', 20);
     // She leaves a figure of ice behind, which breaks a moment later (10.0).
-    const ice = HART[P.cls] && HART[name3d(P.cls)].anims.mshield;
+    const ice = HART[name3d(P.cls)]?.anims.mshield;
     ghost(
       P.cls,
       P.x,
@@ -1472,22 +1389,20 @@ function cast(id, t) {
     P.gold -= th;
     RUN.coin = { at: coinAt(), n: coinN() + 1 };
     lookAt(m);
-    // With animated art the Rogue flicks the coin up first, and the shot leaves from where it glints.
-    const cf = HART[P.cls] && HART[P.cls].coinAt,
-      wait = cf ? cf[2] : 0;
+    // The Rogue flicks the coin up first, and the shot leaves from where it glints.
+    const [out, up, wait] = COIN_AT;
     FX.proj.push({
-      ...(cf ? fromHand(cf[0], cf[1]) : { x0: P.x, y0: P.y }),
+      ...fromHand(out, up),
       x1: m.x,
       y1: m.y,
       t: fxT() + wait,
-      dur: cf ? 90 : 170,
+      dur: 90,
       c: '#f5d04a',
       big: 1
     });
     // The gold spent floats up after the flick, or it would cover the coin.
-    if (!cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
-    beat(wait + (cf ? 90 : 170));
-    if (cf) addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
+    beat(wait + 90);
+    addFloat(P.x, P.y, `-${th} gold`, '#f5d04a');
     ring(m.x, m.y, '#f5d04a', 1, { w: 0.12, dur: 260 });
     const d = Math.max(1, Math.round((roll(atkP()) + Math.floor(((base * th) / cost) * 0.6)) * dmgMul(m) * g));
     addBurst(m.x, m.y, '#f5d04a', 12);
@@ -1519,9 +1434,8 @@ function cast(id, t) {
   }
   if (id === 'tox') {
     RUN.clouds = RUN.clouds || [];
-    const dur = P.perks.virul ? 8 : 4;
     const cr = toxR();
-    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + dur, v: P.perks.virul ? 2 : 1, r: cr });
+    RUN.clouds.push({ x: t.x, y: t.y, t: RUN.turn + 4, v: 1, r: cr });
     FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 220, c: '#7ee06a', big: 1, arc: 1 });
     beat(220);
     ring(t.x, t.y, '#7ee06a', cr + 0.6, { w: 0.14, dur: 380 });
@@ -1532,7 +1446,7 @@ function cast(id, t) {
       for (let dx = -cr; dx <= cr; dx++)
         if (inb(t.x + dx, t.y + dy)) addBurst(t.x + dx, t.y + dy, '#7ee06a', 4);
     for (const m of RUN.mons) if (!m.dead && cheb(m, t) <= cr && m.st !== 'statue') m.awake = 1;
-    log(`The vial shatters into a poison cloud. It lingers for ${dur} turns.`, 'good', SEEN);
+    log(`The vial shatters into a poison cloud. It lingers for 4 turns.`, 'good', SEEN);
     return true;
   }
   if (id === 'spear') return throwSpear(t, g);
@@ -1676,53 +1590,6 @@ function cast(id, t) {
     if (!a) return false;
     return sacrifice(a);
   }
-  if (id === 'bait') {
-    RUN.bait = { x: t.x, y: t.y, t: RUN.turn + (P.perks.prime ? 16 : 8) };
-    FX.proj.push({ x0: P.x, y0: P.y, x1: t.x, y1: t.y, t: fxT(), dur: 200, c: '#e58a7a', arc: 1 });
-    beat(200);
-    addBurst(t.x, t.y, '#e5414f', 8);
-    ring(t.x, t.y, '#e58a7a', 1.2, { gnd: 1, dur: 420 });
-    log('You toss a slab of raw meat. Hungry eyes turn toward it.', 'good', SEEN);
-    return true;
-  }
-  if (id === 'bolt') {
-    const m = t
-      ? monAt(t.x, t.y)
-      : RUN.mons
-          .filter(q => !q.dead && vis[I(q.x, q.y)] === 1 && man(q, P) <= 8 && q.st !== 'statue')
-          .sort((a, b) => man(a, P) - man(b, P) || a.hp - b.hp)[0];
-    if (!m) {
-      say('No foe in sight within 8 tiles for Firebolt.');
-      return false;
-    }
-    FX.proj.push({ x0: P.x, y0: P.y, x1: m.x, y1: m.y, t: fxT(), dur: 220, c: '#ff9f5a', big: 1 });
-    beat(220);
-    ring(m.x, m.y, '#ff9f5a', 1.1, { w: 0.14, dur: 300 });
-    lookAt(m);
-    log(`Your firebolt engulfs ${nm(m)}.`, 'good', SEEN);
-    damageMon(
-      m,
-      Math.max(
-        1,
-        Math.round((roll(spP() * ((typeof window !== 'undefined' && window.__pyroDmg) || 1)) + 2) * dmgMul(m))
-      ),
-      false,
-      'fire'
-    );
-    if (!m.dead) {
-      m.burn = Math.max(m.burn, 3);
-      m.burnD = Math.max(m.burnD || 0, Math.round(spP() / 6));
-    }
-    addBurst(m.x, m.y, '#ff9f5a', 10);
-    if (P.perks.wildfire)
-      RUN.mons.forEach(o => {
-        if (o !== m && !o.dead && man(o, m) === 1) {
-          o.burn = Math.max(o.burn, 2);
-          o.awake = 1;
-        }
-      });
-    return true;
-  }
   if (id === 'ball') {
     // The Mage gathers it over her head first, then hurls it from there.
     lookAt(t);
@@ -1741,8 +1608,7 @@ function cast(id, t) {
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
     const dmg = Math.max(2, Math.round(roll(spP() * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
-    let n = 0,
-      fid = 0;
+    let fid = 0;
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) {
         const x = t.x + dx,
@@ -1762,7 +1628,6 @@ function cast(id, t) {
           fb: fid,
           boom: dx === 0 && dy === 0 ? 1 : 0
         });
-        n++;
       }
     addBurst(t.x, t.y, '#ff9f5a', 10);
     log('Your fireball bursts!', 'good', SEEN);
@@ -2027,25 +1892,6 @@ function cast(id, t) {
     RUN.tamed = Array.from(new Set((RUN.tamed || []).concat(a.kind)));
     if (P.perks.menagerie) petsGrow();
     tallySet('tame', RUN.tamed.length);
-    return true;
-  }
-  if (id === 'drain') {
-    const m = monAt(t.x, t.y);
-    if (!m) return false;
-    const d = Math.max(1, Math.round(roll(spP()) * dmgMul(m))),
-      before = m.hp,
-      sh = m.shield > 0;
-    // The life is torn out first, then flows back to you and heals when it arrives.
-    zapFx(P.x, P.y, m.x, m.y, '#a8e070', 160);
-    damageMon(m, d, false, 'spell');
-    FX.proj.push({ x0: m.x, y0: m.y, x1: P.x, y1: P.y, t: fxT(), dur: 280, c: '#a8e070', big: 1 });
-    beat(280);
-    const dealt = sh ? 0 : Math.max(0, Math.min(d, before));
-    if (dealt) {
-      ringIn(P.x, P.y, '#a8e070', 1);
-      healP(Math.round(dealt * (P.perks.siphon ? 1 : 0.5)));
-    }
-    log(`You drain the life from ${nm(m)}.`, 'good', SEEN);
     return true;
   }
   return false;

@@ -188,9 +188,7 @@ function loadRun(r) {
     RUN.P &&
     CLASSES[RUN.P.cls] &&
     (!Array.isArray(RUN.P.abs) ||
-      !RUN.P.abs.every(id => ABIL[id] || id === 'snare') ||
-      RUN.P.abs.indexOf('smoke') >= 0 ||
-      RUN.P.abs.indexOf('bolt') >= 0)
+      !RUN.P.abs.every(id => ABIL[id] || id === 'snare' || id === 'bait'))
   ) {
     RUN.P.abs = CLASSES[RUN.P.cls].abs.slice();
     RUN.P.cds = [0, 0];
@@ -205,8 +203,9 @@ function loadRun(r) {
     if (RUN.P.cls === 'rogue' && ab[1] === 'snare') ab[1] = 'tox';
     if (RUN.P.cls === 'tamer' && (ab[1] === 'bait' || ab[1] === 'snare')) ab[1] = 'spear';
   }
+  if ((RUN.perkOpts || []).some(id => !PERKS.some(p => p.id === id))) RUN.perkOpts = null;
   if (RUN.P && RUN.P.perks) {
-    for (const k of ['bastion', 'packlord', 'prime', 'cyclone']) delete RUN.P.perks[k];
+    for (const k of ['bastion', 'packlord', 'prime', 'cyclone', 'greed', 'last', 'ghost', 'virul', 'strail']) delete RUN.P.perks[k];
     // 11.8: Spear throw takes the place of Snare, and so do its perks. 12.1: Last grasp replaces Grave rot.
     for (const [a, b] of [
       ['barbs', 'skewer'],
@@ -247,6 +246,7 @@ function loadRun(r) {
     if (RUN.floor >= 10 && RUN.route !== 'hell') RUN.active = 0;
   }
   delete RUN.snares;
+  delete RUN.bait;
   RUN.v = 3;
   RUN.special = RUN.special || [];
   RUN.petCorpses = RUN.petCorpses || [];
@@ -363,7 +363,7 @@ function enterFloor(f) {
     P.hp += gainMhp(relN('sandals'));
     addFloat(P.x, P.y - 0.4, `+${relN('sandals')} max health`, '#5be0b1');
   }
-  healP(Math.round(P.mhp * (0.1 + 0.12 * relN('heart2') + 0.12 * (P.perks.mend | 0))));
+  healP(Math.round(P.mhp * (0.1 + 0.12 * (P.perks.mend | 0))));
   if (hasR('piggy') && P.gold >= 10) {
     const n = relN('piggy'),
       g = Math.min(100 * n, Math.round(P.gold * 0.1 * n));
