@@ -122,7 +122,6 @@ function genFloor(f) {
   RUN.hell = hellC();
   RUN.gale = null;
   spearHome();
-  RUN.bait = null;
   RUN.lair = null;
   // A miniboss room or the King's tomb is still the same floor, so what lasts "this floor" carries into it.
   if (!RUN.inLair && !RUN.inTomb) {
@@ -1793,7 +1792,6 @@ function genFloor(f) {
   fxClear();
   placeAllies();
   computeFOV();
-  if (relN('cat') >= 3) for (let i = 0; i < tiles.length; i++) if (tiles[i] === 2) seen[i] = 1;
   flow();
 }
 function secretRoom(rooms) {

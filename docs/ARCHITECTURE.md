@@ -42,14 +42,17 @@ src/
   css/panel.css     the hero panel, and the same look on the touch bars
   js/
     core/util.js         tiny helpers: $, R (random), ri, pick, shuffle, I (tile index), man, cheb, clamp, cap; TESTMODE
-    data/sprites.js      PAL palette, SPR 8x8 pixel sprites, rc() recolour
+    data/sprites.js      PAL palette, SPR 8x8 and 12x12 pixel sprites (what shows until a picture is there), rc() recolour
     data/prop-art.js     PROPS: generated picture strip of objects, decor, loot and merchants
+    data/mon-anim.js     MON_ANIM: generated picture strips of Hell's foes, which have no cube model
+    data/cube-art.js     CUBE_ART: generated measures of the pictures in cubes/ and the moves of every cube figure
+    data/figures.js      HART: the pictures of all figures by sprite name; HERO_T: when the frames of a hero's move end
     data/relic-art.js    RELIC_ART: generated 22x22 picture per relic id ('relic:<id>' as a sprite name)
     data/abil-art.js     ABIL_ART: generated 22x22 pictures of abilities, stats and statuses ('ab:<name>' as a sprite name)
     data/monsters.js     MON stats, spawn pools, bosses, Hell circles, biomes and themes
     data/heroes.js       CLASSES, ABIL abilities, SUBS paths, ESS essences, PERKS, and helpers that read them
-    data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), BOONS, FEATS (with unlocks)
-    data/items.js        SHOP stock, PACK/BELT items, belt helpers, item sprites (ISPR)
+    data/relics.js       RELICS (cursed ones have cursed: 1), CURSES (heat), FEATS (with unlocks)
+    data/items.js        SHOP stock, PACK/BELT items, belt helpers
     data/notes.js        NOTES patch notes, shown in game and turned into CHANGELOG.md
     core/state.js        global state (META, RUN, P, tiles, seen, vis, FX), lookups (monAt, itemAt, hasR),
                          derived player stats (atkP, defP, critP, dodgeP), TUNE()
@@ -90,7 +93,7 @@ src/
                          (data-n title, data-t text). A new status that acts on the hero needs a line in heroFx
     ui/news.js           messages on the map (news), and keepClear: boxes on the map move out of the way of figures
     ui/hud.js            message log (log(text, colour, SEEN or ONCE) says if a message also shows on the map), ability state, mobile HUD, hero screen
-    render/tiles.js      TILE_ART: painted walls, floors, lava and light (TEXS per area), prop() for objects
+    render/tiles.js      painted walls, floors, lava and light (TEXS per area), prop() for objects
     render/draw.js       zoom and resize, tile and sprite drawing, frame() / draw() each animation frame
     ui/input.js          keyboard, mouse, touch and buttons
     core/replay.js       run seeds, recording every move, exporting a run (loaded last, before boot)
@@ -119,7 +122,7 @@ That means:
 
 | Name | What it is | Saved as |
 | --- | --- | --- |
-| `META` | The player's profile: unlocked heroes (`unlocked`), E options (`abUn`), relics (`relicsUnlocked`), `boons`, `modes` (arena), feats and their best progress (`feats`, `prog`), heat, stats | `ld_meta` in localStorage |
+| `META` | The player's profile: unlocked heroes (`unlocked`), E options (`abUn`), relics (`relicsUnlocked`), `modes` (arena), feats and their best progress (`feats`, `prog`), heat, stats | `ld_meta` in localStorage |
 | `RUN` | The current run: floor, monsters, items, relics, turn, mode | `ld_run` (via `packRun`) |
 | `P` | The hero in the current run (stats, perks, abilities, cooldowns) | inside the run save |
 | `tiles`, `seen`, `fstyle` | The floor's map arrays (48x30) | inside the run save |
@@ -167,7 +170,7 @@ Rules for state:
   `8 + 9l`). Everything that grows with level reads `lvE()` = (level + 1) / 2 (mana cap, vials,
   companions, thralls, champions); level-up rewards are halved or come on odd levels only.
   Each level-up pushes its level onto `RUN.pendQ`; `openPerk()` offers big perks on `bigLv(l)` (every
-  4th level) and small ones (`sm: 1` in PERKS) otherwise; `off: 1` perks are never offered. Picks owed
+  4th level) and small ones (`sm: 1` in PERKS) otherwise. Picks owed
   from before 7.9 have no level and count as big. Runs saved before 7.9 are migrated once (`RUN.m79`):
   level L becomes 2L-1 with its XP progress kept.
 - Fireball (8.0) is instant: its warnings use `t: RUN.turn`, so `endTurn()` lands them in the
@@ -271,9 +274,10 @@ Rules for state:
 | A monster | `MON` entry in `data/monsters.js` (n, hp, atk, def, xp, sp, flags, `note` for the bestiary), plus a spawn pool | Sprite in `SPR` (`data/sprites.js`); special moves in `combat/monster-ai.js` |
 | A picture for an ability | `ABIL_ART` (drawn by art-studio/abilities-v1 in the project files); without one it shows a book | `abIcon` in `ui/panel.js` |
 | A hero ability | `ABIL` entry in `data/heroes.js` (n, d, cd, r, and tg: none, foe, tile, line, area, ally, pet or corpse) | Targets in `targets()`, effect in `cast()` (`player/abilities.js`) |
-| A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub, off) and its picture `p_<id>` in the art studio's perks.py | Read it with `P.perks.id` where it matters |
+| A perk | `PERKS` entry (id, cls, n, d, max; optional sub, ab, ap, dsub) and its picture `p_<id>` in the art studio's perks.py | Read it with `P.perks.id` where it matters |
+| Taking a perk, relic or ability out | Delete its entry, code and picture | `loadRun` drops relics that are not in `RL` by itself; a perk or ability needs a line there |
 | A path (subclass) | `SUBS`, `SUBAB`, `SUBPERK` in `data/heroes.js` | `applySub` rebuilds ABIL from the `ABIL0` snapshot |
-| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `off: 1` no longer offered; `cls: [...]` only for these heroes) and a drawing in `relic-art.js` | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
+| A relic | `RELICS` in `data/relics.js` (id, n, ic, d, tier c/r/l/x, max copies; cursed: 1; `cls: [...]` only for these heroes) and a drawing in `relic-art.js` | `hasR('id')` says you carry it, `relN('id')` how many copies; scale the effect by copies. `d` describes one copy |
 | A belt item or shop ware | `data/items.js` | Use in `player/belt.js` |
 | A floor feature or puzzle | — | `genFloor` in `world/mapgen.js`; interaction in `world/interact.js` |
 | A beast for the tamer | `BEAST`, `SBT` traits in `world/companions.js`; `ESS` essence in `data/heroes.js` | `essCast` in `player/abilities.js` |
@@ -305,19 +309,20 @@ Rules resolve at once; only the pictures play out over time. `render/juice.js` e
 - `aside(ms, f)` plays `f`'s effects `ms` later without holding up what follows (ally bites and shots).
 - Foes killed by a blow that has not landed yet stay in `FX.dead` and keep moving until it does; health bars
   use `_hp0` until `_hpT` for the same reason.
-- **Monster moves (9.7).** `HART` holds the strips of heroes, monsters and allies by sprite name (`artName(e)`).
+- **Monster moves (9.7).** `HART` (`data/figures.js`) holds the pictures of heroes, monsters and allies by sprite name (`artName(e)`):
+  cube figures as `<name>3d`, and drawn strips only for Hell's foes. The drawn strips of everyone else went in 13.3.
   `monAnim(e, id, T)` starts a move at `fxT()`: call it before the `beat` its blow waits for. `bump()` plays
   `attack`, shots play `shoot`, `fire`, `cast` or `throw` and leave after `FXC.lunge`, bosses use `BOSS_T` and
-  `PAT_ANIM`. A monster without a strip falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
+  `PAT_ANIM`. A figure without a picture falls back to its 12x12 sprite in `SPR`. `mon-anim.js` is generated.
   `blinkTo` moves a blinking figure when the timeline gets there.
-- **Hero strips (10.0).** Every hero move has 6 frames: two of windup, the blow, follow-through, two back to rest.
-  `ART_T` times them, a strip's `T` has the exceptions. `artWait(id, k)` is when frame k ends: an ability whose
+- **Hero moves (10.0).** Every hero move has 6 frames: two of windup, the blow, follow-through, two back to rest.
+  `ART_T` times them, `HERO_T` in `data/figures.js` has the exceptions. `artWait(id, k)` is when frame k ends: an ability whose
   shot or roar must wait for the windup calls `beat(artWait(id, k))`. A crit winds up `CRIT_UP` ms longer.
   `enter` (next to `idle` and `walk`) is how a hero comes up on the start screen; the Knight has none and walks.
 - **The hero's dodge (9.9).** `dodgeAnim(m)` plays `dodge` as m's blow lands, turned to m (`_art.face`, looks only).
   Several can wait in one turn, chained by `prev`; `artOn(e, t)` finds the one playing now.
 - **Splitting slimes (9.8).** `splitFx(m, c)` plays the tear after the rules have made the new slime `c`. `c` stays
-  hidden (`budding`) until it comes loose; `slimeArt` picks the smaller strips `slime1` and `slime2` by `gen`.
+  hidden (`budding`) until it comes loose; `slimeArt` picks the smaller `slime1` and `slime2` by `gen`.
 - **Status effects (9.8, `render/status.js`).** `statusOf(e, t)` reads what a figure suffers from; `statusBack` and
   `statusFront` draw it behind and over the figure in the figure's own pixels, `statusMarks` adds Zs, brackets and
   icons over everyone. Each fades in when the blow lands (`_hpT`, `_stT`). A stun passes its kind to `stunMon(m, n, kind)`
@@ -386,7 +391,7 @@ Every sound is made in code with Web Audio; there are no audio files.
 
 There is no meta currency. The hero never gets stronger between runs; feats widen the options.
 
-- `FEATS` entries carry `u` (what they unlock: `ab:id`, `relic:id`, `boon:id`, `mode:id`) and, for
+- `FEATS` entries carry `u` (what they unlock: `ab:id`, `relic:id`, `mode:id`) and, for
   counted goals, `p` (`{ k: tally key, n: target, cls: hero only, life: counts across runs }`).
 - Counted goals go through `tallySet(k, v)` / `tallyAdd(k)` in `world/run-end.js`, the one place
   that checks them. Run counts live in `RUN.tally`; the best value per feat in `META.prog`.
@@ -402,7 +407,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - The Endless Deep was removed in 8.0. `loadRun` turns an old Endless run into a normal one, or
   ends it past floor 9; `fixMeta` drops `bestEndless` and `modes.endless`.
 - Developer code (8.0): Settings has a code box; `UNLOCKALL` runs `devUnlockAll()` in `ui/camp.js`
-  (every hero, feat and its unlock, E option, relic, boon, the Arena and heat 10).
+  (every hero, feat and its unlock, E option, relic, the Arena and heat 10).
 - `fixMeta` re-grants every finished feat's unlock on load, so new unlocks reach old saves.
 
 ## Camp is home (8.0)
@@ -418,7 +423,7 @@ There is no meta currency. The hero never gets stronger between runs; feats wide
 - The heroes stand on one canvas (`campCv`), kept over redraws by `startScene()`; `frame()` calls
   `drawStart()` instead of `draw()` while camp is open. It uses HART, PROPS, `wallTex` and
   `floorTex`, so new art shows up by itself. Pointing at a `data-show` row plays that move.
-- Entrances: `CAMP_WAY` in `ui/start.js` (speed, jump height) with the strip's `enter` frames (hero
+- Entrances: `CAMP_WAY` in `ui/start.js` (speed, jump height) with the figure's `enter` frames (hero
   only). Heights, the Mage's float, the undead and litter, and the wolf are added by `campRide()`.
 - Perks sit beside what they improve by their `ab` (ability), `sub` (path) or neither (passive).
 - One gem per hero (`GEMC` colours, drawn once and cached), lit when `META.unlocked[k]`.
@@ -509,13 +514,13 @@ It's a turn-based game on a 48x30 grid, so the browser has plenty of headroom. K
 
 ## The cube look
 
-- `cubes/*.js`: photographed cube models, one per figure, a sheet of tiles per area (`tiles*`) and sheets of objects (`props*`); the page itself only has their measures, and `cubeFile` (render/cubes.js) fetches a picture when it is first wanted, hero and objects first. Until it is there, or without a connection, the drawn art shows. The addresses carry a hash, and `sw.js` keeps the files across versions, so an update fetches only what changed. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself while `art3d` is on; without one the drawn sprite shows.
+- `cubes/*.js`: photographed cube models, one per figure, a sheet of tiles per area (`tiles*`) and sheets of objects (`props*`); the page itself only has their measures, and `cubeFile` (render/cubes.js) fetches a picture when it is first wanted, hero and objects first. Until it is there, or without a connection, painted tiles and objects and plain 12x12 sprites show. The addresses carry a hash, and `sw.js` keeps the files across versions, so an update fetches only what changed. Made by `tools/cube-import.js`, read by `src/js/data/cube-art.js`, drawn by `render/cubes.js`. A figure `<name>3d` is used by itself; without one the drawn strip or sprite shows.
 - `live/engine.js`, `live/models.js` (11.1): the models themselves and a small three.js camera. `render/live.js` lets the player's graphics card draw each frame of a figure once, when it is first wanted, at exactly the size on the screen, and keeps the most recent 220 MB. The photographs of figures in `cubes/` are only fetched when there is no usable graphics card (a test picture takes over 40 ms, or the card was lost three times). Made from `tools/live`: `build.sh` for the engine, `node tools/live/models.js <art-studio folder>` for the models. New or changed figures need both: the models here and the photographs. Tiles and objects are still pictures. `window.LIVE3D = 1` before the game starts forces it in a browser without a graphics card.
 - `combat/facing.js`: where everyone looks, the ambush on sleepers (1.5x, `ambushMul`) and the Bone Warden's gaze. Foes notice all round, as before the cubes; the sight cones, doubt and backstabs of 11.0 are gone since 11.1 (Boris). `render/sight.js` draws it, `render/heading.js` turns the figures, `render/light.js` does torches and cast shadows.
 - `player/walk.js`: walking speeds up (`RAMP`).
 - `tools/live/mail.js`: the bones of Bone armour. `models.js` makes `necro_mail` from the Necromancer plus these parts; `artName` in `render/draw.js` picks it while `P.mail` holds. It has no photographs, so without a graphics card the pale overlay is drawn instead.
 - `tools/live/spear.js` (11.8): the Beast tamer's throw and `tamer_bare`, the tamer without his spear. `artName` picks it from the moment the spear leaves the hand (`RUN.spear._t`). Without a graphics card he plays `attack` and keeps the spear in hand.
-- `tools/live/dancer.js` (12.7): how the Dancer comes to the front of the start screen (`enter`; `CAMP_WAY.dancer` in `ui/start.js` has the same length). `tools/live/dancer-strip.py` (12.6) makes her drawn look.
+- `tools/live/dancer.js` (12.7): how the Dancer comes to the front of the start screen (`enter`; `CAMP_WAY.dancer` in `ui/start.js` has the same length).
 - `tools/live/use.js` (11.7): pushing and using items, one set of poses for all six heroes, plus the things they hold. A new belt item: add its part and a `use_<item>` move there, rebuild the models, give it a time in `USE_AT` (`render/hands.js`: when it takes effect) and start its effect with `fxStart(); beat(useArt(k))`. These moves have no photographs: without a graphics card there is no pose and the effect comes at once.
 - `ui/defeat.js`: `endRun('dead', cause, src)` remembers the fall in `fell`; the screen paints on the start screen's canvas in the look of that area.
 - `ui/start.js`: the start screen draws the figures at full size from sheets of its own (`campCube`), let go when a run begins.

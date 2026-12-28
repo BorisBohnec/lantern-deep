@@ -1,8 +1,7 @@
 // Drawing the cube look (data/cube-art.js): which figures have one, and frames cut out of their sheets.
-let art3d = true;
 const plainName = n =>
   n === 'necro_mail3d' ? 'necro' : n === 'tamer_bare3d' ? 'tamer' : n.endsWith('3d') ? n.slice(0, -2) : n;
-const name3d = n => (art3d && HART[n + '3d'] && heroArt(n + '3d') ? n + '3d' : n);
+const name3d = n => (HART[n + '3d'] && heroArt(n + '3d') ? n + '3d' : n);
 // The same sheet at a third of the size, for what is drawn pixel by pixel (status effects, a foe bursting).
 for (const k in CUBE_ART.figs) {
   const A = HART[k];
@@ -222,7 +221,6 @@ function drawLine(img, A, name, k, X, Y, S, col) {
   cx.drawImage(c, X + a * u - p, Y + b * u - p, c.width / DPR, c.height / DPR);
 }
 // Tiles and objects.
-const cubeOn = () => art3d;
 function cubeImg(A) {
   if (A && !A.ask) {
     A.ask = 1;
@@ -236,7 +234,7 @@ function cubeImg(A) {
   return A && A.im;
 }
 // Has area bi cube tiles?
-const cubeArea = bi => cubeOn() && !!CUBE_ART.tiles[bi];
+const cubeArea = bi => !!CUBE_ART.tiles[bi];
 // A cube tile of area bi. shade: walls beside a floor (1 above, 2 left, 4 right). lit false = remembered, tinted with mem.
 function cubeTile(bi, k, shade, lit, mem) {
   const own = CUBE_ART.tiles[bi],
@@ -309,7 +307,7 @@ function propSheet(A) {
 }
 // Draws an object; false if it has no cube picture.
 function cubeProp(name, px, py, t, flip, alpha, sc, lift) {
-  const A = cubeOn() && CUBE_ART.props.find(q => q.at[name]),
+  const A = CUBE_ART.props.find(q => q.at[name]),
     p = A && A.at[name],
     im = p && propSheet(A);
   if (!im) return false;

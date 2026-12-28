@@ -252,14 +252,6 @@ if (window.LDTEST) {
     },
     () => isGold(modal === 'camp' || !P ? META.cls : P.cls)
   );
-  btn(
-    'Cubes',
-    () => {
-      art3d = !art3d;
-      if (P && P.cls && !modal) renderUI();
-    },
-    () => art3d
-  );
   document.body.append(bar);
   // Out of the way of the start screen's own buttons.
   setInterval(

@@ -1,5 +1,13 @@
 const NOTES = [
   {
+    v: '13.3',
+    t: 'Travel Light',
+    l: [
+      'The game file is about <b>a third smaller to download</b>. Everything plays and looks the same.',
+      'Old drawings, abilities, perks and relics that no run could get any more are out of the game. A saved run that still carries one <b>loses it</b>: Greed, Last stand, Ghost, Virulence, Smoke trail and ten old relics.'
+    ]
+  },
+  {
     v: '13.2',
     t: 'Longer Dance',
     l: [

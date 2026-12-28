@@ -228,15 +228,6 @@ function hurtP(d, src, kind) {
   }
   shake(d >= 6 ? 8 : 4);
   if (P.hp <= 0) {
-    if (P.perks.last && !P.lastUsed) {
-      P.lastUsed = 1;
-      P.hp = 1;
-      shake(12);
-      addBurst(P.x, P.y, '#e5414f', 30);
-      banner('LAST STAND', 'A killing blow, and you refuse to fall. 1 health left.', '#ff5a5a');
-      log('LAST STAND: you refuse to fall and hold on at 1 health.', 'good', SEEN);
-      return d;
-    }
     if (hasR('phoenix') && !P.phoenixUsed) {
       P.phoenixUsed = 1;
       P.hp = P.mhp;
@@ -608,21 +599,6 @@ function killMon(m) {
       w: 0.15,
       dur: B.boss ? 600 : 380
     });
-  if (
-    P.cls === 'pyro' &&
-    PYV() !== 'lvl' &&
-    !el &&
-    !B.boss &&
-    !(m.sum && m.wave > 4) &&
-    P.charges < maxCh()
-  ) {
-    P.pk = (P.pk | 0) + 1;
-    if (P.pk >= ((typeof window !== 'undefined' && window.__pyroK) || 3)) {
-      P.pk = 0;
-      P.charges++;
-      addFloat(P.x, P.y, '+1 charge', '#ff9f5a');
-    }
-  }
   if (el && !m.norew) {
     RUN.elites++;
     tallySet('elites', RUN.elites);
@@ -907,9 +883,8 @@ function attackMon(m, dx, dy) {
     shade = P.smoke > 0 ? P.perks.shadow | 0 : 0;
   if (P.smoke) P.smoke = 0;
   P.slip = 0;
-  const unaware = !m.awake,
-    // Opportunist (8.8): sleeping foes count too; 11.4: and poisoned, burning, cursed or marked ones.
-    dazed =
+  // Opportunist (8.8): sleeping foes count too; 11.4: and poisoned, burning, cursed or marked ones.
+  const dazed =
       m.stun > 0 ||
       (!m.awake && (m.st || 'sleep') === 'sleep') ||
       m.poison > 0 ||
@@ -939,7 +914,6 @@ function attackMon(m, dx, dy) {
     let d = Math.max(1, Math.round(roll(atkP()) * heldMul) - m.def);
     if (note) d = Math.round(d * note.mul);
     if (P.perks.exec && m.hp < m.mhp * 0.5) d = Math.round(d * 1.5);
-    if (hasR('owl') && unaware && h === 0) d = Math.round(d * (1 + 0.25 * relN('owl')));
     if (shade && h === 0) d = Math.round(d * (1 + 0.25 * shade));
     if (P.perks.opport && dazed) d = Math.round(d * 1.5);
     if (crit) d = Math.round(d * critMul());

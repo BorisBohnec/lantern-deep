@@ -304,7 +304,6 @@ const pickBig = () => {
   return l == null || bigLv(l);
 };
 const perkOk = p =>
-  !p.off &&
   (!p.cls || p.cls === P.cls) &&
   (!p.ab || pAbs().indexOf(p.ab) >= 0) &&
   (!p.sub || p.sub === P.sub) &&

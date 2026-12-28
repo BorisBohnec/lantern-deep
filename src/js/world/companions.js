@@ -156,10 +156,6 @@ function kinApply() {
   RUN.kinOpts = null;
 }
 const PUPN = { hp: '+5% health', atk: '+5% attack', def: '+1 defense' };
-const upsN = a => {
-  const u = (a && a.ups) || {};
-  return (u.hp | 0) + (u.atk | 0) + (u.def | 0);
-};
 function soulPet() {
   if (!RUN || P.sub !== 'soul') return null;
   const a = pets()[0];
@@ -345,7 +341,7 @@ const TAMEABLE = {
   frostfang: 1
 };
 // Beast whisperer: a sleeping beast can be tamed at any health.
-const tameTh = m => (P.perks.whisper && m && asleep(m) ? 1 : m && m.fed ? 0.6 : 0.4);
+const tameTh = m => (P.perks.whisper && m && asleep(m) ? 1 : 0.4);
 const canTame = m =>
   m &&
   !m.dead &&
@@ -501,5 +497,3 @@ function placeAllies() {
   }
   RUN.allies = keep;
 }
-const gear = f => clamp(ri(1, 1 + Math.floor(f / 2.5)), 1, 5),
-  armo = f => clamp(ri(1, 1 + Math.floor(f / 3)), 1, 4);

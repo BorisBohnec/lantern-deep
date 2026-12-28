@@ -131,7 +131,7 @@ function drawDefeat(t) {
   campCv.style.transform = '';
   const g = campGeo(),
     bi = fell.bi,
-    key = ['fell', W, H, bi, cubeOn() && !!cubeImg(CUBE_ART.tiles[bi])].join();
+    key = ['fell', W, H, bi, !!cubeImg(CUBE_ART.tiles[bi])].join();
   if (key !== campKey) {
     campKey = key;
     campPaint(g, bi);

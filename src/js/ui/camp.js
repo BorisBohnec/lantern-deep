@@ -265,10 +265,10 @@ function gemImg(k, lit) {
 }
 // The pages behind the top buttons; the first one, Heroes, is in ui/start.js.
 function relicsHTML() {
-  const open = RELICS.filter(r => !r.cursed && !r.off && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
-    nrm = RELICS.filter(r => !r.cursed && !r.off).length;
+  const open = RELICS.filter(r => !r.cursed && (r.start || META.relicsUnlocked.indexOf(r.id) >= 0)).length,
+    nrm = RELICS.filter(r => !r.cursed).length;
   const tierList = t =>
-    RELICS.filter(r => r.tier === t && !r.off)
+    RELICS.filter(r => r.tier === t)
       .map(r => {
         const un = r.start || META.relicsUnlocked.indexOf(r.id) >= 0,
           f = featFor('relic:' + r.id);

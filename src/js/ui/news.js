@@ -70,8 +70,7 @@ function inSightBoxes() {
   return out;
 }
 function keepClear(t) {
-  const W = stage.clientWidth,
-    H = stage.clientHeight,
+  const H = stage.clientHeight,
     see = inSightBoxes(),
     placed = ['bossbar', 'zoom', 'tip'].map($id).filter(Boolean).map(boxOf);
   for (const [id, first] of BOXES) {

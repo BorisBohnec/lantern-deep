@@ -350,7 +350,6 @@ function renderUI() {
   if (P.reborn > RUN.turn) st.push(`<span class="tag">Reborn ${P.reborn - RUN.turn}</span>`);
   if ((P.guard || 0) >= guardCap()) st.push(`<span class="tag gold">Riposte ready</span>`);
   if (P.veng) st.push('<span class="tag">Vengeance</span>');
-  if (P.perks.last && !P.lastUsed) st.push('<span class="tag">Last stand ready</span>');
   if (P.cls === 'tamer') {
     if (spearOut()) st.push('<span class="tag warn">No spear: weak hits</span>');
     for (const a of pets()) st.push(`<span class="tag">${cap(petN(a))} ${a.hp}/${a.mhp}</span>`);
@@ -410,7 +409,6 @@ function renderUI() {
   showHover();
 }
 function renderMobile() {
-  const C = CLASSES[P.cls];
   const mp = $('#mport'),
     src = icon(P.cls);
   if (mp.getAttribute('src') !== src) mp.src = src;

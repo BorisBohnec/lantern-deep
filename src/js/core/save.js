@@ -18,14 +18,13 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.2';
+const GAMEVER = '13.3';
 function freshMeta() {
   return {
     v: 2,
     tut: 0,
     seenVer: GAMEVER,
     unlocked: { knight: 1 },
-    boons: {},
     modes: {},
     prog: {},
     cls: 'knight',
@@ -50,7 +49,7 @@ function fixMeta(m) {
   const d = freshMeta();
   m = Object.assign(d, m && typeof m === 'object' ? m : {});
   m.unlocked = Object.assign({ knight: 1 }, m.unlocked);
-  m.boons = Object.assign({}, m.boons);
+  delete m.boons; // camp boons, gone since 9.0
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
   // Left over from the first-time tips (11.5 to 12.4).
@@ -104,11 +103,8 @@ function fixMeta(m) {
   m.wonWith = Object.assign({}, m.wonWith);
   m.feats = Object.assign({}, m.feats);
   if (!m.m70) {
-    // 7.0 replaced embers and camp upgrades with unlocks. Bought boons stay; so does the Arena for
-    // anyone who has played it or won. Embers and stat upgrades are dropped (old fields are ignored).
+    // 7.0 replaced embers and camp upgrades with unlocks. The Arena stays for anyone who has played it or won.
     m.m70 = 1;
-    const up = m.up || {};
-    for (const b of ['insight', 'reroll', 'lore', 'wares']) if ((up[b] | 0) >= 1) m.boons[b] = 1;
     if (Object.keys(m.bestWave).length || m.stats.wins > 0) m.modes.arena = 1;
   }
   // Every feat done grants its unlock (idempotent, so later-added unlocks reach old saves too).
@@ -117,7 +113,6 @@ function fixMeta(m) {
     const [k, id] = f.u.split(':');
     if (k === 'ab' && m.abUn.indexOf(id) < 0) m.abUn.push(id);
     else if (k === 'relic' && m.relicsUnlocked.indexOf(id) < 0) m.relicsUnlocked.push(id);
-    else if (k === 'boon') m.boons[id] = 1;
     else if (k === 'mode') m.modes[id] = 1;
   }
   if (!CLASSES[m.cls] || !m.unlocked[m.cls]) m.cls = 'knight';

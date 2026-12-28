@@ -20,263 +20,7 @@ function setZoom(z) {
 const stageRO = new ResizeObserver(resize);
 stageRO.observe(stage);
 resize();
-const mix = (a, b, t) =>
-  `rgb(${(a[0] + (b[0] - a[0]) * t) | 0},${(a[1] + (b[1] - a[1]) * t) | 0},${(a[2] + (b[2] - a[2]) * t) | 0})`;
-function tile(i, x, y, px, py, L, t, pal, bi) {
-  const n = noise[i],
-    tt = tiles[i],
-    v = L > 0,
-    T = TS,
-    u = Math.max(1, T >> 4);
-  if (tt === 3) {
-    const w = 0.5 + 0.5 * Math.sin(t / 380 + n * 9);
-    cx.fillStyle = v ? mix([200, 66, 22], [255, 170, 62], w) : mix([92, 34, 18], [124, 54, 24], w);
-    cx.fillRect(px, py, T, T);
-    if (v) {
-      cx.fillStyle = 'rgba(255,232,150,.55)';
-      const s = Math.max(1, T >> 3);
-      cx.fillRect(px + ((n * 997 + t / 60) % 1) * T * 0.8, py + ((n * 577 + t / 90) % 1) * T * 0.8, s, s);
-    }
-    return;
-  }
-  if (tt === 4) {
-    const w = 0.5 + 0.5 * Math.sin(t / 520 + n * 7 + x * 0.7);
-    cx.fillStyle = v
-      ? mix([22, 64, 104], [70, 150, 196], L * (0.65 + w * 0.35))
-      : mix([18, 32, 52], [24, 42, 64], w);
-    cx.fillRect(px, py, T, T);
-    if (v) {
-      cx.fillStyle = `rgba(200,236,255,${0.16 + 0.14 * w})`;
-      cx.fillRect(px + T * 0.12, py + T * (0.28 + 0.18 * w), T * 0.5, u);
-      cx.fillRect(px + T * 0.42, py + T * (0.68 - 0.14 * w), T * 0.42, u);
-    }
-    return;
-  }
-  if (tt === 6) {
-    cx.fillStyle = v ? mix(pal.fl[0], pal.fl[1], L * 0.8) : `rgb(${pal.mf[0]},${pal.mf[1]},${pal.mf[2]})`;
-    cx.fillRect(px, py, T, T);
-    const bw = Math.max(2, Math.round(T * 0.1));
-    cx.fillStyle = v ? '#1d1b24' : '#15131a';
-    for (let k = 1; k <= 3; k++) cx.fillRect(px + Math.round((T * k) / 4 - bw / 2), py, bw, T);
-    cx.fillRect(px, py + Math.round(T * 0.14), T, bw);
-    cx.fillRect(px, py + Math.round(T * 0.78), T, bw);
-    if (v) {
-      cx.fillStyle = 'rgba(210,200,225,.4)';
-      for (let k = 1; k <= 3; k++) cx.fillRect(px + Math.round((T * k) / 4 - bw / 2), py, 1, T);
-    }
-    return;
-  }
-  if (tt === 0 || tt === 5) {
-    cx.fillStyle = v ? mix(pal.wa[0], pal.wa[1], L * (0.88 + n * 0.12)) : mix(pal.mw, pal.mw, 0);
-    cx.fillRect(px, py, T, T);
-    const face = y + 1 < MH && !solid(I(x, y + 1));
-    if (face) {
-      cx.fillStyle = v ? mix(pal.fa[0], pal.fa[1], L) : mix(pal.mfa, pal.mfa, 0);
-      cx.fillRect(px, py + Math.round(T * 0.62), T, T - Math.round(T * 0.62));
-    }
-    cx.fillStyle = 'rgba(0,0,0,.22)';
-    if (bi === 1) {
-      cx.fillStyle = 'rgba(0,0,0,.2)';
-      cx.fillRect(px + T * (0.1 + n * 0.4), py + T * (0.12 + n * 0.2), T * 0.32, T * 0.18);
-      cx.fillRect(px + T * (0.5 - n * 0.3), py + T * (0.4 + n * 0.1), T * 0.26, T * 0.14);
-      if (v && n > 0.7) {
-        cx.fillStyle = 'rgba(126,224,106,.45)';
-        cx.fillRect(px + T * 0.2, py + T * 0.5, u * 2, u * 2);
-      }
-    } else if (bi === 2) {
-      cx.fillRect(px + (T >> 1), py, 1, face ? Math.round(T * 0.62) : T);
-      cx.fillStyle = 'rgba(255,220,180,.25)';
-      cx.fillRect(px + T * 0.18, py + T * 0.16, u * 2, u * 2);
-      cx.fillRect(px + T * 0.7, py + T * 0.16, u * 2, u * 2);
-    } else if (bi === 4) {
-      cx.strokeStyle = 'rgba(170,140,255,.32)';
-      cx.lineWidth = 1;
-      cx.beginPath();
-      cx.moveTo(px + T * n, py);
-      cx.lineTo(px + T * (0.3 + n * 0.4), py + T * 0.5);
-      cx.lineTo(px + T * (1 - n * 0.5), py + T * 0.62);
-      cx.stroke();
-    } else if (bi === 5) {
-      const h = Math.round(T * 0.5);
-      cx.fillRect(px, py + h, T, 1);
-      cx.fillRect(px + (y & 1 ? T >> 2 : (3 * T) >> 2), py, 1, h);
-    } else {
-      const h = Math.round(T * 0.31),
-        o = y & 1 ? T >> 1 : 0;
-      cx.fillRect(px, py + h, T, 1);
-      cx.fillRect(px + ((o + (T >> 2)) % T), py, 1, h);
-      cx.fillRect(px + ((o + Math.round(T * 0.75)) % T), py + h, 1, h);
-    }
-    if (tt === 5 && v) {
-      cx.strokeStyle = 'rgba(8,5,12,.9)';
-      cx.lineWidth = Math.max(1.5, T / 12);
-      cx.beginPath();
-      cx.moveTo(px + T * 0.32, py + T * 0.08);
-      cx.lineTo(px + T * 0.48, py + T * 0.36);
-      cx.lineTo(px + T * 0.36, py + T * 0.58);
-      cx.lineTo(px + T * 0.58, py + T * 0.9);
-      cx.moveTo(px + T * 0.48, py + T * 0.36);
-      cx.lineTo(px + T * 0.7, py + T * 0.42);
-      cx.stroke();
-      cx.strokeStyle = 'rgba(255,217,168,.28)';
-      cx.lineWidth = 1;
-      cx.beginPath();
-      cx.moveTo(px + T * 0.34 + 1, py + T * 0.08);
-      cx.lineTo(px + T * 0.5 + 1, py + T * 0.36);
-      cx.lineTo(px + T * 0.38 + 1, py + T * 0.58);
-      cx.stroke();
-    }
-    return;
-  }
-  cx.fillStyle = v
-    ? mix(pal.fl[0], pal.fl[1], L * (0.8 + n * 0.2))
-    : `rgb(${(pal.mf[0] + n * 7) | 0},${(pal.mf[1] + n * 6) | 0},${(pal.mf[2] + n * 8) | 0})`;
-  cx.fillRect(px, py, T, T);
-  const fs = fstyle[i],
-    fa = v ? 1 : 0.45;
-  if (fs === 1) {
-    cx.fillStyle = `rgba(124,28,40,${0.55 * fa})`;
-    cx.fillRect(px, py, T, T);
-    cx.fillStyle = `rgba(240,197,72,${0.4 * fa})`;
-    if (!inb(x - 1, y) || fstyle[I(x - 1, y)] !== 1) cx.fillRect(px + u, py, u, T);
-    if (!inb(x + 1, y) || fstyle[I(x + 1, y)] !== 1) cx.fillRect(px + T - 2 * u, py, u, T);
-    if (!inb(x, y - 1) || fstyle[I(x, y - 1)] !== 1) cx.fillRect(px, py + u, T, u);
-    if (!inb(x, y + 1) || fstyle[I(x, y + 1)] !== 1) cx.fillRect(px, py + T - 2 * u, T, u);
-  } else if (fs === 2) {
-    cx.fillStyle = (x + y) & 1 ? `rgba(0,0,0,${0.22 * fa})` : `rgba(255,240,220,${0.06 * fa})`;
-    cx.fillRect(px, py, T, T);
-  } else if (fs === 3) {
-    cx.fillStyle = `rgba(90,170,90,${0.2 * fa})`;
-    cx.fillRect(px, py, T, T);
-    cx.fillStyle = `rgba(150,230,120,${0.45 * fa})`;
-    cx.fillRect(px + T * n, py + T * (1 - n) * 0.8, u * 2, u * 2);
-    cx.fillRect(px + T * (1 - n) * 0.8, py + T * n * 0.7, u * 2, u * 2);
-  } else if (fs === 5) {
-    cx.fillStyle = `rgba(0,0,0,${0.45 * fa})`;
-    cx.fillRect(px + T * 0.14, py + T * 0.14, T * 0.72, T * 0.72);
-    cx.fillStyle = `rgba(255,${(110 + (reduced ? 0 : 40 * Math.sin(t / 260 + x + y))) | 0},40,${0.35 * fa})`;
-    cx.fillRect(px + T * 0.28, py + T * 0.28, T * 0.44, T * 0.44);
-    cx.fillStyle = `rgba(0,0,0,${0.5 * fa})`;
-    cx.fillRect(px + T * 0.14, py + T * 0.47, T * 0.72, Math.max(1, T >> 4));
-    cx.fillRect(px + T * 0.47, py + T * 0.14, Math.max(1, T >> 4), T * 0.72);
-  } else if (fs === 9) {
-    cx.fillStyle = `rgba(74,52,26,${0.72 * fa})`;
-    cx.fillRect(px, py, T, T);
-    cx.fillStyle = `rgba(150,112,62,${0.5 * fa})`;
-    const b = reduced ? 0 : 0.5 + 0.5 * Math.sin(t / 500 + x * 1.7 + y);
-    cx.fillRect(px + T * (0.2 + n * 0.4), py + T * (0.25 + n * 0.3), u * 2 * (1 + b), u * 2 * (1 + b));
-    cx.fillRect(px + T * (0.65 - n * 0.3), py + T * (0.6 + n * 0.15), u * 2, u * 2);
-  } else if (fs === 10) {
-    cx.fillStyle = `rgba(170,220,250,${0.35 * fa})`;
-    cx.fillRect(px, py, T, T);
-    cx.fillStyle = `rgba(240,252,255,${0.45 * fa})`;
-    cx.fillRect(px + T * (0.15 + n * 0.3), py + T * 0.2, T * 0.3, u);
-    cx.fillRect(px + T * 0.5, py + T * (0.55 + n * 0.2), T * 0.3, u);
-  } else if (fs === 11) {
-    cx.strokeStyle = `rgba(40,70,30,${0.95 * fa})`;
-    cx.lineWidth = Math.max(1.5, T / 12);
-    cx.beginPath();
-    cx.moveTo(px + T * 0.15, py + T * 0.85);
-    cx.lineTo(px + T * 0.5, py + T * 0.2);
-    cx.lineTo(px + T * 0.85, py + T * 0.85);
-    cx.moveTo(px + T * 0.3, py + T * 0.55);
-    cx.lineTo(px + T * 0.7, py + T * 0.55);
-    cx.stroke();
-    cx.fillStyle = `rgba(210,60,60,${0.85 * fa})`;
-    cx.fillRect(px + T * 0.47, py + T * 0.17, u * 2, u * 2);
-    cx.fillRect(px + T * 0.14, py + T * 0.8, u * 2, u * 2);
-    cx.fillRect(px + T * 0.82, py + T * 0.8, u * 2, u * 2);
-  } else if (fs === 8) {
-    cx.fillStyle = `rgba(30,18,16,${0.55 * fa})`;
-    cx.fillRect(px, py, T, T);
-    cx.strokeStyle = `rgba(255,120,50,${(0.45 + (reduced ? 0 : 0.15 * Math.sin(t / 400 + x))) * fa})`;
-    cx.lineWidth = Math.max(1, T / 16);
-    cx.beginPath();
-    cx.moveTo(px + T * 0.1, py + T * 0.3);
-    cx.lineTo(px + T * 0.45, py + T * 0.42);
-    cx.lineTo(px + T * 0.6, py + T * 0.2);
-    cx.moveTo(px + T * 0.45, py + T * 0.42);
-    cx.lineTo(px + T * 0.5, py + T * 0.85);
-    cx.moveTo(px + T * 0.6, py + T * 0.6);
-    cx.lineTo(px + T * 0.9, py + T * 0.7);
-    cx.stroke();
-  } else if (fs === 4) {
-    cx.fillStyle = `rgba(0,0,0,${0.3 * fa})`;
-    for (let k = 1; k < 3; k++) {
-      cx.fillRect(px + Math.round((T * k) / 3), py, 1, T);
-      cx.fillRect(px, py + Math.round((T * k) / 3), T, 1);
-    }
-  } else if (bi === 1) {
-    if (n > 0.55) {
-      cx.fillStyle = `rgba(110,190,90,${0.35 * fa})`;
-      cx.fillRect(px + T * n * 0.7, py + T * (1 - n) * 1.4, u * 2, u * 2);
-    }
-  } else if (bi === 2) {
-    cx.strokeStyle = `rgba(0,0,0,${0.22 * fa})`;
-    cx.lineWidth = 1;
-    cx.beginPath();
-    cx.moveTo(px, py + T * 0.5);
-    cx.lineTo(px + T * 0.5, py);
-    cx.moveTo(px + T * 0.5, py + T);
-    cx.lineTo(px + T, py + T * 0.5);
-    cx.stroke();
-  } else if (bi === 4) {
-    if (n > 0.8) {
-      cx.fillStyle = `rgba(200,190,255,${0.5 * fa})`;
-      cx.fillRect(px + T * n * 0.8, py + T * (1 - n) * 3.5, u, u);
-    }
-    cx.fillStyle = 'rgba(0,0,0,.2)';
-    cx.fillRect(px, py, T, 1);
-    cx.fillRect(px, py, 1, T);
-  } else if (bi === 5) {
-    cx.strokeStyle = `rgba(90,60,30,${0.28 * fa})`;
-    cx.lineWidth = 1;
-    cx.beginPath();
-    cx.moveTo(px, py + T * (0.35 + n * 0.2));
-    cx.quadraticCurveTo(px + T * 0.5, py + T * (0.2 + n * 0.2), px + T, py + T * (0.35 + n * 0.2));
-    cx.stroke();
-  } else {
-    cx.fillStyle = 'rgba(0,0,0,.2)';
-    cx.fillRect(px, py, T, 1);
-    cx.fillRect(px, py, 1, T);
-  }
-  if (n > 0.86 && !fs) {
-    cx.fillStyle = 'rgba(0,0,0,.25)';
-    cx.fillRect(
-      px + Math.round(T * n * 0.6),
-      py + Math.round(T * (1 - n) * 3),
-      Math.max(1, T >> 3),
-      Math.max(1, T >> 3)
-    );
-  }
-  if (tt === 2) {
-    const a = Math.round(T * 0.14),
-      w = T - 2 * a;
-    cx.fillStyle = '#0d0910';
-    cx.fillRect(px + a, py + a, w, w);
-    for (let k = 0; k < 3; k++) {
-      cx.fillStyle = v ? mix([60, 48, 58], [160, 132, 112], L * (1 - k * 0.28)) : 'rgb(58,50,68)';
-      cx.fillRect(
-        px + a + k * Math.round(T * 0.08),
-        py + a + Math.round(T * 0.1) + k * Math.round(T * 0.22),
-        w - k * Math.round(T * 0.16),
-        Math.max(1, Math.round(T * 0.1))
-      );
-    }
-    cx.strokeStyle = RUN.bossAlive
-      ? 'rgba(229,65,79,.7)'
-      : RUN.lair
-        ? 'rgba(255,138,90,.7)'
-        : v
-          ? 'rgba(63,207,156,.6)'
-          : 'rgba(63,207,156,.3)';
-    cx.lineWidth = 1;
-    cx.strokeRect(px + a + 0.5, py + a + 0.5, w - 1, w - 1);
-  }
-}
-// sq squashes the sprite from its feet: above 0 wider and shorter (a hit landing). rot leans it
-// around its feet (radians).
-// A figure with a strip (HART) is drawn from it instead: frame k, or how it stands at rest.
+
 function spr(name, px, py, flip, alpha, flash, scale, sq, rot, k) {
   const art = HART[name] && heroArt(name);
   if (art) return artSpr(art, name, k || 0, px, py, flip, alpha, flash, scale, sq, rot);
@@ -387,7 +131,7 @@ function artFrame0(e, t) {
   // Art with more frames keeps the plain strip's timing, so blows land when the game expects them. A move timed by
   // distance (Chain hook) stretches its frames the same way.
   const old =
-    (A.dirs && HART[plainName(artName(e))]?.T?.[a.id]) ||
+    (A.dirs && HERO_T[plainName(artName(e))]?.[a.id]) ||
     (a.id === 'crit' ? CRIT_T : a.id === 'dodge' ? DODGE_T : ART_T[6]);
   if (A.dirs && a.T && a.T.length === 6 && f.length !== 6) {
     const i = a.T.findIndex(end => q < end),
@@ -431,7 +175,7 @@ function artLoop(A, e, t) {
 }
 // T: when each frame ends, for an ability whose length depends on the distance (Chain hook).
 function artAnim(id, T) {
-  const { anims } = HART[name3d(P.cls)] || HART[P.cls] || { anims: {} };
+  const { anims } = HART[name3d(P.cls)] || { anims: {} };
   // Only the graphics card has the throw.
   if (id === 'spear' && !anims.spear) id = 'attack';
   if (anims[id] != null) P._art = { id, t: now(), T };
@@ -441,7 +185,7 @@ function artAnim(id, T) {
 // in one turn, each after the one before. Looks only: nothing waits for it.
 const DODGE_T = [30, 60, 210, 290, 350, 410];
 function dodgeAnim(m) {
-  const A = HART[P.cls],
+  const A = HART[name3d(P.cls)],
     a = P._art,
     n = now();
   if (!A || !A.anims.dodge) return;
@@ -488,8 +232,7 @@ function artSpr(c, cls, k, px, py, flip, alpha, flash, scale, sq, rot, line) {
   const rl = c.r ? rageLook() : '';
   if (rl) {
     cx.globalAlpha = alpha * 0.08 * +rl.slice(2);
-    if (A.cut) cx.drawImage(inkFrame(c.img, A, k, '#ff2d1f'), -H / 2, -H, H, H);
-    else cx.drawImage(c.r, k * fw, 0, fw, fw, -H / 2, -H, H, H);
+    cx.drawImage(inkFrame(c.img, A, k, '#ff2d1f'), -H / 2, -H, H, H);
     cx.globalAlpha = alpha;
   }
   if (flash > 0) {
@@ -773,7 +516,7 @@ function entAlly(a, t) {
   const fig = artName(a),
     k = artFrame(a, t),
     f = !(HART[fig] && HART[fig].dirs) && a.face < 0,
-    asc = (a.kind === 'troll' && !HART.troll ? 1.1 : 1) * ssc;
+    asc = (fig === 'troll' ? 1.1 : 1) * ssc;
   if (a.src && !a.pet) spr(fig, px, py, f, 0.92, Math.max(0.38, fl * 0.85), ssc, 0, 0, k);
   else spr(fig, px, py, f, 1, fl * 0.85, asc, 0, 0, k);
   heldSpear(a, px, py);
@@ -906,16 +649,7 @@ function drawAll(t, dt) {
     x1 = Math.min(MW - 1, Math.ceil((W - ox) / TS)),
     y0 = Math.max(0, Math.floor(-oy / TS)),
     y1 = Math.min(MH - 1, Math.ceil((H - oy) / TS));
-  if (TILE_ART) withLava(t, () => drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr));
-  else
-    for (let y = y0; y <= y1; y++)
-      for (let x = x0; x <= x1; x++) {
-        const i = I(x, y);
-        if (!seen[i]) continue;
-        let L = 0;
-        if (show[i]) L = clamp(1 - Math.hypot(x - P._dx, y - P._dy) / lr, 0.16, 1);
-        tile(i, x, y, ox + x * TS, oy + y * TS, L, t, pal, bi);
-      }
+  withLava(t, () => drawTiles(t, ox, oy, x0, x1, y0, y1, bi, pal, lr));
   drawTorchlight(t, ox, oy);
   for (const d of RUN.decor || []) {
     if (d.x < x0 - 1 || d.x > x1 + 1 || d.y < y0 - 1 || d.y > y1 + 1) continue;
@@ -930,18 +664,7 @@ function drawAll(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS * 0.6, py - TS * 0.7, TS * 2.2, TS * 2.2);
     }
-    if (TILE_ART && decoProp(d, px, py, t, show[i])) continue;
-    const ds = Math.max(9, Math.floor((TS * 0.62) / 9) * 9),
-      h = (d.x * 73 + d.y * 37) % 7,
-      ox2 = Math.round(((h % 3) - 1) * TS * 0.12),
-      oy2 = Math.round((((h >> 1) % 3) - 1) * TS * 0.1),
-      sp = decoSprite(d.k);
-    cx.save();
-    cx.globalAlpha = show[i] ? (d.k === 'candle' ? 1 : 0.85) : 0.35;
-    cx.translate(Math.round(px + TS / 2 + ox2), Math.round(py + TS / 2 + oy2));
-    if ((d.x * 7 + d.y) % 2 === 1) cx.scale(-1, 1);
-    cx.drawImage(sp, -ds / 2, -ds / 2, ds, ds);
-    cx.restore();
+    decoProp(d, px, py, t, show[i]);
   }
   for (const sp of RUN.special || []) {
     if (sp.k === 'boulder' || sp.k === 'plates') {
@@ -953,16 +676,7 @@ function drawAll(t, dt) {
         const px = ox + pl.x * TS,
           py = oy + pl.y * TS,
           a = show[pi] ? 1 : 0.45;
-        if (TILE_ART && prop(dn ? 'plateOn' : 'plate', px, py, t, false, a)) continue;
-        cx.globalAlpha = a;
-        cx.fillStyle = dn ? '#3a3440' : '#6b6474';
-        cx.fillRect(px + TS * 0.12, py + TS * 0.12, TS * 0.76, TS * 0.76);
-        cx.fillStyle = dn ? '#2a2530' : '#8c8496';
-        cx.fillRect(px + TS * 0.18, py + TS * 0.18, TS * 0.64, TS * 0.64);
-        cx.strokeStyle = dn ? '#ffd166' : '#1a1620';
-        cx.lineWidth = Math.max(1, TS * 0.05);
-        cx.strokeRect(px + TS * 0.18, py + TS * 0.18, TS * 0.64, TS * 0.64);
-        cx.globalAlpha = 1;
+        prop(dn ? 'plateOn' : 'plate', px, py, t, false, a);
       }
       const ri2 = I(sp.reset.x, sp.reset.y);
       if (seen[ri2] && !sp.done) {
@@ -989,8 +703,7 @@ function drawAll(t, dt) {
         if (!seen[i]) continue;
         const px = ox + (q.x + 0.5) * TS,
           py = oy + (q.y + 0.5) * TS,
-          lit = sp.done || sp.lit.indexOf(q.g) >= 0,
-          c = lit ? '#ffd166' : '#9e8fb0';
+          lit = sp.done || sp.lit.indexOf(q.g) >= 0;
         cx.globalAlpha = show[i] ? 1 : 0.4;
         if (lit) {
           const g3 = cx.createRadialGradient(px, py, 0, px, py, TS * 0.7);
@@ -999,66 +712,14 @@ function drawAll(t, dt) {
           cx.fillStyle = g3;
           cx.fillRect(px - TS * 0.7, py - TS * 0.7, TS * 1.4, TS * 1.4);
         }
-        if (
-          TILE_ART &&
-          prop(
-            'rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''),
-            px - TS / 2,
-            py - TS / 2,
-            t,
-            false,
-            show[i] ? 1 : 0.4
-          )
-        ) {
-          cx.globalAlpha = 1;
-          continue;
-        }
-        cx.fillStyle = 'rgba(20,14,24,.55)';
-        cx.beginPath();
-        cx.arc(px, py, TS * 0.36, 0, 6.3);
-        cx.fill();
-        cx.strokeStyle = c;
-        cx.fillStyle = c;
-        cx.lineWidth = Math.max(1.5, TS * 0.05);
-        cx.beginPath();
-        cx.arc(px, py, TS * 0.36, 0, 6.3);
-        cx.stroke();
-        if (q.g === 0) {
-          cx.beginPath();
-          cx.arc(px, py, TS * 0.2, 0, 6.3);
-          cx.fill();
-          cx.fillStyle = 'rgba(20,14,24,1)';
-          cx.beginPath();
-          cx.arc(px + TS * 0.09, py - TS * 0.05, TS * 0.18, 0, 6.3);
-          cx.fill();
-        } else if (q.g === 1) {
-          cx.beginPath();
-          cx.arc(px, py, TS * 0.11, 0, 6.3);
-          cx.fill();
-          for (let k = 0; k < 8; k++) {
-            const a = (k * Math.PI) / 4;
-            cx.beginPath();
-            cx.moveTo(px + Math.cos(a) * TS * 0.16, py + Math.sin(a) * TS * 0.16);
-            cx.lineTo(px + Math.cos(a) * TS * 0.27, py + Math.sin(a) * TS * 0.27);
-            cx.stroke();
-          }
-        } else if (q.g === 2) {
-          cx.beginPath();
-          for (let k = 0; k < 10; k++) {
-            const a = -Math.PI / 2 + (k * Math.PI) / 5,
-              rr = k % 2 ? TS * 0.1 : TS * 0.25;
-            cx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr);
-          }
-          cx.closePath();
-          cx.fill();
-        } else {
-          cx.beginPath();
-          cx.ellipse(px, py, TS * 0.24, TS * 0.13, 0, 0, 6.3);
-          cx.stroke();
-          cx.beginPath();
-          cx.arc(px, py, TS * 0.07, 0, 6.3);
-          cx.fill();
-        }
+        prop(
+          'rune' + (q.g > 2 ? 3 : q.g) + (lit ? 'On' : ''),
+          px - TS / 2,
+          py - TS / 2,
+          t,
+          false,
+          show[i] ? 1 : 0.4
+        );
         cx.globalAlpha = 1;
       }
     if (sp.k === 'lock' && sp.s === 0)
@@ -1077,26 +738,16 @@ function drawAll(t, dt) {
   }
   for (const tr of RUN.traps || []) {
     if (t < tr._at || !tr.seen || !seen[I(tr.x, tr.y)]) continue;
-    if (
-      TILE_ART &&
-      prop(
-        tr.own ? 'caltropsOut' : 'trap',
-        ox + tr.x * TS,
-        oy + tr.y * TS,
-        t,
-        false,
-        show[I(tr.x, tr.y)] ? 1 : 0.45
-      )
-    )
-      continue;
-    spr('trap', ox + tr.x * TS, oy + tr.y * TS, false, show[I(tr.x, tr.y)] ? 1 : 0.45, 0, 0.82);
+    prop(
+      tr.own ? 'caltropsOut' : 'trap',
+      ox + tr.x * TS,
+      oy + tr.y * TS,
+      t,
+      false,
+      show[I(tr.x, tr.y)] ? 1 : 0.45
+    );
   }
-  if (TILE_ART) drawCorpses(t, ox, oy, false);
-  else if (P.cls === 'necro')
-    for (const c of RUN.corpses || []) {
-      if (!show[I(c.x, c.y)] || occupied(c.x, c.y)) continue;
-      spr('bones', ox + c.x * TS, oy + c.y * TS + TS * 0.08, false, 0.85, 0, 0.72);
-    }
+  drawCorpses(t, ox, oy, false);
   if (RUN.clouds && RUN.clouds.length) {
     for (const c of RUN.clouds)
       for (let dy = -(c.r || 1); dy <= (c.r || 1); dy++)
@@ -1254,9 +905,7 @@ function drawAll(t, dt) {
       }
       cx.fillStyle = 'rgba(16,10,22,.6)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
-      const ha = heroArt(o.cls);
-      if (ha) artSpr(ha, o.cls, 0, qx, py - TS * 0.04, o.x > 24, v ? 0.75 : 0.3, 0, 0.72);
-      else spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
+      spr(o.cls, qx, py + TS * 0.06, o.x > 24, v ? 0.7 : 0.3, 0, 0.74);
       cx.fillStyle = v ? 'rgba(8,4,12,.28)' : 'rgba(8,4,12,.5)';
       cx.fillRect(qx + TS * 0.12, py + TS * 0.08, TS * 0.76, TS * 0.86);
       cx.fillStyle = v ? '#9aa0ad' : '#555a66';
@@ -1265,16 +914,6 @@ function drawAll(t, dt) {
       cx.fillRect(qx + TS * 0.1, py + TS * 0.9, TS * 0.8, lw * 1.5);
       continue;
     }
-    let name =
-      o.k === 'fountain'
-        ? o.dry
-          ? 'fountainDry'
-          : 'fountain'
-        : o.k === 'relic'
-          ? RL[o.id]
-            ? RL[o.id].ic
-            : 'relic'
-          : ISPR[o.k];
     const sink = o._sink || 0,
       small = !isBlock(o) && !o.lit && !FLATP[o.k],
       bob = !reduced && v && small ? Math.sin(t / 320 + o.x * 1.7) * TS * 0.05 : 0,
@@ -1326,14 +965,12 @@ function drawAll(t, dt) {
       cx.ellipse(px + TS / 2, py + TS * 0.78, TS * 0.42, TS * 0.2, 0, 0, 6.3);
       cx.fill();
       shadow(px, py, 0.7);
-      if (!(TILE_ART && prop('bomb', px, py, 0, false, 1, 1 + 0.07 * q)))
-        spr('bomb', px, py, false, 1, 0.4 * q, 0.82);
+      prop('bomb', px, py, 0, false, 1, 1 + 0.07 * q);
       fuse(o.x, o.y, 0.62);
       continue;
     }
     if (v && !FLATP[o.k]) shadow(px, py, small ? 0.7 : 1);
     if (
-      TILE_ART &&
       prop(
         itemProp(o),
         px,
@@ -1348,17 +985,10 @@ function drawAll(t, dt) {
       if (o.k === 'altar') altarRelic(o, px, py, t, v);
       continue;
     }
-    spr(
-      name,
-      px,
-      py + bob,
-      o.k === 'merchant' && P.x < o.x,
-      v ? ((o.k === 'altar' || o.k === 'shrine') && o.used ? 0.5 : 1) : 0.42,
-      0,
-      o.k === 'relic' ? 22 / 32 : small ? 0.82 : 1 // relics: the same pixel size as the heroes
-    );
+    // A relic until its picture is there: the same pixel size as the heroes.
+    if (o.k === 'relic') spr(RL[o.id] ? RL[o.id].ic : 'relic', px, py + bob, false, v ? 1 : 0.42, 0, 22 / 32);
   }
-  if (TILE_ART) drawCorpses(t, ox, oy, true);
+  drawCorpses(t, ox, oy, true);
   for (const c of RUN.petCorpses || []) {
     const i = I(c.x, c.y);
     if (!seen[i]) continue;
@@ -1372,8 +1002,7 @@ function drawAll(t, dt) {
       cx.fillStyle = g;
       cx.fillRect(px - TS / 2, py - TS / 2, TS * 2, TS * 2);
     }
-    if (TILE_ART && prop('petbones', px, py, t, false, v ? 1 : 0.45)) continue;
-    spr('petbones', px, py, false, v ? 1 : 0.45, 0, 0.9);
+    prop('petbones', px, py, t, false, v ? 1 : 0.45);
   }
   if (RUN.rally && P.cls === 'necro' && seen[I(RUN.rally.x, RUN.rally.y)]) {
     const rx = ox + (RUN.rally.x + 0.5) * TS,
@@ -1395,30 +1024,6 @@ function drawAll(t, dt) {
     cx.fill();
   }
   drawSpear(t, ox, oy);
-  if (
-    RUN.bait &&
-    seen[I(RUN.bait.x, RUN.bait.y)] &&
-    !(
-      TILE_ART &&
-      prop(
-        'meat',
-        ox + RUN.bait.x * TS,
-        oy + RUN.bait.y * TS,
-        t,
-        false,
-        show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45
-      )
-    )
-  )
-    spr(
-      'meat',
-      ox + RUN.bait.x * TS,
-      oy + RUN.bait.y * TS,
-      false,
-      show[I(RUN.bait.x, RUN.bait.y)] ? 1 : 0.45,
-      0,
-      0.75
-    );
   juiceUnder(t, ox, oy);
   castShadows(t, ox, oy);
   // Back to front: the new figures stand taller than a tile.
