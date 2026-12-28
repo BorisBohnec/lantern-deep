@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.4: Tidy Desk
+
+- The code behind the menus and panels is smaller. Everything **looks and works the same**.
+
 ## Version 13.3: Travel Light
 
 - The game file is about **a third smaller to download**. Everything plays and looks the same.

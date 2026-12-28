@@ -1,5 +1,10 @@
 const NOTES = [
   {
+    v: '13.4',
+    t: 'Tidy Desk',
+    l: ['The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.']
+  },
+  {
     v: '13.3',
     t: 'Travel Light',
     l: [

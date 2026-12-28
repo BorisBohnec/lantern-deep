@@ -16,7 +16,6 @@
 }
 #hud img {
   display: block;
-  image-rendering: pixelated;
 }
 #hud button {
   min-height: 0;
@@ -245,9 +244,10 @@
   font-variant-numeric: tabular-nums;
 }
 .hu-st {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6px;
 }
 .hu-st span {
   display: flex;
@@ -260,7 +260,8 @@
 }
 .hu-ab {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 #hud .hab {
   position: relative;
@@ -297,7 +298,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 calc(var(--u) * 13) / 1 Rubik, sans-serif;
+  font: 700 calc(var(--u) * 13) / 1 var(--rub);
   text-shadow:
     0 2px 0 #000,
     0 0 6px #000;
@@ -312,10 +313,10 @@
   border-radius: 0;
   background: rgba(10, 7, 14, 0.8);
   color: var(--mute);
-  font: 600 12px/16px Rubik, sans-serif;
+  font: 600 12px/16px var(--rub);
 }
 .hab .n {
-  font: 700 16px/1.1 'Pixelify Sans', Rubik, sans-serif;
+  font: 700 16px/1.1 var(--pix);
 }
 .hab .s {
   font-weight: 600;
@@ -370,7 +371,6 @@
   position: fixed;
   z-index: 100;
   transform: translate(-50%, -50%);
-  image-rendering: pixelated;
   pointer-events: none;
 }
 /* with a Bandolier the slots shrink to share the row */
@@ -508,16 +508,6 @@
     inset var(--u) 0 0 #0a0710,
     inset calc(var(--u) * 2) 0 0 var(--st2);
 }
-.hu-st {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 6px;
-}
-.hu-ab {
-  flex-direction: column;
-  gap: 8px;
-}
 .hab {
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 10px;
@@ -583,9 +573,6 @@
   }
 }
 
-@media (min-width: 1600px) and (min-height: 860px) {
-}
-
 /* touch layouts use their own bars */
 @media (max-width: 860px) and (pointer: coarse), (max-width: 600px) {
   #hud {
@@ -599,10 +586,6 @@
 }
 
 /* touch: the same pictures and frames on its own bars */
-#mhud img,
-#mctl img {
-  image-rendering: pixelated;
-}
 #mhero {
   border: 0;
   border-radius: 0;
@@ -628,7 +611,7 @@
   background: linear-gradient(#ff7a80 0 30%, #e5414f 30% 75%, #a3223a 75%);
 }
 #mline {
-  align-items: center !important;
+  align-items: center;
 }
 #mline span {
   display: inline-flex;
@@ -645,14 +628,14 @@
 .dpad,
 .mabs,
 .mpack {
-  gap: 8px !important;
+  gap: 8px;
 }
 .mab {
   align-items: center;
   justify-content: center;
-  text-align: center !important;
-  gap: 5px !important;
-  padding: 6px 4px !important;
+  text-align: center;
+  gap: 5px;
+  padding: 6px 4px;
 }
 .mab.ready {
   --fr: var(--lit);
@@ -678,7 +661,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 700 26px/1 Rubik, sans-serif;
+  font: 700 26px/1 var(--rub);
   text-shadow:
     0 2px 0 #000,
     0 0 6px #000;
@@ -687,7 +670,7 @@
   position: absolute;
   right: 5px;
   top: 4px;
-  font-size: 13px !important;
+  font-size: 13px;
 }
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
   .mab .pic img {
