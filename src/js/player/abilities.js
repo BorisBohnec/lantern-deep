@@ -1268,8 +1268,7 @@ function cast(id, t) {
     ring(P.x, P.y, '#a8f0ff', 1.3, { gnd: 1, w: 0.14, dur: 480 });
     motes(P.x, P.y, '#a8f0ff', 6, 1.8);
     shake(5);
-    let k = 0,
-      fresh = 0;
+    let k = 0;
     for (const m of RUN.mons)
       if (
         !m.dead &&
@@ -1280,15 +1279,9 @@ function cast(id, t) {
         k++;
         m.awake = 1;
         addFloat(m.x, m.y, m.frz ? 'chilled' : 'frozen', '#a8f0ff');
-        if (!m.frz && !m.norew) fresh = 1;
         m.frz = 1;
         addBurst(m.x, m.y, '#a8f0ff', 8);
       }
-    // Once per foe, so a slow one cannot be frozen over and over for mana.
-    if (fresh && P.charges < maxCh()) {
-      P.charges++;
-      addFloat(P.x, P.y, '+1 mana', '#a8f0ff');
-    }
     // Ice shards: the ice cuts everyone it reaches.
     if (P.perks.iceshard)
       for (const m of RUN.mons.slice())
