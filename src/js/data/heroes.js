@@ -43,7 +43,7 @@ const CLASSES = {
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
     pas: 'Your spells cost mana. You start with 4, and gain 1 spell power per level.',
-    pasx: 'Mana refills on new floors and at fountains, and each elite you slay gives 1 back. At 0 mana, 1 returns every 10 turns.'
+    pasx: 'Mana refills on new floors and at fountains, and each elite you slay gives 1 back.'
   },
   berserker: {
     n: 'Berserker',

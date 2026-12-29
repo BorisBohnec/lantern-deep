@@ -150,7 +150,7 @@ function useAbility(slot) {
     say(
       P.cls === 'necro'
         ? 'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.'
-        : `${A.n} needs ${costOf(id)} mana. When you run dry it trickles back, 1 every 10 turns; new floors, fountains and level-ups restore it.`
+        : `${A.n} needs ${costOf(id)} mana. New floors, fountains, level-ups and slain elites restore it.`
     );
     return;
   }

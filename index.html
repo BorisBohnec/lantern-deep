@@ -5206,7 +5206,7 @@ const CLASSES = {
     flex: ['ball', 'curse', 'mshield'],
     sp: 7,
     pas: 'Your spells cost mana. You start with 4, and gain 1 spell power per level.',
-    pasx: 'Mana refills on new floors and at fountains, and each elite you slay gives 1 back. At 0 mana, 1 returns every 10 turns.'
+    pasx: 'Mana refills on new floors and at fountains, and each elite you slay gives 1 back.'
   },
   berserker: {
     n: 'Berserker',
@@ -26095,10 +26095,6 @@ function endTurn() {
     }
   }
   for (let k = 0; k < 2; k++) if (P.cds[k] > 0 && !spearHolds(k)) P.cds[k]--;
-  if (P.cls === 'pyro' && P.charges < 1 && RUN.turn % 10 === 0) {
-    P.charges++;
-    addFloat(P.x, P.y - 0.4, '+1 mana', '#9fc4ff');
-  }
   if (P.cry && RUN.turn === P.cry) {
     log('Your battle cry fades.', 'info', SEEN);
   }
@@ -27360,7 +27356,7 @@ function useAbility(slot) {
     say(
       P.cls === 'necro'
         ? 'You are out of bone charges. New floors, fountains, level-ups and slain elites restore them.'
-        : `${A.n} needs ${costOf(id)} mana. When you run dry it trickles back, 1 every 10 turns; new floors, fountains and level-ups restore it.`
+        : `${A.n} needs ${costOf(id)} mana. New floors, fountains, level-ups and slain elites restore it.`
     );
     return;
   }
@@ -31792,7 +31788,10 @@ const NOTES = [
   {
     v: '13.4',
     t: 'Tidy Desk',
-    l: ['The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.']
+    l: [
+      'The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.',
+      'The <b>Mage</b> no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.'
+    ]
   },
   {
     v: '13.3',
@@ -39378,7 +39377,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'f7630ed90c';
+const BUILDID = 'fc640382a1';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
