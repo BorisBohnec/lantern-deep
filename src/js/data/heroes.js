@@ -223,7 +223,7 @@ const ABIL = {
   mshield: {
     n: 'Frost step',
     d: 'Blink to a tile you can see within 3. The foes that were around you freeze for 1 turn. No mana.',
-    x: 'You get 1 mana if it freezes a foe for the first time. Guardians and the King cannot be frozen.',
+    x: 'Guardians and the King cannot be frozen.',
     cd: 7,
     tg: 'tile',
     r: 3
