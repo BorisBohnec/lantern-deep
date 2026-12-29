@@ -5,6 +5,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 ## Version 13.4: Tidy Desk
 
 - The code behind the menus and panels is smaller. Everything **looks and works the same**.
+- The **Mage** no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.
 
 ## Version 13.3: Travel Light
 

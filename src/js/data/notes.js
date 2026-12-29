@@ -2,7 +2,10 @@ const NOTES = [
   {
     v: '13.4',
     t: 'Tidy Desk',
-    l: ['The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.']
+    l: [
+      'The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.',
+      'The <b>Mage</b> no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.'
+    ]
   },
   {
     v: '13.3',
