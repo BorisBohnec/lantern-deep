@@ -156,6 +156,8 @@ function manArt(n) {
 }
 // Is he seen as a man right now? It flickers as it comes and goes.
 function isMan(e) {
+  // In the last fight you see the man all the time.
+  if (RUN.lastKing && camera) return !!manArt(6);
   const M = e._man;
   if (!M || !camera) return false;
   const t = now() - (M.out || M.t);

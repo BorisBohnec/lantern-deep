@@ -75,7 +75,8 @@ const dot = (() => { let t; return () => { if (t) return t; const c = document.c
 // hold: how long he speaks and is looked at after that (ms).
 // opts: { look: 0 to 6, hero: model id, caged: model ids of the heroes still locked in, cages: how many hang there }
 window.cubeThrone = (canvas, opts) => new Scene(canvas, opts);
-class Scene {
+export { V, TILE, STEP, DAIS, PAL, lerp, smooth, at, rnd, part, stone, still, flame, dot, tiled, flat };
+export class Scene {
   constructor(canvas, { look, hero, caged, cages, talk = 1000, hold = 1800 }) {
     const gl = (this.gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })), S = (this.scene = new T.Scene());
     const line = BEATS.line, rise = line + Math.max(800, talk * 0.6);

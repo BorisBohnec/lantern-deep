@@ -541,7 +541,7 @@ function frame() {
     newsTick();
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
-    else if (modal === 'throne') return requestAnimationFrame(frame);
+    else if (modal === 'throne' || modal === 'finale') return requestAnimationFrame(frame);
     else if (modal === 'defeat') drawDefeat(performance.now());
     else if (RUN && P) {
       campDrop();

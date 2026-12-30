@@ -50,5 +50,7 @@ const K = require('./king.js');
 const kings = `{ const K = ${JSON.stringify(K)}, k = CUBE_MODELS.king, pal = { ...k.pal, ...K.pal };
 for (let n = 0; n < 7; n++) { const L = K.looks[n] || [], m = n ? (CUBE_MODELS['king_man' + n] = { ...k, pal, parts: [...k.parts.filter(p => !L.some(q => q.id === p.id)), ...L] }) : k;
 CUBE_MODELS['king_sit' + n] = { ...m, pal, rest: { ...k.rest, ...K.seat.rest }, joints: { ...k.joints, ...K.seat.joints }, parts: [...m.parts.filter(p => !/^(beam|shade|souls)/.test(p.id)), ...K.seat.parts] }; } }`;
+// Satan, for the scene after the last fight (satan.js).
+M.satan = require('./satan.js').model;
 fs.writeFileSync(path.join(__dirname, '../../live/models.js'), `window.CUBE_MODELS = ${JSON.stringify(M)};\n{ const U = ${JSON.stringify({ parts: use.parts, moves: use.moves })}; ${shared} }\n{ const n = CUBE_MODELS.necro; CUBE_MODELS.necro_mail = { ...n, pal: { ...n.pal, ...${JSON.stringify(mail.pal)} }, parts: [...n.parts.filter(p => p.bone !== 'armour'), ...${JSON.stringify(mail.parts)}] }; }\n${spear.bare}\n${kings}\n`);
 console.log(Object.keys(M).length, 'models');

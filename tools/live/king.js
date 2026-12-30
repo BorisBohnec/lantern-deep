@@ -110,3 +110,4 @@ const seat = {
   ]
 };
 module.exports = { pal, looks, seat };
+Object.defineProperties(module.exports, { part: { value: part }, rnd: { value: rnd }, rim: { value: rim } }); // for satan.js, not part of the models
