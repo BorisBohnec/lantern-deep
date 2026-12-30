@@ -8,6 +8,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The **Mage** no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.
 - **Frost step** (Mage) no longer gives mana.
 - **Grimoire** counted twice for Magic missile, Spellstrike, Arcane barrage and Fireball. Now each copy gives 25% more damage, as its text says.
+- **Shield bash** (Knight, also Warden and Execute) no longer opens the guard of a boss. On the glowing side it **fills half of the stagger bar** instead, on top of its damage. The bar grows after each stagger, so later bashes fill less of it.
 
 ## Version 13.3: Travel Light
 

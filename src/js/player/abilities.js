@@ -934,12 +934,15 @@ function cast(id, t) {
       spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6');
     }
     ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
+    // miniGuard sets it again if this blow lands on the glowing side.
+    for (const m of adj) m.lit = 0;
     if (sb === 'exec') {
       let ex = 0;
       // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
       const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
+        miniBash(m);
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
           addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a', 1.3);
           addBurst(m.x, m.y, '#e5414f', 16);
@@ -975,10 +978,9 @@ function cast(id, t) {
     } else
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
+        miniBash(m);
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
-    // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
-    for (const m of adj) if (!m.dead && isMini(m)) miniOpen(m, WSK.bashT());
     return true;
   }
   if (id === 'whirl' && P.sub === 'rampage') {

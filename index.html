@@ -5259,7 +5259,7 @@ const ABIL = {
   bash: {
     n: 'Shield bash',
     d: 'Hit the foes on your 4 sides for 1.5x damage and stun them for 1 turn.',
-    x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
+    x: "On a boss's glowing side it also fills half of its stagger bar, and less after each stagger.",
     cd: 7,
     tg: 'none'
   },
@@ -5558,7 +5558,7 @@ const SUBAB = {
   warden: {
     bash: {
       d: 'Hit every foe around you for 1.5x damage and stun them for 2 turns.',
-      x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
+      x: "On a boss's glowing side it also fills half of its stagger bar, and less after each stagger.",
       cd: 6
     }
   },
@@ -5566,7 +5566,7 @@ const SUBAB = {
     bash: {
       n: 'Execute',
       d: 'Hit the foes on your 4 sides for 2.5x damage. Foes left at 30% health or less die. A kill resets it once.',
-      x: 'You have 6 turns for the second use. Bosses cannot be executed, but it opens their guard until the end of your next turn.'
+      x: "You have 6 turns for the second use. Bosses cannot be executed. On a boss's glowing side it also fills half of its stagger bar, and less after each stagger."
     }
   },
   assassin: {
@@ -24781,10 +24781,11 @@ const WSK = {
   stagStun: () => TUNE('stagStun') ?? 2,
   // Share of the Riposte bar a break fills (9.4, was all of it).
   stagRip: () => TUNE('stagRip') ?? 0.5,
-  // Knight: turns Shield bash leaves a miniboss exposed.
-  bashT: () => TUNE('bashT') ?? 1
+  // Knight (13.4): share of the first stagger bar Shield bash fills on top of its damage. Later bars are
+  // bigger, so it fills less of them.
+  bashFill: () => TUNE('bashFill') ?? 0.5
 };
-// Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
+// Exposed (9.2): only ever the player's doing, by filling the stagger bar or keeping a law (combat/laws.js).
 const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
@@ -24847,7 +24848,11 @@ function miniStagger(m, n) {
   m.brkG = 1;
   tutEv('stagger');
 }
-// Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
+// Knight (13.4, Boris): Shield bash on the glowing side fills a big part of the stagger bar. It used to open the guard.
+function miniBash(m) {
+  if (m.ws != null && m.lit) miniStagger(m, m.mhp * WSK.stagCap() * WSK.bashFill());
+}
+// Opens the guard for your next n turns (set in your turn, so one more).
 function miniOpen(m, n) {
   if (!(n > 0) || m.ws == null) return;
   m.exp = Math.max(m.exp | 0, n + 1);
@@ -28141,12 +28146,15 @@ function cast(id, t) {
       spark(m.x, m.y, sb === 'exec' ? '#ff5a5a' : '#c9ccd6');
     }
     ring(P.x, P.y, '#c9ccd6', 1.3, { gnd: 1, dur: 360 });
+    // miniGuard sets it again if this blow lands on the glowing side.
+    for (const m of adj) m.lit = 0;
     if (sb === 'exec') {
       let ex = 0;
       // Executioner's coin stacks (8.6): its 25% adds to Execute's threshold (30%, Headsman 40%).
       const th = (P.perks.headsman ? 0.4 : TUNE('execT') || 0.3) + (hasR('execoin') ? 0.25 : 0);
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 2.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
+        miniBash(m);
         if (!m.dead && !m.subdued && !m.inv && !MON[m.t].boss && m.st !== 'statue' && m.hp <= m.mhp * th) {
           addFloat(m.x, m.y - 0.4, 'executed', '#ff5a5a', 1.3);
           addBurst(m.x, m.y, '#e5414f', 16);
@@ -28182,10 +28190,9 @@ function cast(id, t) {
     } else
       adj.forEach(m => {
         damageMon(m, Math.max(1, Math.round(roll(atkP() * 1.5 + slam) * dmgMul(m) * g) - m.def), false, 'ability');
+        miniBash(m);
         if (!m.dead) stunMon(m, sb === 'warden' ? 2 : 1);
       });
-    // 9.0: the shield knocks a miniboss's guard open, so your next blow counts from any side.
-    for (const m of adj) if (!m.dead && isMini(m)) miniOpen(m, WSK.bashT());
     return true;
   }
   if (id === 'whirl' && P.sub === 'rampage') {
@@ -31786,7 +31793,8 @@ const NOTES = [
       'The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.',
       'The <b>Mage</b> no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.',
       '<b>Frost step</b> (Mage) no longer gives mana.',
-      '<b>Grimoire</b> counted twice for Magic missile, Spellstrike, Arcane barrage and Fireball. Now each copy gives 25% more damage, as its text says.'
+      '<b>Grimoire</b> counted twice for Magic missile, Spellstrike, Arcane barrage and Fireball. Now each copy gives 25% more damage, as its text says.',
+      '<b>Shield bash</b> (Knight, also Warden and Execute) no longer opens the guard of a boss. On the glowing side it <b>fills half of the stagger bar</b> instead, on top of its damage. The bar grows after each stagger, so later bashes fill less of it.'
     ]
   },
   {
@@ -39373,7 +39381,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '3c4efcf028';
+const BUILDID = 'dc3fe7a1be';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;

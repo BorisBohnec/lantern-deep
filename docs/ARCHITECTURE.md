@@ -193,7 +193,7 @@ Rules for state:
   other turn (`miniStep`) and keep to their arena (`m.ar`): patterns are clipped to it. The arena is a
   15x11 room (`carveArena` in `genFloor`: crypt with pillars, spore grove, forge with fire vents),
   holding the boss and the stairs, with no other monsters, traps or loot. A boss is exposed (`m.exp`)
-  only through the player: a full stagger bar or Shield bash (the free opening after every second
+  only through the player: a full stagger bar or a kept law; Shield bash fills the bar instead since 13.4, `miniBash` (the free opening after every second
   pattern went in 9.2). Only damage dealt to its glowing side fills the bar (11.5), also while it is exposed. `miniGuard` notes that in
   `m.lit`, and `stunMon` does nothing to a miniboss without it. A stun that comes without a blow must call `stunDry`,
   which never stuns a miniboss.

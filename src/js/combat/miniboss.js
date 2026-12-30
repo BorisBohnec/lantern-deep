@@ -22,10 +22,11 @@ const WSK = {
   stagStun: () => TUNE('stagStun') ?? 2,
   // Share of the Riposte bar a break fills (9.4, was all of it).
   stagRip: () => TUNE('stagRip') ?? 0.5,
-  // Knight: turns Shield bash leaves a miniboss exposed.
-  bashT: () => TUNE('bashT') ?? 1
+  // Knight (13.4): share of the first stagger bar Shield bash fills on top of its damage. Later bars are
+  // bigger, so it fills less of them.
+  bashFill: () => TUNE('bashFill') ?? 0.5
 };
-// Exposed (9.2): only ever the player's doing, by filling the stagger bar or with Shield bash.
+// Exposed (9.2): only ever the player's doing, by filling the stagger bar or keeping a law (combat/laws.js).
 const isExposed = m => (m.exp | 0) > 0;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
@@ -88,7 +89,11 @@ function miniStagger(m, n) {
   m.brkG = 1;
   tutEv('stagger');
 }
-// Knight (9.0): Shield bash opens the guard for your next n turns (set in your turn, so one more).
+// Knight (13.4, Boris): Shield bash on the glowing side fills a big part of the stagger bar. It used to open the guard.
+function miniBash(m) {
+  if (m.ws != null && m.lit) miniStagger(m, m.mhp * WSK.stagCap() * WSK.bashFill());
+}
+// Opens the guard for your next n turns (set in your turn, so one more).
 function miniOpen(m, n) {
   if (!(n > 0) || m.ws == null) return;
   m.exp = Math.max(m.exp | 0, n + 1);
