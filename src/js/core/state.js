@@ -292,6 +292,7 @@ const visP = () =>
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
+// Grimoire is in it already: damage that is also multiplied by grim() must start from P.sp (13.4).
 const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 // 7.9: about twice as many level-ups as before (was 8 + 9l). New level 2L-1 needs the XP old level L did.

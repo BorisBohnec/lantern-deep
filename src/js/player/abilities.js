@@ -1156,7 +1156,7 @@ function cast(id, t) {
       end = Math.max(end, fxCur);
       damageMon(
         m,
-        Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
+        Math.max(1, Math.round((roll(P.sp * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
         false,
         'spell'
       );
@@ -1184,7 +1184,7 @@ function cast(id, t) {
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good', SEEN);
-    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
+    damageMon(m, Math.max(1, Math.round((roll(P.sp * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
       P.sbl = P.perks.runeblade ? 5 : 3;
       addFloat(P.x, P.y - 0.4, 'charged', '#9fc4ff');
@@ -1600,7 +1600,7 @@ function cast(id, t) {
     });
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
-    const dmg = Math.max(2, Math.round(roll(spP() * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
+    const dmg = Math.max(2, Math.round(roll(P.sp * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
     let fid = 0;
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) {

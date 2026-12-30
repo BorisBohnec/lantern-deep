@@ -7,6 +7,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The code behind the menus and panels is smaller. Everything **looks and works the same**.
 - The **Mage** no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.
 - **Frost step** (Mage) no longer gives mana.
+- **Grimoire** counted twice for Magic missile, Spellstrike, Arcane barrage and Fireball. Now each copy gives 25% more damage, as its text says.
 
 ## Version 13.3: Travel Light
 

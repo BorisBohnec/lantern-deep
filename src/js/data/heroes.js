@@ -120,7 +120,7 @@ const ABIL = {
     d: 'A 5x5 blast within 7 tiles. It deals {dmg} damage and burns foes for 3 turns. It hurts you too. 2 mana.',
     // The number shown for {dmg} in its text.
     dv: () =>
-      Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
+      Math.round(RUN && RUN.active && P ? P.sp * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
     x: 'The damage is 1.0x your spell power and ignores armour. Every 3 foes killed by a single cast give 1 mana back. Foes that die to its burning count too.',
     cd: 2,
     tg: 'area',
