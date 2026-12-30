@@ -5283,7 +5283,7 @@ const ABIL = {
     d: 'A 5x5 blast within 7 tiles. It deals {dmg} damage and burns foes for 3 turns. It hurts you too. 2 mana.',
     // The number shown for {dmg} in its text.
     dv: () =>
-      Math.round(RUN && RUN.active && P ? spP() * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
+      Math.round(RUN && RUN.active && P ? P.sp * (1 + 0.25 * (P.perks.pyromania | 0)) * grim() : CLASSES.pyro.sp),
     x: 'The damage is 1.0x your spell power and ignores armour. Every 3 foes killed by a single cast give 1 mana back. Foes that die to its burning count too.',
     cd: 2,
     tg: 'area',
@@ -13945,6 +13945,7 @@ const visP = () =>
       (RUN && RUN.hell === 1 ? 2 : 0)
   );
 const wrathM = () => (RUN && RUN.hell === 5 ? 1.35 : 1);
+// Grimoire is in it already: damage that is also multiplied by grim() must start from P.sp (13.4).
 const spP = () => Math.round(P.sp * grim());
 const roll = a => Math.max(1, Math.round(a * (0.8 + R() * 0.4)));
 // 7.9: about twice as many level-ups as before (was 8 + 9l). New level 2L-1 needs the XP old level L did.
@@ -28362,7 +28363,7 @@ function cast(id, t) {
       end = Math.max(end, fxCur);
       damageMon(
         m,
-        Math.max(1, Math.round((roll(spP() * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
+        Math.max(1, Math.round((roll(P.sp * 0.8 * arc) + 2) * dmgMul(m) * g * lone)),
         false,
         'spell'
       );
@@ -28390,7 +28391,7 @@ function cast(id, t) {
     ring(m.x, m.y, '#9fc4ff', 0.9, { w: 0.12, dur: 260 });
     lookAt(m);
     log(`Your ${ABIL.missile.n.toLowerCase()} strikes ${nm(m)}.`, 'good', SEEN);
-    damageMon(m, Math.max(1, Math.round((roll(spP() * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
+    damageMon(m, Math.max(1, Math.round((roll(P.sp * 0.85 * arc) + 2) * dmgMul(m) * g)), false, 'spell');
     if (P.sub === 'spellblade') {
       P.sbl = P.perks.runeblade ? 5 : 3;
       addFloat(P.x, P.y - 0.4, 'charged', '#9fc4ff');
@@ -28806,7 +28807,7 @@ function cast(id, t) {
     });
     beat(260);
     ring(t.x, t.y, '#ff7a3d', 2.6, { gnd: 1, w: 0.06, dur: 500 });
-    const dmg = Math.max(2, Math.round(roll(spP() * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
+    const dmg = Math.max(2, Math.round(roll(P.sp * (1 + 0.25 * (P.perks.pyromania | 0))) * g));
     let fid = 0;
     for (let dy = -2; dy <= 2; dy++)
       for (let dx = -2; dx <= 2; dx++) {
@@ -31784,7 +31785,8 @@ const NOTES = [
     l: [
       'The code behind the menus and panels is smaller. Everything <b>looks and works the same</b>.',
       'The <b>Mage</b> no longer gets 1 mana back every 10 turns when she has none left. New floors, fountains, level-ups and slain elites still restore it.',
-      '<b>Frost step</b> (Mage) no longer gives mana.'
+      '<b>Frost step</b> (Mage) no longer gives mana.',
+      '<b>Grimoire</b> counted twice for Magic missile, Spellstrike, Arcane barrage and Fireball. Now each copy gives 25% more damage, as its text says.'
     ]
   },
   {
@@ -39371,7 +39373,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'a86dc20cba';
+const BUILDID = '3c4efcf028';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
