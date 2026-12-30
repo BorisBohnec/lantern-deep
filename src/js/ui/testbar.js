@@ -157,6 +157,7 @@ if (window.LDTEST) {
     enemies();
   };
   const HEROES = Object.keys(CLASSES);
+  const MUS_NAMES = { now: 'as it is', drums: 'drums join in', cut: 'new start', one: 'no change' };
   // The same room again with the next hero.
   let where = practice;
   const go = f => () => (where = f)();
@@ -172,7 +173,7 @@ if (window.LDTEST) {
   const btn = (name, f, on) => {
     const b = document.createElement('button'),
       show = () => {
-        b.textContent = name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
+        b.textContent = name === 'Music' ? `Music ${MUS_MODES.indexOf(musMode)}: ${MUS_NAMES[musMode]}` : name === 'Heat' ? `Heat ${META.heat}` : on ? `${name}: ${on() ? 'on' : 'off'}` : name;
         b.style.background = on && on() ? '#ffd9a8' : '#3a2d45';
         b.style.color = on && on() ? '#1b1420' : '#f0e6f6';
       };
@@ -252,6 +253,11 @@ if (window.LDTEST) {
     },
     () => isGold(modal === 'camp' || !P ? META.cls : P.cls)
   );
+  // Four ways the music can change when a fight starts (audio/music.js).
+  btn('Music', () => {
+    musMode = MUS_MODES[(MUS_MODES.indexOf(musMode) + 1) % MUS_MODES.length];
+    if (mus.on && mus.on.bufs.drums) musSwitch(mus.on, 0.05);
+  });
   document.body.append(bar);
   // Out of the way of the start screen's own buttons.
   setInterval(

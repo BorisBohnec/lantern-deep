@@ -17,6 +17,11 @@ const TRACKS = {
   win: 15,
   defeat: 24
 };
+// How an area's music changes when a fight starts. Being tried out in the test copy (its Music button):
+// now = fades to the fight version; drums = the calm tune never stops, drums and bass come in on top of it;
+// cut = the fight version starts from its beginning; one = nothing changes, only bosses do.
+const MUS_MODES = ['now', 'drums', 'cut', 'one'];
+let musMode = window.LDTEST ? 'drums' : 'now';
 const MUS_PAD = 0.5;
 const mus = {
   on: null, // what plays: { id, g, vers: { calm: gain, fight: gain }, srcs, end }
@@ -26,7 +31,9 @@ const mus = {
   once: null, // the ending already played
   cue: null, // how the last run ended ('win' or 'defeat'), until its music is over: set by endRun
   fightAt: -1e9, // when a foe that is after you was last in sight (real time)
-  layer: 'calm'
+  layer: 'calm',
+  hunted: 0, // a foe has seen you and is after you
+  hit: null
 };
 const musFile = (id, v) => (window.MUSIC || {})[v ? `${id}-${v}` : id];
 const musBoss = () => (RUN.mons || []).find(m => !m.dead && MON[m.t] && MON[m.t].boss);
@@ -53,15 +60,23 @@ function musPlace() {
 // The fight version while a foe that has noticed you is in sight, or just after a blow; a boss's second half
 // below half health.
 function musLayer() {
-  if (!RUN || !P || !RUN.active) return 'calm';
+  if (!RUN || !P || !RUN.active) {
+    mus.hunted = 0;
+    return 'calm';
+  }
   const b = musBoss();
   if (b) return b.enraged || b.hp < b.mhp / 2 ? 'fight' : 'calm';
   const t = performance.now();
   if (
     RUN.mons.some(m => !m.dead && m.awake && !m.subdued && !m.dummy && m.st !== 'statue' && vis[I(m.x, m.y)])
   )
-    mus.fightAt = t;
-  return t - mus.fightAt < 5000 ? 'fight' : 'calm';
+    [mus.fightAt, mus.hunted] = [t, 1];
+  if (musMode === 'now') return t - mus.fightAt < 5000 ? 'fight' : 'calm';
+  if (musMode === 'one') return 'calm';
+  // Until every foe that hunts you is dead or has lost your trail.
+  if (mus.hunted && RUN.mons.some(m => !m.dead && m.awake && !m.subdued && !m.dummy && m.st !== 'statue')) mus.fightAt = t;
+  else mus.hunted = 0;
+  return t - mus.fightAt < 2500 ? 'fight' : 'calm';
 }
 function musStop(sec) {
   const o = mus.on;
@@ -72,9 +87,47 @@ function musStop(sec) {
   for (const s of o.srcs) s.stop(AC.currentTime + sec * 1.7);
   setTimeout(() => o.g.disconnect(), sec * 1700 + 200);
 }
+// How loud a version plays right now (0 or 1).
+function musGain(o, v) {
+  const fight = mus.layer === 'fight';
+  if (musMode === 'drums' && o.bufs.drums) return v === 'calm' || (v === 'drums' && fight) ? 1 : 0;
+  return v === mus.layer ? 1 : 0;
+}
+// A single blow on the drum, over the start of a fight.
+function musHit() {
+  if (!mus.hit) return;
+  const s = AC.createBufferSource();
+  s.buffer = mus.hit;
+  s.connect(AUD.music);
+  s.start(0, MUS_PAD);
+}
+function musSwitch(o, sec) {
+  const area = !!o.bufs.drums,
+    now = AC.currentTime,
+    fight = mus.layer === 'fight';
+  if (area && fight && (musMode === 'drums' || musMode === 'cut')) {
+    musHit();
+    if (musMode === 'cut') {
+      // From the top: a fresh start of the fight version in place of the one that ran along silently.
+      const s = AC.createBufferSource();
+      s.buffer = o.bufs.fight;
+      s.loop = true;
+      s.loopStart = MUS_PAD;
+      s.loopEnd = MUS_PAD + TRACKS[o.id];
+      const k = Object.keys(o.vers).indexOf('fight');
+      o.srcs[k].stop();
+      s.connect(o.vers.fight);
+      s.start(0, MUS_PAD);
+      o.srcs[k] = s;
+    }
+  }
+  const quick = area && musMode !== 'now';
+  for (const v in o.vers)
+    o.vers[v].gain.setTargetAtTime(musGain(o, v), now, sec || (fight ? (quick ? 0.015 : 0.15) : quick ? 1.1 : 0.8));
+}
 function musStart(id, bufs) {
   const g = AC.createGain(),
-    o = { id, g, vers: {}, srcs: [], end: 0 },
+    o = { id, g, vers: {}, srcs: [], bufs, end: 0 },
     t = AC.currentTime + 0.05,
     once = id === 'win' || id === 'defeat';
   g.gain.value = 1;
@@ -88,7 +141,7 @@ function musStart(id, bufs) {
       s.loopStart = MUS_PAD;
       s.loopEnd = MUS_PAD + TRACKS[id];
     }
-    vg.gain.value = v === mus.layer || !bufs.fight ? 1 : 0;
+    vg.gain.value = !bufs.fight ? 1 : musGain(o, v);
     s.connect(vg).connect(g);
     s.start(t, MUS_PAD);
     o.vers[v] = vg;
@@ -104,11 +157,13 @@ function musLoad(id) {
   mus.busy = id;
   const vers = musFile(id) ? { calm: musFile(id) } : { calm: musFile(id, 'calm'), fight: musFile(id, 'fight') };
   if (!vers.fight) delete vers.fight;
+  if (window.LDTEST && musFile(id, 'drums')) vers.drums = musFile(id, 'drums');
   const get = u =>
     fetch(u).then(r => {
       if (!r.ok) throw new Error(u);
       return r.arrayBuffer().then(b => AC.decodeAudioData(b));
     });
+  if (vers.drums && !mus.hit) get(musFile('hit')).then(b => (mus.hit = b), () => {});
   Promise.all(Object.values(vers).map(get)).then(
     l => {
       mus.busy = null;
@@ -141,8 +196,7 @@ function musTick() {
   if (layer !== mus.layer) {
     mus.layer = layer;
     if (o && o.vers.fight)
-      for (const v in o.vers)
-        o.vers[v].gain.setTargetAtTime(v === layer ? 1 : 0, AC.currentTime, layer === 'fight' ? 0.15 : 0.8);
+      musSwitch(o);
   }
   if (o && o.id === id) return;
   if (once && mus.once === id) return; // played already: silence until you move on
@@ -154,5 +208,5 @@ function musTick() {
   }
   musLoad(id);
 }
-setInterval(musTick, 250);
+setInterval(musTick, window.LDTEST ? 50 : 250);
 document.addEventListener('visibilitychange', musTick);
