@@ -426,6 +426,7 @@ function endTurn() {
   if (RUN.active) lawSnap();
   computeFOV();
   if (RUN.active) danceLight();
+  throneTurn();
   if (RUN.active && !modal) {
     cancelWalkIfPending();
     resumePending();

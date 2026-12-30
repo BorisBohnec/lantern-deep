@@ -1,0 +1,11 @@
+/* The Undead King's throne scene (js/ui/throne.js) */
+#throne { position: fixed; inset: 0; z-index: 300; background: #000; cursor: pointer; transition: opacity 0.4s; }
+#throne.out { opacity: 0; pointer-events: none; }
+#throne canvas { display: block; width: 100%; height: 100%; }
+#throne i { position: absolute; left: 0; right: 0; height: 9%; background: #000; top: 0; }
+#throne i + i { top: auto; bottom: 0; }
+#throne p { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); width: min(90%, 900px); margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(22px, 3.2vw, 40px)/1.25 var(--pix); color: #f0e6ff; text-shadow: 0 2px 0 #000, 0 0 18px #000, 0 0 30px #7a4fd0; }
+#throne small { position: absolute; right: 24px; bottom: 3%; font: 13px var(--sys); color: #b3a8c4; }
+#thronebar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 10px; background: rgba(16, 10, 22, 0.92); border: 1px solid #5a4a66; font: 600 13px var(--sys); color: #d9cbe6; }
+#thronebar button { border: 0; border-radius: 7px; padding: 6px 9px; min-height: 0; cursor: pointer; font: inherit; background: #3a2d45; color: #f0e6f6; white-space: nowrap; }
+#thronebar button.on { background: #ffd9a8; color: #1b1420; }

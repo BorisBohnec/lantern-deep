@@ -1,4 +1,4 @@
-// The Hollow King's laws (10.2). Along with an attack he speaks a law that comes into force two turns
+// The Undead King's laws (10.2). Along with an attack he speaks a law that comes into force two turns
 // later. Break it and a shadow hand strikes you. It binds him too: until it ends he starts no new attack.
 // Every fight uses two of the four, in turn. The one in force (or on its way) is m.law on the King:
 //   id     which law            at, to  the first and last turn (RUN.turn before your move) it counts

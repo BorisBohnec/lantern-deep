@@ -1,5 +1,5 @@
 /* ---------- test copy only (tools/build.js --play): buttons for trying things out, everything unlocked ---------- */
-if (window.LDTEST) {
+if (window.LDTEST && !window.THRONEDEMO) {
   // An empty floor with figures placed by hand. The hero keeps nothing from the run before.
   const lab = (rows, place) => {
     if (modal) closeModal();

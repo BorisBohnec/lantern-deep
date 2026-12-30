@@ -149,7 +149,7 @@ const MON = {
     note: 'Charges across the forge, leaps onto you and rains fire; at half health he burns hotter, quicker, and leaves fire behind. Leave the marked tiles; after a charge his back glows. Half damage except from the side that glows'
   },
   king: {
-    n: 'The Hollow King',
+    n: 'The Undead King',
     hp: 435,
     atk: 18,
     def: 3,
