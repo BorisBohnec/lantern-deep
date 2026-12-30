@@ -96,7 +96,7 @@ const ABIL = {
   bash: {
     n: 'Shield bash',
     d: 'Hit the foes on your 4 sides for 1.5x damage and stun them for 1 turn.',
-    x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
+    x: "On a boss's glowing side it also fills half of its stagger bar, and less after each stagger.",
     cd: 7,
     tg: 'none'
   },
@@ -395,7 +395,7 @@ const SUBAB = {
   warden: {
     bash: {
       d: 'Hit every foe around you for 1.5x damage and stun them for 2 turns.',
-      x: "It also opens a boss's guard: hits from any side deal full damage until the end of your next turn.",
+      x: "On a boss's glowing side it also fills half of its stagger bar, and less after each stagger.",
       cd: 6
     }
   },
@@ -403,7 +403,7 @@ const SUBAB = {
     bash: {
       n: 'Execute',
       d: 'Hit the foes on your 4 sides for 2.5x damage. Foes left at 30% health or less die. A kill resets it once.',
-      x: 'You have 6 turns for the second use. Bosses cannot be executed, but it opens their guard until the end of your next turn.'
+      x: "You have 6 turns for the second use. Bosses cannot be executed. On a boss's glowing side it also fills half of its stagger bar, and less after each stagger."
     }
   },
   assassin: {
