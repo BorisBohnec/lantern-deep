@@ -121,6 +121,7 @@ function endRun(kind, cause, src) {
   cancelAim();
   if (kind === 'win' || kind === 'dead')
     snd(kind === 'win' ? 'victory' : 'death', null, null, { now: 1, at: 0.3 });
+  mus.cue = kind === 'win' ? 'win' : kind === 'dead' ? 'defeat' : null;
   if (kind === 'win') winRewards();
   const arena = RUN.mode === 'arena',
     c0 = hellC();

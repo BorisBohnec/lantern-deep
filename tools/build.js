@@ -7,6 +7,7 @@
 //   index.html                 - the web/PWA build (manifest, icons, service worker), fonts embedded
 //   LanternDeep-portable.html  - one offline file with fonts and models, no PWA bits (only the zip is kept in git)
 //   LanternDeep-portable.zip   - the portable file, zipped
+//   (index.html also plays the music in music/, which the portable file does not have)
 //   (index.html also loads the pictures in cubes/ as it needs them; the portable file holds the tiles, objects and models)
 //   CHANGELOG.md               - generated from NOTES in src/js/data/notes.js
 // and sets the cache VERSION in sw.js from the game version plus a hash of the build,
@@ -56,6 +57,9 @@ for (const c of cubes) {
 // The models themselves and what draws them (tools/live). The portable file has no photographs of figures, only these.
 const live = ['engine', 'models'].map(f => ({ f: `live/${f}.js`, js: fs.readFileSync(path.join(ROOT, 'live', f + '.js'), 'utf8') }));
 const cubeTags = live.map(l => `<link rel="preload" as="script" href="${l.f}?v=${sha(l.js)}">\n`).join('') + `<script>window.CUBES=${JSON.stringify(art)};window.CUBE_LIVE=${JSON.stringify(live.map(l => `${l.f}?v=${sha(l.js)}`))};</script>\n`;
+// The music (src/js/audio/music.js): the page knows every file and its hash. The portable file has no music.
+const music = fs.readdirSync(path.join(ROOT, 'music')).filter(f => f.endsWith('.mp3')).sort().map(f => ({ f: `music/${f}`, b: fs.readFileSync(path.join(ROOT, 'music', f)) }));
+const musicTag = `<script>window.MUSIC=${JSON.stringify(Object.fromEntries(music.map(m => [m.f.slice(6, -4), `${m.f}?v=${sha(m.b)}`])))};</script>\n`;
 const figures = Object.fromEntries(Object.entries(art).filter(([k]) => k.endsWith('3d')));
 const inline = s => `<script>${s.replace(/<\/script/g, '<\\/script')}</script>\n`;
 const cubeInline = inline(`window.CUBES=${JSON.stringify(figures)};`) + cubes.filter(c => !c.f.endsWith('3d.js')).map(c => inline(c.js)).join('') + live.map(l => inline(l.js)).join('');
@@ -67,7 +71,7 @@ const pwaHead =
   '<link rel="apple-touch-icon" href="icon-192.png">\n\n';
 const swTag = '<script>if("serviceWorker" in navigator&&location.protocol!=="file:"&&location.hash!=="#ldtest")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>\n';
 
-const index = fill(fill(page, '<!-- @fonts -->\n', pwaHead + fonts + cubeTags), '</script>\n</body>', '</script>\n' + swTag + '</body>');
+const index = fill(fill(page, '<!-- @fonts -->\n', pwaHead + fonts + cubeTags + musicTag), '</script>\n</body>', '</script>\n' + swTag + '</body>');
 const portable = fill(page, '<!-- @fonts -->\n', fonts + cubeInline);
 fs.writeFileSync(path.join(ROOT, 'index.html'), index);
 fs.writeFileSync(path.join(ROOT, 'LanternDeep-portable.html'), portable);
@@ -80,7 +84,9 @@ if (process.argv[2] === '--play') {
   for (const c of cubes) fs.writeFileSync(path.join(out, c.f), c.js);
   fs.mkdirSync(path.join(dir, 'live'), { recursive: true });
   for (const l of live) fs.writeFileSync(path.join(dir, l.f), l.js);
-  const play = fill(page, '<!-- @fonts -->\n', '<script>window.LDTEST=1;</script>\n' + fonts + cubeTags.replace(/\?v=\w+/g, ''));
+  fs.mkdirSync(path.join(dir, 'music'), { recursive: true });
+  for (const m of music) fs.writeFileSync(path.join(dir, m.f), m.b);
+  const play = fill(page, '<!-- @fonts -->\n', '<script>window.LDTEST=1;</script>\n' + fonts + (cubeTags + musicTag).replace(/\?v=\w+/g, ''));
   const about = 'Lantern Deep, test copy: a playable turn-based dungeon crawler in the browser. Seven heroes made of cubes, a crypt, caverns and a forge, ambushes on sleeping monsters. Dark pixel look, keyboard and mouse.';
   fs.writeFileSync(path.join(dir, 'index.html'), play.replace(/(['"`])ld_/g, '$1ldall_').replace('<title>Lantern Deep<', `<meta name="claude:search" content="${about}">\n<title>Lantern Deep (cube version)<`));
 }
