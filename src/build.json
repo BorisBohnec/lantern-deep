@@ -19,6 +19,7 @@
     "js/render/hands.js",
     "js/audio/sfx.js",
     "js/audio/game-audio.js",
+    "js/audio/music.js",
     "js/core/save.js",
     "js/render/live.js",
     "js/render/cubes.js",

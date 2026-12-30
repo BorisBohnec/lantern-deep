@@ -62,6 +62,7 @@ function openSettings(from) {
     `<h2>Settings</h2>${[
       onOff('Sound', 'Turn every sound on or off.', 'snd', !VOL.mute),
       vol('Volume', 'Everything together.', 'master', 'Volume'),
+      vol('Music', 'Every area and boss has its own.', 'music', 'Music volume'),
       vol('Effects', 'Hits, abilities, loot and menus.', 'sfx', 'Effects volume'),
       onOff('Footsteps', 'A soft step each time you move.', 'steps', VOL.steps),
       onOff(
@@ -111,7 +112,7 @@ card.addEventListener('input', e => {
   saveVol();
 });
 card.addEventListener('change', e => {
-  if (e.target.dataset && e.target.dataset.vol) snd('hit', null, null, { now: 1 });
+  if (e.target.dataset && e.target.dataset.vol && e.target.dataset.vol !== 'music') snd('hit', null, null, { now: 1 });
 });
 function setPad(side) {
   document.body.classList.toggle('pad-right', side === 'right');
