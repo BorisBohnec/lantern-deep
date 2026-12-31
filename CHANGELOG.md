@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.5: War Drums
+
+- When a foe spots you, **drums and bass join the music at once** and stay until nothing hunts you any more. The tune of the area plays on underneath. Before, it faded to another version of the tune.
+
 ## Version 13.4: Tidy Desk
 
 - The game has **music**. The camp, every area and every boss have their own. It turns heavier when a foe is after you and in the second half of a boss fight. **Settings** has a volume for it.
