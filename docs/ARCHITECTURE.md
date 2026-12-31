@@ -30,6 +30,8 @@ A release:
 4. Build.
 5. Run the tests from the dev repo.
 6. Commit and push.
+7. Check that the `pages build and deployment` run under Actions finishes: only then is it live. A run that
+   GitHub loses in its queue can't be cancelled or restarted; the next commit on `main` starts a new one.
 
 ## Layout
 
