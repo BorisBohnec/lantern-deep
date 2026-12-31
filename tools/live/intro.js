@@ -195,6 +195,7 @@ class Intro extends Stage {
     }[cut], e = cut === 'fight' || cut === 'dreamfight' ? q : at(q, 0, 1) * 0.5 + q * 0.5, a = s[0].clone().lerp(s[2], e), l = s[1].clone().lerp(s[3], e);
     if (cut === 'fight' && !this.calm) { const f = ms - this.t.fight2; let k = 0; HITS.forEach((h, i) => { if (f > h && f < h + 260) k = (0.05 + i * 0.025) * (1 - (f - h) / 260); }); const j = i => (rnd((ms / 33) | 0, i) - 0.5) * 2 * k; a.add(V(j(1), j(2), 0)); l.add(V(j(4), j(5), 0)); }
     const tall = min(1, this.cam.aspect / 1.5); if (tall < 1) a.sub(l).multiplyScalar(1 / tall).add(l);
+    a.y = max(a.y, 0.6); // stepping back in a narrow window must not lead into the ground
     this.cam.position.copy(a); this.cam.lookAt(l); this.cam.updateProjectionMatrix(); return l;
   }
   mood(k, focus, ms) {
@@ -245,7 +246,7 @@ class Intro extends Stage {
     const P = this.motes.geometry.attributes.position, mm = this.motes.material; mm.color.set(hot ? '#ff9a3a' : mood === 'dream' ? '#e8f0ff' : mood === 'day' ? '#fff0c0' : '#ffcf8a'); mm.opacity = hot ? 0.95 : mood === 'dream' ? 0.7 : 0.35; mm.size = hot ? 0.13 : 0.08; const cx = this.cam.position.x * 0.5 + focus.x * 0.5;
     this.spark.forEach(([a, b, c, d], i) => { const k = (b + ms * (hot ? 0.00016 : 0.00003) * (0.5 + d)) % 1; P.setXYZ(i, max(-14, cx) + (a - 0.5) * 22 + 0.6 * sin(k * 9 + d * 6), k * 6.5, (c - 0.5) * 13 + 0.5 * cos(k * 7 + a * 6)); }); P.needsUpdate = true;
     // Over the picture: [colour, how much]. A dream begins and ends in white.
-    const v = (w, d1, d2) => max(1 - at(ms, w, w + d2), 0) * (ms >= w ? 1 : 0) || at(ms, w - d1, w), dark = (w, d1, d2) => ['#000', v(w, d1, d2)], light = (w, d1, d2) => ['#e8f0ff', v(w, d1, d2)];
+    const v = (w, d1, d2) => (ms < w ? at(ms, w - d1, w) : 1 - at(ms, w, w + d2)), dark = (w, d1, d2) => ['#000', v(w, d1, d2)], light = (w, d1, d2) => ['#e8f0ff', v(w, d1, d2)];
     this.veil = [['#000', 1 - at(ms, 0, 1000)], ['#fff', ms >= t.burn && ms < t.burn + 260 ? 1 - (ms - t.burn) / 260 : 0], dark(t.dream, 700, 10), light(t.dream, 10, 900), light(t.come, 380, 10), dark(t.come, 10, 700), dark(t.road, 450, 600), ['#000', at(ms, t.dark, t.dark + 1300)]].sort((a, b) => b[1] - a[1])[0];
     if (this.calm && this.veil[0] === '#fff') this.veil = ['#fff', 0];
     tint.mix.value = 0; const u = this.quad.material.uniforms; u.dream.value = mood === 'dream' ? 1 : 0; u.time.value = this.calm ? 0 : ms / 1000; this.show();
