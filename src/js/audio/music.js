@@ -1,7 +1,9 @@
 /* ---------- music (13.4) ----------
-   One track per place, in music/<place>-<calm|fight>.mp3 (tools/build.js lists them, with a hash, in window.MUSIC).
-   An area has a calm and a fight version, a boss a first and a second half: the same length, played together,
-   so changing between them is only a fade and the tune never starts over. win and defeat play once.
+   One track per place, in music/ (tools/build.js lists the files, with a hash, in window.MUSIC).
+   An area has <area>-calm.mp3, which never stops, and <area>-drums.mp3: drums and bass that come in on top of it
+   while something hunts you, with a blow on the drum (hit.mp3) when the fight starts. A boss has <boss>-calm.mp3
+   for its first half and <boss>-fight.mp3 for its second. Both files of a place are the same length and run
+   together, so a change is only a fade and the tune never starts over. win and defeat play once.
    Files are fetched when a place first needs them. The portable file has none and stays silent. */
 // Length of one round in seconds: bars * beats * 60 / speed. Each file carries half a second more on both sides
 // (the end before the start, the start after the end), so the silence an mp3 adds at its edges is never heard.
@@ -17,23 +19,18 @@ const TRACKS = {
   win: 15,
   defeat: 24
 };
-// How an area's music changes when a fight starts. Being tried out in the test copy (its Music button):
-// now = fades to the fight version; drums = the calm tune never stops, drums and bass come in on top of it;
-// cut = the fight version starts from its beginning; one = nothing changes, only bosses do.
-const MUS_MODES = ['now', 'drums', 'cut', 'one'];
-let musMode = window.LDTEST ? 'drums' : 'now';
 const MUS_PAD = 0.5;
 const mus = {
-  on: null, // what plays: { id, g, vers: { calm: gain, fight: gain }, srcs, end }
+  on: null, // what plays: { id, g, vers: { calm: gain, drums or fight: gain }, srcs, end }
   want: null,
   busy: null, // the place being fetched
   fail: {}, // place -> when fetching it went wrong
   once: null, // the ending already played
   cue: null, // how the last run ended ('win' or 'defeat'), until its music is over: set by endRun
-  fightAt: -1e9, // when a foe that is after you was last in sight (real time)
+  fightAt: -1e9, // when something last hunted you (real time)
   layer: 'calm',
   hunted: 0, // a foe has seen you and is after you
-  hit: null
+  hit: null // the blow on the drum
 };
 const musFile = (id, v) => (window.MUSIC || {})[v ? `${id}-${v}` : id];
 const musBoss = () => (RUN.mons || []).find(m => !m.dead && MON[m.t] && MON[m.t].boss);
@@ -57,8 +54,7 @@ function musPlace() {
   if (RUN.satanDead) return 'win';
   return bi >= 15 ? 'satan' : bi >= 6 ? 'hell' : ['crypt', 'caverns', 'forge', 'king'][bi] || 'crypt';
 }
-// The fight version while a foe that has noticed you is in sight, or just after a blow; a boss's second half
-// below half health.
+// Calm or fight. For a boss, fight is its second half, below half health.
 function musLayer() {
   if (!RUN || !P || !RUN.active) {
     mus.hunted = 0;
@@ -66,17 +62,12 @@ function musLayer() {
   }
   const b = musBoss();
   if (b) return b.enraged || b.hp < b.mhp / 2 ? 'fight' : 'calm';
-  const t = performance.now();
-  if (
-    RUN.mons.some(m => !m.dead && m.awake && !m.subdued && !m.dummy && m.st !== 'statue' && vis[I(m.x, m.y)])
-  )
-    [mus.fightAt, mus.hunted] = [t, 1];
-  if (musMode === 'now') return t - mus.fightAt < 5000 ? 'fight' : 'calm';
-  if (musMode === 'one') return 'calm';
-  // Until every foe that hunts you is dead or has lost your trail.
-  if (mus.hunted && RUN.mons.some(m => !m.dead && m.awake && !m.subdued && !m.dummy && m.st !== 'statue')) mus.fightAt = t;
-  else mus.hunted = 0;
-  return t - mus.fightAt < 2500 ? 'fight' : 'calm';
+  // From the moment a foe that is after you is in sight, until every one of them is dead or has lost your trail.
+  const after = RUN.mons.filter(m => !m.dead && m.awake && !m.subdued && !m.dummy && m.st !== 'statue');
+  if (!after.length) mus.hunted = 0;
+  else if (after.some(m => vis[I(m.x, m.y)])) mus.hunted = 1;
+  if (mus.hunted) mus.fightAt = performance.now();
+  return performance.now() - mus.fightAt < 2500 ? 'fight' : 'calm';
 }
 function musStop(sec) {
   const o = mus.on;
@@ -88,46 +79,22 @@ function musStop(sec) {
   setTimeout(() => o.g.disconnect(), sec * 1700 + 200);
 }
 // How loud a version plays right now (0 or 1).
-function musGain(o, v) {
-  const fight = mus.layer === 'fight';
-  if (musMode === 'drums' && o.bufs.drums) return v === 'calm' || (v === 'drums' && fight) ? 1 : 0;
-  return v === mus.layer ? 1 : 0;
-}
-// A single blow on the drum, over the start of a fight.
-function musHit() {
-  if (!mus.hit) return;
-  const s = AC.createBufferSource();
-  s.buffer = mus.hit;
-  s.connect(AUD.music);
-  s.start(0, MUS_PAD);
-}
-function musSwitch(o, sec) {
-  const area = !!o.bufs.drums,
-    now = AC.currentTime,
-    fight = mus.layer === 'fight';
-  if (area && fight && (musMode === 'drums' || musMode === 'cut')) {
-    musHit();
-    if (musMode === 'cut') {
-      // From the top: a fresh start of the fight version in place of the one that ran along silently.
-      const s = AC.createBufferSource();
-      s.buffer = o.bufs.fight;
-      s.loop = true;
-      s.loopStart = MUS_PAD;
-      s.loopEnd = MUS_PAD + TRACKS[o.id];
-      const k = Object.keys(o.vers).indexOf('fight');
-      o.srcs[k].stop();
-      s.connect(o.vers.fight);
-      s.start(0, MUS_PAD);
-      o.srcs[k] = s;
-    }
+const musGain = (v, files) => +(v === 'calm' ? !(files.fight && mus.layer === 'fight') : mus.layer === 'fight');
+function musSwitch(o) {
+  const fight = mus.layer === 'fight',
+    drums = !!o.vers.drums;
+  if (drums && fight && mus.hit) {
+    const s = AC.createBufferSource();
+    s.buffer = mus.hit;
+    s.connect(AUD.music);
+    s.start(0, MUS_PAD);
   }
-  const quick = area && musMode !== 'now';
   for (const v in o.vers)
-    o.vers[v].gain.setTargetAtTime(musGain(o, v), now, sec || (fight ? (quick ? 0.015 : 0.15) : quick ? 1.1 : 0.8));
+    o.vers[v].gain.setTargetAtTime(musGain(v, o.vers), AC.currentTime, fight ? (drums ? 0.015 : 0.15) : drums ? 1.1 : 0.8);
 }
 function musStart(id, bufs) {
   const g = AC.createGain(),
-    o = { id, g, vers: {}, srcs: [], bufs, end: 0 },
+    o = { id, g, vers: {}, srcs: [], end: 0 },
     t = AC.currentTime + 0.05,
     once = id === 'win' || id === 'defeat';
   g.gain.value = 1;
@@ -141,7 +108,7 @@ function musStart(id, bufs) {
       s.loopStart = MUS_PAD;
       s.loopEnd = MUS_PAD + TRACKS[id];
     }
-    vg.gain.value = !bufs.fight ? 1 : musGain(o, v);
+    vg.gain.value = musGain(v, bufs);
     s.connect(vg).connect(g);
     s.start(t, MUS_PAD);
     o.vers[v] = vg;
@@ -155,9 +122,8 @@ function musStart(id, bufs) {
 }
 function musLoad(id) {
   mus.busy = id;
-  const vers = musFile(id) ? { calm: musFile(id) } : { calm: musFile(id, 'calm'), fight: musFile(id, 'fight') };
-  if (!vers.fight) delete vers.fight;
-  if (window.LDTEST && musFile(id, 'drums')) vers.drums = musFile(id, 'drums');
+  const vers = musFile(id) ? { calm: musFile(id) } : { calm: musFile(id, 'calm') };
+  for (const v of ['drums', 'fight']) if (musFile(id, v)) vers[v] = musFile(id, v);
   const get = u =>
     fetch(u).then(r => {
       if (!r.ok) throw new Error(u);
@@ -179,7 +145,7 @@ function musLoad(id) {
   );
 }
 const musAudible = () => !!(AC && AUD && window.MUSIC && VOL.music > 0 && VOL.master > 0 && !VOL.mute && !document.hidden);
-// Looks four times a second at what should play; the rules know nothing of it.
+// Looks twenty times a second at what should play, so the drums are there at once; the rules know nothing of it.
 function musTick() {
   if (!AC || !AUD) return;
   if (!musAudible()) {
@@ -195,8 +161,7 @@ function musTick() {
   const layer = musLayer();
   if (layer !== mus.layer) {
     mus.layer = layer;
-    if (o && o.vers.fight)
-      musSwitch(o);
+    if (o && (o.vers.drums || o.vers.fight)) musSwitch(o);
   }
   if (o && o.id === id) return;
   if (once && mus.once === id) return; // played already: silence until you move on
@@ -208,5 +173,5 @@ function musTick() {
   }
   musLoad(id);
 }
-setInterval(musTick, window.LDTEST ? 50 : 250);
+setInterval(musTick, 50);
 document.addEventListener('visibilitychange', musTick);

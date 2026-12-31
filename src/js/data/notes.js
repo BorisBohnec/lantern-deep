@@ -1,5 +1,12 @@
 const NOTES = [
   {
+    v: '13.5',
+    t: 'War Drums',
+    l: [
+      'When a foe spots you, <b>drums and bass join the music at once</b> and stay until nothing hunts you any more. The tune of the area plays on underneath. Before, it faded to another version of the tune.'
+    ]
+  },
+  {
     v: '13.4',
     t: 'Tidy Desk',
     l: [

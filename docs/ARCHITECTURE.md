@@ -65,7 +65,7 @@ src/
                          volumes (VOL); the sound test page in the dev repo plays this same file
     audio/game-audio.js  sound in the game: saved volumes (ld_vol), audio start on first input, snd()
                          timed to the effect timeline, ability and belt sound maps, footsteps
-    audio/music.js       the music (13.4): which track fits the place, calm/fight fades, loading
+    audio/music.js       the music (13.4): which track fits the place, drums in a fight, loading
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
@@ -386,11 +386,13 @@ Every sound effect is made in code with Web Audio; only the music comes from fil
   'explosion', spears 'slam', spores and bile 'sporeBurst'); otherwise fire is 'hellfire', poison
   'sporeBurst' and the rest 'slam'. A new monster type needs an `MVOICE` entry (`tests/m77.py`
   checks every type), a new boss a `b_<type>` roar.
-- **Music (13.4).** `music/<place>-calm.mp3` and `-fight.mp3` (win and defeat are one file each). `musTick`
-  in `audio/music.js` asks four times a second which track fits (`musPlace`) and which version (`musLayer`);
-  the rules know nothing of it. Both versions play together, so a change is only a fade. `tools/build.js`
-  puts the file list with hashes into `window.MUSIC`. A new file must loop exactly and carry 0.5 s of the
-  loop on both sides; its length goes into `TRACKS`. The portable file has no music.
+- **Music (13.4).** One track per place in `music/`. An area has `<area>-calm.mp3`, which never stops, and
+  `<area>-drums.mp3`, drums and bass that join it while something hunts you, with `hit.mp3` at the start of the
+  fight (13.5). A boss has `-calm` and `-fight` for its two halves; win and defeat are one file each. `musTick`
+  in `audio/music.js` asks twenty times a second which track fits (`musPlace`) and whether it is a fight
+  (`musLayer`); the rules know nothing of it. The files of a place play together, so a change is only a fade.
+  `tools/build.js` puts the file list with hashes into `window.MUSIC`. A new file must loop exactly and carry
+  0.5 s of the loop on both sides; its length goes into `TRACKS`. The portable file has no music.
 - **Settings.** `VOL` (master, sfx, music, mute, steps) is saved as `ld_vol`; Footsteps are on by
   default. Audio starts on the first pointer or key press (browsers require one). TESTMODE records
   every requested sound in `sfxLog` (`__LD.snd()`), which `tests/m77.py` reads.
