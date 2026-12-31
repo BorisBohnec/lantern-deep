@@ -90,8 +90,8 @@ const TUT = [
   {
     id: 'stairs',
     t: 'Going deeper',
-    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.',
-    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Hollow King, with a guardian below floors 3, 6 and 9. Good luck.'
+    d: 'Stand on the stairs and press <b>Space</b> to go down. Ten floors lead to the Undead King, with a guardian below floors 3, 6 and 9. Good luck.',
+    m: 'Stand on the stairs and tap <b>Wait</b> to go down. Ten floors lead to the Undead King, with a guardian below floors 3, 6 and 9. Good luck.'
   }
 ];
 let tutCount = 0;

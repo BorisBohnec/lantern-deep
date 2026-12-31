@@ -644,13 +644,13 @@ const CURSES = [
   {
     id: 'reach',
     n: "The King's reach",
-    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant speak the laws of the Hollow King.',
+    d: 'The Bone Warden, the Mother Spore and the Forge Tyrant speak the laws of the Undead King.',
     h: 1
   },
   {
     id: 'rise',
     n: 'The King rises',
-    d: 'Slain, the Hollow King gets up again in his tomb with full health and all four laws. Beat him and your hero wears gold.',
+    d: 'Slain, the Undead King gets up again in his tomb with full health and all four laws. Beat him and your hero wears gold.',
     h: 1
   }
 ];
@@ -664,7 +664,7 @@ const FEATS = [
   { id: 'warden', n: 'Grave robber', d: 'Defeat the Bone Warden.', u: 'relic:smokev' },
   { id: 'spore', n: 'Weed killer', d: 'Defeat the Mother Spore.', u: 'relic:ward' },
   { id: 'tyrant', n: 'Forge breaker', d: 'Defeat the Forge Tyrant.', u: 'relic:censer' },
-  { id: 'win', n: 'Kingslayer', d: 'Defeat the Hollow King.', u: 'mode:arena' },
+  { id: 'win', n: 'Kingslayer', d: 'Defeat the Undead King.', u: 'mode:arena' },
   {
     id: 'stun30',
     n: 'Bell ringer',

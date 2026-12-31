@@ -13,9 +13,9 @@ function openHelp() {
 <span><kbd>+</kbd> <kbd>&minus;</kbd> <kbd>Wheel</kbd></span><span>Zoom.</span>
 </div>
 <h3>The descent</h3>
-<p>Ten floors to the Hollow King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
+<p>Ten floors to the Undead King. On floors 3, 6 and 9 the stairs lead to a guardian's room: beat it for a relic and the way down. On the way to floor 5 your signature ability (Q) takes one of two paths for the run.</p>
 <p>Marked tiles are attacks about to land; the number is how many moves you have. Lobbers aim between you and them, and sometimes at you: come at an angle.</p>
-<p>The Hollow King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
+<p>The Undead King speaks laws. You have two turns to get ready; then obey the violet line under his health until it ends. Tiles with a violet cross would break it, and that costs a quarter of your max health. While a law stands he starts no new attack, and staggering him ends it.</p>
 <h3>Facing</h3>
 <p>You look the way you last moved or struck. When the Bone Warden's eyes flare up, be looking away as they strike.</p>
 <h3>Ambush</h3>
@@ -349,7 +349,7 @@ function unlocksHTML() {
         `<span class="hchip${META.unlocked[k] ? '' : ' caged'}" title="${CLASSES[k].n}${META.unlocked[k] ? '' : ': caged'}"><img src="${icon(k)}" alt="">${CLASSES[k].n}</span>`
     )
     .join('');
-  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Hollow King to free a caged hero.${allFree() ? '' : ' Free them all to face Satan.'}${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Hollow King.'}</p>${grp
+  return `<div class="fsum"><span>${done} of ${FV.length} feats done</span><span class="fbar big"><i style="width:${Math.round((100 * done) / (FV.length || 1))}%"></i></span></div><p class="mute small">Your hero never grows stronger between runs; feats widen your options.</p><h3>Heroes</h3><div class="hchips">${heroes}</div><p class="mute small">${caged.length ? `Defeat the Undead King to free a caged hero.${allFree() ? '' : ' Free them all to face Satan.'}${META.unlocked.rogue ? '' : ` Or, for the Rogue: ${rogueHow()}.`}` : 'Every hero is free. Satan waits beyond the Undead King.'}</p>${grp
     .map(([n, t]) => {
       const L = FV.filter(t),
         dn = L.filter(f => META.feats[f.id]).length;

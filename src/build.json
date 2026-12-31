@@ -1,5 +1,5 @@
 {
-  "css": ["css/game.css", "css/panel.css", "css/start.css"],
+  "css": ["css/game.css", "css/panel.css", "css/start.css", "css/throne.css", "css/finale.css", "css/intro.css"],
   "js": [
     "js/core/util.js",
     "js/data/sprites.js",
@@ -47,6 +47,9 @@
     "js/ui/shop.js",
     "js/data/notes.js",
     "js/ui/tutorial.js",
+    "js/ui/throne.js",
+    "js/ui/finale.js",
+    "js/ui/intro.js",
     "js/ui/camp.js",
     "js/ui/panel.js",
     "js/ui/start.js",
@@ -62,6 +65,9 @@
     "js/ui/input.js",
     "js/core/replay.js",
     "js/boot.js",
-    "js/ui/testbar.js"
+    "js/ui/testbar.js",
+    "js/ui/thronebar.js",
+    "js/ui/finalebar.js",
+    "js/ui/introbar.js"
   ]
 }

@@ -542,3 +542,10 @@ and shadows that do not change in a small canvas (`poolPic`).
 
 Figures look and move in four directions; the left view is photographed, never mirrored. The version with eight
 directions and the eight-sided Crypt is commit 2fc6876 of the branch `cubes`.
+
+## The opening
+
+`src/js/ui/intro.js` shows it once, before the tutorial of a new player (`boot.js`), and holds its lines and sounds. The
+pictures are `tools/live/intro.js`: a town, a mountain and the shots (`cuts`), all worked out from the time alone, built
+into `live/engine.js` by `tools/live/build.sh`. `music.js` asks `intro` what to play. Without a graphics card it is left out.
+`introbar.js` is only for the demo page (`window.INTRODEMO`).

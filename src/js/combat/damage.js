@@ -764,8 +764,14 @@ function bossDown(m) {
   shake(12);
   gainXP(B.xp);
   if (P.hp < P.mhp * 0.15) feat('lowboss');
+  // The last fight (only the demo for now): the scene takes over.
+  if (m.t === 'king' && RUN.lastKing) {
+    for (const o of RUN.mons) if (o !== m) o.dead = 1;
+    lastKingFalls();
+    return;
+  }
   if (m.t === 'king') {
-    log('The Hollow King crumbles to dust. His guards fall with him.', 'good');
+    log('The Undead King crumbles to dust. His guards fall with him.', 'good');
     RUN.mons.forEach(o => {
       if (!o.dead && o !== m) {
         o.dead = 1;

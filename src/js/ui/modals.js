@@ -119,7 +119,7 @@ function pickRelic(i) {
   saveRun();
   closeModal();
 }
-// The Hollow King is dead: free one caged hero for good. META is saved at once.
+// The Undead King is dead: free one caged hero for good. META is saved at once.
 function openFree() {
   const ids = (RUN.freeOpts || []).filter(k => CLASSES[k] && !META.unlocked[k]);
   if (!ids.length) {

@@ -78,10 +78,10 @@ function heroesHTML() {
       const on = !!META.unlocked[k],
         sel = META.cls === k,
         gem = `<span class="gem${on ? ' on' : ''}${arrive === k ? ' arrive' : ''}" style="--gc:${GEMC[k] || '#ccc'}"><img src="${gemImg(k, on)}" alt=""></span>`;
-      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, `Beat the Hollow King and free this hero from his throne room${k === 'rogue' ? `, or ${rogueHow()}` : ''}.`)}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
+      return `<span class="st-spot" style="--i:${i}"${on ? '' : ` ${tip(`${CLASSES[k].n}, caged`, `Beat the Undead King and free this hero from his throne room${k === 'rogue' ? `, or ${rogueHow()}` : ''}.`)}`}><button type="button" class="st-hero${sel ? ' sel' : ''}" data-cls="${k}" aria-pressed="${sel}"${on ? '' : ' disabled'}>${gem}<span class="n">${CLASSES[k].n}</span></button></span>`;
     })
     .join('');
-  return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Hollow King, Satan waits.' : allFree() ? `Beyond the Hollow King, Satan waits. Heroes free: ${free} of ${ks.length}.` : `Free every hero from the Hollow King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
+  return `<section class="st-stage" aria-label="Heroes" style="--n:${ks.length}">${spots}<p class="st-goal">${free === ks.length ? 'Every hero is free. Beyond the Undead King, Satan waits.' : allFree() ? `Beyond the Undead King, Satan waits. Heroes free: ${free} of ${ks.length}.` : `Free every hero from the Undead King to face Satan (${free} of ${ks.length}).`}</p></section>${heroKit(META.cls)}`;
 }
 // How the last run went, or an invitation to the tutorial.
 function startNews() {
@@ -125,7 +125,7 @@ function campHTML() {
   const rec = `${st.runs} run${st.runs === 1 ? '' : 's'}, ${st.wins} win${st.wins === 1 ? '' : 's'}, deepest floor ${st.best}${META.bestCircle ? `, ${META.bestCircle >= 10 ? 'reached the Pit' : `circle ${META.bestCircle} of Hell`}` : ''}${st.hellWins ? `, Satan slain ${st.hellWins} time${st.hellWins > 1 ? 's' : ''}` : ''}`;
   const acts = active
     ? `<button type="button" class="ghost" data-abandon>${abandonArm ? 'Click again to abandon' : 'Abandon this run'}</button><button type="button" class="go" data-close>Back to the run</button>`
-    : `${heatHTML()}${modeOpen('arena') ? '<button type="button" class="st-second" data-arena>Arena</button>' : `<span ${tip('The Arena', 'Beat the Hollow King to open it.')}><button type="button" class="st-second" disabled>Arena</button></span>`}<button type="button" class="go" data-go>Descend<span class="as"> as ${CLASSES[META.cls].n}</span></button>`;
+    : `${heatHTML()}${modeOpen('arena') ? '<button type="button" class="st-second" data-arena>Arena</button>' : `<span ${tip('The Arena', 'Beat the Undead King to open it.')}><button type="button" class="st-second" disabled>Arena</button></span>`}<button type="button" class="go" data-go>Descend<span class="as"> as ${CLASSES[META.cls].n}</span></button>`;
   return `<header class="st-nav"><h1>Lantern Deep</h1><div class="st-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${campTab === k}">${n}</button>`).join('')}</div><div class="st-more"><button type="button" data-tutmap>Tutorial</button><button type="button" data-settings>Settings</button></div></header>
 ${startNews()}<div class="st-main ${campTab}">${page}</div>
 <footer class="st-bar"><span class="st-rec">${rec}</span>${acts}</footer>`;

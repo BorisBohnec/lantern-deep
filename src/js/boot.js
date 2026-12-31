@@ -13,10 +13,13 @@ function boot() {
       }
     } else oldRun = true;
   }
-  let inCamp = false;
+  let inCamp = false,
+    fresh = false;
   if (!RUN || !RUN.active) {
-    if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
-    else {
+    if (META.tut === 0 && !META.stats.runs && !META.tutDone) {
+      newRun(META.cls, 'tutorial');
+      fresh = true;
+    } else {
       // No run under way: start in camp, over a fresh floor that has not begun (RUN.active 0).
       newRun(META.cls);
       RUN.active = 0;
@@ -42,6 +45,8 @@ function boot() {
     saveMeta();
     openNotes(true);
   }
+  // The very first start opens with the story.
+  if (fresh && !TESTMODE && !window.INTRODEMO) introShow();
   requestAnimationFrame(frame);
 }
 boot = rpDeeply(boot);
