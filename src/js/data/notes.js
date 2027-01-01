@@ -1,5 +1,10 @@
 const NOTES = [
   {
+    v: '13.6',
+    t: 'Clean Finish',
+    l: ['Winning a run plays only the <b>victory music</b>. The old victory sound from before the music is gone.']
+  },
+  {
     v: '13.5',
     t: 'War Drums',
     l: [

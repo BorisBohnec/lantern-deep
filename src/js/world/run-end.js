@@ -119,8 +119,7 @@ function endRun(kind, cause, src) {
   }
   cancelWalk();
   cancelAim();
-  if (kind === 'win' || kind === 'dead')
-    snd(kind === 'win' ? 'victory' : 'death', null, null, { now: 1, at: 0.3 });
+  if (kind === 'dead') snd('death', null, null, { now: 1, at: 0.3 }); // a win has its music
   mus.cue = kind === 'win' ? 'win' : kind === 'dead' ? 'defeat' : null;
   if (kind === 'win') winRewards();
   const arena = RUN.mode === 'arena',
