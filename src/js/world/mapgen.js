@@ -197,7 +197,11 @@ function genFloor(f) {
       ];
     }
   };
-  if (RUN.route === 'hell' && f === 20) {
+  if (RUN.chase && f === 11) {
+    genChase(deco);
+  } else if (RUN.chase && f === 12) {
+    genGate(carve, deco);
+  } else if (RUN.route === 'hell' && f === 20) {
     genPit(carve, deco);
   } else if (RUN.mode === 'tutorial') {
     // The practice floor: east along the top row, down, and back west along the bottom row.

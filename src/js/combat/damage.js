@@ -375,8 +375,8 @@ function damageMon(m, d, crit, kind) {
   P.fightT = RUN.turn;
   if (m.inv) {
     m._flash = fxT();
-    addFloat(m.x, m.y, 'sealed', '#c08cff');
-    if (!RUN.sealTold) {
+    addFloat(m.x, m.y, m.sty === 'walk' ? 'he ignores you' : 'sealed', '#c08cff');
+    if (m.sty !== 'walk' && !RUN.sealTold) {
       RUN.sealTold = 1;
       log('Your blow does nothing. Satan is untouchable while his seals hold.', 'info', ONCE);
     }
@@ -763,6 +763,12 @@ function killMon(m) {
 }
 function bossDown(m) {
   const B = MON[m.t];
+  if (m.den) {
+    gainXP(B.xp);
+    feat(m.t);
+    stopDone('dog', m);
+    return;
+  }
   wallsDown(1);
   for (const r of rootsNow()) {
     r.dead = 1;

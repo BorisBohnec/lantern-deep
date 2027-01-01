@@ -249,11 +249,27 @@ if (window.LDTEST) {
   });
   // The boss in front of you loses health down to where its fight changes next.
   btn('Hurt boss', () => {
-    const m = RUN && RUN.mons.find(m => !m.dead && isMini(m));
+    const m = RUN && RUN.mons.find(m => !m.dead && isMini(m) && !m.inv);
     if (!m || modal) return;
     m.awake = 1;
     m.hp = m.gate > 0 ? m.gate : Math.max(1, Math.ceil(m.hp / 2));
     endTurn();
+  });
+  // The new Hell: the chase. Pressed again: straight to the gate, with no stop done.
+  let hellN = -1;
+  const hell = () => {
+    bossN = BOSS_FLOORS.length - 1;
+    boss();
+    RUN.route = 'hell';
+    RUN.chase = 1;
+    RUN.won = 1;
+    enterFloor(hellN ? 12 : 11);
+    closeModal();
+  };
+  btn('Hell', () => {
+    where = hell;
+    hellN = (hellN + 1) % 2;
+    hell();
   });
   btn('Puzzles', () => {
     where = puzzle;

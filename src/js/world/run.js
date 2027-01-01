@@ -381,7 +381,22 @@ function enterFloor(f) {
     if (g) log(`The usurer's ledger takes its cut: ${g} gold.`, 'bad');
   }
   const bi = bioNow();
-  if (RUN.hell) {
+  if (RUN.chase && f > 10) {
+    banner(
+      f === 11 ? 'SATAN WALKS TO THE GATE' : 'HOLD THE GATE',
+      f === 11 ? 'Nobody holds it any more. Get there.' : 'He must not get past you.',
+      '#ff5a3a'
+    );
+    log(
+      f === 11
+        ? 'Satan turns his back on you and walks. The road leads to the gate the King held. What stands beside it gives him strength, but every stop costs you time.'
+        : RUN.late
+          ? 'You are late: the gate already stands open a little. Put yourself between him and the daylight.'
+          : 'You are here first. Put your back against the gate. When the gold tiles light up, stand on them.',
+      'gold',
+      SEEN
+    );
+  } else if (RUN.hell) {
     const c = RUN.hell;
     banner(
       c >= 10 ? 'THE PIT' : `CIRCLE ${c}: ${CIRCLES[c].toUpperCase()}`,
@@ -417,7 +432,7 @@ function enterFloor(f) {
       `The stairs on this floor lead to ${nm({ t: RUN.lair })}. Explore first: there is no way back up.`,
       'bad'
     );
-  if (RUN.bossAlive && f !== 10 && f !== 20)
+  if (RUN.bossAlive && f !== 10 && f !== 20 && !RUN.chase)
     log('Something guards the stairs on this floor. They stay sealed until it falls.', 'bad');
   if (f === 2 || f === 5 || f === 8 || (f > 10 && f % 3 === 0))
     log('Somewhere on this floor a merchant is humming.', 'gold');
@@ -703,6 +718,7 @@ function fakeStair() {
   flow();
 }
 function hellTurn() {
+  if (RUN.chase) return chaseTurn();
   const c = RUN.hell,
     T = RUN.turn;
   if (c === 5 && tiles[I(P.x, P.y)] === 4) {

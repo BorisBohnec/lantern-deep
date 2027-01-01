@@ -245,9 +245,11 @@ function enterHell() {
 function dragDown() {
   RUN.pendingWin = 0;
   RUN.route = 'hell';
+  RUN.chase = 1;
   enterFloor(11);
+  // Once, and only here: what strength the King had left is yours.
+  P.hp = P.mhp;
   shake(14);
-  log('Satan drags you down into Hell. He waits at the bottom of it.', 'bad');
   saveRun();
   closeModal();
 }

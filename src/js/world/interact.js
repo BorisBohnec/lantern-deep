@@ -1,5 +1,7 @@
 function itemName(o) {
   if (o.k === 'bonewall') return 'A wall of bone. Two blows break it, or one blast. It crumbles by itself after a while.';
+  if (o.k === 'hfire') return RUN.stops.fire ? 'The furnace is cold.' : "Satan's furnace. Walk into it to put it out: his fire then does half damage in the last fight.";
+  if (o.k === 'hchain') return RUN.stops.chain ? 'The chain lies across the gate.' : 'The great chain. Walk into it to drop it across the gate: his charges then open it half as far.';
   if (o.k === 'ganvil') return 'A great anvil. Nothing you have can move it, but a charging Tyrant would break on it.';
   if (o.k === 'cage')
     return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Undead King to free a prisoner.`;
@@ -397,6 +399,7 @@ function openVault(sp, msg) {
 }
 function interact(o, dx, dy) {
   if (o.k === 'bonewall') return hitWall(o, dx, dy);
+  if (o.k === 'hfire' || o.k === 'hchain') return useStop(o, dx, dy);
   if (o.k === 'tomb' || o.k === 'ganvil' || o.k === 'brazier' || o.k === 'cage') {
     bump(P, dx, dy);
     log(itemName(o), 'info');

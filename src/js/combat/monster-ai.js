@@ -591,6 +591,7 @@ function bossAct(m, d, seenM) {
   if (m.t === 'satan') {
     return satanAct(m, d);
   } else if (m.t === 'cerberus') {
+    if (denAct(m)) return;
     if (!m.enraged && m.hp < m.mhp / 2) {
       m.enraged = 1;
       m.sp = Math.round(MON.cerberus.sp * 1.3);
@@ -598,7 +599,7 @@ function bossAct(m, d, seenM) {
       log('Cerberus howls with all three throats and quickens.', 'bad');
       shake(10);
     }
-    if (m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
+    if (!m.den && m.tick % 8 === 0 && canSummon(5) && summon(m, 'hound', 2)) {
       log('Cerberus calls the pack.', 'bad', ONCE);
       return;
     }
@@ -708,6 +709,7 @@ function monAct1(m) {
   if (m.stun > 0) return shoutOff(m);
   if (hasR('horde')) hordeHunt(m);
   if (shoutAct(m)) return;
+  if (m.pry) return soulAct(m);
   const d = man(m, P),
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {

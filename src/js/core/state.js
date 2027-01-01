@@ -96,6 +96,8 @@ const isBlock = o =>
     o.k === 'forge' ||
     o.k === 'bonewall' ||
     o.k === 'ganvil' ||
+    o.k === 'hfire' ||
+    o.k === 'hchain' ||
     o.k === 'shrine' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));
@@ -107,10 +109,11 @@ const bioNow = () =>
   RUN && RUN.mode === 'arena'
     ? 5
     : RUN && RUN.route === 'hell' && RUN.floor > 10
-      ? 5 + Math.min(10, RUN.floor - 10)
+      ? 5 + hellC()
       : biomeOf(RUN.floor);
-const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? Math.min(10, RUN.floor - 10) : 0);
-const canDescend = () => RUN.mode !== 'arena' && (RUN.floor < 10 || (RUN.route === 'hell' && RUN.floor < 20));
+// The chase and the gate (RUN.chase) count as the Pit, the last of the old ten.
+const hellC = () => (RUN && RUN.route === 'hell' && RUN.floor > 10 ? (RUN.chase ? 10 : Math.min(10, RUN.floor - 10)) : 0);
+const canDescend = () => RUN.mode !== 'arena' && (RUN.floor < 10 || (RUN.route === 'hell' && !RUN.chase && RUN.floor < 20));
 const occupied = (x, y) => (P.x === x && P.y === y) || !!monAt(x, y) || !!allyAt(x, y) || blockAt(x, y);
 const hasR = id => !!(RUN && RUN.relics && RUN.relics.indexOf(id) >= 0);
 // relN(id): copies of a relic you carry (relics stack up to RL[id].max).
