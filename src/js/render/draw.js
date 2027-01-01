@@ -668,6 +668,7 @@ function drawAll(t, dt) {
     decoProp(d, px, py, t, show[i]);
   }
   for (const sp of RUN.special || []) {
+    if (PZ_MAKE[sp.k]) drawPuzzle(sp, t, ox, oy);
     if (sp.k === 'boulder' || sp.k === 'plates') {
       for (const pl of sp.plates || [sp.plate]) {
         const pi = I(pl.x, pl.y);
@@ -977,7 +978,7 @@ function drawAll(t, dt) {
         px,
         py,
         v ? t + o.x * 70 : 0,
-        o.k === 'merchant' || o.k === 'peddler' ? P.x < o.x : false,
+        o.k === 'merchant' || o.k === 'peddler' ? P.x < o.x : o.k === 'mirror' && !!o.m,
         v ? 1 : 0.42,
         1,
         small && o.k !== 'chest' && o.k !== 'lockchest' ? TS * 0.06 - bob : 0

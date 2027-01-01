@@ -156,6 +156,38 @@ if (window.LDTEST) {
     area = (area + 1) % SHOWN.length;
     enemies();
   };
+  // One puzzle room after another, each on a floor of its own. The hero starts at its edge, no foes about.
+  const RIDDLES = [...Object.keys(PZ_MAKE), ...PZ_OLD];
+  let riddle = -1;
+  const puzzle = () => {
+    const k = RIDDLES[Math.max(0, riddle)];
+    if (modal) closeModal();
+    newRun(P && P.cls ? P.cls : 'knight');
+    closeModal();
+    for (let n = 0, sp; n < 200 && !sp; n++) {
+      RUN.pzN = Object.fromEntries(RIDDLES.map(q => [q, q === k ? 0 : 9]));
+      enterFloor(2 + (riddle % 3) * 3);
+      closeModal();
+      sp = RUN.special.find(q => q.k === k);
+      if (!sp) continue;
+      RUN.mons = [];
+      const at = [];
+      for (let y = sp.y - 1; y <= sp.y + sp.h; y++)
+        for (let x = sp.x - 1; x <= sp.x + sp.w; x++)
+          if (inb(x, y) && !pzIn(sp, x, y) && tiles[I(x, y)] === 1 && !occupied(x, y)) at.push([x, y]);
+      if (!at.length) {
+        sp = null;
+        continue;
+      }
+      [P.x, P.y] = at[0];
+      P._dx = P._dy = P._mv = undefined;
+      if (PZ_MAKE[k]) puzzleTurn(sp);
+    }
+    computeFOV();
+    flow();
+    saveRun();
+    renderUI();
+  };
   const HEROES = Object.keys(CLASSES);
   // The same room again with the next hero.
   let where = practice;
@@ -213,6 +245,11 @@ if (window.LDTEST) {
     where = boss;
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
+  });
+  btn('Puzzles', () => {
+    where = puzzle;
+    riddle = (riddle + 1) % RIDDLES.length;
+    puzzle();
   });
   // The King's second fight: his tomb at heat 10, where a real run falls to when he dies the first time.
   btn('Tomb', () => {

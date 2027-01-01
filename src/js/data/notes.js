@@ -8,7 +8,15 @@ const NOTES = [
       'Once <b>every hero is free</b>, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads <b>straight into Hell</b>, without the choice to claim the win first. The win still counts.',
       'The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.',
       'The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.',
-      'Winning a run plays only the <b>victory music</b>. The old victory sound from before the music is gone.'
+      'Winning a run plays only the <b>victory music</b>. The old victory sound from before the music is gone.',
+      '<b>Every floor from 2 to 9 now has at least one puzzle room</b>, some have two or more. Before, six floors in ten had none. The kinds you have met least in a run come first.',
+      'New: the <b>lantern room</b>. Touch a lantern and it changes together with the ones right beside it. Light them all.',
+      'New: the <b>hall of mirrors</b>. Turn the mirrors until the light reaches the crystal.',
+      'New: the <b>ice hall</b>. You slide until something stops you. Find the way to the chest.',
+      'New: the <b>hall of slabs</b>. Light every slab in one walk, without stepping off or on one twice.',
+      'New: the <b>whispering chests</b>. Three chests speak and only one line is true. One holds the treasure, the others are mimics.',
+      'You see a new puzzle room whole as soon as you walk in.',
+      'Loading a saved run in Hell no longer melts the ice, the mud and the thorns of that floor.'
     ]
   },
   {

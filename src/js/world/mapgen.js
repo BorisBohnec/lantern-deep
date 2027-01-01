@@ -442,13 +442,16 @@ function genFloor(f) {
     const mb =
       !RUN.hell && RUN.mode !== 'custom' && f <= 9 && BOSSES[f] && MON[BOSSES[f]].mini ? BOSSES[f] : null;
     RUN.lair = mb;
+    // 13.6: rooms kept for puzzles (world/puzzles.js), one or two a floor. One more is made, in case the stairs land in one.
+    const pzWant = !RUN.hell && f >= 2 && f <= 9 ? (R() < 0.3 ? 2 : 1) : 0;
     for (let t = 0; t < 400 && rooms.length < 13; t++) {
-      const w = ri(4, 10),
-        h = ri(4, 7),
+      const big = pzWant && rooms.length && rooms.length <= pzWant + 1,
+        w = big ? ri(7, 10) : ri(4, 10),
+        h = big ? ri(6, 7) : ri(4, 7),
         x = ri(1, MW - w - 1),
         y = ri(1, MH - h - 1);
       if (rooms.some(r => x <= r.x + r.w && x + w >= r.x && y <= r.y + r.h && y + h >= r.y)) continue;
-      rooms.push({ x, y, w, h });
+      rooms.push(big ? { x, y, w, h, theme: 'pz' } : { x, y, w, h });
     }
     const shapes =
       bi >= 6
@@ -462,7 +465,7 @@ function genFloor(f) {
           ][bi] || ['rect'];
     const C = r => ({ x: r.x + (r.w >> 1), y: r.y + (r.h >> 1) });
     rooms.forEach(r => {
-      r.shape = pick(shapes);
+      r.shape = r.theme ? 'rect' : pick(shapes);
       if (r.shape === 'ellipse') {
         const cxr = r.x + (r.w - 1) / 2,
           cyr = r.y + (r.h - 1) / 2,
@@ -501,7 +504,7 @@ function genFloor(f) {
           ? ['pool', 'pool', 'pool', 'pillars', 'den', 'traps']
           : ['pillars', 'den', 'ossuary', 'traps', 'shrine', 'library']
         : THEME_POOL[bi] || [];
-    shuffle(rooms.slice(1))
+    shuffle(rooms.slice(1).filter(r => !r.theme))
       .slice(0, ri(3, 5))
       .forEach(r => {
         const ok = tpool
@@ -630,6 +633,12 @@ function genFloor(f) {
     }
     const st = C(far);
     tiles[I(st.x, st.y)] = 2;
+    {
+      const pz = rooms.filter(r => r.theme === 'pz');
+      for (const r of pz) if (r === far || pz.indexOf(r) >= pzWant + (pz.includes(far) ? 1 : 0)) delete r.theme;
+    }
+    // Nothing else is put into a puzzle room.
+    const openRooms = rooms.filter(r => r.theme !== 'pz');
     const bossT = RUN.hell
       ? HBOSS[RUN.hell] || null
       : mb
@@ -676,7 +685,7 @@ function genFloor(f) {
       }
       return null;
     };
-    const spot = (minD, inner) => spotIn(rooms, minD, inner);
+    const spot = (minD, inner) => spotIn(openRooms, minD, inner);
     const pool =
         bi >= 6
           ? HPOOL[RUN.hell]
@@ -811,6 +820,7 @@ function genFloor(f) {
     };
     rooms.forEach(r => {
       const th = r.theme;
+      if (th === 'pz') return;
       if (!th) {
         if (R() < 0.45) fill(r, props, ri(1, 3));
         return;
@@ -1469,7 +1479,12 @@ function genFloor(f) {
         }
         return false;
       };
-      types.push('runes', 'boulder', 'plates', 'island');
+      for (const r of rooms)
+        if (r.theme === 'pz') {
+          if (placePuzzle(r, { nearDoor, vaultCorner, sealIt, reachN }, make2)) r.theme = 'special';
+          else delete r.theme;
+        }
+      types.push(...PZ_OLD.filter(k => !RUN.special.some(sp => sp.k === k)));
       shuffle(types);
       for (const r of cand) {
         if (want <= 0 || !types.length) break;

@@ -27,7 +27,7 @@ function openHelp() {
 <h3>Gold and luck</h3>
 <p>Merchants sell a relic, supplies and training (choose 1 of 3 small upgrades, dearer each time). From floor 5 they have a locked case: it shows five relics, and you pay to get one of them at random. Luck raises your critical and dodge chance, spots traps, and improves relics, anvils and coin flips; altars of fortune sell it. Cursed relics, from the hooded peddler, never come off.</p>
 <h3>Rooms and puzzles</h3>
-<p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order.</p>
+<p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order. Lanterns, mirrors, ice, glowing slabs and whispering chests each guard a treasure; rest the mouse on one to see how it works.</p>
 <h3>After the King</h3>
 <p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
 <h3>Unlocks</h3>
@@ -408,6 +408,7 @@ card.addEventListener('click', e => {
   else if ('curse' in ds) buyCursed(ds.curse);
   else if ('cursehp' in ds) buyCursed(ds.cursehp, 1);
   else if ('altar' in ds) acceptAltar();
+  else if ('liar' in ds) openLiar(liarObj ? liarObj.li : -1);
   else if ('tab' in ds) {
     campTab = ds.tab;
     renderCamp();

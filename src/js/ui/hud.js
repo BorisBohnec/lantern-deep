@@ -109,6 +109,8 @@ function showHover() {
     else if (tiles[i] === 6) s = 'Iron bars. They lift once the chamber is clear.';
     else if ((RUN.special || []).some(sp => sp.k === 'lock' && sp.s === 0 && sp.doors.indexOf(i) >= 0))
       s = 'A raised portcullis hangs over this doorway. Step into the chamber and it drops.';
+    else if ((RUN.special || []).some(sp => sp.k === 'trace' && sp.cells.some(q => q.x === x && q.y === y)))
+      s = 'A stone slab. Light every slab in one walk, without stepping off or on one twice.';
     else if (fstyle[i] === 6) s = 'A pressure plate. Something heavy on it opens the barred corner.';
     else if (fstyle[i] === 7)
       s = "A blue rune. Step on it to put this room's boulder or crates back where they started.";

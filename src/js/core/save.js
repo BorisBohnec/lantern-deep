@@ -125,7 +125,7 @@ function packRun() {
   const o = Object.assign({}, RUN, {
     tiles: Array.from(tiles).join(''),
     seen: Array.from(seen).join(''),
-    fstyle: Array.from(fstyle).join('')
+    fstyle: Array.from(fstyle, v => v.toString(36)).join('') // one character a tile: ice is 10, thorns 11
   });
   return JSON.parse(JSON.stringify(o, (k, v) => (k[0] === '_' ? undefined : v)));
 }
