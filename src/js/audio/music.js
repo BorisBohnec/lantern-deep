@@ -36,6 +36,7 @@ const musFile = (id, v) => (window.MUSIC || {})[v ? `${id}-${v}` : id];
 const musBoss = () => (RUN.mons || []).find(m => !m.dead && MON[m.t] && MON[m.t].boss);
 // Which place's music fits what is on screen.
 function musPlace() {
+  if (intro) return intro.place;
   if (!RUN || !P) return 'camp';
   if (!RUN.active) {
     if (mus.cue === 'defeat' && modal !== 'camp') return 'defeat';
@@ -45,6 +46,7 @@ function musPlace() {
     mus.cue = null;
     return 'camp';
   }
+  if (modal === 'finale') return 'hell';
   if (RUN.pendingWin) return 'win';
   if (RUN.mode === 'arena') return 'boss';
   const b = musBoss(),
@@ -56,7 +58,8 @@ function musPlace() {
 }
 // Calm or fight. For a boss, fight is its second half, below half health.
 function musLayer() {
-  if (!RUN || !P || !RUN.active) {
+  if (intro) return intro.drums ? 'fight' : 'calm';
+  if (!RUN || !P || !RUN.active || modal === 'finale') {
     mus.hunted = 0;
     return 'calm';
   }

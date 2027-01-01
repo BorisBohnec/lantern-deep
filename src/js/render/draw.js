@@ -51,7 +51,7 @@ const boned = e => e === P && P.mail && P.cls === 'necro' && camera && heroArt('
 // The Beast tamer after his spear has left the hand, likewise.
 const unarmed = e =>
   e === P && P.cls === 'tamer' && RUN.spear && !(now() < RUN.spear._t) && camera && heroArt('tamer_bare3d');
-const artName = e => (boned(e) ? 'necro_mail3d' : unarmed(e) ? 'tamer_bare3d' : name3d(artName0(e)));
+const artName = e => (e.t === 'king' && isMan(e) ? manName(kingLook()) : boned(e) ? 'necro_mail3d' : unarmed(e) ? 'tamer_bare3d' : name3d(artName0(e)));
 const artName0 = e =>
   e === P ? P.cls : e.t === 'slime' && e.gen ? slimeArt(e) : e.src && !e.pet ? e.src : e.t || 'thrall';
 // A slime is smaller each time it has split (gen), once the picture has got that far.
@@ -541,6 +541,7 @@ function frame() {
     newsTick();
     // The start screen covers the dungeon.
     if (modal === 'camp') drawStart(performance.now());
+    else if (modal === 'throne' || modal === 'finale' || modal === 'intro') return requestAnimationFrame(frame);
     else if (modal === 'defeat') drawDefeat(performance.now());
     else if (RUN && P) {
       campDrop();

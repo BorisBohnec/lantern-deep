@@ -1,12 +1,12 @@
 // Lantern Deep offline cache. Bump VERSION when you upload a new build.
-const VERSION = 'ld-13.5-10fb8181';
+const VERSION = 'ld-13.6-93d02c01';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
-// The cube models and the music have their version in their address, so they stay when the game is updated: only the changed
+// The cube models have their version in their address, so they stay when the game is updated: only the changed
 // ones are fetched again.
-const ART = 'ld-cubes', isArt = u => /\/((cubes|live)\/\w[\w-]*\.js|music\/[\w-]+\.mp3)\?v=/.test(u);
+const ART = 'ld-cubes', isArt = u => /\/(cubes|live)\/\w[\w-]*\.js\?v=/.test(u);
 async function tidy() {
   for (const k of await caches.keys()) if (k !== VERSION && k !== ART) await caches.delete(k);
   const page = await (await caches.open(VERSION)).match('./index.html'), text = page ? await page.text() : '', art = await caches.open(ART);

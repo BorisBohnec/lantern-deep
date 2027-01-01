@@ -122,7 +122,7 @@ function kingRises(m) {
   shake(14);
   ring(m.x, m.y, '#c9a7ff', 4, { w: 0.2, dur: 700 });
   banner('THE FLOOR GIVES WAY', 'The King falls, and his hall falls with him.', '#c9a7ff');
-  log('The Hollow King falls, and the floor of his hall breaks under you.', 'bad');
+  log('The Undead King falls, and the floor of his hall breaks under you.', 'bad');
   return true;
 }
 function fallTurn() {
@@ -147,7 +147,7 @@ function fallTurn() {
   snd('boss', null, null, { now: 1 });
   banner('THE KING RISES', 'Death was only his first law.', '#c9a7ff');
   log(
-    'You land in the tomb of the Hollow King. He gets up, whole again, and he speaks all four laws now.',
+    'You land in the tomb of the Undead King. He gets up, whole again, and he speaks all four laws now.',
     'bad'
   );
 }

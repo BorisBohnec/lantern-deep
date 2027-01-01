@@ -2,6 +2,15 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.6: The Man on the Throne
+
+- New players see an **opening** before the tutorial: how the story begins. The **Tutorial** button at camp plays it too.
+- The Hollow King is now called the **Undead King**. When you reach him you see him on his **throne**, and with every hero you free he looks a little more human. Now and then you catch a glimpse of that man during the fight.
+- Once **every hero is free**, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads **straight into Hell**, without the choice to claim the win first. The win still counts.
+- The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
+- The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
+- Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
+
 ## Version 13.5: War Drums
 
 - When a foe spots you, **drums and bass join the music at once** and stay until nothing hunts you any more. The tune of the area plays on underneath. Before, it faded to another version of the tune.

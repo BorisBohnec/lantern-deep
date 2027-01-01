@@ -542,3 +542,20 @@ and shadows that do not change in a small canvas (`poolPic`).
 
 Figures look and move in four directions; the left view is photographed, never mirrored. The version with eight
 directions and the eight-sided Crypt is commit 2fc6876 of the branch `cubes`.
+
+## The opening
+
+`src/js/ui/intro.js` shows it once, before the tutorial of a new player (`boot.js`), and holds its lines and sounds. The
+pictures are `tools/live/intro.js`: a town, a mountain and the shots (`cuts`), all worked out from the time alone, built
+into `live/engine.js` by `tools/live/build.sh`. `music.js` asks `intro` what to play. Without a graphics card it is left out.
+
+## The Undead King's scenes
+
+Looks only, except for the two rules below. `ui/throne.js`: the throne scene when he first wakes in your sight, and the
+glimpse of the man for one turn (`MAN_ODDS`). `ui/finale.js`: his death and Satan's offer. The pictures are
+`tools/live/throne.js`, `finale.js`, `king.js` and `satan.js`; `Stage` in `throne.js` is the base of all scenes.
+- `lastFight()`: every hero is free (and none was freed in this run). He is drawn as a man and his death is the finale.
+  Attacking Satan calls `dragDown()`, a recorded move: floor 11 at once, the boss relic is picked there. Without a
+  graphics card, and with `#ldtest`, `openVictory` opens instead (`finaleNow`).
+- The run that frees the last hero ends as a win; Hell opens in the run after it.
+- The test copy's Scenes button plays all three.

@@ -1,6 +1,6 @@
 function itemName(o) {
   if (o.k === 'cage')
-    return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Hollow King to free a prisoner.`;
+    return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Undead King to free a prisoner.`;
   if (o.k === 'tomb') return 'A burning tomb. Every few turns it erupts and scorches the tiles around it.';
   if (o.k === 'brazier')
     return 'The Seal of Wrath: a brazier of black iron. Blast it: push a keg against it, or throw a bomb.';

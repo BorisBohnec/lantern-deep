@@ -178,7 +178,7 @@ const BELT = {
   net: {
     n: 'Weighted net',
     d: 'Tangle a foe within 4: it cannot act for 3 turns.',
-    x: 'Not guardians or the Hollow King. Other bosses for 1 turn.',
+    x: 'Not guardians or the Undead King. Other bosses for 1 turn.',
     spr: 'net',
     max: 5,
     aim: 'foe',
