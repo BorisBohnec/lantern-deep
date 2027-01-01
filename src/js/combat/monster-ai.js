@@ -433,6 +433,7 @@ function wakeVault(id) {
 }
 function specialTurn() {
   for (const sp of RUN.special || []) {
+    if (PZ_MAKE[sp.k]) puzzleTurn(sp);
     if (sp.k === 'lock') {
       const inside = inSp(sp, P.x, P.y);
       if (sp.s === 0 && inside) {

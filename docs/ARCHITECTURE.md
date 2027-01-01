@@ -69,6 +69,8 @@ src/
     core/save.js         GAMEVER, localStorage saves, fixMeta (profile migration), packRun/runDoc
     render/sprite-cache.js  sprite and icon caches
     world/mapgen.js      bfs/flow fields, addMon, makeElite, genFloor (all floor types, rooms, vaults, puzzles), secret rooms
+    world/puzzles.js     the newer puzzle rooms (13.6): placePuzzle picks one for each room genFloor keeps free (theme 'pz',
+                         floors 2 to 9), PZ_MAKE has a maker per kind, puzzleTurn runs each turn, drawPuzzle draws the floor part
     world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
     world/run.js         line of sight and FOV, newRun, loadRun, enterFloor, descend, path choice, Hell dressing
     world/satan.js       Satan's arena, seals, braziers and attack patterns

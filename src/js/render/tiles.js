@@ -1255,7 +1255,17 @@ const itemProp = o =>
             : 'forgeCold'
           : o.k === 'relic' && RL[o.id]
             ? 'r_' + RL[o.id].ic
-            : o.k;
+            : o.k === 'lamp'
+              ? o.on
+                ? 'lampOn'
+                : 'lamp'
+              : o.k === 'prism'
+                ? (spById(o.sp) || {}).done
+                  ? 'prismOn'
+                  : 'prism'
+                : o.k === 'liar'
+                  ? 'chest'
+                  : o.k;
 // The relic an altar offers floats above it. An offer you can no longer take is changed when you walk in
 // (openAltar), so it is not shown.
 function altarRelic(o, px, py, t, v) {

@@ -615,6 +615,28 @@ img.t-x,
   padding: 6px 12px;
   font-size: 17px;
 }
+.lies {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.lies div {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #2a2030;
+  border: 1px solid #6a5276;
+  border-radius: 8px;
+}
+.lies b {
+  width: 64px;
+}
+.lies .on {
+  border-color: #ffd166;
+}
+.lies .gone {
+  opacity: 0.45;
+}
 body.aiming #coach {
   display: none;
 }

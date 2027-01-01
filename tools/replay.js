@@ -75,6 +75,7 @@ const inPage = `(() => {
   // Moves that older builds don't have.
   if (typeof pickTune === 'function') fns.pickTune = pickTune;
   if (typeof pickGear === 'function') fns.pickGear = pickGear;
+  if (typeof openLiar === 'function') fns.openLiar = openLiar;
   if (typeof dragDown === 'function') fns.dragDown = dragDown;
   if (typeof moveBelt === 'function') fns.moveBelt = moveBelt;
   if (typeof buyTraining === 'function') Object.assign(fns, { buyTraining, buyCase });

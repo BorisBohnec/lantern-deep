@@ -1,6 +1,7 @@
 /* ---------- finding the way ---------- */
 function pathTo(tx, ty, risk, flat) {
   const iceOn = !flat && !essB('frostfang') && fstyle.indexOf(10) >= 0;
+  const hall = iceOn && iceHall(tx, ty);
   const N = MW * MH,
     dist = new Int32Array(N).fill(1e9),
     prev = new Int32Array(N).fill(-1),
@@ -52,6 +53,7 @@ function pathTo(tx, ty, risk, flat) {
       if (!inb(nx, ny)) continue;
       let j = I(nx, ny);
       if (!seen[j] || solid(j)) continue;
+      if (hall && i !== s0 && fstyle[j] === 10) continue;
       let w = 1;
       if (j !== g) {
         if (blockAt(nx, ny) || (tiles[j] === 3 && !risk)) continue;
@@ -95,6 +97,7 @@ function pathTo(tx, ty, risk, flat) {
     }
   }
   if (prev[g] < 0) {
+    if (hall) return null;
     if (iceOn) return pathTo(tx, ty, risk, 1);
     return risk ? null : pathTo(tx, ty, 1, flat);
   }

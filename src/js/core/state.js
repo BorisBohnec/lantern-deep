@@ -86,6 +86,12 @@ const isBlock = o =>
     o.k === 'brazier' ||
     o.k === 'boulder' ||
     o.k === 'tablet' ||
+    o.k === 'lamp' ||
+    o.k === 'mirror' ||
+    o.k === 'beamer' ||
+    o.k === 'prism' ||
+    o.k === 'liar' ||
+    o.k === 'icerock' ||
     o.k === 'crate' ||
     o.k === 'forge' ||
     o.k === 'bonewall' ||

@@ -25,6 +25,7 @@
     "js/render/cubes.js",
     "js/render/sprite-cache.js",
     "js/world/mapgen.js",
+    "js/world/puzzles.js",
     "js/world/companions.js",
     "js/world/run.js",
     "js/world/satan.js",
