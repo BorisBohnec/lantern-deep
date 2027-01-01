@@ -1,10 +1,11 @@
 // After the last fight: the Undead King, a man again, lies down in the fire and burns. Satan climbs out, offers your hero
-// what the dreams promised and walks off. Then you choose: take it, or strike him in the back.
+// what the dreams promised and walks off. Then you choose: take it (ending.js), or strike him in the back.
 // Everything is worked out from the time alone, so a line can be skipped by jumping ahead. The game side is
 // src/js/ui/finale.js; the room and the King come from throne.js and king.js.
 import * as T from 'three';
 import { PX, poseAt, tint } from './rig.js';
 import { Scene, V, PAL, lerp, at, rnd, part, stone, still, flame, dot, STEP } from './throne.js';
+import { Ending } from './ending.js';
 const { PI, sin, cos, max, min } = Math;
 const KX = 8.6, MID = 7, HX = 12.2, HZ = 1.0, DOOR = 25, FAR = 60; // where the King falls, the pit, your hero, the door, the town
 const read = s => 1100 + s.length * 62; // how long a line stays
@@ -55,12 +56,11 @@ const ruin = i => still([
   part('wall', 48, 40, 40, (x, y, z) => { const e = x < 3 || x > 44 || z < 3 || z > 36, top = 10 + 22 * rnd((x + z) >> 4, i, 1) + 5 * rnd(x >> 2, z >> 2, i); if (!e || y > top || (z > 36 && x > 18 && x < 29 && y < 20) || (x < 3 && z > 14 && z < 24 && y > 9 && y < 20)) return 0; return y > top - 3 ? 'k' : y % 7 === 0 ? '1' : (x + z) % 13 === 0 ? 'b' : rnd(x >> 2, y >> 2, z >> 2, i) < 0.4 ? 'k' : 'a'; }),
   ...[0, 1, 2].map(k => part('beam' + k, 4, 46 - k * 8, 4, (x, y, z) => (y > 40 - k * 8 && rnd(x, y, z) < 0.5 ? 0 : rnd(x, y >> 1, z, 7) < 0.05 ? 'e' : 'b'), [-14 + k * 13, 0, -10 + k * 9]))
 ], { k: '#1c1518', '1': '#2c2023', a: '#3b2c2e', b: '#241719', e: '#ff7a2a' });
-const heap = () => still([part('gold', 48, 26, 48, (x, y, z) => { const r = Math.hypot(x - 23.5, z - 23.5), t = 24 - r * 1.05 + 3 * rnd(x >> 1, z >> 1, 3); return y > t || r > 23 ? 0 : rnd(x, y, z) < 0.12 ? 'H' : rnd(x, y, z, 2) < 0.3 ? 'g' : rnd(x >> 1, y, z >> 1, 4) < 0.015 ? '!' : 'G'; })]);
 
 export { burning, paint, fireMat, ruin, mix, J };
 window.cubeFinale = (canvas, opts) => new Finale(canvas, opts);
 class Finale extends Scene {
-  // lines: { king: [4], laugh, satan: [4], caught, taken, town }, only their length counts here.
+  // lines: { king: [4], laugh, satan: [4], caught, taken, got: [gift, price, try, his last word], over }, only their length counts here.
   constructor(canvas, { hero, lines }) {
     super(canvas, { look: 6, hero, caged: [], cages: 6 });
     const S = this.scene, add = (o, x = 0, y = 0, z = 0) => (o.position.set(x, y, z), S.add(o), o);
@@ -74,7 +74,8 @@ class Finale extends Scene {
     t.ash = c + 900; t.crown = t.ash + 300; c = t.ash + 3000; t.laugh = c; say('start', 'satan', lines.laugh, 0); t.pit = c - 500; t.hands = c; t.up = c + 1400; t.wings = c + 2900; c += 4300; t.talk = c;
     lines.satan.forEach((s, i) => { if (i === lines.satan.length - 1) t.last = c; say('start', 'satan', s); });
     t.walk = c; t.pass = c + 3500; t.choice = c + 5600;
-    c = 0; t.hit = 0; t.accept = 700; c = 700; say('accept', 'satan', lines.taken); t.leave = c; t.white = c + 2600; t.town = t.white + 700; c = t.town + 2200; say('accept', 'town', lines.town, 600); t.dark = c; c += 1100; say('accept', 'wake', lines.wake, 300); t.back = c;
+    c = 0; t.hit = 0; t.accept = 700; c = 700; say('accept', 'satan', lines.taken); t.leave = c; t.white = c + 2600; t.town = t.white + 700;
+    const [gift, price, tries, word] = lines.got; c = t.town + 1500; say('accept', 'town', gift, 700); t.reveal = c; c += 1500; say('accept', 'town', price, 700); t.tries = c; c += 900; say('accept', 'town', tries, 1900); t.last = c; c += 900; say('accept', 'satan', word, 900); t.dark = c; c += 1500; say('accept', 'over', lines.over, 500); t.over = c;
     this.lines = lines;
     // ---- the fire ----
     this.pit = add(decal(ground('pit', 72, 3), 5.4), MID, 0.02, 0); this.crack = add(decal(ground('crack', 220, 5), 15), MID, 0.012, 0);
@@ -103,23 +104,9 @@ class Finale extends Scene {
     this.crown = k.mesh.crown.clone(); this.crown.visible = false; S.add(this.crown);
     const s = (this.satan = this.figure('satan')); S.add(s.root);
     this.eyes2 = [-1, 1].map(z => { const e = new T.Sprite(new T.SpriteMaterial({ map: dot(), color: '#ffb020', blending: T.AdditiveBlending, depthWrite: false, transparent: true })); e.position.set(9.6 * PX, 0.8 * PX, z * 4 * PX); e.scale.setScalar(0.2); s.bone.head.add(e); return e; });
-    this.town(hero);
+    this.ending = new Ending(this, hero, FAR);
   }
   figure(id) { if (id !== 'satan') return super.figure(id); const f = super.figure(id), M = f.model.pal, fires = []; for (const p of f.model.parts) if (p.bone === 'blaze') fires.push(f.mesh[p.id]); fires.forEach(m => (m.material = fireMat)); return f; }
-  // Accept, and you get what you were promised, where your town used to be.
-  town(hero) {
-    const G = (this.place = new T.Group()), add = (o, x, y, z, r = 0) => (o.position.set(x, y, z), (o.rotation.y = r), G.add(o), o); G.position.z = FAR; this.scene.add(G);
-    const earth = new T.Mesh(new T.PlaneGeometry(90, 90), new T.MeshLambertMaterial({ color: '#4a3436' })); earth.rotation.x = -PI / 2; earth.receiveShadow = true; G.add(earth);
-    const R = [0, 1, 2, 3].map(ruin); [[-7, -5, 0.3], [-10, 3.4, 1.4], [-3, -9.5, -0.2], [-13, -2.5, 0.9], [-9, -11, 0.5], [3.4, -8.4, 0.2], [-15, -8, 0], [-5.5, 7, 2]].forEach(([x, z, r], i) => { add(R[i % 4].clone(), x, 0, z, r).scale.set(1.5, 1.6 + rnd(i, 30) * 0.6, 1.5); });
-    // The old hero's statue still stands.
-    const base = add(still([part('b', 36, 20, 36, (x, y, z) => { const g = y > 16 || y < 3 ? 0 : 2; return x < g || z < g || x > 35 - g || z > 35 - g ? 0 : rnd(x >> 1, y >> 1, z >> 1) < 0.2 ? 'k' : 'a'; })], { a: '#5b5156', k: '#4a4146' }), -4.2, 0, -1), st = this.figure('king_man6'); st.root.scale.setScalar(1.15); paint(st.root, burning(1)); for (const b of ['beams', 'shades', 'souls']) st.bone[b] && (st.bone[b].visible = false); st.pose({ ...st.model.rest, S: [0.36, 0.8, -0.42] }); base.add(st.root); st.root.position.y = 20 * PX; st.root.rotation.y = 0;
-    this.townFire = [...Array(9)].map((_, i) => { const f = flame(i + 200); paint(f, fireMat); add(f, -14 + rnd(i, 31) * 17, 0, -11 + rnd(i, 32) * 8); return { f, s: 1 + rnd(i, 33) * 1.6, p: i }; });
-    this.you = this.figure(hero); G.add(this.you.root); this.crowd = [];
-    const who = { necro: 'thrall', tamer: 'hound', dancer: 'skel', berserker: 'satan' }[hero], n = hero === 'berserker' ? 1 : 9;
-    if (who && window.CUBE_MODELS[who]) for (let i = 0; i < n; i++) { const f = this.figure(who), a = n === 1 ? 2.62 : 1.65 + (i * 4.3) / (n - 1), r = n === 1 ? 3 : 2.5 + (i % 2) * 1; if (f.model.rest) f.pose(f.model.rest); add(f.root, cos(a) * r, 0, sin(a) * r, PI - a); this.crowd.push(f); }
-    if (hero === 'rogue') { const h = heap(); [[-1.9, 1.7, 1.2], [-1.6, -2.4, 1.5], [1.6, -2.5, 1.0], [-3, -4, 1.7], [2.4, 1.2, 0.7]].forEach(([x, z, s]) => add(h.clone(), x, 0, z, x).scale.setScalar(s)); }
-    this.townSun = new T.SpotLight('#ff8a5a', 0, 60, 1.3, 1, 1.1); this.townSun.position.set(9, 10, 8); this.townSun.target.position.set(-1, 0.5, 0); G.add(this.townSun, this.townSun.target); G.visible = false;
-  }
   // Satan on his way out. He stops in the doorway and waits.
   way(ms) { const t = this.t, d = max(0, ms - t.walk); return min(21.5, MID + (d < 700 ? (d * d) / 1400 : d - 350) * 0.00165); }
   side(x) { return -1.15 * at(x, MID, HX - 1); }
@@ -215,7 +202,7 @@ class Finale extends Scene {
       const X = this.from, q = at(ms, 0, this.run + 100), c = at(ms, t.turn, t.grab), e = at(ms, t.open, t.sink + 400); a = V(9.2, 1.75, 2.45).lerp(V(X - 2.6, 1.9, S.z + 6.6), q); l = V(max(16, X), 2.05, -0.4).lerp(V(X - 0.9, 1.95, S.z), q);
       a.lerp(V(X - 3.4, 1.7, S.z + 5.9), c); l.lerp(V(X - 0.7, 2.2, S.z), c); a.lerp(V(X - 4.0, 3.0, S.z + 6.6), e); l.lerp(V(X - 0.4, 1.1, S.z), e);
     }
-    if (part === 'accept' && ms > t.town) { const q = (ms - t.town) / (t.back - t.town); a = V(lerp(4.6, 5.8, q), lerp(1.2, 1.9, q), FAR + lerp(3.6, 4.6, q)); l = V(-1.7, lerp(2.0, 2.25, q), FAR - 0.6); }
+    if (part === 'accept' && ms > t.town) [a, l] = this.ending.shot(ms, t);
     // Shaking.
     const hits = part === 'start' ? [[t.crack, 1500, 0.05], [t.fire, 900, 0.08], [t.laugh, 2200, 0.03], [t.pit, 1600, 0.1], [t.wings, 700, 0.07]] : part === 'attack' ? [[t.hit, 260, 0.1], [t.lift, 300, 0.05], [t.open, 1800, 0.08]] : []; let k = 0; for (const [h, d, f] of hits) if (ms > h && ms < h + d) k = max(k, f * (1 - (ms - h) / d)); if (this.calm) k = 0;
     const j = i => (rnd((ms / 33) | 0, i) - 0.5) * k; a.add(V(j(1), j(2), j(3))); l.add(V(j(4), j(5), j(6)));
@@ -241,11 +228,10 @@ class Finale extends Scene {
     for (const q of this.eyes2) q.material.opacity = 0.75 + 0.2 * sin(clock / 90);
     for (const r of this.rocks) { const d = (first - r.t) / 1000, y = 9 - 14 * d * d, gone = d < 0; r.o.visible = !gone; r.o.position.set(r.x, max(0, y), r.z); r.o.rotation.set(0, r.r, 0); }
     this.sway.forEach((g, i) => { const k = 0.022 + 0.05 * red; g.rotation.x = k * sin(clock / 500 + i * 1.7); g.rotation.z = k * sin(clock / 610 + i); });
-    const P = this.embers.geometry.attributes.position, on = inTown ? 1 : red; this.embers.material.opacity = 0.9 * on; this.ember.forEach(([a, b, c, d], i) => { const q = (b + clock * 0.00016 * (0.5 + d)) % 1; P.setXYZ(i, (inTown ? -8 + a * 14 : -1 + a * 24) + 0.5 * sin(q * 9 + d * 6), q * 6, (inTown ? FAR - 5 + c * 10 : c * 11 - 5.5) + 0.4 * cos(q * 7 + a * 6)); }); P.needsUpdate = true;
+    const P = this.embers.geometry.attributes.position, air = inTown && this.ending.draw(ms, t, flick), on = inTown ? air[1] : red; this.embers.material.opacity = 0.9 * on; this.ember.forEach(([a, b, c, d], i) => { const q = (b + clock * 0.00016 * (0.5 + d)) % 1; P.setXYZ(i, (inTown ? -8 + a * 14 : -1 + a * 24) + 0.5 * sin(q * 9 + d * 6), q * 6, (inTown ? FAR - 5 + c * 10 : c * 11 - 5.5) + 0.4 * cos(q * 7 + a * 6)); }); P.needsUpdate = true;
     this.motes.visible = !inTown;
     // The town.
-    this.place.visible = inTown; this.townSun.intensity = inTown ? 150 : 0; const bg = inTown ? '#6e1a1c' : '#07050d'; S.background.set(bg); S.fog.color.set(bg); S.fog.near = inTown ? 9 : lerp(11, 14, red); S.fog.far = inTown ? 30 : 32;
-    if (inTown) { for (const f of this.townFire) flick(f.f, f.s, f.p); const y = this.you, M = y.model.moves; const p = poseAt(y.model.rest, M.idle, ms); if (typeof p.hp === 'number') p.hp += 0.3 * at(ms, t.town + 1200, t.town + 2600); y.pose(p); y.root.rotation.y = PI * 0.94; this.crowd.forEach((f, i) => f.model.moves && f.model.moves.idle && f.pose(poseAt(f.model.rest, f.model.moves.idle, ms + i * 170))); }
+    this.ending.root.visible = inTown; const bg = inTown ? air[0] : '#07050d'; S.background.set(bg); S.fog.color.set(bg); S.fog.near = inTown ? lerp(3.6, 9, air[1]) : lerp(11, 14, red); S.fog.far = inTown ? lerp(this.ending.hero === 'berserker' ? 14 : 9, 32, air[1]) : 32;
     this.shot(part, ms, s, h); tint.mix.value = 0;
     // What lies over the picture: [colour, how much].
     this.veil = part === 'start' ? ['#000', 1 - at(ms, 0, 900)] : part === 'attack' ? (ms > t.sink + 700 ? ['#2a0405', at(ms, t.sink + 700, t.end - 700)] : ['#000', 0]) : ms < t.town ? ['#ffb27a', at(ms, t.leave + 700, t.white)] : ms < t.dark ? ['#ffb27a', 1 - at(ms, t.town, t.town + 1500)] : ['#000', at(ms, t.dark, t.dark + 900)];
