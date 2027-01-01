@@ -2,6 +2,10 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.6: Clean Finish
+
+- Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
+
 ## Version 13.5: War Drums
 
 - When a foe spots you, **drums and bass join the music at once** and stay until nothing hunts you any more. The tune of the area plays on underneath. Before, it faded to another version of the tune.
