@@ -37,7 +37,7 @@ function finaleShow(done) {
     box = document.createElement('div');
   box.id = 'finale';
   box.innerHTML =
-    '<canvas></canvas><b></b><i></i><i></i><p aria-live="polite"></p><div class="fi-pick" hidden><button type="button" data-do="accept"><kbd>1</kbd>Accept</button><button type="button" data-do="attack"><kbd>2</kbd>Attack him</button></div><small><span>Click or press Space for the next line</span><button type="button" data-skip>Skip</button></small>';
+    '<canvas></canvas><b></b><i></i><i></i><p aria-live="polite"></p><div class="fi-pick" hidden><button type="button" data-do="accept"><kbd>1</kbd>Accept</button><button type="button" data-do="attack"><kbd>2</kbd>Attack him</button></div><small hidden><span>Click or press Space for the next line</span><button type="button" data-skip>Skip</button></small>';
   document.body.append(box);
   const q = s => box.querySelector(s),
     line = q('p'),

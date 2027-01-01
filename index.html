@@ -33456,7 +33456,7 @@ function finaleShow(done) {
     box = document.createElement('div');
   box.id = 'finale';
   box.innerHTML =
-    '<canvas></canvas><b></b><i></i><i></i><p aria-live="polite"></p><div class="fi-pick" hidden><button type="button" data-do="accept"><kbd>1</kbd>Accept</button><button type="button" data-do="attack"><kbd>2</kbd>Attack him</button></div><small><span>Click or press Space for the next line</span><button type="button" data-skip>Skip</button></small>';
+    '<canvas></canvas><b></b><i></i><i></i><p aria-live="polite"></p><div class="fi-pick" hidden><button type="button" data-do="accept"><kbd>1</kbd>Accept</button><button type="button" data-do="attack"><kbd>2</kbd>Attack him</button></div><small hidden><span>Click or press Space for the next line</span><button type="button" data-skip>Skip</button></small>';
   document.body.append(box);
   const q = s => box.querySelector(s),
     line = q('p'),
@@ -40178,7 +40178,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = 'c391c55669';
+const BUILDID = '564aa084a4';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -40325,7 +40325,14 @@ function boot() {
     $('#tip').innerHTML =
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
   renderUI();
-  resumePending();
+  if (RUN.active && RUN.pendingWin && lastFight() && !TESTMODE) {
+    // Closed during the King's last scene: it starts again once the graphics card is ready.
+    modal = 'finale';
+    liveReady.then(() => {
+      modal = null;
+      resumePending();
+    });
+  } else resumePending();
   if (inCamp) {
     // A new version opens camp on its patch notes.
     campTab = META.seenVer !== GAMEVER ? 'notes' : 'heroes';

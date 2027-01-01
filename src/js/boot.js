@@ -32,7 +32,14 @@ function boot() {
     $('#tip').innerHTML =
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
   renderUI();
-  resumePending();
+  if (RUN.active && RUN.pendingWin && lastFight() && !TESTMODE) {
+    // Closed during the King's last scene: it starts again once the graphics card is ready.
+    modal = 'finale';
+    liveReady.then(() => {
+      modal = null;
+      resumePending();
+    });
+  } else resumePending();
   if (inCamp) {
     // A new version opens camp on its patch notes.
     campTab = META.seenVer !== GAMEVER ? 'notes' : 'heroes';
