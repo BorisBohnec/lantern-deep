@@ -343,7 +343,7 @@ const MINI_PAT = {
     return 4;
   }
 };
-// The Hollow King (8.8) fights the same way in his throne hall, in two phases.
+// The Undead King (8.8) fights the same way in his throne hall, in two phases.
 Object.assign(MINI_PAT, {
   // Royal decree: bands three tiles wide in four directions through the King. Three moves to get clear.
   decree(m) {
@@ -358,7 +358,7 @@ Object.assign(MINI_PAT, {
         }
     mwarn(m, pts, 2, 1.6, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('The Hollow King raises his sceptre: a royal decree will crash down in a great cross!', 'bad', ONCE);
+    log('The Undead King raises his sceptre: a royal decree will crash down in a great cross!', 'bad', ONCE);
     return 5;
   },
   // Shadow sweep: a wall of darkness crosses the hall from the far end, three columns a turn, with a
@@ -402,7 +402,7 @@ Object.assign(MINI_PAT, {
     for (const [dx, dy] of DIAG) pts.push(...lineP(m, dx, dy, 15, 2));
     mwarn(m, pts, 0, 1.8, { snd: 'slam' });
     snd('b_king', m.x, m.y);
-    log('A crown of thorns bursts out of the Hollow King!', 'bad', ONCE);
+    log('A crown of thorns bursts out of the Undead King!', 'bad', ONCE);
     return 3;
   },
   // Shadow rain: a checkerboard around you, then the other colour a turn later.
@@ -517,7 +517,7 @@ function miniAct(m, d) {
     if (!m.called && m.hp < m.mhp * 0.75) {
       m.called = 1;
       if (canSummon(4) && summon(m, 'skel', 2)) {
-        log('The Hollow King calls his guards.', 'bad', ONCE);
+        log('The Undead King calls his guards.', 'bad', ONCE);
         return;
       }
     }
@@ -526,7 +526,7 @@ function miniAct(m, d) {
       m.pc = 0;
       bossSnd(m, { now: 1, force: 1 });
       shake(10);
-      log('The Hollow King roars. His crown blazes and his hounds answer.', 'bad');
+      log('The Undead King roars. His crown blazes and his hounds answer.', 'bad');
       if (canSummon(4)) summon(m, 'hound', 2);
       return;
     }

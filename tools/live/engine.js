@@ -3,6 +3,9 @@
 import * as T from 'three';
 import { PX, Figure, poseAt, anchors, material, tint } from './rig.js';
 import { Effects } from './fx.js';
+import './throne.js';
+import './finale.js';
+import './intro.js';
 const PITCH = 0.38, UNIT = 60, SS = 2, EDGE = '#14101b';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 

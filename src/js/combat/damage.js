@@ -765,7 +765,7 @@ function bossDown(m) {
   gainXP(B.xp);
   if (P.hp < P.mhp * 0.15) feat('lowboss');
   if (m.t === 'king') {
-    log('The Hollow King crumbles to dust. His guards fall with him.', 'good');
+    log('The Undead King crumbles to dust. His guards fall with him.', 'good');
     RUN.mons.forEach(o => {
       if (!o.dead && o !== m) {
         o.dead = 1;
@@ -778,7 +778,7 @@ function bossDown(m) {
     tiles[I(m.x, m.y)] = 2;
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
-    log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
+    if (!finaleNow()) log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
     // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;

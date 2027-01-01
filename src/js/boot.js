@@ -13,10 +13,13 @@ function boot() {
       }
     } else oldRun = true;
   }
-  let inCamp = false;
+  let inCamp = false,
+    fresh = false;
   if (!RUN || !RUN.active) {
-    if (META.tut === 0 && !META.stats.runs && !META.tutDone) newRun(META.cls, 'tutorial');
-    else {
+    if (META.tut === 0 && !META.stats.runs && !META.tutDone) {
+      newRun(META.cls, 'tutorial');
+      fresh = true;
+    } else {
       // No run under way: start in camp, over a fresh floor that has not begun (RUN.active 0).
       newRun(META.cls);
       RUN.active = 0;
@@ -29,7 +32,14 @@ function boot() {
     $('#tip').innerHTML =
       'Use the <b>pad</b> to move; hold an arrow to keep walking. Your two abilities sit beside it; aimed ones let you tap a target. Walk into a monster to attack it. Tap the map to walk there or to see what something is. <b>Details</b> shows your stats, relics and perks.';
   renderUI();
-  resumePending();
+  if (RUN.active && RUN.pendingWin && lastFight() && !TESTMODE) {
+    // Closed during the King's last scene: it starts again once the graphics card is ready.
+    modal = 'finale';
+    liveReady.then(() => {
+      modal = null;
+      resumePending();
+    });
+  } else resumePending();
   if (inCamp) {
     // A new version opens camp on its patch notes.
     campTab = META.seenVer !== GAMEVER ? 'notes' : 'heroes';
@@ -42,6 +52,8 @@ function boot() {
     saveMeta();
     openNotes(true);
   }
+  // The very first start opens with the story.
+  if (fresh && !TESTMODE) introShow();
   requestAnimationFrame(frame);
 }
 boot = rpDeeply(boot);

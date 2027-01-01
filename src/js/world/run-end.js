@@ -31,7 +31,7 @@ function hasUnl(u) {
   return false;
 }
 // Unlock something for good. quiet: no banner (save migration).
-// Every hero freed from the Hollow King's cages: only then is Satan's way open.
+// Every hero freed from the Undead King's cages: only then is Satan's way open.
 // (satanOpen: it was open before the Dancer came, 12.6.)
 const allFree = () => !!META.satanOpen || Object.keys(CLASSES).every(k => META.unlocked[k]);
 // The Rogue also comes free without beating the King: lose this many runs that reach this floor (11.4).
@@ -157,18 +157,18 @@ function endRun(kind, cause, src) {
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
-    title = 'The Hollow King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
+    title = 'The Undead King falls';
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : RUN.freedNow ? ' Every hero is free. The King has one last fight in him.' : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
-    line = `Run abandoned on floor ${RUN.floor}.`;
+    line = RUN.won ? 'You beat the Undead King and turned back in Hell. Your win still counts.' : `Run abandoned on floor ${RUN.floor}.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
       c >= 10
         ? 'Fallen in the Pit'
         : `Lost in the ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][c]} circle`;
-    line = `You beat the Hollow King and went down into Hell. ${cause} in ${c >= 10 ? 'the Pit' : CIRCLES[c]}. Your win still counts.`;
+    line = `You beat the Undead King and went down into Hell. ${cause} in ${c >= 10 ? 'the Pit' : CIRCLES[c]}. Your win still counts.`;
   } else {
     title = `Fallen on floor ${RUN.floor}`;
     line = `${cause} after ${RUN.turn} turns.`;
@@ -217,7 +217,7 @@ function endRun(kind, cause, src) {
 function openVictory() {
   openModal(
     'victory',
-    `<h2>The Hollow King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
+    `<h2>The Undead King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
 }
 function claimWin() {
@@ -234,6 +234,16 @@ function enterHell() {
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
   log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
+}
+// The end of the finale (ui/finale.js): Satan pulls you straight into the first circle. The win is counted already.
+function dragDown() {
+  RUN.pendingWin = 0;
+  RUN.route = 'hell';
+  enterFloor(11);
+  shake(14);
+  log('Satan drags you down into Hell. He waits at the bottom of it.', 'bad');
+  saveRun();
+  closeModal();
 }
 function spawnWave() {
   const w = ++RUN.wave;

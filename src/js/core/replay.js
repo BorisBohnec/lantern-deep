@@ -111,6 +111,7 @@ acceptAltar = rpAction('acceptAltar', acceptAltar);
 doSwap = rpAction('doSwap', doSwap);
 claimWin = rpAction('claimWin', claimWin);
 enterHell = rpAction('enterHell', enterHell);
+dragDown = rpAction('dragDown', dragDown);
 endRun = rpAction('endRun', endRun);
 devUnlockAll = rpAction('devUnlockAll', devUnlockAll);
 // What a reload goes back to depends on when the run was last saved.
