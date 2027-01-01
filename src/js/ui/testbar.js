@@ -82,9 +82,10 @@ if (window.LDTEST) {
     if (modal) closeModal();
     newRun(P && P.cls ? P.cls : 'knight');
     closeModal();
-    P.mhp += 14 * n;
+    // 1.6 times as strong as that: in a real run the relics do this.
+    P.mhp = Math.round((P.mhp + 14 * n) * 1.6);
     P.hp = P.mhp;
-    P.atk += 2 * n;
+    P.atk = Math.round((P.atk + 2 * n) * 1.6);
     P.def += n;
     RUN.pack.potion = 2 + n;
     enterFloor(floor);
@@ -245,6 +246,14 @@ if (window.LDTEST) {
     where = boss;
     bossN = (bossN + 1) % BOSS_FLOORS.length;
     boss();
+  });
+  // The boss in front of you loses health down to where its fight changes next.
+  btn('Hurt boss', () => {
+    const m = RUN && RUN.mons.find(m => !m.dead && isMini(m));
+    if (!m || modal) return;
+    m.awake = 1;
+    m.hp = m.gate > 0 ? m.gate : Math.max(1, Math.ceil(m.hp / 2));
+    endTurn();
   });
   btn('Puzzles', () => {
     where = puzzle;

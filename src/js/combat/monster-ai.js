@@ -327,7 +327,7 @@ const TOUGH = ['imp', 'golem', 'cultist', 'orc', 'wraith', 'troll'];
 function summon(m, t, k) {
   snd('summon', m.x, m.y);
   const w = (m.waves || 0) + 1,
-    nm2 = MON[m.t].n;
+    nm2 = MON[m.t].n.replace(/^The /, '');
   let n = 0;
   for (let r = 1; r <= 2 && n < k; r++)
     for (let dy = -r; dy <= r && n < k; dy++)
@@ -712,7 +712,7 @@ function monAct1(m) {
     seenM = playerSees(m.x, m.y);
   if (!m.awake) {
     if (B.boss) {
-      if ((seenM && d <= 7) || d <= 2) {
+      if ((seenM && (d <= 7 || RUN.inLair)) || d <= 2) {
         m.awake = 1;
         if (seenM) addFloat(m.x, m.y, '!', '#ffd166');
       }

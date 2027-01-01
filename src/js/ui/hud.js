@@ -5,7 +5,7 @@ const SEEN = 1,
   ONCE = 2;
 let told = { run: null, set: new Set() };
 function log(t, c, how) {
-  if (!RUN) return;
+  if (!RUN || later(() => log(t, c, how))) return;
   const line = { t, c: c || '' };
   RUN.log.push(line);
   if (RUN.log.length > 30) RUN.log.shift();
@@ -382,7 +382,8 @@ function renderUI() {
       // 9.0: the stagger bar under a miniboss's or the King's health.
       const st = $('#bbSt'),
         mini = bm.ws != null && MON[bm.t].mini;
-      st.hidden = !mini;
+      st.hidden = !mini && !bm.sty;
+      st.firstElementChild.hidden = !!bm.sty;
       if (mini) {
         const open = bm.stun > 0 || isExposed(bm);
         st.classList.toggle('open', open);
@@ -393,6 +394,16 @@ function renderUI() {
         $('#bbLaw').classList.toggle('now', bm.gz ? gazeOn(bm) : !!lawNow());
         setH($('#bbLaw'), law);
         $('#bbX').textContent = bm.stun > 0 ? 'staggered!' : isExposed(bm) ? 'exposed!' : '';
+      } else if (bm.sty) {
+        // No glowing side: how it is opened, or for how long it still is (combat/boss-arenas.js).
+        const [txt, w, open] = styLine(bm),
+          law = lawLine(bm);
+        st.classList.toggle('open', !!open);
+        $('#bbSF').style.width = clamp(w, 0, 100) + '%';
+        $('#bbX').textContent = txt;
+        $('#bbLaw').hidden = !law;
+        $('#bbLaw').classList.toggle('now', !!lawNow());
+        setH($('#bbLaw'), law);
       }
     }
   }

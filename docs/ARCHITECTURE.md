@@ -208,6 +208,22 @@ Rules for state:
   and `goTurn` (start of `endTurn`, before the marks land) moves him, so he arrives with the blow. `goOff` calls it
   off when he is stunned or dies. A charge runs 2 tiles past you, turns his glowing side (`m.ws`) to his back and
   leaves him winded (`m.still`). `wayOff` swaps a lane you could not leave in two steps for the leap.
+- Boss arenas (`combat/boss-arenas.js`): every boss has its own room (`LAIR`) and its own way to be opened; the
+  numbers are in `BAK`. The lines above on the glowing side and the stagger bar hold for the Warden only (and for
+  bosses in the Arena, on random floors and in old saves): a boss with `m.sty` is judged by `styGuard` instead.
+  - Warden: spears leave bone walls (`boneWall`, items of kind `bonewall`, 2 hits, 14 turns). `grave` sinks him and he
+    rises behind a ring of bone with its gap on the glowing side.
+  - Mother Spore, `sty: 'cap'`: a quarter of the damage while shut. Killing the last `root` monster opens her (`rootCut`) and triples your
+    blows; the roots grow back once she shuts (`sporeTurn`).
+  - Tyrant, `sty: 'arm'`: a quarter of the damage until his charge (`bull`, `chargeLane`) meets a `ganvil`
+    (`tyrantCrash`), which spills lava (`spill`). The third crash leaves him `bare` for good.
+  - King, `sty: 'law'`, `m.act` 1 to 3: `m.gate` is the health he cannot fall below until `kingActs` moves him to the
+    next act. 1 court (half damage, a kept law opens him), 2 he holds the gate with his back to you (`gateTurn`),
+    3 the hall falls into lava from the edges (`hallFalls`) and he is spent after the decree and the sweep.
+    In the tomb at heat 10 he starts in act 3 and nothing falls.
+  - Bone walls and lava can take a way out, so patterns there go through `playPat`: it plays one, asks `fairNow`
+    whether every mark can still be left, and takes it back if not. A new pattern must not do anything but mark tiles,
+    log and make sounds before that check (those go through `later`).
 - Miniboss rooms (9.2): floors 3, 6 and 9 are normal floors with `RUN.lair` = the boss's MON id. Their
   stairs call `enterLair()` (run.js), which sets `RUN.inLair` and runs `genFloor` again on the same floor
   number for the arena alone. It is still the same floor: no healing, recharges, interest or returning
