@@ -6,7 +6,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 
 - New players see an **opening** before the tutorial: how the story begins. The **Tutorial** button at camp plays it too.
 - The Hollow King is now called the **Undead King**. When you reach him you see him on his **throne**, and with every hero you free he looks a little more human. Now and then you catch a glimpse of that man during the fight.
-- Once **every hero is free**, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads **straight into Hell**, without the choice to claim the win first. The win still counts.
+- Once **every hero is free**, the next fight with him is the last one. He fights as a man, and when he falls, someone else makes you an offer. Turn it down and the way leads **straight into Hell**. Accept it and you get **exactly what you wanted**: an ending of its own for each hero, and the run is over. The win over the King counts either way.
 - The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
 - The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
 - Winning a run plays only the **victory music**. The old victory sound from before the music is gone.

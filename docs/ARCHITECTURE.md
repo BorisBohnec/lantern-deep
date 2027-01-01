@@ -559,5 +559,7 @@ glimpse of the man for one turn (`MAN_ODDS`). `ui/finale.js`: his death and Sata
 - `lastFight()`: every hero is free (and none was freed in this run). He is drawn as a man and his death is the finale.
   Attacking Satan calls `dragDown()`, a recorded move: floor 11 at once, the boss relic is picked there. Without a
   graphics card, and with `#ldtest`, `openVictory` opens instead (`finaleNow`).
+- Accepting calls `takeOffer()`, also recorded: the run ends at that moment (`endRun('offer')`, the win counts), then the
+  ending plays over it: `tools/live/ending.js`, one per hero, lines in `PROMISE`. Camp opens after it (`offerOver`).
 - The run that frees the last hero ends as a win; Hell opens in the run after it.
 - The test copy's Scenes button plays all three.

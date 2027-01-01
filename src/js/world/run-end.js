@@ -155,6 +155,9 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win' && RUN.satanDead) {
     title = 'Satan falls';
     line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
+  } else if (kind === 'offer') {
+    title = "You took Satan's offer";
+    line = 'He kept his word, and he walks free. You beat the Undead King, so your win still counts.';
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Undead King falls';
@@ -193,6 +196,8 @@ function endRun(kind, cause, src) {
   log(
     kind === 'win'
       ? 'Victory!'
+      : kind === 'offer'
+        ? 'You took the offer.'
       : kind === 'abandon'
         ? arena
           ? 'You leave the pit.'
@@ -204,6 +209,7 @@ function endRun(kind, cause, src) {
   saveRun();
   if (RUN.rp && RUN.turn) LS.set('ld_replay', rpDoc({ kind, cause }));
   renderUI();
+  if (kind === 'offer') return; // camp opens after the scene (offerOver)
   setTimeout(
     () => {
       campTab = 'heroes';
@@ -244,6 +250,16 @@ function dragDown() {
   log('Satan drags you down into Hell. He waits at the bottom of it.', 'bad');
   saveRun();
   closeModal();
+}
+// You take Satan's offer: the run is over at once, and its ending plays (ui/finale.js). The King is beaten, so the win counts.
+function takeOffer() {
+  RUN.pendingWin = 0;
+  endRun('offer');
+}
+function offerOver() {
+  campTab = 'heroes';
+  armNext = true;
+  openCamp();
 }
 function spawnWave() {
   const w = ++RUN.wave;

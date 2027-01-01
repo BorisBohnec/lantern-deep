@@ -446,7 +446,11 @@ function resumePending() {
   }
   // The last fight: his death comes first, and Satan's answer leads to Hell. The relic is picked there.
   if (RUN.pendingWin && finaleNow()) {
-    finaleShow(what => (what === 'attack' ? dragDown() : resumePending()));
+    finaleShow(what => {
+      if (!RUN.active) offerOver();
+      else if (what === 'attack') dragDown();
+      else resumePending();
+    }, takeOffer);
     return;
   }
   if (RUN.pendingWin && RUN.relicOpts && RUN.relicOpts.length) {
