@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.6';
+const GAMEVER = '13.7';
 function freshMeta() {
   return {
     v: 2,
@@ -36,6 +36,7 @@ function freshMeta() {
     best: {},
     bestWave: {},
     wonWith: {},
+    told: {}, // heroes whose story has been told (ui/origin.js)
     feats: {},
     load: {},
     abUn: [],
@@ -52,6 +53,7 @@ function fixMeta(m) {
   delete m.boons; // camp boons, gone since 9.0
   m.modes = Object.assign({}, m.modes);
   m.prog = Object.assign({}, m.prog);
+  m.told = Object.assign({}, m.told);
   // Left over from the first-time tips (11.5 to 12.4).
   delete m.tips;
   delete m.tipsOff;

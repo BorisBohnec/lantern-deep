@@ -2,6 +2,13 @@
 
 Newest changes first. The same notes are in the game under Camp → Patch notes.
 
+## Version 13.7: He Could Only Save One
+
+- Every hero now **tells their story**: where they come from, how the old hero carried them out, and the dream that sends them down. It plays **before your first run with each hero**, once, and can be skipped.
+- The seven **bad endings** are new. Accept Satan's offer and your hero goes back to the place they lost and gets what they always wished for. Until the golden haze lifts.
+- The stories have their own music: the main tune on a **music box**.
+- Both need a graphics card. Without one the runs start as before.
+
 ## Version 13.6: The Man on the Throne
 
 - New players see an **opening** before the tutorial: how the story begins. The **Tutorial** button at camp plays it too.

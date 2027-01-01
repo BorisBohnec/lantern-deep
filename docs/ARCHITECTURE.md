@@ -414,7 +414,7 @@ Every sound effect is made in code with Web Audio; only the music comes from fil
   (`musLayer`); the rules know nothing of it. The files of a place play together, so a change is only a fade.
   `tools/build.js` puts the file list with hashes into `window.MUSIC`. A new file must loop exactly and carry
   0.5 s of the loop on both sides; its length goes into `TRACKS`. The portable file has no music.
-  The opening and the King's death share one piece in four moods (`scene-*.mp3`, `SCENE_MIX`): the scene sets `mood`.
+  The opening and the King's death share one piece in five moods (`scene-*.mp3`, `SCENE_MIX`; `memory` is the heroes' stories): the scene sets `mood`.
 - **Settings.** `VOL` (master, sfx, music, mute, steps) is saved as `ld_vol`; Footsteps are on by
   default. Audio starts on the first pointer or key press (browsers require one). TESTMODE records
   every requested sound in `sfxLog` (`__LD.snd()`), which `tests/m77.py` reads.
@@ -569,7 +569,15 @@ directions and the eight-sided Crypt is commit 2fc6876 of the branch `cubes`.
 
 `src/js/ui/intro.js` shows it once, before the tutorial of a new player (`boot.js`), and holds its lines and sounds. The
 pictures are `tools/live/intro.js`: a town, a mountain and the shots (`cuts`), all worked out from the time alone, built
-into `live/engine.js` by `tools/live/build.sh`. `music.js` asks `intro` what to play. Without a graphics card it is left out.
+into `live/engine.js` by `tools/live/build.sh`. `music.js` asks `intro` what to play. Without a graphics card it is left out. `storyShow` there is the player, also for the heroes' stories.
+
+## The heroes' stories
+
+`src/js/ui/origin.js`: `startRun(cls)` starts a normal run; the first with each hero begins with that hero's story (`META.told`,
+set when it ends or is skipped). Lines, sounds and music moods are there, the pictures in `tools/live/origin.js` (`STORY`: one
+method per picture, `<hero>_<picture>`). Shared with the bad endings (`ending.js`): `story.js` (a place under any light, the
+camera, pictures that melt into each other), `places.js` (the seven places, whole and burnt, melted into few meshes, and
+`Fire`) and `cast.js` (the heroes as children, the old hero, guards, townspeople, the dog).
 
 ## The Undead King's scenes
 
@@ -580,7 +588,7 @@ glimpse of the man for one turn (`MAN_ODDS`). `ui/finale.js`: his death and Sata
   Attacking Satan calls `dragDown()`, a recorded move: floor 11 at once, the boss relic is picked there. Without a
   graphics card, and with `#ldtest`, `openVictory` opens instead (`finaleNow`).
 - Accepting calls `takeOffer()`, also recorded: the run ends at that moment (`endRun('offer')`, the win counts), then the
-  ending plays over it: `tools/live/ending.js`, one per hero, lines in `PROMISE`. Camp opens after it (`offerOver`).
+  ending plays over it: `tools/live/ending.js`, one per hero in that hero's own place, lines in `PROMISE`. Camp opens after it (`offerOver`).
 - The run that frees the last hero ends as a win; Hell opens in the run after it.
 
 ### Hell since 13.6: the chase and the gate

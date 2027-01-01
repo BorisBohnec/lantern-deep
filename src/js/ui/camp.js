@@ -433,7 +433,7 @@ card.addEventListener('click', e => {
   } else if ('go' in ds) {
     modal = null;
     $('#modal').hidden = true;
-    newRun(META.cls);
+    startRun(META.cls);
   } else if ('arena' in ds) {
     if (!modeOpen('arena')) return;
     modal = null;

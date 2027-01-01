@@ -4,7 +4,7 @@ import * as T from 'three';
 import { PX, Figure, poseAt, anchors, tint } from './rig.js';
 import { Stage, V, lerp, at, rnd, part, still, flame, dot } from './throne.js';
 import { burning, paint, fireMat, ruin, mix, J } from './finale.js';
-import { FOLK, villager } from './ending.js';
+import { FOLK, villager } from './cast.js';
 import { Effects } from './fx.js';
 const { PI, sin, cos, max, min, floor, hypot } = Math;
 const FX = 4.2, GATE = -34.7, FAR = 170; // where you stand and fight, the way into the mountain, how far the eye reaches
@@ -20,7 +20,7 @@ const house = i => {
   const W = 46, H = 30, D = 36, win = (u, y, n) => { for (let a = 9; a < n - 8; a += 14) if (u >= a && u < a + 7 && y > 11 && y < 21) return u === a || u === a + 6 || y === 12 || y === 20 || u === a + 3 || y === 16 ? 'i' : '*'; return 0; };
   const door = (x, y) => x > 18 && x < 28 && y < 18 && (x === 19 || x === 27 || y === 17 ? 'd' : x === 25 && y === 8 ? 'G' : x % 3 ? 'B' : 'b');
   const wall = (x, y, z) => {
-    if (!(x < 1 || x > W - 2 || z < 1 || z > D - 2)) return 0;
+    if (!(x < 1 || x > W - 2 || z < 1 || z > D - 2)) return 'd'; // full inside: no walls nobody sees
     const side = x < 1 || x > W - 2, u = side ? z : x, n = side ? D : W;
     if (z > D - 2 && door(x, y)) return door(x, y);
     const w = !(z > D - 2 && x > 15 && x < 31) && win(u, y, n); if (w) return w;
@@ -31,7 +31,7 @@ const house = i => {
     const o = Math.abs(z - 22), top = 25 - o * 1.12, deep = top - y;
     if (deep < 0) return 0;
     if (deep < 3) return y < 1 && x % 4 === 0 ? 0 : (y + (x >> 2) * 3) % 5 === 0 ? 'Q' : rnd(x >> 2, y >> 1, z >> 2, i) < 0.25 ? 'T' : 'R';
-    return (x === 4 || x === 49) && o < 19 ? (o < 1 || y === 1 || Math.abs(o - 8) < 1 ? 'b' : 'p') : 0;
+    return x > 3 && x < 50 && o < 19 ? (o < 1 || y === 1 || Math.abs(o - 8) < 1 ? 'b' : 'p') : 0;
   };
   const pal = { ...WOOD, p: PLASTER[i % 4][0], q: PLASTER[i % 4][1], R: ROOF[i % 4][0], Q: ROOF[i % 4][1], T: ROOF[i % 4][2], s: '#6b6672', S: '#7d7884', G: '#f0bd45', '*': '#ffffff' };
   const lit = (x, y, z) => (wall(x, y, z) === '*' ? '*' : 0), solid = (x, y, z) => { const c = wall(x, y, z); return c === '*' ? 0 : c; };
@@ -45,7 +45,7 @@ const lantern = () => {
   g.traverse(o => { if (o.isMesh && o.userData.id === 'win') { o.material = winMat; o.castShadow = false; } });
   return g;
 };
-const pine = i => { const h = 58 + ((rnd(i, 3) * 14) | 0); return still([part('t', 33, h, 33, (x, y, z) => { const r = hypot(x - 16, z - 16); if (y < 12) return r < 2.6 ? 'b' : 0; const k = (h - y) / (h - 12), lay = ((h - y) % 13) / 13, R = 15.5 * k * (0.62 + 0.45 * lay) + rnd(x, y >> 1, z, i) * 1.8; return r > R || r < R - 3.4 ? 0 : rnd(x >> 1, y >> 1, z >> 1, i) < 0.3 ? 'n' : lay > 0.8 ? 'N' : 'm'; })], { ...WOOD, m: '#3d6a45', n: '#4c7d50', N: '#2d5139' }); };
+const pine = i => { const h = 58 + ((rnd(i, 3) * 14) | 0); return still([part('t', 33, h, 33, (x, y, z) => { const r = hypot(x - 16, z - 16); if (y < 12) return r < 2.6 ? 'b' : 0; const k = (h - y) / (h - 12), lay = ((h - y) % 13) / 13, R = 15.5 * k * (0.62 + 0.45 * lay) + rnd(x, y >> 1, z, i) * 1.8; return r > R ? 0 : rnd(x >> 1, y >> 1, z >> 1, i) < 0.3 ? 'n' : lay > 0.8 ? 'N' : 'm'; })], { ...WOOD, m: '#3d6a45', n: '#4c7d50', N: '#2d5139' }); };
 const stump = i => still([part('t', 9, 40, 9, (x, y, z) => { const r = hypot(x - 4, z - 4), top = 20 + 18 * rnd(i, 2) - r * 2; return r < 3.1 - y * 0.03 && y < top ? (y > top - 3 && rnd(x, y, z) < 0.35 ? 'e' : rnd(x, y >> 1, z) < 0.3 ? 'a' : 'k') : 0; }), part('arm', 12, 9, 3, (x, y, z) => (Math.abs(y - x * 0.6) < 1.3 && z === 1 ? 'k' : 0), [6, 14, 0])], { k: '#1c1518', a: '#2c2023', e: '#ff7a2a' });
 const fence = () => still([part('f', 48, 14, 3, (x, y, z) => (x % 12 < 3 ? (y < 13 || x % 12 === 1 ? 'b' : 0) : z === 1 && (y === 5 || y === 6 || y === 10 || y === 11) ? 'B' : 0))], WOOD);
 const barrel = () => still([part('b', 13, 17, 13, (x, y, z) => { const r = hypot(x - 6, z - 6), R = 5.4 + sin((y / 16) * PI) * 1.1; return r > R || (r < R - 2 && y < 15) || y > 15 ? 0 : y === 3 || y === 12 ? 'k' : (Math.atan2(z - 6, x - 6) * 5) % 2 < 0.6 ? 'b' : 'B'; })], { ...WOOD, k: '#4a4a55' });
@@ -93,6 +93,7 @@ const MOODS = {
 };
 const skyTex = m => canvas(1, 128, (x, y) => { const q = 1 - y / 127, h = (q - 0.5) * 2, a = C(m.sky[2]), b = C(m.sky[1]), c = C(m.sky[0]); return '#' + (h < 0.16 ? a.lerp(b, at(h, -0.02, 0.16)) : b.lerp(c, at(h, 0.16, 0.6))).getHexString(); });
 
+export { house, lantern, pine, stump, fence, barrel, cloud, canvas, grass, mountain, gate, skyTex, MOODS, WOOD, winMat, cloudMat, GATE };
 window.cubeIntro = (canvas, opts) => new Intro(canvas, opts);
 class Intro extends Stage {
   // lines: { old, gone, burn, turn, see, come, left, behind, now, won, tracks, only }, only their length counts here.

@@ -7,7 +7,7 @@ import { PX, poseAt, tint } from './rig.js';
 import { Scene, V, PAL, lerp, at, rnd, part, stone, still, flame, dot, STEP } from './throne.js';
 import { Ending } from './ending.js';
 const { PI, sin, cos, max, min } = Math;
-const KX = 8.6, MID = 7, HX = 12.2, HZ = 1.0, DOOR = 25, FAR = 60; // where the King falls, the pit, your hero, the door, the town
+const KX = 8.6, MID = 7, HX = 12.2, HZ = 1.0, DOOR = 25; // where the King falls, the pit, your hero, the door
 const read = s => 1100 + s.length * 62; // how long a line stays
 const J = o => [o.x || 0, o.y || 0, o.z || 0, o.rx || 0, o.ry || 0, o.rz || 0, o.s ?? 1, o.s ?? 1, o.sz ?? o.s ?? 1];
 const mix = (a, b, q) => { const o = { ...a }; for (const k in b) o[k] = Array.isArray(b[k]) ? b[k].map((v, i) => (Array.isArray(a[k]) ? lerp(a[k][i], v, q) : v)) : typeof b[k] === 'number' && typeof a[k] === 'number' ? lerp(a[k], b[k], q) : b[k]; return o; };
@@ -104,7 +104,7 @@ class Finale extends Scene {
     this.crown = k.mesh.crown.clone(); this.crown.visible = false; S.add(this.crown);
     const s = (this.satan = this.figure('satan')); S.add(s.root);
     this.eyes2 = [-1, 1].map(z => { const e = new T.Sprite(new T.SpriteMaterial({ map: dot(), color: '#ffb020', blending: T.AdditiveBlending, depthWrite: false, transparent: true })); e.position.set(9.6 * PX, 0.8 * PX, z * 4 * PX); e.scale.setScalar(0.2); s.bone.head.add(e); return e; });
-    this.ending = new Ending(this, hero, FAR);
+    this.ending = new Ending(this, hero, t);
   }
   figure(id) { if (id !== 'satan') return super.figure(id); const f = super.figure(id), M = f.model.pal, fires = []; for (const p of f.model.parts) if (p.bone === 'blaze') fires.push(f.mesh[p.id]); fires.forEach(m => (m.material = fireMat)); return f; }
   // Satan on his way out. He stops in the doorway and waits.
@@ -202,16 +202,20 @@ class Finale extends Scene {
       const X = this.from, q = at(ms, 0, this.run + 100), c = at(ms, t.turn, t.grab), e = at(ms, t.open, t.sink + 400); a = V(9.2, 1.75, 2.45).lerp(V(X - 2.6, 1.9, S.z + 6.6), q); l = V(max(16, X), 2.05, -0.4).lerp(V(X - 0.9, 1.95, S.z), q);
       a.lerp(V(X - 3.4, 1.7, S.z + 5.9), c); l.lerp(V(X - 0.7, 2.2, S.z), c); a.lerp(V(X - 4.0, 3.0, S.z + 6.6), e); l.lerp(V(X - 0.4, 1.1, S.z), e);
     }
-    if (part === 'accept' && ms > t.town) [a, l] = this.ending.shot(ms, t);
     // Shaking.
     const hits = part === 'start' ? [[t.crack, 1500, 0.05], [t.fire, 900, 0.08], [t.laugh, 2200, 0.03], [t.pit, 1600, 0.1], [t.wings, 700, 0.07]] : part === 'attack' ? [[t.hit, 260, 0.1], [t.lift, 300, 0.05], [t.open, 1800, 0.08]] : []; let k = 0; for (const [h, d, f] of hits) if (ms > h && ms < h + d) k = max(k, f * (1 - (ms - h) / d)); if (this.calm) k = 0;
     const j = i => (rnd((ms / 33) | 0, i) - 0.5) * k; a.add(V(j(1), j(2), j(3))); l.add(V(j(4), j(5), j(6)));
     const tall = min(1, this.cam.aspect / 1.5); if (tall < 1) a.sub(l).multiplyScalar(1 / tall).add(l);
     this.cam.position.copy(a); this.cam.lookAt(l); this.cam.updateProjectionMatrix();
   }
+  // Draws what comes after the white once, behind the black, so that nothing stutters later.
+  warm() { const t = this.t; for (const ms of [t.reveal - 1, t.tries - 1]) this.draw('accept', ms); }
+  free() { this.ending.free(true); super.free(); }
   // part: start, attack or accept; ms: its own clock.
   draw(part, ms) {
-    const t = this.t, S = this.scene, first = part === 'start' ? ms : 1e7, inTown = part === 'accept' && ms > t.town, clock = part === 'start' ? ms : this.at + ms;
+    const t = this.t, S = this.scene, first = part === 'start' ? ms : 1e7, E = this.ending, clock = part === 'start' ? ms : this.at + ms;
+    // What you wished for is a place of its own.
+    if (part === 'accept' && ms >= t.town) { E.cam.aspect = this.cam.aspect; E.calm = this.calm; E.draw(ms); this.veil = E.veil; return; }
     const s = this.devil(part, ms), h = this.yours(part, ms); this.fall(first); if (first > t.pit + 200) this.crown.visible = first < t.pit + 200;
     // Fire: it breaks through, burns low around him, then the pit opens.
     const open = at(first, t.fire, t.fire + 700) * 0.62 + 0.38 * at(first, t.pit, t.pit + 500); this.crack.scale.setScalar(max(0.001, at(first, t.crack, t.fire + 900))); this.pit.scale.setScalar(max(0.001, open)); this.pit.rotation.z = 0;
@@ -228,14 +232,12 @@ class Finale extends Scene {
     for (const q of this.eyes2) q.material.opacity = 0.75 + 0.2 * sin(clock / 90);
     for (const r of this.rocks) { const d = (first - r.t) / 1000, y = 9 - 14 * d * d, gone = d < 0; r.o.visible = !gone; r.o.position.set(r.x, max(0, y), r.z); r.o.rotation.set(0, r.r, 0); }
     this.sway.forEach((g, i) => { const k = 0.022 + 0.05 * red; g.rotation.x = k * sin(clock / 500 + i * 1.7); g.rotation.z = k * sin(clock / 610 + i); });
-    const P = this.embers.geometry.attributes.position, air = inTown && this.ending.draw(ms, t, flick), on = inTown ? air[1] : red; this.embers.material.opacity = 0.9 * on; this.ember.forEach(([a, b, c, d], i) => { const q = (b + clock * 0.00016 * (0.5 + d)) % 1; P.setXYZ(i, (inTown ? -8 + a * 14 : -1 + a * 24) + 0.5 * sin(q * 9 + d * 6), q * 6, (inTown ? FAR - 5 + c * 10 : c * 11 - 5.5) + 0.4 * cos(q * 7 + a * 6)); }); P.needsUpdate = true;
-    this.motes.visible = !inTown;
-    // The town.
-    this.ending.root.visible = inTown; const bg = inTown ? air[0] : '#07050d'; S.background.set(bg); S.fog.color.set(bg); S.fog.near = inTown ? lerp(3.6, 9, air[1]) : lerp(11, 14, red); S.fog.far = inTown ? lerp(this.ending.hero === 'berserker' ? 14 : 9, 32, air[1]) : 32;
+    const P = this.embers.geometry.attributes.position; this.embers.material.opacity = 0.9 * red; this.ember.forEach(([a, b, c, d], i) => { const q = (b + clock * 0.00016 * (0.5 + d)) % 1; P.setXYZ(i, -1 + a * 24 + 0.5 * sin(q * 9 + d * 6), q * 6, c * 11 - 5.5 + 0.4 * cos(q * 7 + a * 6)); }); P.needsUpdate = true;
+    S.background.set('#07050d'); S.fog.color.set('#07050d'); S.fog.near = lerp(11, 14, red); S.fog.far = 32;
     this.shot(part, ms, s, h); tint.mix.value = 0;
     // What lies over the picture: [colour, how much].
-    this.veil = part === 'start' ? ['#000', 1 - at(ms, 0, 900)] : part === 'attack' ? (ms > t.sink + 700 ? ['#2a0405', at(ms, t.sink + 700, t.end - 700)] : ['#000', 0]) : ms < t.town ? ['#ffb27a', at(ms, t.leave + 700, t.white)] : ms < t.dark ? ['#ffb27a', 1 - at(ms, t.town, t.town + 1500)] : ['#000', at(ms, t.dark, t.dark + 900)];
-    this.quad.material.uniforms.fade.value = 1;
+    this.veil = part === 'start' ? ['#000', 1 - at(ms, 0, 900)] : part === 'attack' ? (ms > t.sink + 700 ? ['#2a0405', at(ms, t.sink + 700, t.end - 700)] : ['#000', 0]) : ['#ffb27a', at(ms, t.leave + 700, t.white)];
+    const u = this.quad.material.uniforms; u.fade.value = 1; u.over.value = u.dream.value = 0; u.nf.value.set(this.cam.near, 80);
     this.gl.setRenderTarget(this.rt); this.gl.render(S, this.cam); this.gl.setRenderTarget(null); this.gl.render(this.flat, this.flatCam);
   }
 }

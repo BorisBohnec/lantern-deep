@@ -55,6 +55,7 @@
     "js/ui/finale.js",
     "js/ui/guard.js",
     "js/ui/intro.js",
+    "js/ui/origin.js",
     "js/ui/camp.js",
     "js/ui/panel.js",
     "js/ui/start.js",
