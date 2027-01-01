@@ -27,7 +27,7 @@ const WSK = {
   bashFill: () => TUNE('bashFill') ?? 0.5
 };
 // Exposed (9.2): only ever the player's doing, by filling the stagger bar or keeping a law (combat/laws.js).
-const isExposed = m => (m.exp | 0) > 0;
+const isExposed = m => (m.exp | 0) > 0 || !!m.bare;
 // Is q on the glowing side of m? A tile on the diagonal counts for both of its sides.
 function onWeak(m, q) {
   const dx = q.x - m.x,
@@ -44,6 +44,7 @@ let dmgFrom = null;
 // poison always do half. Only hits on the glowing side fill the stagger bar and can stun (11.5, m.lit),
 // also while the boss is exposed. A companion's bite never does either (12.0).
 function miniGuard(m, d, kind) {
+  if (m.sty && d > 0) return styGuard(m, d, kind);
   if (m.ws == null || d <= 0) return d;
   const src = (kind === 'ally' && dmgFrom) || fxFrom || P,
     dot = kind === 'burn' || kind === 'poison';
@@ -95,7 +96,7 @@ function miniBash(m) {
 }
 // Opens the guard for your next n turns (set in your turn, so one more).
 function miniOpen(m, n) {
-  if (!(n > 0) || m.ws == null) return;
+  if (!(n > 0) || (m.ws == null && !m.sty)) return;
   m.exp = Math.max(m.exp | 0, n + 1);
   addFloat(m.x, m.y - 0.9, 'guard open!', '#fff1a8', 1.15);
 }
@@ -107,14 +108,23 @@ function miniTick(m) {
     if (RUN.active && !P.dead && (P.guard || 0) < guardCap()) addGuard(guardCap() * WSK.stagRip(), 1);
   }
 }
+// The guards speak with the King's voice (story), and say how each is opened.
+const VOICE = {
+  warden: 'The Bone Warden speaks, and the voice is not his own: "No further." His bones wall you in.',
+  spore: 'A voice comes out of the Mother Spore, the same as the Warden\'s: "Turn round." Her cap is shut: cut one of her roots and it opens.',
+  tyrant: 'The Forge Tyrant speaks with the voice you know by now: "Go home." His armour is whole: make him charge into an anvil.',
+  king: 'The voice was his all along. Keep his laws and his guard opens.'
+};
 function miniInit(m) {
   // A King from a save made before 8.8 gets his throne hall as his arena.
   if (m.t === 'king' && !m.ar && RUN.floor === 10 && RUN.mode !== 'arena')
     m.ar = { x: 8, y: 2, w: 32, h: 14 };
-  m.ws = ri(0, 3);
   m.pc = 0;
   m.cool = 2;
   m.mvT = 0;
+  if (m.ar && VOICE[m.t]) log(VOICE[m.t], 'info');
+  if (m.sty) return;
+  m.ws = ri(0, 3);
   if (!RUN.miniTold) {
     RUN.miniTold = 1;
     log(
@@ -124,8 +134,11 @@ function miniInit(m) {
   }
 }
 function miniShift(m) {
-  const opts = [0, 1, 2, 3].filter(k => k !== m.ws);
-  m.ws = pick(opts);
+  if (m.ws == null) return;
+  const opts = [0, 1, 2, 3].filter(k => k !== m.ws),
+    open = opts.filter(k => inb(m.x + SIDES[k][0], m.y + SIDES[k][1]) && !solid(I(m.x + SIDES[k][0], m.y + SIDES[k][1])));
+  // Never against a wall or a pillar.
+  m.ws = pick(open.length ? open : opts);
   addBurst(m.x + SIDES[m.ws][0] * 0.5, m.y + SIDES[m.ws][1] * 0.5, '#fff1a8', 10);
   if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'guard shifts', '#fff1a8');
 }
@@ -181,9 +194,13 @@ function wayOff(pts, n) {
 const MINI_PAT = {
   // Bone spears: four lines straight out of the Warden. One step sideways clears them.
   spears(m) {
-    const pts = [];
-    for (const [dx, dy] of SIDES) pts.push(...lineP(m, dx, dy, 8));
+    // In his crypt the spears stay as walls, with gaps close to him and halfway.
+    const pts = [],
+      far = [];
+    for (const [dx, dy] of SIDES)
+      lineP(m, dx, dy, 8).forEach((q, k) => (m.ar && k > 1 && k !== 4 ? far : pts).push(q));
     mwarn(m, pts, 0, 2, { snd: 'slam' });
+    mwarn(m, far, 0, 2, { snd: 'slam', wall: 1 });
     snd('b_raise', m.x, m.y);
     log('The Bone Warden plants its halberd: bone spears burst out in four lines!', 'bad', ONCE);
     return 3;
@@ -226,15 +243,26 @@ const MINI_PAT = {
     log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad', ONCE);
     return 3;
   },
+  // Grave (13.6): the ring around him bursts, and he sinks away and comes up across the crypt (graveRise).
+  grave(m) {
+    const q = graveSpot(m);
+    if (!q) return MINI_PAT.cage(m);
+    mwarn(m, ringP(m, 1), 0, 2, { snd: 'slam', go: 1 });
+    m.go = { k: 'grave', x: q.x, y: q.y, t: RUN.turn };
+    snd('b_wardShield', m.x, m.y);
+    log('The Bone Warden sinks into the ground. He will come up elsewhere, behind a ring of bone with one way in.', 'bad', ONCE);
+    return 4;
+  },
   // Spore pulse: rings that spread out one tile a turn. Let the inner ring burst, then step inside it.
   pulse(m) {
-    for (let r = 1; r <= 5; r++) mwarn(m, ringP(m, r), r - 1, 1.4, { poison: 3, snd: 'sporeBurst' });
+    const far = m.sty ? 6 : 5;
+    for (let r = 1; r <= far; r++) mwarn(m, ringP(m, r), r - 1, 1.4, { poison: 3, snd: 'sporeBurst' });
     snd('b_sporeSwell', m.x, m.y);
     log(
       'The Mother Spore pulses: rings of spores spread outward. Slip inside a ring once it has burst!',
       'bad'
     );
-    return 6;
+    return far + 1;
   },
   // Spore lances: an X of spores through the Mother Spore. Step off the diagonal.
   lances(m) {
@@ -357,6 +385,7 @@ Object.assign(MINI_PAT, {
           pts.push({ x, y });
         }
     mwarn(m, pts, 2, 1.6, { snd: 'slam' });
+    if (m.act === 3) m.spentT = RUN.turn + 3;
     snd('b_king', m.x, m.y);
     log('The Undead King raises his sceptre: a royal decree will crash down in a great cross!', 'bad', ONCE);
     return 5;
@@ -377,6 +406,7 @@ Object.assign(MINI_PAT, {
       last = Math.floor(k / 3);
       mwarn(m, pts, last, 1.8, { snd: 'b_dark' });
     }
+    if (m.act === 3) m.spentT = RUN.turn + last + 1;
     snd('b_dark', m.x, m.y);
     log('A wall of shadow sweeps across the hall. Find the gap before it reaches you!', 'bad', ONCE);
     return last + 2;
@@ -421,6 +451,13 @@ Object.assign(MINI_PAT, {
 const MINI_CYCLE = {
   king: ['decree', 'sweep', 'hands'],
   king2: ['crown', 'shade', 'sweep', 'hands', 'decree'],
+  // In their own arenas (combat/boss-arenas.js): act three, the shut and the open cap, the armoured Tyrant.
+  king3: ['crown', 'decree', 'shade', 'hands', 'sweep'],
+  wardenA: ['spears', 'rows', 'grave', 'rows', 'gaze', 'spears', 'rows'],
+  sporeA: ['blooms', 'pulse', 'lances'],
+  sporeO: ['lances', 'blooms'],
+  tyrantA: ['bull', 'drop', 'bull', 'rain'],
+  tyrantA2: ['star', 'bull', 'drop', 'bull', 'rain'],
   warden: ['spears', 'gaze', 'rows', 'cage'],
   spore: ['pulse', 'lances', 'blooms'],
   tyrant: ['drop', 'charge', 'rain'],
@@ -429,6 +466,7 @@ const MINI_CYCLE = {
 // The move a miniboss plays for each pattern; any other is its spell.
 const PAT_ANIM = {
   cage: 'cage',
+  grave: 'cage',
   lances: 'lances',
   quake: 'quake',
   star: 'quake',
@@ -444,14 +482,20 @@ function goTurn() {
     const g = m.go;
     if (!g || m.dead || g.t >= RUN.turn) continue;
     m.go = null;
+    if (g.k === 'grave') {
+      graveRise(m, g);
+      continue;
+    }
     const x0 = m.x,
       y0 = m.y;
     if (g.k === 'charge') {
       const path = [];
-      for (let k = 0; k < g.n && canStep(m.x + g.dx, m.y + g.dy); k++) {
+      for (let k = 0; k < g.n; k++) {
+        const q = g.way ? g.way[k] : { x: m.x + g.dx, y: m.y + g.dy };
+        if (!canStep(q.x, q.y)) break;
         path.push({ x: m.x, y: m.y });
-        m.x += g.dx;
-        m.y += g.dy;
+        m.x = q.x;
+        m.y = q.y;
       }
       faceDir(m, g.dx, g.dy);
       const dur = Math.min(420, 90 + 35 * path.length);
@@ -460,10 +504,14 @@ function goTurn() {
         m._slide.run = 1;
       }
       beat(dur);
-      m.ws = SIDES.findIndex(([x, y]) => x === -g.dx && y === -g.dy);
-      if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'winded', '#fff1a8');
-      // Time to strike his back: he neither walks nor swings.
-      m.still = RUN.turn + 3;
+      // Into an anvil: his armour splits. Anything else only takes his breath.
+      if (g.av && path.length === g.n) tyrantCrash(m, g.av);
+      else {
+        if (!m.sty) m.ws = SIDES.findIndex(([x, y]) => x === -g.dx && y === -g.dy);
+        if (show[I(m.x, m.y)]) addFloat(m.x, m.y - 0.6, 'winded', '#fff1a8');
+        // Time to strike his back: he neither walks nor swings.
+        m.still = RUN.turn + (m.sty ? 2 : 3);
+      }
       // Every step hurts a foe the Rogue poisoned (moveMon), these too.
       if (path.length && P.cls === 'rogue' && m.poison > 0) damageMon(m, poisonStep() * path.length, false, 'poison');
       if (m.dead) continue;
@@ -495,8 +543,25 @@ function goOff(m) {
   RUN.warn = RUN.warn.filter(w => !w.go);
   if (m.hp > 0) log(`${cap(nm(m))} never gets to move: his marks go out.`, 'good');
 }
+const cycleOf = m =>
+  m.act === 3
+    ? 'king3'
+    : m.sty === 'cap'
+      ? isExposed(m)
+        ? 'sporeO'
+        : 'sporeA'
+      : m.sty === 'arm'
+        ? m.enraged
+          ? 'tyrantA2'
+          : 'tyrantA'
+        : m.t === 'warden' && m.ar
+          ? 'wardenA'
+          : m.enraged && MINI_CYCLE[m.t + 2]
+            ? m.t + 2
+            : m.t;
 function miniAct(m, d) {
-  if (m.ws == null) miniInit(m);
+  if (m.mvT == null) miniInit(m);
+  if (arenaTurn(m)) return;
   const B = MON[m.t];
   // The Warden calls one skeleton at 60% health and one at 30%; the Mother Spore buds sporelings.
   if (m.t === 'warden') {
@@ -508,7 +573,9 @@ function miniAct(m, d) {
         return;
       }
     }
-  } else if (m.t === 'spore' && m.tick % 6 === 3 && canSummon(4) && summon(m, 'sporeling', 1)) {
+  } else if (m.t === 'spore' && (m.sty ? m.tick % 9 === 3 && !isExposed(m) && canSummon(3) : m.tick % 6 === 3 && canSummon(4)) && summon(m, 'sporeling', 1)) {
+    // A longer fight than it was: her brood never grows into something worse.
+    if (m.sty) m.waves = Math.min(m.waves, 8);
     log('Sporelings bud from the Mother Spore.', 'bad', ONCE);
     return;
   }
@@ -521,7 +588,7 @@ function miniAct(m, d) {
         return;
       }
     }
-    if (!m.enraged && m.hp < m.mhp / 2) {
+    if (!m.enraged && !m.sty && m.hp < m.mhp / 2) {
       m.enraged = 1;
       m.pc = 0;
       bossSnd(m, { now: 1, force: 1 });
@@ -548,17 +615,29 @@ function miniAct(m, d) {
   if (m.cool > 0) m.cool--;
   // He holds still while his eyes gather, or before a charge or leap.
   if (m.gz || m.go) return;
-  if (m.cool <= 0 && d <= 9 && !m.law) {
-    const cyc = MINI_CYCLE[m.enraged && MINI_CYCLE[m.t + 2] ? m.t + 2 : m.t] || ['spears'];
-    let k = cyc[(m.pc | 0) % cyc.length];
-    // The Tyrant answers a far-off foe by coming to it.
-    if (m.t === 'tyrant' && d > 4 && k !== 'drop') k = 'charge';
+  if (m.cool <= 0 && d <= (m.ar ? 40 : 9) && !m.law) {
+    const cyc = MINI_CYCLE[cycleOf(m)] || ['spears'],
+      at = m.pc | 0;
+    let k, n = 0;
+    // The next pattern you can get out of from where you stand.
+    for (let j = 0; j < cyc.length && !n; j++) {
+      k = cyc[(at + j) % cyc.length];
+      // The Tyrant answers a far-off foe by coming to it.
+      if (m.t === 'tyrant' && d > 4 && k !== 'drop') k = m.sty ? 'bull' : 'charge';
+      n = playPat(m, k);
+    }
+    if (!n) {
+      m.cool = 1;
+      m.pc = at + 1;
+      return;
+    }
     faceDir(m, P.x - m.x, P.y - m.y);
     monAnim(m, PAT_ANIM[k] || (HART[artName(m)]?.anims[k] ? k : 'spell'), BOSS_T);
-    m.cool = MINI_PAT[k](m) - (m.enraged && k !== 'sweep' ? 1 : 0);
-    m.pc = (m.pc | 0) + 1;
+    // With her cap open the Mother Spore reels, and without his armour the Tyrant tires.
+    m.cool = n - (m.enraged && k !== 'sweep' ? 1 : 0) + (m.sty === 'cap' && isExposed(m) ? 2 : 0) + (m.bare ? 3 : 0);
+    m.pc = at + 1;
     // The Tyrant's leap leaves his guard where it is, and his charge turns it himself.
-    if (m.t === 'tyrant' ? !m.go : m.pc % 2 === 0) miniShift(m);
+    if (m.t === 'tyrant' ? !m.go : m.t === 'warden' && m.ar ? k === 'gaze' : m.pc % 2 === 0) miniShift(m);
     if (mayLaw(m, k) && m.pc > 1 && RUN.turn >= (m.lawT | 0) && !lawKing()) lawSpeak(m);
     return;
   }
@@ -572,6 +651,7 @@ function miniAct(m, d) {
   m.mvT = (m.mvT | 0) + 1;
   if (m.mvT % 2 === 0 || m.enraged || law) {
     if (prey) m.busyT = RUN.turn;
+    if (m.t === 'warden' && m.ar) return wardenStep(m, prey);
     miniStep(m, prey ? bfs(prey.x, prey.y, 45, true, preyBuf) : dist);
   }
 }
@@ -613,7 +693,7 @@ function miniStep(m, to = dist) {
 // then go back to their post. Satan never loses you, and nothing does in the Arena.
 function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
-  const sees = !hidP() && (d <= 1 || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
+  const sees = !hidP() && (d <= 1 || inArP(m) || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
     if ((m.ai === 'search' || m.ai === 'return') && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');
     m.ai = 'hunt';

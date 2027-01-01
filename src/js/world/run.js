@@ -44,6 +44,11 @@ function computeFOV() {
       if (dx * dx + dy * dy > r2) continue;
       if (los(P.x, P.y, x, y)) vis[I(x, y)] = 1;
     }
+  // A boss's room is lit from end to end.
+  const lit = litArena();
+  if (lit)
+    for (let y = lit.y; y < lit.y + lit.h; y++)
+      for (let x = lit.x; x < lit.x + lit.w; x++) if (!vis[I(x, y)] && los(P.x, P.y, x, y)) vis[I(x, y)] = 1;
   for (let i = 0; i < vis.length; i++)
     if (vis[i] === 1 && !solid(i)) {
       const x = i % MW,

@@ -553,3 +553,4 @@ Object.assign(SPR, {
 });
 // Slimes that have split.
 SPR.slime1 = SPR.slime2 = SPR.slime;
+SPR.root = SPR.sporeling;

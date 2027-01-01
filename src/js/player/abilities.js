@@ -370,7 +370,7 @@ function essCast(k, t, g) {
   if (k === 'spider') {
     if (!m) return false;
     if (isMini(m)) {
-      say(`A web cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      say(`A web cannot hold ${nm(m)}.${m.ws == null ? '' : ' Only a blow on the glowing side stuns it.'}`);
       return false;
     }
     m.sres = 0;

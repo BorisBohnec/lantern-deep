@@ -55,6 +55,7 @@ function endTurn() {
         tutEv('warnok');
       }
       petsFloorHit(due);
+      landMarks(due);
       // Blasts (7.6): a shock ring and a hit stop at each centre; foes are thrown back from it.
       const booms = due.filter(w => (w.boom || w.keg === 1) && seen[I(w.x, w.y)]);
       // The bomb or keg is seen until then.
@@ -122,6 +123,7 @@ function endTurn() {
             FX.flash = { t: fxT(), c: '#ff8a3d' };
           } else if (!it.lit) lightKeg(it);
         } else if (it.k === 'crate') smashObj(it, true);
+        else if (it.k === 'bonewall') wallGone(it);
       }
       for (const w of due)
         if (w.keg === 1 || w.boom)
@@ -357,7 +359,7 @@ function endTurn() {
         if (show[I(m.x, m.y)]) addFloat(m.x, m.y, 'shield', '#5aa0ff');
       }
     }
-    if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss) {
+    if (m.awake && m.ai === 'hunt' && !m.stun && !MB.ranged && !MB.boss && !MB.rooted) {
       const d = man(m, P),
         lunge = RUN.turn <= (m.kited || 0);
       if (d > 1 && d <= 8 && m.lastD != null && d >= m.lastD) {

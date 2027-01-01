@@ -94,6 +94,8 @@ const isBlock = o =>
     o.k === 'icerock' ||
     o.k === 'crate' ||
     o.k === 'forge' ||
+    o.k === 'bonewall' ||
+    o.k === 'ganvil' ||
     o.k === 'shrine' ||
     o.k === 'keg');
 const blockAt = (x, y) => isBlock(itemAt(x, y));

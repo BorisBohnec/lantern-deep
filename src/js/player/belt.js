@@ -341,7 +341,7 @@ function useAimedItem(k, t) {
     const m = monAt(t.x, t.y);
     if (!m) return false;
     if (isMini(m)) {
-      say(`A net cannot hold ${nm(m)}. Only a blow on the glowing side stuns it.`);
+      say(`A net cannot hold ${nm(m)}.${m.ws == null ? '' : ' Only a blow on the glowing side stuns it.'}`);
       return false;
     }
     windup();

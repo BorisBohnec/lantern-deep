@@ -28,7 +28,7 @@ for (const ev of ['pointerdown', 'keydown', 'touchstart'])
 const sfxLog = [];
 function snd(name, x, y, o) {
   if (TESTMODE) sfxLog.push(name);
-  if (!AC) return false;
+  if (!AC || later(() => snd(name, x, y, o))) return false;
   o = Object.assign({}, o);
   if (x != null && P) {
     if (!(x === P.x && y === P.y) && !(inb(x, y) && vis[I(x, y)])) return false;

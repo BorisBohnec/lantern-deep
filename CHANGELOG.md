@@ -10,6 +10,11 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
 - The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
 - Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
+- **All four boss fights are new.** The rooms are bigger and lit, and every boss has to be opened up in his own way. Standing beside him and swinging no longer does it.
+- The **Bone Warden**'s spears leave walls of bone, and he sinks into the ground to come up elsewhere. His glowing side is still the way in.
+- The **Mother Spore** keeps her cap shut until you cut **all three roots**. Then your blows land 3x as hard for 12 turns, until the roots grow back.
+- The **Forge Tyrant**'s armour only splits when he **charges into an anvil**. That opens him for 5 turns and spills lava. The third anvil takes the armour off for good.
+- The **Undead King** fights in **three acts**, and his health stops where the next one begins. Keep his laws to open his guard, and see what he has been holding back behind his throne.
 - **Every floor from 2 to 9 now has at least one puzzle room**, some have two or more. Before, six floors in ten had none. The kinds you have met least in a run come first.
 - New: the **lantern room**. Touch a lantern and it changes together with the ones right beside it. Light them all.
 - New: the **hall of mirrors**. Turn the mirrors until the light reaches the crystal.

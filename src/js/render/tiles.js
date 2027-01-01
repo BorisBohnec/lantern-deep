@@ -1240,6 +1240,9 @@ function decoProp(d, px, py, t, lit) {
 }
 // The picture of a thing on the floor.
 const itemProp = o =>
+  o.k === 'bonewall' && o.hp < 2
+    ? 'bonewall2'
+    :
   o.k === 'fountain' && o.dry
     ? 'fountainDry'
     : (o.k === 'altar' || o.k === 'shrine') && o.used

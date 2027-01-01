@@ -159,7 +159,7 @@ function genFloor(f) {
             fstyle[I(i, j)] = 3;
           }
         }
-      for (let k = 0; k < 16; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
+      for (let k = 0; k < 36; k++) deco(ri(r.x, r.x + r.w - 1), ri(r.y, r.y + r.h - 1), 'mushroom');
       return;
     }
     carve(r.x, r.y, r.w, r.h);
@@ -175,10 +175,11 @@ function genFloor(f) {
         if (tiles[I(i, j)] === 1) fstyle[I(i, j)] = b === 'warden' ? 2 : 8;
     if (b === 'warden') {
       for (const [x, y] of [
-        [r.x + 3, r.y + 2],
-        [r.x + r.w - 4, r.y + 2],
-        [r.x + 3, r.y + r.h - 3],
-        [r.x + r.w - 4, r.y + r.h - 3]
+        [r.x + 4, r.y + 3],
+        [r.x + (r.w >> 1), r.y + 3],
+        [r.x + r.w - 5, r.y + 3],
+        [r.x + 4, r.y + r.h - 4],
+        [r.x + r.w - 5, r.y + r.h - 4]
       ]) {
         tiles[I(x, y)] = 0;
         for (const [dx, dy] of DIRS) if (R() < 0.5) deco(x + dx, y + dy, 'candle');
@@ -309,9 +310,10 @@ function genFloor(f) {
   } else if (RUN.inLair) {
     // 9.2: the miniboss room under floors 3, 6 and 9 (enterLair in run.js): its arena and nothing else.
     // You come in at the south edge; the way down is in the middle, under the boss's guard.
-    const arena = { x: (MW - 15) >> 1, y: (MH - 11) >> 1, w: 15, h: 11, arena: BOSSES[f] };
+    const [aw, ah] = LAIR[BOSSES[f]],
+      arena = { x: (MW - aw) >> 1, y: (MH - ah) >> 1, w: aw, h: ah, arena: BOSSES[f] };
     carveArena(arena);
-    const st = { x: arena.x + 7, y: arena.y + 5 };
+    const st = { x: arena.x + (aw >> 1), y: arena.y + (ah >> 1) };
     tiles[I(st.x, st.y)] = 2;
     P.x = st.x;
     P.y = arena.y + arena.h - 1;
@@ -349,7 +351,16 @@ function genFloor(f) {
           ph: ri(0, 2)
         });
     }
-    addMon(arena.arena, st.x - 1, st.y - 1).ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
+    const b = addMon(arena.arena, st.x - 1, st.y - 1);
+    b.ar = { x: arena.x, y: arena.y, w: arena.w, h: arena.h };
+    // How each is opened up: combat/boss-arenas.js.
+    if (b.t === 'spore') {
+      b.sty = 'cap';
+      for (const [x, y] of ROOTS) addRoot(arena.x + x, arena.y + y);
+    } else if (b.t === 'tyrant') {
+      b.sty = 'arm';
+      for (const [x, y] of ANVILS) RUN.items.push({ k: 'ganvil', x: arena.x + x, y: arena.y + y });
+    }
     RUN.bossAlive = 1;
   } else if (f === 10 && RUN.inTomb) {
     // Heat 10: the King's tomb under his hall (fallTurn in combat/heat.js). You land at the south end and
@@ -367,7 +378,7 @@ function genFloor(f) {
     RUN.rooms.push({ ...ar, n: "the King's tomb", seen: 0 });
     const k = addMon('king', 24, 6, 1);
     // He rages from the start and calls no one.
-    Object.assign(k, { ar, risen: 1, enraged: 1, called: 1 });
+    Object.assign(k, { ar, risen: 1, enraged: 1, called: 1, sty: 'law', act: 3 });
     RUN.bossAlive = 1;
     Object.keys(CLASSES)
       .filter(c => !META.unlocked[c])
@@ -403,7 +414,10 @@ function genFloor(f) {
     for (let x = 24; x <= 24; x++) for (let y = 16; y < 27; y++) fstyle[I(x, y)] = 1;
     P.x = 24;
     P.y = 24;
-    addMon('king', 24, 5).ar = { x: 8, y: 2, w: 32, h: 14 };
+    const hall = { x: 8, y: 2, w: 32, h: 14 },
+      king = addMon('king', 24, 5);
+    // His three acts: combat/boss-arenas.js.
+    Object.assign(king, { ar: hall, ar0: { ...hall }, sty: 'law', act: 1, gate: Math.ceil((king.mhp * 2) / 3) });
     RUN.bossAlive = 1;
     // A hanging cage for every hero still locked. Killing the King frees one of them.
     const cs = [
