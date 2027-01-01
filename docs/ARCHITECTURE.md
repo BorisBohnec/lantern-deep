@@ -411,6 +411,7 @@ Every sound effect is made in code with Web Audio; only the music comes from fil
   (`musLayer`); the rules know nothing of it. The files of a place play together, so a change is only a fade.
   `tools/build.js` puts the file list with hashes into `window.MUSIC`. A new file must loop exactly and carry
   0.5 s of the loop on both sides; its length goes into `TRACKS`. The portable file has no music.
+  The opening and the King's death share one piece in four moods (`scene-*.mp3`, `SCENE_MIX`): the scene sets `mood`.
 - **Settings.** `VOL` (master, sfx, music, mute, steps) is saved as `ld_vol`; Footsteps are on by
   default. Audio starts on the first pointer or key press (browsers require one). TESTMODE records
   every requested sound in `sfxLog` (`__LD.snd()`), which `tests/m77.py` reads.

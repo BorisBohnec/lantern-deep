@@ -205,7 +205,7 @@ function finaleShow(done, taken) {
     else choose(b.dataset.do);
   });
   addEventListener('keydown', key, true);
-  finale = { place: 'hell' };
+  finale = { mood: 'hollow' };
   const fit = () => {
     const w = box.clientWidth,
       h = box.clientHeight,
@@ -225,8 +225,9 @@ function finaleShow(done, taken) {
       k *= 0.72;
     }
     const t = T();
-    // The golden moment has the music of the camp; then it is over.
-    finale.place = part !== 'accept' || ms < t.town ? 'hell' : ms < t.reveal ? 'camp' : 'defeat';
+    // The King's death is quiet, Satan's part is not. The golden moment sounds like the town in the opening.
+    finale.mood =
+      part === 'start' ? (ms < t.laugh ? 'hollow' : 'dread') : part === 'attack' || ms < t.white ? 'dread' : ms < t.reveal ? 'gift' : ms < t.dark ? 'hollow' : 'out';
     try {
       fit();
       S.draw(part, ms);
