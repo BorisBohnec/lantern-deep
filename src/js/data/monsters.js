@@ -119,7 +119,7 @@ const MON = {
     mini: 1,
     sc: 1.45,
     glow: '210,220,255',
-    note: 'Slow. Raises spears, cages and rows of graves: step off the marked tiles. Half damage except from the side that glows'
+    note: 'His spears stay as walls of bone, and he sinks away and comes up elsewhere behind a ring of them. Look away from his gaze. Half damage except from the side that glows'
   },
   spore: {
     n: 'The Mother Spore',
@@ -133,7 +133,18 @@ const MON = {
     rooted: 1,
     sc: 1.45,
     glow: '120,230,140',
-    note: 'Rooted. Sends out rings, lances and blooms of spores and buds sporelings. Half damage except from the side that glows'
+    note: 'Rooted. Her cap is shut and lets little through: cut one of her roots and it opens for some turns'
+  },
+  root: {
+    n: 'Root of the Mother Spore',
+    hp: 10,
+    atk: 0,
+    def: 0,
+    xp: 0,
+    sp: 100,
+    rooted: 1,
+    glow: '255,155,224',
+    note: 'It feeds the Mother Spore. Cut it, and her cap opens for some turns'
   },
   tyrant: {
     n: 'The Forge Tyrant',
@@ -146,7 +157,7 @@ const MON = {
     mini: 1,
     sc: 1.5,
     glow: '255,140,60',
-    note: 'Charges across the forge, leaps onto you and rains fire; at half health he burns hotter, quicker, and leaves fire behind. Leave the marked tiles; after a charge his back glows. Half damage except from the side that glows'
+    note: 'Charges across the forge, leaps onto you and rains fire; at half health he burns hotter, quicker, and leaves fire behind. His armour lets little through until his charge runs into an anvil'
   },
   king: {
     n: 'The Undead King',
@@ -159,7 +170,7 @@ const MON = {
     mini: 1,
     sc: 1.5,
     glow: '170,110,255',
-    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. He speaks laws: obey them, or his shadow strikes you. Half damage except from the side that glows. Carries the Key to Hell'
+    note: 'Decrees, shadow sweeps, grasping hands; at half health a crown of thorns and shadow rain. He speaks laws: break one and his shadow strikes you, keep it and his guard opens. Carries the Key to Hell'
   },
   damned: {
     n: 'Damned soul',

@@ -57,7 +57,7 @@ function lawForbids(L, x, y) {
 // during the gaze: obeying could cost you the dodge. The King's sweep leaves time for both.
 const mayLaw = (m, k) =>
   m.t === 'king'
-    ? k !== 'decree'
+    ? k !== 'decree' && !(m.act === 3 && k === 'sweep') && !RUN.warn.some(w => w.lava)
     : curse('reach') && isMini(m) && !m.gz && !m.go && !RUN.warn.some(w => w.t >= RUN.turn + LAWK.notice());
 // A law's text, with whoever spoke it for the $.
 const lawTxt = (s, m) => s.replace('$', nm(m));
@@ -142,13 +142,17 @@ function lawTurn() {
   if (a < L.to) return;
   lawEnd(m);
   if (L.id !== 'kneel') {
-    log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good', SEEN);
+    // In his own hall a law you kept opens his guard (combat/boss-arenas.js).
+    if (m.sty === 'law' && !(L.nw && NEEDW[L.id])) {
+      miniOpen(m, BAK.law());
+      log(`You kept the law, and ${nm(m)} lowers his guard. Strike!`, 'good', ONCE);
+    } else log(`You kept the law. ${cap(nm(m))} is free to attack again.`, 'good', SEEN);
     return;
   }
   if (L.nw) return;
   // He kneels as well: no move this turn, and his guard is open on your next.
   m.knelt = RUN.turn;
-  miniOpen(m, LAWK.open());
+  miniOpen(m, m.sty === 'law' ? BAK.law() : LAWK.open());
   log(`You kneel, and so must ${nm(m)}. The guard is open: strike!`, 'good');
 }
 function lawEnd(m) {

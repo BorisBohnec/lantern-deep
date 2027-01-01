@@ -393,6 +393,7 @@ function ent(e, t) {
     body = st && stBody(fig, fk, bx0, by0, fp, al, fsc, sq, lean);
   if (body) statusBack(st, body, t);
   if (art) artSpr(art, fig, fk, ...pose, isP || statue ? '' : foeLine(e));
+  else if (e.t === 'root') cubeProp('root', pose[0], pose[1], t, false, 1, 1 + sq);
   else spr(isP ? P.cls + rageLook() + (P.hp <= P.mhp * 0.35 ? '~b' : '') : e.t, ...pose);
   if (body) statusFront(st, body, t);
   if (isP && P.hp <= P.mhp * 0.35 && !reduced && ((t / 90) | 0) % 9 === 0) {
@@ -411,7 +412,7 @@ function ent(e, t) {
     half = art ? (0.9 + up) / 2 : 0.5 * sc;
   // A miniboss's weak side (8.8, brighter in 9.0): a thick bar on that edge of its tile and light
   // spilling past it. Exposed, a gold ring all round instead.
-  if (!isP && B.mini && e.awake && e.ws != null) {
+  if (!isP && B.mini && e.awake && (e.ws != null || (e.sty && isExposed(e)))) {
     const pz = reduced ? 0.9 : 0.7 + 0.3 * Math.sin(t / 170);
     if (isExposed(e)) {
       cx.strokeStyle = `rgba(255,236,150,${pz})`;
@@ -562,7 +563,8 @@ function viewAt(x, y, W, H) {
     mh = MH * TS;
   return [
     mw <= W ? Math.floor((W - mw) / 2) : clamp(W / 2 - (x + 0.5) * TS, W - mw, 0),
-    mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, 0)
+    // Room above the map for a boss's health bar, so a boss at the top wall is not behind it.
+    mh <= H ? Math.floor((H - mh) / 2) : clamp(H / 2 - (y + 0.5) * TS, H - mh, $('#bossbar').hidden ? 0 : 72)
   ];
 }
 // Is the figure on the screen, with room for a big one? The Cartographer's map shows the whole floor.
@@ -832,10 +834,11 @@ function drawAll(t, dt) {
       cx.lineTo(px + q, py + TS - q);
       cx.stroke();
     }
+  drawArena(t, ox, oy);
   // 9.0 weak spots on the floor: the tile to strike from glows gold with an arrow at the boss, the
   // rest of that side gets a faint wash out to 5 tiles for ranged hits. Exposed: all four sides glow.
   for (const m of RUN.mons) {
-    if (m.dead || !m.awake || m.ws == null || !MON[m.t] || !MON[m.t].mini || !show[I(m.x, m.y)]) continue;
+    if (m.dead || !m.awake || (m.ws == null && !(m.sty && isExposed(m))) || !MON[m.t] || !MON[m.t].mini || !show[I(m.x, m.y)]) continue;
     const ex = isExposed(m),
       pz = reduced ? 0.8 : 0.6 + 0.4 * Math.sin(t / 160);
     if (!ex)

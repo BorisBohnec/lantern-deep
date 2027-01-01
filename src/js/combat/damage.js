@@ -479,6 +479,7 @@ function damageMon(m, d, crit, kind) {
   }
   if (P.cls === 'tamer' && !monPhase && ['ally', 'burn', 'poison', 'thorn'].indexOf(kind) < 0) petsAssist(m);
   if (m.prac) d = Math.min(d, m.hp - 1);
+  if (m.gate > 0) d = gateDmg(m, d);
   if (fxT() > now() && !(m._hpT > now())) {
     m._hp0 = m.hp;
     m._hpT = fxT();
@@ -571,6 +572,7 @@ let coinHit = false;
 function killMon(m) {
   const B = MON[m.t],
     el = isElite(m);
+  if (m.t === 'root') return rootCut(m);
   if (kingRises(m)) return;
   goOff(m);
   m.dead = 1;
@@ -761,6 +763,12 @@ function killMon(m) {
 }
 function bossDown(m) {
   const B = MON[m.t];
+  wallsDown(1);
+  for (const r of rootsNow()) {
+    r.dead = 1;
+    addBurst(r.x, r.y, '#8a5a86', 12);
+  }
+  if (m.sty === 'law') hallDoor(m, 0);
   shake(12);
   gainXP(B.xp);
   if (P.hp < P.mhp * 0.15) feat('lowboss');

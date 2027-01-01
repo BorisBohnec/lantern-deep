@@ -1,4 +1,6 @@
 function itemName(o) {
+  if (o.k === 'bonewall') return 'A wall of bone. Two blows break it, or one blast. It crumbles by itself after a while.';
+  if (o.k === 'ganvil') return 'A great anvil. Nothing you have can move it, but a charging Tyrant would break on it.';
   if (o.k === 'cage')
     return `A hanging cage. The ${CLASSES[o.cls].n} inside rattles the bars. Defeat the Undead King to free a prisoner.`;
   if (o.k === 'tomb') return 'A burning tomb. Every few turns it erupts and scorches the tiles around it.';
@@ -384,7 +386,8 @@ function openVault(sp, msg) {
   log(msg, 'gold');
 }
 function interact(o, dx, dy) {
-  if (o.k === 'tomb' || o.k === 'brazier' || o.k === 'cage') {
+  if (o.k === 'bonewall') return hitWall(o, dx, dy);
+  if (o.k === 'tomb' || o.k === 'ganvil' || o.k === 'brazier' || o.k === 'cage') {
     bump(P, dx, dy);
     log(itemName(o), 'info');
     return;
