@@ -15,7 +15,7 @@ const INTRO = {
   tracks: 'The tracks lead to the mountain.',
   only: 'Only you can save them.'
 };
-// What is heard while it runs (audio/music.js asks): { place, drums }. null when it does not run.
+// What is heard while it runs (audio/music.js asks): { mood }. null when it does not run.
 let intro = null;
 function introShow(done) {
   if (intro) return;
@@ -31,7 +31,7 @@ function introShow(done) {
     veil = q('b'),
     hint = q('small');
   modal = 'intro';
-  intro = { place: 'camp', drums: false };
+  intro = { mood: 'soft' };
   let S,
     on = false,
     ms = 0,
@@ -98,8 +98,9 @@ function introShow(done) {
       k *= 0.72;
     }
     if (ms >= t.end) return end();
-    intro.place = ms < t.burn ? 'camp' : ms < t.wake2 ? 'hell' : 'crypt';
-    intro.drums = ms > t.come && ms < t.cheer - 900;
+    // The town, the nightmare, the fight (only the real one has the drums), the town again, the voice at the gate.
+    intro.mood =
+      ms < t.burn - 300 ? 'soft' : ms < t.come ? 'dread' : ms < t.cheer - 300 ? 'fight' : ms < t.gate ? 'soft' : ms < t.dark ? 'dread' : 'out';
     try {
       fit();
       S.draw(ms);
@@ -139,7 +140,7 @@ function introShow(done) {
     else next();
   });
   // Fetched ahead, so each piece is there when its picture comes.
-  if (window.MUSIC) for (const f of ['camp-calm', 'hell-calm', 'crypt-calm', 'crypt-drums', 'hit']) if (window.MUSIC[f]) fetch(window.MUSIC[f]).catch(() => {});
+  if (window.MUSIC) for (const f of ['scene-soft', 'scene-dread', 'scene-fight', 'hit', 'crypt-calm', 'crypt-drums']) if (window.MUSIC[f]) fetch(window.MUSIC[f]).catch(() => {});
   liveReady.then(() => {
     if (!intro) return;
     // Without a graphics card there is no scene.
