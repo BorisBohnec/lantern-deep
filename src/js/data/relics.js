@@ -739,7 +739,7 @@ const FEATS = [
   { id: 'nopot', n: 'Teetotaller', d: 'Win without drinking a healing flask.', u: 'relic:aegis' },
   { id: 'speed', n: 'Swift descent', d: 'Win in under 1500 turns.', u: 'relic:twin' },
   { id: 'bigfriend', n: 'Mushroom friend', d: 'Tame a puffcap.', u: 'relic:kinship' },
-  { id: 'circle9', n: 'Down to the ice', d: 'Reach the ninth circle of Hell.', u: 'relic:hourglass' },
+  { id: 'circle9', n: 'First at the gate', d: 'Reach the gate of Hell before Satan does.', u: 'relic:hourglass' },
   {
     id: 'crit25',
     n: 'Sharp eye',
@@ -776,7 +776,7 @@ const FEATS = [
     u: 'relic:bulwark',
     p: { k: 'def', n: 10 }
   },
-  { id: 'circle5', n: 'Into the wrath', d: 'Reach the fifth circle of Hell (Wrath).', u: 'relic:storm' },
+  { id: 'circle5', n: 'Into Hell', d: 'Follow Satan into Hell.', u: 'relic:storm' },
   {
     id: 'relics10',
     n: 'Collector',
@@ -810,7 +810,7 @@ const FEATS = [
     d: 'Reach wave 20 in the Arena.',
     p: { k: 'wave', n: 20 }
   },
-  { id: 'satan', n: 'Harrower of Hell', d: 'Defeat Satan.' },
+  { id: 'satan', n: 'Harrower of Hell', d: 'Hold the gate against Satan.' },
   { id: 'allwin', n: 'Every crown', d: 'Win with every hero.', p: { k: 'wins', n: 7, life: 1 } },
   { id: 'goodboy', n: "Who's a good boy", d: 'As the Beast tamer, tame Cerberus.', hid: 1 },
   { id: 'heat5', n: 'Playing with fire', d: 'Win at heat 5 or more.' },

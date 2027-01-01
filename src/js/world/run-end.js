@@ -144,7 +144,7 @@ function endRun(kind, cause, src) {
     META.bestWave = Object.assign({}, META.bestWave);
     META.bestWave[P.cls] = Math.max(META.bestWave[P.cls] || 0, RUN.wave);
   }
-  if (RUN.route === 'hell' && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
+  if (RUN.route === 'hell' && !RUN.chase && !arena) META.bestCircle = Math.max(META.bestCircle || 0, hellC());
   let title, line;
   if (arena) {
     title = kind === 'abandon' ? 'You leave the pit' : 'The pit claims you';
@@ -153,8 +153,10 @@ function endRun(kind, cause, src) {
         ? `You walked out after wave ${RUN.wave}.`
         : `${cause} on wave ${RUN.wave}, after ${RUN.turn} turns.`;
   } else if (kind === 'win' && RUN.satanDead) {
-    title = 'Satan falls';
-    line = `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
+    title = RUN.chase ? 'The gate holds' : 'Satan falls';
+    line = RUN.chase
+      ? `You kept Satan in Hell after ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}, and you stayed to hold the gate. The true ending.`
+      : `You harrowed Hell and cast down its lord in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}. The true ending.`;
   } else if (kind === 'offer') {
     title = "You took Satan's offer";
     line = 'He kept his word, and he walks free. You beat the Undead King, so your win still counts.';
@@ -165,6 +167,9 @@ function endRun(kind, cause, src) {
   } else if (kind === 'abandon') {
     title = 'Back to camp';
     line = RUN.won ? 'You beat the Undead King and turned back in Hell. Your win still counts.' : `Run abandoned on floor ${RUN.floor}.`;
+  } else if (RUN.won && RUN.chase && RUN.floor > 10) {
+    title = RUN.gf && RUN.gf.open >= 100 ? 'Satan is free' : RUN.floor === 11 ? 'Lost on the road to the gate' : 'Fallen at the gate';
+    line = `You beat the Undead King and followed Satan into Hell. ${cause}. Your win still counts.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
@@ -223,7 +228,7 @@ function endRun(kind, cause, src) {
 function openVictory() {
   openModal(
     'victory',
-    `<h2>The Undead King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Nine circles of Hell, each with its own rules, then Satan himself. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
+    `<h2>The Undead King falls</h2><p class="mute">Your win is already counted. You can claim it now, or keep going.</p><div class="srow"><img src="${icon('hellkey')}" alt=""><div><b>Use the Key to Hell</b><div class="mute">Satan walks to the gate nobody holds any more. Get there first and keep him in. Much harder. The true ending.</div></div><button type="button" class="go" data-hell>Unlock</button></div><div class="foot"><button type="button" class="ghost" data-claim>Claim victory</button></div>`
   );
 }
 function claimWin() {
@@ -233,13 +238,7 @@ function claimWin() {
   endRun('win');
 }
 function enterHell() {
-  RUN.pendingWin = 0;
-  RUN.route = 'hell';
-  closeModal();
-  shake(10);
-  banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
-  log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
-  saveRun();
+  dragDown();
 }
 // The end of the finale (ui/finale.js): Satan pulls you straight into the first circle. The win is counted already.
 function dragDown() {
@@ -247,6 +246,7 @@ function dragDown() {
   RUN.route = 'hell';
   RUN.chase = 1;
   enterFloor(11);
+  feat('circle5');
   // Once, and only here: what strength the King had left is yours.
   P.hp = P.mhp;
   shake(14);

@@ -73,7 +73,10 @@ src/
                          floors 2 to 9), PZ_MAKE has a maker per kind, puzzleTurn runs each turn, drawPuzzle draws the floor part
     world/companions.js  tamer beasts, pets, soulbond traits, Kindred, thralls, Bone champion
     world/run.js         line of sight and FOV, newRun, loadRun, enterFloor, descend, path choice, Hell dressing
-    world/satan.js       Satan's arena, seals, braziers and attack patterns
+    world/satan.js       the old Satan (seals, braziers), for runs saved in the old Hell; satanDown for both
+    world/chase.js       Hell since 13.6: the road, Satan walking it, the three stops
+    combat/gate-fight.js the fight at Hell's gate, and how gates are drawn
+    ui/guard.js          the last scene (pictures: tools/live/guard.js)
     world/run-end.js     feats, unlocks (grant, tallySet), rewards, endRun, victory, Arena waves
     world/turn.js        endTurn (the turn loop), resumePending, act (player input -> action), traps, stairs
     world/interact.js    items, relics gained, pickups, pushing crates, vault puzzles, interact()
@@ -579,4 +582,16 @@ glimpse of the man for one turn (`MAN_ODDS`). `ui/finale.js`: his death and Sata
 - Accepting calls `takeOffer()`, also recorded: the run ends at that moment (`endRun('offer')`, the win counts), then the
   ending plays over it: `tools/live/ending.js`, one per hero, lines in `PROMISE`. Camp opens after it (`offerOver`).
 - The run that frees the last hero ends as a win; Hell opens in the run after it.
+
+### Hell since 13.6: the chase and the gate
+
+`dragDown()` sets `RUN.chase`: floor 11 is the chase, floor 12 the gate, `hellC()` stays 10 (the Pit's look and music).
+Without `RUN.chase` a saved run is in the old Hell (circles, `genPit`, `satanAct`), which nothing leads to any more.
+
+- Chase (`world/chase.js`): `CMAP` is the map, `CWAY` Satan's road. `walkAct` moves him `CK.pace()` steps a turn; he is
+  `m.inv` with `m.sty 'walk'`. Stops set `RUN.stops.dog / chain / fire`; `RUN.late` counts the turns he waits at the gate.
+- Gate (`combat/gate-fight.js`): `m.sty 'gate'`, acts as for the King (`m.act`, `m.gate`). `RUN.gf.open` from 0 to 100; at
+  100 `gateLost()` ends the run. `gateWind` picks a way out and gives at least the turns you need to get there (`canHold`),
+  `gateCharge` lands from `goTurn`. Souls have `m.pry`. All numbers are in `GK` and `CK`, with `TUNE` names.
+- Ending: `satanDown` -> `gateOver()` -> `guardShow()` -> `endRun('win')`. A run closed in between is ended by `chaseTurn`.
 - The test copy's Scenes button plays all three.

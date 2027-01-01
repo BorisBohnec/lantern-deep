@@ -164,8 +164,15 @@ function mwarnAt(m, pts, n, d, src) {
 }
 // End of a turn (hellTurn).
 function chaseTurn() {
-  if (RUN.floor !== 11) return;
+  if (RUN.floor !== 11) {
+    // The game was closed after Satan fell and before the run had ended.
+    if (RUN.satanDead) gateOver();
+    return;
+  }
+  // Tamed counts as well.
+  if (!RUN.stops.dog && !RUN.mons.some(m => m.den && !m.dead)) stopDone('dog', { x: 36, y: 15 });
   if (atGate(P)) {
+    if (!RUN.late) feat('circle9');
     enterFloor(12);
     return;
   }

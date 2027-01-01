@@ -8,6 +8,11 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The Hollow King is now called the **Undead King**. When you reach him you see him on his **throne**, and with every hero you free he looks a little more human. Now and then you catch a glimpse of that man during the fight.
 - Once **every hero is free**, the next fight with him is the last one. He fights as a man, and when he falls, someone else makes you an offer. Turn it down and the way leads **straight into Hell**. Accept it and you get **exactly what you wanted**: an ending of its own for each hero, and the run is over. The win over the King counts either way.
 - The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
+- **Hell is new.** The nine circles are gone. Satan throws you down, turns his back and **walks to the gate** nobody holds any more. He takes his steps while you take yours.
+- Three stops beside the road weaken him and cost you time. Kill **Cerberus**: no damned souls come to help him. Drop the **great chain** behind the rolling weights: a charge you miss opens the gate half as far. Put out his **furnace** behind the burning floor: his fire does half damage. If he is at the gate first, it already stands open when you get there.
+- **The fight with Satan is new.** You take the King's place and **hold the gate shut**. Stand on the gold tiles when he charges and he is thrown back and lies open. Let the gate open all the way and he is out, and the run is lost.
+- You go into Hell with full health, once. The story has an **ending** now, after Satan.
+- The feats for the fifth and the ninth circle are now for following Satan into Hell and for reaching the gate before him. Runs that are already in the old Hell can still be finished.
 - The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
 - Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
 - **All four boss fights are new.** The rooms are bigger and lit, and every boss has to be opened up in his own way. Standing beside him and swinging no longer does it.

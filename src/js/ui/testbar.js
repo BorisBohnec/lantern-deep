@@ -289,16 +289,17 @@ if (window.LDTEST) {
     };
     where();
   });
-  // The three scenes, one after the other: the opening, the throne, the King's death (then on into Hell).
+  // The four scenes, one after the other: the opening, the throne, the King's death (then on into Hell), the ending.
   let sceneN = -1;
   btn('Scenes', () => {
-    if (intro || throne || finale) return;
-    sceneN = (sceneN + 1) % 3;
+    if (intro || throne || finale || guard) return;
+    sceneN = (sceneN + 1) % 4;
     if (modal === 'camp') leaveCamp();
     if (!sceneN) return introShow();
     bossN = BOSS_FLOORS.length - 1;
     boss();
     RUN.throne = 1;
+    if (sceneN === 3) return guardShow();
     if (sceneN === 1) return throneShow();
     killMon(RUN.mons.find(m => m.t === 'king'));
     endTurn();
