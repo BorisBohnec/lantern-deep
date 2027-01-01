@@ -18,6 +18,16 @@ function itemName(o) {
       ? 'The fuse is burning! It blows up after your next move. Get clear.'
       : 'A keg of blasting powder. Walk into it to push it. If it cannot move (a wall, or a monster behind it), you light the fuse: it explodes after your next move and hurts everything around it, you included. Fire and blasts set it off too.';
   if (o.k === 'boulder') return 'A heavy boulder. Walk into it to push it one tile.';
+  if (o.k === 'lamp')
+    return `A lantern, ${o.on ? 'lit' : 'dark'}. Walk into it to change it and the ones right beside it. Light them all.`;
+  if (o.k === 'mirror') return 'A mirror on a stand. Walk into it to turn it.';
+  if (o.k === 'beamer') return 'A lamp behind a lens. Its light goes straight on until a mirror turns it.';
+  if (o.k === 'icerock') return 'A frozen rock. It stops you when you slide against it.';
+  if (o.k === 'prism') return 'A dull crystal. Lead the light to it to open the barred corner.';
+  if (o.k === 'liar') {
+    const sp = spById(o.sp);
+    return `A whispering chest. ${sp ? `It says: "${lieText(sp.say[o.li], o.li)}" ` : ''}Walk into it to hear all three.`;
+  }
   if (o.k === 'tablet') {
     const sp = (RUN.special || []).find(q => q.id === o.sp);
     return sp
@@ -398,6 +408,18 @@ function interact(o, dx, dy) {
     pushObj(o, dx, dy);
     return;
   }
+  if (o.k === 'lamp') return touchLamp(o, dx, dy);
+  if (o.k === 'mirror') return turnMirror(o, dx, dy);
+  if (o.k === 'beamer' || o.k === 'prism' || o.k === 'icerock') {
+    bump(P, dx, dy);
+    log(itemName(o), 'info');
+    return;
+  }
+  if (o.k === 'liar') {
+    bump(P, dx, dy);
+    askLiar(o);
+    return;
+  }
   if (o.k === 'tablet') {
     bump(P, dx, dy);
     log(itemName(o), 'info');
@@ -539,6 +561,12 @@ function interact(o, dx, dy) {
     snd('chest', null, null, { now: 1 });
     sfxLast.pickup = sfxLast.gold = performance.now();
     addBurst(o.x, o.y, '#f0c548', 14);
+    // A puzzle's chest with a relic in it.
+    if (o.rid) {
+      gainRelic(o.rid);
+      endTurn();
+      return;
+    }
     // Gold bonuses count for everything in the chest (9.9).
     const mul =
         (P.perks.scav ? 1.5 : 1) *

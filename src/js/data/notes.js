@@ -1,5 +1,19 @@
 const NOTES = [
   {
+    v: '13.6',
+    t: 'Five New Riddles',
+    l: [
+      '<b>Every floor from 2 to 9 now has at least one puzzle room</b>, some have two or more. Before, six floors in ten had none. The kinds you have met least in a run come first.',
+      'New: the <b>lantern room</b>. Touch a lantern and it changes together with the ones right beside it. Light them all.',
+      'New: the <b>hall of mirrors</b>. Turn the mirrors until the light reaches the crystal.',
+      'New: the <b>ice hall</b>. You slide until something stops you. Find the way to the chest.',
+      'New: the <b>hall of slabs</b>. Light every slab in one walk, without stepping off or on one twice.',
+      'New: the <b>whispering chests</b>. Three chests speak and only one line is true. One holds the treasure, the others are mimics.',
+      'You see a new puzzle room whole as soon as you walk in.',
+      'Loading a saved run in Hell no longer melts the ice, the mud and the thorns of that floor.'
+    ]
+  },
+  {
     v: '13.5',
     t: 'War Drums',
     l: [

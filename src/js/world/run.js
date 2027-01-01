@@ -183,7 +183,7 @@ function loadRun(r) {
   tiles = Uint8Array.from(t, c => +c);
   seen = Uint8Array.from(s, c => +c);
   fstyle =
-    typeof fs === 'string' && fs.length === MW * MH ? Uint8Array.from(fs, c => +c) : new Uint8Array(MW * MH);
+    typeof fs === 'string' && fs.length === MW * MH ? Uint8Array.from(fs, c => parseInt(c, 36)) : new Uint8Array(MW * MH);
   if (
     RUN.P &&
     CLASSES[RUN.P.cls] &&

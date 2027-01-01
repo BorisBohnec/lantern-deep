@@ -75,6 +75,7 @@ const inPage = `(() => {
   // Moves that older builds don't have.
   if (typeof pickTune === 'function') fns.pickTune = pickTune;
   if (typeof pickGear === 'function') fns.pickGear = pickGear;
+  if (typeof openLiar === 'function') fns.openLiar = openLiar;
   if (typeof moveBelt === 'function') fns.moveBelt = moveBelt;
   if (typeof buyTraining === 'function') Object.assign(fns, { buyTraining, buyCase });
   const st = () => ({ turn: RUN.turn, floor: RUN.floor, lair: !!RUN.inLair, wave: RUN.wave, hp: P.hp, mhp: P.mhp, lvl: P.lvl, gold: P.gold, x: P.x, y: P.y, kills: RUN.kills, s: RUN.rp.s, active: RUN.active });

@@ -108,6 +108,7 @@ restock = rpAction('restock', restock);
 gamble = rpAction('gamble', gamble);
 offerShrine = rpAction('offerShrine', offerShrine);
 acceptAltar = rpAction('acceptAltar', acceptAltar);
+openLiar = rpAction('openLiar', openLiar);
 doSwap = rpAction('doSwap', doSwap);
 claimWin = rpAction('claimWin', claimWin);
 enterHell = rpAction('enterHell', enterHell);
