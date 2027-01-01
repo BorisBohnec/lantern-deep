@@ -51,7 +51,8 @@ function leaveDefeat(again) {
   if (!again) return openCamp();
   modal = null;
   $('#modal').hidden = true;
-  newRun(S.cls, S.arena ? 'arena' : undefined);
+  if (S.arena) newRun(S.cls, 'arena');
+  else startRun(S.cls);
 }
 // Figures at the size of this screen: { c, w, h, x, y }, x and y from the middle of the feet to the corner.
 let fellPics = {};

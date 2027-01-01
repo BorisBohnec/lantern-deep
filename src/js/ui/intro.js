@@ -15,9 +15,12 @@ const INTRO = {
   tracks: 'The tracks lead to the mountain.',
   only: 'Only you can save them.'
 };
-// What is heard while it runs (audio/music.js asks): { mood }. null when it does not run.
+// What is heard while a story runs (audio/music.js asks): { mood, place }. null when none runs.
 let intro = null;
-function introShow(done) {
+// Plays a story from live/engine.js. o: { make(canvas): the scene, sounds(scene): [[when, name, volume, pitch]],
+// mood(ms, scene): what the music does, place: whose files, files: what to fetch ahead }.
+// done(seen) is called when it is over; seen is false if it could not be drawn.
+function storyShow(o, done) {
   if (intro) return;
   cancelWalk();
   const box = document.createElement('div'),
@@ -31,7 +34,7 @@ function introShow(done) {
     veil = q('b'),
     hint = q('small');
   modal = 'intro';
-  intro = { mood: 'soft' };
+  intro = { mood: o.first, place: o.place };
   let S,
     on = false,
     ms = 0,
@@ -41,18 +44,6 @@ function introShow(done) {
     size = '',
     hear = [],
     marks = [];
-  // Sounds: [when, name, volume, pitch].
-  const sounds = t => {
-    const L = [[t.burn, 'hellfire', 0.9, 0.6], [t.burn + 1500, 'm_beast_alert', 0.5, 0.7], [t.wake, 'b_dark', 0.4, 0.8], [t.dream, 'b_raise', 0.35, 1.2], [t.come + 250, 'm_beast_alert', 0.9, 0.8], [t.come + 1500, 'm_demon_alert', 0.6, 0.9], [t.cheer + 800, 'freed', 0.8, 1], [t.gate + 2600, 'b_seal', 0.45, 0.5], [t.dark, 'b_dark', 0.7, 0.6]];
-    for (let a = t.burn + 700; a < t.wake - 400; a += 1300) L.push([a, 'fireBlast', 0.22, 0.5]);
-    // The same fight twice: far away in the dream, then for real.
-    for (const [a, v] of [[t.fight1, 0.3], [t.fight2, 1]]) {
-      const [h0, h1, h2] = S.hits.map(h => a + h);
-      L.push([h0 - 320, 'm_beast_atk', 0.8 * v, 0.9], [h0, 'crit', v, 1], [h0 + 60, 'm_beast_die', 0.8 * v, 1], [h1, 'bash', v, 1], [h1 + 60, 'm_demon_die', 0.8 * v, 1], [h2 - 900, 'm_spirit_alert', 0.7 * v, 0.9], [h2 - 100, 'charge', v, 1], [h2 + 40, 'execute', v, 1], [h2 + 120, 'm_spirit_die', 0.9 * v, 0.9]);
-    }
-    for (const [a, b] of [[t.road + 200, t.gate], [t.gate + 100, t.gate + 1100], [t.dark - 800, t.dark + 700]]) for (let c = a; c < b; c += 290) L.push([c, 'footstep', 1, 1]);
-    return L.sort((a, b) => a[0] - b[0]);
-  };
   const jump = to => {
     hear = hear.filter(h => h[0] >= to);
     ms = to;
@@ -62,7 +53,7 @@ function introShow(done) {
     const to = marks.find(m => m > ms + 60);
     if (to != null) jump(to);
   };
-  const end = () => {
+  const end = seen => {
     if (!intro) return;
     intro = null;
     removeEventListener('keydown', key, true);
@@ -72,7 +63,7 @@ function introShow(done) {
       box.remove();
       if (S) S.free();
     }, 750);
-    if (done) done();
+    if (done) done(!!seen);
   };
   const fail = e => {
     console.warn(e.message);
@@ -97,10 +88,8 @@ function introShow(done) {
       slow = 0;
       k *= 0.72;
     }
-    if (ms >= t.end) return end();
-    // The town, the nightmare, the fight (only the real one has the drums), the town again, the voice at the gate.
-    intro.mood =
-      ms < t.burn - 300 ? 'soft' : ms < t.come ? 'dread' : ms < t.cheer - 300 ? 'fight' : ms < t.gate ? 'soft' : ms < t.dark ? 'dread' : 'out';
+    if (ms >= t.end) return end(true);
+    intro.mood = o.mood(ms, S);
     try {
       fit();
       S.draw(ms);
@@ -130,17 +119,17 @@ function introShow(done) {
     e.stopImmediatePropagation();
     if (e.repeat) return;
     if (!on) begin();
-    else if (e.key === 'Escape') end();
+    else if (e.key === 'Escape') end(true);
     else next();
   };
   addEventListener('keydown', key, true);
   box.addEventListener('click', e => {
-    if (e.target.closest('[data-skip]')) end();
+    if (e.target.closest('[data-skip]')) end(true);
     else if (!on) begin();
     else next();
   });
   // Fetched ahead, so each piece is there when its picture comes.
-  if (window.MUSIC) for (const f of ['scene-soft', 'scene-dread', 'scene-fight', 'hit', 'crypt-calm', 'crypt-drums']) if (window.MUSIC[f]) fetch(window.MUSIC[f]).catch(() => {});
+  if (window.MUSIC) for (const f of o.files) if (window.MUSIC[f]) fetch(window.MUSIC[f]).catch(() => {});
   liveReady.then(() => {
     if (!intro) return;
     // Without a graphics card there is no scene.
@@ -148,11 +137,11 @@ function introShow(done) {
     setTimeout(() => {
       if (!intro) return;
       try {
-        S = window.cubeIntro(q('canvas'), { lines: INTRO });
+        S = o.make(q('canvas'));
         S.calm = reduced;
         const t = S.t;
-        hear = sounds(t);
-        marks = [...S.cuts.map(c => c[1]), ...S.says.filter(l => !l.who).map(l => l.t), t.end].sort((a, b) => a - b);
+        hear = o.sounds(S).sort((a, b) => a[0] - b[0]);
+        marks = [...S.cuts.map(c => c[1]), ...S.says.filter(l => l.end - l.t > 1500).map(l => l.t), t.end].sort((a, b) => a - b);
         // Everything once, behind the black, so that nothing stutters later.
         fit();
         for (const c of S.cuts) S.draw(c[1] + 1000);
@@ -165,4 +154,33 @@ function introShow(done) {
       line.textContent = MOB() ? 'Tap to begin' : 'Press any key to begin';
     }, 60);
   });
+}
+// The opening.
+function introSounds(S) {
+  const t = S.t;
+  const L = [[t.burn, 'hellfire', 0.9, 0.6], [t.burn + 1500, 'm_beast_alert', 0.5, 0.7], [t.wake, 'b_dark', 0.4, 0.8], [t.dream, 'b_raise', 0.35, 1.2], [t.come + 250, 'm_beast_alert', 0.9, 0.8], [t.come + 1500, 'm_demon_alert', 0.6, 0.9], [t.cheer + 800, 'freed', 0.8, 1], [t.gate + 2600, 'b_seal', 0.45, 0.5], [t.dark, 'b_dark', 0.7, 0.6]];
+  for (let a = t.burn + 700; a < t.wake - 400; a += 1300) L.push([a, 'fireBlast', 0.22, 0.5]);
+  // The same fight twice: far away in the dream, then for real.
+  for (const [a, v] of [[t.fight1, 0.3], [t.fight2, 1]]) {
+    const [h0, h1, h2] = S.hits.map(h => a + h);
+    L.push([h0 - 320, 'm_beast_atk', 0.8 * v, 0.9], [h0, 'crit', v, 1], [h0 + 60, 'm_beast_die', 0.8 * v, 1], [h1, 'bash', v, 1], [h1 + 60, 'm_demon_die', 0.8 * v, 1], [h2 - 900, 'm_spirit_alert', 0.7 * v, 0.9], [h2 - 100, 'charge', v, 1], [h2 + 40, 'execute', v, 1], [h2 + 120, 'm_spirit_die', 0.9 * v, 0.9]);
+  }
+  for (const [a, b] of [[t.road + 200, t.gate], [t.gate + 100, t.gate + 1100], [t.dark - 800, t.dark + 700]]) for (let c = a; c < b; c += 290) L.push([c, 'footstep', 1, 1]);
+  return L;
+}
+// The town, the nightmare, the fight (only the real one has the drums), the town again, the voice at the gate.
+const introMood = (ms, { t }) =>
+  ms < t.burn - 300 ? 'soft' : ms < t.come ? 'dread' : ms < t.cheer - 300 ? 'fight' : ms < t.gate ? 'soft' : ms < t.dark ? 'dread' : 'out';
+function introShow(done) {
+  storyShow(
+    {
+      make: cv => window.cubeIntro(cv, { lines: INTRO }),
+      sounds: introSounds,
+      mood: introMood,
+      first: 'soft',
+      place: 'intro',
+      files: ['scene-soft', 'scene-dread', 'scene-fight', 'hit', 'crypt-calm', 'crypt-drums']
+    },
+    done
+  );
 }

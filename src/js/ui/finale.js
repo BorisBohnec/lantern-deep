@@ -18,25 +18,25 @@ const FINALE = {
 // Each hero: what the dreams promised, then the ending if you take it: the gift, its price, what you try, Satan's last word.
 const PROMISE = {
   knight: [
-    'The hero who saved them all. The only one who could.',
-    'They call you the greatest hero who ever lived.',
-    'You are the only one left alive.',
+    'Your town will never be attacked again.',
+    'No monster will ever attack this town again.',
+    'There is no town left to attack.',
     'You shout for someone to save. Nobody answers.',
-    'You did want to be the only one.'
+    'One left. Just like last time.'
   ],
   rogue: [
-    'A throne room full of gold.',
-    'All the gold in the world. It is yours.',
-    'There is nowhere left to spend it.',
-    'You would give it all to hear one voice. There is nobody to take it.',
+    'Enough gold that you never leave anyone behind again.',
+    'All the gold in the world. Enough to buy anyone free.',
+    'There is nobody left to buy free.',
+    'You would give it all to hear his voice. There is nobody to take it.',
     'Count it again. You have time.'
   ],
   pyro: [
-    'The power every greater mage kept from you.',
-    'The greatest mage alive. Everyone sees it now.',
-    'Your fire does not stop when you tell it to.',
+    'Power over every fire there is.',
+    'The greatest mage alive. Every fire in the world is yours.',
+    'It does not stop when you tell it to.',
     'You can burn anything. You cannot bring one of them back.',
-    'Nobody is greater than you now. Nobody is.'
+    'You have done this before.'
   ],
   berserker: [
     'The one who burned your home.',
@@ -46,25 +46,25 @@ const PROMISE = {
     'Keep going. I have forever. So do you.'
   ],
   necro: [
-    'An army that does the work for you.',
-    'You never have to do anything yourself again.',
-    'You know every face in your army.',
+    'Everyone you buried, back again.',
+    'They are back. Every one you buried.',
+    'You know every face. None of them knows yours.',
     'You tell them to rest. They do not listen.',
     'They will never leave you.'
   ],
   tamer: [
-    'A hunt that never ends.',
-    'The best pack there ever was, and a hunt that never ends.',
-    'You are what they hunt.',
-    'You run. They never get tired.',
-    'Faster.'
+    'He was a good dog. I can give him back.',
+    'He came back. He brought a whole pack.',
+    'He does not know you any more.',
+    'You run. You taught him never to lose a trail.',
+    'Good boy.'
   ],
   dancer: [
-    "A crowd that can't look away.",
-    'They love you. They cannot look away.',
+    'That evening again, and the song never stops.',
+    'The music plays again. They are all there, watching you.',
     'They cannot even blink.',
     'You want to stop. Your feet do not.',
-    'Nobody told you to stop.'
+    'You never got to finish. Now you never will.'
   ]
 };
 let finale = null,
@@ -122,17 +122,31 @@ function finaleShow(done, taken) {
         every = (a, b, step, ...h) => {
           for (; a < b; a += step) L.push([a, ...h]);
         };
-      if (cls === 'knight' || cls === 'pyro' || cls === 'necro') every(t.reveal + 300, t.reveal + 1700, 190, 'fireBlast', 0.3, 0.6);
-      if (cls === 'pyro') every(t.town + 700, t.reveal - 300, 1600, 'fireball', 0.5, 0.8);
-      if (cls === 'rogue') every(t.town + 400, t.reveal - 400, 700, 'gold', 0.7, 1);
-      if (cls === 'berserker') every(t.tries + 560, t.last + 2200, 760, 'block', 0.6, 0.6);
-      if (cls === 'necro') every(t.tries, t.dark, 480, 'footstep', 1, 0.7);
-      if (cls === 'tamer') {
-        every(t.reveal + 400, t.reveal + 1300, 420, 'm_beast_alert', 0.7, 0.8);
-        every(t.tries, t.dark, 200, 'footstep', 1, 1);
-        every(t.tries + 900, t.dark, 1900, 'm_beast_atk', 0.6, 0.8);
+      const turn = t.reveal + 900; // the haze is open far enough to see what it hid
+      if (cls === 'knight' || cls === 'pyro') every(turn, turn + 1900, 260, 'fireBlast', 0.3, 0.6);
+      if (cls === 'pyro') {
+        L.push([t.town + 300, 'manaShield', 0.6, 0.6], [t.reveal + 1300, 'hellfire', 0.8, 0.6]);
+        every(t.tries + 500, t.last, 1500, 'fireball', 0.5, 0.7);
       }
-      if (cls === 'dancer') every(t.town + 300, t.dark, 420, 'footstep', 1, 1.2);
+      if (cls === 'rogue') {
+        every(t.town + 400, t.reveal - 200, 700, 'gold', 0.7, 1);
+        L.push([t.reveal + 1600, 'fireBlast', 0.5, 0.5], [t.last + 900, 'coin', 0.35, 0.9]);
+      }
+      if (cls === 'berserker') every(t.tries + 700, t.last + 2200, 800, 'block', 0.6, 0.6);
+      if (cls === 'necro') {
+        L.push([t.reveal + 600, 'b_raise', 0.5, 0.7]);
+        every(t.reveal + 2600, t.dark, 430, 'footstep', 1, 0.7);
+      }
+      if (cls === 'tamer') {
+        L.push([t.town + 300, 'bark', 0.7, 1.1], [t.town + 700, 'bark', 0.6, 1.15], [t.reveal + 1300, 'm_beast_alert', 0.9, 0.9]);
+        every(t.tries, t.dark, 200, 'footstep', 1, 1);
+        every(t.tries + 900, t.dark, 1900, 'm_beast_atk', 0.5, 0.8);
+        every(t.tries + 1700, t.dark, 1900, 'bark', 0.5, 0.75);
+      }
+      if (cls === 'dancer') {
+        every(t.town + 300, t.dark, 420, 'footstep', 1, 1.2);
+        every(t.reveal + 1000, t.reveal + 2400, 210, 'block', 0.25, 0.5);
+      }
       return L;
     }
   };
@@ -259,6 +273,7 @@ function finaleShow(done, taken) {
       // Everything once, behind the black, so that nothing stutters later.
       fit();
       for (const m of [T().burn, T().talk, T().walk, 0]) S.draw('start', m);
+      S.warm();
     } catch (e) {
       return fail(e);
     }

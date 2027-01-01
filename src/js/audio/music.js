@@ -4,7 +4,7 @@
    while something hunts you, with a blow on the drum (hit.mp3) when the fight starts. A boss has <boss>-calm.mp3
    for its first half and <boss>-fight.mp3 for its second. Both files of a place are the same length and run
    together, so a change is only a fade and the tune never starts over. win and defeat play once.
-   The scenes (ui/intro.js, ui/finale.js) have one piece of their own, the main tune at half the Crypt's speed, in four
+   The scenes (ui/intro.js, ui/origin.js, ui/finale.js) have one piece of their own, the main tune at half the Crypt's speed, in five
    moods: scene-<mood>.mp3. Same key, chords and beat, all running together, so a new mood is a fade as well.
    Files are fetched when a place first needs them. The portable file has none and stays silent. */
 // Length of one round in seconds: bars * beats * 60 / speed. Each file carries half a second more on both sides
@@ -20,18 +20,24 @@ const TRACKS = {
   satan: (40 * 4 * 60) / 138,
   intro: (16 * 4 * 60) / 58,
   finale: (16 * 4 * 60) / 58,
+  origin: (16 * 4 * 60) / 58,
   win: 15,
   defeat: 24
 };
 const MUS_PAD = 0.5;
 // The moods each scene uses, and how loud each of them is in every part of the scenes.
-const SCENE_FILES = { intro: ['soft', 'dread', 'fight'], finale: ['soft', 'dread', 'hollow'] };
+const SCENE_FILES = { intro: ['soft', 'dread', 'fight'], finale: ['soft', 'dread', 'hollow'], origin: ['memory', 'dread', 'hollow'] };
 const SCENE_MIX = {
   soft: { soft: 1 },
   dread: { dread: 1 },
   fight: { fight: 1 },
   hollow: { hollow: 1 },
   gift: { soft: 1, dread: 0.3 }, // something is wrong with it
+  // A hero remembers: a music box. The attack grows over it, and what is left is low and slow.
+  memory: { memory: 1 },
+  raid: { dread: 1, memory: 0.3 },
+  after: { hollow: 0.75, memory: 0.6 },
+  cut: {}, // breaks off at once
   out: {}
 };
 const mus = {
@@ -50,7 +56,7 @@ const musFile = (id, v) => (window.MUSIC || {})[v ? `${id}-${v}` : id];
 const musBoss = () => (RUN.mons || []).find(m => !m.dead && MON[m.t] && MON[m.t].boss);
 // Which place's music fits what is on screen.
 function musPlace() {
-  if (intro) return 'intro';
+  if (intro) return intro.place;
   if (finale) return 'finale';
   if (!RUN || !P) return 'camp';
   if (!RUN.active) {
@@ -110,7 +116,7 @@ function musSwitch(o) {
     s.start(0, MUS_PAD);
   }
   for (const v in o.vers)
-    o.vers[v].gain.setTargetAtTime(musGain(v, o.vers), AC.currentTime, fight ? (drums ? 0.015 : 0.15) : drums ? 1.1 : 0.8);
+    o.vers[v].gain.setTargetAtTime(musGain(v, o.vers), AC.currentTime, mus.layer === 'cut' ? 0.03 : fight ? (drums ? 0.015 : 0.15) : drums ? 1.1 : 0.8);
 }
 function musStart(id, bufs) {
   const g = AC.createGain(),

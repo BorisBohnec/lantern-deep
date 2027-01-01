@@ -1,5 +1,15 @@
 const NOTES = [
   {
+    v: '13.7',
+    t: 'He Could Only Save One',
+    l: [
+      'Every hero now <b>tells their story</b>: where they come from, how the old hero carried them out, and the dream that sends them down. It plays <b>before your first run with each hero</b>, once, and can be skipped.',
+      'The seven <b>bad endings</b> are new. Accept Satan\'s offer and your hero goes back to the place they lost and gets what they always wished for. Until the golden haze lifts.',
+      'The stories have their own music: the main tune on a <b>music box</b>.',
+      'Both need a graphics card. Without one the runs start as before.'
+    ]
+  },
+  {
     v: '13.6',
     t: 'The Man on the Throne',
     l: [

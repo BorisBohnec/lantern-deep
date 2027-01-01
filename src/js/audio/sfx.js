@@ -834,6 +834,39 @@ const SND = {
     ]
   },
 
+  // ---- only in the scenes: a dog, a whistle, wood that hits wood
+  bark: {
+    k: 'm',
+    pv: 0.04,
+    rv: 0.3,
+    L: [
+      { w: 'sawtooth', f: 330, f1: 190, ft: 0.11, bp: [900, 2], dist: 3, a: 0.008, d: 0.13, v: 0.6 },
+      { w: 'sawtooth', f: 330, f1: 190, ft: 0.11, bp: [1900, 3], dist: 2, a: 0.008, d: 0.1, v: 0.35 },
+      { n: 'bandpass', f: 1300, f1: 700, q: 1.2, a: 0.005, d: 0.09, v: 0.35 }
+    ]
+  },
+  whistle: {
+    k: 'l',
+    pv: 0.01,
+    rv: 0.5,
+    L: [
+      { f: 1500, f1: 2100, ft: 0.16, a: 0.04, h: 0.12, d: 0.14, v: 0.4 },
+      { f: 1650, f1: 2500, ft: 0.3, a: 0.04, h: 0.26, d: 0.3, dt: 0.42, v: 0.45 },
+      { n: 'bandpass', f: 2200, q: 2, a: 0.04, h: 0.1, d: 0.14, v: 0.04 },
+      { n: 'bandpass', f: 2400, q: 2, a: 0.04, h: 0.26, d: 0.3, dt: 0.42, v: 0.04 }
+    ]
+  },
+  thud: {
+    k: 'm',
+    pv: 0.06,
+    rv: 0.25,
+    L: [
+      { f: 120, f1: 48, d: 0.2, v: 0.9 },
+      { n: 'lowpass', f: 900, f1: 200, d: 0.12, v: 0.6 },
+      { w: 'triangle', f: 310, f1: 240, d: 0.06, v: 0.2 }
+    ]
+  },
+
   // ---- monsters. Voices by kind: _alert when it spots you, _atk under its blow (the hit on you
   // has its own sound), _die under the kill. All alerts share one limit, so a room waking up makes
   // one sound; attacks and deaths share theirs too. Monster voices sit below your own sounds.
@@ -1739,7 +1772,7 @@ const SND = {
     ]
   }
 };
-let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneArmour":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535,"beat":0.481,"beatFull":0.81,"beatLost":0.849,"ringCut":0.929,"danceSlip":1.289,"danceSwap":1.376,"danceFinale":0.388,"danceSweep":1.202};
+let SNDG = {"hit":0.365,"crit":0.333,"kill":0.355,"killElite":0.253,"killBoss":0.272,"hurt":0.284,"hurtBig":0.304,"miss":2.398,"dodge":1.442,"block":0.724,"riposte":0.375,"guardFull":0.258,"stun":2.07,"shoot":0.593,"hex":0.754,"explosion":0.301,"fireBlast":0.26,"lowHp":0.357,"bash":0.391,"execute":0.218,"charge":1.207,"stance":0.209,"hook":0.393,"mark":0.176,"shadowstep":1.556,"coin":1.111,"tox":1.389,"snare":0.479,"fireball":0.316,"missile":1.213,"curse":0.43,"manaShield":0.994,"whirl":1.091,"leap":0.337,"battleCry":0.348,"bloodlust":0.281,"raise":0.704,"boneArmour":0.364,"detonate":0.319,"deathMark":0.411,"sic":1.754,"tame":0.936,"sacrifice":0.335,"essence":0.352,"gold":1.212,"pickup":1.049,"relic":1.584,"legendary":0.766,"flask":0.395,"heal":0.57,"chest":0.935,"stairs":0.805,"levelUp":0.84,"unlock":1.178,"boss":0.379,"trap":0.389,"secret":0.299,"buy":0.931,"freed":0.497,"death":0.466,"footstep":0.729,"m_rat_alert":0.83,"m_rat_atk":0.828,"m_rat_die":0.539,"m_bat_alert":1.622,"m_bat_atk":1.492,"m_bat_die":0.86,"m_bug_alert":0.736,"m_bug_atk":0.64,"m_bug_die":2.113,"m_goblin_alert":1.335,"m_goblin_atk":2.326,"m_goblin_die":1.29,"m_bones_alert":1.49,"m_bones_atk":4.104,"m_bones_die":0.494,"m_slime_alert":0.462,"m_slime_atk":0.399,"m_slime_die":0.254,"m_fungus_alert":0.875,"m_fungus_atk":1.507,"m_fungus_die":0.528,"m_brute_alert":0.31,"m_brute_atk":0.504,"m_brute_die":0.286,"m_beast_alert":0.373,"m_beast_atk":0.733,"m_beast_die":0.552,"m_fire_alert":0.971,"m_fire_atk":1.18,"m_fire_die":0.488,"m_stone_alert":0.193,"m_stone_atk":0.158,"m_stone_die":0.142,"m_caster_alert":0.736,"m_caster_atk":2.059,"m_caster_die":1.253,"m_spirit_alert":0.251,"m_spirit_atk":0.811,"m_spirit_die":0.357,"m_demon_alert":0.177,"m_demon_atk":0.396,"m_demon_die":0.274,"m_maw_alert":0.256,"m_maw_atk":0.274,"m_maw_die":0.221,"b_warden":0.286,"b_spore":0.332,"b_tyrant":0.213,"b_king":0.316,"b_cerberus":1.026,"b_minotaur":0.324,"b_satan":0.267,"b_wardShield":0.722,"b_sporeSwell":0.334,"b_raise":0.411,"b_dark":0.314,"b_fireBreath":0.516,"b_paw":2.922,"b_seal":0.339,"b_satanCast":0.452,"summon":0.313,"lob":1.055,"split":0.454,"slam":0.237,"sporeBurst":0.393,"hellfire":0.321,"blink":1.277,"click":1.535,"open":1.495,"close":1.912,"select":0.885,"denied":0.535,"beat":0.481,"beatFull":0.81,"beatLost":0.849,"ringCut":0.929,"danceSlip":1.289,"danceSwap":1.376,"danceFinale":0.388,"danceSweep":1.202,"bark":0.95,"whistle":0.11,"thud":0.4};
 // Loudness each class is balanced to (dB, the loudest 50 ms of the sound).
 const SNDK = { u: -31, l: -25, m: -21, h: -18, x: -15 };
 const SFXMAX = 24;

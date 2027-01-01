@@ -304,6 +304,14 @@ if (window.LDTEST) {
     killMon(RUN.mons.find(m => m.t === 'king'));
     endTurn();
   });
+  // What each hero tells before their first run, one hero after the other.
+  let heroN = -1;
+  btn('Origins', () => {
+    if (intro || throne || finale || guard) return;
+    const all = Object.keys(ORIGIN);
+    heroN = (heroN + 1) % all.length;
+    originShow(all[heroN]);
+  });
   // The same rooms and bosses at heat 0, 1, 5, 6, 9 and 10, and the gold look.
   const HEATS = [0, 1, 5, 6, 9, 10];
   btn(

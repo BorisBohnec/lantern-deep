@@ -75,28 +75,32 @@ const dot = (() => { let t; return () => { if (t) return t; const c = document.c
 // hold: how long he speaks and is looked at after that (ms).
 // opts: { look: 0 to 6, hero: model id, caged: model ids of the heroes still locked in, cages: how many hang there }
 window.cubeThrone = (canvas, opts) => new Scene(canvas, opts);
-export { V, TILE, STEP, DAIS, PAL, lerp, smooth, at, rnd, part, stone, still, flame, dot, tiled, flat };
+export { V, TILE, STEP, DAIS, PAL, lerp, smooth, at, rnd, part, stone, still, flame, dot, tiled, flat, throne, column };
 // What every scene of its own has: a canvas, a camera, and the dark edge round every figure.
 export class Stage {
+  // canvas: or another stage, whose screen this one borrows.
   constructor(canvas) {
+    if (canvas.gl) { Object.assign(this, { gl: canvas.gl, rt: canvas.rt, quad: canvas.quad, flat: canvas.flat, flatCam: canvas.flatCam, scene: new T.Scene(), cam: new T.PerspectiveCamera(34, 1, 0.3, 60) }); return; }
     const gl = (this.gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
     this.scene = new T.Scene(); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.toneMapping = T.NoToneMapping;
     this.cam = new T.PerspectiveCamera(34, 1, 0.3, 60);
     // The dark edge round every figure, found where the picture jumps from near to far.
     this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, depthTexture: new T.DepthTexture(4, 4, T.UnsignedIntType) });
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
-      depthTest: false, depthWrite: false, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new T.Vector2() }, w: { value: 2 }, fade: { value: 1 }, dream: { value: 0 }, time: { value: 0 }, nf: { value: new T.Vector2(this.cam.near, this.cam.far) } },
+      depthTest: false, depthWrite: false, uniforms: { t: { value: this.rt.texture }, d: { value: this.rt.depthTexture }, px: { value: new T.Vector2() }, w: { value: 2 }, fade: { value: 1 }, dream: { value: 0 }, time: { value: 0 }, was: { value: null }, over: { value: 0 }, mist: { value: 0 }, nf: { value: new T.Vector2(this.cam.near, this.cam.far) } },
       vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `varying vec2 u; uniform sampler2D t, d; uniform vec2 px, nf; uniform float w, fade, dream, time;
+      fragmentShader: `varying vec2 u; uniform sampler2D t, d, was; uniform vec2 px, nf; uniform float w, fade, dream, time, over, mist;
         float far(vec2 p){ float z = texture2D(d, p).x * 2.0 - 1.0; return 2.0 * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }
         void main(){
           vec2 m = u - 0.5, s = u + dream * dot(m, m) * 0.022 * vec2(sin(u.y * 14.0 + time * 1.3), cos(u.x * 12.0 + time * 1.1)); // dream: the picture swims at its edges and loses its colours
           vec3 c = texture2D(t, s).rgb; float z = far(s), e = 0.0;
-          for (int i = 0; i < 12; i++) { float a = float(i) * 0.5236; float q = far(s + vec2(cos(a), sin(a)) * px * w * (6.0 / z + 0.45)); e = max(e, smoothstep(0.22, 0.4, z - q)); }
-          c = mix(c, vec3(0.0065, 0.005, 0.011), e * 0.92 * (1.0 - smoothstep(14.0, 24.0, z)));
+          // Ground that runs away from the eye is no edge: what it drops on one side it gains on the other.
+          for (int i = 0; i < 6; i++) { float a = float(i) * 0.5236; vec2 o = vec2(cos(a), sin(a)) * px * w * (6.0 / z + 0.45); float q = z - far(s + o), r = z - far(s - o); e = max(e, smoothstep(0.22, 0.4, max(q, r) - max(0.0, -min(q, r)))); }
+          c = mix(c, vec3(0.0065, 0.005, 0.011), e * 0.92 * (1.0 - mist) * (1.0 - smoothstep(14.0, 24.0, z)));
           c = mix(c, vec3(0.62, 0.78, 1.25) * pow(dot(c, vec3(0.3, 0.59, 0.11)), 0.88) * 1.25, dream * 0.82);
           c = mix(c * (1.0 - dot(m, m) * 1.05), vec3(0.5, 0.62, 0.95), dream * smoothstep(0.16, 0.5, dot(m, m)) * 0.8);
-          gl_FragColor = vec4(c * fade, 1.0);
+          c *= fade; if (over > 0.0) c = mix(c, texture2D(was, u).rgb, over); // the last picture fades out over the new one
+          gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`
     }));
@@ -106,7 +110,8 @@ export class Stage {
   size(w, h) { this.gl.setSize(w, h, false); this.rt.setSize(w, h); this.cam.aspect = w / h; const u = this.quad.material.uniforms; u.px.value.set(1 / w, 1 / h); u.w.value = Math.max(1, h / 520); }
   // From the scene to the screen.
   show() { this.gl.setRenderTarget(this.rt); this.gl.render(this.scene, this.cam); this.gl.setRenderTarget(null); this.gl.render(this.flat, this.flatCam); }
-  free() { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.rt.dispose(); this.gl.dispose(); this.gl.forceContextLoss(); }
+  // only: this scene, not the screen.
+  free(only) { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); if (only) return; this.rt.dispose(); this.gl.dispose(); this.gl.forceContextLoss(); }
 }
 export class Scene extends Stage {
   constructor(canvas, { look, hero, caged, cages, talk = 1000, hold = 1800 }) {
