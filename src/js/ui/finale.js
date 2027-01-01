@@ -25,11 +25,13 @@ const PROMISE = {
   tamer: ['A hunt that never ends.', 'The hunt never ends. You are what they hunt.'],
   dancer: ["A crowd that can't look away.", "They can't look away. They can't even blink."]
 };
-let finale = null;
+let finale = null,
+  noFinale = false; // this browser could not draw it
+// Is the scene due? Without a graphics card (and in tests) the window with the Key to Hell opens instead.
+const finaleNow = () => !TESTMODE && !noFinale && !!camera && !!window.cubeFinale && lastFight();
 // done(what) is called at the end of the scene: 'attack', or 'none' if it cannot be drawn.
 function finaleShow(done) {
   if (finale) return;
-  if (!window.cubeFinale) return done('none');
   cancelWalk();
   const [offer, town] = PROMISE[P.cls] || PROMISE.knight,
     box = document.createElement('div');
@@ -129,6 +131,7 @@ function finaleShow(done) {
   };
   const fail = e => {
     console.warn(e.message);
+    noFinale = true;
     end('none');
   };
   box.addEventListener('click', e => {

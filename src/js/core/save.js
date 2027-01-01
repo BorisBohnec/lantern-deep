@@ -18,7 +18,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.5';
+const GAMEVER = '13.6';
 function freshMeta() {
   return {
     v: 2,

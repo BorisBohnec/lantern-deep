@@ -46,7 +46,7 @@ function boot() {
     openNotes(true);
   }
   // The very first start opens with the story.
-  if (fresh && !TESTMODE && !window.INTRODEMO) introShow();
+  if (fresh && !TESTMODE) introShow();
   requestAnimationFrame(frame);
 }
 boot = rpDeeply(boot);

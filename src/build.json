@@ -65,9 +65,6 @@
     "js/ui/input.js",
     "js/core/replay.js",
     "js/boot.js",
-    "js/ui/testbar.js",
-    "js/ui/thronebar.js",
-    "js/ui/finalebar.js",
-    "js/ui/introbar.js"
+    "js/ui/testbar.js"
   ]
 }

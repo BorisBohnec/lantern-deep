@@ -3536,9 +3536,6 @@ button:hover:not(:disabled) {
 #throne i + i { top: auto; bottom: 0; }
 #throne p { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); width: min(90%, 900px); margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(22px, 3.2vw, 40px)/1.25 var(--pix); color: #f0e6ff; text-shadow: 0 2px 0 #000, 0 0 18px #000, 0 0 30px #7a4fd0; }
 #throne small { position: absolute; right: 24px; bottom: 3%; font: 13px var(--sys); color: #b3a8c4; }
-#thronebar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 10px; background: rgba(16, 10, 22, 0.92); border: 1px solid #5a4a66; font: 600 13px var(--sys); color: #d9cbe6; }
-#thronebar button { border: 0; border-radius: 7px; padding: 6px 9px; min-height: 0; cursor: pointer; font: inherit; background: #3a2d45; color: #f0e6f6; white-space: nowrap; }
-#thronebar button.on { background: #ffd9a8; color: #1b1420; }
 
 /* ==== css/finale.css ==== */
 /* The King's death and Satan's offer (js/ui/finale.js) */
@@ -3552,16 +3549,12 @@ button:hover:not(:disabled) {
 #finale p { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: min(90%, 900px); margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(22px, 3.2vw, 40px)/1.25 var(--pix); color: #f0e6ff; text-shadow: 0 2px 0 #000, 0 0 18px #000, 0 0 30px #000; }
 #finale p.satan { color: #ffb14a; }
 #finale small { position: absolute; left: 24px; right: 24px; bottom: 2.4%; display: flex; justify-content: space-between; align-items: center; font: 13px var(--sys); color: #b3a8c4; }
-#finale small[hidden], #finale .fi-pick[hidden], #finalecard[hidden] { display: none; }
-#finale button, #finalecard button { cursor: pointer; border: 2px solid #8a4a2a; border-radius: 8px; padding: 12px 26px; background: rgba(24, 12, 16, 0.92); color: #ffe2c0; font: 500 clamp(18px, 2vw, 26px)/1.2 var(--pix); }
-#finale button:hover, #finalecard button:hover, #finale button:focus-visible, #finalecard button:focus-visible { background: #5a2016; border-color: #ffb14a; outline: none; }
+#finale small[hidden], #finale .fi-pick[hidden] { display: none; }
+#finale button { cursor: pointer; border: 2px solid #8a4a2a; border-radius: 8px; padding: 12px 26px; background: rgba(24, 12, 16, 0.92); color: #ffe2c0; font: 500 clamp(18px, 2vw, 26px)/1.2 var(--pix); }
+#finale button:hover, #finale button:focus-visible { background: #5a2016; border-color: #ffb14a; outline: none; }
 #finale small button { padding: 5px 12px; font: 13px var(--sys); border-width: 1px; }
 #finale .fi-pick { position: absolute; left: 0; right: 0; bottom: 13%; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
 #finale .fi-pick kbd { margin-right: 12px; font: 600 14px var(--sys); color: #ffb14a; background: none; border: 0; box-shadow: none; }
-#finalecard { position: fixed; inset: 0; z-index: 290; display: grid; place-items: center; background: radial-gradient(circle at 50% 80%, #6a1a10, #1a0508 70%); text-align: center; }
-#finalecard h2 { margin: 0 0 8px; font: 500 72px/1 var(--pix); color: #ff7a2a; }
-#finalecard p { margin: 0 0 24px; font: 18px var(--sys); color: #f0d8cc; }
-#finalecard button { margin: 6px; font-size: 20px; }
 
 /* ==== css/intro.css ==== */
 /* The opening (js/ui/intro.js) */
@@ -17394,6 +17387,7 @@ function musPlace() {
     mus.cue = null;
     return 'camp';
   }
+  if (modal === 'finale') return 'hell';
   if (RUN.pendingWin) return 'win';
   if (RUN.mode === 'arena') return 'boss';
   const b = musBoss(),
@@ -17406,7 +17400,7 @@ function musPlace() {
 // Calm or fight. For a boss, fight is its second half, below half health.
 function musLayer() {
   if (intro) return intro.drums ? 'fight' : 'calm';
-  if (!RUN || !P || !RUN.active) {
+  if (!RUN || !P || !RUN.active || modal === 'finale') {
     mus.hunted = 0;
     return 'calm';
   }
@@ -17547,7 +17541,7 @@ const LS = {
     } catch (e) {}
   }
 };
-const GAMEVER = '13.5';
+const GAMEVER = '13.6';
 function freshMeta() {
   return {
     v: 2,
@@ -22204,10 +22198,10 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Undead King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : RUN.freedNow ? ' Every hero is free. The King has one last fight in him.' : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
-    line = `Run abandoned on floor ${RUN.floor}.`;
+    line = RUN.won ? 'You beat the Undead King and turned back in Hell. Your win still counts.' : `Run abandoned on floor ${RUN.floor}.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
@@ -22280,6 +22274,16 @@ function enterHell() {
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
   log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
+}
+// The end of the finale (ui/finale.js): Satan pulls you straight into the first circle. The win is counted already.
+function dragDown() {
+  RUN.pendingWin = 0;
+  RUN.route = 'hell';
+  enterFloor(11);
+  shake(14);
+  log('Satan drags you down into Hell. He waits at the bottom of it.', 'bad');
+  saveRun();
+  closeModal();
 }
 function spawnWave() {
   const w = ++RUN.wave;
@@ -23728,12 +23732,6 @@ function bossDown(m) {
   shake(12);
   gainXP(B.xp);
   if (P.hp < P.mhp * 0.15) feat('lowboss');
-  // The last fight (only the demo for now): the scene takes over.
-  if (m.t === 'king' && RUN.lastKing) {
-    for (const o of RUN.mons) if (o !== m) o.dead = 1;
-    lastKingFalls();
-    return;
-  }
   if (m.t === 'king') {
     log('The Undead King crumbles to dust. His guards fall with him.', 'good');
     RUN.mons.forEach(o => {
@@ -23748,7 +23746,7 @@ function bossDown(m) {
     tiles[I(m.x, m.y)] = 2;
     RUN.hellKey = 1;
     addBurst(m.x, m.y, '#ff5a3a', 30);
-    log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
+    if (!finaleNow()) log('The Key to Hell falls from his ribs, hot as a coal.', 'gold');
     // Heroes still caged here: free one. Once all are free, the King gives a relic like any boss.
     const caged = RUN.items.filter(o => o.k === 'cage' && !META.unlocked[o.cls]).map(o => o.cls);
     if (caged.length) RUN.freeOpts = caged;
@@ -26597,13 +26595,18 @@ function resumePending() {
     openFree();
     if (modal) return;
   }
+  // The last fight: his death comes first, and Satan's answer leads to Hell. The relic is picked there.
+  if (RUN.pendingWin && finaleNow()) {
+    finaleShow(what => (what === 'attack' ? dragDown() : resumePending()));
+    return;
+  }
   if (RUN.pendingWin && RUN.relicOpts && RUN.relicOpts.length) {
     openRelicChoice();
     if (modal) return;
   }
   if (RUN.pendingWin) {
-    // Satan only once every hero is free; until then the King's fall ends the run and you go home.
-    if (!allFree()) {
+    // Satan only in the last fight, once every hero is free; until then the King's fall ends the run and you go home.
+    if (!allFree() || (RUN.freedNow && !META.satanOpen)) {
       RUN.pendingWin = 0;
       endRun('win');
       return;
@@ -32029,6 +32032,17 @@ function offerShrine() {
 // ==== js/data/notes.js ====
 const NOTES = [
   {
+    v: '13.6',
+    t: 'The Man on the Throne',
+    l: [
+      'New players see an <b>opening</b> before the tutorial: how the story begins. The <b>Tutorial</b> button at camp plays it too.',
+      'The Hollow King is now called the <b>Undead King</b>. When you reach him you see him on his <b>throne</b>, and with every hero you free he looks a little more human. Now and then you catch a glimpse of that man during the fight.',
+      'Once <b>every hero is free</b>, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads <b>straight into Hell</b>, without the choice to claim the win first. The win still counts.',
+      'The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.',
+      'The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.'
+    ]
+  },
+  {
     v: '13.5',
     t: 'War Drums',
     l: [
@@ -33262,6 +33276,9 @@ const KING_SAYS = [
   'I am so tired. If you must do this, then finish what I could not.'
 ];
 let throne = null;
+// The last fight: every hero is free, so he fights as the man he is, and his death is the finale (ui/finale.js).
+const lastFight = () =>
+  !!RUN && RUN.mode === 'normal' && RUN.floor === 10 && !RUN.freedNow && Object.keys(CLASSES).every(k => META.unlocked[k]);
 // The first time he is awake in your sight.
 function throneTurn() {
   if (!RUN || !RUN.active || RUN.floor !== 10 || RUN.mode === 'arena' || RUN.inTomb || modal) return;
@@ -33379,14 +33396,16 @@ function throneShow(done) {
 
 // ---------- for one turn of the fight you see the man ----------
 // The chance each turn, by look. More often the more heroes are free, never often: about one fight in four
-// (of 30 turns) shows it with one hero free, a bit over half of them with all six. MAN_REST: turns before it can come again.
-const MAN_ODDS = [0, 0.01, 0.013, 0.016, 0.02, 0.024, 0.029],
+// (of 30 turns) shows it with one hero free, about half of them with five. MAN_REST: turns before it can come again.
+const MAN_ODDS = [0, 0.01, 0.013, 0.016, 0.02, 0.024],
   MAN_REST = 10,
   MAN_IN = 260;
 function manTurn(m) {
   const n = kingLook();
   if (!n || !camera) return;
   manArt(n);
+  // In the last fight you see the man all the time.
+  if (lastFight()) return;
   if (m._man && m._man.turn < RUN.turn && !m._man.out) m._man.out = now();
   const rest = m._man ? RUN.turn - m._man.turn : MAN_REST;
   if (m.awake && vis[I(m.x, m.y)] && rest >= MAN_REST && RC() < MAN_ODDS[n]) manShow(m);
@@ -33404,8 +33423,7 @@ function manArt(n) {
 }
 // Is he seen as a man right now? It flickers as it comes and goes.
 function isMan(e) {
-  // In the last fight you see the man all the time.
-  if (RUN.lastKing && camera) return !!manArt(6);
+  if (camera && lastFight()) return !!manArt(6);
   const M = e._man;
   if (!M || !camera) return false;
   const t = now() - (M.out || M.t);
@@ -33441,11 +33459,13 @@ const PROMISE = {
   tamer: ['A hunt that never ends.', 'The hunt never ends. You are what they hunt.'],
   dancer: ["A crowd that can't look away.", "They can't look away. They can't even blink."]
 };
-let finale = null;
+let finale = null,
+  noFinale = false; // this browser could not draw it
+// Is the scene due? Without a graphics card (and in tests) the window with the Key to Hell opens instead.
+const finaleNow = () => !TESTMODE && !noFinale && !!camera && !!window.cubeFinale && lastFight();
 // done(what) is called at the end of the scene: 'attack', or 'none' if it cannot be drawn.
 function finaleShow(done) {
   if (finale) return;
-  if (!window.cubeFinale) return done('none');
   cancelWalk();
   const [offer, town] = PROMISE[P.cls] || PROMISE.knight,
     box = document.createElement('div');
@@ -33545,6 +33565,7 @@ function finaleShow(done) {
   };
   const fail = e => {
     console.warn(e.message);
+    noFinale = true;
     end('none');
   };
   box.addEventListener('click', e => {
@@ -34154,7 +34175,10 @@ card.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const ds = b.dataset;
   if ('close' in ds) closeModal();
-  else if ('tutreplay' in ds || 'tutmap' in ds) startTutorial();
+  else if ('tutreplay' in ds || 'tutmap' in ds) {
+    startTutorial();
+    if (!TESTMODE) introShow();
+  }
   else if ('swapi' in ds) doSwap(+ds.swapi);
   else if ('notes' in ds) openNotes(false);
   else if ('allnotes' in ds) openNotes(false);
@@ -40170,7 +40194,7 @@ document.addEventListener('visibilitychange', () => {
 // - The functions listed at the bottom are the player's actions. The outermost call is written down;
 //   calls they make to each other are not. A new action or window button that changes the run must be
 //   a function in that list, or replays drift from the run.
-const BUILDID = '7cf8ad9473';
+const BUILDID = '8deccf3b78';
 const RP_CHK = 20;
 function rpNew(seed) {
   const s = (seed == null ? RC() * 4294967296 : seed) >>> 0;
@@ -40273,6 +40297,7 @@ acceptAltar = rpAction('acceptAltar', acceptAltar);
 doSwap = rpAction('doSwap', doSwap);
 claimWin = rpAction('claimWin', claimWin);
 enterHell = rpAction('enterHell', enterHell);
+dragDown = rpAction('dragDown', dragDown);
 endRun = rpAction('endRun', endRun);
 devUnlockAll = rpAction('devUnlockAll', devUnlockAll);
 // What a reload goes back to depends on when the run was last saved.
@@ -40330,7 +40355,7 @@ function boot() {
     openNotes(true);
   }
   // The very first start opens with the story.
-  if (fresh && !TESTMODE && !window.INTRODEMO) introShow();
+  if (fresh && !TESTMODE) introShow();
   requestAnimationFrame(frame);
 }
 boot = rpDeeply(boot);
@@ -40451,7 +40476,7 @@ else boot();
 
 // ==== js/ui/testbar.js ====
 /* ---------- test copy only (tools/build.js --play): buttons for trying things out, everything unlocked ---------- */
-if (window.LDTEST && !window.THRONEDEMO && !window.FINALEDEMO && !window.INTRODEMO) {
+if (window.LDTEST) {
   // An empty floor with figures placed by hand. The hero keeps nothing from the run before.
   const lab = (rows, place) => {
     if (modal) closeModal();
@@ -40679,6 +40704,20 @@ if (window.LDTEST && !window.THRONEDEMO && !window.FINALEDEMO && !window.INTRODE
     };
     where();
   });
+  // The three scenes, one after the other: the opening, the throne, the King's death (then on into Hell).
+  let sceneN = -1;
+  btn('Scenes', () => {
+    if (intro || throne || finale) return;
+    sceneN = (sceneN + 1) % 3;
+    if (modal === 'camp') leaveCamp();
+    if (!sceneN) return introShow();
+    bossN = BOSS_FLOORS.length - 1;
+    boss();
+    RUN.throne = 1;
+    if (sceneN === 1) return throneShow();
+    killMon(RUN.mons.find(m => m.t === 'king'));
+    endTurn();
+  });
   // The same rooms and bosses at heat 0, 1, 5, 6, 9 and 10, and the gold look.
   const HEATS = [0, 1, 5, 6, 9, 10];
   btn(
@@ -40713,169 +40752,6 @@ if (window.LDTEST && !window.THRONEDEMO && !window.FINALEDEMO && !window.INTRODE
     ),
     150
   );
-}
-
-// ==== js/ui/thronebar.js ====
-/* ---------- the throne scene's demo only (window.THRONEDEMO): straight to the King, with buttons ---------- */
-if (window.THRONEDEMO) {
-  const HEROES = Object.keys(CLASSES);
-  let hero = 'knight',
-    free = 6;
-  const king = () => RUN.mons.find(m => m.t === 'king' && !m.dead);
-  // In front of the King, about as strong as a hero is by then, with this many heroes free.
-  const start = scene => {
-    if (throne) return;
-    if (modal) closeModal();
-    const others = HEROES.filter(k => k !== hero);
-    META.unlocked = Object.fromEntries([hero, ...others.slice(0, free)].map(k => [k, 1]));
-    newRun(hero);
-    modal = null;
-    $('#modal').hidden = true;
-    P.mhp += 56;
-    P.hp = P.mhp;
-    P.atk += 8;
-    P.def += 4;
-    RUN.pack.potion = 6;
-    enterFloor(10);
-    modal = null;
-    $('#modal').hidden = true;
-    const k = king();
-    P.x = k.x;
-    P.y = k.y + 6;
-    P._dx = P._dy = P._mv = undefined;
-    k.awake = 1;
-    k.st = 'hunt';
-    faceDir(k, 0, 1);
-    RUN.throne = 1;
-    computeFOV();
-    flow();
-    saveRun();
-    renderUI();
-    if (free && camera) manArt(kingLook());
-    if (scene) throneShow();
-  };
-  const bar = document.createElement('div');
-  bar.id = 'thronebar';
-  bar.innerHTML = `<span>Heroes freed</span>${[0, 1, 2, 3, 4, 5, 6].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-hero></button><button data-play>Play scene</button><button data-man>Show the glitch</button>`;
-  const show = () => {
-    for (const b of bar.querySelectorAll('[data-n]')) b.classList.toggle('on', +b.dataset.n === free);
-    bar.querySelector('[data-hero]').textContent = 'Hero: ' + CLASSES[hero].n;
-  };
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b || throne) return;
-    b.blur();
-    if (b.dataset.n) {
-      free = +b.dataset.n;
-      start(1);
-    } else if ('hero' in b.dataset) {
-      hero = HEROES[(HEROES.indexOf(hero) + 1) % HEROES.length];
-      start(0);
-    } else if ('play' in b.dataset) king() && !modal ? throneShow() : start(1);
-    else {
-      if (!king()) start(0);
-      if (!free) log('With no hero freed he is only bones, so there is nothing to see yet.', 'info');
-      else manShow(king());
-    }
-    show();
-  });
-  show();
-  document.body.append(bar);
-  liveReady.then(() => setTimeout(() => start(1), 300));
-}
-
-// ==== js/ui/finalebar.js ====
-/* ---------- the demo of the last fight only (window.FINALEDEMO): the King at the end of his strength, then the scene ---------- */
-if (window.FINALEDEMO) {
-  const HEROES = Object.keys(CLASSES),
-    bar = document.createElement('div'),
-    card = document.createElement('div');
-  let hero = 'knight';
-  const fight = scene => {
-    if (finale) return;
-    card.hidden = true;
-    if (modal) closeModal();
-    META.unlocked = Object.fromEntries(HEROES.map(k => [k, 1]));
-    newRun(hero);
-    P.mhp += 56;
-    P.hp = P.mhp;
-    P.atk += 8;
-    P.def += 4;
-    RUN.pack.potion = 6;
-    enterFloor(10);
-    modal = null;
-    $('#modal').hidden = true;
-    const k = RUN.mons.find(m => m.t === 'king');
-    P.x = k.x;
-    P.y = k.y + 4;
-    P._dx = P._dy = P._mv = undefined;
-    // So tired he can barely lift his weapon.
-    k.hp = Math.round(k.mhp * 0.22);
-    k.atk = Math.round(k.atk * 0.6);
-    k.called = k.enraged = 1;
-    k.awake = 1;
-    k.st = 'hunt';
-    faceDir(k, 0, 1);
-    RUN.throne = 1;
-    RUN.lastKing = 1;
-    if (camera) manArt(6);
-    computeFOV();
-    flow();
-    renderUI();
-    if (scene) lastKingFalls();
-  };
-  window.lastKingFalls = () => finaleShow(over);
-  const over = what => {
-    card.innerHTML = `<div><h2>${what === 'attack' ? 'Hell' : 'No picture'}</h2><p>${what === 'attack' ? 'The demo ends here. In the game, your fight with Satan starts now.' : 'This browser could not draw the scene.'}</p><button type="button" data-again>See the scene again</button><button type="button" data-fight>Fight the King again</button></div>`;
-    card.hidden = false;
-  };
-  card.id = 'finalecard';
-  card.hidden = true;
-  card.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b) fight('again' in b.dataset);
-  });
-  // No key may reach the dungeon behind the card.
-  addEventListener('keydown', e => { if (!card.hidden && !['Tab', 'Enter', ' '].includes(e.key)) e.stopImmediatePropagation(); }, true);
-  bar.id = 'thronebar';
-  const show = () => (bar.innerHTML = `<span>The last fight</span><button data-hero>Hero: ${CLASSES[hero].n}</button><button data-scene>Skip the fight</button><button data-fight>Restart</button>`);
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b || finale) return;
-    if ('hero' in b.dataset) hero = HEROES[(HEROES.indexOf(hero) + 1) % HEROES.length];
-    fight('scene' in b.dataset);
-    show();
-  });
-  show();
-  document.body.append(bar, card);
-  // If you fall, the fight simply starts over.
-  setInterval(() => modal === 'defeat' && fight(), 500);
-  liveReady.then(() => setTimeout(fight, 300));
-}
-
-// ==== js/ui/introbar.js ====
-/* ---------- the demo of the opening only (window.INTRODEMO): the scene, then the tutorial as a new player gets it ---------- */
-if (window.INTRODEMO) {
-  const bar = document.createElement('div');
-  bar.id = 'thronebar';
-  bar.innerHTML = '<span>Demo of the opening</span><button type="button">Watch again</button>';
-  const show = () => {
-    if (intro) return;
-    if (modal) closeModal();
-    newRun('knight', 'tutorial');
-    META.tut = 0;
-    modal = null;
-    $('#modal').hidden = true;
-    renderUI();
-    tutDraw(true);
-    introShow();
-  };
-  bar.querySelector('button').addEventListener('click', e => {
-    e.target.blur();
-    show();
-  });
-  document.body.append(bar);
-  liveReady.then(() => setTimeout(show, 100));
 }
 }
 </script>

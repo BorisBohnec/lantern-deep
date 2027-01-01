@@ -444,13 +444,18 @@ function resumePending() {
     openFree();
     if (modal) return;
   }
+  // The last fight: his death comes first, and Satan's answer leads to Hell. The relic is picked there.
+  if (RUN.pendingWin && finaleNow()) {
+    finaleShow(what => (what === 'attack' ? dragDown() : resumePending()));
+    return;
+  }
   if (RUN.pendingWin && RUN.relicOpts && RUN.relicOpts.length) {
     openRelicChoice();
     if (modal) return;
   }
   if (RUN.pendingWin) {
-    // Satan only once every hero is free; until then the King's fall ends the run and you go home.
-    if (!allFree()) {
+    // Satan only in the last fight, once every hero is free; until then the King's fall ends the run and you go home.
+    if (!allFree() || (RUN.freedNow && !META.satanOpen)) {
       RUN.pendingWin = 0;
       endRun('win');
       return;

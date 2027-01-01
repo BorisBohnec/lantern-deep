@@ -9,13 +9,9 @@
 #finale p { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: min(90%, 900px); margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(22px, 3.2vw, 40px)/1.25 var(--pix); color: #f0e6ff; text-shadow: 0 2px 0 #000, 0 0 18px #000, 0 0 30px #000; }
 #finale p.satan { color: #ffb14a; }
 #finale small { position: absolute; left: 24px; right: 24px; bottom: 2.4%; display: flex; justify-content: space-between; align-items: center; font: 13px var(--sys); color: #b3a8c4; }
-#finale small[hidden], #finale .fi-pick[hidden], #finalecard[hidden] { display: none; }
-#finale button, #finalecard button { cursor: pointer; border: 2px solid #8a4a2a; border-radius: 8px; padding: 12px 26px; background: rgba(24, 12, 16, 0.92); color: #ffe2c0; font: 500 clamp(18px, 2vw, 26px)/1.2 var(--pix); }
-#finale button:hover, #finalecard button:hover, #finale button:focus-visible, #finalecard button:focus-visible { background: #5a2016; border-color: #ffb14a; outline: none; }
+#finale small[hidden], #finale .fi-pick[hidden] { display: none; }
+#finale button { cursor: pointer; border: 2px solid #8a4a2a; border-radius: 8px; padding: 12px 26px; background: rgba(24, 12, 16, 0.92); color: #ffe2c0; font: 500 clamp(18px, 2vw, 26px)/1.2 var(--pix); }
+#finale button:hover, #finale button:focus-visible { background: #5a2016; border-color: #ffb14a; outline: none; }
 #finale small button { padding: 5px 12px; font: 13px var(--sys); border-width: 1px; }
 #finale .fi-pick { position: absolute; left: 0; right: 0; bottom: 13%; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
 #finale .fi-pick kbd { margin-right: 12px; font: 600 14px var(--sys); color: #ffb14a; background: none; border: 0; box-shadow: none; }
-#finalecard { position: fixed; inset: 0; z-index: 290; display: grid; place-items: center; background: radial-gradient(circle at 50% 80%, #6a1a10, #1a0508 70%); text-align: center; }
-#finalecard h2 { margin: 0 0 8px; font: 500 72px/1 var(--pix); color: #ff7a2a; }
-#finalecard p { margin: 0 0 24px; font: 18px var(--sys); color: #f0d8cc; }
-#finalecard button { margin: 6px; font-size: 20px; }

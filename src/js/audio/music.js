@@ -46,6 +46,7 @@ function musPlace() {
     mus.cue = null;
     return 'camp';
   }
+  if (modal === 'finale') return 'hell';
   if (RUN.pendingWin) return 'win';
   if (RUN.mode === 'arena') return 'boss';
   const b = musBoss(),
@@ -58,7 +59,7 @@ function musPlace() {
 // Calm or fight. For a boss, fight is its second half, below half health.
 function musLayer() {
   if (intro) return intro.drums ? 'fight' : 'calm';
-  if (!RUN || !P || !RUN.active) {
+  if (!RUN || !P || !RUN.active || modal === 'finale') {
     mus.hunted = 0;
     return 'calm';
   }

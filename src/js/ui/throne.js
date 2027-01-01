@@ -14,6 +14,9 @@ const KING_SAYS = [
   'I am so tired. If you must do this, then finish what I could not.'
 ];
 let throne = null;
+// The last fight: every hero is free, so he fights as the man he is, and his death is the finale (ui/finale.js).
+const lastFight = () =>
+  !!RUN && RUN.mode === 'normal' && RUN.floor === 10 && !RUN.freedNow && Object.keys(CLASSES).every(k => META.unlocked[k]);
 // The first time he is awake in your sight.
 function throneTurn() {
   if (!RUN || !RUN.active || RUN.floor !== 10 || RUN.mode === 'arena' || RUN.inTomb || modal) return;
@@ -131,14 +134,16 @@ function throneShow(done) {
 
 // ---------- for one turn of the fight you see the man ----------
 // The chance each turn, by look. More often the more heroes are free, never often: about one fight in four
-// (of 30 turns) shows it with one hero free, a bit over half of them with all six. MAN_REST: turns before it can come again.
-const MAN_ODDS = [0, 0.01, 0.013, 0.016, 0.02, 0.024, 0.029],
+// (of 30 turns) shows it with one hero free, about half of them with five. MAN_REST: turns before it can come again.
+const MAN_ODDS = [0, 0.01, 0.013, 0.016, 0.02, 0.024],
   MAN_REST = 10,
   MAN_IN = 260;
 function manTurn(m) {
   const n = kingLook();
   if (!n || !camera) return;
   manArt(n);
+  // In the last fight you see the man all the time.
+  if (lastFight()) return;
   if (m._man && m._man.turn < RUN.turn && !m._man.out) m._man.out = now();
   const rest = m._man ? RUN.turn - m._man.turn : MAN_REST;
   if (m.awake && vis[I(m.x, m.y)] && rest >= MAN_REST && RC() < MAN_ODDS[n]) manShow(m);
@@ -156,8 +161,7 @@ function manArt(n) {
 }
 // Is he seen as a man right now? It flickers as it comes and goes.
 function isMan(e) {
-  // In the last fight you see the man all the time.
-  if (RUN.lastKing && camera) return !!manArt(6);
+  if (camera && lastFight()) return !!manArt(6);
   const M = e._man;
   if (!M || !camera) return false;
   const t = now() - (M.out || M.t);

@@ -159,10 +159,10 @@ function endRun(kind, cause, src) {
   } else if (kind === 'win') {
     const caged = Object.keys(CLASSES).filter(k => !META.unlocked[k]).length;
     title = 'The Undead King falls';
-    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
+    line = `You cleared the descent in ${RUN.turn} turns${RUN.heat ? ` at heat ${RUN.heat}` : ''}.${RUN.freedNow ? ` The ${CLASSES[RUN.freedNow].n} is free.` : ''}${caged ? ` ${caged} hero${caged > 1 ? 'es' : ''} still caged${allFree() ? '.' : ': free them all to face Satan.'}` : RUN.freedNow ? ' Every hero is free. The King has one last fight in him.' : ''}${RUN.newHeat ? ` Heat ${RUN.newHeat} is now open at camp${RUN.newHeat === 1 ? ': each heat level adds one curse' : ''}.` : ''}${RUN.goldNow ? ` The ${CLASSES[P.cls].n} wears gold from now on.` : ''}`;
   } else if (kind === 'abandon') {
     title = 'Back to camp';
-    line = `Run abandoned on floor ${RUN.floor}.`;
+    line = RUN.won ? 'You beat the Undead King and turned back in Hell. Your win still counts.' : `Run abandoned on floor ${RUN.floor}.`;
   } else if (RUN.won && RUN.route === 'hell') {
     const c = hellC();
     title =
@@ -235,6 +235,16 @@ function enterHell() {
   banner('THE GATE OPENS', 'The Key to Hell turns. Nine circles wait below.', '#ff6a3a');
   log('The Key to Hell turns. The stair below glows red.', 'gold', SEEN);
   saveRun();
+}
+// The end of the finale (ui/finale.js): Satan pulls you straight into the first circle. The win is counted already.
+function dragDown() {
+  RUN.pendingWin = 0;
+  RUN.route = 'hell';
+  enterFloor(11);
+  shake(14);
+  log('Satan drags you down into Hell. He waits at the bottom of it.', 'bad');
+  saveRun();
+  closeModal();
 }
 function spawnWave() {
   const w = ++RUN.wave;

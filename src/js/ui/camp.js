@@ -369,8 +369,10 @@ card.addEventListener('click', e => {
   if (!b || b.disabled) return;
   const ds = b.dataset;
   if ('close' in ds) closeModal();
-  else if ('tutreplay' in ds || 'tutmap' in ds) startTutorial();
-  else if ('swapi' in ds) doSwap(+ds.swapi);
+  else if ('tutreplay' in ds || 'tutmap' in ds) {
+    startTutorial();
+    if (!TESTMODE) introShow();
+  } else if ('swapi' in ds) doSwap(+ds.swapi);
   else if ('notes' in ds) openNotes(false);
   else if ('allnotes' in ds) openNotes(false);
   else if ('perk' in ds) pickPerk(+ds.perk);
