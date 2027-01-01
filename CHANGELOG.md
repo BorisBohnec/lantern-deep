@@ -9,6 +9,7 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - Once **every hero is free**, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads **straight into Hell**, without the choice to claim the win first. The win still counts.
 - The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
 - The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
+- Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
 
 ## Version 13.5: War Drums
 

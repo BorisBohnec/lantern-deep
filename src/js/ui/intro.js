@@ -43,7 +43,7 @@ function introShow(done) {
     marks = [];
   // Sounds: [when, name, volume, pitch].
   const sounds = t => {
-    const L = [[t.burn, 'hellfire', 0.9, 0.6], [t.burn + 1500, 'm_beast_alert', 0.5, 0.7], [t.wake, 'b_dark', 0.4, 0.8], [t.dream, 'b_raise', 0.35, 1.2], [t.come + 250, 'm_beast_alert', 0.9, 0.8], [t.come + 1500, 'm_demon_alert', 0.6, 0.9], [t.cheer + 800, 'victory', 0.6, 1], [t.gate + 2600, 'b_seal', 0.45, 0.5], [t.dark, 'b_dark', 0.7, 0.6]];
+    const L = [[t.burn, 'hellfire', 0.9, 0.6], [t.burn + 1500, 'm_beast_alert', 0.5, 0.7], [t.wake, 'b_dark', 0.4, 0.8], [t.dream, 'b_raise', 0.35, 1.2], [t.come + 250, 'm_beast_alert', 0.9, 0.8], [t.come + 1500, 'm_demon_alert', 0.6, 0.9], [t.cheer + 800, 'freed', 0.8, 1], [t.gate + 2600, 'b_seal', 0.45, 0.5], [t.dark, 'b_dark', 0.7, 0.6]];
     for (let a = t.burn + 700; a < t.wake - 400; a += 1300) L.push([a, 'fireBlast', 0.22, 0.5]);
     // The same fight twice: far away in the dream, then for real.
     for (const [a, v] of [[t.fight1, 0.3], [t.fight2, 1]]) {
