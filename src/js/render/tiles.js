@@ -1242,6 +1242,10 @@ function decoProp(d, px, py, t, lit) {
 const itemProp = o =>
   o.k === 'bonewall' && o.hp < 2
     ? 'bonewall2'
+    : o.k === 'hfire'
+    ? RUN.stops && RUN.stops.fire ? 'forgeCold' : 'forge'
+    : o.k === 'hchain'
+    ? RUN.stops && RUN.stops.chain ? 'forgeBroke' : 'ganvil'
     :
   o.k === 'fountain' && o.dry
     ? 'fountainDry'

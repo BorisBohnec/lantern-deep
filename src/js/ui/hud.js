@@ -302,7 +302,7 @@ function where() {
         ? `Arena, wave ${RUN.wave}`
         : hellC()
           ? hellC() >= 10
-            ? 'The Pit'
+            ? RUN.chase ? 'Hell' : 'The Pit'
             : `Circle ${hellC()} of 9`
           : `Floor ${RUN.floor} of 10`;
 }
@@ -313,7 +313,7 @@ function renderUI() {
   $('#floorChip').innerHTML =
     RUN.mode === 'arena' || RUN.mode === 'tutorial'
       ? where()
-      : `${where()}<span class="bn">: ${BIOMES[bi]}</span>`;
+      : `${where()}<span class="bn">: ${RUN.chase && RUN.floor > 10 ? (RUN.floor === 11 ? 'The road' : 'The gate') : BIOMES[bi]}</span>`;
   const hc = $('#heatChip');
   hc.hidden = !RUN.heat;
   hc.textContent = `Heat ${RUN.heat || 0}`;
@@ -376,7 +376,7 @@ function renderUI() {
     if (bm) {
       $('#bbN').textContent = bm.prac ? 'Practice guardian' : MON[bm.t].n + (bm.risen ? ', risen' : '');
       $('#bbF').style.width = clamp((100 * bm.hp) / bm.mhp, 0, 100) + '%';
-      $('#bbT').textContent = bm.inv
+      $('#bbT').textContent = bm.sty === 'walk' ? 'he will not turn round' : bm.inv
         ? `sealed, ${3 - (RUN.seals | 0)} left`
         : `${Math.max(0, bm.hp)} / ${bm.mhp}`;
       // 9.0: the stagger bar under a miniboss's or the King's health.

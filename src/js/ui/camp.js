@@ -29,7 +29,7 @@ function openHelp() {
 <h3>Rooms and puzzles</h3>
 <p>Push crates and kegs by walking into them. A crate in lava makes a bridge; a stuck keg lights and blows. Cracked walls hide secret rooms: blast them. Spike traps hide until spotted. Vaults wake their statues when you take the relic; sealed chambers release you after two waves; tablets tell the rune order. Lanterns, mirrors, ice, glowing slabs and whispering chests each guard a treasure; rest the mouse on one to see how it works.</p>
 <h3>After the King</h3>
-<p>Claim the win, or use the Key to Hell: nine circles, each with its own rule, then Satan behind three seals.</p>
+<p>In the last fight the way leads into Hell. Satan walks to the gate the King held. Three stops beside the road weaken him, but he keeps walking. Then hold the gate: stand on the gold tiles when he charges.</p>
 <h3>Unlocks</h3>
 <p>Your hero never grows stronger between runs; feats unlock abilities, relics and modes. New heroes are caged in the King's throne room: free one each time you beat him. The Rogue also comes free after ${ROGUE_LOSS.n} lost runs that reach floor ${ROGUE_LOSS.floor}. The Arena opens with your first King kill. Once every hero is free, Satan waits beyond the King. After a win, heat adds curses.</p>
 <div class="foot"><button type="button" class="ghost" data-tutreplay>Open the tutorial</button><button type="button" class="ghost" data-notes>Patch notes</button><button type="button" class="go" data-close>Back to the dungeon</button></div>`

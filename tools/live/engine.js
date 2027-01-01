@@ -6,6 +6,7 @@ import { Effects } from './fx.js';
 import './throne.js';
 import './finale.js';
 import './intro.js';
+import './guard.js';
 const PITCH = 0.38, UNIT = 60, SS = 2, EDGE = '#14101b';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 

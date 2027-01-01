@@ -9,7 +9,8 @@ const SIDES = [
   [0, 1],
   [-1, 0]
 ];
-const isMini = m => !!(m && MON[m.t] && MON[m.t].mini);
+// Satan in his new fight is one too (sty 'gate'), and while he walks (sty 'walk').
+const isMini = m => !!(m && MON[m.t] && (MON[m.t].mini || m.sty === 'gate' || m.sty === 'walk'));
 // 9.0 weak spot tuning. Boris sets the numbers; window.__tune overrides them for testing.
 const WSK = {
   // Stagger bar size, as a share of the boss's max health.
@@ -486,6 +487,10 @@ function goTurn() {
       graveRise(m, g);
       continue;
     }
+    if (g.k === 'gate') {
+      gateCharge(m, g);
+      continue;
+    }
     const x0 = m.x,
       y0 = m.y;
     if (g.k === 'charge') {
@@ -560,6 +565,8 @@ const cycleOf = m =>
             ? m.t + 2
             : m.t;
 function miniAct(m, d) {
+  if (m.sty === 'gate') return gateAct(m);
+  if (m.sty === 'walk') return walkAct(m);
   if (m.mvT == null) miniInit(m);
   if (arenaTurn(m)) return;
   const B = MON[m.t];
@@ -693,6 +700,7 @@ function miniStep(m, to = dist) {
 // then go back to their post. Satan never loses you, and nothing does in the Arena.
 function bossSees(m, d) {
   if (m.t === 'satan' || RUN.mode === 'arena') return true;
+  if (m.den) return true;
   const sees = !hidP() && (d <= 1 || inArP(m) || (d <= sightR() + 2 && los(P.x, P.y, m.x, m.y)));
   if (sees) {
     if ((m.ai === 'search' || m.ai === 'return') && show[I(m.x, m.y)]) addFloat(m.x, m.y, '!', '#ffd166');

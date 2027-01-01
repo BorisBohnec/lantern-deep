@@ -313,7 +313,7 @@ const MON = {
     boss: 1,
     sc: 2,
     glow: '255,60,40',
-    note: 'Untouchable while his three seals hold. Break them, dodge his hellfire, then face him. He is slower than you once he steps down'
+    note: 'He wants out. Hold the gate against him: stand on the gold tiles when he charges, strike while he lies open, and in the end strike his back'
   }
 };
 const POOLS = [

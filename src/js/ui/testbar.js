@@ -249,11 +249,27 @@ if (window.LDTEST) {
   });
   // The boss in front of you loses health down to where its fight changes next.
   btn('Hurt boss', () => {
-    const m = RUN && RUN.mons.find(m => !m.dead && isMini(m));
+    const m = RUN && RUN.mons.find(m => !m.dead && isMini(m) && !m.inv);
     if (!m || modal) return;
     m.awake = 1;
     m.hp = m.gate > 0 ? m.gate : Math.max(1, Math.ceil(m.hp / 2));
     endTurn();
+  });
+  // The new Hell: the chase. Pressed again: straight to the gate, with no stop done.
+  let hellN = -1;
+  const hell = () => {
+    bossN = BOSS_FLOORS.length - 1;
+    boss();
+    RUN.route = 'hell';
+    RUN.chase = 1;
+    RUN.won = 1;
+    enterFloor(hellN ? 12 : 11);
+    closeModal();
+  };
+  btn('Hell', () => {
+    where = hell;
+    hellN = (hellN + 1) % 2;
+    hell();
   });
   btn('Puzzles', () => {
     where = puzzle;
@@ -273,16 +289,17 @@ if (window.LDTEST) {
     };
     where();
   });
-  // The three scenes, one after the other: the opening, the throne, the King's death (then on into Hell).
+  // The four scenes, one after the other: the opening, the throne, the King's death (then on into Hell), the ending.
   let sceneN = -1;
   btn('Scenes', () => {
-    if (intro || throne || finale) return;
-    sceneN = (sceneN + 1) % 3;
+    if (intro || throne || finale || guard) return;
+    sceneN = (sceneN + 1) % 4;
     if (modal === 'camp') leaveCamp();
     if (!sceneN) return introShow();
     bossN = BOSS_FLOORS.length - 1;
     boss();
     RUN.throne = 1;
+    if (sceneN === 3) return guardShow();
     if (sceneN === 1) return throneShow();
     killMon(RUN.mons.find(m => m.t === 'king'));
     endTurn();

@@ -226,8 +226,12 @@ function satanDown(m) {
   });
   META.stats.hellWins = (META.stats.hellWins || 0) + 1;
   saveMeta();
-  banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');
-  log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold', SEEN);
+  if (m.sty === 'gate') gateShut();
+  else {
+    banner('SATAN FALLS', 'Hell is harrowed. The true ending.', '#ffd166');
+    log('Satan falls to his knees and crumbles into ash. Hell goes quiet.', 'gold', SEEN);
+  }
+  if (m.sty === 'gate') return gateOver();
   setTimeout(() => {
     if (RUN && RUN.active) endRun('win');
   }, 1600);

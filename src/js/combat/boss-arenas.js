@@ -52,13 +52,14 @@ const inArP = m => !!m.ar && inAr(m, P.x, P.y);
 function styGuard(m, d, kind) {
   m.lit = 0;
   const dot = kind === 'burn' || kind === 'poison';
+  if (m.sty === 'gate') gateHit(m);
   if (isExposed(m) && m.sty === 'cap') d = Math.round(d * BAK.capHit());
   if (isExposed(m)) return dot ? Math.max(1, Math.round(d / 2)) : d;
   if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
     addFloat(m.x, m.y - 0.45, { cap: 'cap shut', arm: 'armour' }[m.sty] || 'guarded', '#c9bcc4');
   }
-  return Math.max(1, Math.round(d * (m.sty === 'law' ? BAK.king() : BAK.shut())));
+  return Math.max(1, Math.round(d * (m.sty === 'law' ? BAK.king() : m.sty === 'gate' ? GK.guard() : BAK.shut())));
 }
 // The King's health stops where his next act begins.
 function gateDmg(m, d) {
@@ -68,6 +69,8 @@ function gateDmg(m, d) {
 }
 // The line beside the health bar of a boss without a glowing side: [text, how full the bar is].
 function styLine(m) {
+  if (m.sty === 'gate') return gateLine(m);
+  if (m.sty === 'walk') return walkLine(m);
   const n = Math.max(0, (m.exp | 0) - 1),
     t = `${n} turn${n === 1 ? '' : 's'}`;
   if (m.sty === 'cap')
@@ -550,11 +553,15 @@ function arenaTurn(m) {
 // The whole room is lit while a boss fights in it (computeFOV).
 function litArena() {
   if (RUN.mode !== 'normal' || visP() < 5) return null;
-  const m = RUN.mons && RUN.mons.find(m => m.ar && !m.dead && MON[m.t] && MON[m.t].mini);
+  // All of Hell lies open on the chase.
+  if (RUN.chase && RUN.floor === 11) return { x: 0, y: 0, w: MW, h: MH };
+  const m = RUN.mons && RUN.mons.find(m => m.ar && !m.dead && isMini(m));
   return m && !m.risen && (inArP(m) || (m.ar0 && inRm2(m.ar0, P.x, P.y))) ? m.ar0 || m.ar : null;
 }
 // Gold frames on the anvils he would run into, and on what opens the Mother Spore.
 function drawArena(t, ox, oy) {
+  if (RUN.chase && RUN.floor === 11) return drawChase(t, ox, oy);
+  if (RUN.gf && RUN.floor === 12) return drawGateFight(t, ox, oy);
   const g = RUN.mons.find(m => m.go && m.go.av && !m.dead),
     cap = RUN.mons.find(m => m.sty === 'cap' && !m.dead && !isExposed(m)),
     at = g ? [g.go.av] : cap ? rootsNow().filter(r => show[I(r.x, r.y)]) : [],
