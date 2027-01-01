@@ -10,6 +10,14 @@ Newest changes first. The same notes are in the game under Camp → Patch notes.
 - The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.
 - The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.
 - Winning a run plays only the **victory music**. The old victory sound from before the music is gone.
+- **Every floor from 2 to 9 now has at least one puzzle room**, some have two or more. Before, six floors in ten had none. The kinds you have met least in a run come first.
+- New: the **lantern room**. Touch a lantern and it changes together with the ones right beside it. Light them all.
+- New: the **hall of mirrors**. Turn the mirrors until the light reaches the crystal.
+- New: the **ice hall**. You slide until something stops you. Find the way to the chest.
+- New: the **hall of slabs**. Light every slab in one walk, without stepping off or on one twice.
+- New: the **whispering chests**. Three chests speak and only one line is true. One holds the treasure, the others are mimics.
+- You see a new puzzle room whole as soon as you walk in.
+- Loading a saved run in Hell no longer melts the ice, the mud and the thorns of that floor.
 
 ## Version 13.5: War Drums
 
