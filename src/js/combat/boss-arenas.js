@@ -14,13 +14,13 @@ const BAK = {
   shut: () => TUNE('shutDmg') ?? 0.25,
   // The same for the King on his guard.
   king: () => TUNE('kingDmg') ?? 0.5,
-  // Turns a cut root keeps the cap open, and until a new root has grown.
-  cap: () => TUNE('capOpen') ?? 18,
-  regrow: () => TUNE('rootBack') ?? 10,
+  // Turns the cap stays open once every root is cut, and how much harder blows land on the Mother Spore then.
+  cap: () => TUNE('capOpen') ?? 12,
+  capHit: () => TUNE('capHit') ?? 3,
   // Crashes that strip his armour for good.
   plates: () => TUNE('plates') ?? 3,
   // Turns the Tyrant lies stunned and open after an anvil.
-  crash: () => TUNE('crashOpen') ?? 12,
+  crash: () => TUNE('crashOpen') ?? 5,
   // Turns the King's guard is open after a law you kept, and after his biggest attacks in the last act.
   law: () => TUNE('lawKept') ?? 3,
   spent: () => TUNE('kingSpent') ?? 3,
@@ -52,6 +52,7 @@ const inArP = m => !!m.ar && inAr(m, P.x, P.y);
 function styGuard(m, d, kind) {
   m.lit = 0;
   const dot = kind === 'burn' || kind === 'poison';
+  if (isExposed(m) && m.sty === 'cap') d = Math.round(d * BAK.capHit());
   if (isExposed(m)) return dot ? Math.max(1, Math.round(d / 2)) : d;
   if ((m.gTold | 0) < 3 && !dot) {
     m.gTold = (m.gTold | 0) + 1;
@@ -70,7 +71,7 @@ function styLine(m) {
   const n = Math.max(0, (m.exp | 0) - 1),
     t = `${n} turn${n === 1 ? '' : 's'}`;
   if (m.sty === 'cap')
-    return isExposed(m) ? [`Cap open, ${t}`, (100 * n) / BAK.cap(), 1] : ['Cap shut: cut a root', 0];
+    return isExposed(m) ? [`Cap open, ${t}`, (100 * n) / BAK.cap(), 1] : [`Cap shut: ${rootsLeft(m)} root${rootsLeft(m) === 1 ? '' : 's'} left to cut`, 0];
   if (m.sty === 'arm') {
     if (m.bare) return ['Armour gone', 100, 1];
     const a = BAK.plates() - (m.crashes | 0);
@@ -226,7 +227,9 @@ function addRoot(x, y) {
   return r;
 }
 const rootsNow = () => RUN.mons.filter(m => m.t === 'root' && !m.dead);
-// A root falls (killMon): no reward of its own, but the cap opens.
+// Roots that still feed her, with those about to grow back.
+const rootsLeft = m => rootsNow().length + ((m.grow && m.grow.length) || 0);
+// A root falls (killMon): no reward of its own. The last one opens the cap.
 function rootCut(r) {
   r.dead = 1;
   r.hp = 0;
@@ -236,24 +239,39 @@ function rootCut(r) {
   const m = RUN.mons.find(o => o.sty === 'cap' && !o.dead);
   if (!m) return;
   m.awake = 1;
-  (m.grow = m.grow || []).push(RUN.turn + BAK.regrow());
+  hitStop(120);
+  shake(8);
+  const left = rootsLeft(m);
+  if (left) {
+    addFloat(r.x, r.y - 0.5, `${left} left`, '#ff9be0', 1.2);
+    log(`The root tears. ${left} more and the Mother Spore's cap opens.`, 'good');
+    return;
+  }
   m.exp = BAK.cap() + 1;
   m.brkG = 1;
   m.pc = 0;
-  hitStop(120);
-  shake(8);
+  // She reels: what she had marked goes out, and she starts nothing new until you have had time to reach her.
+  RUN.warn = [];
+  m.cool = BAK.cap() >> 1;
+  // Her sporelings wither with the last root, so the way to her is clear.
+  for (const o of RUN.mons)
+    if (o.t === 'sporeling' && !o.dead) {
+      o.dead = 1;
+      addBurst(o.x, o.y, '#8a5a86', 12);
+    }
   zapFx(r.x, r.y, m.x, m.y, 'rgba(255,155,224,.7)', 320);
   addFloat(m.x, m.y - 0.9, 'THE CAP OPENS', '#fff1a8', 1.3);
   ring(m.x, m.y, '#fff1a8', 2, { w: 0.2, dur: 520 });
   bossSnd(m, { now: 1, force: 1 });
-  log(`The root tears, and the Mother Spore's cap opens for ${BAK.cap()} turns. Get to her!`, 'good');
+  log(`The last root tears. The Mother Spore's cap is open for ${BAK.cap()} turns and your blows land ${BAK.capHit()}x as hard!`, 'good');
 }
 function sporeTurn(m) {
   if (m.exp === 1) {
     addFloat(m.x, m.y - 0.9, 'cap shut', '#c9bcc4');
-    log("The Mother Spore's cap closes again. Cut another root.", 'info');
+    log("The Mother Spore's cap closes and her roots grow back.", 'info');
   }
-  // A root grows back somewhere else, never beside you.
+  if (m.exp === 1) m.grow = ROOTS.map(() => RUN.turn);
+  // Her roots grow back somewhere else, one a turn and never beside you.
   if (!(m.grow && m.grow.length && m.grow[0] <= RUN.turn)) return;
   const out = [];
   for (let y = m.ar.y; y < m.ar.y + m.ar.h; y++)

@@ -4,6 +4,7 @@ import * as T from 'three';
 import { PX, Figure, poseAt, anchors, tint } from './rig.js';
 import { Stage, V, lerp, at, rnd, part, still, flame, dot } from './throne.js';
 import { burning, paint, fireMat, ruin, mix, J } from './finale.js';
+import { FOLK, villager } from './ending.js';
 import { Effects } from './fx.js';
 const { PI, sin, cos, max, min, floor, hypot } = Math;
 const FX = 4.2, GATE = -34.7, FAR = 170; // where you stand and fight, the way into the mountain, how far the eye reaches
@@ -134,7 +135,7 @@ class Intro extends Stage {
     K.pose({ ...K.model.rest, S: [0.42, 0.84, -0.4], hp: 0.1, lean: 0 }); K.root.scale.setScalar(1.12); add(K.root, 0, 26 * PX * 1.15, 0);
     // ---- you, the people, and what comes ----
     this.you = this.figure('knight'); this.fx = new Effects(); this.you.root.add(this.fx.root); S.add(this.you.root); this.reach = this.you.model.reach || {};
-    this.folk = [['#8a5a3a', '#6e4630', '#4a2f22', '#c9a76a', 0, 1], ['#4f6d8a', '#3d566e', '#2b3d50', '#d8d0c0', 1, 0], ['#7a3f4a', '#61303a', '#452029', '#e0c070', 2, 0], ['#5f7a4a', '#4b613a', '#364629', '#b99a62', 3, 1], ['#8a7448', '#6e5c38', '#4d4027', '#7a5a3a', 1, 1], ['#6a5a86', '#53466b', '#3b314e', '#d8c8a0', 0, 0], ['#a0683a', '#80522d', '#5a391f', '#e6d6b0', 2, 1]].map((q, i) => this.villager(q, i));
+    this.folk = FOLK.map((q, i) => { const g = villager(q, i); S.add(g.root); return g; });
     this.foes = [['hound', 1.2], ['imp', 1.6], ['wraith', 1.9]].map(([id, high]) => { const g = this.figure(id), m = burning(); g.root.traverse(o => { if (o.isMesh) o.material = /^fire/.test(o.userData.id) ? fireMat : m; }); m.userData.u.y1.value = high; S.add(g.root); return { id, g, m, u: m.userData.u }; });
     this.pack = [...Array(9)].map((_, i) => { const id = ['hound', 'imp', 'hound', 'wraith', 'imp'][i % 5], g = this.figure(id); S.add(g.root); return { id, g, i }; });
     this.bits = new Effects(); S.add(this.bits.root);
@@ -143,12 +144,6 @@ class Intro extends Stage {
     // ---- light ----
     const sun = (this.sun = new T.DirectionalLight('#fff', 1)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; this.amb = new T.AmbientLight('#fff', 1); this.hemi = new T.HemisphereLight('#fff2dc', '#4a4238', 0.5); this.rim = new T.PointLight('#ff7a3a', 0, 16, 1.2); S.add(sun, sun.target, this.amb, this.hemi, this.rim);
     this.hits = HITS;
-  }
-  // One of the townspeople: the old King's body without his crown and cloak, smaller, in plain clothes.
-  villager([v, V, u, trim, hair, man], i) {
-    const H = [['#5b3d2c', '#3f2a21', '#7f5a40'], ['#b98a4a', '#94693a', '#d2a862'], ['#33262b', '#241a1f', '#473740'], ['#9a9298', '#7b747c', '#b5adb2']][hair], k = window.CUBE_MODELS.king_man6, five = window.CUBE_MODELS.king_man5, pal = { ...k.pal, v, V, u, U: V, x: u, X: u, y: trim, Y: trim, f: trim, F: trim, n: H[0], N: H[1], M: H[2], L: H[0], j: k.pal.h };
-    const g = new Figure(k.kind, k.dim, k.joints); g.model = k; for (const p of k.parts) { if (/^(crown|collar|cape|sceptre|orb|beam|shade|souls)/.test(p.id)) continue; const q = p.id === 'jaw' && !man ? five.parts.find(o => o.id === 'jaw') : p; g.build(q, pal); }
-    g.root.scale.setScalar(0.5 + rnd(i, 60) * 0.06 - (man ? 0 : 0.03)); this.scene.add(g.root); return g;
   }
   // ---- the fight, on its own clock ----
   battle(ms, show) {

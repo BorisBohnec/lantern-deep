@@ -13,27 +13,71 @@ const FINALE = {
   last: 'All of it is yours. Just let me walk out.',
   caught: 'Then come and see what he was holding back.',
   taken: 'I knew you would.',
-  wake: 'You wake up. It has not happened yet.'
+  over: 'You got everything you wanted.'
 };
-// What the dreams promised each hero, and what comes of it.
+// Each hero: what the dreams promised, then the ending if you take it: the gift, its price, what you try, Satan's last word.
 const PROMISE = {
-  knight: ['The hero who saved them all. The only one who could.', 'You are the only hero. There is nobody left to save.'],
-  rogue: ['A throne room full of gold.', 'All the gold in the world, and nowhere left to spend it.'],
-  pyro: ['The power every greater mage kept from you.', 'The greatest mage alive. The only one.'],
-  berserker: ['The one who burned your home.', 'The one who burned your home. You just shook his hand.'],
-  necro: ['An army that does the work for you.', 'An army that does all the work. You know every face in it.'],
-  tamer: ['A hunt that never ends.', 'The hunt never ends. You are what they hunt.'],
-  dancer: ["A crowd that can't look away.", "They can't look away. They can't even blink."]
+  knight: [
+    'The hero who saved them all. The only one who could.',
+    'They call you the greatest hero who ever lived.',
+    'You are the only one left alive.',
+    'You shout for someone to save. Nobody answers.',
+    'You did want to be the only one.'
+  ],
+  rogue: [
+    'A throne room full of gold.',
+    'All the gold in the world. It is yours.',
+    'There is nowhere left to spend it.',
+    'You would give it all to hear one voice. There is nobody to take it.',
+    'Count it again. You have time.'
+  ],
+  pyro: [
+    'The power every greater mage kept from you.',
+    'The greatest mage alive. Everyone sees it now.',
+    'Your fire does not stop when you tell it to.',
+    'You can burn anything. You cannot bring one of them back.',
+    'Nobody is greater than you now. Nobody is.'
+  ],
+  berserker: [
+    'The one who burned your home.',
+    'The one who burned your home. Right in front of you.',
+    'You just shook his hand.',
+    'You hit him again and again. He does not even bleed.',
+    'Keep going. I have forever. So do you.'
+  ],
+  necro: [
+    'An army that does the work for you.',
+    'You never have to do anything yourself again.',
+    'You know every face in your army.',
+    'You tell them to rest. They do not listen.',
+    'They will never leave you.'
+  ],
+  tamer: [
+    'A hunt that never ends.',
+    'The best pack there ever was, and a hunt that never ends.',
+    'You are what they hunt.',
+    'You run. They never get tired.',
+    'Faster.'
+  ],
+  dancer: [
+    "A crowd that can't look away.",
+    'They love you. They cannot look away.',
+    'They cannot even blink.',
+    'You want to stop. Your feet do not.',
+    'Nobody told you to stop.'
+  ]
 };
 let finale = null,
   noFinale = false; // this browser could not draw it
 // Is the scene due? Without a graphics card (and in tests) the window with the Key to Hell opens instead.
 const finaleNow = () => !TESTMODE && !noFinale && !!camera && !!window.cubeFinale && lastFight();
-// done(what) is called at the end of the scene: 'attack', or 'none' if it cannot be drawn.
-function finaleShow(done) {
+// done(what) is called at the end of the scene: 'attack', 'accept', or 'none' if it cannot be drawn. taken() is called the
+// moment you accept: from then on there is no way back, not even closing the game.
+function finaleShow(done, taken) {
   if (finale) return;
   cancelWalk();
-  const [offer, town] = PROMISE[P.cls] || PROMISE.knight,
+  const [offer, ...got] = PROMISE[P.cls] || PROMISE.knight,
+    cls = P.cls,
     box = document.createElement('div');
   box.id = 'finale';
   box.innerHTML =
@@ -72,7 +116,25 @@ function finaleShow(done) {
       for (let a = 60; a < t.hit - 250; a += 170) L.push([a, 'footstep', 1, 1]);
       return L;
     },
-    accept: () => [[T().white, 'hellfire', 0.6, 0.4], [T().town + 900, 'fireBlast', 0.3, 0.4], [T().dark, 'b_dark', 0.5, 0.6]]
+    accept: () => {
+      const t = T(),
+        L = [[t.white, 'hellfire', 0.6, 0.4], [t.reveal, 'b_dark', 0.7, 0.6], [t.dark, 'b_seal', 0.5, 0.5]],
+        every = (a, b, step, ...h) => {
+          for (; a < b; a += step) L.push([a, ...h]);
+        };
+      if (cls === 'knight' || cls === 'pyro' || cls === 'necro') every(t.reveal + 300, t.reveal + 1700, 190, 'fireBlast', 0.3, 0.6);
+      if (cls === 'pyro') every(t.town + 700, t.reveal - 300, 1600, 'fireball', 0.5, 0.8);
+      if (cls === 'rogue') every(t.town + 400, t.reveal - 400, 700, 'gold', 0.7, 1);
+      if (cls === 'berserker') every(t.tries + 560, t.last + 2200, 760, 'block', 0.6, 0.6);
+      if (cls === 'necro') every(t.tries, t.dark, 480, 'footstep', 1, 0.7);
+      if (cls === 'tamer') {
+        every(t.reveal + 400, t.reveal + 1300, 420, 'm_beast_alert', 0.7, 0.8);
+        every(t.tries, t.dark, 200, 'footstep', 1, 1);
+        every(t.tries + 900, t.dark, 1900, 'm_beast_atk', 0.6, 0.8);
+      }
+      if (cls === 'dancer') every(t.town + 300, t.dark, 420, 'footstep', 1, 1.2);
+      return L;
+    }
   };
   const begin = (what, at) => {
     const t = T();
@@ -81,7 +143,7 @@ function finaleShow(done) {
     skipped = false;
     hear = sounds[what]().filter(h => h[0] >= ms);
     marks = S.says[what].map(l => l.t);
-    marks.push(...(what === 'start' ? [t.lie + 1900, t.ash - 300, t.pit, t.walk, t.choice] : what === 'attack' ? [t.sink, t.end] : [t.white, t.dark, t.back]));
+    marks.push(...(what === 'start' ? [t.lie + 1900, t.ash - 300, t.pit, t.walk, t.choice] : what === 'attack' ? [t.sink, t.end] : [t.town, t.reveal, t.tries, t.last, t.dark]));
     marks.sort((a, b) => a - b);
     pick.hidden = true;
     hint.hidden = false;
@@ -98,11 +160,12 @@ function finaleShow(done) {
   };
   const skip = () => {
     if (!S || choosing()) return;
-    jump(part === 'start' ? T().choice : part === 'attack' ? T().end : T().back);
+    jump(part === 'start' ? T().choice : part === 'attack' ? T().end : T().dark);
   };
   const choose = what => {
     if (!choosing()) return;
     S.choose(what, ms);
+    if (what === 'accept') taken();
     begin(what);
   };
   const key = e => {
@@ -142,7 +205,7 @@ function finaleShow(done) {
     else choose(b.dataset.do);
   });
   addEventListener('keydown', key, true);
-  finale = 1;
+  finale = { place: 'hell' };
   const fit = () => {
     const w = box.clientWidth,
       h = box.clientHeight,
@@ -162,7 +225,8 @@ function finaleShow(done) {
       k *= 0.72;
     }
     const t = T();
-    if (part === 'accept' && ms >= t.back) begin('start', t.choice);
+    // The golden moment has the music of the camp; then it is over.
+    finale.place = part !== 'accept' || ms < t.town ? 'hell' : ms < t.reveal ? 'camp' : 'defeat';
     try {
       fit();
       S.draw(part, ms);
@@ -181,13 +245,14 @@ function finaleShow(done) {
       hint.hidden = true;
     }
     if (part === 'attack' && ms >= t.end) return end('attack');
+    if (part === 'accept' && ms >= t.over) return end('accept');
     requestAnimationFrame(tick);
   };
   // Leave the page a moment to turn black before the room is built.
   setTimeout(() => {
     if (!finale) return;
     try {
-      S = window.cubeFinale(q('canvas'), { hero: P.cls, lines: { ...FINALE, satan: [FINALE.thanks, FINALE.promise, offer, FINALE.last], town } });
+      S = window.cubeFinale(q('canvas'), { hero: P.cls, lines: { ...FINALE, satan: [FINALE.thanks, FINALE.promise, offer, FINALE.last], got } });
       S.calm = reduced;
       begin('start');
       // Everything once, behind the black, so that nothing stutters later.

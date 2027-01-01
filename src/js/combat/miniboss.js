@@ -573,7 +573,7 @@ function miniAct(m, d) {
         return;
       }
     }
-  } else if (m.t === 'spore' && (m.sty ? m.tick % 9 === 3 && canSummon(3) : m.tick % 6 === 3 && canSummon(4)) && summon(m, 'sporeling', 1)) {
+  } else if (m.t === 'spore' && (m.sty ? m.tick % 9 === 3 && !isExposed(m) && canSummon(3) : m.tick % 6 === 3 && canSummon(4)) && summon(m, 'sporeling', 1)) {
     // A longer fight than it was: her brood never grows into something worse.
     if (m.sty) m.waves = Math.min(m.waves, 8);
     log('Sporelings bud from the Mother Spore.', 'bad', ONCE);

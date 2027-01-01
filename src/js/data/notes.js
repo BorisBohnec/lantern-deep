@@ -5,7 +5,7 @@ const NOTES = [
     l: [
       'New players see an <b>opening</b> before the tutorial: how the story begins. The <b>Tutorial</b> button at camp plays it too.',
       'The Hollow King is now called the <b>Undead King</b>. When you reach him you see him on his <b>throne</b>, and with every hero you free he looks a little more human. Now and then you catch a glimpse of that man during the fight.',
-      'Once <b>every hero is free</b>, the next fight with him is the last one. He fights as a man, and when he falls, someone else is waiting for you. From there the way leads <b>straight into Hell</b>, without the choice to claim the win first. The win still counts.',
+      'Once <b>every hero is free</b>, the next fight with him is the last one. He fights as a man, and when he falls, someone else makes you an offer. Turn it down and the way leads <b>straight into Hell</b>. Accept it and you get <b>exactly what you wanted</b>: an ending of its own for each hero, and the run is over. The win over the King counts either way.',
       'The run that frees the last hero now ends with that win. Hell opens in the last fight, one run later.',
       'The scenes can be skipped and need a graphics card. Without one, the Key to Hell works as before.',
       'Winning a run plays only the <b>victory music</b>. The old victory sound from before the music is gone.',

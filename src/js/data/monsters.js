@@ -144,7 +144,7 @@ const MON = {
     sp: 100,
     rooted: 1,
     glow: '255,155,224',
-    note: 'It feeds the Mother Spore. Cut it, and her cap opens for some turns'
+    note: 'It feeds the Mother Spore. Cut them all, and her cap opens for some turns'
   },
   tyrant: {
     n: 'The Forge Tyrant',

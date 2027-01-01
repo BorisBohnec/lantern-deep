@@ -213,7 +213,8 @@ Rules for state:
   bosses in the Arena, on random floors and in old saves): a boss with `m.sty` is judged by `styGuard` instead.
   - Warden: spears leave bone walls (`boneWall`, items of kind `bonewall`, 2 hits, 14 turns). `grave` sinks him and he
     rises behind a ring of bone with its gap on the glowing side.
-  - Mother Spore, `sty: 'cap'`: a quarter of the damage while shut. Killing a `root` monster opens her (`rootCut`).
+  - Mother Spore, `sty: 'cap'`: a quarter of the damage while shut. Killing the last `root` monster opens her (`rootCut`) and triples your
+    blows; the roots grow back once she shuts (`sporeTurn`).
   - Tyrant, `sty: 'arm'`: a quarter of the damage until his charge (`bull`, `chargeLane`) meets a `ganvil`
     (`tyrantCrash`), which spills lava (`spill`). The third crash leaves him `bare` for good.
   - King, `sty: 'law'`, `m.act` 1 to 3: `m.gate` is the health he cannot fall below until `kingActs` moves him to the
@@ -574,5 +575,7 @@ glimpse of the man for one turn (`MAN_ODDS`). `ui/finale.js`: his death and Sata
 - `lastFight()`: every hero is free (and none was freed in this run). He is drawn as a man and his death is the finale.
   Attacking Satan calls `dragDown()`, a recorded move: floor 11 at once, the boss relic is picked there. Without a
   graphics card, and with `#ldtest`, `openVictory` opens instead (`finaleNow`).
+- Accepting calls `takeOffer()`, also recorded: the run ends at that moment (`endRun('offer')`, the win counts), then the
+  ending plays over it: `tools/live/ending.js`, one per hero, lines in `PROMISE`. Camp opens after it (`offerOver`).
 - The run that frees the last hero ends as a win; Hell opens in the run after it.
 - The test copy's Scenes button plays all three.
