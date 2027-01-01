@@ -243,7 +243,7 @@ const MINI_PAT = {
     log('Bones snap shut around the Warden and spear out on the diagonals!', 'bad', ONCE);
     return 3;
   },
-  // Grave (13.7): the ring around him bursts, and he sinks away and comes up across the crypt (graveRise).
+  // Grave (13.6): the ring around him bursts, and he sinks away and comes up across the crypt (graveRise).
   grave(m) {
     const q = graveSpot(m);
     if (!q) return MINI_PAT.cage(m);

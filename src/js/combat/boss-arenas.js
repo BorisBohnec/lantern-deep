@@ -1,4 +1,4 @@
-// The boss fights of 13.7: each boss has its own way to be opened up, in its own kind of arena.
+// The boss fights of 13.6: each boss has its own way to be opened up, in its own kind of arena.
 //   Bone Warden   bone walls. He keeps the glowing side (combat/miniboss.js); his spears leave walls, and he
 //                 sinks into the ground and comes up elsewhere behind a ring of bone.
 //   Mother Spore  m.sty 'cap': a shut cap. Cutting a root (a foe of its own, MON.root) opens it for some turns.
